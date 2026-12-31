@@ -40,6 +40,8 @@ const show = async (role: StaffRoleCode, api: WeddingsApi = arrivalsApi(teamMe(r
 };
 const row = (journey: { readonly id: string }) => screen.findByTestId(`arrival-${journey.id}`);
 const press = async (name: string) => fireEvent.press(await screen.findByRole("button", { name }));
+/** The day's figures in one line, each with its word: "0Here4Still to come0Late". */
+const figures = () => screen.getByTestId("arrivals-bar");
 /** Every household on the list, top to bottom. */
 const order = () =>
   screen
@@ -62,10 +64,8 @@ describe("the day the guests come (TW-56, D-390)", () => {
         /6E 2131 from Mumbai\. Room 214; Lake Suite, no number yet, Van 1/,
       ),
     ).toBe(await row(RAO_FLIGHT));
-    expect(
-      screen.getByText("Ananya & Kabir. Nobody is here yet. 4 are still to come."),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("4 due")).toBeOnTheScreen();
+    expect(screen.getByText("Nobody is here yet. 4 are still to come.")).toBeOnTheScreen();
+    expect(figures()).toHaveTextContent("0Here4Still to come0Late");
     expect(order()).toEqual(["Joshi family", "Rao family", "Iyer"]);
   });
 
@@ -73,7 +73,7 @@ describe("the day the guests come (TW-56, D-390)", () => {
     const api = await show("HL");
     await row(RAO_FLIGHT);
     await press("Joshi family: here");
-    expect(await screen.findByText("1 here")).toBeOnTheScreen();
+    await waitFor(() => expect(figures()).toHaveTextContent("1Here3Still to come0Late"));
     expect(written(api)).toEqual([
       expect.objectContaining({
         path: `${TRAVEL}/${JOSHI_FLIGHT.id}/arrived`,
@@ -148,18 +148,18 @@ describe("the day the guests come (TW-56, D-390)", () => {
         }),
       ]),
     );
-    expect(await screen.findByText("3 late")).toBeOnTheScreen();
+    await waitFor(() => expect(figures()).toHaveTextContent("0Here1Still to come3Late"));
     expect(await screen.findByText("6E2131: 40 min late")).toBeOnTheScreen();
   });
 
-  it("shows whom each car waits for, on a phone in its own half", async () => {
+  it("shows whom each car waits for, on a phone under the households with a way down to it", async () => {
     mockWindow.width = 390;
     await show("HL");
     await row(RAO_FLIGHT);
-    expect(screen.queryByText("Van 1, 10:40")).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: "By car" }));
-    expect(await screen.findByText("Van 1, 10:40")).toBeOnTheScreen();
-    expect(screen.getByText("Mahesh. 0 of 2 here")).toBeOnTheScreen();
+    expect(screen.getByTestId("arrivals-to-cars")).toBeOnTheScreen();
+    const car = await screen.findByTestId(/^car-arrival-/);
+    expect(within(car).getByText("Van 1")).toBeOnTheScreen();
+    expect(within(car).getByText("Mahesh. 0 of 2 here")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Call Mahesh" })).toBeOnTheScreen();
   });
 

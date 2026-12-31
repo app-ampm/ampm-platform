@@ -1,40 +1,66 @@
-import type { WeddingTravel } from "@ampm/core";
-import { Stack, useLayoutAt } from "@ampm/ui";
+import { indiaDay, type WeddingTravel } from "@ampm/core";
+import { Stack } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { PartGate } from "@/components/part-gate";
 import { CarSheets } from "@/features/cars/car-sheets";
-import { CarsPanel } from "@/features/cars/cars-panel";
-import { Halves } from "@/features/guests/halves";
+import { CarsPart } from "@/features/cars/cars-part";
+import { NoCarCard } from "@/features/cars/no-car-card";
+import { firstWithoutCar } from "@/features/cars/no-car.format";
 
+import { DayPick } from "./day-pick";
 import { TravelDaysPart } from "./travel-days-part";
 import { TravelSheets } from "./travel-sheets";
-import { UntoldPanel } from "./untold-panel";
+import { UntoldPart } from "./untold-part";
 import type { TravelPage } from "./use-travel-page";
 
-interface PartProps {
+export interface TravelBodyProps {
   readonly page: TravelPage;
+  readonly travel: WeddingTravel;
 }
 
-function Days({ page }: PartProps) {
-  const { days, day, cars, carRights, setDay, openTravel, addPickup } = page;
+/** What lands and leaves that day, then who has not said how they come. */
+function Trips({ page, travel }: TravelBodyProps) {
+  const { id, day, cars, rights, openTravel } = page;
   return (
-    <TravelDaysPart
-      {...{ days, day }}
-      cars={cars.data}
-      onDay={setDay}
-      onOpen={(journeyId) => openTravel({ sheet: "trip", journeyId })}
-      onGive={carRights.canAdd ? addPickup : undefined}
-    />
+    <>
+      <TravelDaysPart
+        {...{ day }}
+        cars={cars.data}
+        onOpen={(journeyId) => openTravel({ sheet: "trip", journeyId })}
+      />
+      {rights.canReadWaiting ? (
+        <UntoldPart
+          projectId={id}
+          missing={travel.missing}
+          onPick={
+            rights.canAdd
+              ? (household, direction) =>
+                  openTravel({ sheet: "form", target: { household, direction, journey: null } })
+              : undefined
+          }
+        />
+      ) : null}
+    </>
   );
 }
 
-/** The cars of that day; nothing for whoever may not read them. */
-function Cars({ page: { cars, carRights, day, openCars } }: PartProps) {
-  if (!carRights.canRead) return null;
+/** The one thing to do that day, for whoever may send a car: those who asked for one and have none. */
+function WithoutCar({ page, travel }: TravelBodyProps) {
+  const { day, cars, carRights, addPickup } = page;
+  const isOver = !day || day.date < indiaDay(new Date());
+  if (isOver || !cars.data || !carRights.canAdd) return null;
+  const { journeys } = travel;
+  const noCar = firstWithoutCar({ trips: day.trips, journeys, cars: cars.data });
+  return noCar && <NoCarCard noCar={noCar} onGive={addPickup} />;
+}
+
+/** The cars of that day. */
+function Cars({ page: { cars, carRights, day, openCars } }: Pick<TravelBodyProps, "page">) {
   return (
-    <PartGate title="The cars" query={cars} testID="cars">
+    <PartGate title="Cars" query={cars} testID="cars">
       {(read) => (
-        <CarsPanel
+        <CarsPart
           cars={read}
           date={day?.date}
           rights={carRights}
@@ -46,67 +72,14 @@ function Cars({ page: { cars, carRights, day, openCars } }: PartProps) {
   );
 }
 
-interface TravelBodyProps extends PartProps {
-  readonly travel: WeddingTravel;
-}
-
-function Untold({ page: { id, rights, openTravel }, travel }: TravelBodyProps) {
-  return (
-    <UntoldPanel
-      projectId={id}
-      missing={travel.missing}
-      onPick={
-        rights.canAdd
-          ? (household, direction) =>
-              openTravel({ sheet: "form", target: { household, direction, journey: null } })
-          : undefined
-      }
-    />
-  );
-}
-
-/**
- * The day's trips over the width of a desk, with the cars and whoever has not said yet under them (Admin-Travel); on a phone
- * the trips and their cars, or those who have not said.
- */
-function Parts({ page, travel }: TravelBodyProps) {
-  const isDesk = useLayoutAt("lg");
-  const days = <Days page={page} />;
-  const cars = <Cars page={page} />;
-  const both = (
-    <Stack gap={4.5}>
-      {days}
-      {cars}
-    </Stack>
-  );
-  if (!page.rights.canReadWaiting) return both;
-  const isUnder = isDesk && page.carRights.canRead;
-  const untold = {
-    ...{ value: "untold", label: "Haven’t said", badge: travel.missing?.arrival, ratio: 1 },
-    content: <Untold {...{ page, travel }} />,
-  };
-  const first = { value: "days", label: "By day", ratio: 2, content: isUnder ? cars : both };
-  return (
-    <Stack gap={4.5}>
-      {isUnder ? days : null}
-      <Halves halves={[first, untold]} testID="travel-half" />
-    </Stack>
-  );
-}
-
-/**
- * A wedding's travel once it is read, with every sheet over it.
- *
- *   <TravelBody page={page} travel={travel} />
- */
-export function TravelBody({ page, travel }: TravelBodyProps) {
+/** Every sheet that is opened over the page. */
+function Sheets({ page, travel }: TravelBodyProps) {
   const { id, rights, carRights, cars, open, openTravel, openCars, addPickup } = page;
+  const shared = { projectId: id, journeys: travel.journeys };
   return (
     <>
-      <Parts {...{ page, travel }} />
       <TravelSheets
-        projectId={id}
-        journeys={travel.journeys}
+        {...shared}
         canChange={rights.canChange}
         cars={cars.data}
         onGive={carRights.canAdd && cars.data ? addPickup : undefined}
@@ -115,8 +88,7 @@ export function TravelBody({ page, travel }: TravelBodyProps) {
       />
       {cars.data ? (
         <CarSheets
-          projectId={id}
-          journeys={travel.journeys}
+          {...shared}
           cars={cars.data}
           rights={carRights}
           open={open.cars}
@@ -124,5 +96,37 @@ export function TravelBody({ page, travel }: TravelBodyProps) {
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * A wedding's travel once it is read (ATravel): its days to choose from, a day's flights, trains and drives beside its
+ * cars, and the homes that have not said yet.
+ *
+ *   <TravelBody page={page} travel={travel} />
+ */
+export function TravelBody({ page, travel }: TravelBodyProps) {
+  const { days, day, setDay, carRights } = page;
+  const trips = <Trips {...{ page, travel }} />;
+  return (
+    <Stack gap={5}>
+      {day ? <DayPick {...{ days }} date={day.date} onDay={setDay} testID="travel-days" /> : null}
+      {carRights.canRead ? (
+        <PageColumns
+          look="close"
+          ratio={2.2}
+          main={trips}
+          side={
+            <>
+              <WithoutCar {...{ page, travel }} />
+              <Cars page={page} />
+            </>
+          }
+        />
+      ) : (
+        <Stack gap={9}>{trips}</Stack>
+      )}
+      <Sheets {...{ page, travel }} />
+    </Stack>
   );
 }

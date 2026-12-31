@@ -47,7 +47,13 @@ const show = async (
   await renderWithApi(<GivenNumbersPanel projectId={WEDDING_ID} />, api.fetch);
   return api;
 };
-const row = async (id: string) => within(await screen.findByTestId(`given-${id}`));
+/** A function's whole block of the table, which holds its name's cell. */
+const row = async (id: string) => {
+  const name = await screen.findByTestId(`given-${id}`);
+  const block = name.parent?.parent?.parent;
+  if (!block) throw new Error(`No row for ${id}`);
+  return within(block);
+};
 
 beforeEach(() => {
   setToday(TODAY);
@@ -62,7 +68,8 @@ describe("the numbers for the hotel (AC-09.6)", () => {
     for (const words of [
       "Haldi",
       "2 more now",
-      "20 on 5 Nov, to The hotel, banquets",
+      "20",
+      "5 November, to The hotel, banquets",
       "2 more Jain",
     ]) {
       expect(haldi.getByText(words)).toBeOnTheScreen();

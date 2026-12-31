@@ -1,76 +1,64 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import type { HomesToCallShow, HomeToCall } from "@ampm/core";
-import { Avatar, cn, focusRingStyles, pressableRowStyles, Text } from "@ampm/ui";
+import { ListItem, Stack, Text } from "@ampm/ui";
 
 import { RingButton } from "@/components/ring-button";
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 
-import { homeLine, rowEnd } from "./guest-calls.format";
+import { CHOSEN_A11Y, ChosenMark } from "./chosen-mark";
+import { homeLine, rowEnd, triesWords } from "./guest-calls.format";
 
 export interface CallRowsProps {
   readonly homes: readonly HomeToCall[];
   readonly show: HomesToCallShow;
-  /** Shows one beside the list, or over it. */
+  /** Shows its call beside the list, or over it on a phone. */
   readonly onOpen: (home: HomeToCall) => void;
-  /** The one shown beside the list. */
+  /** The one whose call shows. */
   readonly chosenId: string | undefined;
 }
 
 interface CallRowProps extends Omit<CallRowsProps, "homes" | "chosenId"> {
   readonly home: HomeToCall;
+  readonly isFirst: boolean;
   readonly isChosen: boolean;
   readonly now: Date;
 }
 
-/** Who they are and how often they were called, and why under it, whole on a phone too. */
-function RowWords({ name, line, end }: Readonly<Record<"name" | "line" | "end", string>>) {
-  return (
-    <>
-      <Avatar name={name} />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text weight="extrabold" numberOfLines={1} className="shrink">
-            {name}
-          </Text>
-          <Text weight="bold" tone="muted" className="text-md">
-            {end}
-          </Text>
-        </View>
-        <Text tone="muted" className="text-md">
-          {line}
-        </Text>
-      </View>
-    </>
-  );
-}
-
-function CallRow({ home, show, onOpen, isChosen, now }: CallRowProps) {
-  const { household, to, phone } = home;
+function CallRow({ home, show, onOpen, isFirst, isChosen, now }: CallRowProps) {
+  const { household, to, phone, tries } = home;
   const line = homeLine(home, now);
-  const end = rowEnd(home, show, now);
+  const end = rowEnd(home, { show, isFirst }, now);
+  const called = triesWords(tries);
   return (
-    <View
-      className={cn("flex-row items-center gap-2 rounded-2xl pr-2", isChosen && "bg-surface-inset")}
-    >
-      <Pressable
+    <View className="flex-row items-center gap-3 border-t border-subtle">
+      {isChosen ? <ChosenMark testID="calls-chosen-mark" /> : null}
+      <ListItem
+        tone="plain"
+        title={household.name}
+        titleLines={2}
+        subtitle={line}
+        subtitleLines={4}
+        trailing={
+          <Stack align="end">
+            {end ? <StatusMark {...end} /> : null}
+            <Text tone="muted" className="text-xs">
+              {called}
+            </Text>
+          </Stack>
+        }
         onPress={() => onOpen(home)}
-        accessibilityRole="button"
-        accessibilityLabel={[household.name, line, end].join(". ")}
-        aria-current={isChosen ? "true" : undefined}
-        className={cn(
-          "min-w-0 flex-1 flex-row items-center gap-3.5 rounded-2xl px-3 py-3.5",
-          pressableRowStyles,
-          focusRingStyles,
-        )}
+        accessibilityLabel={[household.name, line, end?.label, called].filter(Boolean).join(". ")}
+        className="min-w-0 flex-1 border-t-0"
         testID={`call-${household.id}`}
-      >
-        <RowWords name={household.name} line={line} end={end} />
-      </Pressable>
+        {...(isChosen ? CHOSEN_A11Y : {})}
+      />
       <RingButton
         name={to ?? household.name}
         phone={phone}
         isSign
+        variant="night"
         testID={`ring-${household.id}`}
       />
     </View>
@@ -78,8 +66,8 @@ function CallRow({ home, show, onOpen, isChosen, now }: CallRowProps) {
 }
 
 /**
- * The homes to call, a row each (Admin-Calls): who they are, why, how often they were called, and the button that rings
- * them. Give it a paper card.
+ * The homes to call, a row each (ACalls): who they are, why, how often they were called, and the button that rings them.
+ * A bar beside its rules marks the one whose call shows.
  *
  *   <CallRows homes={calls.items} show="now" onOpen={choose} chosenId={chosen?.household.id} />
  */
@@ -87,10 +75,11 @@ export function CallRows({ homes, chosenId, ...rest }: CallRowsProps) {
   const now = new Date();
   return (
     <RowList>
-      {homes.map((home) => (
+      {homes.map((home, index) => (
         <CallRow
           key={home.household.id}
           home={home}
+          isFirst={index === 0}
           isChosen={home.household.id === chosenId}
           now={now}
           {...rest}

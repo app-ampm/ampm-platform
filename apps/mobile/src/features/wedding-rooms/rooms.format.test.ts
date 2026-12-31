@@ -2,7 +2,7 @@ import {
   heldStanding,
   keptLine,
   kindHint,
-  releaseLook,
+  releaseFact,
   sleepsLine,
   statusLook,
   stayLine,
@@ -31,10 +31,10 @@ describe("the words for rooms held at a hotel (D-382)", () => {
 
   it("say when the rest go back, louder as the day nears", () => {
     const by = "2027-01-12";
-    expect(releaseLook({ by, standing: "later" }, NOW).label).toBe("Give back by 12 Jan");
-    expect(releaseLook({ by, standing: "soon" }, NOW).tone).toBe("warning");
-    expect(releaseLook({ by, standing: "past" }, NOW)).toEqual({
-      label: "Give-back day passed, 12 Jan",
+    expect(releaseFact({ by, standing: "later" }, NOW)).toEqual({ day: "12 January", look: null });
+    expect(releaseFact({ by, standing: "soon" }, NOW).look?.tone).toBe("warning");
+    expect(releaseFact({ by, standing: "past" }, NOW).look).toEqual({
+      label: "That day has passed",
       tone: "danger",
     });
   });

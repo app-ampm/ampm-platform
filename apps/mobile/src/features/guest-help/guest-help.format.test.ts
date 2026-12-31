@@ -1,10 +1,10 @@
 import {
-  helpChip,
+  helpEnd,
   helpLine,
   helpTitle,
-  holderWords,
   likeWords,
   linkWords,
+  reachWords,
   timesWords,
   underLine,
   waited,
@@ -12,33 +12,36 @@ import {
 import { AMAN_ID, changeCall, linkCall, notFoundCall } from "./guest-help.test-utils";
 
 const AMAN = { id: AMAN_ID, name: "Aman Verma" };
+const NOW = new Date("2026-11-05T09:10:00.000Z");
 
 describe("the words of guest help", () => {
-  it("says over the page how many wait", () => {
-    expect(helpTitle(undefined)).toBe("Guest help");
-    expect(helpTitle({ open: 0, yours: 0 })).toBe("No guest needs help");
-    expect(helpTitle({ open: 1, yours: 0 })).toBe("One guest needs help");
-    expect(helpTitle({ open: 4, yours: 1 })).toBe("Four guests need help");
+  it("says over an open one who it is and what they need", () => {
+    expect(helpTitle(notFoundCall())).toBe("We couldn’t find Vikram Das");
+    expect(helpTitle(linkCall)).toBe("Sunita Rao needs a new link");
+    expect(helpTitle(changeCall())).toBe("Rohan Kapoor asks for a change");
+    expect(helpTitle(changeCall({ kind: "question" }))).toBe("Rohan Kapoor has a question");
   });
 
-  it("says what each needs, in their own words where they wrote any", () => {
+  it("lists each by their own words where they wrote any, over who wrote them", () => {
     expect(helpLine(changeCall())).toBe("Meera can’t come to the Haldi after all.");
-    expect(helpLine(notFoundCall())).toBe("They couldn’t find their invitation");
-    expect(helpLine(linkCall)).toBe("Their link has stopped working");
+    expect(underLine(changeCall())).toBe("Rohan Kapoor");
+    expect(helpLine(notFoundCall())).toBe("We couldn’t find Vikram Das");
+    expect(underLine(notFoundCall())).toBe("Asked twice, from the groom’s side’s link");
+    expect(underLine(linkCall)).toBe("From the groom’s side’s link");
   });
 
-  it("says who has it, and nobody while nobody does", () => {
-    expect(holderWords(notFoundCall(), AMAN_ID)).toBeNull();
+  it("says who has it and since when, or how and when it was settled", () => {
+    const nobody = { label: "Nobody has it", tone: "danger", under: "3 hours" };
+    expect(helpEnd(notFoundCall(), AMAN_ID, NOW)).toEqual(nobody);
     const taken = notFoundCall({ takenBy: AMAN });
-    expect(underLine(taken, AMAN_ID)).toBe("Vikram Das. With you");
-    expect(underLine(taken, "somebody else")).toBe("Vikram Das. With Aman");
-  });
-
-  it("says how each stands", () => {
-    expect(helpChip(notFoundCall()).label).toBe("Waiting");
-    expect(helpChip(notFoundCall({ takenBy: AMAN })).label).toBe("Being helped");
-    expect(helpChip(notFoundCall({ takenBy: AMAN, status: "resolved" })).label).toBe("Sorted");
-    expect(helpChip(notFoundCall({ status: "closed" })).label).toBe("Closed");
+    expect(helpEnd(taken, AMAN_ID, NOW).label).toBe("With you");
+    expect(helpEnd(taken, "somebody else", NOW).label).toBe("With Aman");
+    const resolvedAt = "2026-11-04T07:00:00.000Z";
+    const sorted = { label: "Sorted", tone: "success", under: "4 November" };
+    expect(helpEnd(notFoundCall({ status: "resolved", resolvedAt }), AMAN_ID, NOW)).toEqual(sorted);
+    expect(helpEnd(notFoundCall({ status: "closed", resolvedAt }), AMAN_ID, NOW).label).toBe(
+      "Closed",
+    );
   });
 
   it("tells two households of one name apart", () => {
@@ -47,16 +50,30 @@ describe("the words of guest help", () => {
     expect(byName).toBe("Vikram Iyer. 1 person, bride’s side");
   });
 
-  it("says which link they came from, how often they asked and how long ago", () => {
-    expect(linkWords(notFoundCall())).toBe("The groom’s side’s link");
-    expect(linkWords(notFoundCall({ link: { scope: "wedding", side: null } }))).toBe(
-      "The wedding’s link",
+  it("says how to reach them, by the way they asked for", () => {
+    expect(reachWords(notFoundCall())).toBe(
+      "They gave +911234567001 and came from the groom’s side’s link.",
     );
-    expect(linkWords(changeCall())).toBe("Their own link");
-    expect([1, 2, 5].map(timesWords)).toEqual(["Once", "Twice", "5 times"]);
-    const now = new Date("2026-11-05T09:10:00.000Z");
-    expect(waited(notFoundCall(), now)).toBe("3 h");
+    expect(reachWords(notFoundCall({ phone: null }))).toBe(
+      "They came from the groom’s side’s link.",
+    );
+    expect(reachWords(changeCall())).toBe("+911234567001. They’d like a WhatsApp message.");
+    expect(reachWords(changeCall({ answerBy: "email" }))).toBe(
+      "rohan@example.com. They’d like an email.",
+    );
+  });
+
+  it("says which link they came from, how often they asked and how long ago", () => {
+    expect(linkWords(notFoundCall({ link: { scope: "wedding", side: null } }))).toBe(
+      "the wedding’s link",
+    );
+    expect(linkWords(changeCall())).toBe("their own link");
+    expect([1, 2, 5].map(timesWords)).toEqual(["once", "twice", "5 times"]);
+    const wait = (createdAt: string) => waited({ createdAt }, NOW);
+    expect(wait("2026-11-05T06:00:00.000Z")).toBe("3 hours");
+    expect(wait("2026-11-05T09:09:00.000Z")).toBe("1 minute");
+    expect(wait("2026-11-03T06:00:00.000Z")).toBe("2 days");
     // A server a second ahead of this device is not a wait of less than nothing.
-    expect(waited(notFoundCall({ createdAt: "2026-11-05T09:10:30.000Z" }), now)).toBe("0 min");
+    expect(wait("2026-11-05T09:10:30.000Z")).toBe("Just now");
   });
 });

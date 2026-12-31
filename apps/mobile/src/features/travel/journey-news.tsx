@@ -1,5 +1,7 @@
 import type { Journey } from "@ampm/core";
-import { Row, StatusChip } from "@ampm/ui";
+import { Row } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { newsOf } from "./travel.format";
 
@@ -19,16 +21,9 @@ export function JourneyNews({ journeys, className }: JourneyNewsProps) {
   const news = newsOf(journeys);
   if (news.length === 0) return null;
   return (
-    <Row gap={2} align="center" wrap className={className}>
+    <Row gap={3} align="center" wrap className={className}>
       {news.map(({ key, label, tone }) => (
-        <StatusChip
-          key={key}
-          label={label}
-          tone={tone}
-          size="sm"
-          icon={key === "here" ? "check" : "clock"}
-          className="self-center"
-        />
+        <StatusMark key={key} label={label} tone={tone} />
       ))}
     </Row>
   );

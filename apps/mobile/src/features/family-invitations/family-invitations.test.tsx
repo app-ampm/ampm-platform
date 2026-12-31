@@ -67,7 +67,8 @@ describe.each([390, 1280])("the invitations of a wedding (AInvites), at %i wide"
   it("say of every one that it waits for their yes, and open it", async () => {
     await show();
     const when = within(await screen.findByTestId("invitations-when"));
-    expect(when.getByText("After your yes")).toBeOnTheScreen();
+    // Their versions come after the list itself.
+    expect(await when.findByText("After your yes")).toBeOnTheScreen();
     expect(when.getByText("Not sent yet")).toBeOnTheScreen();
     // Read aloud as it is shown, and without a full stop in the middle.
     expect(when.getByRole("link", { name: /^Save the date, WhatsApp, .*, Not sent yet$/ })).toBe(

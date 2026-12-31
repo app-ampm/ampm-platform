@@ -1,9 +1,7 @@
 import { View } from "react-native";
 
 import type { GuestImportColumn } from "@ampm/core";
-import { Callout, Select, Stack, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
+import { Callout, Section, Select, Stack, Text } from "@ampm/ui";
 
 import { LEAVE_OUT, withChoice, type ColumnChoice } from "./guest-import-form";
 import {
@@ -21,14 +19,14 @@ const CHOICE = "md:w-60 lg:w-64";
 function Headings() {
   return (
     <View className="hidden pb-1 md:flex md:flex-row md:gap-4" aria-hidden>
-      <Text tone="muted" weight="bold" className={`text-md ${NAME}`}>
-        In the file
+      <Text tone="muted" className={`text-sm ${NAME}`}>
+        In your file
       </Text>
-      <Text tone="muted" weight="bold" className="flex-1 text-md">
+      <Text tone="muted" className="flex-1 text-sm">
         First rows
       </Text>
-      <Text tone="muted" weight="bold" className={`text-md ${CHOICE}`}>
-        Is this
+      <Text tone="muted" className={`text-sm ${CHOICE}`}>
+        What it is
       </Text>
     </View>
   );
@@ -50,14 +48,14 @@ function ColumnRow({ column, choice, options, onChoose }: ColumnRowProps) {
       className="gap-2 border-t border-subtle py-3.5 md:flex-row md:items-center md:gap-4"
       testID={`guest-import-column-${index}`}
     >
-      <Text weight="extrabold" className={NAME}>
+      <Text weight="semibold" tone="primary" className={`text-md ${NAME}`}>
         {header}
       </Text>
-      <Text numberOfLines={2} className="min-w-0 md:flex-1">
+      <Text numberOfLines={2} className="min-w-0 text-md md:flex-1">
         {samplesWords(column)}
       </Text>
       {kind === "identity" ? (
-        <Text weight="bold" className={CHOICE}>
+        <Text tone="muted" className={`text-md ${CHOICE}`}>
           {neverTakenWords(header)}
         </Text>
       ) : (
@@ -106,7 +104,7 @@ function SheetPick({ form }: { readonly form: OpenImportForm }) {
 }
 
 /**
- * The second step: what each column of the file is (Admin-GuestImport). What a header says is chosen already; one of
+ * The second step: what each column of the file is (AGuestImport). What a header says is chosen already; one of
  * identity numbers has nothing to choose, and one about allergies is left out until somebody says it is that.
  *
  *   <ImportColumnsPanel form={form} />
@@ -115,7 +113,7 @@ export function ImportColumnsPanel({ form }: { readonly form: OpenImportForm }) 
   const { opened, draft, setDraft, hasNames } = form;
   const options = columnOptions(opened.file);
   return (
-    <Panel title="Match the columns" testID="guest-import-columns">
+    <Section title="Match the columns" testID="guest-import-columns">
       <SheetPick form={form} />
       {hasNames ? null : (
         <Callout kind="warning" testID="guest-import-no-names">
@@ -124,7 +122,7 @@ export function ImportColumnsPanel({ form }: { readonly form: OpenImportForm }) 
       )}
       <Stack gap={0}>
         <Headings />
-        <View role="list">
+        <View role="list" className="border-b border-subtle">
           {opened.file.columns.map((column) => (
             <ColumnRow
               key={column.index}
@@ -136,6 +134,6 @@ export function ImportColumnsPanel({ form }: { readonly form: OpenImportForm }) 
           ))}
         </View>
       </Stack>
-    </Panel>
+    </Section>
   );
 }

@@ -50,28 +50,34 @@ beforeEach(() => {
 
 describe("the rooms held for a wedding (TW-55, D-382)", () => {
   it("lead to who sleeps where, for whoever may read it", async () => {
-    await renderWithApi(page, roomsApi(teamMe("HT")).fetch);
+    const view = await renderWithApi(page, roomsApi(teamMe("HT")).fetch);
     await press("rooms-board");
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/guests/rooms",
       params: { wedding: weddingFixture().id },
     });
+    await view.unmount();
     await renderWithApi(page, roomsApi(teamMe("FA")).fetch);
-    expect(await screen.findByRole("header", { name: "Rooms held" })).toBeOnTheScreen();
+    // Its title stands there before the rooms do, and is drawn again with them.
+    expect(await screen.findByTestId("wedding-rooms")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Rooms held" })).toBeOnTheScreen();
     expect(screen.queryByTestId("rooms-board")).toBeNull();
   });
 
   it.each([1440, 390])("stand by hotel, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, roomsApi(leadMe(), { hotels: [LAKE, FORT] }).fetch);
-    expect(await screen.findByRole("header", { name: "Rooms held" })).toBeOnTheScreen();
+    expect(await screen.findByTestId("wedding-rooms")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Rooms held" })).toBeOnTheScreen();
     expect(
-      screen.getByText("35 rooms on the fullest night, for 70 people. 12 more asked for."),
+      await screen.findByText(
+        /35 rooms on the fullest night, for 70 people\. 12 more asked for\.$/,
+      ),
     ).toBeOnTheScreen();
     for (const text of [
       "Heritage room",
       "Contract signed",
-      "Give back by 12 Jan",
+      "12 January",
       "35 rooms, 5 given back",
       "11 to 15 February 2027, 4 nights",
       "The ground floor is kept for grandparents.",
@@ -85,7 +91,7 @@ describe("the rooms held for a wedding (TW-55, D-382)", () => {
 
   it("show what AMPM pays to those who may read it alone", async () => {
     const view = await renderWithApi(page, roomsApi(leadMe()).fetch);
-    expect(await screen.findByText("AMPM pays ₹9,500 a room a night")).toBeOnTheScreen();
+    expect(await screen.findByText("₹9,500 a room a night")).toBeOnTheScreen();
     // The Project Manager reads it and does not set it.
     expect(screen.queryByTestId(`rooms-${SIGNED.id}-our-rate`)).toBeNull();
     await view.unmount();
@@ -93,7 +99,8 @@ describe("the rooms held for a wedding (TW-55, D-382)", () => {
     const api = roomsApi(teamMe("HL"));
     await renderWithApi(page, api.fetch);
     expect(await screen.findByText("Heritage room")).toBeOnTheScreen();
-    expect(screen.queryByText(/AMPM pays/)).toBeNull();
+    expect(screen.queryByText("We pay")).toBeNull();
+    expect(screen.queryByText(/9,500/)).toBeNull();
     expect(api.sent.map(({ path }) => path)).not.toContain(`${ROOMS}/our-rates`);
     for (const testID of ["rooms-add", `rooms-${SIGNED.id}-change`]) {
       expect(screen.queryByTestId(testID)).toBeNull();

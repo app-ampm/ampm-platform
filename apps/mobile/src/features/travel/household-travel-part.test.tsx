@@ -5,7 +5,7 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { carsFixture } from "../cars/cars.test-utils";
 import { renderWithApi, TODAY, WEDDING_ID, written } from "../guests/guests.test-utils";
 import { teamMe } from "../rooming/rooming.test-utils";
-import { HouseholdTravelPanel } from "./household-travel-panel";
+import { HouseholdTravelPart } from "./household-travel-part";
 import {
   GOING_HOME,
   homeFixture,
@@ -24,10 +24,7 @@ jest.mock("expo-router", () => ({
 async function show(home = homeFixture(), canWrite = true, cars?: WeddingCars) {
   const api = travelApi(teamMe("RG"), { homes: { [RAOS.id]: home }, ...(cars && { cars }) });
   const household = { ...RAOS, projectId: WEDDING_ID };
-  await renderWithApi(
-    <HouseholdTravelPanel household={household} canWrite={canWrite} />,
-    api.fetch,
-  );
+  await renderWithApi(<HouseholdTravelPart household={household} canWrite={canWrite} />, api.fetch);
   return api;
 }
 

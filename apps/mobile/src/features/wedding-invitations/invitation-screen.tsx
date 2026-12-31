@@ -4,6 +4,7 @@ import { useInvitation, useMe } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { EmptyState, QueryErrorState } from "@ampm/ui";
 
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { PartLoading, WeddingPartScreen } from "@/features/weddings/wedding-part-screen";
 import { weddingInvitationsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -11,6 +12,8 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { InvitationPage } from "./invitation-page";
 import { useInvitationPermissions } from "./use-invitation-permissions";
 
+/** What the page is called until the invitation's own name is known. */
+const TITLE = "Invitation";
 const SIGN_IN = "Sign in to view this invitation";
 const NOT_FOUND = {
   title: "We couldn’t find this invitation",
@@ -22,12 +25,12 @@ interface InvitationBodyProps {
   readonly invitationId: string;
 }
 
-function InvitationBody({ wedding, invitationId }: InvitationBodyProps) {
+/** What the page says until there is an invitation to show, or because there is none. */
+function NoInvitation({ wedding, invitationId }: InvitationBodyProps) {
   const { canOpen } = useInvitationPermissions(wedding);
   const isKnown = useMe().data !== undefined;
   const invitation = useInvitation({ projectId: wedding.id, invitationId }, { enabled: canOpen });
   const goToSignIn = useGoToSignIn();
-  if (invitation.data) return <InvitationPage wedding={wedding} invitation={invitation.data} />;
   if (invitation.isError) {
     return (
       <QueryErrorState
@@ -40,7 +43,19 @@ function InvitationBody({ wedding, invitationId }: InvitationBodyProps) {
     );
   }
   if (!isKnown || canOpen) return <PartLoading testID="invitation-loading" />;
-  return <EmptyState {...NOT_FOUND} testID="invitation-none" />;
+  return <EmptyState icon="mail" {...NOT_FOUND} testID="invitation-none" />;
+}
+
+function InvitationBody({ wedding, invitationId }: InvitationBodyProps) {
+  const { canOpen } = useInvitationPermissions(wedding);
+  const invitation = useInvitation({ projectId: wedding.id, invitationId }, { enabled: canOpen });
+  if (invitation.data) return <InvitationPage wedding={wedding} invitation={invitation.data} />;
+  return (
+    <>
+      <WeddingHead wedding={wedding} section="invitations" record={TITLE} />
+      <NoInvitation wedding={wedding} invitationId={invitationId} />
+    </>
+  );
 }
 
 export interface InvitationScreenProps {
@@ -61,13 +76,14 @@ export function InvitationScreen({ projectId, invitationId, tabBar }: Invitation
     <WeddingPartScreen
       projectId={projectId}
       section="invitations"
-      title="Invitation"
+      title={TITLE}
       home={weddingInvitationsHref(projectId)}
       backLabel="Back to the invitations"
       signIn={SIGN_IN}
       notFound={NOT_FOUND}
       tabBar={tabBar}
       testID="invitation-page"
+      hasOwnHead
     >
       {(wedding) => <InvitationBody wedding={wedding} invitationId={invitationId} />}
     </WeddingPartScreen>

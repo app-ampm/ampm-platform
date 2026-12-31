@@ -62,7 +62,7 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
 
 /**
  * A phone's table (AmClients, AmHotelsTeam): each row a block led by its first column (the record's name, or the event's
- * time), then every other column as a muted label over its value, two beside each other. Nothing runs off
+ * time), then every other column as a muted label over its value, two beside each other. A rule over the first and between them. Nothing runs off
  * the screen's edge, where a sideways-scrolling table showed only its first two columns (audit log,
  * configuration). A cell that holds a button of its own is at the block's foot. Internal to the DataTable.
  */
@@ -73,7 +73,7 @@ export function DataTableStacked<Row>({
   ...row
 }: StackedProps<Row>) {
   return (
-    <View testID="data-table-stacked">
+    <View className="border-t border-subtle" testID="data-table-stacked">
       <LongRows
         rows={rows}
         keyExtractor={keyExtractor}

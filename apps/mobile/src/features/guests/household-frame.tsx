@@ -62,8 +62,8 @@ export function HouseholdFrame(props: HouseholdFrameProps) {
         />
       ) : (
         <Stack gap={4.5} testID="household-loading">
-          <Skeleton className="h-64 w-full rounded-3xl" />
-          <Skeleton className="h-36 w-full rounded-3xl" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-36 w-full" />
         </Stack>
       )}
     </Screen>

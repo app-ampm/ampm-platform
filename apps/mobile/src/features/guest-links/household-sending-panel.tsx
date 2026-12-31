@@ -23,7 +23,9 @@ function Messages({ household: { id: householdId, projectId } }: HouseholdSendin
   }
   return (
     <Stack gap={2} testID="household-sent">
-      <Text weight="bold">What they were sent</Text>
+      <Text weight="semibold" tone="primary">
+        What they were sent
+      </Text>
       {messages.items.length === 0 ? (
         <Text tone="muted" className="text-md">
           Nothing yet.

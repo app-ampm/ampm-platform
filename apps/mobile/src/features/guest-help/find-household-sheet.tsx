@@ -4,6 +4,7 @@ import { useGuests } from "@ampm/api-client";
 import type { GuestListItem } from "@ampm/core";
 import { ListItem, QueryErrorState, Sheet, Skeleton, Stack, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { SearchField } from "@/components/search-field";
 import { guestName } from "@/features/guests/guests.format";
 
@@ -40,10 +41,11 @@ function Found({ projectId, search, onClose, onFound }: FoundProps) {
   if (guests.isPending) return <Skeleton className="h-24 w-full" />;
   if (guests.items.length === 0) return <Text>Nobody on the list by that name or number.</Text>;
   return (
-    <Stack gap={2}>
+    <RowList>
       {householdsOf(guests.items).map((household) => (
         <ListItem
           key={household.id}
+          tone="plain"
           title={household.name}
           subtitle={household.detail}
           onPress={() => {
@@ -53,7 +55,7 @@ function Found({ projectId, search, onClose, onFound }: FoundProps) {
           testID={`help-found-${household.id}`}
         />
       ))}
-    </Stack>
+    </RowList>
   );
 }
 

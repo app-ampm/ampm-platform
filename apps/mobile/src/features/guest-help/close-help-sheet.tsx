@@ -49,7 +49,13 @@ function CloseBody({ projectId, item, onClose }: CloseProps) {
         maxLength={GUEST_HELP_NOTE_MAX}
         testID="help-close-why"
       />
-      <Button fullWidth loading={close.isPending} onPress={submit} testID="help-close-submit">
+      <Button
+        size="lg"
+        fullWidth
+        loading={close.isPending}
+        onPress={submit}
+        testID="help-close-submit"
+      >
         Close it
       </Button>
     </Stack>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { indiaDay, type RoomOnBoard } from "@ampm/core";
+import { useLayoutAt } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { useMinute } from "@/features/inbox/use-minute";
@@ -15,6 +16,8 @@ export interface HomeRoomsProps {
   readonly rooms: readonly RoomOnBoard[];
   /** What else is said of where they stay, under the rooms. */
   readonly more?: readonly FactRow[] | undefined;
+  /** `wide` has each room's number beside who sleeps in it from 768, for the middle of a page. */
+  readonly look?: "wide" | undefined;
 }
 
 /**
@@ -23,10 +26,11 @@ export interface HomeRoomsProps {
  *
  *   <HomeRooms projectId={projectId} rooms={stay.rooms} />
  */
-export function HomeRooms({ projectId, rooms, more = [] }: HomeRoomsProps) {
+export function HomeRooms({ projectId, rooms, more = [], look }: HomeRoomsProps) {
   const [atDesk, setAtDesk] = useState<RoomOnBoard | null>(null);
   const mayCheckIn = useMayCheckIn(projectId);
   const now = useMinute();
+  const isStacked = !useLayoutAt("md") || look !== "wide";
   const today = indiaDay(now);
   const facts = rooms.map((room) => ({
     ...roomFact(room, now),
@@ -36,7 +40,7 @@ export function HomeRooms({ projectId, rooms, more = [] }: HomeRoomsProps) {
   }));
   return (
     <>
-      <FactRows isStacked items={[...facts, ...more]} />
+      <FactRows isStacked={isStacked} items={[...facts, ...more]} />
       {mayCheckIn ? (
         <RoomCheckInSheet projectId={projectId} room={atDesk} onClose={() => setAtDesk(null)} />
       ) : null}

@@ -101,7 +101,6 @@ function Actions({ projectId, leaving, ticked, onClose }: ActionsProps) {
     <Stack gap={2}>
       <Button
         fullWidth
-        icon="check"
         loading={isPending}
         disabled={nobody}
         onPress={() => say(leaving, ticked, "left")}
@@ -146,7 +145,7 @@ function OpenSheet(props: OpenProps & { readonly isOpen: boolean }) {
       }
       testID="leaving-sheet"
     >
-      <Stack gap={3}>
+      <Stack gap={5}>
         <WhoLeaves
           leaving={leaving}
           ticked={isChoice ? ticked : null}
@@ -154,7 +153,7 @@ function OpenSheet(props: OpenProps & { readonly isOpen: boolean }) {
           onTakeBack={canMark ? (person) => say(leaving, [person], null) : undefined}
         />
         <FactRows items={facts} />
-        {leaving.journey?.notes ? <Text tone="muted">{leaving.journey.notes}</Text> : null}
+        {leaving.journey?.notes ? <Text className="text-md">{leaving.journey.notes}</Text> : null}
         <Elsewhere {...props} />
       </Stack>
     </Sheet>

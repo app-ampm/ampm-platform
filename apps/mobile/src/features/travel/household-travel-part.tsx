@@ -8,10 +8,9 @@ import {
   type Journey,
   type TravelDirection,
 } from "@ampm/core";
-import { Button, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { useCarPermissions } from "@/features/cars/use-car-permissions";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -24,7 +23,7 @@ import { TravelSheets, type TravelSheet } from "./travel-sheets";
 const TITLE = "How they travel";
 const BOTH = ["arrival", "departure"] as const satisfies readonly TravelDirection[];
 
-export interface HouseholdTravelPanelProps {
+export interface HouseholdTravelPartProps {
   readonly household: Pick<Household, "id" | "projectId" | "name">;
   /** Write down how they come and go home. */
   readonly canWrite: boolean;
@@ -38,13 +37,14 @@ interface EditProps {
 function EditJourney({ journey, onPress }: EditProps) {
   return (
     <Button
-      variant="secondary"
+      variant="link"
       size="sm"
-      icon="edit"
       onPress={onPress}
       accessibilityLabel={`Change ${journeyName(journey)}`}
       testID={`journey-edit-${journey.id}`}
-    />
+    >
+      Change
+    </Button>
   );
 }
 
@@ -59,10 +59,8 @@ function AddJourneys({ travel, onAdd }: AddJourneysProps) {
   return untold.map((direction) => (
     <Button
       key={direction}
-      variant="secondary"
+      variant="link"
       size="sm"
-      icon="plus"
-      className="self-start"
       onPress={() => onAdd(direction)}
       testID={`household-travel-add-${direction}`}
     >
@@ -71,13 +69,14 @@ function AddJourneys({ travel, onAdd }: AddJourneysProps) {
   ));
 }
 
-interface TravelReadProps extends HouseholdTravelPanelProps {
+interface TravelReadProps extends HouseholdTravelPartProps {
   readonly travel: HouseholdTravel;
 }
 
 function TravelRead({ household, canWrite, travel }: TravelReadProps) {
   const [open, setOpen] = useState<TravelSheet | null>(null);
   const link = usePageLink();
+  const isPhone = !useLayoutAt("md");
   const { id, projectId, name } = household;
   const { canRead } = useCarPermissions(undefined);
   const cars = useWeddingCars(projectId, { enabled: canRead }).data;
@@ -94,38 +93,40 @@ function TravelRead({ household, canWrite, travel }: TravelReadProps) {
     })),
   );
   return (
-    <Panel title={TITLE} testID="household-travel">
+    <Stack gap={3} testID="household-travel">
       {facts.length === 0 ? <Text tone="muted">They have not said how they come.</Text> : null}
-      <FactRows isStacked items={facts} />
-      {canWrite ? <AddJourneys travel={travel} onAdd={(way) => edit(way, null)} /> : null}
-      <Button
-        variant="link"
-        size="sm"
-        className="self-start"
-        {...link(travelHref(projectId))}
-        testID="household-travel-all"
-      >
-        See everybody’s travel
-      </Button>
+      <FactRows isStacked={isPhone} items={facts} />
+      <Row gap={6} wrap>
+        {canWrite ? <AddJourneys travel={travel} onAdd={(way) => edit(way, null)} /> : null}
+        <Button
+          variant="link"
+          size="sm"
+          {...link(travelHref(projectId))}
+          testID="household-travel-all"
+        >
+          See everybody’s travel
+        </Button>
+      </Row>
       <TravelSheets
         {...{ projectId, open }}
         journeys={travel.journeys}
         canChange={canWrite}
         onOpen={setOpen}
       />
-    </Panel>
+    </Stack>
   );
 }
 
 /**
- * How a household comes and goes home (TW-51, D-386), with the way to write it down.
+ * How a household comes and goes home (AHouseTeam's "Travel and rooms", D-386), with the way to write it down: under the
+ * page's own heading.
  *
- *   {travel.canRead ? <HouseholdTravelPanel household={household} canWrite={travel.canWrite} /> : null}
+ *   {travel.canRead ? <HouseholdTravelPart household={household} canWrite={travel.canWrite} /> : null}
  */
-export function HouseholdTravelPanel({ household, canWrite }: HouseholdTravelPanelProps) {
+export function HouseholdTravelPart({ household, canWrite }: HouseholdTravelPartProps) {
   const travel = useHouseholdTravel(household.projectId, household.id);
   return (
-    <PartGate title={TITLE} query={travel} testID="household-travel">
+    <PartGate title={TITLE} query={travel} testID="household-travel" isPlain>
       {(read) => <TravelRead household={household} canWrite={canWrite} travel={read} />}
     </PartGate>
   );

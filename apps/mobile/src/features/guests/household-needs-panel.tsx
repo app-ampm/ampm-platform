@@ -2,10 +2,9 @@ import { useState } from "react";
 
 import { useHouseholdNeeds, useWriteGuestNeeds } from "@ampm/api-client";
 import { GUEST_NEEDS_MAX, type Guest, type GuestNeeds, type Household } from "@ampm/core";
-import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Input, InternalPanel, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
 import { PartGate } from "@/components/part-gate";
@@ -89,6 +88,25 @@ function NeedsSheet(props: NeedsSheetProps) {
   );
 }
 
+interface ChangeNeedsProps {
+  readonly person: PersonsNeeds;
+  readonly onPress: () => void;
+}
+
+function ChangeNeeds({ person: { guest, needs }, onPress }: ChangeNeedsProps) {
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      onPress={onPress}
+      accessibilityLabel={`What ${guestName(guest)} needs`}
+      testID={`needs-${guest.id}`}
+    >
+      {needsWords(needs) === null ? "Write it down" : "Change"}
+    </Button>
+  );
+}
+
 interface NeedsListProps extends HouseholdNeedsPanelProps {
   readonly told: readonly GuestNeeds[];
 }
@@ -96,15 +114,18 @@ interface NeedsListProps extends HouseholdNeedsPanelProps {
 function NeedsList({ household, canWrite, told }: NeedsListProps) {
   const [opened, setOpened] = useState<PersonsNeeds | null>(null);
   const shown = useLast(opened);
-  const people = household.guests.map((guest) => ({
+  const everyone = household.guests.map((guest) => ({
     guest,
     needs: told.find(({ guestId }) => guestId === guest.id),
   }));
+  // Somebody with nothing is only there to have it written down.
+  const people = canWrite ? everyone : everyone.filter(({ needs }) => needsWords(needs) !== null);
   return (
-    <Panel title="Allergies and access" testID="household-needs">
-      <Text tone="muted" className="text-md">
-        Few of the team read this. Clients never do.
-      </Text>
+    <InternalPanel
+      label="Allergies and access. Few of the team read this. Clients never do."
+      testID="household-needs"
+    >
+      {people.length === 0 ? <Text tone="muted">Nobody told us of any.</Text> : null}
       <FactRows
         isStacked
         items={people.map((person) => ({
@@ -112,14 +133,7 @@ function NeedsList({ household, canWrite, told }: NeedsListProps) {
           label: guestName(person.guest),
           value: needsWords(person.needs),
           trailing: canWrite ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              icon="edit"
-              onPress={() => setOpened(person)}
-              accessibilityLabel={`What ${guestName(person.guest)} needs`}
-              testID={`needs-${person.guest.id}`}
-            />
+            <ChangeNeeds person={person} onPress={() => setOpened(person)} />
           ) : undefined,
         }))}
       />
@@ -129,7 +143,7 @@ function NeedsList({ household, canWrite, told }: NeedsListProps) {
         isOpen={opened !== null}
         onClose={() => setOpened(null)}
       />
-    </Panel>
+    </InternalPanel>
   );
 }
 

@@ -1,41 +1,55 @@
-import { useHousehold, useHouseholdCalls } from "@ampm/api-client";
-import { formatDay, type Household } from "@ampm/core";
-import { Button, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Linking } from "react-native";
 
-import { RingButton } from "@/components/ring-button";
+import { useHousehold, useHouseholdCalls } from "@ampm/api-client";
+import { formatNearDay, type Household } from "@ampm/core";
+import { Button, SectionError, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+
 import { FactRows } from "@/components/fact-rows";
 import { householdHref, LANGUAGE_WORDS } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { firstNameOf } from "@/features/wedding-requests/queue.format";
+import { telUrl } from "@/lib/contact-links";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { CallFields, type CallFieldsProps } from "./call-fields";
 import { callLines, whomToRing } from "./guest-calls.format";
 
-/** Whom to ask for, the number, and the language they read; and the way to their page. */
-function Whom({ household }: { readonly household: Household }) {
-  const link = usePageLink();
-  const { name, phone } = whomToRing(household);
+/** Rings them in the device's own dialler, across the card (ACalls); nothing where there is no number. */
+function RingThem({ name, phone }: { readonly name: string; readonly phone: string | null }) {
+  const toast = useToast();
+  const url = telUrl(phone);
+  if (url === null) return null;
+  const ring = (): void => {
+    Linking.openURL(url).catch(() =>
+      toast.show({ title: "This device can’t make calls", tone: "danger" }),
+    );
+  };
   return (
-    <Stack gap={1.5}>
-      <Row gap={3} justify="between">
-        <Text className="min-w-0 flex-1">
-          {`Ask for ${name ?? household.name}. `}
-          <Text weight="bold" selectable>
-            {phone ?? "No number yet"}
-          </Text>
-          {`. They read ${LANGUAGE_WORDS[household.language]}.`}
+    <Button
+      variant="secondary"
+      fullWidth
+      onPress={ring}
+      accessibilityLabel={`Call ${name}`}
+      testID="call-ring"
+    >
+      {`Call ${firstNameOf(name)}`}
+    </Button>
+  );
+}
+
+/** Whom to ask for, in which language, and the number. */
+function Whom({ household }: { readonly household: Household }) {
+  const { name, phone } = whomToRing(household);
+  const who = name ?? household.name;
+  return (
+    <Stack gap={4}>
+      <Text>
+        {`Ask for ${who}, in ${LANGUAGE_WORDS[household.language]}. `}
+        <Text weight="semibold" selectable>
+          {phone ?? "No number yet"}
         </Text>
-        <RingButton name={name ?? household.name} phone={phone} testID="call-ring" />
-      </Row>
-      <Button
-        variant="link"
-        size="sm"
-        {...link(householdHref(household.projectId, household.id))}
-        className="self-start"
-        testID="call-household"
-      >
-        See the household
-      </Button>
+      </Text>
+      <RingThem name={who} phone={phone} />
     </Stack>
   );
 }
@@ -47,17 +61,35 @@ function CallsBefore({ household }: { readonly household: Household }) {
   if (items.length === 0) return null;
   const now = new Date();
   return (
-    <Stack gap={1.5}>
-      <Text variant="label">Calls so far</Text>
+    <Stack gap={2.5}>
+      <Text variant="subheading" accessibilityRole="header">
+        Calls so far
+      </Text>
       <FactRows
+        isNarrow
         items={items.map((call) => ({
           key: call.id,
-          label: formatDay(call.calledAt),
+          label: formatNearDay(call.calledAt, now),
           ...callLines(call, now),
         }))}
         testID="calls-before"
       />
     </Stack>
+  );
+}
+
+function SeeHousehold({ household: { projectId, id } }: { readonly household: Household }) {
+  const link = usePageLink();
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      {...link(householdHref(projectId, id))}
+      className="self-start"
+      testID="call-household"
+    >
+      See the household
+    </Button>
   );
 }
 
@@ -67,7 +99,7 @@ export interface HomeCallProps extends Omit<CallFieldsProps, "household"> {
 }
 
 /**
- * One home on the phone (Admin-Calls): whom to ask for, then what they say, for whoever writes calls down; and the calls
+ * One home on the phone (ACalls): whom to ask for, then what they say, for whoever writes calls down; and the calls
  * before it.
  *
  *   <HomeCall key={id} projectId={projectId} householdId={id} saveLabel="Save" onSaved={close} />
@@ -77,12 +109,13 @@ export function HomeCall({ projectId, householdId, ...fields }: HomeCallProps) {
   const household = useHousehold(projectId, householdId);
   if (household.data) {
     return (
-      <Stack gap={4.5}>
+      <Stack gap={5}>
         <Whom household={household.data} />
         {calls.canWrite ? (
           <CallFields key={householdId} household={household.data} {...fields} />
         ) : null}
         <CallsBefore household={household.data} />
+        <SeeHousehold household={household.data} />
       </Stack>
     );
   }

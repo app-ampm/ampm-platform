@@ -1,7 +1,7 @@
 import type { InvitationDetail, MeResponse } from "@ampm/core";
 
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { fireEvent, screen, waitFor } from "../../test/render";
 import { pictureFixture } from "../wedding-designs/wedding-designs.test-utils";
 import { ON_IT } from "../wedding-functions/wedding-functions.test-utils";
 import {
@@ -74,11 +74,12 @@ describe("one invitation of a wedding (TW-41, D-338)", () => {
     mockWindow.width = width;
     await renderWithApi(pageOf(WITH_FAMILY), invitationsApi(priyasMe()).fetch);
     expect(await screen.findByRole("header", { name: "Invitation suite" })).toBeOnTheScreen();
-    const status = within(screen.getByTestId("invitation-status"));
-    expect(status.getByText("With the family")).toBeOnTheScreen();
-    expect(screen.getByText("Shared 6 Nov. They have until 13 Nov.")).toBeOnTheScreen();
+    expect(screen.getByText(/With the family until 13 November$/)).toBeOnTheScreen();
+    expect(screen.getByTestId("invitation-version-note")).toHaveTextContent(
+      /Version 2 is sharedShared 6 November\. Nothing in it can change now\./,
+    );
     expect(screen.getByText("The Sharmas invite you.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("tab", { name: "Groom’s side" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Groom’s side" }));
     expect(screen.getByText("The Mehtas invite you.")).toBeOnTheScreen();
     expect(screen.queryByText("The Sharmas invite you.")).toBeNull();
     expect(screen.getByTestId("invitation-sending")).toHaveTextContent(/once the family says yes/);
@@ -86,7 +87,7 @@ describe("one invitation of a wedding (TW-41, D-338)", () => {
 
   it("goes back to the version before it, with what the family said of that one", async () => {
     await renderWithApi(pageOf(WITH_FAMILY), invitationsApi(priyasMe()).fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1/ }));
     expect(await screen.findByText("“Lakshmi has a k”")).toBeOnTheScreen();
     expect(screen.getByText("Join us in Udaipur in January.")).toBeOnTheScreen();
     // One text for everyone has no sides to go between.
@@ -98,7 +99,7 @@ describe("one invitation of a wedding (TW-41, D-338)", () => {
     const words = [{ side: "bride", text: "The Sharmas invite you." }] as const;
     const half = { ...DRAFTED, versions: [versionFixture({ words: [...words] })] };
     await renderWithApi(pageOf(half), invitationsApi(priyasMe(), [half]).fetch);
-    expect(await screen.findByText("Write the words for the groom’s side too.")).toBeOnTheScreen();
+    expect(await screen.findByText("Write the words for the groom’s side too")).toBeOnTheScreen();
     expect(screen.queryByTestId("invitation-share")).toBeNull();
     expect(screen.getByTestId("invitation-write")).toBeOnTheScreen();
   });
@@ -114,7 +115,7 @@ describe("one invitation of a wedding (TW-41, D-338)", () => {
 
   it("says so when nobody has written it", async () => {
     await renderWithApi(pageOf(NOT_WRITTEN), invitationsApi(priyasMe()).fetch);
-    expect(await screen.findByText(/^Nobody has written it yet\. Add the first/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Add the first version with its words/)).toBeOnTheScreen();
   });
 
   it.each([

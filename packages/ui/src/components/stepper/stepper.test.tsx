@@ -104,6 +104,22 @@ describe("Stepper", () => {
     expect(screen.getByText("Available").props.className).toMatch(/native:hidden.*web:sr-only/);
   });
 
+  it("numbers the steps under rules, and leaves the names to a screen reader on a phone", async () => {
+    const view = await renderWithProviders(
+      <Stepper steps={ENQUIRY} current={2} orientation="rules" testID="job" />,
+    );
+    expect(screen.getByText("3. Available")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Available, current step").props.className).toContain(
+      "border-brand",
+    );
+    expect(screen.getByTestId("job-step-proposal").props.className).toContain("border-waiting");
+    await view.rerender(
+      <Stepper steps={ENQUIRY} current={2} orientation="rules" hasLabels={false} />,
+    );
+    expect(screen.queryByText("3. Available")).toBeNull();
+    expect(screen.getByLabelText("Available, current step")).toBeOnTheScreen();
+  });
+
   it("maps states and orientations to the token classes", () => {
     expect(stepMarkerStyles({ state: "done" })).toContain("bg-highlight");
     expect(stepMarkerStyles({ state: "current" })).toContain("bg-brand");

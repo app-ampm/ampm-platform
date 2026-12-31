@@ -3,10 +3,11 @@ import { useState } from "react";
 import type { RoomOnBoard, WeddingDepartures } from "@ampm/core";
 import { Button, EmptyState, Stack, Text } from "@ampm/ui";
 
+import { PageFigures } from "@/components/page-figures";
 import { RoomCheckInSheet } from "@/features/rooming/room-check-in-sheet";
 import { DayPick } from "@/features/travel/day-pick";
 
-import { behindWords, notBefore } from "./departures.format";
+import { behindWords, dayFigures, notBefore } from "./departures.format";
 import { LeavingList } from "./leaving-list";
 import { LeavingSheet } from "./leaving-sheet";
 import type { DeparturesPage } from "./use-departures-page";
@@ -22,7 +23,7 @@ function Behind({ page: { behind, setDay } }: PartProps) {
     <Button
       variant="secondary"
       size="sm"
-      icon="clock"
+      icon="alert-circle"
       className="self-start"
       onPress={() => setDay(behind.date)}
       testID="departures-behind"
@@ -61,10 +62,13 @@ export function DeparturesBody({
   const close = (): void => setOpen(null);
   const key = open?.sheet === "home" ? open.key : null;
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <DayPick {...{ days, date }} onDay={setDay} testID="departures-days" />
       <Behind page={page} />
-      {departures.from > today ? <Text tone="muted">{notBefore(departures.from)}</Text> : null}
+      {departures.from > today ? (
+        <Text className="text-md">{notBefore(departures.from)}</Text>
+      ) : null}
+      <PageFigures figures={dayFigures(leaving)} testID="departures-bar" />
       <LeavingList
         key={date}
         {...{ projectId, date, leaving, canMark, today, now }}

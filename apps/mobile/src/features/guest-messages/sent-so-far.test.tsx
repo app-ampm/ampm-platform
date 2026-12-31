@@ -11,7 +11,14 @@ import { InvitationScreen } from "../wedding-invitations/invitation-screen";
 import { WeddingInvitations } from "../wedding-invitations/wedding-invitations";
 import { AGREED, WITH_FAMILY } from "../wedding-invitations/wedding-invitations.test-utils";
 import { weddingFixture } from "../weddings/weddings.test-utils";
-import { BATCH_ID, BATCHES, page, sendingApi, onIt } from "./guest-messages.test-utils";
+import {
+  BATCH_ID,
+  batchFixture,
+  BATCHES,
+  page,
+  sendingApi,
+  onIt,
+} from "./guest-messages.test-utils";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -42,20 +49,39 @@ describe("the Invitations tab, once the guests can be sent something (D-373)", (
     mockWindow.width = width;
     await openTab(sendingApi());
     const sent = within(await screen.findByTestId("sent-so-far"));
-    expect(sent.getByText("Save the date, groom’s side")).toBeOnTheScreen();
-    expect(sent.getByText("61 homes")).toBeOnTheScreen();
-    expect(sent.getByText("95%")).toBeOnTheScreen();
-    await fireEvent.press(sent.getByLabelText(/^Save the date, groom’s side, WhatsApp, 6 Nov/));
+    expect(await sent.findByText("Save the date, groom’s side")).toBeOnTheScreen();
+    const row = /^Save the date, groom’s side, WhatsApp, 6 November, 61 homes, \d+ opened/;
+    await fireEvent.press(sent.getByLabelText(row));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/weddings/[projectId]/invitations/sent/[batchId]",
       params: { projectId: WEDDING_ID, batchId: BATCH_ID },
     });
-    expect(sent.getByText("1 message didn’t arrive")).toBeOnTheScreen();
+    expect(sent.getByText("1 message didn’t arrive.")).toBeOnTheScreen();
     await press("sent-failed-see");
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/guests/links",
       params: { wedding: WEDDING_ID, show: "failed" },
     });
+  });
+
+  it("sends again from its row what did not arrive, for whoever sends", async () => {
+    const { counts } = batchFixture();
+    const done = batchFixture({ state: "done", counts: { ...counts, byHand: 0, failed: 3 } });
+    const routes = { [BATCHES]: () => page([done]) };
+    const api = await openTab(sendingApi(onIt("RG"), routes));
+    await press(`batch-retry-${done.id}`);
+    expect(await screen.findByText("Sending it to 1 home again")).toBeOnTheScreen();
+    expect(api.sent.some(({ path }) => path === `${BATCHES}/${done.id}/retry`)).toBe(true);
+    // It is not the row that was pressed.
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("only says so to a Project Manager", async () => {
+    const { counts } = batchFixture();
+    const done = batchFixture({ state: "done", counts: { ...counts, failed: 3 } });
+    await openTab(sendingApi(onIt("PM"), { [BATCHES]: () => page([done]) }));
+    expect(await screen.findByText("3 messages didn’t arrive.")).toBeOnTheScreen();
+    expect(screen.queryByTestId(`batch-retry-${done.id}`)).toBeNull();
   });
 
   it("leads whoever sends to the next batch, with adding one beside it for who may", async () => {
@@ -101,7 +127,7 @@ describe("the Invitations tab, once the guests can be sent something (D-373)", (
 describe("one invitation's page", () => {
   it("leads to sending it once they said yes, and shows its own batches", async () => {
     await openPage(sendingApi(), AGREED);
-    expect(await screen.findByTestId("invitation-sending")).toHaveTextContent(/Choose who gets it/);
+    expect(await screen.findByTestId("invitation-next")).toHaveTextContent(/Choose who gets it/);
     expect(await screen.findByTestId("sent-so-far")).toBeOnTheScreen();
     await press("invitation-send");
     expect(mockPush).toHaveBeenCalledWith({

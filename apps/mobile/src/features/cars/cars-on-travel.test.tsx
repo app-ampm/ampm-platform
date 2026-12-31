@@ -72,7 +72,7 @@ async function show({ role = "HL", cars = carsFixture(), answer }: Shown = {}) {
   return api;
 }
 
-const give = () => screen.findByRole("button", { name: /^Give .+ a car$/ });
+const give = () => screen.findByTestId("travel-give");
 
 beforeEach(() => {
   setToday(TODAY);
@@ -83,19 +83,30 @@ describe("which car meets whom (AC-11.3, D-389)", () => {
   it("has the day's cars and their rides, and who on a flight still has none", async () => {
     await show();
     const cars = within(screen.getByTestId("cars"));
-    expect(cars.getByText("The cars on Friday 12 February")).toBeOnTheScreen();
+    expect(cars.getByText("Friday 12 February")).toBeOnTheScreen();
     expect(cars.getByLabelText("Van 1, 10:40 to 12:40. Meets 2 people")).toBeOnTheScreen();
-    expect(cars.getByText("Suresh")).toBeOnTheScreen();
+    expect(cars.getByText("2 of 6 seats. Meets 2 people, back at 12:40")).toBeOnTheScreen();
+    expect(cars.getByText("Suresh, 12 seats")).toBeOnTheScreen();
+    expect(cars.getByText("Free")).toBeOnTheScreen();
     expect(screen.getByText("1 has no car")).toBeOnTheScreen();
   });
 
-  it("lists the rides under each car on a phone", async () => {
-    mockWindow.width = 390;
+  it("puts those without one on a card of their own, with the car that is free then", async () => {
     await show();
-    const cars = within(screen.getByTestId("cars"));
-    expect(cars.getByText("10:40 to 12:40")).toBeOnTheScreen();
-    expect(cars.getByText("Suresh, 12 seats")).toBeOnTheScreen();
-    expect(cars.getByText("Free all day")).toBeOnTheScreen();
+    const card = within(screen.getByTestId("travel-no-car"));
+    expect(card.getByText("Joshi family has no car")).toBeOnTheScreen();
+    expect(
+      card.getByText(
+        "They land at 10:40, on 6E2131 from Mumbai. Van 2 is free all day, with 12 seats.",
+      ),
+    ).toBeOnTheScreen();
+    expect(card.getByRole("button", { name: "Send this car" })).toBeOnTheScreen();
+  });
+
+  it("has no such card for a day that is over", async () => {
+    setToday("2027-02-20T09:00:00+05:30");
+    await show({ cars: NOBODY_YET });
+    expect(screen.queryByTestId("travel-no-car")).toBeNull();
   });
 
   it("gives everybody on a flight a car in one go", async () => {
@@ -162,7 +173,7 @@ describe("a car that somebody has to look at again", () => {
 
   it("is said on the flight and on the car, and settled by saving it", async () => {
     const api = await show({ cars });
-    expect(await screen.findByText("Look again")).toBeOnTheScreen();
+    expect(await screen.findAllByText("Look again")).toHaveLength(2);
     await fireEvent.press(
       screen.getByLabelText("Van 1, 09:10 to 11:10. Meets 2 people. Look again"),
     );
@@ -221,8 +232,7 @@ describe("the wedding's cars", () => {
   it("lead on to the flight the first was wanted for (D-396)", async () => {
     const saved = carsFixture({ rides: [] });
     const api = await show({ cars: { cars: [], rides: [] }, answer: () => ok(saved) });
-    const [first] = await screen.findAllByRole("button", { name: /^Give .+ a car$/ });
-    if (first) await fireEvent.press(first);
+    await fireEvent.press(await give());
     await fireEvent.changeText(await screen.findByTestId("car-seats"), "12");
     await fireEvent.press(screen.getByTestId("car-save"));
     await fireEvent.press(await screen.findByTestId("ride-save"));
@@ -248,7 +258,7 @@ describe("the wedding's cars", () => {
       routes: { [CARS]: () => failure("internal_error", 500, "Something went wrong") },
     });
     await renderWithApi(<TravelScreen weddingId={WEDDING_ID} />, api.fetch);
-    expect(await screen.findByText("Train 12963")).toBeOnTheScreen();
+    expect(await screen.findByText("Train 12963 from Delhi")).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: /try again/i })).toBeOnTheScreen();
   });
 });
@@ -256,7 +266,7 @@ describe("the wedding's cars", () => {
 describe("whose cars they are", () => {
   const offered = async (role: StaffRoleCode) => {
     await show({ role });
-    const canGive = screen.queryByRole("button", { name: /^Give .+ a car$/ }) !== null;
+    const canGive = screen.queryByTestId("travel-give") !== null;
     const canAddCar = screen.queryByTestId("cars-add") !== null;
     await fireEvent.press(screen.getByTestId(`ride-${RAO_RIDE.id}`));
     await screen.findByTestId("ride-sheet");

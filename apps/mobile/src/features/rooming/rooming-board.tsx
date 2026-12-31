@@ -1,66 +1,40 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef, type RefObject } from "react";
+import { View } from "react-native";
 
 import type {
   HomesWithoutRoomPage,
   HomeWithoutRoom,
   RoomOnBoard,
+  WeddingProjectSummary,
   WeddingRooming,
 } from "@ampm/core";
-import { Button, EmptyState, Stack } from "@ampm/ui";
+import { Button, EmptyState, useLayoutAt, useScrollToPart } from "@ampm/ui";
 
-import { ActionBanner } from "@/components/action-banner";
-import { Halves } from "@/features/guests/halves";
+import { PageColumns } from "@/components/page-columns";
 import { weddingRoomsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { guestsWithoutRoom } from "./days-without-room";
+import { HeldRoomsPanel } from "./held-rooms-panel";
+import { LookAgain } from "./look-again";
 import { RoomFloors } from "./room-floors";
 import { roomsFor } from "./room-groups";
 import { RoomlessPanel } from "./roomless-panel";
-import { roomFault, roomName } from "./rooming.format";
 import type { RoomingSheet } from "./rooming-sheets";
 import { useRoomChanges } from "./use-room-changes";
 import type { RoomingPermissions } from "./use-rooming-permissions";
 import { WithoutRoomNote } from "./without-room-note";
 
+type Part = RefObject<ComponentRef<typeof View> | null>;
+
 export interface RoomingBoardProps {
   readonly projectId: string;
+  /** Unknown for a wedding that is over. */
+  readonly wedding: WeddingProjectSummary | undefined;
   readonly board: WeddingRooming;
   readonly counts: HomesWithoutRoomPage["counts"] | undefined;
   readonly rights: RoomingPermissions;
   readonly onOpen: (sheet: RoomingSheet) => void;
-}
-
-interface LookAgainProps {
-  readonly rooms: readonly RoomOnBoard[];
-  readonly onFix: (roomId: string) => void;
-}
-
-/** The first room somebody has to look at, and how many more there are. */
-function LookAgain({ rooms, onFix }: LookAgainProps) {
-  const [first, ...more] = rooms.filter((room) => roomFault(room) !== null);
-  if (!first) return null;
-  const others = more.length === 1 ? "1 more room needs" : `${more.length} more rooms need`;
-  return (
-    <ActionBanner
-      icon="alert-triangle"
-      title={roomFault(first) ?? ""}
-      action={
-        <Button
-          variant="ink"
-          size="sm"
-          onPress={() => onFix(first.id)}
-          accessibilityLabel={`Fix it: ${roomName(first)}`}
-          testID="rooming-fix"
-        >
-          Fix it
-        </Button>
-      }
-      testID="rooming-look-again"
-    >
-      {more.length > 0 ? `${others} a look too.` : "Move them, or take them out."}
-    </ActionBanner>
-  );
 }
 
 function NoRooms({ projectId, board, rights, onOpen }: RoomingBoardProps) {
@@ -110,13 +84,13 @@ function useCarriedHome({ projectId, onOpen }: Pick<RoomingBoardProps, "projectI
   return { carry, letGo };
 }
 
-interface RoomsHalfProps extends RoomingBoardProps {
+interface RoomsProps extends RoomingBoardProps {
   /** A home the mouse let go on a room. */
   readonly onDropHome: (room: RoomOnBoard) => void;
 }
 
-/** The rooms by wing and floor, or how the first of them come here. */
-function RoomsHalf({ onDropHome, ...props }: RoomsHalfProps) {
+/** The rooms by wing, kind and floor, or how the first of them come here. */
+function Rooms({ onDropHome, ...props }: RoomsProps) {
   const { projectId, board, rights, onOpen } = props;
   const { confirm, isConfirming } = useRoomChanges(projectId);
   const [wing, setWing] = useState<string | null>(null);
@@ -134,45 +108,79 @@ function RoomsHalf({ onDropHome, ...props }: RoomsHalfProps) {
   );
 }
 
+/** What is wrong with the rooms, for whoever may put it right. */
+function ToPutRight({ board, rights, onOpen }: RoomingBoardProps) {
+  if (!rights.canChange) return null;
+  return (
+    <>
+      <LookAgain rooms={board.rooms} onFix={(roomId) => onOpen({ sheet: "room", roomId })} />
+      <WithoutRoomNote
+        groups={guestsWithoutRoom(board)}
+        onOpen={() => onOpen({ sheet: "without-room" })}
+      />
+    </>
+  );
+}
+
+/** On a phone the rooms come first: how many still wait for one, and the way down to them. */
+function ToWaiting({ guests, part }: { readonly guests: number; readonly part: Part }) {
+  const scrollTo = useScrollToPart();
+  const isBeside = useLayoutAt("lg");
+  if (isBeside || guests === 0) return null;
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      className="self-start"
+      onPress={() => scrollTo(part)}
+      testID="rooming-to-waiting"
+    >
+      {guests === 1 ? "See who has no room yet" : `See the ${guests} without a room`}
+    </Button>
+  );
+}
+
 /**
- * The rooming board itself (Admin-Rooms, TW-55, D-383): what needs a look on top, then who has no room yet beside the
- * rooms by wing and floor.
+ * The rooming board itself (ARooming, TW-55, D-383): the rooms by wing, kind and floor, and beside them who has no room
+ * yet, what needs a look, and what only the team sees of the rooms the hotels hold.
  *
- *   <RoomingBoard {...{ projectId, board, counts, rights }} onOpen={open} />
+ *   <RoomingBoard {...{ projectId, wedding, board, counts, rights }} onOpen={open} />
  */
 export function RoomingBoard(props: RoomingBoardProps) {
-  const { projectId, board, counts, rights, onOpen } = props;
+  const { projectId, wedding, board, counts, rights, onOpen } = props;
   const { carry, letGo } = useCarriedHome(props);
+  const waiting: Part = useRef(null);
   const pick = (home: HomeWithoutRoom): void => onOpen({ sheet: "place", placing: { home } });
-  const rooms = <RoomsHalf {...props} onDropHome={letGo} />;
-  if (!rights.canReadWaiting) return rooms;
-  const waiting = (
-    <RoomlessPanel
-      key={`waiting-${projectId}`}
-      projectId={projectId}
-      counts={counts}
-      onPick={rights.canChange ? pick : undefined}
-      onDrag={rights.canChange ? carry : undefined}
-    />
-  );
+  const hasRooms = board.rooms.length > 0;
   return (
-    <Stack gap={4.5}>
-      {rights.canChange ? (
+    <PageColumns
+      look="close"
+      ratio={2.1}
+      main={
         <>
-          <LookAgain rooms={board.rooms} onFix={(roomId) => onOpen({ sheet: "room", roomId })} />
-          <WithoutRoomNote
-            groups={guestsWithoutRoom(board)}
-            onOpen={() => onOpen({ sheet: "without-room" })}
-          />
+          {rights.canReadWaiting && hasRooms ? (
+            <ToWaiting guests={counts?.guests ?? 0} part={waiting} />
+          ) : null}
+          <Rooms {...props} onDropHome={letGo} />
         </>
-      ) : null}
-      <Halves
-        halves={[
-          { value: "waiting", label: "No room yet", ratio: 1, content: waiting },
-          { value: "rooms", label: "Rooms", ratio: 2, content: rooms },
-        ]}
-        testID="rooming-half"
-      />
-    </Stack>
+      }
+      side={
+        <>
+          {rights.canReadWaiting ? (
+            <View ref={waiting}>
+              <RoomlessPanel
+                key={`waiting-${projectId}`}
+                projectId={projectId}
+                counts={counts}
+                onPick={rights.canChange ? pick : undefined}
+                onDrag={rights.canChange ? carry : undefined}
+              />
+            </View>
+          ) : null}
+          <ToPutRight {...props} />
+          {wedding ? <HeldRoomsPanel wedding={wedding} /> : null}
+        </>
+      }
+    />
   );
 }

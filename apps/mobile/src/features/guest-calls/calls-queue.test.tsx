@@ -44,6 +44,8 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
+const RAO_CALLS = `${WEDDING}/households/${RAO_ID}/calls`;
+
 const callsApi = (role: "RG" | "PM" | "SA" = "RG", routes = {}): WeddingsApi =>
   sendingApi(onIt(role), {
     "/projects-admin/weddings": () => ok({ items: [weddingSummaryFixture()], nextCursor: null }),
@@ -69,12 +71,12 @@ describe("the homes to call (TW-53, D-375)", () => {
     await open(callsApi());
     expect(await screen.findByText("2 homes to call")).toBeOnTheScreen();
     expect(screen.getByTestId(`call-${KAPOOR_ID}`)).toHaveTextContent(
-      /KapoorNot called3 people, groom’s side. No answer since 3 Nov/,
+      /Kapoor3 people, groom’s side. No answer since 3 NovemberNextNot called/,
     );
-    expect(screen.getByTestId(`call-${RAO_ID}`)).toHaveTextContent(/2 tries/);
+    expect(screen.getByTestId(`call-${RAO_ID}`)).toHaveTextContent(/Called twice/);
     const beside = within(await screen.findByTestId("call-beside"));
-    expect(await beside.findByText(/Ask for Rohan Kapoor/)).toHaveTextContent(/They read Hindi/);
-    expect(await screen.findByLabelText(/Links opened: 296 of 342/)).toBeOnTheScreen();
+    expect(await beside.findByText(/Ask for Rohan Kapoor, in Hindi/)).toBeOnTheScreen();
+    expect(await screen.findByTestId("call-figures-opened")).toHaveTextContent(/^296.*of 342$/);
   });
 
   it("rings them, and has no button for a home with no number", async () => {
@@ -89,7 +91,7 @@ describe("the homes to call (TW-53, D-375)", () => {
   it("writes down that they come but for one function, and goes on to the next home", async () => {
     const api = await open(callsApi());
     expect(await screen.findByTestId("call-save")).toBeDisabled();
-    await fireEvent.press(screen.getByRole("tab", { name: "Yes, 2" }));
+    await fireEvent.press(screen.getByRole("radio", { name: /^Yes, both, to everything/ }));
     await press(`call-to-${SANGEET_ID}`);
     await fireEvent.changeText(screen.getByTestId("call-note"), "Lands on Friday");
     await press("call-save");
@@ -110,7 +112,7 @@ describe("the homes to call (TW-53, D-375)", () => {
   it("writes down each person's own answer when some of them come", async () => {
     const api = await open(callsApi());
     await screen.findByTestId("call-save");
-    await fireEvent.press(screen.getByRole("tab", { name: "Some" }));
+    await fireEvent.press(screen.getByRole("radio", { name: /^Some of them/ }));
     await press(`answer-${MEERA_ID}-${HALDI_ID}-tentative`);
     await press("call-save");
     const answers = [{ guestId: MEERA_ID, functionId: HALDI_ID, status: "tentative" }];
@@ -130,7 +132,7 @@ describe("the homes to call (TW-53, D-375)", () => {
     expect(screen.getByTestId("call-later-save")).toBeDisabled();
     await fireEvent.changeText(screen.getByTestId("call-again-on"), "12 November 2026");
     await press("call-later-save");
-    expect(await screen.findByText("They’re on the list again on 12 Nov")).toBeOnTheScreen();
+    expect(await screen.findByText("They’re on the list again on 12 November")).toBeOnTheScreen();
     expect(wrote(api)).toEqual([
       [KAPOOR_CALLS, { outcome: "call_back", callAgainOn: "2026-11-12", note: null }],
     ]);
@@ -145,22 +147,31 @@ describe("the homes to call (TW-53, D-375)", () => {
     await waitFor(() => expect(wrote(api)).toEqual([[KAPOOR_CALLS, { outcome, note: null }]]));
   });
 
-  it("opens a home over the list on a phone, and closes once it is written down", async () => {
+  it("has the call over the list on a phone, and changes home there", async () => {
     mockWindow.width = 390;
     const api = await open(callsApi());
-    await press(`call-${KAPOOR_ID}`);
-    const sheet = within(await screen.findByTestId("call-sheet"));
-    expect(await sheet.findByText("Save")).toBeOnTheScreen();
+    const card = within(await screen.findByTestId("call-beside"));
+    expect(card.getByText("Kapoor")).toBeOnTheScreen();
+    await press(`call-${RAO_ID}`);
+    expect(card.getByText("Rao")).toBeOnTheScreen();
     await press("call-no-answer");
-    await waitFor(() => expect(wrote(api)).toHaveLength(1));
-    await waitFor(() => expect(screen.queryByTestId("call-note")).toBeNull());
+    await waitFor(() => expect(wrote(api).map(([path]) => path)).toEqual([RAO_CALLS]));
+  });
+
+  it("keeps what is typed when the window changes size", async () => {
+    await open(callsApi());
+    await fireEvent.changeText(await screen.findByTestId("call-note"), "Rang twice");
+    mockWindow.width = 768;
+    // Anything that draws the page again: the way between the lists.
+    await press("calls-show-now");
+    expect(screen.getByTestId("call-note")).toHaveProp("value", "Rang twice");
   });
 
   it("has the reader's own and those for later under their own names", async () => {
     const api = callsApi("RG", { [CALLS]: () => homesPage([], { later: 2 }) });
     await open(api);
     expect(await screen.findByText(/hasn’t answered its reminders/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("tab", { name: /Later/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /Later/ }));
     await waitFor(() =>
       expect(
         api.sent.filter(({ path }) => path === CALLS).map(({ query }) => query.get("show")),

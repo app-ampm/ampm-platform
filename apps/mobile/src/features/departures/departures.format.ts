@@ -10,9 +10,10 @@ import {
   type LeavingRoom,
   type WeddingDepartures,
 } from "@ampm/core";
-import type { SharePart, StatusTone } from "@ampm/ui";
+import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import type { PageFigure } from "@/components/page-figures";
 import { roomWords } from "@/features/arrivals/arrivals.format";
 import { tripCarFault, tripCarNames } from "@/features/cars/cars.format";
 import { guestsWords, peopleWords } from "@/features/guests/guests.format";
@@ -42,22 +43,15 @@ export function departuresStanding({ homes }: Pick<WeddingDepartures, "homes">):
   return `${gone}. ${here} ${here === 1 ? "is" : "are"} still here.`;
 }
 
-/** The day's own bar: who has left, who is still here, and who never came once there is somebody. */
-export function dayParts(leaving: readonly Leaving[]): readonly SharePart[] {
+/** The day's own figures: who has left, who is still here, and who never came once there is somebody. */
+export function dayFigures(leaving: readonly Leaving[]): readonly PageFigure[] {
   const { here, left, never_came } = departureCounts(leaving.map(({ home }) => home));
   return [
-    { key: "left", value: left, tone: "highlight", label: `${left} left` },
-    { key: "here", value: here, tone: "empty", label: `${here} still here` },
+    { key: "left", value: String(left), note: "Left" },
+    { key: "here", value: String(here), note: "Still here" },
     ...(never_came === 0
       ? []
-      : [
-          {
-            key: "never_came",
-            value: never_came,
-            tone: "brand",
-            label: `${never_came} never came`,
-          } as const,
-        ]),
+      : [{ key: "never_came", value: String(never_came), note: "Never came" }]),
   ];
 }
 

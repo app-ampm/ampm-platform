@@ -62,20 +62,20 @@ beforeEach(() => {
 describe("guest help (TW-57)", () => {
   it("lists who needs help, with the first of them beside it at a desk", async () => {
     await show(helpApi(guestsMe(["RG"]), ALL));
-    expect(await screen.findByText("Three guests need help")).toBeOnTheScreen();
+    expect(await screen.findByText("Guests asking for help")).toBeOnTheScreen();
     const list = within(await screen.findByTestId("help-list"));
     for (const words of [
-      "They couldn’t find their invitation",
-      "Their link has stopped working",
+      "We couldn’t find Vikram Das",
+      "Sunita Rao needs a new link",
       "Meera can’t come to the Haldi after all.",
     ]) {
       expect(list.getByText(words)).toBeOnTheScreen();
     }
-    expect(detail().getByText("We couldn’t find them")).toBeOnTheScreen();
-    expect(detail().getByText("Vikram Das, +911234567001")).toBeOnTheScreen();
+    expect(detail().getByText("We couldn’t find Vikram Das")).toBeOnTheScreen();
+    expect(detail().getByText(/^They gave \+911234567001/)).toBeOnTheScreen();
     await press(`help-${ROHAN_ASK_ID}`);
-    expect(detail().getByText("A change to their reply")).toBeOnTheScreen();
-    expect(detail().getByText("They’d like a WhatsApp message")).toBeOnTheScreen();
+    expect(detail().getByText("Rohan Kapoor asks for a change")).toBeOnTheScreen();
+    expect(detail().getByText(/They’d like a WhatsApp message/)).toBeOnTheScreen();
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -141,7 +141,7 @@ describe("whose household somebody is (AC-10.12)", () => {
     await press("help-household-look");
     await fireEvent.changeText(await screen.findByLabelText("Name or mobile"), "Lata");
     await press(`help-found-${NEW_HOUSEHOLD_ID}`);
-    expect(screen.getByRole("radio", { name: /^Iyer, / })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /^Iyer\. / })).toBeChecked();
     expect(api.sent.some(({ query }) => query.get("search") === "Lata")).toBe(true);
   });
 

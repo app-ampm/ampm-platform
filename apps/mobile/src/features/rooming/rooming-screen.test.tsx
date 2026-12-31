@@ -19,6 +19,7 @@ import {
   BOARD,
   boardFixture,
   FULL,
+  heldRoutes,
   LATA,
   MEERA,
   ROHAN,
@@ -49,19 +50,20 @@ beforeEach(() => {
 });
 
 describe("the rooming board (TW-55, D-383)", () => {
-  it("has who waits beside the rooms by wing and floor", async () => {
+  it("has who waits beside the rooms by wing, kind and floor", async () => {
     await show(roomingApi(teamMe("RG")));
     const full = within(await roomsAre());
     expect(full.getByText("211")).toBeOnTheScreen();
     expect(full.getByText("2 of 3")).toBeOnTheScreen();
     expect(full.getByText("Rohan, Meera and Ved")).toBeOnTheScreen();
     expect(
-      await screen.findByText(
-        "Ananya & Kabir. 3 of 47 rooms given out. 5 guests have no room yet.",
-      ),
+      await screen.findByText("3 of 47 rooms given out. 5 guests have no room yet."),
     ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "No room yet, 5" })).toBeOnTheScreen();
     expect(screen.getByText("Rao family, 4")).toBeOnTheScreen();
     expect(screen.getByText("The ground floor, please")).toBeOnTheScreen();
+    expect(screen.getByText("Heritage room")).toBeOnTheScreen();
+    expect(screen.getAllByText(/^\d rooms?, sleeps \d$/)).toHaveLength(2);
     expect(screen.getByText("Ground floor")).toBeOnTheScreen();
     expect(screen.getByText("3 of 5 given out")).toBeOnTheScreen();
     expect(screen.queryByText("No number")).toBeNull();
@@ -81,14 +83,12 @@ describe("the rooming board (TW-55, D-383)", () => {
     expect(await screen.findByText(said)).toBeOnTheScreen();
   });
 
-  it("shows one half at a time on a phone", async () => {
+  it("has the rooms first on a phone, with a way down to who waits", async () => {
     mockWindow.width = 390;
     await show(roomingApi(teamMe("RG")));
-    expect(await screen.findByText("Rao family, 4")).toBeOnTheScreen();
-    expect(screen.queryByTestId(`room-${FULL.id}`)).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: "Rooms" }));
     expect(await roomsAre()).toBeOnTheScreen();
-    expect(screen.queryByText("Rao family, 4")).toBeNull();
+    expect(await screen.findByText("See the 5 without a room")).toBeOnTheScreen();
+    expect(await screen.findByText("Rao family, 4")).toBeOnTheScreen();
   });
 
   it("opens on the soonest wedding, and another one is picked over it", async () => {
@@ -114,6 +114,33 @@ describe("the rooming board (TW-55, D-383)", () => {
     );
     expect(await screen.findByText("Sleeping elsewhere")).toBeOnTheScreen();
     expect(screen.getByText("Back to those without a room")).toBeOnTheScreen();
+  });
+});
+
+describe("what the hotels hold, beside the board", () => {
+  const heldRooms = async (role: StaffRoleCode) => {
+    const api = roomingApi(teamMe(role), { routes: heldRoutes });
+    const client = await renderWithApi(<RoomingScreen weddingId={WEDDING_ID} />, api.fetch);
+    await screen.findByTestId("rooming-held");
+    await everyAnswer(client);
+    return api;
+  };
+
+  it("is locked, with what AMPM pays for whoever may read it", async () => {
+    await heldRooms("HT");
+    const panel = within(screen.getByTestId("rooming-held"));
+    expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(panel.getByText("35 rooms")).toBeOnTheScreen();
+    expect(panel.getByText("12 more asked for")).toBeOnTheScreen();
+    expect(panel.getByText("12 January")).toBeOnTheScreen();
+    expect(panel.getByText("₹9,500 a night")).toBeOnTheScreen();
+  });
+
+  it("says nothing of a rate to anybody else, and never asks for one", async () => {
+    const api = await heldRooms("HL");
+    expect(screen.getByText("35 rooms")).toBeOnTheScreen();
+    expect(screen.queryByText("We pay")).toBeNull();
+    expect(api.sent.some(({ path }) => path.endsWith("/our-rates"))).toBe(false);
   });
 });
 
@@ -185,6 +212,6 @@ describe("whose board it is", () => {
       }),
     );
     expect(await roomsAre()).toBeOnTheScreen();
-    expect(await screen.findByText("Ananya & Kabir. 3 of 47 rooms given out.")).toBeOnTheScreen();
+    expect(await screen.findByText("3 of 47 rooms given out.")).toBeOnTheScreen();
   });
 });

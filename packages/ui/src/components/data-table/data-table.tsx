@@ -92,7 +92,8 @@ function HeaderRow<Row>({ columns }: { readonly columns: readonly DataTableColum
             key={column.key}
             style={layout.style}
             className={cn(
-              "px-3 pb-3 pt-1 lg:px-3.5",
+              // A name of two words may take two lines: the others stand on the rule beside it.
+              "justify-end px-3 pb-3 pt-1 lg:px-3.5",
               layout.className,
               column.align === "end" && "items-end",
             )}

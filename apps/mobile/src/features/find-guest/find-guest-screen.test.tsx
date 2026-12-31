@@ -2,11 +2,12 @@ import type { HouseholdRooms, StaffRoleCode } from "@ampm/core";
 
 import { ok, type Route } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { carsFixture } from "../cars/cars.test-utils";
 import {
   failure,
   GUESTS,
+  guestsMe,
   KAPOOR,
   KAPOOR_ID,
   lataListed,
@@ -90,6 +91,28 @@ describe("finding a guest (TW-50, D-391)", () => {
     expect(await screen.findByText(/Van 1, Mahesh/)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Call Rohan Kapoor" })).toBeOnTheScreen();
     expect(searches(api)).toEqual([[WEDDING_ID, "kapoor"]]);
+  });
+
+  it("keeps what they are allergic to in the team’s own box, and out of sight for the others", async () => {
+    await show("HL");
+    await search("kapoor");
+    const box = await screen.findByTestId("found-needs");
+    expect(within(box).getByText("Allergic to Peanuts")).toBeOnTheScreen();
+    expect(within(box).getByText(/Clients never see this/)).toBeOnTheScreen();
+  });
+
+  it("has no such box for somebody who may not read it", async () => {
+    const me = guestsMe([], {
+      customCapabilities: [
+        "guests.family_groups_guests_standard.read:assigned",
+        "projects.wedding_projects.read:assigned",
+      ],
+    });
+    const api = await show("HL", { me });
+    await search("kapoor");
+    expect(await screen.findByText("Groom’s side, Family, 3 people")).toBeOnTheScreen();
+    expect(screen.queryByTestId("found-needs")).toBeNull();
+    expect(api.sent.map(({ path }) => path)).not.toContain(`${KAPOOR}/needs`);
   });
 
   it("says with one press that they are here", async () => {

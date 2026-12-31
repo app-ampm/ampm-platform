@@ -1,5 +1,5 @@
 import { shortDayOfWeek } from "@ampm/core";
-import { SegmentedControl } from "@ampm/ui";
+import { FilterChip, ScrollRow } from "@ampm/ui";
 
 import type { TravelDay } from "./travel-days";
 
@@ -12,20 +12,23 @@ export interface DayPickProps {
 }
 
 /**
- * Which day of a wedding's travel is shown; nothing while there is only one.
+ * Which day of a wedding's travel is shown, in chips over it (ATravel); nothing while there is only one.
  *
  *   <DayPick days={days} date={day.date} onDay={setDay} testID="travel-days" />
  */
 export function DayPick({ days, date, onDay, testID }: DayPickProps) {
   if (days.length < 2) return null;
   return (
-    <SegmentedControl
-      accessibilityLabel="Which day"
-      options={days.map((each) => ({ value: each.date, label: shortDayOfWeek(each.date) }))}
-      value={date}
-      onChange={onDay}
-      scrollable
-      testID={testID}
-    />
+    <ScrollRow bleeds accessibilityLabel="Which day" testID={testID}>
+      {days.map((each) => (
+        <FilterChip
+          key={each.date}
+          label={shortDayOfWeek(each.date)}
+          selected={each.date === date}
+          onPress={() => onDay(each.date)}
+          testID={`${testID}-${each.date}`}
+        />
+      ))}
+    </ScrollRow>
   );
 }

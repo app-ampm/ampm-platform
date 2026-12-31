@@ -1,5 +1,5 @@
-import { formatDay, formatShortDay, type GuestLink, type GuestLinkSide } from "@ampm/core";
-import type { StatusChipProps } from "@ampm/ui";
+import { formatDay, formatNearDay, type GuestLink, type GuestLinkSide } from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { SIDE_WORDS } from "@/features/guests/guests.format";
@@ -45,10 +45,10 @@ export const linkName = ({ household, side }: Pick<GuestLink, "household" | "sid
   household?.name ?? SHARED_PLACES.find((place) => place.side === side)?.title ?? "Everybody";
 
 /**
- * How often it was opened.
+ * How often it was opened, in a sentence.
  *
  * @example
- * openedWords({ timesOpened: 3, lastOpenedAt: "2026-12-12T…" }, now); // "Opened 3 times, last on 12 Dec"
+ * openedWords({ timesOpened: 3, lastOpenedAt: "2026-12-12T…" }, now); // "Opened 3 times, last on 12 December"
  */
 export function openedWords(
   { timesOpened, lastOpenedAt }: Pick<GuestLink, "timesOpened" | "lastOpenedAt">,
@@ -56,19 +56,53 @@ export function openedWords(
 ): string {
   if (timesOpened === 0 || lastOpenedAt === null) return "Not opened yet";
   const times = timesOpened === 1 ? "once" : `${timesOpened} times, last`;
-  return `Opened ${times} on ${formatShortDay(lastOpenedAt, now)}`;
+  return `Opened ${times} on ${formatNearDay(lastOpenedAt, now)}`;
 }
 
-/** Whether it opens, and until when. */
-export function linkChip(
-  { state, opensUntil }: Pick<GuestLink, "state" | "opensUntil">,
-  now: Date,
-): Pick<StatusChipProps, "label" | "tone"> {
+/**
+ * Where a link stands, in a word or two. A household that never opened its own waits for somebody; one that many share
+ * is no one's to open.
+ */
+export function linkMark({
+  state,
+  household,
+  timesOpened,
+}: Pick<GuestLink, "state" | "household" | "timesOpened">): {
+  readonly label: string;
+  readonly tone: StatusTone;
+} {
   if (state === "stopped") return { label: "Stopped", tone: "neutral" };
-  const day = formatShortDay(opensUntil, now, { day: "written" });
-  return state === "open"
-    ? { label: `Opens until ${day}`, tone: "success" }
-    : { label: `Ran out on ${day}`, tone: "danger" };
+  if (state === "expired") return { label: "Ran out", tone: "danger" };
+  if (timesOpened > 0) {
+    return {
+      label: timesOpened === 1 ? "Opened once" : `Opened ${timesOpened} times`,
+      tone: "info",
+    };
+  }
+  return household
+    ? { label: "Never opened", tone: "danger" }
+    : { label: "Not opened yet", tone: "neutral" };
+}
+
+/** Until when it works: "14 February", or the day it was over. */
+export function untilWords(
+  { state, opensUntil, stoppedAt }: Pick<GuestLink, "state" | "opensUntil" | "stoppedAt">,
+  now: Date,
+): string {
+  if (state === "stopped")
+    return stoppedAt ? `Stopped ${formatNearDay(stoppedAt, now)}` : "Stopped";
+  const day = formatNearDay(opensUntil, now, { day: "written" });
+  return state === "open" ? day : `Ran out ${day}`;
+}
+
+/** A link's row, read out: "Kapoor. Never opened. Works until 14 February". */
+export function linkSpoken(link: GuestLink, now: Date): string {
+  const until = untilWords(link, now);
+  return [
+    linkName(link),
+    openedWords(link, now),
+    link.state === "open" ? `Works until ${until}` : until,
+  ].join(". ");
 }
 
 /** The last day it opens, and who chose it. */

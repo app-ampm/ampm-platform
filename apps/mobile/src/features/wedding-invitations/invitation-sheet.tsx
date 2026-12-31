@@ -94,7 +94,13 @@ export function InvitationSheet(props: InvitationFormTarget) {
       onClose={onClose}
       title={title ?? "Add an invitation"}
       footer={
-        <Button fullWidth loading={form.isPending} onPress={form.submit} testID="invitation-submit">
+        <Button
+          size="lg"
+          fullWidth
+          loading={form.isPending}
+          onPress={form.submit}
+          testID="invitation-submit"
+        >
           {invitation ? "Save" : "Add the invitation"}
         </Button>
       }

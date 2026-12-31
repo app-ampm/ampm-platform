@@ -3,20 +3,27 @@ import { useState } from "react";
 import { useShareInvitationVersion } from "@ampm/api-client";
 import type { InvitationDetail, InvitationVersion, WeddingProjectStaffView } from "@ampm/core";
 import { currentVersionOf } from "@ampm/policy";
-import { Callout, Columns, Stack } from "@ampm/ui";
+import { Button, Callout } from "@ampm/ui";
 
 import { SentSoFar } from "@/features/guest-messages/sent-so-far";
 import { ShareVersionSheet } from "@/features/shown-versions/share-version-sheet";
 import { VersionMoveSheet } from "@/features/shown-versions/version-move-sheet";
 import { isVersionMove } from "@/features/shown-versions/version-moves";
 import { draftOf } from "@/features/shown-versions/version.format";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { weddingInvitationsHref } from "@/features/weddings/weddings.format";
 
-import type { InvitationAsking } from "./invitation-buttons";
-import { InvitationFacts, InvitationSending, PutAwayNote } from "./invitation-facts";
-import { InvitationPanel } from "./invitation-panel";
+import { PutAwayNote } from "./invitation-facts";
 import { InvitationSheet } from "./invitation-sheet";
-import { asksFor, INVITATION_NOUN, shareBlocker } from "./invitations.format";
+import { InvitationVersionParts, type InvitationVersionProps } from "./invitation-version";
+import {
+  asksFor,
+  INVITATION_NOUN,
+  invitationStands,
+  shareBlocker,
+  startLabel,
+} from "./invitations.format";
+import { canStartAnother, nextStep, type InvitationAsking } from "./next-step";
 import { useInvitationPermissions } from "./use-invitation-permissions";
 import { useInvitationMoves } from "./use-invitation-writes";
 import { WordsSheet } from "./words-sheet";
@@ -80,8 +87,30 @@ function InvitationSheets(props: SheetsProps) {
   );
 }
 
+/** Its name, where the version that is looked at stands, and the way to the next where the page's card doesn't ask for it. */
+function InvitationHead({ wedding, invitation, version, rights, onAsk }: InvitationVersionProps) {
+  const given = { invitation, version, rights, canSend: false };
+  const canStart = canStartAnother(given) && nextStep(given) !== "start";
+  return (
+    <WeddingHead
+      wedding={wedding}
+      section="invitations"
+      record={invitation.title}
+      line={invitationStands(invitation, version, new Date())}
+      actions={
+        canStart ? (
+          <Button variant="secondary" onPress={() => onAsk("start")} testID="invitation-start">
+            {startLabel(invitation)}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
+
 /**
- * One invitation of a wedding (Admin-Invitations): the version it stands at until another is chosen, and what it is.
+ * One invitation of a wedding (TW-41): the version it stands at until another is chosen, what it is, and what went to
+ * the guests of it.
  *
  *   <InvitationPage wedding={wedding} invitation={invitation} />
  */
@@ -92,9 +121,10 @@ export function InvitationPage({ wedding, invitation }: InvitationPageProps) {
   const { versions } = invitation;
   const version = versions.find(({ id }) => id === chosenId) ?? currentVersionOf(versions);
   const projectId = wedding.id;
-  const panel = { projectId, invitation, version, rights, onAsk: setAsking };
+  const parts = { wedding, invitation, version, rights, onChoose: setChosenId, onAsk: setAsking };
   return (
-    <Stack gap={4.5}>
+    <>
+      <InvitationHead {...parts} />
       {invitation.status === "closed" ? (
         <PutAwayNote {...{ projectId, invitation }} canBringBack={rights.canBringBack} />
       ) : null}
@@ -103,17 +133,13 @@ export function InvitationPage({ wedding, invitation }: InvitationPageProps) {
           Nothing goes to the family, and they answer nothing, until it goes on.
         </Callout>
       ) : null}
-      <InvitationPanel {...panel} onChoose={setChosenId} />
-      <Columns ratios={[1, 1]} gap={4.5} align="start">
-        <InvitationFacts {...{ wedding, invitation, rights }} onAsk={setAsking} />
-        <InvitationSending wedding={wedding} invitation={invitation} />
-      </Columns>
+      <InvitationVersionParts {...parts} />
       <SentSoFar projectId={projectId} invitationId={invitation.id} />
       <InvitationSheets
         {...{ wedding, invitation, version, asking }}
         onClose={() => setAsking(null)}
         onStarted={setChosenId}
       />
-    </Stack>
+    </>
   );
 }

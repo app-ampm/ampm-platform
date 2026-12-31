@@ -1,5 +1,6 @@
 import { hasLeft, type RoomPerson } from "@ampm/core";
-import { StatusChip } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { standingWords } from "./rooming.format";
 
@@ -16,12 +17,5 @@ export interface StandingChipProps {
 export function StandingChip({ person }: StandingChipProps) {
   const said = standingWords(person);
   if (!said) return null;
-  return (
-    <StatusChip
-      label={said}
-      tone={hasLeft(person) ? "danger" : "neutral"}
-      size="sm"
-      className="self-center"
-    />
-  );
+  return <StatusMark label={said} tone={hasLeft(person) ? "danger" : "neutral"} />;
 }

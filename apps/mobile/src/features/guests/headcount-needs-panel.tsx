@@ -1,8 +1,7 @@
 import { useHeadcountNeeds } from "@ampm/api-client";
 import type { ComingGuestNeeds, FunctionHeadcount } from "@ampm/core";
-import { ListItem, Text } from "@ampm/ui";
+import { InternalPanel, ListItem, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -22,10 +21,10 @@ interface NeedsListProps extends HeadcountNeedsPanelProps {
 function NeedsList({ projectId, functions, guests }: NeedsListProps) {
   const link = usePageLink();
   return (
-    <Panel title="Allergies and needs" testID="headcount-needs">
-      <Text tone="muted" className="text-md">
-        Only of those who come. Few of the team read this. Clients never do.
-      </Text>
+    <InternalPanel
+      label="Allergies and needs of those who come. Few of the team read this. Clients never do."
+      testID="headcount-needs"
+    >
       {guests.length === 0 ? (
         <Text>Nobody who comes has told us of any.</Text>
       ) : (
@@ -44,7 +43,7 @@ function NeedsList({ projectId, functions, guests }: NeedsListProps) {
           ))}
         </RowList>
       )}
-    </Panel>
+    </InternalPanel>
   );
 }
 

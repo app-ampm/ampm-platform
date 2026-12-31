@@ -85,11 +85,13 @@ function Who({ all, left, toggle }: Pick<PlacingState, "all" | "left" | "toggle"
 }
 
 function Rooms({ going, fitting, room, setRoomId }: PlacingState) {
-  if (going.length === 0) return <Text tone="muted">Tick who goes in the room.</Text>;
+  if (going.length === 0) return <Text>Tick who goes in the room.</Text>;
   if (fitting.length === 0) {
     const split = going.length > 1 ? " Untick some to give them another room, or" : " You can";
     return (
-      <Text testID="place-none">{`No room has enough free beds for them.${split} add a room or an extra bed.`}</Text>
+      <Text testID="place-none">
+        {`No room has enough free beds for them.${split} add a room or an extra bed.`}
+      </Text>
     );
   }
   return (

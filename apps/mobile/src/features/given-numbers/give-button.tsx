@@ -4,6 +4,8 @@ import { Button } from "@ampm/ui";
 export interface GiveButtonProps {
   readonly fn: Pick<FunctionGivenNumbers, "name" | "isOff" | "given">;
   readonly onPress: () => void;
+  /** `link` at the end of a table's row. */
+  readonly look?: "link" | undefined;
 }
 
 /**
@@ -11,13 +13,15 @@ export interface GiveButtonProps {
  *
  *   <GiveButton fn={sangeet} onPress={() => setAsked(sangeet)} />
  */
-export function GiveButton({ fn: { name, isOff, given }, onPress }: GiveButtonProps) {
+export function GiveButton({ fn, onPress, look }: GiveButtonProps) {
+  const { name, isOff, given } = fn;
   const [last] = given;
   if (isOff && last?.plates.guests === 0) return null;
   const words = isOff ? "Tell them" : last ? "Give new numbers" : "Give the numbers";
   return (
     <Button
-      variant="secondary"
+      variant={look ?? "secondary"}
+      className="self-start"
       size="sm"
       onPress={onPress}
       accessibilityLabel={`${words}: ${name}`}

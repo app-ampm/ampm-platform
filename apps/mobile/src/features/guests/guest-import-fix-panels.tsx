@@ -14,11 +14,10 @@ import {
   Grid,
   Input,
   LoadMore,
+  Section,
   Stack,
   Text,
 } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
 
 import { problemKey, withAnyway, withFix, type ImportFix } from "./guest-import-form";
 import { lookalikeWords } from "./guest-import.format";
@@ -85,7 +84,7 @@ function Problems({ form, check }: PartProps) {
   const headers = new Map(opened.file.columns.map(({ index, header }) => [index, header]));
   const hidden = check.problemCount - check.problems.length;
   return (
-    <Panel title="These don’t read right" testID="guest-import-problems">
+    <Section title="These don’t read right" testID="guest-import-problems">
       <Text>
         Write what each should say. Left as it is, the guest is added without it, unless it says
         they are left out.
@@ -95,7 +94,7 @@ function Problems({ form, check }: PartProps) {
           {`There are ${check.problemCount} of these, and the first ${check.problems.length} show here. It is quicker to put them right in the file and choose it again.`}
         </Callout>
       ) : null}
-      <Grid columns={{ base: 1, md: 2 }}>
+      <Grid columns={{ base: 1, md: 2, lg: 2 }} gap={6}>
         {shown.map((problem) => (
           <ProblemField
             key={problemKey(problem)}
@@ -107,7 +106,7 @@ function Problems({ form, check }: PartProps) {
         ))}
       </Grid>
       {more}
-    </Panel>
+    </Section>
   );
 }
 
@@ -148,7 +147,7 @@ function Lookalikes({ form, check }: PartProps) {
   const all = (
     <Button
       size="sm"
-      variant="secondary"
+      variant="link"
       onPress={() => add(lines, !areAllAdded)}
       testID="guest-import-all-lookalikes"
     >
@@ -156,14 +155,14 @@ function Lookalikes({ form, check }: PartProps) {
     </Button>
   );
   return (
-    <Panel title="These may be here twice" trailing={all} testID="guest-import-lookalikes">
+    <Section title="These may be here twice" trailing={all} testID="guest-import-lookalikes">
       <Text>
         {areAllAdded
           ? "All of them are added, each as a guest of their own."
           : "They are left out unless you tick them. Nobody is ever merged with another guest."}
       </Text>
       <LookalikeList lookalikes={check.lookalikes} addAnyway={draft.addAnyway} onAdd={add} />
-    </Panel>
+    </Section>
   );
 }
 
@@ -185,7 +184,7 @@ export function ImportFixPanels({ form, check }: PartProps) {
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={12}>
       <Problems form={form} check={check} />
       <Lookalikes form={form} check={check} />
     </Stack>

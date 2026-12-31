@@ -16,6 +16,8 @@ export interface PageColumnsProps {
   readonly look?: "wide" | "close" | undefined;
   /** On a phone what there is to do comes before the rest (APlan, AEnded). */
   readonly isSideFirst?: boolean | undefined;
+  /** From where they stand beside each other: `xl` (1280) where the main one holds a table with many columns. */
+  readonly at?: "lg" | "xl" | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -32,12 +34,14 @@ export function PageColumns({
   ratio = 1.4,
   look = "wide",
   isSideFirst = false,
+  at = "lg",
   testID,
 }: PageColumnsProps) {
-  const isStacked = !useLayoutAt("lg");
+  const isStacked = !useLayoutAt(at);
   return (
     <Columns
       ratios={[ratio, 1]}
+      at={at}
       gap={look === "wide" ? 18 : 12}
       stackedGap={9}
       align="start"

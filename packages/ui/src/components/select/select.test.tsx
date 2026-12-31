@@ -99,6 +99,27 @@ describe("Select", () => {
     },
   );
 
+  it("is a page's subject as a line: its words say more than the option, which it opens", async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(
+      <Select
+        look="line"
+        label="Place"
+        value="udaipur"
+        valueText="Udaipur, the city of lakes"
+        options={OPTIONS}
+        onChange={onChange}
+        testID="place"
+      />,
+    );
+    expect(screen.queryByText("Place")).toBeNull();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Place: Udaipur, the city of lakes" }),
+    );
+    await fireEvent.press(await screen.findByTestId("place-option-goa"));
+    expect(onChange).toHaveBeenCalledWith("goa");
+  });
+
   it("does not open when disabled", async () => {
     await renderWithProviders(<Harness disabled initial="udaipur" />);
     expect(screen.getByTestId("dest")).toBeDisabled();

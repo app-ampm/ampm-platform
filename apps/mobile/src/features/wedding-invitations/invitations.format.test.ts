@@ -27,7 +27,7 @@ const NOW = new Date("2026-11-09T06:30:00.000Z");
 
 describe("an invitation's card", () => {
   it.each([
-    [WITH_FAMILY, "With the family", "Shared 6 Nov by Chitra, version 2."],
+    [WITH_FAMILY, "With the family", "Shared 6 November by Chitra, version 2."],
     [DRAFTED, "Only the team sees it", "Gold foil on ivory."],
     [NOT_WRITTEN, "Only the team sees it", "Nobody has written it yet."],
   ] as const)("says where it stands", (invitation, chip, line) => {
@@ -46,7 +46,7 @@ describe("an invitation's card", () => {
 
   it("is said once, whole", () => {
     expect(invitationSpoken(listed(WITH_FAMILY), NOW)).toBe(
-      "Invitation suite, Invitation, Version 2, With the family, Shared 6 Nov by Chitra, version 2.",
+      "Invitation suite, Invitation, Version 2, With the family, Shared 6 November by Chitra, version 2.",
     );
   });
 });

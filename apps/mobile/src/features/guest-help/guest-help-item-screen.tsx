@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
 import { useGuestHelpItem } from "@ampm/api-client";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton } from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
 
+import { TableLoading } from "@/features/hotels-admin/table-card";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
-import { guestHelpHref, HELP_NOT_FOUND } from "./guest-help.format";
+import { guestHelpHref, HELP_NOT_FOUND, helpTitle } from "./guest-help.format";
 import { HelpBeside } from "./help-beside";
 
 export interface GuestHelpItemScreenProps {
@@ -31,9 +32,9 @@ export function GuestHelpItemScreen({ projectId, helpId, tabBar }: GuestHelpItem
       tabBar={tabBar}
       header={
         <ScreenHeader
-          title={item.data?.name ?? "Guest help"}
+          title={item.data ? helpTitle(item.data) : "Guest help"}
           onBack={back}
-          backLabel="Back to guest help"
+          backLabel="Guest help"
         />
       }
       testID="guest-help-item"
@@ -51,7 +52,7 @@ export function GuestHelpItemScreen({ projectId, helpId, tabBar }: GuestHelpItem
           notFound={HELP_NOT_FOUND}
         />
       ) : (
-        <Skeleton className="h-96 w-full rounded-3xl" testID="help-loading" />
+        <TableLoading testID="help-loading" />
       )}
     </Screen>
   );

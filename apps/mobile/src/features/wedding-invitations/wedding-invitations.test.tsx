@@ -54,15 +54,15 @@ describe("the Invitations tab (TW-41, D-338)", () => {
   it.each([1440, 390])("shows where each stands, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, invitationsApi(priyasMe()).fetch);
-    expect(await screen.findByRole("header", { name: "Invitations" })).toBeOnTheScreen();
     expect(
-      screen.getByText("4 invitations, 1 with the family, 1 they said yes to"),
+      await screen.findByText(/4 invitations, 1 with the family, 1 they said yes to$/),
     ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Invitations" })).toBeOnTheScreen();
     for (const text of [
       "Invitation suite",
       "With the family",
       "WhatsApp and printed cards.",
-      "Shared 6 Nov by Chitra, version 2.",
+      "Shared 6 November by Chitra, version 2.",
     ]) {
       expect(card(WITH_FAMILY).getByText(text)).toBeOnTheScreen();
     }

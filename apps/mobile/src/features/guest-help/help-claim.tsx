@@ -31,7 +31,7 @@ export function HelpClaim({ projectId, item }: HelpHolderProps) {
     }));
   };
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       <HouseholdPick
         projectId={projectId}
         maybe={item.maybe}
@@ -47,8 +47,8 @@ export function HelpClaim({ projectId, item }: HelpHolderProps) {
         reply, with a code we send to that number. If no code reaches them, send them the
         household’s own link.
       </Text>
-      <Button fullWidth icon="check" loading={match.isPending} onPress={submit} testID="help-match">
-        It’s them
+      <Button size="lg" fullWidth loading={match.isPending} onPress={submit} testID="help-match">
+        Let them in
       </Button>
     </Stack>
   );

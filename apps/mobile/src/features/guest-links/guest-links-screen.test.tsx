@@ -2,6 +2,7 @@ import type { GuestLink } from "@ampm/core";
 
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { CALL_ROUTES } from "../guest-calls/guest-calls.test-utils";
 import { LINK_ID, LINK_URL, linkFixture, LINKS } from "../guest-help/guest-help.test-utils";
 import {
   AT_HAND,
@@ -106,11 +107,12 @@ beforeEach(() => {
 describe("the links guests answer from (TW-54, D-373)", () => {
   it("has one for each side and one for everybody, and makes what is missing", async () => {
     const api = await open(linksApi());
-    expect(await screen.findByTestId("shared-bride")).toHaveTextContent(
-      /Opened 12 times, last on 5 Nov.*Opens until 13 Feb/,
+    const opens = "Bride’s side. Opened 12 times, last on 5 November. Works until 13 February";
+    expect(await screen.findByRole("button", { name: opens })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Groom’s side/ })).toHaveTextContent(
+      /Ran out 1 November/,
     );
-    expect(screen.getByTestId("shared-groom")).toHaveTextContent(/Ran out on 1 Nov/);
-    expect(screen.getByTestId("shared-wedding")).toHaveTextContent(/No link yet/);
+    expect(within(screen.getByTestId("shared-links")).getByText("No link yet")).toBeOnTheScreen();
     await press("shared-make-wedding");
     expect(await screen.findByText("The link is ready")).toBeOnTheScreen();
     expect(wrote(api)).toEqual([["POST", LINKS, { scope: "wedding" }]]);
@@ -159,6 +161,29 @@ describe("the links guests answer from (TW-54, D-373)", () => {
     );
   });
 
+  it("asks at once whether a link that ran out gets another", async () => {
+    const api = await open(linksApi());
+    await press(`link-new-${EXPIRED.id}`);
+    expect(
+      within(screen.getByTestId("link-sheet")).getByText("Make a new link?"),
+    ).toBeOnTheScreen();
+    expect(wrote(api)).toEqual([]);
+    await press("link-confirm");
+    await waitFor(() =>
+      expect(wrote(api)).toEqual([["POST", `${LINKS}/${EXPIRED.id}/replace`, {}]]),
+    );
+  });
+
+  it("says beside the households' links what came of them, and leads to the calls", async () => {
+    await open(linksApi(onIt("RG"), CALL_ROUTES), { show: "homes" });
+    const sent = within(await screen.findByTestId("links-sent"));
+    expect(sent.getByText("342 sent")).toBeOnTheScreen();
+    expect(sent.getByLabelText("Never opened: 46")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("links-to-call")).getByText(/2 homes are/)).toBeOnTheScreen();
+    await press("links-see-calls");
+    expect(await screen.findByText("2 homes to call")).toBeOnTheScreen();
+  });
+
   it("lists the households' own, those that open first", async () => {
     await open(linksApi());
     await press("links-homes");
@@ -168,7 +193,7 @@ describe("the links guests answer from (TW-54, D-373)", () => {
     expect(sheet.getByText(/send it to them alone/)).toBeOnTheScreen();
     await press("link-stop");
     await press("link-keep");
-    await fireEvent.press(screen.getByRole("tab", { name: "Stopped" }));
+    await press("home-links-stopped");
     expect(await screen.findByText("Nobody has stopped a link.")).toBeOnTheScreen();
   });
 

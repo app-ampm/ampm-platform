@@ -1,6 +1,5 @@
 import {
-  capitalised,
-  countWord,
+  formatNearDay,
   type GuestAnswerBy,
   type GuestHelpCounts,
   type GuestHelpItem,
@@ -8,28 +7,24 @@ import {
   type GuestHelpMaybe,
   type GuestHelpView,
 } from "@ampm/core";
-import type { EmptyStateProps, StatusChipProps } from "@ampm/ui";
+import type { EmptyStateProps, StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
-import { waitLabel } from "@/features/chat-console/console.format";
 import { peopleWords, SIDE_WORDS } from "@/features/guests/guests.format";
 import { firstNameOf } from "@/features/wedding-requests/queue.format";
 
 /* The words of the guests who need the team (TW-57, D-370), and where they lead. No fetching. */
 
-interface KindWords {
-  /** Over the open one. */
-  readonly title: string;
-  /** In the list, for one that wrote nothing. */
-  readonly line: string;
-}
+type Named = Pick<GuestHelpItem, "kind" | "name">;
 
-export const KINDS: Readonly<Record<GuestHelpKind, KindWords>> = {
-  match: { title: "We couldn’t find them", line: "They couldn’t find their invitation" },
-  new_link: { title: "Link doesn’t work", line: "Their link has stopped working" },
-  correction: { title: "A change to their reply", line: "Something has changed" },
-  question: { title: "They have a question", line: "They have a question" },
+/** Over the open one: who it is, and what they need. */
+const TITLE: Readonly<Record<GuestHelpKind, (name: string) => string>> = {
+  match: (name) => `We couldn’t find ${name}`,
+  new_link: (name) => `${name} needs a new link`,
+  correction: (name) => `${name} asks for a change`,
+  question: (name) => `${name} has a question`,
 };
+export const helpTitle = ({ kind, name }: Named): string => TITLE[kind](name);
 
 /** Somebody the list does not know yet: they said who they are, and the team says whose household that is. */
 export const isClaim = ({ kind }: Pick<GuestHelpItem, "kind">): boolean =>
@@ -41,50 +36,74 @@ export const ANSWER_BY_WORDS: Readonly<Record<GuestAnswerBy, string>> = {
   email: "They’d like an email",
 };
 
+/** What they need, in their own words where they wrote any. */
+export const helpLine = (item: Named & Pick<GuestHelpItem, "message">): string =>
+  item.message ?? helpTitle(item);
+
+/** Which link they came from, inside a sentence. */
+export function linkWords({ link: { scope, side } }: Pick<GuestHelpItem, "link">): string {
+  if (scope === "household") return "their own link";
+  if (side === null) return "the wedding’s link";
+  return side === "bride" ? "the bride’s side’s link" : "the groom’s side’s link";
+}
+
+/** "once", "twice", "5 times". */
+export function timesWords(times: number): string {
+  if (times < 3) return times === 2 ? "twice" : "once";
+  return `${times} times`;
+}
+
 /**
- * Over the page: how many wait.
+ * Under what they need: who wrote it, or where somebody the list does not know came from.
  *
  * @example
- * helpTitle({ open: 4, yours: 1 }); // "Four guests need help"
+ * underLine(item); // "Asked twice, from the groom’s side’s link"
  */
-export function helpTitle(counts: GuestHelpCounts | undefined): string {
-  if (!counts) return "Guest help";
-  if (counts.open === 0) return "No guest needs help";
-  const who = counts.open === 1 ? "guest needs" : "guests need";
-  return `${capitalised(countWord(counts.open))} ${who} help`;
+export function underLine(item: GuestHelpItem): string {
+  if (item.message) return item.name;
+  const from = linkWords(item);
+  return item.timesAsked > 1
+    ? `Asked ${timesWords(item.timesAsked)}, from ${from}`
+    : `From ${from}`;
 }
 
-/** What they need, in their own words where they wrote any. */
-export const helpLine = ({ message, kind }: Pick<GuestHelpItem, "message" | "kind">): string =>
-  message ?? KINDS[kind].line;
+const inFull = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
 
-/** "4 min", "3 h", "2 d". */
+/** How long they have waited, in full: "20 minutes", "3 hours", "2 days". */
 export function waited({ createdAt }: Pick<GuestHelpItem, "createdAt">, now: Date): string {
-  return waitLabel(Math.max(0, Math.floor((now.getTime() - Date.parse(createdAt)) / 60_000)));
+  const minutes = Math.max(0, Math.floor((now.getTime() - Date.parse(createdAt)) / 60_000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return inFull(minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? inFull(hours, "hour") : inFull(Math.floor(hours / 24), "day");
 }
 
-/** Who has it, in a sentence; nothing for one nobody has. */
-export function holderWords(
-  { takenBy }: Pick<GuestHelpItem, "takenBy">,
-  readerId: string | undefined,
-): string | null {
-  if (!takenBy) return null;
-  return `With ${takenBy.id === readerId ? "you" : firstNameOf(takenBy.name)}`;
+/** Where one stands, over since when. */
+export interface HelpEnd {
+  readonly label: string;
+  readonly tone: StatusTone;
+  readonly under: string;
 }
 
-/** Under what they need: "Harsh Vardhan. With Aman". */
-export const underLine = (item: GuestHelpItem, readerId: string | undefined): string =>
-  [item.name, holderWords(item, readerId)].filter(Boolean).join(". ");
-
-type Chip = Pick<StatusChipProps, "label" | "tone" | "icon">;
-
-/** How one stands: whether somebody has it, or how it was settled. */
-export function helpChip({ status, takenBy }: Pick<GuestHelpItem, "status" | "takenBy">): Chip {
-  if (status === "resolved") return { label: "Sorted", tone: "success" };
-  if (status === "closed") return { label: "Closed", tone: "neutral" };
-  return takenBy
-    ? { label: "Being helped", tone: "info" }
-    : { label: "Waiting", tone: "warning", icon: null };
+/**
+ * At the end of a row: who has it and how long it has waited; once settled, how and when. One nobody has waits for
+ * somebody.
+ *
+ * @example
+ * helpEnd(item, me, now); // { label: "Nobody has it", tone: "danger", under: "3 hours" }
+ */
+export function helpEnd(item: GuestHelpItem, readerId: string | undefined, now: Date): HelpEnd {
+  const { status, takenBy, resolvedAt } = item;
+  if (status !== "open") {
+    const under = resolvedAt ? formatNearDay(resolvedAt, now) : "";
+    return status === "resolved"
+      ? { label: "Sorted", tone: "success", under }
+      : { label: "Closed", tone: "neutral", under };
+  }
+  const under = waited(item, now);
+  if (!takenBy) return { label: "Nobody has it", tone: "danger", under };
+  const who = takenBy.id === readerId ? "you" : firstNameOf(takenBy.name);
+  return { label: `With ${who}`, tone: "info", under };
 }
 
 /** What tells two households of one name apart: who of it is like them, and how large it is. */
@@ -100,17 +119,23 @@ export function likeWords({
   return `${who}. ${peopleWords(people)}, ${SIDE_WORDS[side].long.toLowerCase()}`;
 }
 
-/** Which link they came from. */
-export function linkWords({ link: { scope, side } }: Pick<GuestHelpItem, "link">): string {
-  if (scope === "household") return "Their own link";
-  if (side === null) return "The wedding’s link";
-  return side === "bride" ? "The bride’s side’s link" : "The groom’s side’s link";
-}
-
-/** "Once", "Twice", "5 times". */
-export function timesWords(times: number): string {
-  if (times < 3) return times === 2 ? "Twice" : "Once";
-  return `${times} times`;
+/**
+ * How to reach them, and where they came from or how they would like to hear.
+ *
+ * @example
+ * reachWords(item); // "They gave +91 98… and came from the groom’s side’s link."
+ */
+export function reachWords(item: GuestHelpItem): string {
+  const { phone, email, answerBy } = item;
+  const address = (answerBy === "email" && email ? null : phone) ?? email;
+  if (isClaim(item)) {
+    const from = linkWords(item);
+    return address ? `They gave ${address} and came from ${from}.` : `They came from ${from}.`;
+  }
+  return [address, answerBy && ANSWER_BY_WORDS[answerBy]]
+    .filter(Boolean)
+    .map((words) => `${words}.`)
+    .join(" ");
 }
 
 export interface HelpViewOption {

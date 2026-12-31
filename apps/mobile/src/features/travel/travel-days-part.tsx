@@ -1,26 +1,21 @@
-import type { Trip, WeddingCars } from "@ampm/core";
-import { EmptyState, Stack } from "@ampm/ui";
+import type { WeddingCars } from "@ampm/core";
+import { EmptyState, Text } from "@ampm/ui";
 
-import { DayPanel } from "./day-panel";
-import { DayPick } from "./day-pick";
+import { DayTable } from "./day-table";
 import type { TravelDay } from "./travel-days";
 
 export interface TravelDaysPartProps {
-  readonly days: readonly TravelDay[];
   readonly day: TravelDay | undefined;
   readonly cars: WeddingCars | undefined;
-  readonly onDay: (date: string) => void;
   readonly onOpen: (journeyId: string) => void;
-  readonly onGive: ((trip: Trip) => void) | undefined;
 }
 
 /**
- * One day of a wedding's travel at a time, chosen over it (Admin-Travel, D-386).
+ * What lands and what leaves on the day that is shown (ATravel, D-386).
  *
- *   <TravelDaysPart {...{ days, day, cars }} onDay={setDay} onOpen={openTrip} onGive={giveCar} />
+ *   <TravelDaysPart {...{ day, cars }} onOpen={openTrip} />
  */
-export function TravelDaysPart(props: TravelDaysPartProps) {
-  const { days, day, cars, onDay, onOpen, onGive } = props;
+export function TravelDaysPart({ day, cars, onOpen }: TravelDaysPartProps) {
   if (!day) {
     return (
       <EmptyState
@@ -31,12 +26,14 @@ export function TravelDaysPart(props: TravelDaysPartProps) {
       />
     );
   }
-  const shared = { day, cars, onOpen, onGive };
+  const { arrival, departure } = day.trips;
+  if (arrival.length + departure.length === 0) {
+    return <Text className="text-md">Nobody arrives or leaves this day. Only a car goes out.</Text>;
+  }
   return (
-    <Stack gap={4.5}>
-      <DayPick {...{ days, onDay }} date={day.date} testID="travel-days" />
-      <DayPanel {...shared} direction="arrival" />
-      <DayPanel {...shared} direction="departure" />
-    </Stack>
+    <>
+      <DayTable {...{ day, cars, onOpen }} direction="arrival" />
+      <DayTable {...{ day, cars, onOpen }} direction="departure" />
+    </>
   );
 }

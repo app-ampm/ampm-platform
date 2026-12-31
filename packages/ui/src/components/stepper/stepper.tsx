@@ -3,7 +3,14 @@ import { View, type ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { BarStep, HorizontalStep, InlineStep, VerticalStep, type StepView } from "./stepper-step";
+import {
+  BarStep,
+  HorizontalStep,
+  InlineStep,
+  RuleStep,
+  VerticalStep,
+  type StepView,
+} from "./stepper-step";
 import {
   stepperStyles,
   type StepConnectorState,
@@ -42,11 +49,12 @@ export interface StepperProps extends Omit<ViewProps, "children"> {
   readonly current: number;
   /**
    * `horizontal` (the default) for a status strip, `vertical` for a timeline with details and content,
-   * `inline` for the numbered steps over a form, `bars` for a record's progress on its card in a list.
+   * `inline` for the numbered steps over a form, `bars` for a record's progress on its card in a list, `rules` for a
+   * job of a few pages, across the whole of it (AGuestImport).
    */
   readonly orientation?: StepperOrientation | undefined;
   readonly stateLabels?: Partial<StepperStateLabels> | undefined;
-  /** `bars` only: false where the names have no room, as on a phone; they are still read. */
+  /** `bars` and `rules` only: false where the names have no room, as on a phone; they are still read. */
   readonly hasLabels?: boolean | undefined;
   /** `bars` only, on an ivory card: where it stands now is filled, as ivory has no gold line. */
   readonly isNowFilled?: boolean | undefined;
@@ -104,6 +112,7 @@ const STEP = {
   vertical: VerticalStep,
   inline: InlineStep,
   bars: BarStep,
+  rules: RuleStep,
 } as const;
 
 /**
@@ -123,6 +132,7 @@ const STEP = {
  *   />
  *   <Stepper orientation="vertical" current={1} steps={milestones} />
  *   <Stepper orientation="bars" current={2} steps={enquirySteps} hasLabels={isDesk} />
+ *   <Stepper orientation="rules" current={1} steps={importSteps} hasLabels={!isPhone} />
  *   <Stepper orientation="inline" current={1} steps={[{ key: "password", label: "Password" }, …]} />
  */
 export function Stepper({

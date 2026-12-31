@@ -49,8 +49,8 @@ describe("the household (TW-51)", () => {
     expect(await screen.findByRole("header", { name: "Kapoor" })).toBeOnTheScreen();
     expect(screen.getByText("Groom’s side, Family, 3 people")).toBeOnTheScreen();
     const rohan = await person(ROHAN_ID);
-    expect(rohan.getByText("Main contact, Groom’s cousin, Veg")).toBeOnTheScreen();
-    expect((await person(VED_ID)).getByText("Child, 8, Food not asked")).toBeOnTheScreen();
+    expect(rohan.getByText("Main contact, Groom’s cousin")).toBeOnTheScreen();
+    expect((await person(VED_ID)).getByText("Child, 8")).toBeOnTheScreen();
     const contact = within(screen.getByTestId("household-contact"));
     for (const words of ["Hindi", "Neelam Sharma", "2 people", "Written down by us"]) {
       expect(contact.getByText(words)).toBeOnTheScreen();
@@ -62,6 +62,7 @@ describe("the household (TW-51)", () => {
   it("asks one person to a function with a press, and takes them off it with another", async () => {
     const api = guestsApi(guestsMe(["RG"]));
     await open(api);
+    await press("people-asking");
     const sangeet = await screen.findByTestId(`asks-${MEERA_ID}-${SANGEET_ID}`);
     expect(sangeet).not.toBeSelected();
     await fireEvent.press(sangeet);
@@ -87,6 +88,7 @@ describe("the household (TW-51)", () => {
         [`${WEDDING}/guests/functions`]: () => failure("not_found", 404, refusal),
       }),
     );
+    await press("people-asking");
     await press(`asks-${MEERA_ID}-${SANGEET_ID}`);
     expect(await screen.findByText(refusal)).toBeOnTheScreen();
     expect(screen.getByTestId(`asks-${MEERA_ID}-${SANGEET_ID}`)).not.toBeSelected();
@@ -263,6 +265,8 @@ describe("its other states", () => {
     expect(await screen.findByText("No notes yet.")).toBeOnTheScreen();
     expect(screen.queryByTestId("household-note-about")).toBeNull();
     // Without a function on the wedding there is nothing to press, only what they were asked to.
-    expect((await person(ROHAN_ID)).getByLabelText("Haldi, Sangeet")).toBeOnTheScreen();
+    expect(screen.queryByTestId("people-asking")).toBeNull();
+    const table = within(screen.getByTestId("household-people"));
+    for (const name of ["Haldi", "Sangeet"]) expect(table.getByText(name)).toBeOnTheScreen();
   });
 });

@@ -12,7 +12,7 @@ export interface CallSheetProps {
 }
 
 /**
- * One home on the phone, over the page it was pressed on: from the list on a small screen, and from the household's page.
+ * One home on the phone, over the household's page (TW-51). The homes to call have the same call on a card beside them.
  *
  *   <CallSheet projectId={projectId} home={calling} onClose={() => setCalling(null)} />
  */

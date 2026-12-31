@@ -53,7 +53,7 @@ function PersonAnswers({ guest, isFirst, answers, onAnswer, onComing }: PersonAn
   return (
     <View className={cn("gap-3 py-4", isFirst ? "pt-0" : "border-t border-subtle")}>
       <Row gap={3} justify="between">
-        <Text weight="extrabold" className="min-w-0 flex-1">
+        <Text weight="semibold" tone="primary" className="min-w-0 flex-1">
           {name}
         </Text>
         {invitedTo.length > 1 ? (

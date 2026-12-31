@@ -26,9 +26,7 @@ export function WithoutRoomSheet({ groups, isOpen, onRoom, onClose }: WithoutRoo
       title="A night without a room"
       testID="without-room-sheet"
     >
-      <Text tone="muted">
-        Give them the room for that night too, or leave it if they sleep elsewhere then.
-      </Text>
+      <Text>Give them the room for that night too, or leave it if they sleep elsewhere then.</Text>
       <RowList>
         {groups.map((group) => (
           <ListItem

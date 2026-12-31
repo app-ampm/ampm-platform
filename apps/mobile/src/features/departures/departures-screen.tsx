@@ -20,9 +20,9 @@ const NOT_THEIRS = {
 
 function DeparturesLoading() {
   return (
-    <Stack gap={4.5} testID="departures-loading">
-      <Skeleton className="h-12 w-full rounded-full" />
-      <Skeleton className="h-80 w-full rounded-3xl" />
+    <Stack gap={5} testID="departures-loading">
+      <Skeleton className="h-24 w-full rounded-md" />
+      <Skeleton className="h-80 w-full rounded-md" />
     </Stack>
   );
 }

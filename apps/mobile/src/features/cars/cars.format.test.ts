@@ -1,14 +1,15 @@
 import {
   carLine,
-  carsTitle,
   changeWords,
   outWords,
+  rideLine,
   rideSummary,
   rideTitle,
   rideWhom,
   takenWords,
   tripCarFault,
   tripCarNames,
+  tripCarStanding,
   tripCarSummary,
 } from "./cars.format";
 import { RAO_RIDE, rideFixture, riderFixture, VAN_1, VAN_2 } from "./cars.test-utils";
@@ -48,9 +49,8 @@ describe("a car and its rides in words (D-389)", () => {
     expect(changeWords({ change: null })).toBeNull();
   });
 
-  it("is headed by its day", () => {
-    expect(carsTitle("2027-02-12")).toBe("The cars on Friday 12 February");
-    expect(carsTitle(undefined)).toBe("The cars");
+  it("has a ride's seats, whom it is for and when it is back in one line", () => {
+    expect(rideLine(own)).toBe("2 of 6 seats. Meets 2 people, back at 12:40");
   });
 });
 
@@ -67,6 +67,20 @@ describe("the cars of one flight", () => {
   ])("says who meets them and what is still to do", (cars, fault, summary) => {
     expect(tripCarFault(cars)).toBe(fault);
     expect(tripCarSummary(cars)).toBe(summary);
+  });
+
+  it.each([
+    [
+      { ...NONE, rides: [own], waiting: 1 },
+      { label: "1 has no car", tone: "danger" },
+    ],
+    [
+      { ...NONE, rides: [own] },
+      { label: "Ready", tone: "success" },
+    ],
+    [NONE, { label: "No car wanted", tone: "neutral" }],
+  ])("says at the end of its line where it stands", (cars, standing) => {
+    expect(tripCarStanding(cars)).toEqual(standing);
   });
 
   it("names a car that goes twice once", () => {

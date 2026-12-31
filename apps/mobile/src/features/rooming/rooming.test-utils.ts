@@ -9,7 +9,7 @@ import type {
 
 import { ok, type Route } from "../../test/api";
 import { ON_IT } from "../wedding-functions/wedding-functions.test-utils";
-import { FORT, LAKE } from "../wedding-rooms/wedding-rooms.test-utils";
+import { ASKED, FORT, inr, LAKE, ROOMS, SIGNED } from "../wedding-rooms/wedding-rooms.test-utils";
 import { guestsApi, guestsMe, WEDDING, type WeddingsApi } from "../guests/guests.test-utils";
 
 export { FORT, LAKE } from "../wedding-rooms/wedding-rooms.test-utils";
@@ -145,6 +145,12 @@ export const waitingFixture = (
   ...overrides,
 });
 
+/** What the hotels hold, for the panel beside the board: some under contract, some only asked for. */
+export const heldRoutes: Readonly<Record<string, Route>> = {
+  [ROOMS]: () => ok({ hotels: [LAKE], blocks: [SIGNED, ASKED] }),
+  [`${ROOMS}/our-rates`]: () => ok({ items: [{ blockId: SIGNED.id, ourRate: inr(9_500) }] }),
+};
+
 export interface RoomingGiven {
   readonly board?: WeddingRooming;
   readonly waiting?: HomesWithoutRoomPage;
@@ -159,6 +165,7 @@ export function roomingApi(me: MeResponse, given: RoomingGiven = {}): WeddingsAp
   const { board = boardFixture(), waiting = waitingFixture(), routes = {} } = given;
   const changed = () => ok({ rooms: [] });
   return guestsApi(me, {
+    [ROOMS]: () => ok({ hotels: board.hotels, blocks: [] }),
     [BOARD]: (init) => (init?.method === "POST" ? changed() : ok(board)),
     [`${BOARD}/waiting`]: () => ok(waiting),
     [`${BOARD}/status`]: changed,

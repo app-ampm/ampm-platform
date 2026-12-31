@@ -1,6 +1,7 @@
 import {
   shortDayOfWeek,
   VEG_DIETS,
+  type AttendanceStatus,
   type ComingGuestNeeds,
   type DietaryPreference,
   type FunctionHeadcount,
@@ -9,6 +10,7 @@ import {
 import type { Href } from "expo-router";
 
 import { FOOD_WORDS, guestName, householdsWords, peopleWords } from "./guests.format";
+import { ANSWER_WORDS } from "./replies.format";
 
 /* The words and the sums of the headcount page (TW-52, Admin-Attendance, D-359). No fetching. */
 
@@ -60,6 +62,34 @@ export const functionWhenWords = ({
 }: Pick<FunctionHeadcount, "date" | "startTime">): string =>
   [shortDayOfWeek(date), startTime].filter(Boolean).join(", ");
 
+/** One answer to a function, and how many gave it. */
+export interface AnswerPart {
+  readonly status: AttendanceStatus;
+  readonly label: string;
+  readonly guests: number;
+}
+
+/**
+ * Everybody who is asked to a function, by what they said: who comes first, who has still to say last.
+ *
+ * @example
+ * answerParts(sangeet)[0]; // { status: "attending", label: "Coming", guests: 236 }
+ */
+export const answerParts = ({
+  coming,
+  maybe,
+  notComing,
+  noReply,
+}: Pick<
+  FunctionHeadcount,
+  "coming" | "maybe" | "notComing" | "noReply"
+>): readonly AnswerPart[] => [
+  { status: "attending", label: ANSWER_WORDS.attending, guests: coming },
+  { status: "tentative", label: ANSWER_WORDS.tentative, guests: maybe },
+  { status: "not_attending", label: ANSWER_WORDS.not_attending, guests: notComing },
+  { status: "no_response", label: "No answer yet", guests: noReply },
+];
+
 /** Those who are not coming, or have not said: "12 can’t come, 2 maybe, 30 to answer"; null when all are coming. */
 export function restWords({
   notComing,
@@ -74,17 +104,15 @@ export function restWords({
   return parts.filter(Boolean).join(", ") || null;
 }
 
-/** What a function's card says when it is read aloud. */
-export const headcountSpoken = (fn: FunctionHeadcount): string =>
-  [
-    fn.name,
-    functionWhenWords(fn),
-    `${peopleWords(fn.coming)} coming`,
-    restWords(fn),
-    ...plateRows(fn).map(({ label, guests }) => `${label}: ${guests}`),
-  ]
-    .filter(Boolean)
-    .join(". ");
+/** The function chosen, else the soonest; undefined while there is none. */
+export const shownOf = (
+  functions: readonly FunctionHeadcount[] | undefined,
+  chosenId: string | null,
+): FunctionHeadcount | undefined => functions?.find(({ id }) => id === chosenId) ?? functions?.[0];
+
+/** "Answers for Sangeet"; "Answers" until a function is known. */
+export const answersTitle = (fn: Pick<FunctionHeadcount, "name"> | undefined): string =>
+  fn ? `Answers for ${fn.name}` : "Answers";
 
 /**
  * Where a wedding's replies stand, in one line.
@@ -104,6 +132,17 @@ export function repliesWords({
       : `${householdsWords(households.waiting)} to answer`;
   return `${people.coming} of ${peopleWords(people.invited)} coming, ${waiting}`;
 }
+
+/**
+ * Of those asked to a function, how many have answered for all of them; a "maybe" is still an open answer.
+ *
+ * @example
+ * repliedOf({ invited: 342, coming: 251, waiting: 74 }); // { replied: 268, invited: 342 }
+ */
+export const repliedOf = ({ invited, waiting }: GuestHeadcount["people"]) => ({
+  replied: invited - waiting,
+  invited,
+});
 
 /** The functions a guest comes to, by name, in the order of the days: "Haldi, Sangeet". */
 export const comingToWords = (

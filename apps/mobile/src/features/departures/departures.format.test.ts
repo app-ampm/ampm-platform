@@ -5,7 +5,7 @@ import { ANIL, GOING_HOME, SUNITA } from "../travel/travel.test-utils";
 import {
   behindWords,
   carFault,
-  dayParts,
+  dayFigures,
   departuresHref,
   departuresStanding,
   keyWords,
@@ -50,10 +50,11 @@ describe("where the departures stand (D-424)", () => {
     expect(standing(people(RAOS, LEFT, NEVER))).toBe("Everybody has gone home.");
   });
 
-  it("has a day's bar, with those who never came once there are any", () => {
-    const labels = (...homes: LeavingHome[]) => dayParts(on(homes)).map(({ label }) => label);
-    expect(labels(RAOS, JOSHIS)).toEqual(["0 left", "3 still here"]);
-    expect(labels(people(RAOS, LEFT, NEVER))).toEqual(["1 left", "0 still here", "1 never came"]);
+  it("has a day's figures, with those who never came once there are any", () => {
+    const said = (...homes: LeavingHome[]) =>
+      dayFigures(on(homes)).map(({ value, note }) => `${value} ${note}`);
+    expect(said(RAOS, JOSHIS)).toEqual(["0 Left", "3 Still here"]);
+    expect(said(people(RAOS, LEFT, NEVER))).toEqual(["1 Left", "0 Still here", "1 Never came"]);
   });
 
   it("names the last day before this one with somebody still here", () => {

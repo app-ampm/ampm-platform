@@ -2,13 +2,17 @@ import { useState } from "react";
 
 import { useHomesWithoutRoom } from "@ampm/api-client";
 import type { HomesWithoutRoomPage, HomeWithoutRoom } from "@ampm/core";
-import { Button, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Button, SectionError, Stack, Text, useLayoutAt } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { householdsWords } from "@/features/guests/guests.format";
-import { HomeRow, HomesPanel } from "@/features/guests/homes-panel";
 
+import { HomesToDo, HomeToDoRow } from "./homes-to-do";
 import { homeLine, homeWords } from "./rooming.format";
 import { useDraggable } from "./use-drag";
+
+/** So many first, that what is wrong with the rooms stands near them; the others at a press. */
+const AT_FIRST = 8;
 
 interface RoomlessRowProps {
   readonly home: HomeWithoutRoom;
@@ -20,7 +24,7 @@ interface RoomlessRowProps {
 function RoomlessRow({ home, onPress, onDrag }: RoomlessRowProps) {
   const ref = useDraggable(onDrag);
   return (
-    <HomeRow
+    <HomeToDoRow
       ref={ref}
       title={homeWords(home)}
       line={homeLine(home)}
@@ -48,11 +52,13 @@ interface FootProps {
 function Foot({ show, notNeeded, canPlace, onShow }: FootProps) {
   const isDesk = useLayoutAt("lg");
   const elsewhere = `${householdsWords(notNeeded)} ${notNeeded === 1 ? "sleeps" : "sleep"} elsewhere`;
-  const hint = isDesk ? "Drag a family on to a room, or tap one and pick." : "Tap one and pick.";
+  const hint = isDesk
+    ? "Drag a name onto a room, or press it and choose one."
+    : "Press a name and choose a room.";
   return (
-    <Stack gap={2}>
+    <Stack gap={1}>
       {canPlace && show === "waiting" ? (
-        <Text tone="muted" className="text-md">
+        <Text tone="muted" className="text-sm">
           {hint}
         </Text>
       ) : null}
@@ -80,8 +86,12 @@ export interface RoomlessPanelProps {
   readonly onDrag?: ((home: HomeWithoutRoom) => void) | undefined;
 }
 
+/** "No room yet, 12": how many people wait, whatever is searched for. */
+const titleOf = (show: Show, guests: number | undefined): string =>
+  show === "waiting" && guests ? `${PARTS.waiting.title}, ${guests}` : PARTS[show].title;
+
 /**
- * The homes that come and have no room yet, by name (Admin-Rooms, D-383), with what each wishes: tap one to pick its
+ * The homes that come and have no room yet, by name (ARooming, D-383), with what each wishes: press one to pick its
  * room, or with a mouse drag it on to one.
  *
  *   <RoomlessPanel projectId={projectId} counts={counts} onPick={place} onDrag={hold} />
@@ -91,28 +101,32 @@ export function RoomlessPanel({ projectId, counts, onPick, onDrag }: RoomlessPan
   const [search, setSearch] = useState("");
   const asked = { show, ...(search ? { search } : {}) };
   const homes = useHomesWithoutRoom(projectId, asked, { keepPreviousData: true });
+  if (homes.isError) {
+    return <SectionError title={PARTS[show].title} error={homes.error} onRetry={homes.refetch} />;
+  }
   return (
-    <HomesPanel
-      {...PARTS[show]}
-      {...{ homes, search }}
-      count={show === "waiting" ? counts?.guests : undefined}
-      onSearch={setSearch}
-      row={(home) => (
-        <RoomlessRow
-          key={home.household.id}
-          home={home}
-          onPress={onPick && (() => onPick(home))}
-          onDrag={onDrag && (() => onDrag(home))}
-        />
-      )}
-      testID="roomless"
-    >
+    <Panel title={titleOf(show, counts?.guests)} testID="roomless">
+      <HomesToDo
+        {...{ homes, search }}
+        none={PARTS[show].none}
+        atFirst={AT_FIRST}
+        onSearch={setSearch}
+        row={(home) => (
+          <RoomlessRow
+            key={home.household.id}
+            home={home}
+            onPress={onPick && (() => onPick(home))}
+            onDrag={onDrag && (() => onDrag(home))}
+          />
+        )}
+        testID="roomless"
+      />
       <Foot
         show={show}
         notNeeded={counts?.notNeeded ?? 0}
-        canPlace={onPick !== undefined}
+        canPlace={onPick !== undefined && homes.items.length > 0}
         onShow={setShow}
       />
-    </HomesPanel>
+    </Panel>
   );
 }

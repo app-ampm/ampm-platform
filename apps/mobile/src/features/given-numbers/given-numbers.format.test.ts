@@ -48,6 +48,6 @@ describe("numbersStanding", () => {
 
 it("says what was given, on which day and to whom", () => {
   expect(givenWords(givenFixture(), new Date("2026-11-09T06:30:00.000Z"))).toBe(
-    "20 on 5 Nov, to The hotel, banquets",
+    "5 November, to The hotel, banquets",
   );
 });

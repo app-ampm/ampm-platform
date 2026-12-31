@@ -1,6 +1,7 @@
 import type { GuestImportCheck, GuestImportResult } from "@ampm/core";
-import { Button, FactList, Row, Text } from "@ampm/ui";
+import { Button, Row, Section, Text, useLayoutAt } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -44,7 +45,7 @@ function factsOf({ form, check, wedding }: ImportAddPanelProps) {
       label: "Left out",
       title: check.leftOut === 0 ? undefined : peopleWords(check.leftOut),
     },
-  ].flatMap(({ title, ...fact }) => (title ? [{ ...fact, title }] : []));
+  ].flatMap(({ title, ...fact }) => (title ? [{ ...fact, value: title }] : []));
 }
 
 /**
@@ -53,6 +54,7 @@ function factsOf({ form, check, wedding }: ImportAddPanelProps) {
  *   <ImportAddPanel form={form} check={check} wedding="Riya & Kabir" />
  */
 export function ImportAddPanel(props: ImportAddPanelProps) {
+  const isDesk = useLayoutAt("lg");
   const { guests, households } = props.check;
   if (guests === 0) {
     return (
@@ -62,15 +64,17 @@ export function ImportAddPanel(props: ImportAddPanelProps) {
     );
   }
   return (
-    <Panel
+    <Section
       title={`${guestsWords(guests)} in ${householdsWords(households)}`}
       testID="guest-import-summary"
     >
-      <FactList items={factsOf(props)} />
-      <Text tone="muted" className="text-md">
-        Nothing is sent to them. Each one can be changed later on their household’s page.
-      </Text>
-    </Panel>
+      <FactRows items={factsOf(props)} />
+      {isDesk ? null : (
+        <Text tone="muted" className="text-md">
+          Nothing is sent to them. Each one can be changed later on their household’s page.
+        </Text>
+      )}
+    </Section>
   );
 }
 
@@ -88,13 +92,13 @@ export interface ImportAddedPanelProps {
 export function ImportAddedPanel({ form, result, projectId }: ImportAddedPanelProps) {
   const link = usePageLink();
   return (
-    <Panel title={addedTitle(result)} testID="guest-import-added">
-      <Text>{addedDetail(result)}</Text>
-      <Row gap={2.5} wrap>
-        <Button {...link(guestsHref(projectId))} testID="guest-import-open-list">
+    <Panel tone="ivory" title={addedTitle(result)} testID="guest-import-added">
+      <Text tone="inherit">{addedDetail(result)}</Text>
+      <Row gap={6} wrap className="pt-2">
+        <Button variant="ink" {...link(guestsHref(projectId))} testID="guest-import-open-list">
           Open the guest list
         </Button>
-        <Button variant="secondary" onPress={form.startAgain} testID="guest-import-again">
+        <Button variant="link" onPress={form.startAgain} testID="guest-import-again">
           Bring in another file
         </Button>
       </Row>

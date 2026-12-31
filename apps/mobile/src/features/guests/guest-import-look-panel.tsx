@@ -16,11 +16,18 @@ function Line({ line }: { readonly line: LookLine }) {
       className="border-t border-subtle py-2.5"
       testID={`guest-import-look-${line.key}`}
     >
-      <Icon name={line.isSettled ? "check-circle" : "info"} className="mt-0.5" />
+      <Icon
+        name={line.isSettled ? "check" : "alert-circle"}
+        size="sm"
+        tone="accent"
+        className="mt-1"
+      />
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold">{line.title}</Text>
+        <Text weight="semibold" tone="primary" className="text-md">
+          {line.title}
+        </Text>
         {line.detail ? (
-          <Text tone="muted" className="text-md">
+          <Text tone="muted" className="text-sm">
             {line.detail}
           </Text>
         ) : null}
@@ -30,7 +37,7 @@ function Line({ line }: { readonly line: LookLine }) {
 }
 
 /**
- * What the file looks like with its columns as they are said to be, counted again after each change (Admin-GuestImport):
+ * What the file looks like with its columns as they are said to be, counted again after each change (AGuestImport):
  * names, households, mobiles, and what the next step will ask.
  *
  *   <ImportLookPanel form={form} />
@@ -47,7 +54,7 @@ export function ImportLookPanel({ form }: { readonly form: OpenImportForm }) {
           ))}
         </View>
       ) : (
-        <Skeleton className="h-40 w-full rounded-2xl" testID="guest-import-look-loading" />
+        <Skeleton className="h-40 w-full" testID="guest-import-look-loading" />
       )}
     </Panel>
   );

@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   type GuestLinkSide,
   type GuestReminders,
   type GuestRemindersInput,
@@ -65,9 +65,7 @@ export function reminderFacts(reminders: GuestReminders, now: Date): readonly Fa
     {
       key: "next",
       label: "Next",
-      value: next
-        ? `${formatShortDay(next.on, now)}, to ${homesWords(next.homes)}`
-        : "None due now",
+      value: next ? `${formatNearDay(next.on, now)}, to ${homesWords(next.homes)}` : "None due now",
     },
   ];
 }

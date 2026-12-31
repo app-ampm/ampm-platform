@@ -1,18 +1,10 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
 
 import type { GuestMessage } from "@ampm/core";
-import {
-  cn,
-  focusRingStyles,
-  pagePress,
-  pressableRowStyles,
-  StatusChip,
-  Text,
-  type PressTarget,
-} from "@ampm/ui";
+import { ListItem, type PressTarget } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { householdHref } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useMinute } from "@/features/inbox/use-minute";
@@ -31,36 +23,26 @@ interface MessageRowProps {
   readonly isNarrow: boolean;
 }
 
-const ROW = "flex-row items-center gap-3.5 rounded-2xl px-3 py-3";
-
 function MessageRow({ title, message, press, now, isNarrow }: MessageRowProps) {
   const line = messageLine(message, now);
   const chip = messageChip(message);
-  const mark = <StatusChip {...chip} size="sm" />;
-  const words = (
-    <>
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text weight="extrabold" numberOfLines={2}>
-          {title}
-        </Text>
-        <Text tone="muted" className="text-md">
-          {line}
-        </Text>
-        {isNarrow ? <View className="self-start pt-1">{mark}</View> : null}
-      </View>
-      {isNarrow ? null : mark}
-    </>
-  );
-  if (!press) return <View className={ROW}>{words}</View>;
+  const mark = <StatusMark {...chip} />;
   return (
-    <Pressable
-      {...pagePress(press)}
-      accessibilityLabel={[title, line, chip.label].join(". ")}
-      className={cn(ROW, pressableRowStyles, focusRingStyles)}
-      testID={`message-${message.id}`}
-    >
-      {words}
-    </Pressable>
+    <ListItem
+      tone="plain"
+      title={title}
+      titleLines={2}
+      subtitle={line}
+      subtitleLines={4}
+      trailing={isNarrow ? undefined : mark}
+      footer={isNarrow ? mark : undefined}
+      {...(press && {
+        ...press,
+        showChevron: true,
+        accessibilityLabel: [title, line, chip.label].join(". "),
+        testID: `message-${message.id}`,
+      })}
+    />
   );
 }
 
@@ -76,8 +58,8 @@ export interface MessageRowsProps {
 }
 
 /**
- * The messages households were sent, a row each with where it is. One that goes by hand opens the sheet it is sent
- * from; any other opens its household. Give it a paper card.
+ * The messages households were sent, a ruled row each with where it is. One that goes by hand opens the sheet it is
+ * sent from; any other opens its household.
  *
  *   <MessageRows projectId={projectId} messages={messages.items} />
  */

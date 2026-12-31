@@ -201,6 +201,57 @@ export function lookLines(
   return lines.filter((line) => line !== null);
 }
 
+interface NextWords {
+  readonly title: string;
+  readonly detail: string;
+}
+
+const ONCE_MORE = "You see everything once more before the last step.";
+
+/** What the columns' step leads to: whoever may be here twice first, then what does not read. */
+function afterMatching(check: GuestImportCheck | undefined): NextWords {
+  if (!check) return { title: "Nobody is added yet", detail: ONCE_MORE };
+  const { lookalikes, problemCount } = check;
+  if (lookalikes.length > 0) {
+    return {
+      title: `${lookalikes.length} may be on the list already`,
+      detail: "They’re left out unless you tick them in the next step.",
+    };
+  }
+  if (problemCount > 0) {
+    return {
+      title: `${are(problemCount, "cell doesn’t", "cells don’t")} read right`,
+      detail: "You put them right in the next step.",
+    };
+  }
+  return { title: "It all reads right", detail: ONCE_MORE };
+}
+
+/**
+ * What the card beside a step says of the next one.
+ *
+ * @example
+ * nextCardWords("match", 163, check).title; // "4 may be on the list already"
+ */
+export function nextCardWords(
+  step: ImportStep,
+  people: number,
+  check: GuestImportCheck | undefined,
+): NextWords {
+  if (step === "file") {
+    return {
+      title: `${peopleWords(people)} in this file`,
+      detail: "Next, say what each column of it is.",
+    };
+  }
+  if (step === "match") return afterMatching(check);
+  if (step === "fix") return { title: "Nobody is added yet", detail: ONCE_MORE };
+  return {
+    title: "Nothing is sent to them",
+    detail: "They go on the list. Each one can be changed later on their household’s page.",
+  };
+}
+
 const SAME: Readonly<Record<GuestImportLookalike["by"], string>> = {
   phone: "Same mobile",
   email: "Same email",

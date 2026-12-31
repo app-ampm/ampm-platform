@@ -1,6 +1,6 @@
 import {
   areWordsWhole,
-  formatShortDay,
+  formatNearDay,
   type InvitationDetail,
   type InvitationListItem,
   type InvitationVersion,
@@ -9,13 +9,14 @@ import {
 import { typeName } from "@/features/invitations/invitation-look";
 import { pictureBlocker, type ShareBlocker } from "@/features/shown-versions/share-blocker";
 import {
+  nextVersionNumber,
   PUT_AWAY,
   TEAM_ONLY,
   versionChip,
   versionName,
-  versionStanding,
   type Chip,
 } from "@/features/shown-versions/version.format";
+import { versionStands } from "@/features/wedding-designs/designs.format";
 import type { RecordNoun } from "@/features/shown-versions/version-moves";
 
 /* What the team reads about what a wedding's guests will be sent (TW-41, D-338). No fetching. */
@@ -35,22 +36,36 @@ export function invitationChip(
   return current ? versionChip(current, now) : TEAM_ONLY;
 }
 
+/** The line under an invitation's name on its own page: how its version stands with the family. */
+export function invitationStands(
+  { status }: Pick<InvitationListItem, "status">,
+  version: InvitationVersion | null,
+  now: Date,
+): string {
+  if (status === "closed") return "Put away";
+  return version ? versionStands(version, now) : "Not written yet";
+}
+
+/** "Start version 3" */
+export const startLabel = (invitation: Pick<InvitationDetail, "versions">): string =>
+  `Start version ${nextVersionNumber(invitation)}`;
+
 const given = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
 /**
  * The line of words on an invitation's card: who shared which version and when, or what the family said of it.
  *
  * @example
- * invitationLine(invitation, now); // "Shared 5 Nov by Ishaan, version 1."
+ * invitationLine(invitation, now); // "Shared 5 November by Ishaan, version 1."
  */
 export function invitationLine({ current }: InvitationListItem, now: Date): string {
   if (!current) return "Nobody has written it yet.";
   const { status, summary, answer, shared, versionNumber } = current;
   if (status === "draft") return summary ?? `Version ${versionNumber} is being written.`;
   if (status === "shared" && shared) {
-    return `Shared ${formatShortDay(shared.at, now)} by ${given(shared.by.name)}, version ${versionNumber}.`;
+    return `Shared ${formatNearDay(shared.at, now)} by ${given(shared.by.name)}, version ${versionNumber}.`;
   }
-  return answer?.comment ? `“${answer.comment}”` : versionStanding(current, now);
+  return answer?.comment ? `“${answer.comment}”` : `${versionStands(current, now)}.`;
 }
 
 /** A card as a screen reader says it, once. */

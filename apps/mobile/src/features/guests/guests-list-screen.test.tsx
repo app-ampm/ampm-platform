@@ -63,16 +63,18 @@ describe("the list (TW-50)", () => {
   it("opens on the soonest wedding: who they came with, their side, food and functions", async () => {
     const api = await show(guestsApi(guestsMe(["RG"])));
     const table = within(await screen.findByTestId("guests-table"));
-    for (const words of ["Rohan Kapoor", "Kapoor, 3 people", "Groom", "Family", "Veg"]) {
-      expect(table.getByText(words)).toBeOnTheScreen();
+    for (const words of ["Rohan Kapoor", "Haldi", "Sangeet", "Kapoor, groom’s side", "Veg"]) {
+      expect(await table.findByText(words)).toBeOnTheScreen();
     }
-    // Both of the wedding's functions beside the one asked to both; words for the one asked to none.
-    expect(table.getByLabelText("Haldi, Sangeet")).toBeOnTheScreen();
-    expect(table.getByText("None yet")).toBeOnTheScreen();
+    // A mark for each function they are asked to, and none for the one asked to none.
+    expect(table.getAllByLabelText("Not answered")).toHaveLength(2);
+    expect(table.getAllByLabelText("Not asked")).toHaveLength(2);
+    expect(screen.getByTestId("guests-legend")).toBeOnTheScreen();
     expect(table.getByText("Not replied")).toBeOnTheScreen();
     expect(table.getByText("Not asked")).toBeOnTheScreen();
-    expect(await screen.findByRole("header", { name: "340 guests" })).toBeOnTheScreen();
-    expect(screen.getByText("Ananya & Kabir, 118 households")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Guests and RSVP" })).toBeOnTheScreen();
+    expect(screen.getByText("340 guests in 118 households")).toBeOnTheScreen();
+    expect(screen.getByText("Ananya & Kabir, 12 to 14 February 2027")).toBeOnTheScreen();
     expect(asked(api, GUESTS)).toBe(`projectId=${WEDDING_ID}&sort=name&limit=100`);
     await fireEvent.press(screen.getByLabelText(/^Rohan Kapoor\. Kapoor, 3 people/));
     expect(mockPush).toHaveBeenCalledWith({
@@ -85,7 +87,8 @@ describe("the list (TW-50)", () => {
     mockWindow.width = 390;
     await show(guestsApi(guestsMe(["RG"])));
     const row = within(await screen.findByTestId(`guest-row-${ROHAN_ID}`));
-    expect(row.getByText("Groom’s side, Veg")).toBeOnTheScreen();
+    expect(row.getByText("Kapoor, 3 people")).toBeOnTheScreen();
+    expect(row.getByText("Not replied")).toBeOnTheScreen();
     expect(screen.queryByTestId("guests-table")).toBeNull();
   });
 
@@ -102,6 +105,22 @@ describe("the list (TW-50)", () => {
     // Functions are one wedding's, so nobody is asked to any from here.
     expect(screen.queryByTestId("guests-pick")).toBeNull();
     expect(screen.queryByTestId("guests-asking")).toBeNull();
+  });
+});
+
+describe("how they answer (AGuests)", () => {
+  it("says how many have replied, function by function, and shows who has not with a press", async () => {
+    mockWindow.width = 390;
+    const api = await show(guestsApi(guestsMe(["RG"])));
+    const band = within(await screen.findByTestId("guests-replies-band"));
+    expect(band.getByText("of 40 guests have replied")).toBeOnTheScreen();
+    expect(band.getByText("Haldi")).toBeOnTheScreen();
+    await press("guests-quiet");
+    await waitFor(() => expect(asked(api, GUESTS)).toContain("attendance=no_response"));
+    expect(screen.getByTestId("guests-not-replied")).toBeSelected();
+    // A second press on the chip takes it off again.
+    await press("guests-not-replied");
+    await waitFor(() => expect(asked(api, GUESTS)).not.toContain("attendance"));
   });
 });
 

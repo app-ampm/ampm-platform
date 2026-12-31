@@ -6,7 +6,7 @@ import {
   useHouseholdOptions,
   type CursorListResult,
 } from "@ampm/api-client";
-import type { GuestListItem, HouseholdOptions } from "@ampm/core";
+import type { GuestCounts, GuestListItem, HouseholdOptions } from "@ampm/core";
 import {
   CAN_PICK_FILES,
   EmptyState,
@@ -17,18 +17,26 @@ import {
   useLayoutAt,
 } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { guestImportHref } from "./guest-import.format";
-import { guestFilterCount, guestsMatchingOf, NO_GUEST_FILTERS } from "./guest-filters";
+import {
+  guestFilterCount,
+  guestsMatchingOf,
+  NO_ANSWER_YET,
+  NO_GUEST_FILTERS,
+} from "./guest-filters";
 import { GuestsGate } from "./guests-gate";
 import { GuestsHeader } from "./guests-header";
 import { GuestsRows } from "./guests-rows";
+import { GuestsSide } from "./guests-side";
 import { GuestsTable } from "./guests-table";
 import { GuestsToolbar } from "./guests-toolbar";
 import { householdHref, newHouseholdHref } from "./guests.format";
+import { RepliesBand } from "./replies-band";
 import { useGuestPermissions } from "./use-guest-permissions";
 import { useGuestWeddings, type GuestWeddings } from "./use-guest-weddings";
 import { useGuestsState, type GuestsOpenAt, type GuestsState } from "./use-guests-state";
@@ -41,6 +49,10 @@ interface BodyProps {
   readonly state: GuestsState;
   readonly weddings: GuestWeddings;
   readonly options: HouseholdOptions | undefined;
+}
+
+interface MainProps extends BodyProps {
+  readonly counts: GuestCounts | undefined;
 }
 
 /** Nobody on the list yet, with the ways to the first: the family's file where one can be picked, or a household. */
@@ -144,13 +156,51 @@ function useShownGuests(state: GuestsState) {
   return { counts, guests, options: projectId ? options.data : undefined };
 }
 
+/** The list with what stands over it. */
+function GuestsMain({ guests, state, weddings, options, counts }: MainProps) {
+  return (
+    <Stack gap={6}>
+      <GuestsToolbar state={state} counts={counts} options={options} shown={guests.items} />
+      <GuestsBody guests={guests} state={state} weddings={weddings} options={options} />
+    </Stack>
+  );
+}
+
+/** One wedding's guests under how they answer, and at a desk beside whom to call; the guests of many are the list alone. */
+function GuestsParts(props: MainProps) {
+  const { state } = props;
+  const { projectId, filters, setFilters } = state;
+  const { replies } = useGuestPermissions();
+  const hasSide = useLayoutAt("xl");
+  if (projectId === null) return <GuestsMain {...props} />;
+  // Until the wedding is known the list already stands where it will, so that words typed early stay in the search.
+  const showQuiet = (): void => setFilters({ ...filters, attendance: NO_ANSWER_YET });
+  return (
+    <Stack gap={8}>
+      {projectId && replies.canRead ? (
+        <RepliesBand projectId={projectId} onQuiet={showQuiet} />
+      ) : null}
+      {hasSide ? (
+        <PageColumns
+          look="close"
+          ratio={2.5}
+          main={<GuestsMain {...props} />}
+          side={projectId ? <GuestsSide key={projectId} projectId={projectId} /> : null}
+        />
+      ) : (
+        <GuestsMain {...props} />
+      )}
+    </Stack>
+  );
+}
+
 /** The wedding its address names (else the page opens on the soonest), and what the list is narrowed to. */
 export interface GuestsListScreenProps extends GuestsOpenAt {
   readonly tabBar?: ReactNode;
 }
 
 /**
- * TW-50, the guests of the weddings somebody is on (Admin-Guests, D-357): a table from 768 and rows on a phone, by
+ * TW-50, the guests of the weddings somebody is on (AGuests, D-357): how they answer, then a table from 768 and rows on a phone, by
  * wedding, by side and by what they eat, are asked to or answered. The RSVP team, the Project Manager and the Super Admin add
  * households, and ask many guests to functions at once. The server answers that there is nothing here while the guest
  * list is switched off.
@@ -169,10 +219,7 @@ export function GuestsListScreen({ tabBar, ...opensAt }: GuestsListScreenProps) 
       header={<GuestsHeader state={state} weddings={weddings} counts={counts} />}
     >
       <GuestsGate canOpen={canOpen} unread={state.unread} signIn={SIGN_IN}>
-        <Stack gap={4.5}>
-          <GuestsToolbar state={state} counts={counts} options={options} shown={guests.items} />
-          <GuestsBody guests={guests} state={state} weddings={weddings} options={options} />
-        </Stack>
+        <GuestsParts {...{ guests, state, weddings, options, counts }} />
       </GuestsGate>
     </Screen>
   );

@@ -2,10 +2,9 @@ import { useMemo, useState } from "react";
 
 import { useHouseholdRooms, useSetHouseholdStay } from "@ampm/api-client";
 import type { Household, HouseholdRooms } from "@ampm/core";
-import { Button, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Input, Row, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import type { FactRow } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { optionsOf } from "@/features/guests/guests.format";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
@@ -21,13 +20,13 @@ import { roomingHref } from "./rooming.format";
 const TITLE = "Where they sleep";
 const WISHES_MAX = 500;
 
-export interface HouseholdRoomsPanelProps {
+export interface HouseholdRoomsPartProps {
   readonly household: Pick<Household, "id" | "projectId" | "name">;
   /** Put people in rooms, and write down what they asked for. */
   readonly canWrite: boolean;
 }
 
-interface StaySheetProps extends Pick<HouseholdRoomsPanelProps, "household"> {
+interface StaySheetProps extends Pick<HouseholdRoomsPartProps, "household"> {
   readonly rooms: HouseholdRooms;
   readonly isOpen: boolean;
   readonly onClose: () => void;
@@ -92,14 +91,9 @@ function StaySheet(props: StaySheetProps) {
 
 function EditStay({ onPress }: { readonly onPress: () => void }) {
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="edit"
-      onPress={onPress}
-      accessibilityLabel="What they said of where they stay"
-      testID="stay-edit"
-    />
+    <Button variant="link" size="sm" onPress={onPress} testID="stay-edit">
+      What they asked for
+    </Button>
   );
 }
 
@@ -107,48 +101,47 @@ function RoomsRead({
   household,
   canWrite,
   rooms,
-}: HouseholdRoomsPanelProps & { readonly rooms: HouseholdRooms }) {
+}: HouseholdRoomsPartProps & { readonly rooms: HouseholdRooms }) {
   const [isOpen, setOpen] = useState(false);
   const link = usePageLink();
   const wishes: readonly FactRow[] = rooms.wishes
     ? [{ key: "wishes", label: "They asked for", value: rooms.wishes }]
     : [];
   return (
-    <Panel
-      title={TITLE}
-      trailing={canWrite ? <EditStay onPress={() => setOpen(true)} /> : undefined}
-      testID="household-rooms"
-    >
+    <Stack gap={3} testID="household-rooms">
       {rooms.rooms.length === 0 ? <Text tone="muted">{noRoomWords(rooms)}</Text> : null}
-      <HomeRooms projectId={household.projectId} rooms={rooms.rooms} more={wishes} />
-      <Button
-        variant="link"
-        size="sm"
-        className="self-start"
-        {...link(roomingHref(household.projectId))}
-        testID="household-rooms-board"
-      >
-        See the rooms
-      </Button>
+      <HomeRooms projectId={household.projectId} rooms={rooms.rooms} more={wishes} look="wide" />
+      <Row gap={6} wrap>
+        {canWrite ? <EditStay onPress={() => setOpen(true)} /> : null}
+        <Button
+          variant="link"
+          size="sm"
+          {...link(roomingHref(household.projectId))}
+          testID="household-rooms-board"
+        >
+          See the rooms
+        </Button>
+      </Row>
       <StaySheet
         household={household}
         rooms={rooms}
         isOpen={isOpen}
         onClose={() => setOpen(false)}
       />
-    </Panel>
+    </Stack>
   );
 }
 
 /**
- * Where a household sleeps (TW-51, D-383): its rooms with who is in each, whether it needs one and what it asked for.
+ * Where a household sleeps (AHouseTeam's "Travel and rooms", D-383): its rooms with who is in each, whether it needs one
+ * and what it asked for. Under the page's own heading.
  *
- *   {rooms.canRead ? <HouseholdRoomsPanel household={household} canWrite={rooms.canWrite} /> : null}
+ *   {rooms.canRead ? <HouseholdRoomsPart household={household} canWrite={rooms.canWrite} /> : null}
  */
-export function HouseholdRoomsPanel({ household, canWrite }: HouseholdRoomsPanelProps) {
+export function HouseholdRoomsPart({ household, canWrite }: HouseholdRoomsPartProps) {
   const rooms = useHouseholdRooms(household.projectId, household.id);
   return (
-    <PartGate title={TITLE} query={rooms} testID="household-rooms">
+    <PartGate title={TITLE} query={rooms} testID="household-rooms" isPlain>
       {(read) => <RoomsRead household={household} canWrite={canWrite} rooms={read} />}
     </PartGate>
   );

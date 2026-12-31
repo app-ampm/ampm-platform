@@ -2,8 +2,10 @@ import {
   needsLook,
   stillTravelling,
   type Car,
+  type Journey,
   type Ride,
   type TravelDirection,
+  type Traveller,
   type Trip,
   type WeddingCars,
 } from "@ampm/core";
@@ -43,13 +45,35 @@ export interface TripCars {
   readonly isAmiss: boolean;
 }
 
+/** One household on a trip, and those of it who still wait for a car. */
+export interface WaitingHome {
+  readonly journey: Journey;
+  readonly people: readonly Traveller[];
+}
+
+/** Those of a trip who asked for a car, have none and are not here yet, by household. */
+export function waitingHomes(
+  { journeys }: Pick<Trip, "journeys">,
+  cars: WeddingCars,
+): readonly WaitingHome[] {
+  const byGuest = ridesByGuest(cars, journeys[0]?.direction ?? "arrival");
+  return journeys
+    .filter(({ needsPickup, arrivedAt }) => needsPickup && arrivedAt === null)
+    .map((journey) => ({
+      journey,
+      people: stillTravelling(journey).filter(({ guestId }) => !byGuest.has(guestId)),
+    }))
+    .filter(({ people }) => people.length > 0);
+}
+
 /**
  * The cars of one flight, train or drive (Admin-Travel, D-389): those that somebody on it rides in, and how many still wait
  * for one.
  *
  *   const { rides, waiting } = carsOfTrip(trip, cars);
  */
-export function carsOfTrip({ journeys }: Pick<Trip, "journeys">, cars: WeddingCars): TripCars {
+export function carsOfTrip(trip: Pick<Trip, "journeys">, cars: WeddingCars): TripCars {
+  const { journeys } = trip;
   const direction = journeys[0]?.direction ?? "arrival";
   const byGuest = ridesByGuest(cars, direction);
   const onIt = journeys.flatMap(({ people }) => people.map(({ guestId }) => guestId));
@@ -57,10 +81,7 @@ export function carsOfTrip({ journeys }: Pick<Trip, "journeys">, cars: WeddingCa
   const rides = carRides(cars)
     .filter(({ ride }) => rideIds.has(ride.id))
     .sort((one, other) => one.car.name.localeCompare(other.car.name, "en", { numeric: true }));
-  const waiting = journeys
-    .filter(({ needsPickup, arrivedAt }) => needsPickup && arrivedAt === null)
-    .flatMap(stillTravelling)
-    .filter(({ guestId }) => !byGuest.has(guestId)).length;
+  const waiting = waitingHomes(trip, cars).reduce((sum, { people }) => sum + people.length, 0);
   const isAmiss = rides.some(({ ride }) =>
     ride.people.some((person) => onIt.includes(person.guestId) && needsLook(person)),
   );

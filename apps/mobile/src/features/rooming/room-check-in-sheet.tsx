@@ -1,6 +1,7 @@
 import { ROOM_NUMBER_MAX, type RoomOnBoard } from "@ampm/core";
-import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Input, Sheet, Stack } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
@@ -20,18 +21,16 @@ export interface RoomCheckInSheetProps {
 
 const draftFrom = (room: RoomOnBoard | null) => ({ number: room?.number ?? "" });
 
-function Whose({ room }: { readonly room: RoomOnBoard }) {
-  return (
-    <Stack gap={1}>
-      <Text weight="bold">{room.people.map(({ name }) => name).join(", ")}</Text>
-      <Text tone="muted">{`${placeWords(room)}. ${stayLine(room)}`}</Text>
-    </Stack>
-  );
-}
+/** Who stands at the desk, and what they were promised. */
+const factsOf = (room: RoomOnBoard) => [
+  { key: "who", label: "Who", value: room.people.map(({ name }) => name).join(", ") },
+  { key: "room", label: "Room", value: placeWords(room) },
+  { key: "nights", label: "Nights", value: stayLine(room) },
+];
 
 /**
- * The guests of a room get its key (TW-56, D-423): who they are, and the number the hotel gives them, which it often
- * says only now.
+ * The guests of a room get its key (ACheckIn, TW-56, D-423): who they are, and the number the hotel gives them, which it
+ * often says only now. Ivory, for it asks for one yes.
  *
  *   <RoomCheckInSheet projectId={projectId} room={atDesk} onClose={close} />
  */
@@ -48,22 +47,23 @@ export function RoomCheckInSheet({ projectId, room, onClose }: RoomCheckInSheetP
     <Sheet
       open={isOpen}
       onClose={onClose}
+      tone="ivory"
       title="Check them in"
       footer={
-        <Button fullWidth icon="key" loading={isPending} onPress={submit} testID="check-in-save">
+        <Button fullWidth loading={isPending} onPress={submit} testID="check-in-save">
           They have the key
         </Button>
       }
       testID="check-in-sheet"
     >
-      <Stack gap={4}>
-        <Whose room={shown} />
+      <Stack gap={4.5}>
+        <FactRows items={factsOf(shown)} isNarrow />
         <Input
           label="Room number"
           value={draft.number}
           onChangeText={(number) => patch({ number })}
           placeholder="e.g. 214"
-          helpText="As the hotel’s desk gives it"
+          helpText="The hotel gave another number? Change it before you press."
           maxLength={ROOM_NUMBER_MAX}
           errorText={numberFault}
           onSubmitEditing={submit}

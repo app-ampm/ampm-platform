@@ -52,9 +52,11 @@ describe("what was sent (TW-41, D-373)", () => {
     expect(
       await screen.findByRole("header", { name: "Save the date, groom’s side" }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("WhatsApp, 6 Nov, by Aman Verma")).toBeOnTheScreen();
+    expect(screen.getByText(/WhatsApp, 6 November, by Aman Verma$/)).toBeOnTheScreen();
     expect(screen.getByTestId("batch-figures-homes")).toHaveTextContent(/5/);
-    expect(screen.getByTestId("batch-figures-failed")).toHaveTextContent(/Put their number/);
+    expect(screen.getByTestId("batch-figures-failed")).toHaveTextContent("1Didn’t arrive");
+    const failed = within(screen.getByTestId("batch-failed"));
+    expect(failed.getByText("1 message didn’t arrive")).toBeOnTheScreen();
     expect(screen.getByTestId("batch-view-by_hand")).toBeSelected();
     await press("batch-view-all");
     expect(await screen.findByTestId(`message-${FAILED_ID}`)).toHaveTextContent(
@@ -153,13 +155,13 @@ describe("a message sent by hand (TW-54)", () => {
   it("takes back what somebody said of it", async () => {
     const api = sendingApi(onIt("RG"), { [MESSAGES]: () => page([BY_AMAN]) });
     await openHand(api);
-    expect(screen.getByText("Aman Verma sent it on 7 Nov.")).toBeOnTheScreen();
+    expect(screen.getByText("Aman Verma sent it on 7 November.")).toBeOnTheScreen();
     await press("hand-undo");
     await waitFor(() => expect(posted(api, HAND)).toEqual([{ outcome: "by_hand" }]));
   });
 
   it("says that a reminder went by itself (D-375)", async () => {
     await open(sendingApi(onIt("RG"), { [BATCH]: () => ok(batchFixture({ askedBy: null })) }));
-    expect(await screen.findByText("WhatsApp, 6 Nov, by itself")).toBeOnTheScreen();
+    expect(await screen.findByText(/WhatsApp, 6 November, by itself$/)).toBeOnTheScreen();
   });
 });

@@ -14,6 +14,8 @@ export interface PartGateProps<Part> {
     readonly refetch: () => unknown;
   };
   readonly children: (part: Part) => ReactNode;
+  /** For a part under a heading of the page's, without a panel: only its place is kept. */
+  readonly isPlain?: boolean | undefined;
   readonly testID: string;
 }
 
@@ -23,11 +25,18 @@ export interface PartGateProps<Part> {
  *
  *   <PartGate title="Contact" query={contact} testID="vendor-contact">{(it) => <Panel …/>}</PartGate>
  */
-export function PartGate<Part>({ title, query, children, testID }: PartGateProps<Part>) {
+export function PartGate<Part>({
+  title,
+  query,
+  children,
+  isPlain = false,
+  testID,
+}: PartGateProps<Part>) {
   if (query.data !== undefined) return children(query.data);
   if (query.isError) {
     return <SectionError title={title} error={query.error} onRetry={() => void query.refetch()} />;
   }
+  if (isPlain) return <Skeleton className="h-24 w-full" testID={`${testID}-loading`} />;
   return (
     <Panel title={title} testID={`${testID}-loading`}>
       <Skeleton className="h-16 w-full" />

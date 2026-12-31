@@ -15,7 +15,7 @@ import {
   arrivalsStanding,
   arrivingSummary,
   behindWords,
-  dayParts,
+  dayFigures,
   hereSince,
   roomWords,
   seenWords,
@@ -38,9 +38,15 @@ describe("where the arrivals stand (D-390)", () => {
     expect(standing({ ...TRAIN, arrivedAt: HERE })).toBe("1 guest is here.");
   });
 
-  it("has a day's bar in three parts", () => {
-    const parts = dayParts(on({ ...RAO_FLIGHT, arrivedAt: HERE }, { ...JOSHI_FLIGHT, lateBy: 40 }));
-    expect(parts.map(({ label }) => label)).toEqual(["2 here", "0 due", "1 late"]);
+  it("has a day's three figures, those who are late in gold", () => {
+    const said = (...journeys: (typeof RAO_FLIGHT)[]) =>
+      dayFigures(on(...journeys)).map(({ value, note, isLate }) => [value, note, isLate ?? false]);
+    expect(said({ ...RAO_FLIGHT, arrivedAt: HERE }, { ...JOSHI_FLIGHT, lateBy: 40 })).toEqual([
+      ["2", "Here", false],
+      ["0", "Still to come", false],
+      ["1", "Late", true],
+    ]);
+    expect(said(RAO_FLIGHT).at(-1)).toEqual(["0", "Late", false]);
   });
 
   it("names the day whose people nobody marked", () => {

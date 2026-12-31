@@ -13,6 +13,7 @@ import {
   stepLabelTone,
   stepMarkerStyles,
   stepNumberStyles,
+  stepRuleStyles,
   type StepConnectorState,
   type StepState,
 } from "./stepper.styles";
@@ -34,7 +35,7 @@ export interface StepView {
   readonly before: StepConnectorState;
   readonly after: StepConnectorState;
   readonly isLast: boolean;
-  /** Off for `bars` with no room for the names: each is then only spoken. */
+  /** Off for `bars` and `rules` with no room for the names: each is then only spoken. */
   readonly isLabelled: boolean;
   /** `bars` only: where it stands now is filled, on an ivory card. */
   readonly isNowFilled: boolean;
@@ -204,6 +205,33 @@ export function BarStep({ step }: { step: StepView }) {
           <View className={stepBarStyles({ state })} />
           <Text className="native:hidden web:sr-only">{label}</Text>
         </>
+      )}
+      <Text className="native:hidden web:sr-only">{`, ${step.stateWord}`}</Text>
+    </View>
+  );
+}
+
+/** One of the few steps of a job done page by page: its number and name under a rule, gold once it is reached. */
+export function RuleStep({ step }: { step: StepView }) {
+  const { state, label, number, isLabelled } = step;
+  return (
+    <View
+      role="listitem"
+      accessible
+      accessibilityLabel={step.spoken}
+      className={stepRuleStyles({ state })}
+      testID={step.testID}
+    >
+      {isLabelled ? (
+        <Text
+          weight={state === "current" ? "semibold" : "medium"}
+          tone={state === "upcoming" ? "muted" : "primary"}
+          className="text-sm"
+        >
+          {`${number}. ${label}`}
+        </Text>
+      ) : (
+        <Text className="native:hidden web:sr-only">{label}</Text>
       )}
       <Text className="native:hidden web:sr-only">{`, ${step.stateWord}`}</Text>
     </View>

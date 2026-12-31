@@ -1,8 +1,9 @@
 import { indiaDay, type RoomOnBoard, type RoomPerson } from "@ampm/core";
-import { Button, Row, Sheet, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Icon, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { useMinute } from "@/features/inbox/use-minute";
 import { useLast } from "@/features/weddings/use-last";
 import { stayLine } from "@/features/wedding-rooms/rooms.format";
@@ -45,17 +46,10 @@ interface PersonProps {
   readonly onTakeOut: (() => void) | undefined;
 }
 
-function Person({ person, onMove, onTakeOut }: PersonProps) {
-  const { name, household, standing, guestId } = person;
+/** Another room for somebody, or none. One who is off the guest list goes nowhere else. */
+function PersonMoves({ person: { name, standing, guestId }, onMove, onTakeOut }: PersonProps) {
   return (
-    <Row gap={3} align="center" wrap className="py-2" testID={`room-person-${guestId}`}>
-      <Stack gap={0} className="min-w-36 flex-1">
-        <Text weight="bold">{name}</Text>
-        <Text tone="muted" className="text-md">
-          {household.name}
-        </Text>
-      </Stack>
-      <StandingChip person={person} />
+    <>
       {onMove && standing !== "gone" ? (
         <Button
           variant="link"
@@ -78,6 +72,28 @@ function Person({ person, onMove, onTakeOut }: PersonProps) {
           Take out
         </Button>
       ) : null}
+    </>
+  );
+}
+
+function Person(props: PersonProps) {
+  const { person } = props;
+  return (
+    <Row
+      gap={3}
+      align="center"
+      wrap
+      className="border-t border-subtle py-2"
+      testID={`room-person-${person.guestId}`}
+    >
+      <Stack gap={0} className="min-w-36 flex-1">
+        <Text weight="semibold" tone="primary">
+          {person.name}
+        </Text>
+        <Text className="text-md">{person.household.name}</Text>
+      </Stack>
+      <StandingChip person={person} />
+      <PersonMoves {...props} />
     </Row>
   );
 }
@@ -93,7 +109,7 @@ function People({ room, canChange, onMove, onTakeOut }: PeopleProps) {
   if (people.length === 0) {
     const none =
       keptFor === null ? "Nobody is in it yet." : "Nobody is put in it while it is kept.";
-    return <Text tone="muted">{none}</Text>;
+    return <Text>{none}</Text>;
   }
   return (
     <RowList>
@@ -108,6 +124,16 @@ function People({ room, canChange, onMove, onTakeOut }: PeopleProps) {
     </RowList>
   );
 }
+
+/** What has to be put right in it. */
+const Fault = ({ words }: { readonly words: string }) => (
+  <Row gap={2.5} align="start">
+    <Icon name="alert-circle" size="sm" tone="accent" className="mt-1" />
+    <Text weight="semibold" tone="accent" className="min-w-0 flex-1">
+      {words}
+    </Text>
+  </Row>
+);
 
 const fact = (key: string, label: string, value: string | null): readonly FactRow[] =>
   value === null ? [] : [{ key, label, value }];
@@ -174,13 +200,7 @@ function Actions(props: ActionsProps) {
       <MainAction {...props} />
       <Row gap={3} justify="center" wrap>
         {rights.canChange ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="edit"
-            onPress={() => onEdit(room)}
-            testID="room-edit"
-          >
+          <Button variant="secondary" size="sm" onPress={() => onEdit(room)} testID="room-edit">
             Change the room
           </Button>
         ) : null}
@@ -228,8 +248,8 @@ export function RoomSheet(props: RoomSheetProps) {
       testID="room-sheet"
     >
       <Stack gap={4}>
-        {isGivenOut(room) ? <StatusChip {...roomStatus(room)} className="self-start" /> : null}
-        {fault ? <Text weight="bold">{fault}</Text> : null}
+        {isGivenOut(room) ? <StatusMark {...roomStatus(room)} /> : null}
+        {fault ? <Fault words={fault} /> : null}
         {withoutRoom.map((line) => (
           <Text key={line}>{line}</Text>
         ))}

@@ -74,16 +74,20 @@ describe("sending an invitation (TW-41, D-373)", () => {
   it("says whom it reaches and how, asks once more, then opens what was sent", async () => {
     const api = await open(sendingApi());
     const check = within(await screen.findByTestId("batch-check"));
-    expect(check.getByText("73 homes")).toBeOnTheScreen();
-    expect(
-      check.getByText(/60 by WhatsApp, 10 by email and 3 for you to send by hand\./),
-    ).toBeOnTheScreen();
+    expect(await check.findByText("Ready for 73 homes")).toBeOnTheScreen();
+    const ways = within(screen.getByTestId("batch-ways"));
+    for (const way of ["By WhatsApp: 60 homes", "By email: 10 homes", "By hand: 3 homes"]) {
+      expect(ways.getByLabelText(way)).toBeOnTheScreen();
+    }
     expect(check.getByText(/1 home has no number or email/)).toBeOnTheScreen();
     expect(await screen.findByText("Join us in Udaipur in January.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Send it to 73 homes" }));
     expect(written(api)).not.toContainEqual(expect.objectContaining({ path: BATCHES }));
     const asked = within(screen.getByTestId("batch-confirm"));
     expect(asked.getByText("Send “Save the date” to 73 homes?")).toBeOnTheScreen();
+    expect(
+      asked.getByText(/60 by WhatsApp, 10 by email and 3 for you to send by hand\./),
+    ).toBeOnTheScreen();
     await fireEvent.press(asked.getByRole("button", { name: "Send it to 73 homes" }));
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith({
@@ -91,8 +95,14 @@ describe("sending an invitation (TW-41, D-373)", () => {
         params: { projectId: WEDDING_ID, batchId: BATCH_ID },
       }),
     );
-    expect(askedAt(api, "/guest-batches")).toEqual([
-      expect.objectContaining({ invitationId: AGREED.id, channel: "whatsapp", sendAt: null }),
+    expect(written(api).filter(({ path }) => path === BATCHES)).toEqual([
+      expect.objectContaining({
+        body: expect.objectContaining({
+          invitationId: AGREED.id,
+          channel: "whatsapp",
+          sendAt: null,
+        }) as unknown,
+      }),
     ]);
   });
 
@@ -104,7 +114,7 @@ describe("sending an invitation (TW-41, D-373)", () => {
       expect(askedAt(api, "/check").at(-1)).toMatchObject({ side: "groom", language: null }),
     );
     await choose("batch-when", "At a time");
-    expect(screen.getByText(/Choose the day and the time/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Write the day and the time/)).toBeOnTheScreen();
     expect(screen.getByTestId("batch-send")).toBeDisabled();
   });
 
@@ -132,7 +142,7 @@ describe("sending an invitation (TW-41, D-373)", () => {
     await open(api);
     expect(await screen.findByText("Guests have nobody to ring yet")).toBeOnTheScreen();
     expect(screen.queryByTestId("batch-refusal")).toBeNull();
-    expect(screen.getByTestId("batch-send")).toBeDisabled();
+    expect(screen.queryByTestId("batch-send")).toBeNull();
     await fireEvent.press(screen.getByText("Write the phone"));
     await fireEvent.changeText(await screen.findByTestId("asking-phone"), "+911234567090");
     await press("asking-save");
@@ -166,7 +176,7 @@ describe("sending an invitation (TW-41, D-373)", () => {
 
   it("sends the words of the side that is looked at to whoever asks, by email", async () => {
     const api = await open(sendingApi(onIt("RG"), BOTH), SUITE.id);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Groom’s side" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Groom’s side" }));
     await press("batch-to-me");
     expect(await screen.findByText("It’s on its way to your email")).toBeOnTheScreen();
     expect(askedAt(api, "/try")).toEqual([
@@ -182,7 +192,7 @@ describe("sending an invitation (TW-41, D-373)", () => {
       }),
     );
     expect(await screen.findByText(words)).toBeOnTheScreen();
-    expect(screen.getByTestId("batch-send")).toBeDisabled();
+    expect(screen.queryByTestId("batch-send")).toBeNull();
   });
 });
 

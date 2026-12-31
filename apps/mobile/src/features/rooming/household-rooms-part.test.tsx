@@ -10,7 +10,7 @@ import {
   WEDDING_ID,
   written,
 } from "../guests/guests.test-utils";
-import { HouseholdRoomsPanel } from "./household-rooms-panel";
+import { HouseholdRoomsPart } from "./household-rooms-part";
 import { BOARD, FULL, LAKE, roomingApi, teamMe } from "./rooming.test-utils";
 
 const mockPush = jest.fn();
@@ -30,7 +30,7 @@ const sleep = (overrides: Partial<HouseholdRooms> = {}): HouseholdRooms => ({
 
 async function show(given: () => Response = () => ok(sleep()), canWrite = true) {
   const api = roomingApi(teamMe("RG"), { routes: { [PATH]: given } });
-  await renderWithApi(<HouseholdRoomsPanel household={KAPOORS} canWrite={canWrite} />, api.fetch);
+  await renderWithApi(<HouseholdRoomsPart household={KAPOORS} canWrite={canWrite} />, api.fetch);
   return api;
 }
 

@@ -55,6 +55,7 @@ export const stepperStyles = variants("flex w-full", {
       vertical: "flex-col",
       inline: "flex-row flex-wrap items-center gap-x-3 gap-y-2 md:gap-x-4",
       bars: "flex-row items-stretch gap-1",
+      rules: "flex-row items-stretch gap-2.5 md:gap-5",
     },
   },
   defaultVariants: { orientation: "horizontal" },
@@ -102,6 +103,14 @@ export const stepBoxNameStyles = variants("shrink text-xs", {
   },
   compoundVariants: [{ state: "current", isNowFilled: true, class: "text-brand-ink" }],
   defaultVariants: { state: "upcoming", isNowFilled: false },
+});
+
+/** One step of the `rules`: gold over what is done and what stands open, a quiet line over the rest. */
+export const stepRuleStyles = variants("flex min-w-0 flex-1 flex-col border-t-2 pt-2.5", {
+  variants: {
+    state: { done: "border-brand", current: "border-brand", upcoming: "border-waiting" },
+  },
+  defaultVariants: { state: "upcoming" },
 });
 
 /** Label strength by state: the current step full strength, done steps body, upcoming muted. */

@@ -42,7 +42,7 @@ const show = async (api: WeddingsApi) => {
   return api;
 };
 const FLIGHT =
-  "10:40. 6E2131 from Mumbai. 3 people, 2 households. No car yet. Lata Joshi is not coming";
+  "10:40. 6E2131 from Mumbai. Joshi family and Rao family, 3. No car yet. Lata Joshi is not coming";
 const flight = () => screen.findByRole("button", { name: FLIGHT });
 beforeEach(() => {
   setToday(TODAY);
@@ -55,16 +55,16 @@ describe("how the guests come and go home (TW-56, D-386)", () => {
     await show(travelApi(teamMe("RG")));
     expect(await flight()).toBeOnTheScreen();
     expect(
-      await screen.findByText("Ananya & Kabir. 4 guests have said how they come. 5 have not."),
+      await screen.findByText("4 guests have said how they come. 5 have not."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Arriving Friday 12 February")).toBeOnTheScreen();
-    expect(screen.getByText("3 people, 2 households")).toBeOnTheScreen();
+    expect(screen.getByText("Joshi family and Rao family, 3")).toBeOnTheScreen();
     expect(screen.getByText("No time yet")).toBeOnTheScreen();
     expect(await screen.findByText("Khan family, 2")).toBeOnTheScreen();
-    expect(screen.queryByText("6E 2132")).toBeNull();
+    expect(screen.queryByText("6E 2132 to Mumbai")).toBeNull();
     await fireEvent.press(screen.getByText("Mon 15 Feb"));
     expect(screen.getByText("Going home Monday 15 February")).toBeOnTheScreen();
-    expect(screen.getByText("6E 2132")).toBeOnTheScreen();
+    expect(screen.getByText("6E 2132 to Mumbai")).toBeOnTheScreen();
   });
 
   it("opens on today's while the wedding is on", async () => {
@@ -73,20 +73,29 @@ describe("how the guests come and go home (TW-56, D-386)", () => {
     expect(await screen.findByText("Going home Monday 15 February")).toBeOnTheScreen();
   });
 
-  it("shows one half at a time on a phone", async () => {
+  it("has the day first on a phone, then who has not said yet", async () => {
     mockWindow.width = 390;
     await show(travelApi(teamMe("RG")));
-    expect(await screen.findByText("6E2131")).toBeOnTheScreen();
-    expect(screen.queryByText("Khan family, 2")).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: /Haven’t said/ }));
+    expect(await screen.findByText("6E2131 from Mumbai")).toBeOnTheScreen();
     expect(await screen.findByText("Khan family, 2")).toBeOnTheScreen();
-    expect(screen.queryByText("6E2131")).toBeNull();
+  });
+
+  it("shows the first homes that have not said, and the others at a press", async () => {
+    const homes = Array.from({ length: 8 }, (_unused, at) => ({
+      ...KHANS,
+      household: { id: `018f0000-0000-7000-8000-00000080070${at}`, name: `Home ${at}` },
+    }));
+    await show(travelApi(teamMe("RG"), { untold: { items: homes, nextCursor: null } }));
+    expect(await screen.findByText("Home 5, 2")).toBeOnTheScreen();
+    expect(screen.queryByText("Home 6, 2")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Show 2 more homes" }));
+    expect(screen.getByText("Home 7, 2")).toBeOnTheScreen();
   });
 
   it("asks who has not said how they go home", async () => {
     const api = await show(travelApi(teamMe("RG")));
     await screen.findByText("Khan family, 2");
-    await fireEvent.press(screen.getByRole("tab", { name: "Going home" }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Going home/ }));
     await waitFor(() =>
       expect(api.sent.some(({ query }) => query.get("direction") === "departure")).toBe(true),
     );

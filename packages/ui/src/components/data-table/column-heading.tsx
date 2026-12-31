@@ -15,7 +15,7 @@ export interface ColumnHeadingProps {
 export function ColumnHeading({ header, internal = false, className }: ColumnHeadingProps) {
   if (!internal) {
     return (
-      <Text variant="eyebrow" tone="muted" numberOfLines={1} className={cn(className)}>
+      <Text variant="eyebrow" tone="muted" numberOfLines={2} className={cn(className)}>
         {header}
       </Text>
     );

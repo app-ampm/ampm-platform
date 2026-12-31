@@ -31,7 +31,6 @@ function NextStep({ room, today, onCheckIn, isMain, desk: { move, isPending } }:
   return (
     <Button
       {...(isMain ? MAIN : SMALL)}
-      icon={isArrival ? "key" : undefined}
       loading={isPending}
       onPress={() => (isArrival ? onCheckIn(room) : move(room, TAKES_KEY))}
       accessibilityLabel={`${said}: ${roomName(room)}`}

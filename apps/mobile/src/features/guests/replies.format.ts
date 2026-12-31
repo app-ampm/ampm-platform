@@ -5,7 +5,7 @@ import type {
   ReplyChannel,
   ToldChannel,
 } from "@ampm/core";
-import type { IconName, StatusTone } from "@ampm/ui";
+import type { StatusTone } from "@ampm/ui";
 
 import { peopleWords } from "./guests.format";
 
@@ -21,9 +21,8 @@ export const ANSWER_WORDS: Readonly<Record<AttendanceStatus, string>> = {
 
 export interface ReplyLook {
   readonly label: string;
+  /** `danger`: somebody has still to ask them. */
   readonly tone: StatusTone;
-  /** In place of the tone's own; null for none. */
-  readonly icon?: IconName | null;
 }
 
 /**
@@ -31,18 +30,18 @@ export interface ReplyLook {
  * somebody has to ring them.
  *
  * @example
- * replyLook([haldi("attending"), sangeet("not_attending")]); // { label: "Coming to 1 of 2", tone: "success" }
+ * replyLook([haldi("attending"), sangeet("not_attending")]); // { label: "Coming to 1 of 2", tone: "info" }
  */
 export function replyLook(invitedTo: readonly Pick<GuestInvited, "status">[]): ReplyLook {
   const of = (status: AttendanceStatus): number =>
     invitedTo.filter((one) => one.status === status).length;
   const coming = of("attending");
-  if (invitedTo.length === 0) return { label: "Not asked", tone: "neutral", icon: null };
+  if (invitedTo.length === 0) return { label: "Not asked", tone: "neutral" };
   if (coming === invitedTo.length) return { label: "Coming", tone: "success" };
-  if (coming > 0) return { label: `Coming to ${coming} of ${invitedTo.length}`, tone: "success" };
-  if (of("tentative") > 0) return { label: "Maybe", tone: "warning" };
-  if (of("no_response") > 0) return { label: "Not replied", tone: "warning" };
-  return { label: "Can’t come", tone: "neutral", icon: "x" };
+  if (coming > 0) return { label: `Coming to ${coming} of ${invitedTo.length}`, tone: "info" };
+  if (of("tentative") > 0) return { label: "Maybe", tone: "danger" };
+  if (of("no_response") > 0) return { label: "Not replied", tone: "danger" };
+  return { label: "Can’t come", tone: "neutral" };
 }
 
 /** The order a sentence says the answers in: what is settled first. */
