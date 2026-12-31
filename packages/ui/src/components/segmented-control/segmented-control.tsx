@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
 import { ScrollTrack } from "./scroll-track";
 import { SegmentRow } from "./segment-row";
@@ -56,7 +57,9 @@ export function SegmentedControl({
   fullWidth = false,
   ...track
 }: SegmentedControlProps) {
-  return scrollable ? (
+  // Large text: the segments scroll rather than be cut or run off the page.
+  const isLargeText = useLargeText();
+  return scrollable || isLargeText ? (
     <ScrollTrack {...track} size={size} variant={variant} />
   ) : (
     <StaticTrack {...track} size={size} variant={variant} fullWidth={fullWidth} />

@@ -118,7 +118,7 @@ The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 7
 - **No shadow, no blur, no glow.** Depth is the panel's colour and the photograph.
 - **Lines:** 1px. Rows in a list are ruled in `border-subtle`, 48 to 68 tall.
 - **Padding:** cards 20 on a phone, 28 to 32 at a desk. Page edges 20 on a phone, 40 in the app, 72 on the website. Website sections 104 above and below, 56 on a phone.
-- **Breakpoints:** 768, 1024 and 1280, as today.
+- **Breakpoints:** 768, 1024 and 1280. In a browser they follow its text size (48, 64 and 80 rem; `useBreakpoint` too), so a window of 1440 with text at twice its size is laid out as one of 720.
 - **Above 1440** the page stays 1440 wide (`max-w-frame`). Full-width photographs run to the edges.
 
 ### How a page in the app is set
@@ -261,4 +261,4 @@ Fades of 200 ms and nothing that bounces. A button's colour changes at once: in 
 - Colour is never the only sign: a word or an icon says it too.
 - Nothing by drag alone. Whatever can be dragged can also be tapped and chosen from a list.
 - A drawing of money or rooms has the same facts in a table under it.
-- Text at 200% never overlaps and never scrolls sideways.
+- Text at 200% never overlaps and never scrolls sideways. `useLargeText()` is true from 1.36 times the usual size, on a phone and in a browser: buttons then take the lines they need, a strip of tabs scrolls and what stands beside a name goes under it. Sizes from 42 up grow to 1.3 times theirs at most.

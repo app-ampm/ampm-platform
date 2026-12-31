@@ -39,9 +39,9 @@ export const fieldStyles = variants(
         default: "border-field-line",
         focused: "border-focus web:shadow-halo",
         error: "border-alert",
-        // A read-only field can still take focus on the web; it keeps its dashed edge.
+        // A read-only field can still take focus on the web: the ring shows it, round the dashed edge it keeps.
         disabled:
-          "border-dashed border-field-edge bg-transparent web:focus-within:border-field-edge web:focus-within:shadow-none",
+          "border-dashed border-field-edge bg-transparent web:focus-within:border-field-edge",
       },
       size: { md: "min-h-12.5", lg: "min-h-14" },
       multiline: { false: "", true: "items-start" },

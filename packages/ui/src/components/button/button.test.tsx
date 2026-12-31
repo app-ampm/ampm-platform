@@ -176,13 +176,13 @@ describe("Button", () => {
     },
   );
 
-  it("gives its label a second line once the phone's text is large", async () => {
+  it("gives its label the lines it needs once the phone's text is large", async () => {
     const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
     const { rerender } = await renderWithProviders(<Button>Ask about my dates</Button>);
     expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(1);
     await act(() => Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } }));
     await rerender(<Button>Ask about my dates</Button>);
-    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(2);
+    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBeUndefined();
     await act(() => Dimensions.set(sizes));
   });
 });

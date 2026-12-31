@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Dimensions } from "react-native";
 
 import { uiCopy } from "../../copy";
-import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
+import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { SegmentedControl } from "./segmented-control";
 import { stripArrowStyles } from "./segmented-control.styles";
 import { centredScrollX, hiddenEdges, pagedScrollX } from "./use-scroll-strip";
@@ -40,6 +41,25 @@ describe("a scrolling strip", () => {
     // phone could not reach a hotel's Rates tab.
     expect(classes(strip.props.className)).not.toContain("overflow-hidden");
     expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
+  });
+
+  it("scrolls any strip once the text is large, rather than cut its words", async () => {
+    const strip = (
+      <SegmentedControl
+        accessibilityLabel="Hotel sections"
+        options={HOTEL_TABS}
+        value="rates"
+        onChange={() => {}}
+        testID="tabs"
+      />
+    );
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    const { rerender } = await renderWithProviders(strip);
+    expect(screen.getByTestId("tabs")).not.toHaveProp("horizontal");
+    await act(() => Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } }));
+    await rerender(strip);
+    expect(screen.getByTestId("tabs")).toHaveProp("horizontal", true);
+    await act(() => Dimensions.set(sizes));
   });
 
   it("shows an arrow only at an end that hides segments", async () => {

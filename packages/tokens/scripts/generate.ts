@@ -112,22 +112,61 @@ function presetColors(): Record<string, string> {
   return out;
 }
 
+/** On a phone in points, as NativeWind reads them. */
 function screens(): Record<string, string> {
   return Object.fromEntries(Object.entries(breakpoints).map(([name, px]) => [name, `${px}px`]));
 }
 
-function theme(families: Record<string, readonly string[]>) {
+/** What one rem is where nobody changed the browser's text size. */
+const USUAL_REM = 16;
+
+/** In a browser from its own text size, as every other size: larger text takes the step that has room for it. */
+function webScreens(): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(breakpoints).map(([name, px]) => [name, `${px / USUAL_REM}rem`]),
+  );
+}
+
+/** From 42 up a title or a figure grows to 1.3 times its size at most, as `Text` holds it on a phone, so no word breaks. */
+const HELD_FROM = 42;
+const MOST_GROWTH = 1.3;
+
+function held(rem: string): string {
+  const px = parseFloat(rem) * USUAL_REM * MOST_GROWTH;
+  return `min(${rem}, ${Number(px.toFixed(1))}px)`;
+}
+
+/** The type scale in a browser, whose text may be set to twice its size. */
+function webFontSize() {
+  return Object.fromEntries(
+    Object.entries(fontSize).map(([name, [size, { lineHeight }]]) =>
+      parseFloat(size) * USUAL_REM < HELD_FROM
+        ? [name, [size, { lineHeight }]]
+        : [name, [held(size), { lineHeight: held(lineHeight) }]],
+    ),
+  );
+}
+
+interface Steps {
+  readonly screens: Record<string, string>;
+  readonly fontSize: object;
+}
+
+const PHONE: Steps = { screens: screens(), fontSize };
+const BROWSER: Steps = { screens: webScreens(), fontSize: webFontSize() };
+
+function theme(families: Record<string, readonly string[]>, steps: Steps) {
   return {
     colors: presetColors(),
     spacing,
     borderRadius: radii,
     borderWidth,
     fontFamily: families,
-    fontSize,
+    fontSize: steps.fontSize,
     fontWeight,
     boxShadow: shadows,
     opacity,
-    screens: screens(),
+    screens: steps.screens,
     zIndex: layers,
     transitionDuration: duration,
     transitionTimingFunction: easing,
@@ -191,7 +230,7 @@ function presetSource(): string {
     '/** @type {import("tailwindcss").Config} */',
     "module.exports = {",
     '  darkMode: "class",',
-    `  theme: ${json(theme(fontFamily))},`,
+    `  theme: ${json(theme(fontFamily, PHONE))},`,
     "  plugins: [",
     "    plugin(({ addBase }) => addBase(variables)),",
     "    plugin(({ addComponents }) => addComponents(scopes)),",
@@ -219,7 +258,7 @@ function webPresetSource(): string {
     '/** @type {import("tailwindcss").Config} */',
     "module.exports = {",
     '  darkMode: "class",',
-    `  theme: ${json(theme(webFontFamily()))},`,
+    `  theme: ${json(theme(webFontFamily(), BROWSER))},`,
     "  plugins: [",
     "    plugin(({ addBase }) => addBase(variables)),",
     "    plugin(({ addComponents }) => addComponents(scopes)),",

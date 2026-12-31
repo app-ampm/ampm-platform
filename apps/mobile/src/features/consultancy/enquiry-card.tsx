@@ -2,7 +2,17 @@ import { Pressable, View } from "react-native";
 import type { Href } from "expo-router";
 
 import type { HotelEnquiryClientView } from "@ampm/core";
-import { Button, Card, cn, focusRingStyles, pagePress, Stepper, Text, useLayoutAt } from "@ampm/ui";
+import {
+  Button,
+  Card,
+  cn,
+  focusRingStyles,
+  pagePress,
+  Stepper,
+  Text,
+  useLargeText,
+  useLayoutAt,
+} from "@ampm/ui";
 
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -177,9 +187,10 @@ function DeskCard({ enquiry, isLead }: PartProps) {
   );
 }
 
-/** On a phone: the lead's picture across the card, a small one beside the name on the others. */
+/** On a phone: the lead's picture across the card, a small one beside the name on the others, over it in large text. */
 function PhoneCard({ enquiry, isLead }: PartProps) {
   const { name } = useEnquiryHotel(enquiry);
+  const isLargeText = useLargeText();
   const part = { enquiry, isLead };
   if (isLead)
     return (
@@ -198,9 +209,9 @@ function PhoneCard({ enquiry, isLead }: PartProps) {
     );
   return (
     <View className="gap-3.5 p-4">
-      <View className="flex-row gap-3.5">
+      <View className={cn("gap-3.5", !isLargeText && "flex-row")}>
         <Picture enquiry={enquiry} className="h-24 w-24 shrink-0 rounded" />
-        <View className="min-w-0 flex-1 gap-1">
+        <View className={cn("min-w-0 gap-1", !isLargeText && "flex-1")}>
           <HotelName {...part} name={name} />
           <Standing {...part} />
         </View>

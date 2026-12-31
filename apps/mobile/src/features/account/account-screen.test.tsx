@@ -101,7 +101,7 @@ describe("AccountScreen", () => {
     ).toBeOnTheScreen();
     expect(await screen.findByRole("link", { name: "Messages, 2 new" })).toBeOnTheScreen();
     expect(await screen.findByRole("link", { name: "Notifications, 3 new" })).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 Jan" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 January" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
     // A client's weddings are not a list of roles: the line under their name says it.
     expect(screen.queryByTestId("weddings")).toBeNull();

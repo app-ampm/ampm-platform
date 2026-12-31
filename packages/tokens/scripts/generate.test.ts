@@ -24,6 +24,8 @@ interface LoadedPreset {
   theme: {
     colors: Record<string, string>;
     fontFamily: Record<string, string[]>;
+    fontSize: Record<string, [string, { lineHeight: string }]>;
+    screens: Record<string, string>;
     opacity: Record<string, string>;
     extend: { letterSpacing: Record<string, string> };
   };
@@ -186,6 +188,20 @@ describe("generate", () => {
     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
     expect(outputs.webPreset).toContain('addVariant("web", "&")');
     expect(preset.plugins).toHaveLength(4);
+  });
+
+  it("follows a browser's text size in the layout's steps, and holds the largest sizes at 1.3 of theirs", () => {
+    const { theme } = loadPreset(outputs.webPreset);
+    expect(theme.screens).toEqual({ md: "48rem", lg: "64rem", xl: "80rem" });
+    expect(theme.fontSize["4xl"]?.[0]).toBe("2.25rem");
+    expect(theme.fontSize["5xl"]).toEqual([
+      "min(2.625rem, 54.6px)",
+      { lineHeight: "min(2.75rem, 57.2px)" },
+    ]);
+    // A phone's own limits stand in the kit's Text, and its steps are in points.
+    const phone = loadPreset(outputs.preset).theme;
+    expect(phone.screens).toEqual({ md: "768px", lg: "1024px", xl: "1280px" });
+    expect(phone.fontSize["5xl"]).toEqual(["2.625rem", { lineHeight: "2.75rem" }]);
   });
 
   it("puts the same variables on :root and .dark:root", () => {

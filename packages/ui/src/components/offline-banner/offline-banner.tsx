@@ -2,6 +2,7 @@ import { View, type ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use-announce";
+import { useLargeText } from "../../hooks/use-large-text";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { TextAction } from "../callout/text-action";
@@ -27,12 +28,14 @@ interface BannerTextProps {
   readonly title: string;
   readonly queued: string | undefined;
   readonly description: string;
+  readonly isLargeText: boolean;
 }
 
-function BannerText({ title, queued, description }: BannerTextProps) {
+function BannerText({ title, queued, description, isLargeText }: BannerTextProps) {
   return (
-    // Shrinks to wrap on a narrow phone; grows in a full-width banner so the retry sits at the end.
-    <View className="shrink grow gap-0.5">
+    // Shrinks to wrap on a narrow phone; grows in a full-width banner so the retry sits at the end. Large text keeps
+    // 112 of its own, and the retry goes under it.
+    <View className={cn("shrink grow gap-0.5", isLargeText && "min-w-28")}>
       <Text
         variant="label"
         weight="bold"
@@ -83,10 +86,15 @@ export function OfflineBanner({
     !isHiddenFromVoiceOver({ ...rest, className }),
     { web: true },
   );
+  const isLargeText = useLargeText();
   return (
-    <View {...politeLiveRegion()} className={cn(offlineBannerStyles, className)} {...rest}>
+    <View
+      {...politeLiveRegion()}
+      className={cn(offlineBannerStyles, isLargeText && "flex-wrap", className)}
+      {...rest}
+    >
       <Icon name={icon} />
-      <BannerText title={title} queued={queued} description={body} />
+      <BannerText title={title} queued={queued} description={body} isLargeText={isLargeText} />
       {onRetry ? <TextAction label={retryLabel} onPress={onRetry} className="self-center" /> : null}
     </View>
   );

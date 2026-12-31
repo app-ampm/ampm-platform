@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 
-import { cn, FilterChip, ScrollRow, Text, useLayoutAt } from "@ampm/ui";
+import { cn, FilterChip, focusRingStyles, ScrollRow, Text, useLayoutAt } from "@ampm/ui";
 
 import { kindStanding } from "./vendor-kinds.format";
 import { vendorsCount, type VendorGroup } from "./vendor-options.format";
@@ -53,6 +53,7 @@ function KindTile({ kind: { id, name, standing }, isShown, onPress }: TileProps)
       className={cn(
         "min-h-18 min-w-32 flex-1 justify-center rounded border px-4.5 py-4",
         "web:transition-colors web:duration-base web:hover:bg-surface-inset web:motion-reduce:transition-none",
+        focusRingStyles,
         isShown ? "border-brand bg-surface-inset" : "border-subtle",
       )}
       testID={`wedding-vendors-chip-${id}`}

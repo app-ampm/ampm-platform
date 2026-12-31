@@ -24,7 +24,11 @@ function Replied({ people, onQuiet }: Pick<GuestHeadcount, "people"> & { onQuiet
       className="flex-row flex-wrap items-end justify-between gap-3 p-5 md:w-64 md:flex-col md:items-start md:justify-center md:px-7 md:py-6 xl:w-72"
       testID="guests-replied"
     >
-      <View accessible accessibilityLabel={`${replied} of ${invited} guests have replied`}>
+      <View
+        className="shrink"
+        accessible
+        accessibilityLabel={`${replied} of ${invited} guests have replied`}
+      >
         <Text
           variant="stat"
           accessibilityRole="none"

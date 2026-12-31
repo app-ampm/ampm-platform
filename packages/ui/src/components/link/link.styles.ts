@@ -23,7 +23,7 @@ export const linkStyles = variants(["group rounded-sm", focusRingStyles], {
   variants: {
     variant: {
       inline: "self-start",
-      standalone: "flex min-h-touch flex-row items-center gap-1.5 self-start",
+      standalone: "flex min-h-touch max-w-full flex-row items-center gap-1.5 self-start",
       nav: "flex min-h-touch flex-row items-center gap-1.5 self-start",
     },
   },
