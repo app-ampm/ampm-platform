@@ -1,8 +1,13 @@
+import { randomBytes } from "node:crypto";
+
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { KeyRing } from "../src/identity/key-ring.js";
+import { SIGN_IN_KEYS, type SignInKeys } from "../src/identity/sign-in-keys.js";
 import { CONTRIBUTOR_ENTITY } from "../src/modules/hotels/hotel-intake/hotel-intake-contributors.service.js";
 import {
+  claimFor,
   formCalls,
   freshMobile,
   signIn,
@@ -124,5 +129,36 @@ describe("Hotel intake: the contributor tool (e2e)", () => {
       .set("Authorization", as("sa"))
       .send({ designation: "Manager" })
       .expect(409);
+  });
+
+  it("clears a code they asked for after AMPM's key was changed, as well as the ones before (D-480)", async () => {
+    const link = await testLink(suite);
+    const theirs = freshMobile();
+    await signIn(suite, link.secret, theirs, { fullName: "Tara Synthetic Rao" });
+    const { id } = await suite.prisma.hotelInfoRequestPerson.findFirstOrThrow({
+      where: { requestId: link.id },
+    });
+    const keys = suite.app.get<SignInKeys>(SIGN_IN_KEYS);
+    const { hotelFormAddress: before } = keys;
+    const next = { number: 2, key: randomBytes(32) };
+    Object.assign(keys, { hotelFormAddress: new KeyRing(next, before.all) });
+    try {
+      suite.store.clear();
+      await formCalls(() => suite)
+        .codes(claimFor(link.secret, theirs))
+        .expect(200);
+      const path = `/admin/hotel-intake/contributors/${id}/mask`;
+      const body = { reason: "Asked to be removed by email" };
+      const res = await http().post(path).set("Authorization", as("sa")).send(body).expect(200);
+      expect(res.body.data.cleared.challenges).toBe(2);
+    } finally {
+      Object.assign(keys, { hotelFormAddress: before });
+      await removeAuditEvents({ where: { entityId: id } });
+    }
+    const codes = await suite.prisma.hotelInfoRequestChallenge.findMany({
+      where: { requestId: link.id },
+      select: { claimedPhone: true, ipAddress: true, userAgent: true },
+    });
+    expect(codes).toEqual(Array(2).fill({ claimedPhone: null, ipAddress: null, userAgent: null }));
   });
 });

@@ -168,6 +168,13 @@ back "a version that knows the API's own database user keeps it" 0 "ROLL_BACK_OK
 want "with app.env as it was" "app.env was changed for nothing" test "$(cat "$work/secrets/app.env")" = "$own"
 back "one from before it gets the owner of the tables" 0 "as the owner again" aaaaaaaaaaaa aaaaaaaaaaaa STUB_LACKS=1
 want "in app.env, before it starts" "app.env still has the API's own user" cmp -s "$work/secrets/app.env" "$work/secrets/postgres.env"
+# The encryption key was changed, which a version from before numbered keys can't follow (D-480).
+printf 'DATABASE_URL=%s\nAUTH_ENCRYPTION_KEY_NUMBER=2\n' "postgresql://ampm:owner@postgres:5432/ampm" >"$work/secrets/app.env"
+back "after a change of the encryption key a version that knows its number starts" 0 "ROLL_BACK_OK" aaaaaaaaaaaa aaaaaaaaaaaa
+back "one from before that does not" 1 "nobody could sign in with an authenticator" bbbbbbbbbbbb aaaaaaaaaaaa STUB_LACKS=1
+want "and nothing was started" "it started a version that can't open what is sealed" test ! -s "$STARTED"
+back "unless whoever goes back says so" 0 "ROLL_BACK_OK" aaaaaaaaaaaa aaaaaaaaaaaa STUB_LACKS=1 AMPM_WITHOUT_KEYS=yes
+rm "$work/secrets/app.env"
 back "a version this server does not hold starts nothing" 1 "holds no ampm-prod-app:cccccccccccc" bbbbbbbbbbbb cccccccccccc
 back "nor does going back while an update is at work" 1 "is at work" bbbbbbbbbbbb aaaaaaaaaaaa STUB_BUSY=1
 want "which starts nothing" "it started something beside an update" test ! -s "$STARTED"

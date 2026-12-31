@@ -24,8 +24,9 @@ import { RESTRICTED_STORE, STORAGE_ADAPTER, type StorageAdapter } from "./storag
       provide: STORAGE_ADAPTER,
       inject: [ENV],
       useFactory: (env: Env): StorageAdapter => {
+        const { STORAGE_LOCAL_DIR: dir, MEDIA_SIGNING_SECRET: secret = "" } = env;
         if (env.STORAGE_PROVIDER === "local")
-          return new LocalStorageAdapter(env.STORAGE_LOCAL_DIR, env.MEDIA_SIGNING_SECRET ?? "");
+          return new LocalStorageAdapter(dir, secret, false, env.MEDIA_SIGNING_SECRET_BEFORE);
         throw new Error("the S3 storage adapter is wired in feature 6.4");
       },
     },

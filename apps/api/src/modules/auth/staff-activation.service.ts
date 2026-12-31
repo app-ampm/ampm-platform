@@ -85,7 +85,6 @@ export class StaffActivationService {
     if (step === null) throw errors.unauthenticated(SIGN_IN_ERRORS.invalidCode);
     const recoveryCodes = generateRecoveryCodes();
     const identitySubject = user.identitySubject ?? `ampm:${user.id}`;
-    const recoveryKey = this.keys.recoveryKey;
     await this.activate({
       invite,
       user,
@@ -93,7 +92,6 @@ export class StaffActivationService {
       step,
       identitySubject,
       recoveryCodes,
-      recoveryKey,
       now,
     });
     await this.credentials.recordSuccess(user.id, now);
@@ -117,10 +115,10 @@ export class StaffActivationService {
     step: number;
     identitySubject: string;
     recoveryCodes: readonly string[];
-    recoveryKey: Buffer;
     now: Date;
   }): Promise<void> {
     const { invite, user, now } = input;
+    const { recoveryKey } = this.keys;
     await this.prisma.$transaction(async (tx) => {
       if (!(await this.tokens.markUsedIfLive(invite.id, tx))) {
         throw errors.conflict(ACTIVATION_ERRORS.inviteUsed);
@@ -129,7 +127,8 @@ export class StaffActivationService {
         userId: user.id,
         secretEnc: input.pending,
         step: input.step,
-        codeHashes: input.recoveryCodes.map((code) => hashRecoveryCode(code, input.recoveryKey)),
+        codeHashes: input.recoveryCodes.map((code) => hashRecoveryCode(code, recoveryKey)),
+        codesKeyNumber: recoveryKey.number,
         now,
       });
       await tx.user.update({

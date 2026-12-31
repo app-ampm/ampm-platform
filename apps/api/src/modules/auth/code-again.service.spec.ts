@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../common/logger.service.js";
 import type { Env } from "../../env.js";
+import { KeyRing } from "../../identity/key-ring.js";
 import { SecretBox } from "../../identity/secret-box.js";
 import type { SignInKeys } from "../../identity/sign-in-keys.js";
 import { generateTotpSecret, stepAt, totpAt } from "../../identity/totp.js";
@@ -12,7 +13,7 @@ import { CodeAgain } from "./code-again.service.js";
 import type { CredentialsRepository } from "./credentials.repository.js";
 
 const NOW = new Date("2027-01-10T06:00:00Z");
-const box = new SecretBox(Buffer.alloc(32, 7));
+const box = new SecretBox(KeyRing.of(Buffer.alloc(32, 7)));
 const secret = generateTotpSecret();
 const rightCode = totpAt(secret, stepAt(NOW));
 

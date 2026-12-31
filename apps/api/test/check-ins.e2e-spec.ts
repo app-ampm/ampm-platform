@@ -159,6 +159,8 @@ describe("Guests checked in at a function (e2e)", () => {
 
   it("takes them from a phone that had no signal, at the time they came (D-413)", async () => {
     const happenedAt = new Date(Date.now() - 20 * MINUTE_MS).toISOString();
+    // Shortly after midnight that was yesterday, and nobody is let in before the function's day.
+    await onDay(indiaDay(new Date(happenedAt)));
     const change = (isIn: boolean, guestIds: string[], when = happenedAt) => ({
       ...{ id: randomUUID(), kind: "guests_in", projectId: at.projectId },
       ...{ recordId: at.functionId, happenedAt: when, body: { guestIds, isIn } },

@@ -36,7 +36,7 @@ export interface NewLink {
 }
 
 /** A household's own link, and the days it opens. */
-export type HouseholdLink = Pick<GuestLinkRow, "id" | "lastDay" | "revokedAt">;
+export type HouseholdLink = Pick<GuestLinkRow, "id" | "tokenHash" | "lastDay" | "revokedAt">;
 
 /** Queries on `rsvp_tokens` for the team. The caller has shown that it reaches the wedding they belong to. */
 @Injectable()
@@ -86,7 +86,7 @@ export class GuestLinksRepository {
         revokedAt: null,
         deletedAt: null,
       },
-      select: { id: true, familyGroupId: true, lastDay: true, revokedAt: true },
+      select: { id: true, familyGroupId: true, tokenHash: true, lastDay: true, revokedAt: true },
     });
     return new Map(
       rows.flatMap(({ familyGroupId, ...link }) => (familyGroupId ? [[familyGroupId, link]] : [])),
@@ -106,7 +106,7 @@ export class GuestLinksRepository {
     return tx.rsvpToken.update({ where: { id }, data, select: LINK });
   }
 
-  async stop(id: string, actorId: string, tx: Tx): Promise<GuestLinkRow> {
+  async stop(id: string, actorId: string | null, tx: Tx): Promise<GuestLinkRow> {
     const data = { revokedAt: new Date(), revokedBy: actorId, updatedBy: actorId };
     return tx.rsvpToken.update({ where: { id }, data, select: LINK });
   }

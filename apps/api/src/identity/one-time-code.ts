@@ -1,5 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
+import type { KeyRing } from "./key-ring.js";
+
 /*
  * One-time codes: six digits from the CSPRNG, kept at rest only as an HMAC-SHA256 under a server key and
  * bound to what they are for: a client's account (D-147, `SignInKeys.otpKey`), a hotel-form code
@@ -22,18 +24,25 @@ export function generateOneTimeCode(): string {
  * @example
  * hashOneTimeCode(challenge.id, code, keys.hotelFormCode); // 64 hex characters
  */
-export function hashOneTimeCode(boundId: string, code: string, key: Buffer): string {
-  return createHmac("sha256", key).update(`${boundId}:${code}`).digest("hex");
-}
+export const hashOneTimeCode = (boundId: string, code: string, keys: KeyRing): string =>
+  hashWith(keys.current, boundId, code).toString("hex");
 
-/** Whether a typed code is the one stored for this id, compared in constant time. */
+const hashWith = (key: Buffer, boundId: string, code: string): Buffer =>
+  createHmac("sha256", key).update(`${boundId}:${code}`).digest();
+
+/**
+ * Whether a typed code is the one stored for this id, compared in constant time. A code sent just before the key was
+ * changed is still right (D-480).
+ */
 export function oneTimeCodeMatches(
   boundId: string,
   code: string,
   storedHash: string,
-  key: Buffer,
+  keys: KeyRing,
 ): boolean {
-  const expected = Buffer.from(hashOneTimeCode(boundId, code, key), "hex");
   const stored = Buffer.from(storedHash, "hex");
-  return stored.length === expected.length && timingSafeEqual(stored, expected);
+  return keys.all.some(({ key }) => {
+    const expected = hashWith(key, boundId, code);
+    return stored.length === expected.length && timingSafeEqual(stored, expected);
+  });
 }

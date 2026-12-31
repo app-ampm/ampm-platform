@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import type { RsvpFileRequest } from "@ampm/core";
 
+import type { KeyRing } from "../../../identity/key-ring.js";
+
 /*
  * The address of a guest's file (GR-07, D-369). A phone's calendar and a PDF viewer open a plain address, with no
  * session to send along, so AMPM signs one: it names the session, holds for 15 minutes and opens that one file. Nothing
@@ -32,19 +34,19 @@ const signatureOf = (key: Buffer, sessionId: string, until: string, ending: stri
  * @example
  * signRsvpFile({ sessionId, as: "calendar", until }, keys.guestLinks); // "0192….1798….kJ8….ics"
  */
-export function signRsvpFile({ sessionId, as, until }: RsvpFileAddress, key: Buffer): string {
+export function signRsvpFile({ sessionId, as, until }: RsvpFileAddress, keys: KeyRing): string {
   const at = String(until.getTime());
-  const signature = signatureOf(key, sessionId, at, ENDINGS[as]).toString("base64url");
+  const signature = signatureOf(keys.current, sessionId, at, ENDINGS[as]).toString("base64url");
   return `${sessionId}.${at}.${signature}.${ENDINGS[as]}`;
 }
 
 /** What a name stands for; null when AMPM did not sign it, or its time is over. */
-export function readRsvpFile(name: string, key: Buffer, now: Date): RsvpFileAddress | null {
+export function readRsvpFile(name: string, keys: KeyRing, now: Date): RsvpFileAddress | null {
   const [, sessionId, at, signature, ending] = RSVP_FILE.exec(name) ?? [];
   if (!sessionId || !at || !signature || !ending) return null;
-  const isSigned = timingSafeEqual(
-    signatureOf(key, sessionId, at, ending),
-    Buffer.from(signature, "base64url"),
+  const given = Buffer.from(signature, "base64url");
+  const isSigned = keys.all.some(({ key }) =>
+    timingSafeEqual(signatureOf(key, sessionId, at, ending), given),
   );
   const until = new Date(Number(at));
   if (!isSigned || until <= now) return null;

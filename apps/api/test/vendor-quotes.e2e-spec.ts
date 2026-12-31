@@ -10,7 +10,7 @@ import {
   type VendorProposalsSuite,
 } from "./vendor-proposals-suite.js";
 import { SCOPE } from "./vendor-options-suite.js";
-import { WEDDINGS, type Login } from "./weddings-suite.js";
+import { WEDDINGS, YEAR, type Login } from "./weddings-suite.js";
 
 /** What vendors ask AMPM for their work (TW-62, AC-08.5, D-332): RESTRICTED-FINANCE, and never a client's to read. */
 describe("Vendor quotes (e2e)", () => {
@@ -58,7 +58,8 @@ describe("Vendor quotes (e2e)", () => {
     const optionId = await optionOf("Wrong Days");
     const add = (extra: object) =>
       quotes(prices.vc, "post", "", { optionId, amount: inr(100), receivedOn: TODAY, ...extra });
-    expect((await add({ receivedOn: "2099-01-01" })).status).toBe(400);
+    // Not its first day: that is today in India while UTC still has 31 December.
+    expect((await add({ receivedOn: `${YEAR}-12-31` })).status).toBe(400);
     expect((await add({ validUntil: "2020-01-01" })).status).toBe(400);
     const quote = await prices.quote(id, optionId);
     const early = { validUntil: "2020-01-01" };

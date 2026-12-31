@@ -7,7 +7,9 @@ import {
   generateRecoveryCodes,
   hashRecoveryCode,
   normaliseRecoveryCode,
+  recoveryCodeHashes,
 } from "./recovery-codes.js";
+import { KeyRing } from "./key-ring.js";
 import { deriveKey, SecretBox } from "./secret-box.js";
 import {
   base32Decode,
@@ -83,7 +85,7 @@ describe("password hashing (Argon2id)", () => {
 });
 
 describe("SecretBox (AES-256-GCM)", () => {
-  const box = new SecretBox(deriveKey("a test secret that is long enough", "totp"));
+  const box = new SecretBox(KeyRing.of(deriveKey("a test secret that is long enough", "totp")));
 
   it("opens what it sealed, with a fresh IV each time", () => {
     const sealed = box.seal("JBSWY3DPEHPK3PXP");
@@ -99,7 +101,9 @@ describe("SecretBox (AES-256-GCM)", () => {
     const at = sealed.length - 2;
     const tampered = `${sealed.slice(0, at)}${sealed[at] === "A" ? "B" : "A"}${sealed.slice(at + 1)}`;
     expect(() => box.open(tampered)).toThrow();
-    const other = new SecretBox(deriveKey("a different secret, also long enough", "totp"));
+    const other = new SecretBox(
+      KeyRing.of(deriveKey("a different secret, also long enough", "totp")),
+    );
     expect(() => other.open(sealed)).toThrow();
   });
 });
@@ -113,15 +117,21 @@ describe("recovery codes", () => {
   });
 
   it("treats case, the dash and spaces as the same code", () => {
-    const key = deriveKey("a test secret that is long enough", "recovery");
+    const key = KeyRing.of(deriveKey("a test secret that is long enough", "recovery"));
     expect(normaliseRecoveryCode(" abcde-23456 ")).toBe("ABCDE23456");
     expect(hashRecoveryCode("abcde23456", key)).toBe(hashRecoveryCode("ABCDE-23456", key));
     expect(hashRecoveryCode("ABCDE-23457", key)).not.toBe(hashRecoveryCode("ABCDE-23456", key));
   });
 
   it("keys the stored hash, so a leaked table cannot be searched without the server key", () => {
-    const one = deriveKey("a test secret that is long enough", "recovery");
-    const other = deriveKey("a different secret, also long enough", "recovery");
+    const one = KeyRing.of(deriveKey("a test secret that is long enough", "recovery"));
+    const other = KeyRing.of(deriveKey("a different secret, also long enough", "recovery"));
     expect(hashRecoveryCode("ABCDE-23456", one)).not.toBe(hashRecoveryCode("ABCDE-23456", other));
+    // A code is never made anew when the key changes, so it is looked up under each (D-480).
+    const changed = new KeyRing({ number: 2, key: other.current }, one.all);
+    expect(recoveryCodeHashes("abcde23456", changed)).toEqual([
+      hashRecoveryCode("ABCDE-23456", other),
+      hashRecoveryCode("ABCDE-23456", one),
+    ]);
   });
 });

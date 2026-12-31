@@ -40,6 +40,11 @@ describe("loadEnv: the restricted store of identity documents (D-392)", () => {
   it("refuses the key of the staff's authenticators, and one that is not 32 bytes", () => {
     const shared = { ...base, ...store, AUTH_ENCRYPTION_KEY: store.RESTRICTED_STORE_KEY };
     expect(() => loadEnv(shared)).toThrow(/key of its own/);
+    const older = { ...shared, AUTH_ENCRYPTION_KEY: key(9), AUTH_ENCRYPTION_KEY_NUMBER: "2" };
+    const before = `1:${store.RESTRICTED_STORE_KEY}`;
+    expect(() => loadEnv({ ...older, AUTH_ENCRYPTION_KEYS_BEFORE: before })).toThrow(
+      /key of its own/,
+    );
     const short = { ...store, RESTRICTED_STORE_KEY: Buffer.alloc(16).toString("base64") };
     expect(() => loadEnv({ ...base, ...short })).toThrow(/32 bytes/);
   });

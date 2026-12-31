@@ -4,7 +4,11 @@ import type { EnvFields } from "./env.fields.js";
 
 type StoreFields = Pick<
   EnvFields,
-  "RESTRICTED_STORE_DIR" | "RESTRICTED_STORE_KEY" | "STORAGE_LOCAL_DIR" | "AUTH_ENCRYPTION_KEY"
+  | "RESTRICTED_STORE_DIR"
+  | "RESTRICTED_STORE_KEY"
+  | "STORAGE_LOCAL_DIR"
+  | "AUTH_ENCRYPTION_KEY"
+  | "AUTH_ENCRYPTION_KEYS_BEFORE"
 >;
 
 /** Whether one folder is the other, or inside it. */
@@ -27,6 +31,8 @@ export function restrictedStoreIssues(value: StoreFields): { path: string[]; mes
   }
   const isApart =
     !isWithin(dir, value.STORAGE_LOCAL_DIR) && !isWithin(value.STORAGE_LOCAL_DIR, dir);
+  const encryptionKeys = value.AUTH_ENCRYPTION_KEYS_BEFORE.map((one) => one.key);
+  if (value.AUTH_ENCRYPTION_KEY) encryptionKeys.push(value.AUTH_ENCRYPTION_KEY);
   return [
     ...(isApart
       ? []
@@ -36,7 +42,7 @@ export function restrictedStoreIssues(value: StoreFields): { path: string[]; mes
             message: "must be a folder apart from STORAGE_LOCAL_DIR, neither inside the other",
           },
         ]),
-    ...(key === value.AUTH_ENCRYPTION_KEY
+    ...(encryptionKeys.includes(key)
       ? [
           {
             path: ["RESTRICTED_STORE_KEY"],

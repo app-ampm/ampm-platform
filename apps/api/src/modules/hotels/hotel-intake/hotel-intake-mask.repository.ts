@@ -1,6 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../generated/prisma/client.js";
+import { destinationHashes } from "../../../identity/destination-hash.js";
+import { SIGN_IN_KEYS, type SignInKeys } from "../../../identity/sign-in-keys.js";
 import { MASKED_TEXT, maskJson, type MaskTarget } from "./hotel-intake-mask.rules.js";
 
 /** The person to mask: their row's ids and the details masking clears. */
@@ -34,6 +36,8 @@ function jsonInput(value: Prisma.JsonValue): Prisma.InputJsonValue | typeof Pris
  */
 @Injectable()
 export class HotelIntakeMaskRepository {
+  constructor(@Inject(SIGN_IN_KEYS) private readonly keys: Pick<SignInKeys, "hotelFormAddress">) {}
+
   async mask(
     person: PersonToMask,
     by: string,
@@ -85,7 +89,9 @@ export class HotelIntakeMaskRepository {
       where: { personId: person.id },
       select: { destinationHash: true },
     });
-    const hashes = [...new Set(own.map((row) => row.destinationHash))];
+    // A code asked for before the key was changed stands under the older key's hash (D-480).
+    const ofMobile = destinationHashes(person.phone, this.keys.hotelFormAddress);
+    const hashes = [...new Set([...own.map((row) => row.destinationHash), ...ofMobile])];
     const mine = {
       requestId: person.requestId,
       OR: [{ personId: person.id }, { destinationHash: { in: hashes } }],

@@ -76,7 +76,7 @@ df -h /; free -m
 **These secrets can't be made anew**, so they belong in the password manager too. Each line names the file and what is lost without it:
 
 - `postgres.env`: `PGBACKREST_REPO1_CIPHER_PASS`. No backup of the database can be read.
-- `app.env`: `AUTH_ENCRYPTION_KEY`. Nobody's authenticator works any more, and the providers' keys of the Developer page have to be pasted again.
+- `app.env`: `AUTH_ENCRYPTION_KEY`, with `AUTH_ENCRYPTION_KEY_NUMBER` and `AUTH_ENCRYPTION_KEYS_BEFORE` once it was changed. Nobody's authenticator works any more, and the providers' keys of the Developer page have to be pasted again.
 - `app.env`: `RESTRICTED_STORE_KEY`, once identity documents are switched on. They can't be opened.
 
 Every other one is made new by `prod-secrets.sh init`, or fetched from its provider's page. New ones sign everybody out once and end the links that are open.

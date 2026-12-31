@@ -2,6 +2,7 @@ import { parseEnv } from "@ampm/core";
 import { z } from "zod";
 
 import { fields, type EnvFields } from "./env.fields.js";
+import { keyIssues } from "./env.keys.js";
 import { restrictedStoreIssues } from "./env.restricted-store.js";
 
 // The API's configuration, read once here and nowhere else (code.md): the settings are declared in
@@ -330,6 +331,7 @@ function antivirusIssues(value: EnvFields): EnvIssue[] {
 const schema = fields.superRefine((value, ctx) => {
   for (const issue of [
     ...identityIssues(value),
+    ...keyIssues(value),
     ...deliveryIssues(value),
     ...siteIssues(value),
     ...smsIssues(value),

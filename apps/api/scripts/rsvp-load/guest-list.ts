@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { newId } from "../../src/db/new-id.js";
 import type { Client } from "pg";
 
+import type { KeyRing } from "../../src/identity/key-ring.js";
 import {
   guestLinkSecret,
   hashGuestLink,
@@ -117,13 +118,13 @@ async function writeLinks(
   db: Client,
   of: Of,
   homeIds: readonly string[],
-  key: Buffer,
+  keys: KeyRing,
 ): Promise<Links> {
   const shared = { ...of, id: randomUUID(), link_scope: "wedding", family_group_id: null };
   const own = homeIds
     .filter((_, at) => at % OWN_LINK_EVERY === 0)
     .map((id) => ({ ...of, id: randomUUID(), link_scope: "household", family_group_id: id }));
-  const secretOf = (id: string) => guestLinkSecret(id, key);
+  const secretOf = (id: string) => guestLinkSecret(id, keys);
   const rows = [shared, ...own].map((link) => ({
     ...link,
     token_hash: hashGuestLink(secretOf(link.id)),
@@ -147,7 +148,7 @@ function asItself({ home, guests: [first] }: WrittenHome, { own, shared }: Links
 export async function writeGuestList(
   db: Client,
   size: { readonly homes: number; readonly team: number },
-  key: Buffer,
+  keys: KeyRing,
 ): Promise<LoadGuestList> {
   await db.query("begin");
   await db.query("set local session_replication_role = replica");
@@ -165,7 +166,7 @@ export async function writeGuestList(
   await writeRows(db, "guests", people);
   await writeRows(db, "guest_function_attendance", asked);
   const homeIds = families.map(({ id }) => id);
-  const links = await writeLinks(db, of, homeIds, key);
+  const links = await writeLinks(db, of, homeIds, keys);
   const team = rsvpTeam(size.team);
   await writeStaff(db, team, [weddingId]);
   await db.query(
