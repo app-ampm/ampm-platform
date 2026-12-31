@@ -69,7 +69,7 @@ export const board = drawing(
 );
 
 /**
- * "R & A", the initials of either sample couple, as the outlines of the display face (Rozha One, 300 to the em). They
+ * "R & A", the initials of either sample couple, as the outlines of a display face, 300 to the em. They
  * are shapes and not text because the server that keeps the pictures has no fonts, and would leave the words out.
  */
 const INITIALS = {

@@ -36,7 +36,7 @@ export function TablePanel({ children, stackBelow, testID }: TablePanelProps) {
     );
   }
   return (
-    <Card tone="paper" padding="none" className="px-4 pb-3 pt-4 md:rounded-3xl" testID={testID}>
+    <Card padding="none" className="px-4 pb-3 pt-4 md:rounded-lg" testID={testID}>
       {children}
     </Card>
   );

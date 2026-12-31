@@ -33,7 +33,7 @@ const STATUS_LABEL: Record<HotelInfoRequestStatus, string> = {
   revoked: "Stopped",
 };
 
-/** Pale gold while the hotel has it, gold when it is the team's turn, peacock once it is in the list. */
+/** Pale gold while the hotel has it, gold when it is the team's turn, brown once it is in the list. */
 const STATUS_TONE: Record<HotelInfoRequestStatus, StatusTone> = {
   open: "warning",
   submitted: "danger",

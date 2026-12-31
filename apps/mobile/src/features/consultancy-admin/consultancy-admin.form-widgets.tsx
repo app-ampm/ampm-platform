@@ -48,9 +48,8 @@ export interface FormCardProps {
 }
 
 /**
- * A create form on a paper card of its own: title, fields, then Cancel and the
- * submit. The submit is deep peacock (`highlight`, as the transition rows), never gold: the page's one
- * gold action is the enquiry's next step, and several forms can be open at once.
+ * A create form on a panel of its own: title, fields, then Cancel and the submit. The submit is an outline, never
+ * gold: the page's one gold action is the enquiry's next step, and several forms can be open at once.
  */
 export function FormCard({ title, description, children, testID, ...actions }: FormCardProps) {
   return (
@@ -80,10 +79,10 @@ export function FormActions(props: FormActionsProps) {
           {notReadyHint}
         </Text>
       ) : null}
-      <Button variant="secondary" disabled={pending} onPress={onCancel}>
+      <Button variant="ghost" disabled={pending} onPress={onCancel}>
         Cancel
       </Button>
-      <Button variant="highlight" loading={pending} disabled={!ready} onPress={onSubmit}>
+      <Button variant="secondary" loading={pending} disabled={!ready} onPress={onSubmit}>
         {submitLabel}
       </Button>
     </Row>

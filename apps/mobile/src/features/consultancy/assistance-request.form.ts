@@ -15,10 +15,12 @@ import {
   type ServiceKey,
   type WeddingDetailsView,
 } from "@ampm/core";
-import type { WeddingFunction } from "@ampm/ui";
 
 import { roomTotals } from "../hotels/hotel-answers.format";
 import { EMPTY_REQUEST_DRAFT, toCreateRequest, type NewRequestDraft } from "./new-request.form";
+
+/** A function with a chip of its own on the request page. */
+export type AskedFunction = "mehendi" | "haldi" | "sangeet" | "wedding";
 
 /** The service a new request starts with: the one every plan includes (U-3). */
 export const DEFAULT_SERVICES: readonly ServiceKey[] = ["availability_check"];
@@ -32,7 +34,7 @@ export type RequestTarget =
 export interface AssistanceRequestState {
   readonly target: RequestTarget;
   readonly services: readonly ServiceKey[];
-  readonly functions: readonly WeddingFunction[];
+  readonly functions: readonly AskedFunction[];
   readonly draft: NewRequestDraft;
 }
 
@@ -104,8 +106,8 @@ function rupees(money: Money | null): string {
   return money ? String(Math.round(money.minor / 100)) : "";
 }
 
-/** The functions with a colour of their own, in the order they happen. */
-export const FUNCTION_NAMES: readonly { readonly key: WeddingFunction; readonly name: string }[] = [
+/** The functions with a chip of their own, in the order they happen. */
+export const FUNCTION_NAMES: readonly { readonly key: AskedFunction; readonly name: string }[] = [
   { key: "mehendi", name: "Mehendi" },
   { key: "haldi", name: "Haldi" },
   { key: "sangeet", name: "Sangeet" },
@@ -128,7 +130,7 @@ function asWritten(part: string): readonly string[] {
  * functionsFrom("Sangeet, wedding, reception"); // { functions: ["sangeet", "wedding"], others: "reception" }
  */
 export function functionsFrom(text: string | null): {
-  readonly functions: WeddingFunction[];
+  readonly functions: AskedFunction[];
   readonly others: string;
 } {
   const parts = (text ?? "").split(",").flatMap((part) => asWritten(part.trim()));
@@ -154,15 +156,15 @@ export function functionsText({
 }
 
 export function toggleFunction(
-  functions: readonly WeddingFunction[],
-  key: WeddingFunction,
-): WeddingFunction[] {
+  functions: readonly AskedFunction[],
+  key: AskedFunction,
+): AskedFunction[] {
   return functions.includes(key) ? functions.filter((one) => one !== key) : [...functions, key];
 }
 
 /** What AMPM already knows, so the page opens filled in. */
 export interface KnownRequest {
-  readonly functions: readonly WeddingFunction[];
+  readonly functions: readonly AskedFunction[];
   readonly draft: Partial<NewRequestDraft>;
 }
 

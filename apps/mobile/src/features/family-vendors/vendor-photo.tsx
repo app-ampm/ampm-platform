@@ -24,7 +24,7 @@ export function VendorPhoto({ option, showsPick = false, className }: VendorPhot
       />
       {showsPick && isPick ? (
         // Over the picture's corner, as the board has it: it says something of the vendor, not of the photo.
-        <View className="on-paper absolute left-3.5 top-3.5 rounded-xs bg-surface px-3 py-1">
+        <View className="on-ivory absolute left-3.5 top-3.5 rounded-xs bg-surface px-3 py-1">
           <Text weight="semibold" tone="primary" className="text-xs" testID={`pick-${option.id}`}>
             Our pick
           </Text>

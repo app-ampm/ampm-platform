@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ClientVendorOption } from "@ampm/core";
 import { Button, PhotoHero, Text } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
 import { VendorCover } from "@/features/vendors/vendor-cover";
 
 import { vendorAbout } from "./family-vendors.format";
@@ -32,7 +31,6 @@ export function VendorHero({ projectId, option, onBack }: VendorHeroProps) {
       top={
         // The status bar's height is the device's own measure.
         <View className="flex-row px-5 pt-2" style={{ marginTop: insets.top }}>
-          <ClockOverPicture />
           <Button
             variant="night"
             size="sm"

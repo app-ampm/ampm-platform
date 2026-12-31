@@ -14,7 +14,7 @@ export function Phone({ name, lazy, className }: PhoneProps) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-strong bg-surface-inset p-1",
+        "overflow-hidden rounded-lg border border-strong bg-surface-inset p-1",
         className,
       )}
     >
@@ -23,7 +23,7 @@ export function Phone({ name, lazy, className }: PhoneProps) {
         shape="phone"
         sizes="(min-width: 1024px) 20rem, 45vw"
         lazy={lazy}
-        className="rounded-xl"
+        className="rounded-lg"
       />
     </div>
   );
@@ -40,7 +40,7 @@ export function LaptopAndPhone({ lazy, className }: LaptopAndPhoneProps) {
   return (
     <div className={cn("relative w-full", className)}>
       <div className="mr-12 md:mr-24">
-        <div className="mx-3 rounded-t-xl border border-b-0 border-strong bg-surface-inset p-1.5 md:mx-6 md:p-3">
+        <div className="mx-3 rounded-t-lg border border-b-0 border-strong bg-surface-inset p-1.5 md:mx-6 md:p-3">
           <AppPicture
             name="hotels"
             shape="desk"
@@ -49,13 +49,13 @@ export function LaptopAndPhone({ lazy, className }: LaptopAndPhoneProps) {
             className="rounded-sm"
           />
         </div>
-        <div className="h-2 rounded-b-xl bg-muted md:h-3" />
+        <div className="h-2 rounded-b-lg bg-muted md:h-3" />
       </div>
       {/* Absolute: the phone stands before the laptop, on the same table. */}
       <Phone
         name="home"
         lazy={lazy}
-        className="absolute bottom-0 right-0 w-1/4 rounded-lg md:w-1/5 md:rounded-2xl"
+        className="absolute bottom-0 right-0 w-1/4 rounded-lg md:w-1/5 md:rounded-lg"
       />
     </div>
   );

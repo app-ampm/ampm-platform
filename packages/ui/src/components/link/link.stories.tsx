@@ -9,7 +9,8 @@ export const stories = defineStories({
   stories: [
     {
       name: "Standalone",
-      description: "Bold in the accent, on a 44px target: gold on night, deep peacock on paper.",
+      description:
+        "Bold in the accent, on a 44px target: gold on the page, a darker gold on ivory.",
       render: () => (
         <Stack gap={1}>
           <Link href="/" variant="standalone">

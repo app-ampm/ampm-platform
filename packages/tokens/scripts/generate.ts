@@ -93,7 +93,6 @@ const WEB_WEIGHT_UTILITIES = {
   ".font-display": { fontWeight: fontWeight.medium },
   ".font-display-semibold": { fontWeight: fontWeight.semibold },
   ".font-display-italic": { fontWeight: fontWeight.medium, fontStyle: "italic" },
-  ".font-quote": { fontWeight: fontWeight.medium },
   ".font-sans-medium": { fontWeight: fontWeight.medium },
   ".font-sans-semibold": { fontWeight: fontWeight.semibold },
   ".font-sans-bold": { fontWeight: fontWeight.bold },
@@ -156,7 +155,7 @@ function variables(): Record<string, Record<string, string>> {
 }
 
 /**
- * `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds, and
+ * `.on-ivory { --color-surface: …; }`: each scope re-points the variables for what it holds, and
  * `.scope-ready` sets one that no colour reads.
  */
 function scopeClasses(): Record<string, Record<string, string>> {
@@ -186,7 +185,7 @@ function presetSource(): string {
     "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
-    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    "/** What a coloured surface changes for everything inside it (`on-ivory bg-surface`). */",
     `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     '/** @type {import("tailwindcss").Config} */',
@@ -211,7 +210,7 @@ function webPresetSource(): string {
     "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
-    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    "/** What a coloured surface changes for everything inside it (`on-ivory bg-surface`). */",
     `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     "/** A weight family also sets its weight here: next/font serves one family for every weight. */",
@@ -260,14 +259,14 @@ function cssSource(): string {
 
 /**
  * What AMPM prints on paper (the PDFs the API makes), as plain values: a server has no stylesheet to read a
- * variable from. The colours of a paper card, on a page that is white.
+ * variable from. The colours of an ivory card, on a page that is white.
  */
 const PRINT = {
-  ink: surfaceScopes["on-paper"].primary,
-  muted: surfaceScopes["on-paper"].muted,
-  accent: surfaceScopes["on-paper"].accent,
-  line: surfaceScopes["on-paper"].subtle,
-  shade: surfaceScopes["on-paper"]["surface-elevated"],
+  ink: surfaceScopes["on-ivory"].primary,
+  muted: surfaceScopes["on-ivory"].muted,
+  accent: surfaceScopes["on-ivory"].accent,
+  line: surfaceScopes["on-ivory"].subtle,
+  shade: surfaceScopes["on-ivory"]["surface-elevated"],
 } as const;
 
 const printSource = (): string =>

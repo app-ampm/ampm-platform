@@ -49,7 +49,7 @@ const isTask = ({ kind }: CalendarEntry): boolean => kind === "task";
 export function EntryChip({ entry, today, link, isLarge }: EntryChipProps) {
   return (
     <Card
-      tone={entry.kind === "function" ? "ivory" : "paper"}
+      tone={entry.kind === "function" ? "ivory" : "night"}
       padding="none"
       className={cn(
         "rounded md:rounded",

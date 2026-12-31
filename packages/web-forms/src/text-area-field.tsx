@@ -18,7 +18,7 @@ export interface TextAreaFieldProps {
   readonly className?: string | undefined;
 }
 
-/** A labelled multi-line field: the input's frame at radius 22 instead of a pill (§6, Input). */
+/** A labelled multi-line field: the input's frame, taller (§4, Input). */
 export function TextAreaField({
   id,
   label,

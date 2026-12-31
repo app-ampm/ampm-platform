@@ -48,7 +48,7 @@ const SETTINGS_PAGES: readonly StaffPage[] = [
 ];
 
 /**
- * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
+ * The admin workspace areas that exist today, in the menu's order (docs/design/behaviour.md):
  * what is waiting on AMPM first, then the rest. Weddings and Vendors show once the weddings' switch is on, and
  * Guests once its own is on as well.
  * Hiding an area is a convenience: the server still refuses what a role may not read.

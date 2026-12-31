@@ -1,5 +1,4 @@
 import { setToday } from "../../test/clock";
-import { functionLook } from "./function-look";
 import {
   clockSpan,
   comingWords,
@@ -13,7 +12,7 @@ import {
   standingLine,
   venueWords,
 } from "./functions.format";
-import { ALL, BRUNCH, HALDI, KINDS, PHERAS, SANGEET } from "./wedding-functions.test-utils";
+import { ALL, BRUNCH, HALDI, PHERAS, SANGEET } from "./wedding-functions.test-utils";
 
 beforeEach(() => setToday("2026-12-22T06:30:00.000Z"));
 
@@ -108,18 +107,6 @@ describe("the functions of a wedding", () => {
       ["2027-02-13", ["Sangeet"]],
       ["2027-02-14", ["Pheras", "Farewell brunch"]],
     ]);
-  });
-});
-
-describe("how a function looks", () => {
-  it("has its own colour and photograph, or the one every other kind shares", () => {
-    expect(functionLook(KINDS.ceremony)).toEqual({
-      colour: "wedding",
-      tone: "wedding",
-      photo: "pavilion",
-    });
-    expect(functionLook(KINDS.brunch)).toMatchObject({ colour: "other", tone: "peacock" });
-    expect(functionLook({ key: "cocktails-by-the-pool" })).toEqual(functionLook(KINDS.brunch));
   });
 });
 

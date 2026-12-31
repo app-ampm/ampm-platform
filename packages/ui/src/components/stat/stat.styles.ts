@@ -19,8 +19,8 @@ export const statValueSize: Record<StatSize, string> = {
 };
 
 /**
- * The number's colour: plain for counts, the accent for countdowns, peacock for done and ready totals
- * (display size only: peacock is never small text).
+ * The number's colour: plain for counts, the accent for countdowns, brown for done and ready totals
+ * (display size only: brown is never small text).
  */
 export type StatTone = "primary" | "accent" | "highlight";
 

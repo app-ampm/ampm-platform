@@ -7,7 +7,7 @@ import type { ConversationAbout } from "./new-conversation-screen";
 
 interface AskAmpmButtonProps {
   readonly about: ConversationAbout;
-  /** Over a picture: the message icon alone on a pearl circle, named for readers. */
+  /** Over a picture: the message icon alone on an ivory circle, named for readers. */
   readonly compact?: boolean | undefined;
   /** `primary` where it is what an ivory card is for; `link` under a card's own buttons, saying what it opens. */
   readonly look?: "primary" | "secondary" | "link" | undefined;
@@ -42,7 +42,7 @@ export function AskAmpmButton({
   if (compact) {
     return (
       <Button
-        variant="paper"
+        variant="ivory"
         size="sm"
         icon="message"
         accessibilityLabel="Ask AMPM"

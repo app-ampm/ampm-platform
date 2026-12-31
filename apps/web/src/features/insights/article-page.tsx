@@ -39,7 +39,7 @@ function ArticleHead({ article }: { readonly article: Article }) {
 /** The words, in one column as wide as a line is easy to read. */
 function ArticleWords({ article }: { readonly article: Article }) {
   return (
-    <Band ground="paper" className="md:py-16 xl:py-20">
+    <Band ground="ivory" className="md:py-16 xl:py-20">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <p className={WORDS}>{article.opening}</p>
         {article.parts.map(({ title, paragraphs }) => (

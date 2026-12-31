@@ -146,7 +146,7 @@ function columnsFor(
 }
 
 /**
- * The vendors as a table on one paper card, from 768 (Admin-Vendors): what each does and where, its weddings with
+ * The vendors as a table on one panel, from 768 (Admin-Vendors): what each does and where, its weddings with
  * AMPM, how AMPM rates it, whether it is free, and where AMPM stands with it. A row opens the vendor or, while some are being picked, picks it.
  *
  *   <VendorsTable vendors={page.items} linkTo={linkTo} />

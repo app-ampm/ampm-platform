@@ -2,7 +2,7 @@
  * Spacing on the 4px scale (`p-2` = 8px, `gap-4` = 16px), in rem so the web honours the user's
  * font size; NativeWind inlines rem at 16 on native (apps/mobile/metro.config.js) so both platforms
  * agree. Arbitrary values are forbidden; a missing step is added here. The half steps are the boards':
- * 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (a paper card's padding), 26 (a
+ * 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (a card's padding), 26 (a
  * checkbox), 50 (a field's height) and 52 (a button's height, and the width of a switch and of the active tab's pill).
  */
 export const spacing = {

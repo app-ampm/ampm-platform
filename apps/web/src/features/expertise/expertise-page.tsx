@@ -37,7 +37,7 @@ function ServiceWords({ service }: { readonly service: Service }) {
 function ArchitectureSection() {
   return (
     <Band
-      ground="paper"
+      ground="ivory"
       id={SERVICE_IDS.architecture}
       labelledBy={headingIdOf(SERVICES.architecture)}
       className="gap-9 lg:flex-row lg:items-center lg:gap-18"
@@ -104,7 +104,7 @@ function Half({ service, photo, frame }: HalfProps) {
 function VendorsSection() {
   return (
     <Band
-      ground="paper"
+      ground="ivory"
       id={SERVICE_IDS.vendors}
       labelledBy={headingIdOf(SERVICES.vendors)}
       className="gap-9 lg:flex-row lg:items-center lg:gap-18"

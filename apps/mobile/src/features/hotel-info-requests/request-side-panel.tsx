@@ -68,7 +68,7 @@ export function RequestSidePanel({ request, canUpdate }: RequestSidePanelProps) 
   return (
     <Panel
       title={infoRequestHotelName(request)}
-      tone={isIvory ? "ivory" : "paper"}
+      tone={isIvory ? "ivory" : "night"}
       testID="request-side"
     >
       <RequestCard

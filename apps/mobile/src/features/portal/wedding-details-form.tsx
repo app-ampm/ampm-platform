@@ -105,7 +105,7 @@ export interface WeddingDetailsFormProps {
 }
 
 /**
- * The "Your wedding" step (CP-11, Q2, D-218) on one paper card: who is marrying, where, roughly when,
+ * The "Your wedding" step (CP-11, Q2, D-218) on one panel: who is marrying, where, roughly when,
  * and how to reach them, then the page's one gold action, disabled until the details are complete. The
  * page it stands on asks before a change is lost.
  */
@@ -113,7 +113,7 @@ export function WeddingDetailsForm({ details, onSaved, submitLabel }: WeddingDet
   const form = useWeddingForm(details);
   const page = useUnsavedPage(form.isChanged);
   return (
-    <Card tone="paper" padding="lg" testID="wedding-form">
+    <Card padding="lg" testID="wedding-form">
       <FormArea gap={4}>
         <Stack gap={1}>
           <Text variant="heading">Your wedding</Text>

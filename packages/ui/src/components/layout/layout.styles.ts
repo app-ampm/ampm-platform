@@ -75,7 +75,7 @@ export const justifyClass: Record<Justify, string> = {
 };
 
 /**
- * The divider: a 1px rule (night edge on night, pearl shade on paper), stretched across the
+ * The divider: a 1px rule (a shade lighter on the page, a shade darker on ivory), stretched across the
  * parent's cross axis. `inset` leaves a card's padding (16) at both ends of a horizontal rule and 8 at
  * both ends of a vertical one.
  */

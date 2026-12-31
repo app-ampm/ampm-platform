@@ -19,12 +19,7 @@ export { PHOTO_FRAMES, PHOTO_NAMES, placePhoto } from "./lib/photos";
 export type { PhotoFrame, PhotoName } from "./lib/photos";
 export { PHOTO_FADES, SIDE_FADE } from "./lib/photo-fades";
 export type { FadeStop, PhotoFadeName } from "./lib/photo-fades";
-export { functionLook } from "./lib/function-look";
-export type { FunctionLook } from "./lib/function-look";
-export {
-  functionScopeStyles,
-  type FunctionColour,
-} from "./components/function-bar/function-bar.styles";
+export { functionPhoto } from "./lib/function-photo";
 export { iconOutlines, type IconShape, type OutlineName } from "./lib/icon-outlines";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";

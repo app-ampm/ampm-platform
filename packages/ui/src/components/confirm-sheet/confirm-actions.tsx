@@ -27,7 +27,7 @@ export function ConfirmActions({
     <Stack gap={2}>
       <Button
         fullWidth
-        variant={destructive ? "destructive" : "highlight"}
+        variant={destructive ? "destructive" : "primary"}
         loading={loading}
         onPress={onConfirm}
         testID={testID ? `${testID}-confirm` : undefined}

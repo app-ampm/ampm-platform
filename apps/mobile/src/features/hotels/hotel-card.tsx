@@ -58,7 +58,6 @@ export function HotelCard({ hotel, guests = null, action, ...link }: HotelCardPr
   return (
     <View className="grow">
       <Card
-        tone="paper"
         padding="none"
         {...link}
         accessibilityLabel={`${hotel.name} in ${destinationLabel(hotel.destination)}. ${spoken}`}

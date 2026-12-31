@@ -187,6 +187,6 @@ describe("the family's enquiries", () => {
     await renderWithApi(<RequestsListScreen />, api([YOU_SAID_YES]));
     expect(await screen.findByText("You said yes.")).toBeOnTheScreen();
     expect(lead()).toHaveTextContent(/We’re waiting for Kabir to say yes too./);
-    expect(lead().props.className).not.toContain("on-paper");
+    expect(lead().props.className).not.toContain("on-ivory");
   });
 });

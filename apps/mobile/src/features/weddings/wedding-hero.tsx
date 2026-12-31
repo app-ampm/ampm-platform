@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { Band, Button, PhotoHero, Text, useLayoutAt } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
 import { CoupleName } from "@/features/own-weddings/couple-name";
 import { DaysToGo } from "@/features/own-weddings/days-to-go";
 import { countdown } from "@/features/own-weddings/own-wedding.format";
@@ -20,7 +19,6 @@ function BackOverPicture() {
   return (
     // The status bar's height is the device's own measure.
     <View className="flex-row px-5 pt-2 md:px-6 lg:px-10" style={{ marginTop: insets.top }}>
-      <ClockOverPicture />
       <Button
         variant="night"
         size="sm"

@@ -17,7 +17,6 @@ import {
   type ScreenEdges,
   screenFooterContentStyles,
   screenFooterStyles,
-  type ScreenFooterTone,
   screenStyles,
   type ScreenWidth,
 } from "./screen.styles";
@@ -42,8 +41,6 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly header?: ReactNode;
   /** A sticky bar along the bottom (price and action, form actions). */
   readonly footer?: ReactNode;
-  /** `night` (default) is the canvas; `cream` closes a page whose words stand on paper (a hotel's price); `paper` is a card to write on over the night. */
-  readonly footerTone?: ScreenFooterTone | undefined;
   /** The TabBar, docked over the end of the content, which keeps room for it. */
   readonly tabBar?: ReactNode;
   /** Classes for the column holding the header and children (gap, padding overrides). */
@@ -161,17 +158,16 @@ function ScreenStage({
 
 interface FooterProps {
   readonly children: ReactNode;
-  readonly tone: ScreenFooterTone | undefined;
   readonly width: ScreenWidth;
   readonly insets: EdgeInsets;
   readonly testID: string | undefined;
 }
 
-function ScreenFooter({ children, tone, width, insets, testID }: FooterProps) {
+function ScreenFooter({ children, width, insets, testID }: FooterProps) {
   const frame = useScreenFrame();
   const { bottom, left, right } = insets;
   return (
-    <View className={screenFooterStyles({ tone })} testID={testID}>
+    <View className={screenFooterStyles} testID={testID}>
       {/* The device's insets: the bar runs to the edges, its content stays clear of them. */}
       <View style={{ paddingBottom: bottom, paddingLeft: left, paddingRight: right }}>
         <View className={screenFooterContentStyles({ width, frame, insetBelow: bottom > 0 })}>
@@ -182,11 +178,12 @@ function ScreenFooter({ children, tone, width, insets, testID }: FooterProps) {
   );
 }
 
-type KeyboardAreaProps = Omit<StageProps, "adjustKeyboardInsets"> &
-  Pick<FooterProps, "tone"> & { readonly footer: ReactNode };
+type KeyboardAreaProps = Omit<StageProps, "adjustKeyboardInsets"> & {
+  readonly footer: ReactNode;
+};
 
 /** The stage and the footer, kept clear of the keyboard one way per platform (`keyboardAvoidance`). */
-function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
+function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
   const keyboard = keyboardAvoidance(Platform.OS, stage.scroll !== false, stage.hasFooter);
   return (
     <KeyboardAvoidingView
@@ -198,7 +195,6 @@ function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
       <ScreenStage {...stage} adjustKeyboardInsets={keyboard.adjustScrollInsets} />
       {stage.hasFooter ? (
         <ScreenFooter
-          tone={tone}
           width={stage.width ?? "full"}
           insets={stage.insets}
           testID={part(stage.testID, "footer")}
@@ -211,7 +207,7 @@ function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
 }
 
 /**
- * The scaffold every app screen stands on, instead of a hand-rolled ScrollView: the midnight canvas,
+ * The scaffold every app screen stands on, instead of a hand-rolled ScrollView: the obsidian canvas,
  * the top safe area, the 18px phone gutter (wider on a tablet and a desktop, by
  * `width` and the frame the app's chrome names), 16 between children, and room at the end for a
  * tab bar or a sticky footer. The keyboard never
@@ -233,7 +229,6 @@ export function Screen({
   edges,
   header,
   footer,
-  footerTone,
   tabBar,
   contentClassName,
   keyboardShouldPersistTaps,
@@ -260,7 +255,6 @@ export function Screen({
       <ScreenKeyboardArea
         {...stage}
         footer={footer}
-        tone={footerTone}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         followKey={followKey}
       >

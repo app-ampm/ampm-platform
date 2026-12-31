@@ -4,8 +4,8 @@ import { Card, cn, Row, Text, type CardTone } from "@ampm/ui";
 
 export interface PanelProps {
   readonly title: string;
-  /** A panel, whichever of `paper` and `night` it is called; `ivory` for the one thing to act on. */
-  readonly tone?: Extract<CardTone, "paper" | "night" | "ivory" | "gold" | "peacock"> | undefined;
+  /** `ivory` for the one thing to act on; `night` (default) for everything else. */
+  readonly tone?: Extract<CardTone, "night" | "ivory"> | undefined;
   /** At the right of the title: a count, a chip, a small button. */
   readonly trailing?: ReactNode;
   readonly children: ReactNode;
@@ -23,13 +23,13 @@ export interface PanelProps {
  */
 export function Panel({
   title,
-  tone = "paper",
+  tone = "night",
   trailing,
   children,
   className,
   testID,
 }: PanelProps) {
-  const isIvory = tone === "ivory" || tone === "gold";
+  const isIvory = tone === "ivory";
   return (
     <Card
       tone={tone}

@@ -88,7 +88,7 @@ function CalloutBody({ heading, isAlert, children, action }: CalloutBodyProps) {
 
 /**
  * A notice for the states AMPM's screens repeat: indicative and info (a quiet card), requested and
- * awaiting confirmation (pale gold), verified, success, offline and pending sync (deep peacock: safe),
+ * awaiting confirmation (a gold line), verified, success, offline and pending sync (brown: safe),
  * warning and danger (gold: needs you). Offline, pending-sync and danger are
  * announced when they appear (their live region on Android, VoiceOver on iOS, and on the web the
  * page's live region, or role alert for danger), unless their props hide them from VoiceOver or

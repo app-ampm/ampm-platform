@@ -68,7 +68,7 @@ describe("chip group, as the server sends it", () => {
     expect(tagsWith(html, "button", 'aria-pressed="true"')).toHaveLength(1);
     expect(tagsWith(html, "button", 'aria-pressed="false"')).toHaveLength(2);
     expect(tagsWith(html, "button", 'type="button"')).toHaveLength(3);
-    // The chosen chip is peacock with a midnight word; a 44px target holds each 38px pill.
+    // The chosen chip is brown with an ivory word; a 44px target holds each 38px pill.
     expect(html).toContain("bg-highlight");
     expect(html).toContain("py-1");
   });

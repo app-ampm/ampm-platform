@@ -19,7 +19,7 @@ const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 function Frame({ children }: { readonly children: ReactNode }) {
   return (
     <SafeAreaInsetsContext.Provider value={NO_INSETS}>
-      <View className="h-96 overflow-hidden rounded-2xl">{children}</View>
+      <View className="h-96 overflow-hidden rounded-lg">{children}</View>
     </SafeAreaInsetsContext.Provider>
   );
 }
@@ -57,7 +57,7 @@ export const stories = defineStories({
   title: "SignInLayout",
   stories: [
     {
-      name: "A client: the lake beside the form, the peacock over a paper sheet on a phone",
+      name: "A client: the lake beside the form, the picture over the form on a phone",
       render: () => (
         <Frame>
           <SignInLayout

@@ -8,7 +8,7 @@ import {
   useSendAssistanceRequest,
 } from "@ampm/api-client";
 import { isAppError, type AssistanceRequestResponse, type ServiceKey } from "@ampm/core";
-import { useToast, type WeddingFunction } from "@ampm/ui";
+import { useToast } from "@ampm/ui";
 
 import { useBackTo } from "@/navigation/use-back-to";
 import { useUnsavedPage, type UnsavedPage } from "@/navigation/use-unsaved-page";
@@ -25,6 +25,7 @@ import {
   toggleFunction,
   toggleHotel,
   toggleService,
+  type AskedFunction,
   type AssistanceRequestState,
   type KnownRequest,
   type RequestTarget,
@@ -45,7 +46,7 @@ export interface AssistanceRequestForm {
   readonly setTarget: (target: RequestTarget) => void;
   readonly toggleHotel: (hotelId: string) => void;
   readonly toggleService: (key: ServiceKey) => void;
-  readonly toggleFunction: (key: WeddingFunction) => void;
+  readonly toggleFunction: (key: AskedFunction) => void;
   readonly update: <K extends keyof NewRequestDraft>(key: K, value: NewRequestDraft[K]) => void;
   readonly errors: FormErrors;
   readonly canSend: boolean;
@@ -68,7 +69,7 @@ export type RequestStart = Pick<AssistanceRequestState, "target"> &
 interface EnteredRequest {
   readonly target: RequestTarget;
   readonly services: readonly ServiceKey[];
-  readonly functions: readonly WeddingFunction[] | undefined;
+  readonly functions: readonly AskedFunction[] | undefined;
   readonly draft: Partial<NewRequestDraft>;
 }
 
@@ -106,7 +107,7 @@ function useRequestState(start: RequestStart, known: KnownRequest) {
       }),
     toggleService: (key: ServiceKey) =>
       setEntered((now) => ({ ...now, services: toggleService(now.services, key) })),
-    toggleFunction: (key: WeddingFunction) =>
+    toggleFunction: (key: AskedFunction) =>
       setEntered((now) => ({
         ...now,
         functions: toggleFunction(now.functions ?? known.functions, key),

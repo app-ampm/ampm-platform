@@ -4,8 +4,6 @@ import { View } from "react-native";
 
 import { Band, PhotoHero, Row, Text, useLayoutAt } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
-
 /** The tree at the right and the palace beside it, above the words. */
 const FRAME = { left: 50, top: 58 } as const;
 
@@ -37,7 +35,6 @@ export function HomeHero({ title, line, action, children }: HomeHeroProps) {
       top={
         // The status bar's height is the device's own measure.
         <View style={{ paddingTop: insets.top }}>
-          <ClockOverPicture />
           <Band columnClassName="pt-3.5 lg:pt-6">
             <Row justify="end">{action}</Row>
           </Band>

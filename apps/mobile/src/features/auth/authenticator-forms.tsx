@@ -8,7 +8,7 @@ import { Button, copyText, Row, Stack, Text } from "@ampm/ui";
 import { CodeForm } from "./staff-sign-in-forms";
 
 /** The two colours the drawing takes as values: a class cannot reach them. */
-const PAPER = surfaceScopes["on-paper"];
+const IVORY = surfaceScopes["on-ivory"];
 
 interface EnrollFormProps {
   readonly secret: string;
@@ -59,13 +59,13 @@ export function EnrollForm({ secret, otpauthUri, ...form }: EnrollFormProps) {
   return (
     <Stack gap={5}>
       <Row gap={6} align="center" wrap>
-        <View className="on-paper rounded-md bg-surface p-3.5" testID="setup-qr">
+        <View className="on-ivory rounded-md bg-surface p-3.5" testID="setup-qr">
           {/* Obsidian on ivory: a reader needs dark on light, with a quiet edge. */}
           <QRCode
             value={otpauthUri}
             size={148}
-            color={PAPER.primary}
-            backgroundColor={PAPER.surface}
+            color={IVORY.primary}
+            backgroundColor={IVORY.surface}
           />
         </View>
         <SetupKey secret={secret} />

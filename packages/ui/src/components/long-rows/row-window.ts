@@ -1,6 +1,6 @@
 /** Rows drawn, or left out, together. */
 export const ROWS_A_GROUP = 10;
-/** How tall a row is taken to be until one has been measured: the paper lists' usual one. */
+/** How tall a row is taken to be until one has been measured: the lists' usual one. */
 const ROW_HEIGHT = 72;
 /** How far beyond the window rows are drawn already, in windows: a quick flick shows no gap. */
 const AHEAD = 1.5;

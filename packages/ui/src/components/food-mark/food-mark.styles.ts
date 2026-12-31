@@ -1,7 +1,7 @@
 /** What the mark says: vegetarian, or not. */
 export type FoodKind = "veg" | "non_veg";
 
-/** The square's line, on cream so that it reads on any ground. */
+/** The square's line, on ivory so that it reads on any ground. */
 export const foodFrameStyles = {
   veg: "border-food-veg",
   non_veg: "border-food-non-veg",

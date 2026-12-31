@@ -6,11 +6,11 @@
  * Obsidian, warm ivory, champagne gold and graphite carry the interface; soft grey, deep bronze and ivory mist
  * support them. Everything stands on obsidian, the team's pages too. An ivory card is the one thing to act on, and
  * its button is dark; gold is the one main action of a screen. A wedding function has no colour of its own: its name
- * tells which it is, so the four `function-*` tokens hold the same quiet value.
+ * tells which it is.
  *
  * `surfaceScopes` holds what a card changes for the parts inside it, one scope per coloured surface: put
- * `on-paper bg-surface` on it and the same classes inside (`text-primary`, `text-muted`, `bg-brand`…) take their
- * ivory values. `tokens:build` writes them as `.on-paper`, `.on-gold`, … and checks every text pair on each of them.
+ * `on-ivory bg-surface` on it and the same classes inside (`text-primary`, `text-muted`, `bg-brand`…) take their
+ * ivory values. `tokens:build` writes them as `.on-ivory`, `.on-gold`, … and checks every text pair on each of them.
  *
  * The device's own light and dark change nothing: what a page stands on is a scope, not a scheme.
  */
@@ -84,11 +84,9 @@ export const colors = {
   "brand-ink": same(palette.obsidian),
   "brand-hover": same(palette.paleGold), // under the pointer
 
-  // Highlight: where you are and what is chosen, brown with a gold edge; the deep one is a quiet solid button
+  // Highlight: where you are and what is chosen, brown with a gold edge
   highlight: same(palette.umber),
   "highlight-ink": same(palette.ivory),
-  "highlight-deep": same(palette.graphite),
-  "highlight-deep-ink": same(palette.ivory),
 
   // Waiting on someone else
   waiting: same(palette.umber),
@@ -107,16 +105,6 @@ export const colors = {
   internal: same(palette.panel),
   "internal-edge": same(palette.paleGold),
   "internal-ink": same(palette.paleGold),
-
-  // A wedding function has no colour of its own: its name is always printed.
-  "function-mehendi": same(palette.umber),
-  "function-mehendi-ink": same(palette.ivory),
-  "function-haldi": same(palette.umber),
-  "function-haldi-ink": same(palette.ivory),
-  "function-sangeet": same(palette.umber),
-  "function-sangeet-ink": same(palette.ivory),
-  "function-wedding": same(palette.umber),
-  "function-wedding-ink": same(palette.ivory),
 
   // The legal mark beside a dish: a shape in a square on ivory, on any card. Never an error, never a status.
   "food-ground": same(palette.ivory),
@@ -165,21 +153,13 @@ const ON_NIGHT: Readonly<Record<ColorName, Hex>> = {
   track: palette.panelIn,
 };
 
-/** The four functions look alike: a panel one step in, with their name on it. */
-const ON_FUNCTION: SurfaceScope = {
-  ...onColour(palette.panelIn, palette.ivory, palette.obsidian),
-  brand: palette.gold,
-  "brand-ink": palette.obsidian,
-  "brand-hover": palette.paleGold,
-};
-
 /**
- * One class per coloured surface: `.on-paper` and the rest. The class changes no property itself;
- * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-paper bg-surface">`.
+ * One class per coloured surface: `.on-ivory` and the rest. The class changes no property itself;
+ * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-ivory bg-surface">`.
  */
 export const surfaceScopes = {
   // The ivory card: the one thing to act on. Its main button is obsidian, not gold.
-  "on-paper": {
+  "on-ivory": {
     brand: palette.obsidian,
     "brand-ink": palette.ivory,
     "brand-hover": palette.graphite,
@@ -202,8 +182,6 @@ export const surfaceScopes = {
     focus: palette.obsidian,
     highlight: palette.obsidian,
     "highlight-ink": palette.ivory,
-    "highlight-deep": palette.obsidian,
-    "highlight-deep-ink": palette.ivory,
     waiting: palette.ivoryRule,
     "waiting-ink": palette.obsidian,
     quiet: palette.ivoryMist,
@@ -215,8 +193,6 @@ export const surfaceScopes = {
     "internal-edge": palette.bronze,
     "internal-ink": palette.darkBronze,
   },
-  // The team's pages stand on obsidian like everybody's. The name stays until the last step takes it out.
-  "on-day": ON_NIGHT,
   // Undoes the others: a panel or a sheet drawn inside an ivory card.
   "on-night": ON_NIGHT,
   // The main number of a screen: one at most.
@@ -226,16 +202,12 @@ export const surfaceScopes = {
     "waiting-ink": palette.obsidian,
   },
   // What is settled: a graphite panel.
-  "on-peacock": {
+  "on-graphite": {
     ...onColour(palette.graphite, palette.ivory, palette.obsidian),
     brand: palette.gold,
     "brand-ink": palette.obsidian,
     "brand-hover": palette.paleGold,
   },
-  "on-mehendi": ON_FUNCTION,
-  "on-haldi": ON_FUNCTION,
-  "on-sangeet": ON_FUNCTION,
-  "on-wedding": ON_FUNCTION,
 } as const satisfies Record<string, SurfaceScope>;
 
 export type SurfaceScopeName = keyof typeof surfaceScopes;
@@ -247,7 +219,7 @@ export type SurfaceScopeName = keyof typeof surfaceScopes;
  * card it stands on, whichever that is. The class reads it itself, since NativeWind leaves out a variable
  * that nothing in the stylesheet reads.
  *
- *   <Pressable className={cn("scope-ready", isOn && "on-paper bg-surface")}>…</Pressable>
+ *   <Pressable className={cn("scope-ready", isOn && "on-ivory bg-surface")}>…</Pressable>
  */
 export const scopeReady = {
   "scope-ready": { "--scope-ready": "1", "--scope-ready-read": "var(--scope-ready)" },

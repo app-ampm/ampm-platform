@@ -75,7 +75,7 @@ export function MilestoneInvoice({ projectId, milestone, rights, onOpen }: Invoi
   return (
     <Panel
       title="Its invoice"
-      tone={isWaiting ? "ivory" : "paper"}
+      tone={isWaiting ? "ivory" : "night"}
       trailing={
         invoice ? (
           <StatusMark {...invoiceChip(invoice, payments, new Date())} testID="invoice-status" />

@@ -7,7 +7,6 @@ import type { HotelDetailView } from "@ampm/core";
 import { Button, PhotoFade, PhotoPanel, Screen, useLayoutAt } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
-import { ClockOverPicture } from "@/components/clock-over-picture";
 
 import { HotelPicture } from "../hotels/hotel-picture";
 
@@ -34,7 +33,6 @@ function PictureOnTop({ hotelId, onBack }: Pick<ProposalAcceptFrameProps, "hotel
   return (
     // The status bar's height is the device's own measure.
     <View className="overflow-hidden" style={{ paddingTop: insets.top }}>
-      <ClockOverPicture />
       <PlacePicture hotel={hotel} />
       <PhotoFade name="phone" />
       <View className="h-40 px-5 pt-2 md:h-64">

@@ -9,7 +9,6 @@ import { ActivityIndicator, Platform, Pressable, View, type PressableProps } fro
 import { useLargeText } from "../../hooks/use-large-text";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { Icon, type IconName } from "../icon";
 import { Text, textStyles } from "../text";
@@ -29,13 +28,13 @@ export interface ButtonProps extends Omit<
   /** The label. An icon-only button omits it and must give `accessibilityLabel`. */
   readonly children?: string | undefined;
   /**
-   * primary (gold, one per screen), secondary (outline), highlight (deep peacock with a tick: mark done,
-   * approve), here (peacock, a round button for what is on), ink (midnight, for a paper card), night and paper (a pill that keeps its colour on a photo or a card: back, map, heart),
-   * ghost (text only), destructive (the alert colour).
+   * primary (gold, one per screen; dark on an ivory card), secondary (an outline), here (brown, a round button for
+   * what is on), ink (obsidian, on an ivory card), night and ivory (they keep their colour on a photograph or a card:
+   * back, map, a picture's arrows), gold (stays gold on ivory), ghost (words only), destructive (the alert colour).
    */
   readonly variant?: ButtonVariant | undefined;
   readonly size?: ButtonSize | undefined;
-  /** Before the label. `highlight` has a tick unless this says otherwise; `null` leaves it out. */
+  /** Before the label. */
   readonly icon?: IconName | null | undefined;
   /** Fills the icon in: a hotel that is saved. */
   readonly iconFilled?: boolean | undefined;
@@ -84,11 +83,6 @@ function ButtonContent({ children, icon, iconFilled, iconEnd, hidden, ...look }:
   );
 }
 
-/** "Mark done" and "Approve" carry a tick. */
-function defaultIcon(variant: ButtonVariant, label: string | undefined): IconName | null {
-  return variant === "highlight" && label ? "check" : null;
-}
-
 /**
  * The website's spinner is an SVG with a colour of its own, so it is told to take the class's; native
  * reads the colour out of the class by itself.
@@ -126,9 +120,9 @@ const pressOf = (onPress: (() => void) | undefined, href: PageHref | undefined) 
  * `accessibilityLabel`.
  *
  *   <Button onPress={requestDemo}>Request a demo</Button>
- *   <Button variant="highlight" onPress={approve}>Approve version 3</Button>
+ *   <Button icon="check" onPress={approve}>Approve version 3</Button>
  *   <Button variant="secondary" size="sm" iconEnd="arrow-right">Choose</Button>
- *   <Button variant="paper" size="sm" icon="heart" accessibilityLabel="Save hotel" onPress={save} />
+ *   <Button variant="ivory" size="sm" icon="x" accessibilityLabel="Close the picture" onPress={close} />
  *   <Button disabled>Go live opens at 10 of 10</Button>
  *   <Button href="/hotels" onPress={() => router.push("/hotels")}>Look at hotels</Button>
  */
@@ -155,7 +149,6 @@ export const Button: ForwardRefExoticComponent<
 ) {
   const inactive = disabled || loading;
   const look = { variant, size, disabled };
-  const ground = useGround();
   return (
     <Pressable
       ref={ref}
@@ -165,12 +158,12 @@ export const Button: ForwardRefExoticComponent<
       // react-native-web reads aria-*, not accessibilityState: the busy state reaches the browser too.
       aria-busy={loading}
       disabled={inactive}
-      className={cn(buttonStyles({ ...look, ground, fullWidth, iconOnly: !children }), className)}
+      className={cn(buttonStyles({ ...look, fullWidth, iconOnly: !children }), className)}
       {...rest}
     >
       <ButtonContent
         {...look}
-        icon={icon === undefined ? defaultIcon(variant, children) : icon}
+        icon={icon ?? null}
         iconFilled={iconFilled}
         iconEnd={iconEnd}
         hidden={loading}

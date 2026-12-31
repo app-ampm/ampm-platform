@@ -1,18 +1,14 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import type { FunctionColour } from "../function-bar/function-bar.styles";
 import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
- * The choice pills over a list (docs/design/festival-night.md §5). Two kinds:
+ * The choice pills over a list (docs/design/dusk.md §4). Two kinds:
  *
- *   view     pick one of several ways to look at the list ("All 24", "Needs you 3"): the one that is on
- *            turns pearl with midnight text (midnight with pearl text on paper)
- *   filter   switch several on at once ("Lake view", "Palace"): each one that is on turns peacock and
- *            shows a tick
+ *   view     pick one of several ways to look at the list ("All 24", "Needs you 3")
+ *   filter   switch several on at once ("Lake view", "Palace"): each one that is on shows a tick
  *
- * Off is a night card with pearl text (pearl shade on paper). A view is 44 tall on a phone and 48 at a
- * desk; a filter is 36 on a phone, inside its 44 target, and 44 at a desk. Disabled is the shared dashed
- * look.
+ * Off is a line; on is brown with a gold line, and obsidian on an ivory card. A view is 44 tall on a phone and 48 at a
+ * desk; a filter is 36 on a phone, inside its 44 target, and 44 at a desk. Disabled is the shared quiet look.
  *
  * The website's chip is one element, a toggle button with its own hover, press and focus:
  *
@@ -98,33 +94,3 @@ export const filterChipCountStyles = variants("font-sans-semibold tabular-nums w
   compoundVariants: [{ selected: true, className: "text-highlight-ink" }],
   defaultVariants: { kind: "view", selected: false },
 });
-
-/**
- * A chip that stands for a wedding function ("Sangeet"): that function's own colour while it is on. Off, a
- * filter is an outline, and a view stays the night pill with the function's mark in it. Merge it over
- * `filterChipStyles`.
- */
-export const functionChipStyles = variants("min-h-touch px-4 md:min-h-12.5 md:px-5", {
-  variants: {
-    kind: { view: "", filter: "" },
-    of: { mehendi: "", haldi: "", sangeet: "", wedding: "", other: "" },
-    selected: { true: "", false: "" },
-  },
-  compoundVariants: [
-    { kind: "filter", selected: false, className: "border-field-line bg-transparent" },
-    { of: "mehendi", selected: true, className: "bg-function-mehendi" },
-    { of: "haldi", selected: true, className: "bg-function-haldi" },
-    { of: "sangeet", selected: true, className: "bg-function-sangeet" },
-    { of: "wedding", selected: true, className: "bg-function-wedding" },
-    { of: "other", selected: true, className: "bg-highlight" },
-  ],
-});
-
-/** The ink on a function's colour, for its label and its tick. */
-export const functionChipInk = {
-  mehendi: "text-function-mehendi-ink",
-  haldi: "text-function-haldi-ink",
-  sangeet: "text-function-sangeet-ink",
-  wedding: "text-function-wedding-ink",
-  other: "text-highlight-ink",
-} as const satisfies Record<FunctionColour, string>;

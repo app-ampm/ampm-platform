@@ -15,7 +15,7 @@ export interface StatusChipProps extends Omit<ViewProps, "children"> {
   /** Always a word, never a colour alone. Sentence case: "Checked 2 Nov". */
   readonly label: string;
   /**
-   * The treatment (docs/design/festival-night.md §6): `success` settled or done, `warning` waiting on
+   * The treatment (docs/design/dusk.md §4): `success` settled or done, `warning` waiting on
    * someone else, `danger` needs you, late or blocked, `neutral` old or closed, `info` a plain fact,
    * `brand` a highlight such as "5-star".
    */

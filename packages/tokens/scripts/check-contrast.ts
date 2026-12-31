@@ -11,21 +11,16 @@ import {
   MIN_TEXT_CONTRAST,
   colourScopeSurfaces,
   contrastPairs,
-  groundScopes,
   neutralScopes,
   shapePairs,
-  type GroundScopeName,
 } from "../src/contrast-pairs.ts";
 import { contrast } from "./contrast.ts";
 
 /*
- * What `pnpm tokens:build` refuses to write: a pair of colours that cannot be read or seen, on any card, on either of
- * the pages the card can stand on.
+ * What `pnpm tokens:build` refuses to write: a pair of colours that cannot be read or seen, on the page or on any card.
  */
 
 export interface MeasuredPair {
-  /** What the page around it stands on: a card takes from there whatever it does not say itself. */
-  readonly ground: GroundScopeName;
   readonly scope: SurfaceScopeName;
   readonly text: ColorName;
   readonly on: ColorName;
@@ -34,30 +29,23 @@ export interface MeasuredPair {
   readonly use: string;
 }
 
-const isGround = (scope: SurfaceScopeName): scope is GroundScopeName =>
-  (groundScopes as readonly SurfaceScopeName[]).includes(scope);
-
-/** Each scope on each page it can stand on, with the colours it has there. A ground stands on itself. */
+/** Each scope with the colours it has: what it does not say itself it takes from the page. */
 function placedScopes() {
-  return (Object.entries(surfaceScopes) as [SurfaceScopeName, SurfaceScope][]).flatMap(
-    ([scope, overrides]) =>
-      (isGround(scope) ? [scope] : groundScopes).map((ground) => {
-        const around: SurfaceScope = surfaceScopes[ground];
-        const value = (name: ColorName): Hex =>
-          overrides[name] ?? around[name] ?? colors[name].dark;
-        return { ground, scope, value };
-      }),
+  return (Object.entries(surfaceScopes) as [SurfaceScopeName, SurfaceScope][]).map(
+    ([scope, overrides]) => {
+      const value = (name: ColorName): Hex => overrides[name] ?? colors[name].dark;
+      return { scope, value };
+    },
   );
 }
 
-/** Every pair each scope draws, measured with the scope's own values on every page it can stand on. */
+/** Every pair each scope draws, measured with the scope's own values. */
 export function scopePairs(): MeasuredPair[] {
-  return placedScopes().flatMap(({ ground, scope, value }) =>
+  return placedScopes().flatMap(({ scope, value }) =>
     contrastPairs
       .filter((pair) => scope === "on-night" || !pair.nightOnly)
       .filter((pair) => neutralScopes.includes(scope) || colourScopeSurfaces.includes(pair.on))
       .map((pair) => ({
-        ground,
         scope,
         text: pair.text,
         on: pair.on,
@@ -72,11 +60,11 @@ export function scopePairs(): MeasuredPair[] {
 function shapeFailures(): string[] {
   return placedScopes()
     .filter(({ scope }) => neutralScopes.includes(scope))
-    .flatMap(({ ground, scope, value }) =>
+    .flatMap(({ scope, value }) =>
       shapePairs.flatMap(({ shape, on, use }) => {
         const ratio = contrast(value(shape), value(on));
         return ratio < MIN_SHAPE_CONTRAST
-          ? `${scope} (${ground}): ${shape} on ${on} is ${ratio.toFixed(2)}:1, needs ${MIN_SHAPE_CONTRAST}:1 (${use})`
+          ? `${scope}: ${shape} on ${on} is ${ratio.toFixed(2)}:1, needs ${MIN_SHAPE_CONTRAST}:1 (${use})`
           : [];
       }),
     );
@@ -91,7 +79,7 @@ export function contrastFailures(): string[] {
     .filter((pair) => pair.ratio < pair.min)
     .map(
       (pair) =>
-        `${pair.scope} (${pair.ground}): ${pair.text} on ${pair.on} is ${pair.ratio.toFixed(2)}:1, needs ${pair.min}:1 (${pair.use})`,
+        `${pair.scope}: ${pair.text} on ${pair.on} is ${pair.ratio.toFixed(2)}:1, needs ${pair.min}:1 (${pair.use})`,
     );
   failures.push(...shapeFailures());
   for (const scheme of ["light", "dark"] as const) {

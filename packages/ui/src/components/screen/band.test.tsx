@@ -19,7 +19,7 @@ describe("Band", () => {
     );
     expect(classOf("page-content")).not.toContain("px-5");
     expect(classOf("rooms")).toEqual(
-      expect.arrayContaining(["w-full", "on-paper", "bg-surface", "border-t"]),
+      expect.arrayContaining(["w-full", "on-ivory", "bg-surface", "border-t"]),
     );
     const column = screen.getByTestId("words").parent;
     expect(classes(column?.props["className"])).toEqual(

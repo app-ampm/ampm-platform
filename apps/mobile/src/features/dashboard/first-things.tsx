@@ -18,7 +18,7 @@ function ThingCard({ thing, isFirst }: ThingCardProps) {
   const { key, over, title, detail, action, href } = thing;
   return (
     <Card
-      tone={isFirst ? "ivory" : "paper"}
+      tone={isFirst ? "ivory" : "night"}
       padding="none"
       className="grow gap-1.5 p-5 md:px-8 md:py-7"
       testID={`home-first-${key}`}

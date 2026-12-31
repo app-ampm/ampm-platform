@@ -39,7 +39,7 @@ export interface StatProps extends Omit<ViewProps, "children"> {
  *
  *   <Stat label="Live weddings" value={18} caption="3 with functions this week" />
  *   <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />
- *   <Card tone="gold">
+ *   <Card tone="figure">
  *     <Stat label="Availability requests" value={7} caption="2 past response time" />
  *   </Card>
  */

@@ -7,7 +7,6 @@ import { uiCopy } from "../../copy";
 import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use-announce";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { AnimatedView } from "../../lib/animated-view";
-import type { Ground } from "../../theme/ground.types";
 import { Button } from "../button";
 import { TextAction } from "../callout/text-action";
 import { Icon, type IconName, type IconTone } from "../icon";
@@ -22,7 +21,7 @@ const NATIVE_DRIVER = Platform.OS !== "web";
 const ENTER_OFFSET = -8;
 const ENTER_EASING = Easing.bezier(...motionBezier.decelerate);
 
-/** The leading icon carries the tone: peacock for done, the alert colour for a problem, plain for a note. */
+/** The leading icon carries the tone: brown for done, the alert colour for a problem, plain for a note. */
 export const toastIcons: Record<ToastTone, { readonly name: IconName; readonly tone: IconTone }> = {
   neutral: { name: "info", tone: "primary" },
   info: { name: "info", tone: "primary" },
@@ -32,7 +31,7 @@ export const toastIcons: Record<ToastTone, { readonly name: IconName; readonly t
 };
 
 /**
- * The toasts, newest first, under the status bar, each a paper card with its tone icon. Mounted by
+ * The toasts, newest first, under the status bar, each an ivory card with its tone icon. Mounted by
  * ToastProvider on the page and by ToastLayer in a window over it, never both at once; screens call
  * `useToast().show(...)`.
  *
@@ -40,7 +39,6 @@ export const toastIcons: Record<ToastTone, { readonly name: IconName; readonly t
  */
 export function ToastViewport({
   items,
-  ground,
   onDismiss,
   dismissLabel = uiCopy.dismiss,
   topInset,
@@ -60,7 +58,7 @@ export function ToastViewport({
       testID="toast-viewport"
     >
       {items.map((item) => (
-        <ToastCard key={item.id} {...{ item, ground, onDismiss, dismissLabel, arrived }} />
+        <ToastCard key={item.id} {...{ item, onDismiss, dismissLabel, arrived }} />
       ))}
     </View>
   );
@@ -93,7 +91,6 @@ function ToastBody({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
 
 interface ToastCardProps {
   readonly item: ToastItem;
-  readonly ground: Ground;
   readonly onDismiss: (id: number) => void;
   readonly dismissLabel: string;
   readonly arrived: Set<number>;
@@ -124,7 +121,7 @@ function useEnterProgress(isArriving: boolean): Animated.Value {
 }
 
 /** One toast: the card drops 8 as it arrives while its contents fade in. */
-function ToastCard({ item, ground, onDismiss, dismissLabel, arrived }: ToastCardProps) {
+function ToastCard({ item, onDismiss, dismissLabel, arrived }: ToastCardProps) {
   const icon = toastIcons[item.tone ?? "neutral"];
   const panel = useRef(null);
   const isArriving = useIsArriving(item.id, arrived);
@@ -142,7 +139,7 @@ function ToastCard({ item, ground, onDismiss, dismissLabel, arrived }: ToastCard
       style={{ transform: [{ translateY: rise }] }}
       testID={`toast-${item.id}`}
     >
-      <View ref={panel} className={toastStyles({ ground })} testID={`toast-${item.id}-panel`}>
+      <View ref={panel} className={toastStyles} testID={`toast-${item.id}-panel`}>
         <AnimatedView
           className={toastRowStyles}
           style={{ opacity: progress }}

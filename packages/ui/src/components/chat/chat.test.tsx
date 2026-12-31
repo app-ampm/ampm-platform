@@ -114,35 +114,18 @@ describe("ChatComposer", () => {
     expect(screen.getByText("Send")).toBeOnTheScreen();
   });
 
-  it("is a panel with its tools and a named Send for the team at a desk", async () => {
+  it("says who it goes to on a named Send", async () => {
     const onSend = jest.fn();
     await renderWithProviders(
       <ChatComposer
-        look="desk"
+        look="pill"
         value="It’s per room, per night."
         onChangeText={() => undefined}
         onSend={onSend}
         sendLabel="Send to Rohit"
-        tools={<Avatar name="Tools" />}
       />,
     );
-    expect(classes(screen.getByTestId("chat-composer").props.className)).toContain(
-      "bg-surface-elevated",
-    );
-    expect(screen.getByRole("image", { name: "Tools" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Send to Rohit" }));
     expect(onSend).toHaveBeenCalledWith("It’s per room, per night.");
-  });
-
-  it("is a cream field on a paper footer for the team on a phone", async () => {
-    await renderWithProviders(
-      <ChatComposer
-        look="paper"
-        value="Hi"
-        onChangeText={() => undefined}
-        onSend={() => undefined}
-      />,
-    );
-    expect(classes(screen.getByLabelText("Message").props.className)).toContain("bg-field");
   });
 });

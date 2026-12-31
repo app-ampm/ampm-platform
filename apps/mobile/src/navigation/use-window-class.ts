@@ -4,7 +4,7 @@ import { useBreakpoint, useIsClient } from "@ampm/ui";
 
 /**
  * The admin workspace keeps the rail's labels from 1200 up and folds it to icons between 768 and
- * 1199 (docs/design/peacock-night.md §7); this width is the guide's, not a token breakpoint.
+ * 1199 (docs/design/brown-night.md §7); this width is the guide's, not a token breakpoint.
  */
 const EXPANDED_RAIL_FROM = 1200;
 

@@ -16,7 +16,7 @@ type Hotels = PublicDestinationView["hotels"];
 export function DestinationHotels({ hotels }: { readonly hotels: Hotels }) {
   if (!hotels.some((hotel) => hotel.coverUrl !== null)) return null;
   return (
-    <Band ground="paper" labelledBy={DESTINATION_HOTELS_ID} className="gap-8 md:gap-10 xl:py-21">
+    <Band ground="ivory" labelledBy={DESTINATION_HOTELS_ID} className="gap-8 md:gap-10 xl:py-21">
       <SectionHeading id={DESTINATION_HOTELS_ID}>{COPY.hotelsTitle}</SectionHeading>
       <ul className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-5">
         {hotels.map((hotel) => (

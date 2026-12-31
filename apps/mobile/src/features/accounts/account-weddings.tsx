@@ -114,7 +114,7 @@ export function StartWedding({ accountId, isQuiet = false }: StartWeddingProps) 
   return (
     <Panel
       title="Turn this into a wedding?"
-      tone={isQuiet ? "paper" : "ivory"}
+      tone={isQuiet ? "night" : "ivory"}
       testID="account-start-wedding"
     >
       <Text className="text-md">

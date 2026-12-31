@@ -31,7 +31,7 @@ describe("staffEnquiryBadge", () => {
     expect(staffEnquiryBadge.client_decision.label).toBe("Client decision");
   });
 
-  it("tones waiting on the hotel or the client gold, and a confirmed enquiry peacock", () => {
+  it("tones waiting on the hotel or the client gold, and a confirmed enquiry brown", () => {
     expect(staffEnquiryBadge.awaiting_hotel.tone).toBe("warning");
     expect(staffEnquiryBadge.client_decision.tone).toBe("warning");
     expect(staffEnquiryBadge.confirmed.tone).toBe("success");

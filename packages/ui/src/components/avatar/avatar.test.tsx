@@ -27,12 +27,12 @@ describe("Avatar", () => {
     expect(initialsOf("Kapoor - Mehta")).toBe("KM");
   });
 
-  it("is a gold or peacock circle with midnight initials", async () => {
+  it("is a gold or brown circle with obsidian initials", async () => {
     await renderWithProviders(<Avatar name="Kabir Mehta" tone="highlight" testID="avatar" />);
     expect(screen.getByTestId("avatar").props.className).toContain("bg-highlight");
     expect(screen.getByText("KM").props.className).toContain("text-highlight-ink");
     expect(avatarStyles({ tone: "brand" })).toContain("bg-brand");
-    // For a corner of a picture: midnight, its own scope, so the initials are pearl.
+    // For a corner of a picture: obsidian, its own scope, so the initials are ivory.
     expect(avatarStyles({ tone: "ink" })).toContain("on-night bg-surface");
     expect(avatarStyles({})).toContain("rounded-full");
   });
@@ -76,7 +76,7 @@ describe("AvatarGroup", () => {
     expect(screen.queryByText("MR")).toBeNull();
   });
 
-  it("alternates gold and peacock and overlaps each circle after the first", async () => {
+  it("alternates gold and brown and overlaps each circle after the first", async () => {
     expect([0, 1, 2].map(avatarGroupTone)).toEqual(["brand", "highlight", "brand"]);
     await renderWithProviders(<AvatarGroup names={team} max={3} testID="group" />);
     const circles = screen

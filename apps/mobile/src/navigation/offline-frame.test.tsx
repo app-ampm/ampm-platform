@@ -1,21 +1,18 @@
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { TextInput } from "react-native";
 
-import { createQueryClient, ME_QUERY_KEY, useMe } from "@ampm/api-client";
+import { createQueryClient, useMe } from "@ampm/api-client";
 import { QueryErrorState, Text } from "@ampm/ui";
 
 import { appUpdate } from "@/lib/app-update/app-update";
-import { setAccessToken } from "@/lib/session";
 
 import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
 import { failure, offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
 import { act, fireEvent, screen, waitFor } from "../test/render";
 import { OfflineFrame } from "./offline-frame";
-import { withTeamLook } from "./team-look.fixtures";
 
-let mockPathname = "/portal";
 jest.mock("expo-router", () => ({
-  usePathname: () => mockPathname,
+  usePathname: () => "/portal",
   useRouter: () => ({ push: jest.fn() }),
 }));
 
@@ -65,7 +62,6 @@ async function open(first: FetchFn) {
 
 describe("OfflineFrame", () => {
   beforeEach(() => {
-    mockPathname = "/portal";
     queryClient = appQueryClient();
   });
   afterEach(() => setOnline(true));
@@ -87,24 +83,10 @@ describe("OfflineFrame", () => {
     expect(screen.getByTestId("note")).toHaveDisplayValue("Ask about the lawn");
   });
 
-  it("stands on the night up to the top of a phone, where the clock and the battery are light", async () => {
+  it("is the page’s own ground up to the top of a phone, where the clock and the battery are light", async () => {
     await open(answering);
     await setOnline(false);
     expect(screen.getByTestId("offline-strip").props.className).toContain("bg-surface");
-  });
-
-  it.each(["/home", "/portal"])("stands the line on the page's own ground: %s", async (path) => {
-    mockPathname = path;
-    setAccessToken("signed-in-token");
-    queryClient.setQueryData(ME_QUERY_KEY, withTeamLook({ roles: ["SA"] }));
-    await open(offlineFetch);
-    await setOnline(false);
-    const line = screen.getByTestId("offline-strip").children.at(-1);
-    if (!line || typeof line === "string") throw new Error("The strip holds no line.");
-    expect(String(line.props.className).split(" ")).toEqual(
-      expect.arrayContaining(["on-night", "pt-2", "md:pt-0"]),
-    );
-    setAccessToken(null);
   });
 
   it("puts words where a page has nothing to show, and opens it once there is a signal", async () => {

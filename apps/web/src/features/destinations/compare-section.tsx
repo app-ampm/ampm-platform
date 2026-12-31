@@ -51,7 +51,7 @@ export function CompareSection({ places }: { readonly places: readonly Facts[] }
   const written = places.filter((place) => place.bestSeason ?? place.gettingThere);
   if (written.length < 2) return null;
   return (
-    <Band ground="paper" labelledBy={COMPARE_HEADING_ID} className="gap-8 md:gap-10">
+    <Band ground="ivory" labelledBy={COMPARE_HEADING_ID} className="gap-8 md:gap-10">
       <SectionHeading id={COMPARE_HEADING_ID}>{DESTINATIONS_COPY.compareTitle}</SectionHeading>
       <table aria-labelledby={COMPARE_HEADING_ID} className="block w-full md:table">
         <thead className="hidden md:table-header-group">

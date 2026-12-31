@@ -8,7 +8,7 @@ import { PROPERTY_HEADING_ID } from "./home-ids";
 /** What the hotel consultancy is: the dossier at one side, and at the other what it looks into. */
 export function PropertySection() {
   return (
-    <SplitBand photo="book" ground="paper" labelledBy={PROPERTY_HEADING_ID}>
+    <SplitBand photo="book" ground="ivory" labelledBy={PROPERTY_HEADING_ID}>
       <SectionHeading id={PROPERTY_HEADING_ID}>{HOME_COPY.propertyTitle}</SectionHeading>
       <p className={cn(textStyles({ tone: "body" }), "max-w-lg")}>{HOME_COPY.propertyText}</p>
       <ul className="border-t border-subtle">

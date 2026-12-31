@@ -87,7 +87,7 @@ describe("SignInLayout", () => {
     await renderLayout("client");
     expect(className("sign-in-frame")).toContain("flex-col");
     expect(className("sign-in-picture")).toContain("h-72");
-    expect(className("sign-in-form")).not.toContain("on-paper");
+    expect(className("sign-in-form")).not.toContain("on-ivory");
     expect(screen.getByText("mode band")).toBeOnTheScreen();
   });
 

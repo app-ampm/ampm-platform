@@ -88,7 +88,7 @@ function HotelCard({ hotel, isFirst }: { readonly hotel: SampleHotel; readonly i
     <li
       className={cn(
         "flex flex-col gap-1.5 rounded px-5 py-5.5 text-primary",
-        isFirst ? "on-paper bg-surface" : "bg-surface-elevated",
+        isFirst ? "on-ivory bg-surface" : "bg-surface-elevated",
       )}
     >
       <p className={textStyles({ variant: "caption", tone: "accent", weight: "bold" })}>

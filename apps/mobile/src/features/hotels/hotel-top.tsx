@@ -5,7 +5,6 @@ import type { HotelDetailView } from "@ampm/core";
 import { Band, Button, PhotoHero, Text, uiCopy, useLayoutAt } from "@ampm/ui";
 
 import { BackLink, type BackLinkProps } from "@/components/back-link";
-import { ClockOverPicture } from "@/components/clock-over-picture";
 
 import { SaveHeartButton, type HotelPagePermissions } from "./hotel-actions";
 import { hotelLine, picturesLabel } from "./hotel-page.format";
@@ -60,7 +59,6 @@ function PhoneControls({ hotel, permissions, onBack }: HotelTopProps) {
   return (
     // The status bar's height is the device's own measure.
     <View className="flex-row justify-between px-5 pt-2" style={{ marginTop: insets.top }}>
-      <ClockOverPicture />
       <Button
         variant="night"
         size="sm"

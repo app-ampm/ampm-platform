@@ -15,7 +15,7 @@ export function IvoryFoot({ children }: { readonly children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <View
-      className={cn("on-paper -mx-5 -mt-4 bg-surface px-5 pt-4.5", bottom === 0 && "-mb-4 pb-5")}
+      className={cn("on-ivory -mx-5 -mt-4 bg-surface px-5 pt-4.5", bottom === 0 && "-mb-4 pb-5")}
       // The home line's height is the device's own measure.
       style={bottom > 0 ? { marginBottom: -bottom, paddingBottom: bottom } : undefined}
       testID="ivory-foot"

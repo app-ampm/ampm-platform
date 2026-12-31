@@ -21,7 +21,7 @@ export function AttentionCard({ card }: AttentionCardProps) {
   const link = usePageLink();
   return (
     <Card
-      tone={card ? "ivory" : "paper"}
+      tone={card ? "ivory" : "night"}
       padding="none"
       className="flex-1 flex-row items-center gap-4 p-5 md:min-h-56 md:gap-5 md:px-8 md:py-7"
       testID={card ? `dashboard-card-${card.key}` : "dashboard-all-answered"}

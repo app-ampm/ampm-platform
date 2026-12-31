@@ -23,7 +23,7 @@ export function ChangeStep(props: ChangeStepProps) {
       <Text tone="muted">{what}</Text>
       <Button
         fullWidth
-        variant={isDestructive ? "destructive" : "highlight"}
+        variant={isDestructive ? "destructive" : "secondary"}
         loading={isLoading}
         onPress={onPress}
         testID={testID}

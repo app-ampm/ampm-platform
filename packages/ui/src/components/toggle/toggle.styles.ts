@@ -15,7 +15,7 @@ export const toggleRowStyles = variants(
 );
 
 /**
- * The 52 × 32 track: deep peacock when on, the field edge's colour when off, and the ring on keyboard
+ * The 52 × 32 track: brown when on, the field edge's colour when off, and the ring on keyboard
  * focus (web). Disabled dims the whole switch.
  */
 export const toggleTrackStyles = variants(
@@ -37,9 +37,9 @@ export const toggleTrackStyles = variants(
   },
 );
 
-/** The 24 knob, 4 in from every edge: pearl, on or off. */
+/** The 24 knob, 4 in from every edge: ivory, on or off. */
 export const toggleKnobStyles = variants("h-6 w-6 rounded-full", {
-  variants: { on: { true: "bg-brand-ink", false: "bg-highlight-deep-ink" } },
+  variants: { on: { true: "bg-brand-ink", false: "bg-highlight-ink" } },
   defaultVariants: { on: false },
 });
 

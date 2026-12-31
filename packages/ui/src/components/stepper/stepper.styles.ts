@@ -1,8 +1,8 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * The status stepper (enquiries, requests, booking milestones): done steps are peacock with a tick, the
- * current one gold, the next ones one step in from the card; connectors are peacock once the step before
+ * The status stepper (enquiries, requests, booking milestones): done steps are brown with a tick, the
+ * current one gold, the next ones one step in from the card; connectors are brown once the step before
  * them is done. The website can reuse the
  * recipes on DOM elements, so every flex recipe also sets `flex`.
  */

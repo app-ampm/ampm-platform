@@ -1,5 +1,4 @@
 import { defineStories } from "../../stories/define";
-import { PageGround } from "../../theme/ground";
 import { DateRangeField } from "../date-range-field";
 import { Row } from "../layout";
 import { Select } from "../select";
@@ -22,8 +21,5 @@ const pills = () => (
 
 export const stories = defineStories({
   title: "ValuePill",
-  stories: [
-    { name: "over a list: at rest, narrowing it, dates, a long value", render: pills },
-    { name: "on day", render: () => <PageGround ground="day">{pills()}</PageGround> },
-  ],
+  stories: [{ name: "over a list: at rest, narrowing it, dates, a long value", render: pills }],
 });

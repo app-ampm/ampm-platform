@@ -24,7 +24,7 @@ export interface ActionBannerProps {
 export function ActionBanner({ icon, title, children, action, testID }: ActionBannerProps) {
   return (
     <Card
-      tone="gold"
+      tone="ivory"
       className="gap-4 p-5 md:flex-row md:items-center md:gap-5 md:px-7 md:py-5"
       testID={testID}
     >

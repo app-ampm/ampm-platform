@@ -60,7 +60,7 @@ export function AboutPage() {
       <SplitBand
         photo="lounge"
         frame={{ left: 26, top: 50 }}
-        ground="paper"
+        ground="ivory"
         labelledBy={DISCIPLINES_HEADING_ID}
         className="md:gap-9 xl:gap-11"
       >

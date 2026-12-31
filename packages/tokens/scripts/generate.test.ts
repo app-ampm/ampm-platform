@@ -53,8 +53,8 @@ describe("contrast", () => {
     expect(contrastPairs.filter((pair) => pair.min !== undefined)).toEqual([]);
   });
 
-  it("checks every text strength on all three surfaces, on night, on day and on paper", () => {
-    for (const scope of ["on-night", "on-day", "on-paper"] as const)
+  it("checks every text strength on all three surfaces, on night and on ivory", () => {
+    for (const scope of ["on-night", "on-ivory"] as const)
       for (const text of ["primary", "body", "muted", "accent", "alert"] as const)
         for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
           expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text, on }));
@@ -67,28 +67,19 @@ describe("contrast", () => {
     }
   });
 
-  it("checks a card on both of the pages it can stand on", () => {
-    for (const ground of ["on-night", "on-day"] as const)
-      for (const scope of ["on-paper", "on-gold", "on-sangeet"] as const)
-        expect(scopePairs()).toContainEqual(expect.objectContaining({ ground, scope }));
-  });
-
   it("keeps the words of a page at 5.1:1 or better", () => {
     const words = scopePairs().filter(
-      ({ ground, scope, text, on }) =>
-        scope === "on-night" &&
-        ground === "on-night" &&
-        isOneOf(textColors, text) &&
-        isOneOf(surfaceColors, on),
+      ({ scope, text, on }) =>
+        scope === "on-night" && isOneOf(textColors, text) && isOneOf(surfaceColors, on),
     );
     expect(words).toHaveLength(textColors.length * surfaceColors.length);
     for (const { text, on, ratio } of words)
       expect(ratio, `${text} on ${on}`).toBeGreaterThanOrEqual(5.1);
   });
 
-  it("keeps the words of what is off readable, on night, on day and on paper", () => {
+  it("keeps the words of what is off readable, on night and on ivory", () => {
     const strength = Number(opacity["70"]);
-    for (const scope of ["on-night", "on-day", "on-paper"] as const)
+    for (const scope of ["on-night", "on-ivory"] as const)
       for (const on of surfaceColors) {
         const { primary, [on]: ground } = surfaceScopes[scope] as Record<string, Hex>;
         if (!primary || !ground) throw new Error(`${scope} has no ${on}`);
@@ -118,31 +109,17 @@ describe("Dusk palette", () => {
       if (!["food-veg", "food-non-veg"].includes(name)) expect(PALETTE).toContain(token.dark);
   });
 
-  it("gives the four functions one quiet look: the name tells which it is", () => {
-    const names = ["mehendi", "haldi", "sangeet", "wedding"] as const;
-    expect(new Set(names.map((name) => colors[`function-${name}`].dark)).size).toBe(1);
-    expect(new Set(names.map((name) => JSON.stringify(surfaceScopes[`on-${name}`]))).size).toBe(1);
-  });
-
-  it("stands the team's pages on the same ground as everybody's", () => {
-    expect(surfaceScopes["on-day"]).toEqual(surfaceScopes["on-night"]);
-  });
-
   it("makes the main button of an ivory card dark, and gold everywhere else on the page", () => {
-    expect(surfaceScopes["on-paper"].brand).toBe(palette.obsidian);
+    expect(surfaceScopes["on-ivory"].brand).toBe(palette.obsidian);
     expect(colors.brand.dark).toBe(palette.gold);
   });
 
   it("draws a card's keyboard ring in the page's own colours", () => {
     const channels = (hex: Hex) =>
       [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ");
-    for (const [ring, ground] of [
-      ["halo-night", "on-night"],
-      ["halo-day", "on-day"],
-    ] as const) {
-      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].surface ?? "#000000"));
-      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].focus ?? "#000000"));
-    }
+    const page = surfaceScopes["on-night"];
+    expect(shadows["halo-night"]).toContain(channels(page.surface));
+    expect(shadows["halo-night"]).toContain(channels(page.focus));
   });
 
   it("undoes any scope with on-night", () => {
@@ -179,7 +156,7 @@ describe("generate", () => {
     expect(preset.theme.opacity["16"]).toBe("0.16");
     expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.06em");
     expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
-    expect(preset.theme.fontFamily.quote?.[0]).toBe("CormorantGaramond-Medium");
+    expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
     expect(preset.plugins).toHaveLength(2);
   });
 
@@ -226,7 +203,7 @@ describe("generate", () => {
       expect(outputs.preset).toContain(`".${scope}": {`);
       expect(outputs.webPreset).toContain(`".${scope}": {`);
     }
-    const paper = /\.on-paper \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
+    const paper = /\.on-ivory \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
     expect(paper).toContain("--color-surface: 245 240 231;");
     expect(paper).toContain("--color-primary: 21 21 21;");
     expect(paper.split(";").filter((line) => line.trim() && !line.includes("--color-"))).toEqual(

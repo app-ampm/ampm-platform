@@ -36,7 +36,7 @@ export interface BotCheckTarget {
   readonly siteKey: string;
   /** The action the API checks the token for (the hotel form's `hf_code`); none by default. */
   readonly action?: string | undefined;
-  /** Dark on night (the default), light on a paper card. */
+  /** Dark on the page (the default), light on an ivory card. */
   readonly theme?: BotCheckTheme | undefined;
 }
 

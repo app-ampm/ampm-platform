@@ -15,7 +15,7 @@ import { peerFocusRingStyles } from "./peer-focus.styles";
  *   solid  the request switch: the two segments share the width of one track (the kit's segmented
  *          control).
  *   soft   a field's value ("Best way to reach you"): words in a row, the chosen one over a gold line.
- *   outline  a field's value on the public site's paper card (Web-Contact): separate pills, outlined
+ *   outline  a field's value on the public site's ivory card (Web-Contact): separate pills, outlined
  *          until one is chosen, 44 tall on a phone and 50 from a tablet; an option may carry an icon.
  */
 export type ChoiceLook = "solid" | "soft" | "outline";

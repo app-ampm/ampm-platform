@@ -76,7 +76,7 @@ function Window(props: PictureViewerProps) {
     >
       <View className="flex-row justify-end gap-2.5 px-5 py-2.5">
         <Button
-          variant="paper"
+          variant="ivory"
           size="sm"
           icon={isLarge ? "zoom-out" : "zoom-in"}
           accessibilityLabel={isLarge ? zoomOut : zoomIn}
@@ -84,7 +84,7 @@ function Window(props: PictureViewerProps) {
           testID="picture-viewer-zoom"
         />
         <Button
-          variant="paper"
+          variant="ivory"
           size="sm"
           icon="x"
           accessibilityLabel={closeLabel}

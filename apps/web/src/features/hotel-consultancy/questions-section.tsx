@@ -8,7 +8,7 @@ import { QUESTIONS_HEADING_ID } from "./hotel-consultancy-ids";
 /** The five questions a family asks, each with the part of the service that answers it. */
 export function QuestionsSection() {
   return (
-    <Band ground="paper" labelledBy={QUESTIONS_HEADING_ID} className="gap-9 md:gap-14">
+    <Band ground="ivory" labelledBy={QUESTIONS_HEADING_ID} className="gap-9 md:gap-14">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:gap-12">
         <SectionHeading id={QUESTIONS_HEADING_ID} className="lg:w-7/12">
           {COPY.questionsTitle}

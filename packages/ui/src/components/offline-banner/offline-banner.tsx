@@ -53,7 +53,7 @@ function BannerText({ title, queued, description }: BannerTextProps) {
 
 /**
  * The team app's offline banner on its offline-capable screens (tasks, live console, readiness,
- * arrivals): a paper pill that says what is safe first.
+ * arrivals): a panel that says what is safe first.
  * Announced politely when it appears and when the count changes (its live region on Android, the
  * page's live region on the web, VoiceOver on iOS: useAnnounce), unless its props hide it from
  * VoiceOver or display none. For a screen that cannot work offline, show OfflineState instead.

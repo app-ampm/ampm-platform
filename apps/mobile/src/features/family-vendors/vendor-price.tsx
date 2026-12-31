@@ -109,7 +109,7 @@ export function VendorPrice({ projectId, offer, isAnsweredAtFoot = false }: Vend
   if (!price && (standing === "declined" || standing === "withdrawn")) return null;
   return (
     <Card
-      tone={isAsked(offer) && !isStopped ? "ivory" : "paper"}
+      tone={isAsked(offer) && !isStopped ? "ivory" : "night"}
       className="gap-4 p-5 md:px-9 md:py-8"
       testID="vendor-price"
     >

@@ -17,7 +17,6 @@ import { stories as dateRangeField } from "../components/date-range-field/date-r
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
 import { stories as factList } from "../components/fact-list/fact-list.stories";
 import { stories as foodMark } from "../components/food-mark/food-mark.stories";
-import { stories as functionBar } from "../components/function-bar/function-bar.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
 import { stories as photo } from "../components/photo/photo.stories";
@@ -123,7 +122,6 @@ export const allStories: readonly StoryModule[] = [
   numberedList,
   checkList,
   foodMark,
-  functionBar,
   photo,
   budgetRooms,
   venueScale,

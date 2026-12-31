@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useTakeProgramme } from "@ampm/api-client";
 import type { DayFunction } from "@ampm/core";
-import { Button, functionLook, PhotoHero, Row, Text, useLayoutAt } from "@ampm/ui";
+import { Button, functionPhoto, PhotoHero, Row, Text, useLayoutAt } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { weddingTodayHref } from "@/features/weddings/weddings.format";
@@ -17,7 +17,7 @@ function SheetPhoto({ fn }: { readonly fn: DayFunction }) {
   const { name, when } = functionTitle(fn);
   return (
     <PhotoHero
-      photo={functionLook({ key: fn.typeKey }).photo}
+      photo={functionPhoto(fn.typeKey)}
       fade="band"
       className="min-h-40 rounded-md p-5 md:min-h-48 md:rounded-none md:px-7.5"
     >

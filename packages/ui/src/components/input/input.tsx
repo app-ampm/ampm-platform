@@ -5,7 +5,6 @@ import { useMergedRef } from "../../hooks/use-merged-ref";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import { FieldLabel, FieldMessage, requiredLabel, useFocused } from "./input.parts";
@@ -115,11 +114,9 @@ function FieldTextInput({
   accessibilityLabel,
   ...rest
 }: TextFieldProps) {
-  const ground = useGround();
   const example = useExampleText({ ...rest, multiline });
   return (
     <TextInput
-      keyboardAppearance={ground === "day" ? "light" : undefined} // an iPhone's is dark, as the app is
       className={fieldTextStyles({ look, disabled, multiline: multiline === true })}
       multiline={multiline}
       editable={!disabled}
@@ -225,7 +222,6 @@ function FieldControl({
 }: ControlProps) {
   const field = useMergedRef(ref);
   const focus = useFocused(onFocus, onBlur);
-  const ground = useGround();
   const isMultiline = input.multiline === true;
   const state = fieldState(input.disabled, input.hasError, focus.focused);
   return (
@@ -234,7 +230,7 @@ function FieldControl({
       tabIndex={-1}
       onPress={input.disabled ? undefined : () => field.own.current?.focus()}
       className={cn(
-        fieldStyles({ look, state, size, multiline: isMultiline, ground }),
+        fieldStyles({ look, state, size, multiline: isMultiline }),
         "web:cursor-text",
         trailing ? "gap-1 pr-1" : undefined,
       )}
@@ -257,7 +253,7 @@ function FieldControl({
 }
 
 /**
- * A labelled text field, cream whatever it stands on; focus is the focus colour plus
+ * A labelled text field, the same whatever it stands on; focus is the focus colour plus
  * the ring; an error turns the edge the alert colour, puts one line with an icon under the field, and
  * keeps what was typed; disabled is a dashed edge. The error names the fix ("Enter a 10-digit mobile
  * number"). With the search icon it is the pill over a list, whose label is for screen readers only.

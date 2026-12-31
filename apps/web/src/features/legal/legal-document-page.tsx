@@ -101,7 +101,7 @@ export function LegalDocumentPage(props: LegalDocumentPageProps) {
         ) : null}
         <LegalPills current={current} />
       </Band>
-      <Band ground="paper" className="py-10 md:py-16 xl:py-18">
+      <Band ground="ivory" className="py-10 md:py-16 xl:py-18">
         <article aria-label={title} className="flex max-w-5xl flex-col">
           {isSample ? (
             <p role="note" className={cn(textStyles({ weight: "bold" }), "mb-6")}>

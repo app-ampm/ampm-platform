@@ -163,7 +163,7 @@ export function ReviewActions({ request, onOpen }: ReviewActionsProps) {
   return (
     <Panel
       title={title}
-      tone={allowed.claim ? "ivory" : "paper"}
+      tone={allowed.claim ? "ivory" : "night"}
       testID={allowed.claim ? "review-waiting" : "review-moves"}
     >
       <Text className="pb-1.5">{text}</Text>

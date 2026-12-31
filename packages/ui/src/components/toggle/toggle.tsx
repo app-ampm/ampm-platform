@@ -118,8 +118,8 @@ function ToggleText({ label, description, descriptionId, disabled }: ToggleTextP
 }
 
 /**
- * An on/off switch: a 52 × 32 pill, deep peacock when on, the field edge's colour when off, with a
- * pearl knob that slides over the fast duration (it jumps under reduced motion). The whole row is the target (at least 44 tall) with the label first and the switch at the
+ * An on/off switch: a 52 × 32 pill, brown when on, the field edge's colour when off, with a
+ * ivory knob that slides over the fast duration (it jumps under reduced motion). The whole row is the target (at least 44 tall) with the label first and the switch at the
  * end, as in "Remember this device"; it is a switch to screen readers, with its state, and
  * shows the focus ring on the web, where Space toggles it too.
  *

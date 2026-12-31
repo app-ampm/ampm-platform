@@ -4,8 +4,6 @@ import { announcementText, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import type { PageHref } from "../link/page-press";
-import { useGround } from "../../theme/ground";
-import type { Ground } from "../../theme/ground.types";
 import { Button, type ButtonVariant } from "../button";
 import { Card, type CardTone } from "../card";
 import { Icon, type IconName, type IconTone } from "../icon";
@@ -39,8 +37,8 @@ export interface StateViewProps extends ViewProps {
    * both, through role alert on the web, a live region on Android and useAnnounce on iOS.
    */
   readonly announce?: boolean | undefined;
-  /** `paper` (default) on the page; `flat` for a state inside another card. */
-  readonly tone?: Extract<CardTone, "night" | "flat" | "paper"> | undefined;
+  /** `night` (default) on the page; `flat` for a state inside another card. */
+  readonly tone?: Extract<CardTone, "night" | "flat"> | undefined;
   readonly className?: string;
 }
 
@@ -56,23 +54,19 @@ function announceProps(announce: boolean): AnnounceProps {
     : { accessibilityRole: "alert" };
 }
 
-/** What the card's own main button is: solid midnight on paper, an outline inside another card. */
-function plainVariant(tone: StateViewProps["tone"], ground: Ground): ButtonVariant {
-  if (tone !== "paper") return "secondary";
-  // On a light page the night button is a light one.
-  return ground === "day" ? "ink" : "night";
-}
+/** What the state's own main button is: a panel's own on the page, an outline inside another card. */
+const plainVariant = (tone: StateViewProps["tone"]): ButtonVariant =>
+  tone === "flat" ? "secondary" : "night";
 
 type StateActionsProps = Pick<StateViewProps, "action" | "secondaryAction" | "tone">;
 
 function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
-  const ground = useGround();
   if (!action && !secondaryAction) return null;
   return (
     <Row gap={2.5} wrap className="mt-1">
       {action ? (
         <Button
-          variant={action.variant === "primary" ? "primary" : plainVariant(tone, ground)}
+          variant={action.variant === "primary" ? "primary" : plainVariant(tone)}
           onPress={action.onPress}
           href={action.href}
           loading={action.loading ?? false}
@@ -110,7 +104,7 @@ export function StateView({
   action,
   secondaryAction,
   announce = false,
-  tone = "paper",
+  tone = "night",
   className,
   ...rest
 }: StateViewProps) {

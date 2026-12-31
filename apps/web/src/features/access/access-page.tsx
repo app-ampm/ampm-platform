@@ -114,7 +114,7 @@ export function AccessPage({ plans }: AccessPageProps) {
         <p className={cn(textStyles({ tone: "body" }), "text-lg lg:text-lg")}>{COPY.lead}</p>
       </PhotoOpening>
       <Ways plans={plans} />
-      <Band ground="paper" labelledBy="access-steps" className="gap-8 md:gap-10 xl:py-21">
+      <Band ground="ivory" labelledBy="access-steps" className="gap-8 md:gap-10 xl:py-21">
         <SectionHeading id="access-steps">{COPY.stepsTitle}</SectionHeading>
         <RuledRows rows={ACCESS_STEPS} />
       </Band>

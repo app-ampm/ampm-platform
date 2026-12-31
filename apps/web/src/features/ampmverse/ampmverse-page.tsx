@@ -19,7 +19,7 @@ function Parts() {
       <VersePartBand part={VERSE_PARTS.plan} ground="night" pictureSide="right">
         <AppPicture name="functions" shape="tall" sizes={HALF} className={PICTURE} />
       </VersePartBand>
-      <VersePartBand part={VERSE_PARTS.compare} ground="paper" pictureSide="left">
+      <VersePartBand part={VERSE_PARTS.compare} ground="ivory" pictureSide="left">
         <AppPicture name="compare" shape="tall" sizes={HALF} className={PICTURE} />
       </VersePartBand>
       <VersePartBand part={VERSE_PARTS.collaborate} ground="night" pictureSide="right">
@@ -28,7 +28,7 @@ function Parts() {
           <Phone name="reply" className="w-5/12 xl:w-1/3" />
         </div>
       </VersePartBand>
-      <VersePartBand part={VERSE_PARTS.execute} ground="paper" pictureSide="left">
+      <VersePartBand part={VERSE_PARTS.execute} ground="ivory" pictureSide="left">
         <SampleCues className="mx-auto w-full max-w-form" />
       </VersePartBand>
     </>

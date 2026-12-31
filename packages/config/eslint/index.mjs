@@ -38,7 +38,7 @@ export const hexColourSelector = {
 // it passes for what somebody typed. (\x2F is a slash, which a selector's pattern can't hold.)
 const ANSWER = String.raw`/^(?!e\.g\. |Search$)(?:.*(?:\d|@|:\x2F{2}\w)|\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*$)/u`;
 const ANSWER_MESSAGE =
-  "An empty box must look empty (festival-night.md §8): start an example with 'e.g. ', or say what to do, 'Choose a date'.";
+  "An empty box must look empty (behaviour.md): start an example with 'e.g. ', or say what to do, 'Choose a date'.";
 
 export const answerLikeHintSelectors = [
   {

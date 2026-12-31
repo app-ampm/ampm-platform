@@ -34,7 +34,7 @@ describe("Gallery", () => {
     const section = () => classes(screen.getByTestId("gallery-section-Card").props.className);
     expect(section()).toContain("on-night");
     await fireEvent.press(screen.getByRole("tab", { name: "On ivory" }));
-    expect(section()).toContain("on-paper");
+    expect(section()).toContain("on-ivory");
   });
 
   it("pins the app's shortcuts in Screen's footer, clear of the home indicator", async () => {

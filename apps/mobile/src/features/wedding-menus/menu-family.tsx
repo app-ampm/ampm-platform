@@ -28,7 +28,7 @@ function ShareCard({ menu, version, onAsk }: PartProps) {
   const { isOff } = menu.function;
   return (
     <Panel
-      tone={isOff ? "paper" : "ivory"}
+      tone={isOff ? "night" : "ivory"}
       title={`Show them version ${version.versionNumber}`}
       testID="menu-next"
     >

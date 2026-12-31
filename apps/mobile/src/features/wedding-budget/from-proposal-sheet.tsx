@@ -64,7 +64,7 @@ function ProposalRow({ proposal, isReady, isSending, onPut }: ProposalRowProps) 
         <MoneyText amount={clientAmount(amount.minor)} variant="body" weight="bold" />
       </Row>
       <Button
-        variant="highlight"
+        variant="secondary"
         fullWidth
         disabled={!isReady}
         loading={isSending}

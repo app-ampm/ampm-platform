@@ -221,7 +221,7 @@ describe("the enquiries of a client whose plan has ended", () => {
     expect(await screen.findByTestId("read-only-note")).toBeOnTheScreen();
     const enquiry = await screen.findByTestId(`request-${ENQUIRY_ID}`);
     expect(enquiry).toHaveTextContent(/They have your dates. Their proposal is here to read./);
-    expect(enquiry.props.className).not.toContain("on-paper");
+    expect(enquiry.props.className).not.toContain("on-ivory");
     expect(screen.queryByTestId("request-new")).toBeNull();
   });
 

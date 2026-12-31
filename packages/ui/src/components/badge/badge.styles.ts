@@ -1,9 +1,9 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * The count badge ("Approvals 4", docs/design/festival-night.md §5): a pill at least 20 high and wide (24 by 26 in the menu),
- * gold with midnight figures for what needs you, midnight with gold figures on the active item of the
- * menu (where gold on peacock would shout), or peacock with midnight for a highlight.
+ * The count badge ("Approvals 4", docs/design/dusk.md §4): a pill at least 20 high and wide (24 by 26 in the menu),
+ * gold with obsidian figures for what needs you, obsidian with gold figures on the active item of the
+ * menu (where gold on brown would shout), or brown with ivory for a highlight.
  * It grows with large type rather than clipping it. No tone names a surface: a count changes tone where it
  * stands, a name that came with one would have NativeWind make it again, and one for all of them would draw
  * gold on a gold card. The website uses the same recipes on two spans:

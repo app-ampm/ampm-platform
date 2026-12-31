@@ -81,12 +81,7 @@ function RemoveHeart({ item }: Pick<SavedHotelCardProps, "item">) {
 export function SavedHotelCard({ item, link, onEditNote, picks }: SavedHotelCardProps) {
   const { hotel, note } = item;
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="grow overflow-hidden"
-      testID={`saved-card-${hotel.id}`}
-    >
+    <Card padding="none" className="grow overflow-hidden" testID={`saved-card-${hotel.id}`}>
       <Pressable
         accessibilityLabel={savedHotelLabel(item)}
         {...pagePress(link)}

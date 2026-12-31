@@ -27,7 +27,7 @@ export interface ClientArea {
   readonly also?: readonly string[] | undefined;
   /**
    * Not open yet (Wedding until AMPM plans one for them, Enquiries until the plan holds them). It still opens
-   * a page: the one that shows what is inside and who to ask (docs/design/festival-night.md §8).
+   * a page: the one that shows what is inside and who to ask (docs/design/behaviour.md).
    */
   readonly locked?: boolean | undefined;
 }

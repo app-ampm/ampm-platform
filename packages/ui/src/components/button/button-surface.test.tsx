@@ -1,15 +1,7 @@
 import { View } from "react-native";
 
 import { renderWithProviders, screen } from "../../test/render";
-import {
-  DEEP_PEACOCK,
-  drawSurfaces,
-  GOLD,
-  MIDNIGHT,
-  NIGHT_CARD,
-  PEACOCK,
-  PEARL,
-} from "../../test/surfaces";
+import { drawSurfaces, GOLD, OBSIDIAN, PANEL, BROWN, IVORY } from "../../test/surfaces";
 import { Button, type ButtonProps } from "./button";
 import type { ButtonVariant } from "./button.styles";
 
@@ -23,22 +15,13 @@ const drawn = () => screen.getByTestId("button");
 /** Each variant's fill on night; an outline or plain words have none. */
 const FILL: Partial<Record<ButtonVariant, string>> = {
   primary: GOLD,
-  highlight: DEEP_PEACOCK,
-  here: PEACOCK,
-  ink: MIDNIGHT,
-  night: NIGHT_CARD,
-  paper: PEARL,
+  here: BROWN,
+  ink: OBSIDIAN,
+  night: PANEL,
+  ivory: IVORY,
 };
-const SOLID = ["ink", "night", "paper"] as const;
-const PLAIN = [
-  "primary",
-  "secondary",
-  "highlight",
-  "here",
-  "ghost",
-  "link",
-  "destructive",
-] as const;
+const SOLID = ["ink", "night", "ivory"] as const;
+const PLAIN = ["primary", "secondary", "here", "ghost", "link", "destructive"] as const;
 
 describe("Button as a phone draws it", () => {
   beforeEach(drawSurfaces);
@@ -71,10 +54,10 @@ describe("Button as a phone draws it", () => {
   // The card's colours reach a button that has none of its own: named "on night", the main button would be
   // gold on a gold card, and an outline's words ivory on ivory.
   it.each([
-    ["on-night", GOLD, PEARL],
-    ["on-paper", MIDNIGHT, MIDNIGHT],
-    ["on-gold", MIDNIGHT, MIDNIGHT],
-    ["on-peacock", GOLD, PEARL],
+    ["on-night", GOLD, IVORY],
+    ["on-ivory", OBSIDIAN, OBSIDIAN],
+    ["on-gold", OBSIDIAN, OBSIDIAN],
+    ["on-graphite", GOLD, IVORY],
   ])("takes the colours of the card it stands on: %s", async (card, fill, ink) => {
     await renderWithProviders(
       <View className={`${card} bg-surface`}>
@@ -87,7 +70,7 @@ describe("Button as a phone draws it", () => {
     );
     expect(screen.getByTestId("main")).toHaveStyle({ backgroundColor: fill });
     expect(screen.getByText("Not yet")).toHaveStyle({ color: ink });
-    expect(screen.getByTestId("solid")).toHaveStyle({ backgroundColor: NIGHT_CARD });
-    expect(screen.getByText("See the photos")).toHaveStyle({ color: PEARL });
+    expect(screen.getByTestId("solid")).toHaveStyle({ backgroundColor: PANEL });
+    expect(screen.getByText("See the photos")).toHaveStyle({ color: IVORY });
   });
 });

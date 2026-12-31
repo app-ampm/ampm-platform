@@ -47,7 +47,7 @@ function Question({ name, label, type = "text" }: QuestionProps) {
  */
 export function StartSection() {
   return (
-    <Band ground="paper" labelledBy={START_HEADING_ID} className="gap-10 lg:flex-row lg:gap-18">
+    <Band ground="ivory" labelledBy={START_HEADING_ID} className="gap-10 lg:flex-row lg:gap-18">
       <div className="flex flex-col gap-6 lg:flex-1">
         <SectionHeading id={START_HEADING_ID} className="xl:text-6.5xl">
           {HOME_COPY.startTitle}

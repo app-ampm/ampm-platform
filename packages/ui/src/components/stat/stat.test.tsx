@@ -38,7 +38,7 @@ describe("Stat", () => {
     expect(String(screen.getByText("days to go").props.className)).toContain("text-muted");
   });
 
-  it("sizes the KPI number at 44 and peacock at display size only", async () => {
+  it("sizes the KPI number and brown at display size only", async () => {
     await renderWithProviders(<Stat label="Ready" value="10 / 10" tone="highlight" />);
     const number = String(screen.getByText("10 / 10").props.className);
     expect(number).toContain(statValueSize.md);

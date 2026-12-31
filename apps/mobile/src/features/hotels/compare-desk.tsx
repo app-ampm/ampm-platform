@@ -171,7 +171,7 @@ function DeskNotes({ items, saved, onEditNote }: ComparePageProps) {
         const words = entry?.note ? "Edit" : "Add a note";
         return (
           <View key={item.id} className={HOTEL_COLUMN}>
-            <Card tone="paper" padding="none" className="grow justify-between gap-1 px-5 pb-2 pt-4">
+            <Card padding="none" className="grow justify-between gap-1 px-5 pb-2 pt-4">
               {entry?.note ? (
                 <Text tone="primary" className="font-display-italic text-xl lining-nums">
                   {entry.note}

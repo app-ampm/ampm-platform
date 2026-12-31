@@ -46,7 +46,7 @@ describe("Sheet", () => {
     // On what holds the panel and the toasts, and there alone: iOS reads nothing beside the innermost.
     expect(screen.getByTestId("sheet-room").props.accessibilityViewIsModal).toBe(true);
     expect(panel.props.accessibilityViewIsModal).toBeUndefined();
-    expect(panel.props.className).toContain("rounded-t-3xl");
+    expect(panel.props.className).toContain("rounded-t-lg");
     expect(panel.props.className).toContain("on-night bg-surface-elevated");
     expect(panel.props.className).toContain("h-1/2");
   });
@@ -99,6 +99,6 @@ describe("Sheet", () => {
       </Sheet>,
     );
     expect(screen.getByTestId("sheet-panel").props.className).toContain("rounded-t-none");
-    expect(screen.getByTestId("sheet-panel").props.className).not.toContain("rounded-t-3xl");
+    expect(screen.getByTestId("sheet-panel").props.className).not.toContain("rounded-t-lg");
   });
 });

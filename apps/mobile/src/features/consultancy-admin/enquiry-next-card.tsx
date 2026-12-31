@@ -107,7 +107,7 @@ export function EnquiryNextCard({ enquiry, callName, onOpenBooking }: EnquiryNex
   const isIvory = isOurs && !isTheirs;
   const isInBooking = tab === "booking";
   return (
-    <Panel title={title} tone={isIvory ? "ivory" : "paper"} testID="enquiry-next-step">
+    <Panel title={title} tone={isIvory ? "ivory" : "night"} testID="enquiry-next-step">
       <Stack gap={1}>
         {isTheirs ? <Text tone="muted">Next, for the hotel team</Text> : null}
         <Text>{detail}</Text>

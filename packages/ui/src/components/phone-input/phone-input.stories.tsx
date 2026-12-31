@@ -48,9 +48,9 @@ export const stories = defineStories({
       render: () => <Phone initial={{ country: "AE", number: "50 123 4567" }} disabled />,
     },
     {
-      name: "On paper",
+      name: "On ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Phone />
         </Card>
       ),

@@ -25,21 +25,21 @@ export const stories = defineStories({
     {
       name: "Days left meter",
       render: () => (
-        <Card tone="peacock">
+        <Card tone="ivory">
           <Stat label="Hotel discovery" value={18} caption="days left, until 5 Dec" size="lg" />
         </Card>
       ),
     },
     {
-      name: "Needs you: on gold",
+      name: "The main number: on gold",
       render: () => (
-        <Card tone="gold">
+        <Card tone="figure">
           <Stat label="Availability requests" value={7} caption="2 past response time" />
         </Card>
       ),
     },
     {
-      name: "Done total in peacock, centred",
+      name: "A done total, centred",
       render: () => (
         <Card>
           <Stat label="Readiness" value="10 / 10" caption="ready" tone="highlight" align="center" />

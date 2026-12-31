@@ -138,7 +138,7 @@ describe("a client whose wedding is on hold", () => {
     expect(await screen.findByText("Your wedding is on hold.")).toBeOnTheScreen();
     const enquiry = screen.getByTestId(`request-${ENQUIRY_ID}`);
     expect(enquiry).not.toHaveTextContent(/decide by/);
-    expect(enquiry.props.className).not.toContain("on-paper");
+    expect(enquiry.props.className).not.toContain("on-ivory");
   });
 
   it("reads an agreement for that wedding without being asked to accept it", async () => {

@@ -171,7 +171,7 @@ describe("ScreenHeader", () => {
     );
     const panel = screen.getByTestId("record-header");
     expect(String(panel.props.className)).toContain("lg:px-7");
-    expect(String(panel.props.className)).toContain("rounded-xl");
+    expect(String(panel.props.className)).toContain("rounded-lg");
   });
 
   it("lets a button go under the title once the phone's text is large, not break its words", async () => {

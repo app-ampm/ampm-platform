@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { renderWithProviders, screen } from "../../test/render";
-import { DEEP_PEACOCK, drawSurfaces, GOLD, NIGHT_CARD, PEARL } from "../../test/surfaces";
+import { drawSurfaces, GOLD, PANEL, IVORY } from "../../test/surfaces";
 import { Text } from "../text";
 import { Card } from "./card";
 import type { CardTone } from "./card.styles";
@@ -18,12 +18,10 @@ describe("Card as a phone draws it", () => {
   afterEach(() => jest.restoreAllMocks());
 
   it.each([
-    ["flat", "night", NIGHT_CARD],
-    ["flat", "paper", NIGHT_CARD],
-    ["flat", "ivory", PEARL],
-    ["internal", "gold", PEARL],
+    ["flat", "night", PANEL],
+    ["flat", "ivory", IVORY],
+    ["internal", "ivory", IVORY],
     ["internal", "figure", GOLD],
-    ["internal", "peacock", DEEP_PEACOCK],
   ] as const)("stays the same card when it turns from %s to %s", async (from, to, fill) => {
     const view = await renderWithProviders(card(from));
     const before = drawn();
@@ -36,7 +34,7 @@ describe("Card as a phone draws it", () => {
   });
 
   it("takes the colours of the card it stands in when it is flat", async () => {
-    await renderWithProviders(<View className="on-peacock bg-surface">{card("flat")}</View>);
-    expect(screen.getByText("New here?")).toHaveStyle({ color: PEARL });
+    await renderWithProviders(<View className="on-graphite bg-surface">{card("flat")}</View>);
+    expect(screen.getByText("New here?")).toHaveStyle({ color: IVORY });
   });
 });

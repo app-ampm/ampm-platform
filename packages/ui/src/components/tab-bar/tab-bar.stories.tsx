@@ -32,7 +32,7 @@ const TEAM: TabBarItem[] = [
 
 const noop = () => undefined;
 
-/** Press the tabs to move the peacock pill. */
+/** Press the tabs to move the brown pill. */
 function InteractiveTabBar() {
   const [active, setActive] = useState("home");
   return (

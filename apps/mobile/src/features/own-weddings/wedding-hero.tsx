@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { ClientWeddingView } from "@ampm/core";
 import { Band, PhotoHero, Row, Text, useLayoutAt } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
-
 import { CoupleName } from "./couple-name";
 import { DaysToGo } from "./days-to-go";
 import { countdown, weddingDates, weddingPlace } from "./own-wedding.format";
@@ -46,7 +44,6 @@ export function WeddingHero({ wedding, children }: WeddingHeroProps) {
         isWide ? null : (
           // The status bar's height is the device's own measure.
           <View style={{ paddingTop: insets.top }}>
-            <ClockOverPicture />
             <Row justify="between" align="start" className="px-5 pt-2">
               {children}
             </Row>

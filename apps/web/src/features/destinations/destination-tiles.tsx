@@ -14,7 +14,7 @@ type Place = Pick<PublicDestinationCard, "slug" | "name" | "description">;
 function FirstPlace({ slug, name, description }: Place) {
   const headingId = `place-${slug}`;
   return (
-    <SplitBand photo={placePhoto(name)} ground="paper" labelledBy={headingId} className="gap-5.5">
+    <SplitBand photo={placePhoto(name)} ground="ivory" labelledBy={headingId} className="gap-5.5">
       <SectionHeading as="h2" size="page" id={headingId}>
         {name}
       </SectionHeading>

@@ -11,7 +11,7 @@ export interface TableCardProps {
 }
 
 /**
- * The paper card a hotel table lies on (Admin-Hotels, Admin-Checks, Admin-Forms, Admin-Files): the page's
+ * The panel a hotel table lies on (Admin-Hotels, Admin-Checks, Admin-Forms, Admin-Files): the page's
  * list, with the table's own cells reaching its edge. In the team's new look the page itself (`TablePanel`).
  *
  *   <TableCard testID="hotels-table"><DataTable … /></TableCard>
@@ -20,12 +20,7 @@ export function TableCard({ children, testID }: TableCardProps) {
   const isOnPage = use(TeamLookContext) !== null;
   if (isOnPage) return <TablePanel testID={testID}>{children}</TablePanel>;
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="px-4.5 pb-3 pt-4 md:rounded-3xl md:px-4"
-      testID={testID}
-    >
+    <Card padding="none" className="px-4.5 pb-3 pt-4 md:rounded-lg md:px-4" testID={testID}>
       {children}
     </Card>
   );
@@ -47,7 +42,7 @@ export function TableLoading({ testID }: { readonly testID?: string | undefined 
   );
   if (isOnPage) return rows;
   return (
-    <Card tone="paper" padding="lg" className="md:rounded-3xl" testID={testID}>
+    <Card padding="lg" className="md:rounded-lg" testID={testID}>
       {rows}
     </Card>
   );

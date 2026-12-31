@@ -10,8 +10,6 @@ import { StatusChip } from "../components/status-chip";
 import { Text } from "../components/text";
 import { useBreakpoint } from "../hooks/use-breakpoint";
 import { useIsClient } from "../hooks/use-is-client";
-import { PageGround } from "../theme/ground";
-import type { Ground } from "../theme/ground.types";
 import { allStories, type Story, type StoryModule } from "../stories";
 
 function chunk<T>(items: readonly T[], size: number): T[][] {
@@ -20,16 +18,14 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return rows;
 }
 
-/** The card every story is drawn on, and the page that stands on: a part has to read on all, with the same classes. */
+/** The card every story is drawn on: a part has to read on both, with the same classes. */
 const SURFACES = [
-  { value: "night", label: "On night", tone: "night", ground: "night" },
-  { value: "ivory", label: "On ivory", tone: "ivory", ground: "night" },
-  { value: "day", label: "On day", tone: "night", ground: "day" },
+  { value: "night", label: "On night", tone: "night" },
+  { value: "ivory", label: "On ivory", tone: "ivory" },
 ] as const satisfies readonly {
   readonly value: string;
   readonly label: string;
   readonly tone: CardTone;
-  readonly ground: Ground;
 }[];
 
 type GallerySurface = (typeof SURFACES)[number];
@@ -55,7 +51,7 @@ interface SectionProps {
   readonly surface: GallerySurface;
 }
 
-/** A component's stories in one card, night, paper or day, one to three cells a row. */
+/** A component's stories in one card, night or ivory, one to three cells a row. */
 function Section({ module, columns, surface }: SectionProps) {
   return (
     <Card
@@ -92,9 +88,8 @@ export interface GalleryProps {
 /**
  * Every component in every variant and state, on phone, tablet and web (standards §2.7 step 4), on
  * the Dusk canvas: a section per component, a cell per story, and a switch that draws them all
- * on night, on ivory or on the light ground of the team's pages. One column on a phone, two on a tablet,
- * three on a desktop window; the chip
- * shows the breakpoint.
+ * on night or on ivory. One column on a phone, two on a tablet, three on a desktop window; the chip shows the
+ * breakpoint.
  *
  *   <Gallery footer={<Row gap={2} justify="end"><Link href="/account" variant="nav">Account</Link></Row>} />
  */
@@ -106,34 +101,32 @@ export function Gallery({ footer }: GalleryProps = {}) {
   const columns = !isClient || isPhone ? 1 : isTablet ? 2 : 3;
   const sizeLabel = isClient ? `${breakpoint}, ${Math.round(width)} px` : "…";
   return (
-    <PageGround ground={surface.ground}>
-      <Screen
-        testID="gallery"
-        contentClassName="gap-4.5"
-        footer={footer}
-        header={
-          <ScreenHeader
-            eyebrow="Dusk"
-            title="AMPM UI"
-            subtitle="Every component of the kit, in each variant and state."
-            trailing={<StatusChip label={sizeLabel} tone="info" size="sm" />}
-            actions={
-              <SegmentedControl
-                accessibilityLabel="Draw every part on"
-                options={SURFACES}
-                value={surface.value}
-                onChange={(next) =>
-                  setSurface(SURFACES.find((each) => each.value === next) ?? SURFACES[0])
-                }
-              />
-            }
-          />
-        }
-      >
-        {allStories.map((module) => (
-          <Section key={module.title} module={module} columns={columns} surface={surface} />
-        ))}
-      </Screen>
-    </PageGround>
+    <Screen
+      testID="gallery"
+      contentClassName="gap-4.5"
+      footer={footer}
+      header={
+        <ScreenHeader
+          eyebrow="Dusk"
+          title="AMPM UI"
+          subtitle="Every component of the kit, in each variant and state."
+          trailing={<StatusChip label={sizeLabel} tone="info" size="sm" />}
+          actions={
+            <SegmentedControl
+              accessibilityLabel="Draw every part on"
+              options={SURFACES}
+              value={surface.value}
+              onChange={(next) =>
+                setSurface(SURFACES.find((each) => each.value === next) ?? SURFACES[0])
+              }
+            />
+          }
+        />
+      }
+    >
+      {allStories.map((module) => (
+        <Section key={module.title} module={module} columns={columns} surface={surface} />
+      ))}
+    </Screen>
   );
 }

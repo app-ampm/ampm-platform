@@ -1,4 +1,4 @@
-import { functionLook } from "./function-look";
+import { functionPhoto } from "./function-photo";
 import { PHOTO_FADES, SIDE_FADE } from "./photo-fades";
 import { placePhoto } from "./photos";
 
@@ -21,7 +21,7 @@ describe("placePhoto", () => {
   });
 });
 
-describe("functionLook", () => {
+describe("functionPhoto", () => {
   it.each([
     ["mehendi", "arches"],
     ["haldi", "tree2"],
@@ -29,7 +29,7 @@ describe("functionLook", () => {
     ["ceremony", "pavilion"],
     ["reception", "mandap2"],
   ])("shows a function of the kind %s as %s", (key, photo) => {
-    expect(functionLook({ key }).photo).toBe(photo);
+    expect(functionPhoto(key)).toBe(photo);
   });
 });
 

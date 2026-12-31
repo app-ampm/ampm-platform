@@ -3,7 +3,7 @@ import { focusRingStyles } from "../../lib/surface-styles";
 
 /**
  * One tile: a step in from what it stands on, and in the text's own colour once it is chosen, as a view of a list is
- * (FilterChip), so it reads the same on a light page and at night.
+ * (FilterChip), so it reads the same on the page and on ivory.
  */
 export const choiceTileStyles = variants(
   [

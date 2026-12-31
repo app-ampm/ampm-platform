@@ -138,7 +138,7 @@ function StaffNav({ me, pathname, look, menu }: StaffNavProps) {
 }
 
 /**
- * The navigation around the screens on windows 768 and wider (docs/design/festival-night.md §8):
+ * The navigation around the screens on windows 768 and wider (docs/design/behaviour.md):
  * staff get the rail along the left (collapsed below 1200), or the team's new menu where it is switched on
  * (`TeamNav`, whose second step may lie over the pages: `PagesFrame`), clients the portal's top navigation. Only
  * signed in, on the routes of the person's audience; never on sign-in, the gallery or the entry

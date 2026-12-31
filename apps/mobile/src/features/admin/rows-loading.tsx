@@ -5,7 +5,7 @@ import { Card, Skeleton, Stack } from "@ampm/ui";
 import { TeamLookContext } from "@/navigation/team-look";
 
 /**
- * A list still loading, in the shape it will take: three rows, on the paper card or, in the team's new look, the page.
+ * A list still loading, in the shape it will take: three rows, on the page.
  *
  *   if (users.isPending) return <RowsLoading testID="staff-users-loading" />;
  */
@@ -20,7 +20,7 @@ export function RowsLoading({ testID }: { readonly testID: string }) {
   );
   if (isOnPage) return rows;
   return (
-    <Card tone="paper" padding="lg" testID={testID}>
+    <Card padding="lg" testID={testID}>
       {rows}
     </Card>
   );

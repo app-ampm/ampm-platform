@@ -58,7 +58,7 @@ export function WhatsNew({ isIvory, className }: WhatsNewProps) {
   return (
     <Panel
       title="Latest"
-      tone={isIvory ? "ivory" : "paper"}
+      tone={isIvory ? "ivory" : "night"}
       className={cn("md:px-7 md:py-7", className)}
       trailing={
         <Link href="/account/notifications" variant="standalone" testID="whats-new-all">

@@ -16,7 +16,7 @@ export function OnThePhone({ isQuiet, onRecord }: OnThePhoneProps) {
   return (
     <Panel
       title="They told you on the phone?"
-      tone={isQuiet ? "paper" : "ivory"}
+      tone={isQuiet ? "night" : "ivory"}
       // At 1280 the column is narrow, and the button's words must fit in it.
       className="lg:px-5.5 xl:px-6.5"
       testID="approvals-on-the-phone"

@@ -133,10 +133,10 @@ describe("Stepper", () => {
     expect(stepperStyles({ orientation: "vertical" })).toContain("flex-col");
   });
 
-  it("colours the connectors peacock behind the person", async () => {
+  it("colours the connectors brown behind the person", async () => {
     await renderWithProviders(<Stepper steps={ENQUIRY.slice(0, 3)} current={1} testID="s" />);
     const tree = JSON.stringify(screen.toJSON());
-    // One done step: its right half and the next step's left half are peacock.
+    // One done step: its right half and the next step's left half are brown.
     expect(tree.match(/h-0.5 flex-1 bg-highlight/g)).toHaveLength(2);
     expect(tree.match(/h-0.5 flex-1 bg-surface-inset/g)).toHaveLength(2);
   });

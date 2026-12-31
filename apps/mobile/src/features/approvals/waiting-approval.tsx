@@ -168,7 +168,7 @@ function Decision(props: WaitingApprovalProps) {
       ? "You can still read all of it."
       : (turn?.message ?? "You can still read all of it.");
   return (
-    <Panel tone={isYours ? "ivory" : "paper"} title={title} testID="approval-decision">
+    <Panel tone={isYours ? "ivory" : "night"} title={title} testID="approval-decision">
       <View className="gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-9">
         <Text className="text-md lg:min-w-0 lg:flex-1">{words}</Text>
         <LookButton {...props} />

@@ -2,7 +2,7 @@
 
 import { cn, focusRingStyles, linkLabelStyles, textStyles } from "@ampm/ui/styles";
 
-import { paperPillRingStyles } from "@/components/site/site.styles";
+import { ivoryPillRingStyles } from "@/components/site/site.styles";
 import { SkipLink } from "@/components/site/skip-link";
 
 import { useRsvpCopy } from "./rsvp-copy";
@@ -36,7 +36,7 @@ export function LanguageSwitch() {
             className={cn(
               "flex min-h-touch min-w-touch items-center justify-center rounded-full px-4.5",
               focusRingStyles,
-              isShown && ["on-paper bg-surface", paperPillRingStyles],
+              isShown && ["on-ivory bg-surface", ivoryPillRingStyles],
             )}
           >
             <span className={cn(textStyles({ variant: "label" }), FACES[language])}>{name}</span>

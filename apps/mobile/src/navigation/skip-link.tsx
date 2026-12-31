@@ -9,7 +9,7 @@ import { focusMainPart, MAIN_ADDRESS } from "./main-part";
 export function SkipLink() {
   return (
     <Button
-      variant="paper"
+      variant="ivory"
       href={MAIN_ADDRESS}
       onPress={focusMainPart}
       className="absolute left-4 top-4 z-toast -translate-y-32 focus:translate-y-0"

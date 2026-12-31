@@ -121,7 +121,7 @@ function SheetWindow({ open, question, children, onClose, closeLabel, ...room }:
 }
 
 /**
- * What a `Sheet` looks like: the window over the page, the scrim and the paper panel. Every way to
+ * What a `Sheet` looks like: the window over the page, the scrim and the panel. Every way to
  * dismiss it (the scrim, the cross, Escape, a phone's Back) is one `onClose`; `Sheet` decides whether
  * that closes it or asks first. A screen reader calls it by its title, and on a computer it opens with
  * the focus in its first field. Toasts are drawn in it while it is the topmost: it covers the page's.

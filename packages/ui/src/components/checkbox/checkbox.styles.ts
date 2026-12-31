@@ -18,7 +18,7 @@ export const checkboxRowStyles = variants(
 );
 
 /**
- * The 26 box at radius 9: deep peacock with a pearl tick when ticked, a 2.5 line when not. An error turns
+ * The 22 box: gold with a dark tick when ticked, a line when not. An error turns
  * the line the alert colour; the web adds a hover tint and the ring on keyboard focus.
  */
 export const checkboxBoxStyles = variants(

@@ -27,7 +27,7 @@ function reason(error: unknown, fallback: string): string {
 /**
  * Accepting a `sent` agreement (feature 10.2: "client accepts in-app, terms checkbox"): the client ticks
  * that they agree to the scope, fee and terms before the button does anything, and that tick is the
- * explicit consent the API records (`termsAccepted`, security.md). The button is midnight: the page's one
+ * explicit consent the API records (`termsAccepted`, security.md). The button is obsidian: the page's one
  * gold action stays the proposal's.
  */
 function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementClientView }) {

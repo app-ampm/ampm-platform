@@ -94,8 +94,8 @@ export const segmentedRowStyles = variants("relative flex grow flex-row", {
 });
 
 /**
- * The selection mark that slides to the next selection: the pill behind the selected segment, peacock on
- * night and midnight on paper, or behind the selected tab, pearl on night and midnight on paper.
+ * The selection mark that slides to the next selection: the pill behind the selected segment, brown on
+ * the page and obsidian on ivory, or behind the selected tab, ivory on the page and obsidian on ivory.
  */
 export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-sm", {
   variants: {

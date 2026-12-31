@@ -1,7 +1,7 @@
 /**
  * Corner radii: Dusk. Corners stay nearly square: 2 on a button and a status label, 3 on a field and a picture,
  * 4 on a card, a panel and a sheet. Only what is round by nature stays round (`rounded-full`: a filter chip, an
- * avatar, a switch, a count). The names are the ones the code already uses, so `rounded-3xl` is simply a card.
+ * avatar, a switch, a count).
  */
 export const radii = {
   none: "0px",
@@ -9,11 +9,7 @@ export const radii = {
   sm: "0.125rem", // 2
   DEFAULT: "0.1875rem", // 3 · fields, pictures, rows and inner cards, code cells
   md: "0.1875rem", // 3
-  lg: "0.25rem", // 4 · any card
-  xl: "0.25rem", // 4
-  bar: "0.25rem", // 4 · a message, the writing field of a chat
-  "2xl": "0.25rem", // 4 · panels at a desk
-  "3xl": "0.25rem", // 4 · ivory cards at a desk, the top corners of a sheet
+  lg: "0.25rem", // 4 · any card, a panel, a sheet, a message, the writing field of a chat
   full: "9999px",
 } as const;
 

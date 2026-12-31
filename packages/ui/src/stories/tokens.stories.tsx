@@ -23,15 +23,10 @@ const COLOURS: readonly SwatchSpec[] = [
   { className: "bg-field", name: "field", role: "where people type" },
   { className: "bg-brand", name: "brand", role: "the main action" },
   { className: "bg-highlight", name: "highlight", role: "what is chosen" },
-  { className: "bg-highlight-deep", name: "highlight-deep", role: "a quiet solid button" },
   { className: "bg-waiting", name: "waiting", role: "waiting on someone else" },
 ];
 
-const FUNCTIONS: readonly SwatchSpec[] = [
-  { className: "bg-function-mehendi", name: "Mehendi", role: "one look for every function" },
-  { className: "bg-function-haldi", name: "Haldi", role: "one look for every function" },
-  { className: "bg-function-sangeet", name: "Sangeet", role: "one look for every function" },
-  { className: "bg-function-wedding", name: "Wedding", role: "one look for every function" },
+const FOOD: readonly SwatchSpec[] = [
   { className: "bg-food-veg", name: "Veg", role: "only ever a vegetarian dish" },
   { className: "bg-food-non-veg", name: "Non-veg", role: "only ever a dish that isn’t" },
 ];
@@ -142,7 +137,7 @@ export const stories = defineStories({
   title: "Tokens",
   stories: [
     { name: "Colours", render: () => <SwatchRow swatches={COLOURS} /> },
-    { name: "The four functions", render: () => <SwatchRow swatches={FUNCTIONS} /> },
+    { name: "The food marks", render: () => <SwatchRow swatches={FOOD} /> },
     { name: "Text colours", render: () => <Strengths /> },
     { name: "Radii", render: () => <Radii /> },
     { name: "Type ramp", render: () => <Ramp /> },

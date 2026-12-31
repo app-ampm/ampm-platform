@@ -11,7 +11,7 @@ export const stories = defineStories({
     {
       name: "Two hundred rows, those near the window drawn",
       render: () => (
-        <Card tone="paper" padding="none" className="px-4.5 py-2">
+        <Card padding="none" className="px-4.5 py-2">
           <LongRows
             rows={GUESTS}
             keyExtractor={(guest) => guest}

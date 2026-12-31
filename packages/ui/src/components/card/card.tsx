@@ -7,7 +7,6 @@ import {
 import { Pressable, View, type ViewProps } from "react-native";
 
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { cardFrameStyles, type CardPadding, type CardTone } from "./card.styles";
 
@@ -15,16 +14,15 @@ export interface CardProps extends ViewProps {
   /** `sm` for a row, `md` (default) for a card, `lg` for a card that carries a screen. */
   readonly padding?: CardPadding | undefined;
   /**
-   * `night` (default) for what you pass through, `paper` for what you read or decide on, `gold` for the
-   * one thing that needs you, `peacock` for what is settled, a function's own colour, `flat` for a row
-   * or an inner card, `internal` for staff-only cost and notes.
+   * `night` (default), a panel, for nearly everything; `ivory` for the one thing to act on, at most one a screen;
+   * `figure`, gold, for the one main number; `flat` for a row or an inner card; `internal` for staff-only cost and notes.
    */
   readonly tone?: CardTone | undefined;
   /** Makes the whole card a button; give `accessibilityLabel` when the content is not a sentence. */
   readonly onPress?: (() => void) | undefined;
   /** The page a press opens: with it the card is a link, a real one in a browser. */
   readonly href?: PageHref | undefined;
-  /** The one of a list that is open: a line round it on a light page. Say it in words too (`aria-current`). */
+  /** The one of a list that is open: a gold line round it. Say it in words too (`aria-current`). */
   readonly selected?: boolean | undefined;
   readonly className?: string;
 }
@@ -35,7 +33,7 @@ export interface CardProps extends ViewProps {
  * link, for a card that opens a page.
  *
  *   <Card><Text variant="heading">Raj Niwas Palace</Text></Card>
- *   <Card tone="paper" padding="lg">…</Card>
+ *   <Card tone="ivory" padding="lg">…</Card>
  *   <Card tone="flat" onPress={open} accessibilityLabel="Open Bagh Mahal Retreat">…</Card>
  *   <Card href="/leads" onPress={() => router.push("/leads")}>…</Card>
  */
@@ -44,7 +42,7 @@ export const Card: ForwardRefExoticComponent<CardProps & RefAttributes<Component
     { padding = "md", tone = "night", onPress, href, selected, className, children, ...rest },
     ref,
   ) {
-    const look = { tone, padding, pressable: Boolean(onPress), selected, ground: useGround() };
+    const look = { tone, padding, pressable: Boolean(onPress), selected };
     const classes = cn(cardFrameStyles(look), className);
     if (!onPress) {
       return (

@@ -21,7 +21,7 @@ const NEWEST_ID = "newest-article";
 /** The newest article: half the page for its photograph, and its first lines on ivory. */
 function Newest({ article }: { readonly article: Article }) {
   return (
-    <SplitBand photo={article.photo} ground="paper" labelledBy={NEWEST_ID} className="gap-4.5">
+    <SplitBand photo={article.photo} ground="ivory" labelledBy={NEWEST_ID} className="gap-4.5">
       <p className={textStyles({ variant: "caption", tone: "accent", weight: "bold" })}>
         {article.topic}
       </p>

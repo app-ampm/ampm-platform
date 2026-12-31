@@ -30,23 +30,12 @@ export const typingDotStyles = variants("h-1.5 w-1.5 rounded-full", {
 });
 
 /**
- * `bar`: the field and Send side by side at a screen's foot · `pill`: a field with a named Send beside it, for comments (AProposal) ·
- * `paper`: the bar on a paper footer, its field cream · `desk`: a paper card of its own, the words over
- * a row of tools and a named Send, for the team's inbox.
+ * `bar`: the field and a round Send side by side at a screen's foot · `pill`: a field with a named Send beside it, for
+ * comments (AProposal) and the chats.
  */
-export const composerStyles = variants("", {
-  variants: {
-    look: {
-      bar: "flex-row items-end gap-2.5",
-      pill: "flex-row items-end gap-2.5",
-      paper: "flex-row items-end gap-2.5",
-      desk: "gap-2.5 rounded-xl bg-surface-elevated px-4 py-3.5",
-    },
-  },
-  defaultVariants: { look: "bar" },
-});
+export const composerStyles = "flex-row items-end gap-2.5";
 
-/** The field: a night pill that grows to a few lines, its placeholder and cursor coloured by class. */
+/** The field, which grows to a few lines; its placeholder and cursor are coloured by class. */
 export const composerFieldStyles = variants(
   [
     "max-h-32 min-h-13 font-sans text-base text-primary",
@@ -56,16 +45,14 @@ export const composerFieldStyles = variants(
   {
     variants: {
       look: {
-        bar: "flex-1 rounded-bar border border-field-line bg-field px-4.5 py-3.5",
+        bar: "flex-1 rounded-lg border border-field-line bg-field px-4.5 py-3.5",
         pill: "flex-1 rounded border border-field-line bg-field px-4 py-3.5",
-        paper: "flex-1 rounded-bar border-1.5 border-field-line bg-field px-4.5 py-3.5",
-        desk: "w-full rounded bg-transparent px-1.5 py-2.5",
       },
     },
     defaultVariants: { look: "bar" },
   },
 );
 
-export type ComposerLook = NonNullable<VariantProps<typeof composerStyles>["look"]>;
+export type ComposerLook = NonNullable<VariantProps<typeof composerFieldStyles>["look"]>;
 
 export type BubbleStyleProps = VariantProps<typeof bubbleStyles>;

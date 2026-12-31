@@ -2,14 +2,13 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { textStyles } from "../text/text.styles";
 
 /**
- * A field's frame (docs/design/festival-night.md §5): cream on every ground, with a 1.5 line
- * that shows on paper, radius 16, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and adds
- * the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
+ * A field's frame (docs/design/dusk.md §4): one fill on every ground, with a line
+ * that shows on ivory, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and
+ * adds the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
  * website's plain inputs get it from CSS alone. An error turns the edge the alert colour; disabled is
  * dashed with no fill.
  *
- * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night), white with the
- * field's line on day.
+ * `search` is the box over a list: the track's colour with no edge.
  * `bar` is a field of a desk's search bar, beside `ChoiceRow`'s: its label inside, over the text.
  * `row` is a line of a phone's card: its label at the left, what is typed at the right.
  * `line` is a field on the website's ivory: only the line under it, in the ink of the words around it.
@@ -46,11 +45,9 @@ export const fieldStyles = variants(
       },
       size: { md: "min-h-12.5", lg: "min-h-14" },
       multiline: { false: "", true: "items-start" },
-      ground: { night: "", day: "" },
     },
     compoundVariants: [
       { look: ["bar", "row"], state: "default", className: "border-transparent" },
-      { look: "search", ground: "day", className: "bg-field" },
       { look: "line", state: "default", className: "border-current" },
       { look: "bar", size: "md", className: "min-h-13" },
       { look: "row", size: "md", className: "min-h-12" },
@@ -60,7 +57,6 @@ export const fieldStyles = variants(
       state: "default",
       size: "md",
       multiline: false,
-      ground: "night",
     },
   },
 );

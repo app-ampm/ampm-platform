@@ -86,7 +86,7 @@ function WaysOn({ action, chat, isGold }: WaysOnProps) {
 /** What to know meanwhile, and the way on. */
 function Meanwhile({ steps, stepsTitle, action, chat }: RequestReceivedProps) {
   return (
-    <Band ground="paper" className="gap-8 md:gap-10 xl:py-20">
+    <Band ground="ivory" className="gap-8 md:gap-10 xl:py-20">
       {stepsTitle ? <SectionHeading>{stepsTitle}</SectionHeading> : null}
       <RuledRows rows={steps.map(({ title, detail }) => ({ title, children: detail }))} />
       <WaysOn action={action} chat={chat} isGold={false} />

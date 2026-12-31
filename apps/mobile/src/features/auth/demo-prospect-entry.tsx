@@ -7,7 +7,7 @@ export interface DemoProspectEntryProps {
   readonly enterDemo: () => void;
   readonly demoPending: boolean;
   readonly demoErrorText: string | undefined;
-  /** Flat on a phone's paper sheet, night beside the picture. */
+  /** Flat on a phone's sheet, a panel beside the picture. */
   readonly tone: CardTone;
 }
 

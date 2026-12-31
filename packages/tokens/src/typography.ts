@@ -36,8 +36,6 @@ export const fontFamily = {
   "display-semibold": [fontFaces.displaySemibold, "Cormorant Garamond", ...displayFallback],
   // The "verse" of AMPMverse. The apps carry a file with the letters of that name and no others; the website has them all.
   "display-italic": [fontFaces.displayItalic, "Cormorant Garamond", ...displayFallback],
-  // The wordmark and a person's own words: the display face since Dusk, under its old name.
-  quote: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
   sans: [fontFaces.sans, "Manrope", ...sansFallback],
   "sans-medium": [fontFaces.sansMedium, "Manrope", ...sansFallback],
   "sans-semibold": [fontFaces.sansSemibold, "Manrope", ...sansFallback],
@@ -68,7 +66,6 @@ export const webFontFamilyTypeface = {
   display: "display",
   "display-semibold": "display",
   "display-italic": "displayItalic",
-  quote: "display",
   sans: "sans",
   "sans-medium": "sans",
   "sans-semibold": "sans",

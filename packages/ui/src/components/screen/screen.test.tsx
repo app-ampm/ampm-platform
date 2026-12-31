@@ -24,7 +24,7 @@ const className = (testID: string) =>
   classes(screen.getByTestId(testID, { includeHiddenElements: true }).props.className);
 
 describe("Screen", () => {
-  it("lays its children on the midnight canvas, in the phone gutter", async () => {
+  it("lays its children on the obsidian canvas, in the phone gutter", async () => {
     await renderWithProviders(
       <Screen testID="screen" header={<Text>Find your venue</Text>}>
         <Text>My selection</Text>
@@ -105,17 +105,12 @@ describe("Screen", () => {
   });
 
   it("closes a page with a footer on its own ground, under a rule", async () => {
-    await onPhone(<Screen testID="screen" footerTone="cream" footer={<Text>From ₹18K</Text>} />);
+    await onPhone(<Screen testID="screen" footer={<Text>From ₹18K</Text>} />);
     expect(className("screen-footer")).toEqual(
       expect.arrayContaining(["bg-surface", "border-t", "border-subtle"]),
     );
     // The page around it is the same canvas.
     expect(className("screen")).toContain("bg-surface");
-  });
-
-  it("keeps the footer where a person writes on the same ground", async () => {
-    await onPhone(<Screen testID="screen" footerTone="paper" footer={<Text>Write</Text>} />);
-    expect(className("screen-footer")).toEqual(expect.arrayContaining(["bg-surface", "border-t"]));
   });
 
   it("lets a page that opens on a picture run under the status bar and the home indicator", async () => {

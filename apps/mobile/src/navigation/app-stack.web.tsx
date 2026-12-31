@@ -1,14 +1,12 @@
 import { Stack, ThemeProvider, usePathname } from "expo-router";
-import { useEffect } from "react";
 
 import { useMe } from "@ampm/api-client";
-import { PageHoldContext, type Ground } from "@ampm/ui";
+import { PageHoldContext } from "@ampm/ui";
 
 import { AppChrome } from "./app-chrome";
 import { KeptScreen } from "./kept-screen";
 import { MainPart } from "./main-part";
 import { navigationTheme } from "./navigation-theme";
-import { useGroundAt } from "./page-ground";
 import { PageFocus } from "./page-focus";
 import { PageHold } from "./page-hold";
 import { PageSheets } from "./page-sheets";
@@ -24,13 +22,6 @@ import { usePageTitle } from "./use-page-title";
  * remaining theme colours are the same whichever one is read before hydration.
  */
 const WEB_THEME = navigationTheme("dark", "transparent");
-
-/** What the browser draws itself, the scrollbars and a date's calendar, is light on the light pages; global.css says dark. */
-function useBrowserParts(ground: Ground): void {
-  useEffect(() => {
-    document.documentElement.style.colorScheme = ground === "day" ? "light" : "";
-  }, [ground]);
-}
 
 /**
  * Web: the server cannot know the scheme, so no colour is decided in JavaScript here; the screen
@@ -51,7 +42,6 @@ export function AppStack() {
   const me = useMe({ enabled: false }).data;
   const pathname = usePathname();
   usePageTitle(hasTeamLook(me));
-  useBrowserParts(useGroundAt()(pathname));
   return (
     <ThemeProvider value={WEB_THEME}>
       <SkipLink />

@@ -1,5 +1,5 @@
 /**
- * The offline banner: a paper pill with the no-signal icon, what is safe, and an optional retry at the
+ * The offline banner: a panel with the no-signal icon, what is safe, and an optional retry at the
  * end. `flex` keeps the row on the web's DOM too.
  *
  *   <div className={offlineBannerStyles}>…</div>

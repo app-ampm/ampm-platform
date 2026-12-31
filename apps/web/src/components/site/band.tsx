@@ -24,7 +24,7 @@ export interface BandProps {
  * One part of a page: a ground from edge to edge with the page's column inside it, 56 above and below
  * on a phone and 104 at a desk.
  *
- *   <Band ground="paper" labelledBy="stages-heading" className="gap-8 md:gap-12">
+ *   <Band ground="ivory" labelledBy="stages-heading" className="gap-8 md:gap-12">
  *     <SectionHeading id="stages-heading">Four disciplines, in this order.</SectionHeading>
  *     …
  *   </Band>

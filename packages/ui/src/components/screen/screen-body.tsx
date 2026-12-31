@@ -83,7 +83,7 @@ export interface ScreenBodyProps {
 /**
  * The scroll view (or a plain view) inside the top and side safe areas. A page that opens on a picture
  * scrolls under the phone's clock and battery, which are white: once it has moved, a strip of the night
- * stands behind them, so a paper card passing beneath never hides them. A browser has no such strip.
+ * stands behind them, so an ivory card passing beneath never hides them. A browser has no such strip.
  */
 export function ScreenBody({
   scroll,

@@ -205,7 +205,7 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
 }
 
 /**
- * A columnar table for the admin workspace's data-dense screens. Put it in a paper Card.
+ * A columnar table for the admin workspace's data-dense screens. Put it in a Card.
  * Every column declares a fixed width so the header and cells line up; mark the primary column `grow` so
  * the table fills the width of its card on a desktop. On a phone (below `stackBelow`, 768 by default)
  * each row stacks instead of running off the edge: the first column leads, then the others as label

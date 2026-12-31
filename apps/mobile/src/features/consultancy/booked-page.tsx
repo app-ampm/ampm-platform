@@ -6,7 +6,6 @@ import { figureText, formatShortDayRange, type HotelEnquiryClientDetailView } fr
 import { Band, Button, PhotoHero, Screen, Section, Text, uiCopy, useLayoutAt } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
-import { ClockOverPicture } from "@/components/clock-over-picture";
 import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
@@ -71,7 +70,6 @@ function BookedTop({ enquiry }: BookedProps) {
         ) : (
           // The status bar's height is the device's own measure.
           <View className="flex-row px-5 pt-2" style={{ marginTop: insets.top }}>
-            <ClockOverPicture />
             <Button
               variant="night"
               size="sm"

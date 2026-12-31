@@ -22,7 +22,7 @@ const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 function Frame({ children }: { readonly children: ReactNode }) {
   return (
     <SafeAreaInsetsContext.Provider value={NO_INSETS}>
-      <View className="h-96 overflow-hidden rounded-2xl border border-primary/16">{children}</View>
+      <View className="h-96 overflow-hidden rounded-lg border border-primary/16">{children}</View>
     </SafeAreaInsetsContext.Provider>
   );
 }
@@ -57,7 +57,7 @@ function SubscriberHome() {
         }
         tabBar={<TabBar items={TABS} activeKey="home" onSelect={noop} />}
       >
-        <Card tone="peacock" className="p-5">
+        <Card tone="ivory" className="p-5">
           <Stat
             label="Hotel discovery"
             value={18}
@@ -114,13 +114,12 @@ export const stories = defineStories({
       render: () => <HotelPage />,
     },
     {
-      name: "A cream footer under a paper page",
-      description:
-        "For a page whose words stand on paper: the price stays in reach on the same card.",
+      name: "A footer under a page",
+      description: "The price stays in reach while the page scrolls.",
       render: () => (
         <Frame>
-          <Screen footerTone="cream" footer={<PriceBar />}>
-            <Card tone="paper">
+          <Screen footer={<PriceBar />}>
+            <Card>
               <Text variant="heading">Raj Niwas Palace</Text>
               <Text tone="muted">Udaipur, Rajasthan</Text>
             </Card>

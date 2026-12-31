@@ -35,7 +35,7 @@ export function Band({
     <View
       className={cn(
         "flex w-full flex-col",
-        tone === "ivory" && "on-paper bg-surface",
+        tone === "ivory" && "on-ivory bg-surface",
         isRuled && "border-t border-subtle",
         className,
       )}

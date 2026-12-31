@@ -16,7 +16,7 @@ const STATUS_LABEL: Record<UserStatus, string> = {
   locked: "Locked out",
 };
 
-/** Deep peacock once they are in, pale gold while we wait for them, gold when they need a hand. */
+/** Brown once they are in, plain while we wait for them, gold when they need a hand. */
 const STATUS_TONE: Record<UserStatus, StatusTone> = {
   invited: "warning",
   active: "success",

@@ -3,7 +3,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, PhotoHero, Screen, Text } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
 import { IvoryFoot } from "@/features/approvals/ivory-foot";
 import { useFootForAnswers } from "@/features/approvals/use-foot-for-answers";
 import { PictureStrip } from "@/features/designs/picture-strip";
@@ -26,7 +25,6 @@ function DesignTop({ design, stage, onBack }: TopProps) {
   return (
     // Clear of the status bar, whose height is the device's own measure: nothing of a design is hidden.
     <View style={{ paddingTop: insets.top }}>
-      <ClockOverPicture />
       <PhotoHero
         photo={{
           picture: (

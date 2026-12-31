@@ -10,12 +10,12 @@ import {
 } from "@ampm/ui/styles";
 import { SiteIcon, type SiteIconName } from "@ampm/web-forms";
 
-import { paperPillRingStyles } from "./site.styles";
+import { ivoryPillRingStyles } from "./site.styles";
 
 /** The button looks a link may take on the site. */
 export type ButtonLinkVariant = Extract<
   ButtonVariant,
-  "primary" | "gold" | "secondary" | "ink" | "paper" | "ghost"
+  "primary" | "gold" | "secondary" | "ink" | "ivory" | "ghost"
 >;
 
 /** The kit's sizes, and `xl` for the one action that opens or closes a page (58, 60 on the boards). */
@@ -29,7 +29,7 @@ export interface ButtonLinkProps extends Omit<
   readonly href: string;
   /** The words on it. */
   readonly children: ReactNode;
-  /** primary (gold; obsidian on an ivory or gold band), gold (gold on an ivory band too), secondary (outline), ink, paper. */
+  /** primary (gold; obsidian on an ivory or gold band), gold (gold on an ivory band too), secondary (outline), ink, ivory. */
   readonly variant?: ButtonLinkVariant | undefined;
   readonly size?: ButtonLinkSize | undefined;
   readonly icon?: SiteIconName | undefined;
@@ -67,7 +67,7 @@ export function ButtonLink({
       className={cn(
         buttonStyles({ variant, size: kitSize, fullWidth }),
         size === "xl" && "min-h-14.5 px-8",
-        variant === "paper" && paperPillRingStyles,
+        variant === "ivory" && ivoryPillRingStyles,
         className,
       )}
       {...rest}

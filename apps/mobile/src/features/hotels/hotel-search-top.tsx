@@ -15,7 +15,6 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
-import { ClockOverPicture } from "@/components/clock-over-picture";
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 
 import { SaveHeartButton } from "./hotel-actions";
@@ -113,7 +112,6 @@ function PhoneSearch({ filtersOn, ...search }: PhoneSearchProps) {
   return (
     // The status bar's height is the device's own measure.
     <View className="gap-3 px-5 pt-2" style={{ marginTop: insets.top }}>
-      <ClockOverPicture />
       <DiscoveryTabs current="search" />
       <View className="flex-row gap-2.5">
         <SearchField {...search} />

@@ -16,7 +16,7 @@ import {
 } from "@ampm/core";
 import type { IconName, StatusTone, StepState } from "@ampm/ui";
 
-/** A status rendered as a labelled, toned StatusChip (docs/design/festival-night.md §5). */
+/** A status rendered as a labelled, toned StatusChip (docs/design/dusk.md §4). */
 export interface Badge {
   readonly label: string;
   readonly tone: StatusTone;

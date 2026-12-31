@@ -4,7 +4,6 @@ import { useInviteGuests } from "@ampm/api-client";
 import type { Guest, GuestFunction } from "@ampm/core";
 import { FilterChip, Row } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { guestName } from "./guests.format";
@@ -42,7 +41,7 @@ function useAskedTo({ projectId, guest }: Omit<GuestFunctionChipsProps, "functio
 }
 
 /**
- * The wedding's functions beside one person (Admin-Household): in its colour for each they are asked to. A press asks
+ * The wedding's functions beside one person (Admin-Household): ticked for each they are asked to. A press asks
  * them to one, or takes them off it.
  *
  *   <GuestFunctionChips projectId={id} guest={guest} functions={options.functions} />
@@ -51,11 +50,10 @@ export function GuestFunctionChips({ projectId, guest, functions }: GuestFunctio
   const { isAsked, toggle } = useAskedTo({ projectId, guest });
   return (
     <Row gap={1.5} wrap>
-      {functions.map(({ id, name, kind }) => (
+      {functions.map(({ id, name }) => (
         <FilterChip
           key={id}
           kind="filter"
-          of={functionLook({ key: kind }).colour}
           label={name}
           accessibilityLabel={`${guestName(guest)}, ${name}`}
           selected={isAsked(id)}

@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Band, Button, Screen, Skeleton, uiCopy, useLayoutAt } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
-import { ClockOverPicture } from "@/components/clock-over-picture";
 
 interface HotelLoadingProps {
   readonly onBack: () => void;
@@ -16,7 +15,6 @@ function WayBack({ onBack }: HotelLoadingProps) {
   if (isDesk) return <BackLink label="Back" onPress={onBack} />;
   return (
     <View style={{ marginTop: insets.top }}>
-      <ClockOverPicture />
       <Button
         variant="night"
         size="sm"

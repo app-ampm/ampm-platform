@@ -20,7 +20,7 @@ export const siteColumnStyles = "mx-auto flex w-full max-w-frame flex-col";
 
 /**
  * A band's ground: the scope that makes everything on it readable, and its fill. Pages are stacks of
- * bands, edge to edge: `night` is the page's own obsidian, `card` a shade lighter, `paper` ivory for what is read, and
+ * bands, edge to edge: `night` is the page's own obsidian, `card` a shade lighter, `ivory` for what is read, and
  * `gold` for one short part of a page.
  */
 export const bandGroundStyles = variants("text-primary", {
@@ -28,7 +28,7 @@ export const bandGroundStyles = variants("text-primary", {
     ground: {
       night: "",
       card: "on-night bg-surface-elevated",
-      paper: "on-paper bg-surface",
+      ivory: "on-ivory bg-surface",
       gold: "on-gold bg-surface",
     },
   },
@@ -74,7 +74,7 @@ export const capsLinkStyles = cn(
 );
 
 /**
- * The focus ring of a pearl pill on a dark ground. The pill carries the paper scope, whose ring is
- * midnight and would not show on the night around it, so it takes the ring made for night.
+ * The focus ring of an ivory button on a dark ground. The button carries the ivory scope, whose ring is obsidian and
+ * would not show on the page around it, so it takes the page's own ring.
  */
-export const paperPillRingStyles = "web:focus-visible:shadow-halo-night";
+export const ivoryPillRingStyles = "web:focus-visible:shadow-halo-night";

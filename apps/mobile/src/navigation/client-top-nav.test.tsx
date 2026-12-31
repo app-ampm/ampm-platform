@@ -1,5 +1,5 @@
 import { ApiProvider, CHAT_QUERY_KEY, ME_QUERY_KEY } from "@ampm/api-client";
-import { drawSurfaces, PEACOCK } from "@ampm/ui/testing";
+import { drawSurfaces, BROWN } from "@ampm/ui/testing";
 
 import { setAccessToken } from "@/lib/session";
 
@@ -42,12 +42,12 @@ describe("ClientTopNav as a tablet draws it", () => {
     const count = () => screen.getByText("2").parent;
     const view = await renderWithProviders(nav("/portal/chat"));
     const drawn = { link: link(), count: count() };
-    expect(count()).toHaveStyle({ backgroundColor: PEACOCK });
+    expect(count()).toHaveStyle({ backgroundColor: BROWN });
 
     await view.rerender(nav("/portal"));
     expect(link() === drawn.link).toBe(true);
     expect(count() === drawn.count).toBe(true);
-    expect(count()).toHaveStyle({ backgroundColor: PEACOCK });
+    expect(count()).toHaveStyle({ backgroundColor: BROWN });
     await view.rerender(nav("/portal/chat"));
     expect(link() === drawn.link).toBe(true);
     expect(count() === drawn.count).toBe(true);

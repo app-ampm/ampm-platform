@@ -34,7 +34,7 @@ export function PinMark({ number, isSelected = false, corner }: PinMarkProps) {
       className={cn(
         "h-9.5 w-9.5 items-center justify-center rounded-full",
         // Its own colours wherever it stands: on a picture, an ivory card or the page.
-        isSelected ? "on-night bg-brand" : "on-paper bg-surface",
+        isSelected ? "on-night bg-brand" : "on-ivory bg-surface",
         corner && pointingCorner(corner),
       )}
     >

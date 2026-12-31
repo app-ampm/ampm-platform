@@ -12,7 +12,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Counts",
-      description: "Gold with midnight numerals; past 99 it reads 99+.",
+      description: "Gold with obsidian numerals; past 99 it reads 99+.",
       render: () => (
         <Row gap={2} wrap>
           <Badge count={1} />
@@ -27,7 +27,7 @@ export const stories = defineStories({
     {
       name: "Tones and words",
       description:
-        "Peacock for a highlight, midnight on the active nav item; a word instead of a number.",
+        "Brown for a highlight, obsidian on the active nav item; a word instead of a number.",
       render: () => (
         <Row gap={2} wrap>
           <Badge count={4} />

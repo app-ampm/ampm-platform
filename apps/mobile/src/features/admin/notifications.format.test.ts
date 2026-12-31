@@ -22,7 +22,7 @@ describe("notifications.format", () => {
     expect(channelsInWords(["email", "whatsapp", "push"])).toBe("Email, WhatsApp and phone alert");
   });
 
-  it("says where a message is, in gold when it was not sent and peacock once it arrived", () => {
+  it("says where a message is, in gold when it was not sent and brown once it arrived", () => {
     expect(notificationStatusLabel("queued")).toBe("Waiting");
     expect(notificationStatusLabel("delivered")).toBe("Arrived");
     expect(notificationStatusLabel("failed")).toBe("Not sent");

@@ -112,7 +112,7 @@ function WhichWedding({ which }: { readonly which: ReturnType<typeof useWhichWed
 /** The API's refusal, then what it is about, the message, and Send. */
 function NewConversationFields({ form }: { readonly form: ReturnType<typeof useNewConversation> }) {
   return (
-    <Card tone="paper" className="p-5 md:px-8 md:py-7" testID="new-chat">
+    <Card className="p-5 md:px-8 md:py-7" testID="new-chat">
       <FormArea gap={4}>
         {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
         <WhichWedding which={form.which} />

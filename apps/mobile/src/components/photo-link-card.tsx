@@ -14,7 +14,7 @@ export interface PhotoLinkCardProps {
 }
 
 /**
- * One way on, as a night card with a small photograph (Admin-Home): what there is, a quieter
+ * One way on, as a panel with a small photograph (Admin-Home): what there is, a quieter
  * line about it, and a chevron. It grows to the height of its cell in a Grid; never `h-full` here, which
  * the phone apps measure against the whole page rather than the cell.
  *
@@ -27,7 +27,7 @@ export function PhotoLinkCard({ photo, title, detail, href, testID }: PhotoLinkC
       padding="none"
       {...link(href)}
       accessibilityLabel={`${title}. ${detail}`}
-      className="grow flex-row items-center gap-4 rounded-xl py-3.5 pl-3.5 pr-5 md:rounded-bar"
+      className="grow flex-row items-center gap-4 rounded-lg py-3.5 pl-3.5 pr-5 md:rounded-lg"
       testID={testID}
     >
       <Photo name={photo} className="h-16 w-14 rounded" />

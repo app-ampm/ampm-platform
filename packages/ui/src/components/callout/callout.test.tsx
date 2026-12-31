@@ -58,10 +58,10 @@ describe("Callout", () => {
       expect.arrayContaining(["border", "border-brand"]),
     );
     expect(classes(calloutStyles({ look: "needs" }))).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface"]),
+      expect.arrayContaining(["on-ivory", "bg-surface"]),
     );
     expect(classes(calloutStyles({ look: "good" }))).toEqual(
-      expect.arrayContaining(["on-peacock", "bg-surface"]),
+      expect.arrayContaining(["on-graphite", "bg-surface"]),
     );
   });
 

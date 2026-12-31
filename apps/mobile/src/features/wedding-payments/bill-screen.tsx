@@ -52,7 +52,7 @@ function BillPaper({ wedding, bill }: BillOf) {
   // The page's ivory card while its file is what is missing.
   const isWaiting = canAttach && !bill.file;
   return (
-    <Panel title="Their invoice" tone={isWaiting ? "ivory" : "paper"} testID="bill-paper">
+    <Panel title="Their invoice" tone={isWaiting ? "ivory" : "night"} testID="bill-paper">
       <InvoicePaper
         invoice={bill}
         attach={{

@@ -40,9 +40,9 @@ export const stories = defineStories({
   title: "ListItem",
   stories: [
     {
-      name: "My selection: plain rows on paper",
+      name: "My selection: plain rows on ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Row justify="between" className="pb-2">
             <Text variant="label">My selection</Text>
             <Text variant="label" tone="accent">
@@ -136,11 +136,11 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Cards of their own: paper is still to read",
+      name: "Cards of their own",
       render: () => (
         <Stack gap={2.5}>
           <ListItem
-            tone="paper"
+            tone="night"
             title="Ritu replied"
             subtitle="Shall I tell the chef six?"
             onPress={() => undefined}

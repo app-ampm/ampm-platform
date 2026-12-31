@@ -1,13 +1,13 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * A notice inside a page or a card (docs/design/festival-night.md §5): one solid colour with the scope
- * that makes its text readable, radius 22, the icon beside the text.
+ * A notice inside a page or a card (docs/design/dusk.md §4): one solid colour with the scope
+ * that makes its text readable, the icon beside the text.
  *
- *   note     a night card, pearl shade on paper      something worth knowing
- *   waiting  pale gold                               waiting on someone else
+ *   note     a panel, a shade of ivory on ivory      something worth knowing
+ *   waiting  a gold line                             waiting on someone else
  *   needs    gold                                    needs you
- *   good     deep peacock                            verified, safe
+ *   good     brown                                   verified, safe
  *
  *   <div className={calloutStyles({ look: "needs" })}>…</div>
  */
@@ -18,8 +18,8 @@ export const calloutStyles = variants(
       look: {
         note: "bg-track",
         waiting: "border border-brand",
-        needs: "on-paper bg-surface",
-        good: "on-peacock bg-surface",
+        needs: "on-ivory bg-surface",
+        good: "on-graphite bg-surface",
       },
     },
     defaultVariants: { look: "note" },

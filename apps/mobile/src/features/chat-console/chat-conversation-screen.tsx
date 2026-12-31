@@ -63,7 +63,7 @@ function DeskConsole({ conversationId, view, words = "" }: ScreenProps) {
   );
 }
 
-/** A phone or a tablet (Team-Chat): the chat has the page, the answer its paper footer. */
+/** A phone or a tablet (Team-Chat): the chat has the page, the answer its footer. */
 function PhoneConsole({ conversationId, view, words, isFromInbox = false }: ScreenProps) {
   const router = useRouter();
   const thread = useChatThread(conversationId);

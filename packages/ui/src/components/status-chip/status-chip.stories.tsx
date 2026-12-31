@@ -55,9 +55,9 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "In rows on paper",
+      name: "In rows on ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Stack gap={3}>
             <Row justify="between" gap={3}>
               <Text variant="label">Raj Niwas Palace</Text>

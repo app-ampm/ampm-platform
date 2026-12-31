@@ -45,7 +45,7 @@ function LeadCase({ study }: { readonly study: CaseStudy }) {
   const headingId = `case-${study.slug}`;
   const [first, second] = study.photos;
   return (
-    <Band ground="paper" labelledBy={headingId} className="gap-9 md:gap-14">
+    <Band ground="ivory" labelledBy={headingId} className="gap-9 md:gap-14">
       <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-18">
         <SectionHeading id={headingId} className="max-w-3xl xl:text-6.5xl">
           {study.title}

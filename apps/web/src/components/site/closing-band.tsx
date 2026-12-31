@@ -80,7 +80,7 @@ export function ClosingBand({ photo, frame, ...words }: ClosingBandProps) {
     );
   return (
     <Band
-      ground="paper"
+      ground="ivory"
       labelledBy={words.headingId}
       className="gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-16 xl:py-24"
     >

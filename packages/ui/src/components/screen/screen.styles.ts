@@ -1,6 +1,6 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
-/** The canvas: midnight under everything, the content on top. */
+/** The canvas: obsidian under everything, the content on top. */
 export const screenStyles = variants("flex flex-1 flex-col bg-surface");
 
 /** The phone gutter (20), 32 on a tablet, 40 on a desktop: phone layouts and centred reading columns. */
@@ -70,22 +70,8 @@ export const bandColumnStyles = variants("flex w-full flex-col px-5", {
   defaultVariants: { frame: "none" },
 });
 
-/**
- * The sticky footer along the bottom edge, under a rule: the canvas on every page. The three
- * names stay until the last step of the rebrand.
- */
-export const screenFooterStyles = variants("border-t border-subtle", {
-  variants: {
-    tone: {
-      night: "bg-surface",
-      cream: "bg-surface",
-      paper: "bg-surface",
-    },
-  },
-  defaultVariants: { tone: "night" },
-});
-
-export type ScreenFooterTone = NonNullable<VariantProps<typeof screenFooterStyles>["tone"]>;
+/** The sticky footer along the bottom edge, under a rule: the canvas on every page. */
+export const screenFooterStyles = "border-t border-subtle bg-surface";
 
 /** The footer's content keeps the screen's gutters and column; the home indicator adds its own room. */
 export const screenFooterContentStyles = variants("flex w-full pt-4", {

@@ -24,9 +24,9 @@ export const stories = defineStories({
   title: "FoodMark",
   stories: [
     {
-      name: "Beside each dish, on paper",
+      name: "Beside each dish, on ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Dishes />
         </Card>
       ),

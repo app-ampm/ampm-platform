@@ -26,7 +26,7 @@ export function ExceptionCards({ asked, onAnswer, now }: ExceptionCardsProps) {
     return (
       <Panel
         key={check.id}
-        tone={isFirst ? "ivory" : "paper"}
+        tone={isFirst ? "ivory" : "night"}
         title={`${who} asks for an exception`}
         testID={`exception-${check.id}`}
       >

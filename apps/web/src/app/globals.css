@@ -16,7 +16,7 @@
     background-color: rgb(var(--color-surface));
   }
   /* On an ivory card a field is ivory, so there the browser draws its own parts (the calendar button) for light. */
-  .on-paper :is(input, select, textarea) {
+  .on-ivory :is(input, select, textarea) {
     color-scheme: light;
   }
 }

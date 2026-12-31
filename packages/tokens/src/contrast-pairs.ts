@@ -40,11 +40,6 @@ export const contrastPairs: readonly ContrastPair[] = [
   { text: "brand-ink", on: "brand-hover", use: "the main button under the pointer" },
   { text: "brand", on: "surface", use: "gold text and the wordmark", nightOnly: true },
   { text: "highlight-ink", on: "highlight", use: "a chosen chip, menu row or segment" },
-  {
-    text: "highlight-deep-ink",
-    on: "highlight-deep",
-    use: "a quiet solid button, the dark button of an ivory card",
-  },
   { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
   { text: "quiet-ink", on: "quiet", use: "old or closed chip: Old rate, 14 Jun" },
   { text: "primary", on: "track", use: "a choice not made in a segmented control" },
@@ -52,19 +47,10 @@ export const contrastPairs: readonly ContrastPair[] = [
   { text: "surface", on: "primary", use: "a filter chip that is on" },
   { text: "primary", on: "internal", use: "a figure only the team sees" },
   { text: "internal-ink", on: "internal", use: "the internal panel's label" },
-  { text: "function-mehendi-ink", on: "function-mehendi", use: "text on Mehendi" },
-  { text: "function-haldi-ink", on: "function-haldi", use: "text on Haldi" },
-  { text: "function-sangeet-ink", on: "function-sangeet", use: "text on Sangeet" },
-  { text: "function-wedding-ink", on: "function-wedding", use: "text on Wedding" },
 ];
 
-/** The scopes a whole page can stand on; every other one is a card on either of them. */
-export const groundScopes = ["on-night", "on-day"] as const satisfies readonly SurfaceScopeName[];
-
-export type GroundScopeName = (typeof groundScopes)[number];
-
-/** A card's own neutrals, each with all the text strengths: the grounds, and ivory. */
-export const neutralScopes: readonly SurfaceScopeName[] = [...groundScopes, "on-paper"];
+/** The scopes with neutrals of their own, each with all the text strengths: the page's own colours, and ivory. */
+export const neutralScopes: readonly SurfaceScopeName[] = ["on-night", "on-ivory"];
 
 /** WCAG 1.4.11: what has to be seen without being read, such as the ring round what the keyboard is on. */
 export const MIN_SHAPE_CONTRAST = 3;
@@ -92,7 +78,6 @@ export const colourScopeSurfaces: readonly ColorName[] = [
   "track",
   "track-active",
   "brand",
-  "highlight-deep",
   "waiting",
   "quiet",
 ];

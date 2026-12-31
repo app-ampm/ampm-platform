@@ -159,7 +159,7 @@ export function DemoCodeStep({
   readonly demo: DemoRequestControl;
 }) {
   return (
-    <Band ground="paper" className="grow gap-8 md:gap-11 xl:py-20">
+    <Band ground="ivory" className="grow gap-8 md:gap-11 xl:py-20">
       <div className="flex max-w-3xl flex-col gap-4">
         <SectionHeading as="h1" size="band" id={DEMO_CODE_HEADING_ID}>
           {COPY.title}

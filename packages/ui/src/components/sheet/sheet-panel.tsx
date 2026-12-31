@@ -18,20 +18,20 @@ import { Text } from "../text";
 const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" } as const;
 
 /** A sheet to fill in is a panel; one that asks for a yes is the ivory card. */
-const FILL = { panel: "on-night bg-surface-elevated", ivory: "on-paper bg-surface" } as const;
+const FILL = { panel: "on-night bg-surface-elevated", ivory: "on-ivory bg-surface" } as const;
 export type SheetTone = keyof typeof FILL;
 
 /** It gives way to a toast above it (`SheetWindow`), its body scrolling in what is left. */
 const GIVES_WAY = "shrink";
 
 /** The bottom-sheet panel (a phone): 20 inside. */
-const PANEL = "rounded-t-3xl px-5 pt-3";
+const PANEL = "rounded-t-lg px-5 pt-3";
 
 /**
  * The centred-dialog panel (768 and up): a comfortable form width with 28 inside,
  * and a height capped to the viewport (the container's padding) so long forms scroll inside.
  */
-const DIALOG_PANEL = "max-h-full w-full self-center rounded-3xl px-7 pt-6";
+const DIALOG_PANEL = "max-h-full w-full self-center rounded-lg px-7 pt-6";
 /** One that is looked at rather than filled in, as a hotel's pictures are, takes more of the window. */
 const DIALOG_WIDTH = { form: "max-w-lg", wide: "max-w-5xl" } as const;
 

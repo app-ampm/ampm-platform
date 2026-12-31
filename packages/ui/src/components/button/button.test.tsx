@@ -8,12 +8,11 @@ import { buttonLabelStyles, buttonStyles, type ButtonVariant } from "./button.st
 const FILL: Record<ButtonVariant, readonly string[]> = {
   primary: ["bg-brand", "active:bg-brand/85", "web:hover:bg-brand-hover"],
   secondary: ["border-strong", "bg-transparent", "web:hover:bg-primary/8"],
-  highlight: ["bg-highlight-deep", "active:bg-highlight-deep/85"],
   here: ["bg-highlight", "active:bg-highlight/85"],
   ink: ["on-night", "bg-surface", "web:hover:bg-surface-elevated"],
   night: ["on-night", "bg-surface-elevated", "web:hover:bg-surface-inset"],
   gold: ["on-night", "bg-brand", "web:hover:bg-brand-hover"],
-  paper: ["on-paper", "bg-surface"],
+  ivory: ["on-ivory", "bg-surface"],
   ghost: ["bg-transparent", "border-transparent", "web:hover:bg-primary/8"],
   link: ["bg-transparent", "border-transparent", "px-0"],
   destructive: ["border-alert", "bg-transparent", "web:hover:bg-alert/8"],
@@ -22,12 +21,11 @@ const FILL: Record<ButtonVariant, readonly string[]> = {
 const INK: Record<ButtonVariant, string> = {
   primary: "text-brand-ink",
   secondary: "text-primary",
-  highlight: "text-highlight-deep-ink",
   here: "text-highlight-ink",
   ink: "text-primary",
   night: "text-primary",
   gold: "text-brand-ink",
-  paper: "text-primary",
+  ivory: "text-primary",
   ghost: "text-primary",
   link: "text-primary",
   destructive: "text-alert",
@@ -36,12 +34,11 @@ const INK: Record<ButtonVariant, string> = {
 const variantNames: readonly ButtonVariant[] = [
   "primary",
   "secondary",
-  "highlight",
   "here",
   "ink",
   "night",
   "gold",
-  "paper",
+  "ivory",
   "ghost",
   "link",
   "destructive",
@@ -155,9 +152,9 @@ describe("Button", () => {
     expect(buttonLabelStyles({ size: "lg" })).toContain("text-xs");
     expect(buttonLabelStyles({ disabled: true })).toContain("text-muted");
 
-    await renderWithProviders(<Button variant="highlight">Approve version 3</Button>);
+    await renderWithProviders(<Button>Approve version 3</Button>);
     const label = screen.getByText("Approve version 3");
-    expect(label.props.className).toContain("text-highlight-deep-ink");
+    expect(label.props.className).toContain("text-brand-ink");
     expect(label.props.className).toContain("font-sans-bold");
     expect(label.props.accessibilityRole).toBeUndefined();
   });
@@ -169,7 +166,7 @@ describe("Button", () => {
   });
 
   // A switched-off button is a quiet fill of the card it stands on, so its words take that card's ink.
-  it.each(["ink", "night", "paper"] as const)(
+  it.each(["ink", "night", "ivory"] as const)(
     "drops the %s button's own colours when it is disabled",
     (variant) => {
       expect(classes(buttonStyles({ variant })).some((name) => name.startsWith("on-"))).toBe(true);

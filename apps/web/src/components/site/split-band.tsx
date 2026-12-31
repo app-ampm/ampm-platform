@@ -26,7 +26,7 @@ export interface SplitBandProps {
  * One part of a page in two halves that run to the window's edges: a photograph, and the words beside it on ivory or
  * obsidian. Below 1024 the photograph lies across the page and the words stand under it.
  *
- *   <SplitBand photo="book" ground="paper" labelledBy="property-heading">
+ *   <SplitBand photo="book" ground="ivory" labelledBy="property-heading">
  *     <SectionHeading id="property-heading">The right property for the right celebration.</SectionHeading>
  *   </SplitBand>
  */

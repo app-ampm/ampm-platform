@@ -94,7 +94,7 @@ export function LeftBehindNote({ projectId, entry, now }: LeftBehindProps) {
   };
   return (
     <Panel
-      tone={isPlain ? "paper" : "ivory"}
+      tone={isPlain ? "night" : "ivory"}
       title="The moments are on another day"
       testID="run-of-show-left-behind"
     >

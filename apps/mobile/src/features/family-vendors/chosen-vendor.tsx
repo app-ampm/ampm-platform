@@ -34,7 +34,7 @@ export function ChosenVendor({ projectId, chosen }: ChosenVendorProps) {
   const isAsking = waitingPrice(chosen)?.approval.canDecide === true;
   return (
     <Card
-      tone={isAsking ? "ivory" : "paper"}
+      tone={isAsking ? "ivory" : "night"}
       padding="none"
       className="overflow-hidden md:flex-row"
       testID="vendor-chosen"

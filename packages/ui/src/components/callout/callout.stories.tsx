@@ -40,7 +40,7 @@ export const stories = defineStories({
     {
       name: "Every kind",
       description:
-        "A quiet card for notes, pale gold for waiting, gold for needs-you, deep peacock for verified and safe.",
+        "A quiet card for notes, brown for waiting, gold for needs-you, a tick for verified and safe.",
       render: () => (
         <Stack gap={3}>
           {EXAMPLES.map(({ kind, body }) => (
@@ -79,9 +79,9 @@ export const stories = defineStories({
     },
     {
       name: "Nested in a panel",
-      description: "The same notices on a paper card.",
+      description: "The same notices on an ivory card.",
       render: () => (
-        <Card tone="paper" className="gap-3">
+        <Card className="gap-3">
           <Text variant="heading">Raj Niwas Palace</Text>
           <Callout kind="info">Rates are per night, before tax.</Callout>
           <Callout kind="verified">Rates verified on 2 Nov 2026 by the hotel team.</Callout>

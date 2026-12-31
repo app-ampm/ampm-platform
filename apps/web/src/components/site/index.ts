@@ -7,7 +7,7 @@
  *
  *   <>
  *     <PhotoOpening photo="pavilion" headingId="about-heading" heading={…}>…</PhotoOpening>
- *     <Band ground="paper" labelledBy="disciplines-heading" className="gap-10">…</Band>
+ *     <Band ground="ivory" labelledBy="disciplines-heading" className="gap-10">…</Band>
  *     <ClosingBand headingId="closing-heading" photo="lake" />
  *   </>
  *

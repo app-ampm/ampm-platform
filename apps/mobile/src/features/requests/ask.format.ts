@@ -5,9 +5,7 @@ import type {
   RequestType,
 } from "@ampm/core";
 import { weddingRequestTypes } from "@ampm/policy";
-import type { FunctionColour, SegmentedControlOption } from "@ampm/ui";
-
-import { functionLook } from "@/features/wedding-functions/function-look";
+import type { SegmentedControlOption } from "@ampm/ui";
 
 import type { Lead } from "./requests.format";
 
@@ -36,12 +34,11 @@ export const kindLabel = (kind: RequestType): string => KINDS[kind].label;
 /** Over the box: what to write, by what it is. */
 export const askLabel = (kind: RequestType): string => KINDS[kind].ask;
 
-/** One thing a request may be about, and how its chip looks. */
+/** One thing a request may be about. */
 export interface AboutChoice {
   /** The function's id, or the topic. */
   readonly key: string;
   readonly label: string;
-  readonly of?: FunctionColour | undefined;
 }
 
 const TOPICS: readonly (AboutChoice & { readonly key: ClientRequestTopic })[] = [
@@ -51,15 +48,13 @@ const TOPICS: readonly (AboutChoice & { readonly key: ClientRequestTopic })[] = 
 ];
 
 /** A function as either side reads it, the family or the team. */
-type AboutFunction = Pick<ClientFunction, "id" | "name" | "status"> & {
-  readonly type: { readonly key: string };
-};
+type AboutFunction = Pick<ClientFunction, "id" | "name" | "status">;
 
 /** The wedding's functions, those called off left out, then what every wedding has. */
 export const aboutChoices = (functions: readonly AboutFunction[]): readonly AboutChoice[] => [
   ...functions
     .filter(({ status }) => status !== "cancelled")
-    .map(({ id, name, type }) => ({ key: id, label: name, of: functionLook(type).colour })),
+    .map(({ id, name }) => ({ key: id, label: name })),
   ...TOPICS,
 ];
 

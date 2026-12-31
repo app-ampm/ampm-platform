@@ -47,7 +47,7 @@ export function PayTo({ page }: PayToProps) {
   return (
     <Panel
       title="Pay by bank transfer"
-      tone={isToPay(milestone) ? "ivory" : "paper"}
+      tone={isToPay(milestone) ? "ivory" : "night"}
       testID="payment-pay-to"
     >
       <FactRows items={items.map((item) => ({ ...item, isCopied: true }))} isStacked />

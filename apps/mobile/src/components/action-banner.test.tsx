@@ -20,7 +20,7 @@ describe("ActionBanner", () => {
         Pick when to call again.
       </ActionBanner>,
     );
-    expect(screen.getByTestId("banner").props.className).toContain("on-paper bg-surface");
+    expect(screen.getByTestId("banner").props.className).toContain("on-ivory bg-surface");
     expect(screen.getByText("Pick when to call again.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Add how it went" }));
     expect(onPress).toHaveBeenCalledTimes(1);

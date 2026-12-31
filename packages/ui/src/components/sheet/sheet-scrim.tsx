@@ -9,7 +9,7 @@ export interface SheetScrimProps {
   readonly isUnread?: boolean | undefined;
 }
 
-/** The midnight 70% behind a panel over the page: pressing it closes the panel. Sheet and Drawer share it. */
+/** The obsidian 70% behind a panel over the page: pressing it closes the panel. Sheet and Drawer share it. */
 export function SheetScrim({ onClose, label, testID, isUnread = false }: SheetScrimProps) {
   return (
     <Pressable

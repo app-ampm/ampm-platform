@@ -28,7 +28,7 @@ const DATE_TYPING = { autoCapitalize: "none", autoCorrect: false, spellCheck: fa
 
 interface CalendarButtonProps {
   readonly label: string;
-  /** Drawn on the field's cream, or on the card itself where the field is a row of it. */
+  /** Drawn on the field's own fill, or on the card itself where the field is a row of it. */
   readonly onField: boolean;
   readonly onPress: () => void;
   readonly testID: string | undefined;

@@ -36,7 +36,7 @@ function Facts({ study }: { readonly study: CaseStudy }) {
 /** What mattered to the family, in their words. */
 function Asked({ paragraphs }: { readonly paragraphs: readonly string[] }) {
   return (
-    <Band ground="paper" labelledBy="case-asked" className="gap-6 lg:flex-row lg:gap-18 xl:py-24">
+    <Band ground="ivory" labelledBy="case-asked" className="gap-6 lg:flex-row lg:gap-18 xl:py-24">
       <SectionHeading id="case-asked" className="lg:w-5/12">
         {COPY.askedTitle}
       </SectionHeading>

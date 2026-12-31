@@ -9,7 +9,6 @@ import { Pressable, View, type ViewProps } from "react-native";
 
 import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { Icon } from "../icon";
 import { Text } from "../text";
@@ -46,7 +45,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly onPress?: (() => void) | undefined;
   /** The page a press opens: with it the row is a link, a real one in a browser. */
   readonly href?: PageHref | undefined;
-  /** `flat` (default) inside a card, `plain` under a rule, `night` or `paper` as a card on the page. */
+  /** `flat` (default) inside a card, `plain` under a rule, `night` as a card on the page. */
   readonly tone?: ListItemTone | undefined;
   readonly accessibilityLabel?: string | undefined;
   readonly className?: string;
@@ -164,7 +163,7 @@ export const ListItem: ForwardRefExoticComponent<
   },
   ref,
 ) {
-  const look = { tone, pressable: Boolean(onPress), ground: useGround() };
+  const look = { tone, pressable: Boolean(onPress) };
   const classes = cn(listItemStyles(look), className);
   const isStacked = useLargeText();
   const under =

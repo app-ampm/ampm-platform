@@ -21,7 +21,7 @@ export function WayCard({ name, price, text, includes, action, isFirst = false }
     <li
       className={cn(
         "flex flex-col gap-3 rounded px-5 py-8 text-primary md:p-11",
-        isFirst ? "on-paper bg-surface" : "bg-surface-elevated",
+        isFirst ? "on-ivory bg-surface" : "bg-surface-elevated",
       )}
     >
       <h3 className={textStyles({ weight: "bold" })}>{name}</h3>

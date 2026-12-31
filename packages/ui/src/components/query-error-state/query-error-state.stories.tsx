@@ -12,7 +12,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Offline",
-      description: "The request never reached the API: the peacock offline state, with a retry.",
+      description: "The request never reached the API: the brown offline state, with a retry.",
       render: () => <QueryErrorState error={errors.network()} onRetry={noop} />,
     },
     {

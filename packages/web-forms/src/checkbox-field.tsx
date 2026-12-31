@@ -47,8 +47,8 @@ function CheckboxBox({
 }
 
 /**
- * The kit's checkbox on a native one: the whole row is the 44px target, the 26 box is deep peacock with a
- * pearl tick when ticked and a line when not (the alert colour when it has an error), and keyboard focus
+ * The kit's checkbox on a native one: the whole row is the 44px target, the 22 box is gold with a dark
+ * tick when ticked and a line when not (the alert colour when it has an error), and keyboard focus
  * rings the box. The native checkbox stays for keyboards and screen readers, and carries the error's
  * description.
  *

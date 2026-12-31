@@ -15,7 +15,7 @@ describe("Skeleton", () => {
     expect(screen.getByTestId("skeleton", HIDDEN)).toHaveProp("accessibilityElementsHidden", true);
   });
 
-  it("is one step in from its card at radius 9 by default, sized only by the caller", async () => {
+  it("is one step in from its card by default, sized only by the caller", async () => {
     await renderWithProviders(<Skeleton testID="skeleton" className="h-28 w-full" />);
     const block = classes(screen.getByTestId("skeleton", HIDDEN).props.className);
     expect(block).toEqual(

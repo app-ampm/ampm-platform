@@ -110,7 +110,7 @@ function AgreementMoves({ agreement, enquiryId }: AgreementActionsProps) {
   return (
     <>
       {forward ? (
-        <Button variant="highlight" size="sm" loading={pending} onPress={() => move(forward.to)}>
+        <Button variant="secondary" size="sm" loading={pending} onPress={() => move(forward.to)}>
           {forward.label}
         </Button>
       ) : null}

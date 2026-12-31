@@ -1,11 +1,11 @@
 import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
 
-/** `card` beside night pages; `surface`, midnight itself, beside the team's light ones. */
+/** `card` has a rule at its edge; `surface` has none, for the places, which stand beside a list with its own. */
 const RAIL_TONE = { card: "border-r border-subtle bg-surface", surface: "bg-surface" } as const;
 
 /**
- * The admin workspace's menu (docs/design/festival-night.md §5): a night card 268 wide from the top of
+ * The admin workspace's menu (docs/design/dusk.md §4): 268 wide, from the top of
  * the window to the bottom, with no gap round it. Collapsed (768 to 1199) it is 80 wide: each icon
  * with its short name under it.
  */
@@ -51,8 +51,8 @@ const ROW = [
 ].join(" ");
 
 /**
- * One area of the menu: a pill row 46 tall with an icon and a label; the open one is peacock with
- * midnight text. Collapsed, it is 56 tall with its name under the icon, whose pill carries the fill
+ * One area of the menu: a pill row 46 tall with an icon and a label; the open one is brown with
+ * ivory text. Collapsed, it is 56 tall with its name under the icon, whose pill carries the fill
  * (`navRailCollapsedPillStyles`). The website can reuse the recipe on a link, so it also sets `flex`.
  */
 export const navRailItemStyles = variants(ROW, {

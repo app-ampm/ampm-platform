@@ -44,7 +44,6 @@ function Owner({ lead }: { readonly lead: LeadView }) {
 export function LeadBoardCard({ lead, now, isFirst, ...link }: LeadBoardCardProps) {
   return (
     <Card
-      tone="paper"
       padding="none"
       selected={isFirst}
       className="gap-2 px-3 pb-3 pt-3.5"

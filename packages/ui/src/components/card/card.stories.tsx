@@ -4,18 +4,11 @@ import { StatusChip } from "../status-chip";
 import { Text } from "../text";
 import { Card } from "./card";
 
-const FUNCTIONS = [
-  { tone: "mehendi", name: "Mehendi", when: "Friday 12 Feb, 11:00" },
-  { tone: "haldi", name: "Haldi", when: "Saturday 13 Feb, 10:00" },
-  { tone: "sangeet", name: "Sangeet", when: "Saturday 13 Feb, 19:00" },
-  { tone: "wedding", name: "Wedding", when: "Sunday 14 Feb, 18:30" },
-] as const;
-
 export const stories = defineStories({
   title: "Card",
   stories: [
     {
-      name: "Night (default): what you pass through",
+      name: "A panel (default)",
       render: () => (
         <Card>
           <Text variant="bodySmall">Udaipur, Lake Pichola</Text>
@@ -25,9 +18,9 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Paper: what you read or decide on",
+      name: "Ivory: the one thing to act on",
       render: () => (
-        <Card tone="paper" className="gap-2">
+        <Card tone="ivory" className="gap-2">
           <Text variant="heading">Raj Niwas Palace</Text>
           <Text tone="muted">420 guests, 80 rooms, 4 venues</Text>
           <Row gap={2} wrap>
@@ -41,31 +34,12 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Gold needs you, deep peacock is settled",
+      name: "Gold: the one main number of a screen",
       render: () => (
-        <Stack gap={3}>
-          <Card tone="gold">
-            <Text variant="heading">Two answers due today</Text>
-            <Text tone="muted">Sangeet décor and the welcome dinner</Text>
-          </Card>
-          <Card tone="peacock">
-            <Text variant="heading">The hall is yours</Text>
-            <Text tone="muted">Confirmed on 2 Nov</Text>
-          </Card>
-        </Stack>
-      ),
-    },
-    {
-      name: "The four functions, always with the name",
-      render: () => (
-        <Stack gap={2}>
-          {FUNCTIONS.map(({ tone, name, when }) => (
-            <Card key={tone} tone={tone} padding="sm">
-              <Text variant="heading">{name}</Text>
-              <Text variant="bodySmall">{when}</Text>
-            </Card>
-          ))}
-        </Stack>
+        <Card tone="figure">
+          <Text variant="stat">43 days</Text>
+          <Text tone="muted">until the Mehendi, on 12 February</Text>
+        </Card>
       ),
     },
     {

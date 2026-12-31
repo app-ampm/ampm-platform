@@ -92,7 +92,6 @@ function FunctionsPart({ form }: RequestFormProps) {
           <FilterChip
             key={key}
             kind="filter"
-            of={key}
             label={name}
             selected={form.state.functions.includes(key)}
             onPress={() => form.toggleFunction(key)}

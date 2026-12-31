@@ -1,9 +1,8 @@
 import { View } from "react-native";
 
 import { dayOfWeek, spokenSpan, type ClientFunction } from "@ampm/core";
-import { Card, cn, Icon, Photo, Text } from "@ampm/ui";
+import { Card, cn, functionPhoto, Icon, Photo, Text } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
 import { functionStatus, guestWords } from "@/features/wedding-functions/functions.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -99,7 +98,7 @@ export function ProgrammeCard({ projectId, fn, toDecide }: ProgrammeCardProps) {
       testID={`programme-${fn.id}`}
     >
       <Photo
-        name={functionLook(fn.type).photo}
+        name={functionPhoto(fn.type.key)}
         className={cn("h-48 w-full md:h-auto md:min-h-72 md:w-5/12", isOff(fn) && "opacity-45")}
       />
       <View className="min-w-0 gap-2.5 p-5 md:flex-1 md:px-7 md:py-6.5">

@@ -58,7 +58,7 @@ function StageBand({ stage, index, discovery }: StageBandProps) {
       photo={stage.photo}
       frame={stage.frame}
       side={isSecond ? "right" : "left"}
-      ground={isSecond ? "paper" : "night"}
+      ground={isSecond ? "ivory" : "night"}
       height="low"
       labelledBy={headingId}
       className="gap-4.5 xl:gap-4.5"

@@ -2,7 +2,6 @@ import { useWeddingFunctions } from "@ampm/api-client";
 import type { StaffClientRequest } from "@ampm/core";
 
 import { aboutChoices, type AboutChoice } from "@/features/requests/ask.format";
-import { functionLook } from "@/features/wedding-functions/function-look";
 
 /**
  * What a request of this wedding can be about: its functions, then what every wedding has. The one it is about
@@ -17,6 +16,5 @@ export function useAboutChoices(
   const functions = useWeddingFunctions(projectId ?? "", { enabled: projectId !== null });
   const choices = aboutChoices(functions.data?.items ?? []);
   if (!current || choices.some(({ key }) => key === current.id)) return choices;
-  const { id, name, typeKey } = current;
-  return [{ key: id, label: name, of: functionLook({ key: typeKey }).colour }, ...choices];
+  return [{ key: current.id, label: current.name }, ...choices];
 }

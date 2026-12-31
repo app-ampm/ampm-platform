@@ -110,9 +110,9 @@ describe("RequestsListScreen", () => {
   it("puts the one whose answer is wanted first on the page's one ivory card", async () => {
     await renderList(listApi([ASKED, WAITING]));
     const lead = await screen.findByTestId(`request-${ENQUIRY_ID}`);
-    expect(lead.props.className).toContain("on-paper");
+    expect(lead.props.className).toContain("on-ivory");
     expect(lead).toHaveTextContent(/Read the proposal and decide by 9.January./);
-    expect(screen.getByTestId(`request-${ASKED_ID}`).props.className).not.toContain("on-paper");
+    expect(screen.getByTestId(`request-${ASKED_ID}`).props.className).not.toContain("on-ivory");
   });
 
   it("no longer asks for an answer once the offer's day is over (D-282)", async () => {
@@ -122,7 +122,7 @@ describe("RequestsListScreen", () => {
       /The hotel held its price until 20 December. We can ask for a new one./,
     );
     expect(enquiry).not.toHaveTextContent(/decide by/);
-    expect(enquiry.props.className).not.toContain("on-paper");
+    expect(enquiry.props.className).not.toContain("on-ivory");
   });
 
   it("keeps what is closed apart, under a word that says so", async () => {

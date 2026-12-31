@@ -50,7 +50,7 @@ const open = [...HOTEL_ENQUIRY_OPEN_STATUSES];
 const ours = [...HOTEL_ENQUIRY_WAITING_ON_AMPM];
 
 /**
- * The staff queue, longest wait first (docs/design/festival-night.md §8): what waits on AMPM, then what
+ * The staff queue, longest wait first (docs/design/behaviour.md): what waits on AMPM, then what
  * waits on the hotel or the client, then what is done, newest first. Read as one list by the day it was
  * sent, last year's closed enquiries would stand on top.
  */

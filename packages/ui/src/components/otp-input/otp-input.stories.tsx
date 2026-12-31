@@ -27,7 +27,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Six-digit code",
-      description: "Tap the cells and type, or paste a code: filled cells turn peacock.",
+      description: "Tap the cells and type, or paste a code: filled cells turn brown.",
       render: () => <Demo label="Six-digit code" helpText="Sent by SMS just now" />,
     },
     {

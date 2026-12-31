@@ -7,8 +7,8 @@ import type { ResolvedTheme } from "@ampm/ui";
  * React Navigation's theme in Dusk. Without one the navigator falls back to its light
  * default, and every screen's container (React Navigation's `Background`) paints `rgb(242, 242, 242)`
  * under the screen: on the web it showed as a white flash whenever a screen had not drawn yet.
- * `background` is what that container paints: the midnight surface on native, `transparent` on the
- * web, where global.css paints the page midnight through the tokens' variables.
+ * `background` is what that container paints: the obsidian surface on native, `transparent` on the
+ * web, where global.css paints the page obsidian through the tokens' variables.
  *
  *   <ThemeProvider value={navigationTheme("dark", colors.surface.dark)}><Stack /></ThemeProvider>
  */

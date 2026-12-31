@@ -63,7 +63,7 @@ describe("MoneyText", () => {
     );
   });
 
-  it("renders Manrope 600 with tabular figures in pearl 100%", async () => {
+  it("renders Manrope 600 with tabular figures in the page’s ivory", async () => {
     await renderWithProviders(<MoneyText amount={clientAmount(5000000)} />);
     const value = screen.getByText("₹50,000");
     expect(value.props.className).toContain("font-sans-semibold");
