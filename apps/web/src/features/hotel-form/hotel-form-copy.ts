@@ -10,7 +10,8 @@
 export const HOTEL_FORM_COPY = {
   metaTitle: "Hotel information form · AMPM",
   metaDescription: "Share your hotel’s details with AMPM’s wedding planners.",
-  wordmark: "AMPM",
+  /** Whom the form is for, at the end of its bar. */
+  audience: "For hotels",
   footer: "AMPM plans destination weddings in India.",
   step: (number: number, of: number) => `Step ${number} of ${of}`,
   loading: "Opening your link…",

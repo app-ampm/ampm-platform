@@ -1,18 +1,16 @@
 import { cn, skeletonStyles, textStyles } from "@ampm/ui/styles";
 
-import { formCardStyles } from "./form-card.styles";
-
 /**
- * The page while the link opens or a signed-in page loads: a heading's line, then a card's, in pearl
- * shade, and the words in a status region.
+ * The page while the link opens or a signed-in page loads: a heading's line, then a page's, in the page's
+ * own quiet shade, and the words in a status region.
  *
  *   <LoadingStep label="Opening your link…" />
  */
 export function LoadingStep({ label }: { readonly label: string }) {
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5.5">
-      <div aria-hidden className={cn(skeletonStyles({ shape: "text" }), "h-10 w-2/3")} />
-      <div className={cn(formCardStyles, "gap-4")}>
+    <div className="flex w-full max-w-3xl flex-col gap-7 md:gap-9">
+      <div aria-hidden className={cn(skeletonStyles({ shape: "text" }), "h-14 w-2/3 lg:h-18")} />
+      <div className="flex flex-col gap-5">
         <p role="status" className={textStyles({ variant: "bodySmall", tone: "muted" })}>
           {label}
         </p>

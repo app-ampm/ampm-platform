@@ -36,7 +36,7 @@ export { CODE_LENGTH, codeDigits, codeInputHandler } from "./code-field.value";
 export { downscaledPhoto, downscaledSize, PHOTO_LONG_SIDE_PX } from "./downscaled-photo";
 export { FileChooser } from "./file-chooser";
 export type { FileChooserProps } from "./file-chooser";
-export { FILE_ITEM_TONE, FileItem } from "./file-item";
+export { FileItem } from "./file-item";
 export type { FileItemAction, FileItemCaption, FileItemState, FileItemView } from "./file-item";
 export { FileSlotField } from "./file-slot-field";
 export type { FileSlotFieldProps } from "./file-slot-field";

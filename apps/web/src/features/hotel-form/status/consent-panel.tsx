@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
-import { formCardStyles } from "../form-card.styles";
+import { formPanelStyles } from "../form-card.styles";
 import { FormButton, QuietLine } from "../form-parts";
 import type { HotelFormSite } from "../hotel-form-provider";
+import { NoticeBox } from "../notice-box";
 import { STATUS_COPY } from "./status-copy";
 import type { ShownPressNotice } from "./use-press-notice";
 import { useWithdrawal, type Withdrawal } from "./use-withdrawal";
@@ -15,7 +16,7 @@ const COPY = STATUS_COPY.consent;
 /** "Remove my details": focus comes back to it when the confirmation step is cancelled. */
 const REMOVAL_START_ID = "hf-removal-start";
 
-/** A withdrawal's notice: done in peacock, refused in gold, a wait counted down. */
+/** A withdrawal's notice: done or refused, a wait counted down. */
 function WithdrawalNotice({
   id,
   notice,
@@ -29,7 +30,7 @@ function WithdrawalNotice({
       id={id}
       shown={notice.shown}
       message={notice.message}
-      tone={notice.kind === "done" ? "peacock" : "gold"}
+      look={notice.kind === "done" ? "done" : "needs"}
     >
       {notice.kind === "wait" ? (
         <WaitLeft retryAt={notice.retryAt} words={STATUS_COPY.correction.waitLeft} />
@@ -42,8 +43,8 @@ function WithdrawalNotice({
 function DisplayPermission({ withdrawal }: { readonly withdrawal: Withdrawal }) {
   const isSending = withdrawal.sending === "display_authorisation";
   return (
-    <div className={cn(formCardStyles, "gap-3.5")}>
-      <h3 className={cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg")}>
+    <div className={cn(formPanelStyles, "gap-3.5")}>
+      <h3 className={textStyles({ variant: "subheading", tone: "primary" })}>
         {COPY.display.heading}
       </h3>
       <p className={textStyles({ tone: "body" })}>{COPY.display.body}</p>
@@ -80,35 +81,33 @@ function RemovalConfirm({ withdrawal }: { readonly withdrawal: Withdrawal }) {
   useEffect(() => heading.current?.focus(), []);
   const isSending = withdrawal.sending === "all";
   return (
-    <div
-      role="group"
-      aria-labelledby="hf-removal-confirm"
-      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-3")}
-    >
-      <h4
-        ref={heading}
-        id="hf-removal-confirm"
-        tabIndex={-1}
-        className={cn(textStyles({ variant: "subheading", tone: "primary" }), "outline-none")}
-      >
-        {COPY.removal.confirmHeading}
-      </h4>
-      <p className={textStyles({ tone: "primary" })}>{COPY.removal.next}</p>
-      <ul className="flex list-disc flex-col gap-1 pl-5">
-        {COPY.removal.steps.map((step) => (
-          <li key={step} className={textStyles({ tone: "primary" })}>
-            {step}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-row flex-wrap gap-3">
-        <FormButton variant="destructive" isBusy={isSending} onClick={withdrawal.confirmRemoval}>
-          {isSending ? COPY.removal.removing : COPY.removal.confirm}
-        </FormButton>
-        <FormButton variant="ghost" onClick={withdrawal.cancelRemoval}>
-          {COPY.removal.cancel}
-        </FormButton>
-      </div>
+    <div role="group" aria-labelledby="hf-removal-confirm">
+      <NoticeBox look="needs">
+        <h4
+          ref={heading}
+          id="hf-removal-confirm"
+          tabIndex={-1}
+          className={cn(textStyles({ variant: "subheading", tone: "primary" }), "outline-none")}
+        >
+          {COPY.removal.confirmHeading}
+        </h4>
+        <p className={textStyles({ tone: "primary" })}>{COPY.removal.next}</p>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          {COPY.removal.steps.map((step) => (
+            <li key={step} className={textStyles({ tone: "primary" })}>
+              {step}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-row flex-wrap gap-3">
+          <FormButton variant="destructive" isBusy={isSending} onClick={withdrawal.confirmRemoval}>
+            {isSending ? COPY.removal.removing : COPY.removal.confirm}
+          </FormButton>
+          <FormButton variant="ghost" onClick={withdrawal.cancelRemoval}>
+            {COPY.removal.cancel}
+          </FormButton>
+        </div>
+      </NoticeBox>
     </div>
   );
 }
@@ -126,8 +125,8 @@ function useFocusAfterCancel(isConfirming: boolean) {
 function RemoveDetails({ withdrawal }: { readonly withdrawal: Withdrawal }) {
   useFocusAfterCancel(withdrawal.isConfirming);
   return (
-    <div className={cn(formCardStyles, "gap-3.5")}>
-      <h3 className={cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg")}>
+    <div className={cn(formPanelStyles, "gap-3.5")}>
+      <h3 className={textStyles({ variant: "subheading", tone: "primary" })}>
         {COPY.removal.heading}
       </h3>
       <p className={textStyles({ tone: "body" })}>{COPY.removal.body}</p>
@@ -160,7 +159,7 @@ export function ConsentPanel({
 }) {
   const withdrawal = useWithdrawal(site, onRemoved);
   return (
-    <section aria-labelledby="hf-consent-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="hf-consent-heading" className="flex min-w-0 flex-col gap-5">
       <h2 id="hf-consent-heading" className={textStyles({ variant: "heading" })}>
         {COPY.heading}
       </h2>

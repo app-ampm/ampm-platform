@@ -2,8 +2,7 @@ import { ChoiceSegments, TextAreaField, TextField } from "@ampm/web-forms";
 
 import { choiceField, textField } from "./bindings";
 import { asksMinRooms, bookingId, type BookingTermsFields } from "./booking-terms.form";
-import { FieldCard } from "./field-card";
-import { PAIR_STYLES } from "./field-group";
+import { FieldPart } from "./field-group";
 import { withField } from "./field-values";
 import { BOOKING_FIELDS_COPY as COPY, COMMON_FIELDS_COPY as COMMON } from "./section-fields-copy";
 import type { SectionEditor } from "./use-section-editor";
@@ -40,7 +39,7 @@ const bind = (editor: Editor, key: TextKey) =>
 export function BookingTermsSection({ editor }: { readonly editor: Editor }) {
   const { fields } = editor;
   return (
-    <FieldCard>
+    <FieldPart>
       <ChoiceSegments
         legend={COPY.buyout}
         options={BUYOUT}
@@ -50,12 +49,10 @@ export function BookingTermsSection({ editor }: { readonly editor: Editor }) {
           withField(all, "buyout", buyout),
         )}
       />
-      <div className={PAIR_STYLES}>
-        {asksMinRooms(fields.buyout) ? (
-          <TextField label={COPY.minRooms} {...bind(editor, "minRooms")} inputMode="numeric" />
-        ) : null}
-        <TextField label={COPY.minNights} {...bind(editor, "minNights")} inputMode="numeric" />
-      </div>
+      {asksMinRooms(fields.buyout) ? (
+        <TextField label={COPY.minRooms} {...bind(editor, "minRooms")} inputMode="numeric" />
+      ) : null}
+      <TextField label={COPY.minNights} {...bind(editor, "minNights")} inputMode="numeric" />
       <ChoiceSegments
         legend={COPY.parallel}
         options={PARALLEL}
@@ -66,6 +63,6 @@ export function BookingTermsSection({ editor }: { readonly editor: Editor }) {
         )}
       />
       <TextAreaField label={COPY.notes} rows={3} {...bind(editor, "notes")} />
-    </FieldCard>
+    </FieldPart>
   );
 }

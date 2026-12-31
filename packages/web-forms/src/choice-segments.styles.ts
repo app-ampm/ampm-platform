@@ -13,9 +13,8 @@ import { peerFocusRingStyles } from "./peer-focus.styles";
  * The pill choices of the site's forms (W6), from the kit's SegmentedControl recipes on DOM radios:
  *
  *   solid  the request switch: the two segments share the width of one track (the kit's segmented
- *          control: the chosen one midnight on paper, peacock on night).
- *   soft   a field's value ("Best way to reach you"): separate pills, each as wide as its word, the
- *          chosen one filled.
+ *          control).
+ *   soft   a field's value ("Best way to reach you"): words in a row, the chosen one over a gold line.
  *   outline  a field's value on the public site's paper card (Web-Contact): separate pills, outlined
  *          until one is chosen, 44 tall on a phone and 50 from a tablet; an option may carry an icon.
  */
@@ -37,6 +36,7 @@ export function choiceTrackStyles(look: ChoiceLook): string {
 
 /** The label around a pill: the hover and press group, sharing the track's width by look. */
 export function choiceTargetStyles(look: ChoiceLook): string {
+  if (look === "outline") return "group relative flex min-w-0 max-w-full flex-none";
   return cn("group relative flex min-w-0", look === "solid" ? "flex-1" : "flex-none");
 }
 
@@ -66,8 +66,8 @@ export function choicePillStyles(look: ChoiceLook, isChecked: boolean): string {
 
 /** The word, in the ink of its pill. */
 export function choiceLabelStyles(look: ChoiceLook, isChecked: boolean): string {
-  if (look === "outline")
-    return cn(filterChipLabelStyles({ selected: isChecked }), "whitespace-nowrap");
+  // On one line but for words longer than the field itself, as in a large type size.
+  if (look === "outline") return filterChipLabelStyles({ selected: isChecked });
   return cn(
     segmentLabelStyles({ variant: VARIANT[look], state: isChecked ? "selected" : "default" }),
     "whitespace-nowrap",

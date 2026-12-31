@@ -1,10 +1,12 @@
 import { useState } from "react";
 
 import { hotelFormStateOf, type HotelFormDraftRequest, type HotelFormDraftView } from "@ampm/core";
+import { cn } from "@ampm/ui/styles";
 
 import { ButtonLink } from "@/components/site/button-link";
 
 import { AnswersSummary } from "../answers/answers-summary";
+import { columnsStyles, mainColumnStyles, sideColumnStyles } from "../form-card.styles";
 import { FormButton, FormNotice, QuietLine } from "../form-parts";
 import { HOTEL_FORM_COPY } from "../hotel-form-copy";
 import type { HotelFormSite } from "../hotel-form-provider";
@@ -37,9 +39,9 @@ export interface StatusScreenProps {
  */
 function StatusFooter({ site, draft }: StatusScreenProps & { readonly draft: HotelFormDraftView }) {
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <div className="flex flex-row flex-wrap items-center gap-3">
       {hotelFormStateOf(draft.request.status) === "ready" ? null : (
-        <ButtonLink href={HOTEL_FORM_ROUTES.overview} variant="secondary" size="lg">
+        <ButtonLink href={HOTEL_FORM_ROUTES.overview} variant="secondary" size="sm" wraps>
           {COPY.back}
         </ButtonLink>
       )}
@@ -56,13 +58,17 @@ function titleOf(request: HotelFormDraftRequest, fullName: string | undefined): 
 }
 
 /**
- * Beside the heading: while the form takes answers (never sent, or AMPM asked for changes) the page's one
+ * Under the heading: while the form takes answers (never sent, or AMPM asked for changes) the page's one
  * gold action, back to the overview to update them; once it is with AMPM, nothing.
  */
-function BesideHeading({ request }: { readonly request: HotelFormDraftRequest }) {
+function UnderHeading({ request }: { readonly request: HotelFormDraftRequest }) {
   if (hotelFormStateOf(request.status) !== "ready") return null;
   return (
-    <ButtonLink href={HOTEL_FORM_ROUTES.overview} size="lg" className="shrink-0">
+    <ButtonLink
+      href={HOTEL_FORM_ROUTES.overview}
+      size="lg"
+      className="mt-4 self-stretch md:self-start"
+    >
       {COPY.update}
     </ButtonLink>
   );
@@ -85,28 +91,34 @@ function Status({
       headingId={STATUS_HEADING_ID}
       title={titleOf(request, flow.me.data?.person.fullName)}
       lead={COPY.status[request.status].body}
-      beside={<BesideHeading request={request} />}
+      under={<UnderHeading request={request} />}
       layout="page"
     >
       {identity ? <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} /> : null}
       {carried ? (
         <FormNotice notice={{ message: carried, retryAt: null, isReload: false }} />
       ) : null}
-      <StatusSummary request={request} />
-      <AnswersSummary draft={draft} canEdit={false} />
-      {takesCorrections(request.status) ? <CorrectionForm site={site} /> : null}
-      {hasBeenSubmitted(request) ? (
-        <ConsentPanel site={site} onRemoved={onRemoved} />
-      ) : (
-        <QuietLine>{COPY.afterSubmit}</QuietLine>
-      )}
-      <StatusFooter site={site} draft={draft} onRemoved={onRemoved} />
+      <div className={columnsStyles}>
+        <div className={mainColumnStyles}>
+          <StatusSummary request={request} />
+          <AnswersSummary draft={draft} canEdit={false} />
+        </div>
+        <div className={cn(sideColumnStyles, "gap-9")}>
+          {takesCorrections(request.status) ? <CorrectionForm site={site} /> : null}
+          {hasBeenSubmitted(request) ? (
+            <ConsentPanel site={site} onRemoved={onRemoved} />
+          ) : (
+            <QuietLine>{COPY.afterSubmit}</QuietLine>
+          )}
+          <StatusFooter site={site} draft={draft} onRemoved={onRemoved} />
+        </div>
+      </div>
     </StepShell>
   );
 }
 
 /**
- * HF-07, where the request stands (D-190 §5; plan §4.4, §8 and §9.3; Hotel-5-Status), once signed in: the
+ * HF-07, where the request stands (D-190 §5; plan §4.4, §8 and §9.3), once signed in: the
  * status in plain words, the reference, who sent it and when, the answers read-only, "Request a correction" while
  * the answers can't be edited, and, once submitted, withdrawing 7.5 or removing your details. While the
  * draft loads, skeleton; when it could not load, why, with Try again; a refused session asks for a new

@@ -3,7 +3,7 @@ import { NumberUnitField, RepeatableFieldsets } from "@ampm/web-forms";
 
 import { RowPhotos } from "../files/row-photos";
 import type { HotelFormSite } from "../hotel-form-provider";
-import { FieldCard } from "./field-card";
+import { FieldPart } from "./field-group";
 import { COMMON_FIELDS_COPY as COMMON, VENUE_FIELDS_COPY as COPY } from "./section-fields-copy";
 import { AREA_UNITS, areaUnitOf } from "./units";
 import type { SectionEditor } from "./use-section-editor";
@@ -87,9 +87,9 @@ function VenueRows({ editor, caps, site, draft }: RowsProps) {
 export function VenuesSection(props: RowsProps) {
   return (
     <>
-      <FieldCard>
+      <FieldPart>
         <TotalSpace editor={props.editor} />
-      </FieldCard>
+      </FieldPart>
       <VenueRows {...props} />
     </>
   );

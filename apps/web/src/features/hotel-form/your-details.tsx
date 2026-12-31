@@ -10,7 +10,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 import { SelectField, TextField } from "@ampm/web-forms";
 
 import { detailsFromPerson, type DetailsErrors } from "./details.form";
-import { formCardStyles } from "./form-card.styles";
+import { partHeadingStyles, partStyles } from "./form-card.styles";
 import { FormButton, WaitButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { meChangeStep, type PersonFields } from "./person.form";
@@ -110,7 +110,11 @@ function useEdit(person: HotelFormPerson, onSave: YourDetailsProps["onSave"]) {
 function EditForm({ edit }: { readonly edit: ReturnType<typeof useEdit> }) {
   if (edit.fields === null) return null;
   return (
-    <form noValidate onSubmit={(event) => void edit.save(event)} className="flex flex-col gap-4">
+    <form
+      noValidate
+      onSubmit={(event) => void edit.save(event)}
+      className="flex w-full flex-col gap-6"
+    >
       <EditFields fields={edit.fields} errors={edit.errors} onChange={edit.setFields} />
       <div className="flex flex-row flex-wrap gap-3">
         <WaitButton
@@ -140,8 +144,8 @@ function EditForm({ edit }: { readonly edit: ReturnType<typeof useEdit> }) {
 export function YourDetails({ person, canEdit, onSave }: YourDetailsProps) {
   const edit = useEdit(person, onSave);
   return (
-    <section aria-labelledby="hf-your-details" className={cn(formCardStyles, "gap-3.5")}>
-      <h2 id="hf-your-details" className={textStyles({ variant: "heading" })}>
+    <section aria-labelledby="hf-your-details" className={cn(partStyles, "w-full items-start")}>
+      <h2 id="hf-your-details" className={partHeadingStyles}>
         {COPY.detailsHeading}
       </h2>
       {edit.fields === null ? (

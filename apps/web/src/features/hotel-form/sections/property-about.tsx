@@ -8,7 +8,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 import { ChipGroupField, SelectField, TextAreaField, TextField } from "@ampm/web-forms";
 
 import { textField } from "./bindings";
-import { FieldGroup, PAIR_STYLES, TRIO_STYLES } from "./field-group";
+import { FieldGroup, SHORT_PAIR_STYLES, TRIO_NAME_STYLES, TRIO_STYLES } from "./field-group";
 import { withField } from "./field-values";
 import { bindProperty, type PropertyEditor } from "./property-bind";
 import { ACCESS_POINTS, propertyId, type AccessPoint } from "./property.form";
@@ -36,13 +36,18 @@ function AccessPointFields({
     );
   const isNamed = point !== "cityCentre";
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className={cn(textStyles({ variant: "subheading", tone: "primary" }), "mb-3")}>
+    <fieldset className="flex min-w-0 flex-col">
+      <legend className={cn(textStyles({ variant: "subheading", tone: "primary" }), "mb-4")}>
         {COPY.access[point].legend}
       </legend>
-      <div className={isNamed ? TRIO_STYLES : PAIR_STYLES}>
+      <div className={isNamed ? TRIO_STYLES : SHORT_PAIR_STYLES}>
         {isNamed ? (
-          <TextField label={COPY.access[point].name} {...part("name")} maxLength={255} />
+          <TextField
+            label={COPY.access[point].name}
+            {...part("name")}
+            maxLength={255}
+            className={TRIO_NAME_STYLES}
+          />
         ) : null}
         <TextField label={COPY.km} {...part("km")} inputMode="decimal" />
         <TextField label={COPY.minutes} {...part("minutes")} inputMode="numeric" />

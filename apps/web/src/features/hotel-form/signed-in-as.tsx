@@ -19,11 +19,11 @@ export function SignedInAs() {
   const name = flow?.me.data?.person.fullName;
   if (flow?.state.phase.kind !== "signed_in" || name === undefined) return null;
   return (
-    <p className="flex min-w-0 flex-row items-center gap-3">
+    <p className="flex min-w-0 flex-row items-center gap-3 md:border-l md:border-subtle md:pl-4">
       <span className="sr-only">{COPY.signedIn.signedInAs} </span>
       <span
         className={cn(
-          textStyles({ variant: "label", tone: "primary" }),
+          textStyles({ variant: "bodySmall", tone: "primary" }),
           "sr-only md:not-sr-only md:truncate",
         )}
       >
@@ -32,9 +32,9 @@ export function SignedInAs() {
       <span
         aria-hidden
         className={cn(
-          avatarStyles({ tone: "brand" }),
-          textStyles({ variant: "label", tone: "onBrand" }),
-          "shrink-0",
+          avatarStyles({ tone: "line", size: "sm" }),
+          textStyles({ variant: "label", tone: "primary" }),
+          "shrink-0 text-2xs lg:text-2xs",
         )}
       >
         {initialsOf(name)}

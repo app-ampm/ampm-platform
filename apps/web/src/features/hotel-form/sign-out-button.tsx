@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { HotelFormSectionKey } from "@ampm/core";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
+import { NoticeBox } from "./notice-box";
 import { SectionLinks } from "./section-links";
 import type { HeldSections } from "./sections/held-sections";
 import type { HotelFormFlow } from "./use-hotel-form-flow";
@@ -30,31 +31,29 @@ function SignOutConfirm({ sections, isSigningOut, onSignOut, onStay }: SignOutCo
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <div
-      role="group"
-      aria-labelledby={CONFIRM_HEADING_ID}
-      className={cn(calloutStyles({ look: "needs" }), "w-full flex-col gap-3")}
-    >
-      <h2
-        ref={heading}
-        id={CONFIRM_HEADING_ID}
-        tabIndex={-1}
-        className={cn(textStyles({ variant: "label", tone: "primary" }), "outline-none")}
-      >
-        {COPY.signOutPending.heading}
-      </h2>
-      <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>
-        {COPY.signOutPending.body}
-      </p>
-      <SectionLinks sections={sections} />
-      <div className="flex flex-row flex-wrap gap-3">
-        <FormButton variant="destructive" isBusy={isSigningOut} onClick={onSignOut}>
-          {isSigningOut ? COPY.signingOut : COPY.signOutPending.confirm}
-        </FormButton>
-        <FormButton variant="ghost" onClick={onStay}>
-          {COPY.signOutPending.stay}
-        </FormButton>
-      </div>
+    <div role="group" aria-labelledby={CONFIRM_HEADING_ID} className="w-full">
+      <NoticeBox look="needs">
+        <h2
+          ref={heading}
+          id={CONFIRM_HEADING_ID}
+          tabIndex={-1}
+          className={cn(textStyles({ variant: "label", tone: "primary" }), "outline-none")}
+        >
+          {COPY.signOutPending.heading}
+        </h2>
+        <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>
+          {COPY.signOutPending.body}
+        </p>
+        <SectionLinks sections={sections} />
+        <div className="flex flex-row flex-wrap gap-3">
+          <FormButton variant="destructive" isBusy={isSigningOut} onClick={onSignOut}>
+            {isSigningOut ? COPY.signingOut : COPY.signOutPending.confirm}
+          </FormButton>
+          <FormButton variant="ghost" onClick={onStay}>
+            {COPY.signOutPending.stay}
+          </FormButton>
+        </div>
+      </NoticeBox>
     </div>
   );
 }
@@ -104,7 +103,13 @@ export function SignOutButton({ flow, sections }: SignOutButtonProps) {
       />
     );
   return (
-    <FormButton id={SIGN_OUT_ID} variant="secondary" onClick={press} isBusy={flow.isSigningOut}>
+    <FormButton
+      id={SIGN_OUT_ID}
+      variant="secondary"
+      size="sm"
+      onClick={press}
+      isBusy={flow.isSigningOut}
+    >
       {flow.isSigningOut ? COPY.signingOut : COPY.signOut}
     </FormButton>
   );

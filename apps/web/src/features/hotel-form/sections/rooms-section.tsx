@@ -10,8 +10,7 @@ import {
 import { RowPhotos } from "../files/row-photos";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { textField, withRow } from "./bindings";
-import { FieldCard } from "./field-card";
-import { PAIR_STYLES } from "./field-group";
+import { FieldPart, PAIR_STYLES } from "./field-group";
 import { emptyRoom, roomsId, type RoomRowFields, type RoomsFields } from "./rooms.form";
 import { COMMON_FIELDS_COPY as COMMON, ROOM_FIELDS_COPY as COPY } from "./section-fields-copy";
 import { AREA_UNITS, areaUnitOf } from "./units";
@@ -182,7 +181,7 @@ export function RoomsSection({
 }) {
   return (
     <>
-      <FieldCard>
+      <FieldPart>
         <TextField
           label={COPY.totalRooms}
           {...textField(
@@ -196,7 +195,7 @@ export function RoomsSection({
           )}
           inputMode="numeric"
         />
-      </FieldCard>
+      </FieldPart>
       <RoomRows editor={editor} max={caps.roomRows} site={site} draft={draft} />
     </>
   );

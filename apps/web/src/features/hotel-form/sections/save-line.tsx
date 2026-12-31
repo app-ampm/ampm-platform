@@ -40,16 +40,32 @@ function saveWords({ save, problem, hasMarked }: SaveLineProps, left: number): s
   }
 }
 
-/** The icon beside the words: a tick once saved, a clock while it waits, a warning when it did not save. */
-function saveIcon({ save, problem, hasMarked }: SaveLineProps): SiteIconName | null {
-  if (problem !== null) return "alert-triangle";
-  if (save.kind === "saved") return hasMarked ? "pencil" : "check";
-  if (save.kind === "idle") return null;
-  return save.kind === "saving" || save.kind === "waiting" ? "clock" : "alert-triangle";
+type SaveLook = "plain" | "done" | "todo" | "failed";
+
+/** How the words look: a tick once saved, an alert when they need the person, nothing while it is on its way. */
+function saveLook({ save, problem, hasMarked }: SaveLineProps): SaveLook {
+  if (problem !== null) return "failed";
+  switch (save.kind) {
+    case "saved":
+      return hasMarked ? "todo" : "done";
+    case "idle":
+    case "saving":
+    case "waiting":
+      return "plain";
+    default:
+      return "failed";
+  }
 }
 
+const ICON: Readonly<Record<SaveLook, SiteIconName | null>> = {
+  plain: null,
+  done: "check",
+  todo: "alert-circle",
+  failed: "alert-circle",
+};
+
 /**
- * "Saved", "Saving…" or "Not saved" and why (D-190 §5; Hotel-3-Section) in a polite live region, so a
+ * "Saved", "Saving…" or "Not saved" and why (D-190 §5) in a polite live region, so a
  * screen reader hears each change without losing its place; Retry beside a failure, and a 429's wait
  * counted down.
  *
@@ -59,16 +75,21 @@ export function SaveLine(props: SaveLineProps) {
   const { save, problem, onRetry } = props;
   const left = useCountdown(save.kind === "waiting" ? save.retryAt : null);
   const canRetry = problem === null && save.kind === "failed";
-  const icon = saveIcon(props);
-  const isWarning = icon === "alert-triangle";
+  const look = saveLook(props);
+  const icon = ICON[look];
   return (
     <div className="flex min-h-touch min-w-0 flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
-      {icon ? <SiteIcon name={icon} className={isWarning ? "text-alert" : "text-accent"} /> : null}
+      {icon ? (
+        <SiteIcon name={icon} className={look === "failed" ? "text-alert" : "text-accent"} />
+      ) : null}
       <p
         id={SAVE_LINE_ID}
         role="status"
         aria-live="polite"
-        className={cn(textStyles({ variant: "label", tone: "primary" }), "min-w-0 flex-1")}
+        className={cn(
+          textStyles({ variant: "label", tone: look === "plain" ? "body" : "primary" }),
+          "min-w-0 flex-1",
+        )}
       >
         {saveWords(props, left)}
       </p>

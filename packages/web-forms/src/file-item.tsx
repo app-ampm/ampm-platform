@@ -1,51 +1,40 @@
 import {
   buttonLabelStyles,
   buttonStyles,
-  chipInk,
-  chipStyles,
-  chipTextStyles,
   cn,
   fieldErrorStyles,
-  flatTintStyles,
   progressFillStyles,
   progressTrackStyles,
   textStyles,
-  type OutlineName,
-  type StatusTone,
 } from "@ampm/ui/styles";
 
 import { FileChooser } from "./file-chooser";
 import { useIsReadOnly } from "./read-only";
-import { SiteIcon } from "./site-icon";
+import { SiteIcon, type SiteIconName } from "./site-icon";
 import { TextField } from "./text-field";
 
 /**
- * Where a file stands, as its chip shows it: made ready in the browser (a photo downscaled), its bytes
+ * Where a file stands, as its words show it: made ready in the browser (a photo downscaled), its bytes
  * going, checked by the server (the content checks and the scan), waiting to try again (a busy server),
  * kept, refused (with its reason), or registered and never finished (it holds its place for a while).
  */
 export type FileItemState =
   "preparing" | "sending" | "checking" | "waiting" | "kept" | "refused" | "unfinished";
 
-/**
- * The chip each state wears: the word carries the meaning, the colour and the icon underline it.
- */
-export const FILE_ITEM_TONE: Readonly<Record<FileItemState, StatusTone>> = {
-  preparing: "info",
-  sending: "info",
-  checking: "info",
-  waiting: "warning",
-  kept: "success",
-  refused: "danger",
-  unfinished: "neutral",
-};
-
-/** The icon in each state's chip; a file on its way has only its words. */
-const FILE_ITEM_ICON: Readonly<Partial<Record<FileItemState, OutlineName>>> = {
-  waiting: "clock",
-  kept: "check",
-  refused: "alert-triangle",
-  unfinished: "history",
+/** How each state reads: kept in ivory with a gold tick, refused in the alert colour, the rest quiet. */
+const FILE_ITEM_LOOK: Readonly<
+  Record<
+    FileItemState,
+    { readonly tone: "primary" | "alert" | "body"; readonly icon?: SiteIconName }
+  >
+> = {
+  preparing: { tone: "body" },
+  sending: { tone: "body" },
+  checking: { tone: "body" },
+  waiting: { tone: "body" },
+  kept: { tone: "primary", icon: "check" },
+  refused: { tone: "alert", icon: "alert-circle" },
+  unfinished: { tone: "body" },
 };
 
 /** A press on one file: a plain action (Remove, Try again), or a new file in its place (Replace). */
@@ -82,7 +71,7 @@ export interface FileItemView {
   /** Its size and type, as the page words them ("2.4 MB, PDF"), or who sent it. */
   readonly detail: string;
   readonly state: FileItemState;
-  /** The chip's words ("Sending 42%", "Kept", "Not accepted"). */
+  /** The state's words ("Sending 42%", "Kept", "Not accepted"). */
   readonly stateText: string;
   /** While sending: how much has gone, 0 to 1. */
   readonly progress?: number | null | undefined;
@@ -102,19 +91,23 @@ function Thumbnail({ item }: { readonly item: FileItemView }) {
       src={item.thumbnailUrl}
       alt={item.caption?.value.trim() || item.name}
       loading="lazy"
-      className="aspect-video w-full rounded-sm object-cover"
+      className="aspect-video w-full rounded object-cover"
     />
   );
 }
 
-/** The state's chip: its icon and its words. */
-function StateChip({ item }: { readonly item: FileItemView }) {
-  const tone = FILE_ITEM_TONE[item.state];
-  const icon = FILE_ITEM_ICON[item.state];
+/** Where the file stands, in words, with a tick or an alert where they call for a look. */
+function StateWords({ item }: { readonly item: FileItemView }) {
+  const { tone, icon } = FILE_ITEM_LOOK[item.state];
   return (
-    <span className={cn(chipStyles({ tone, size: "sm" }), "shrink-0 self-start")}>
-      {icon ? <SiteIcon name={icon} className={cn("size-3.5", chipInk[tone])} /> : null}
-      <span className={chipTextStyles({ tone })}>{item.stateText}</span>
+    <span className="flex shrink-0 flex-row items-center gap-1.5">
+      {icon ? (
+        <SiteIcon
+          name={icon}
+          className={cn("size-4", tone === "alert" ? "text-alert" : "text-accent")}
+        />
+      ) : null}
+      <span className={textStyles({ variant: "label", tone })}>{item.stateText}</span>
     </span>
   );
 }
@@ -142,7 +135,7 @@ function ItemActions({ actions }: { readonly actions: readonly FileItemAction[] 
   const isReadOnly = useIsReadOnly();
   if (isReadOnly || actions.length === 0) return null;
   return (
-    <div className="flex flex-row flex-wrap gap-2">
+    <div className="flex flex-row flex-wrap gap-x-5">
       {actions.map((action) =>
         "onChoose" in action ? (
           <FileChooser
@@ -150,7 +143,7 @@ function ItemActions({ actions }: { readonly actions: readonly FileItemAction[] 
             text={action.text}
             label={action.label}
             accept={action.accept}
-            look="ghost"
+            look="link"
             onChoose={(files) => {
               const [file] = files;
               if (file) action.onChoose(file);
@@ -162,9 +155,9 @@ function ItemActions({ actions }: { readonly actions: readonly FileItemAction[] 
             type="button"
             aria-label={action.label}
             onClick={action.onPress}
-            className={buttonStyles({ variant: "ghost", size: "sm" })}
+            className={buttonStyles({ variant: "link", size: "sm" })}
           >
-            <span className={buttonLabelStyles({ variant: "ghost", size: "sm" })}>
+            <span className={buttonLabelStyles({ variant: "link", size: "sm" })}>
               {action.text}
             </span>
           </button>
@@ -175,18 +168,30 @@ function ItemActions({ actions }: { readonly actions: readonly FileItemAction[] 
 }
 
 /**
- * One file of an upload field (D-197): a row one step in from its card
- * (radius 16) with a photo's picture, the file's name and detail, its state as a chip, a bar while its
+ * One file of an upload field (D-197): a row under a rule, or a photo in its grid,
+ * with a photo's picture, the file's name and detail, its state in words, a bar while its
  * bytes go, the reason it was refused in the alert colour, a kept photo's caption, and its presses. Presentational:
  * the page decides the state, the words and what each press does.
  *
  *   <FileItem item={{ key, name: "menu.pdf", detail: "1.2 MB, PDF", state: "kept", stateText: "Kept",
  *     actions: [{ key: "remove", text: "Remove", label: "Remove menu.pdf", onPress: remove }] }} />
  */
-export function FileItem({ item }: { readonly item: FileItemView }) {
+export function FileItem({
+  item,
+  look = "documents",
+}: {
+  readonly item: FileItemView;
+  /** A document is a row under a rule; a photo stands in its grid. */
+  readonly look?: "documents" | "photos" | undefined;
+}) {
   const isRefused = item.state === "refused";
   return (
-    <li className={cn(flatTintStyles, "flex min-w-0 flex-col gap-2.5 rounded p-3.5")}>
+    <li
+      className={cn(
+        "flex min-w-0 flex-col gap-2.5",
+        look === "documents" && "border-t border-subtle pt-4",
+      )}
+    >
       <Thumbnail item={item} />
       <div className="flex min-w-0 flex-row items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -195,7 +200,7 @@ export function FileItem({ item }: { readonly item: FileItemView }) {
           </p>
           <p className={textStyles({ variant: "caption", tone: "muted" })}>{item.detail}</p>
         </div>
-        <StateChip item={item} />
+        <StateWords item={item} />
       </div>
       <SendProgress item={item} />
       {item.message ? (

@@ -8,11 +8,12 @@ import {
   type HotelFormReadOnly,
   type HotelFormSectionConflict,
 } from "@ampm/core";
-import { calloutStyles, cn, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
+import { cn, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "../form-parts";
 import { HOTEL_FORM_ROUTES } from "../hotel-form-routes";
 import { momentOf, timeOfDay } from "../hotel-form-time";
+import { NoticeBox } from "../notice-box";
 import { OVERVIEW_COPY } from "../overview-copy";
 import { submittedLine } from "../overview-parts";
 import { SECTIONS_COPY } from "../sections-copy";
@@ -25,7 +26,7 @@ export const LOCKED_HEADING_ID = "hf-locked-heading";
 const HEADING_STYLES = cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg");
 
 /**
- * A gold callout that is announced as it appears (role alert): something the person must decide or know.
+ * A notice inside a gold line that is announced as it appears (role alert): something the person must decide or know.
  * Its heading can take focus from the page.
  */
 function AlertCallout({
@@ -38,15 +39,13 @@ function AlertCallout({
   readonly children: ReactNode;
 }) {
   return (
-    <section
-      role="alert"
-      aria-labelledby={id}
-      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-2.5")}
-    >
-      <h2 id={id} tabIndex={-1} className={cn(HEADING_STYLES, "outline-none")}>
-        {heading}
-      </h2>
-      {children}
+    <section role="alert" aria-labelledby={id}>
+      <NoticeBox look="needs">
+        <h2 id={id} tabIndex={-1} className={cn(HEADING_STYLES, "outline-none")}>
+          {heading}
+        </h2>
+        {children}
+      </NoticeBox>
     </section>
   );
 }
@@ -60,15 +59,13 @@ function AlertCallout({
  */
 export function UnreadableBanner() {
   return (
-    <section
-      role="status"
-      aria-labelledby="hf-unreadable-heading"
-      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-2.5")}
-    >
-      <h2 id="hf-unreadable-heading" className={HEADING_STYLES}>
-        {COPY.unreadable.heading}
-      </h2>
-      <p className={textStyles({ tone: "primary" })}>{COPY.unreadable.body}</p>
+    <section role="status" aria-labelledby="hf-unreadable-heading">
+      <NoticeBox look="needs">
+        <h2 id="hf-unreadable-heading" className={HEADING_STYLES}>
+          {COPY.unreadable.heading}
+        </h2>
+        <p className={textStyles({ tone: "primary" })}>{COPY.unreadable.body}</p>
+      </NoticeBox>
     </section>
   );
 }
@@ -153,17 +150,16 @@ export function LockedBanner({ refused, request }: LockedBannerProps) {
   if (state === "ready") return null;
   const isComplete = state === "status_only";
   return (
-    <section
-      aria-labelledby="hf-locked-heading"
-      className={cn(calloutStyles({ look: "good" }), "flex-col gap-2.5")}
-    >
-      <h2 id={LOCKED_HEADING_ID} tabIndex={-1} className={cn(HEADING_STYLES, "outline-none")}>
-        {isComplete ? OVERVIEW_COPY.complete.heading : OVERVIEW_COPY.locked.heading}
-      </h2>
-      <p className={textStyles({ tone: "primary" })}>
-        {isComplete ? OVERVIEW_COPY.complete.body : submittedLine(request)}
-      </p>
-      <StatusLink />
+    <section aria-labelledby="hf-locked-heading">
+      <NoticeBox look="done">
+        <h2 id={LOCKED_HEADING_ID} tabIndex={-1} className={cn(HEADING_STYLES, "outline-none")}>
+          {isComplete ? OVERVIEW_COPY.complete.heading : OVERVIEW_COPY.locked.heading}
+        </h2>
+        <p className={textStyles({ tone: "primary" })}>
+          {isComplete ? OVERVIEW_COPY.complete.body : submittedLine(request)}
+        </p>
+        <StatusLink />
+      </NoticeBox>
     </section>
   );
 }

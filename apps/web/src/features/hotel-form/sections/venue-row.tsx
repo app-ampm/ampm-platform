@@ -7,7 +7,7 @@ import {
 } from "@ampm/web-forms";
 
 import { choiceField, textField, withRow } from "./bindings";
-import { PAIR_STYLES, TRIO_STYLES } from "./field-group";
+import { PAIR_STYLES, SHORT_PAIR_STYLES } from "./field-group";
 import { COMMON_FIELDS_COPY as COMMON, VENUE_FIELDS_COPY as COPY } from "./section-fields-copy";
 import { AREA_UNITS, areaUnitOf } from "./units";
 import type { SectionEditor } from "./use-section-editor";
@@ -86,47 +86,7 @@ function AreaOf({ editor, row, area }: RowProps & { readonly area: keyof typeof 
   );
 }
 
-/** How many guests the venue takes, and its length, width and ceiling height in metres. */
-function Sizes({ editor, row }: RowProps) {
-  return (
-    <>
-      <div className={TRIO_STYLES}>
-        <TextField
-          label={COPY.seated}
-          help={COPY.capacityHelp}
-          {...venueText(editor, row, "seated")}
-          inputMode="numeric"
-        />
-        <TextField
-          label={COPY.floating}
-          help={COPY.capacityHelp}
-          {...venueText(editor, row, "floating")}
-          inputMode="numeric"
-        />
-        <TextField
-          label={COPY.theatre}
-          {...venueText(editor, row, "theatre")}
-          inputMode="numeric"
-        />
-      </div>
-      <div className={TRIO_STYLES}>
-        <TextField
-          label={COPY.lengthM}
-          {...venueText(editor, row, "lengthM")}
-          inputMode="decimal"
-        />
-        <TextField label={COPY.widthM} {...venueText(editor, row, "widthM")} inputMode="decimal" />
-        <TextField
-          label={COPY.ceilingHeightM}
-          {...venueText(editor, row, "ceilingHeightM")}
-          inputMode="decimal"
-        />
-      </div>
-    </>
-  );
-}
-
-/** What the venue is: its name, setting (which can be cleared), type and area. */
+/** The venue's name, and its setting, which can be cleared. */
 function Basics({ editor, row }: RowProps) {
   return (
     <>
@@ -140,23 +100,65 @@ function Basics({ editor, row }: RowProps) {
           withVenue(fields, row.rowId, (venue) => ({ ...venue, setting })),
         )}
       />
-      <div className={PAIR_STYLES}>
-        <SelectField
-          label={COPY.venueType}
-          options={VENUE_TYPES}
-          placeholder={COMMON.choose}
-          {...venueText(editor, row, "venueType")}
+    </>
+  );
+}
+
+/** Its length and width in metres, then how many guests it takes, seated and standing. */
+function Sizes({ editor, row }: RowProps) {
+  return (
+    <>
+      <div className={SHORT_PAIR_STYLES}>
+        <TextField
+          label={COPY.lengthM}
+          {...venueText(editor, row, "lengthM")}
+          inputMode="decimal"
         />
-        <AreaOf editor={editor} row={row} area="area" />
+        <TextField label={COPY.widthM} {...venueText(editor, row, "widthM")} inputMode="decimal" />
+      </div>
+      <div className={PAIR_STYLES}>
+        <TextField
+          label={COPY.seated}
+          help={COPY.capacityHelp}
+          {...venueText(editor, row, "seated")}
+          inputMode="numeric"
+        />
+        <TextField
+          label={COPY.floating}
+          help={COPY.capacityHelp}
+          {...venueText(editor, row, "floating")}
+          inputMode="numeric"
+        />
       </div>
     </>
   );
 }
 
+/** The rest of what it is: guests in rows, its ceiling, its type and its area. */
+function Particulars({ editor, row }: RowProps) {
+  return (
+    <div className={PAIR_STYLES}>
+      <TextField label={COPY.theatre} {...venueText(editor, row, "theatre")} inputMode="numeric" />
+      <TextField
+        label={COPY.ceilingHeightM}
+        {...venueText(editor, row, "ceilingHeightM")}
+        inputMode="decimal"
+      />
+      <SelectField
+        label={COPY.venueType}
+        options={VENUE_TYPES}
+        placeholder={COMMON.choose}
+        {...venueText(editor, row, "venueType")}
+      />
+      <AreaOf editor={editor} row={row} area="area" />
+    </div>
+  );
+}
+
 /**
- * One venue (plan §5.1's venue table and the new questions; D-190 §2): its name, setting, type, area,
- * capacities (seated and floating each a number or a range), other layouts, dimensions, pre-function area
- * and notes.
+ * One venue (plan §5.1's venue table and the new questions; D-190 §2; AHotelVenue): its name, setting,
+ * length and width, capacities (seated and floating each a number or a range), ceiling, type and area, other
+ * layouts, pre-function area and notes.
  *
  *   <VenueRow editor={editor} row={row} layoutsMax={draft.caps.otherLayoutsPerVenue} />
  */
@@ -165,6 +167,7 @@ export function VenueRow({ editor, row, layoutsMax }: RowProps & { readonly layo
     <>
       <Basics editor={editor} row={row} />
       <Sizes editor={editor} row={row} />
+      <Particulars editor={editor} row={row} />
       <VenueLayouts editor={editor} venue={row} max={layoutsMax} />
       <AreaOf editor={editor} row={row} area="prefunction" />
       <TextAreaField label={COPY.notes} rows={3} {...venueText(editor, row, "notes")} />

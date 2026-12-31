@@ -1,4 +1,4 @@
-import { buttonLabelStyles, buttonStyles, cn } from "@ampm/ui/styles";
+import { buttonLabelStyles, buttonStyles } from "@ampm/ui/styles";
 
 export interface ClearButtonProps {
   readonly label: string;
@@ -9,7 +9,7 @@ export interface ClearButtonProps {
 }
 
 /**
- * Takes a one-of choice back to no answer, which its radios alone cannot do.
+ * Takes a one-of choice back to no answer, which its radios alone cannot do: quiet underlined words beside the pills.
  *
  *   <ClearButton label="We don’t know yet" legendId="arrival-legend" onClear={clear} />
  */
@@ -19,9 +19,9 @@ export function ClearButton({ label, legendId, onClear }: ClearButtonProps) {
       type="button"
       onClick={onClear}
       aria-describedby={legendId}
-      className={cn(buttonStyles({ variant: "ghost", size: "sm" }), "self-start")}
+      className={buttonStyles({ variant: "link", size: "sm" })}
     >
-      <span className={buttonLabelStyles({ variant: "ghost", size: "sm" })}>{label}</span>
+      <span className={buttonLabelStyles({ variant: "link", size: "sm" })}>{label}</span>
     </button>
   );
 }

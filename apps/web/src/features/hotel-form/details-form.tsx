@@ -131,7 +131,7 @@ function SendButton({
  */
 export function DetailsForm(props: DetailsFormProps) {
   const { claim, errors, notice, helpContact, siteKey, isSending, onChange, onSend } = props;
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION, theme: "light" });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION });
   return (
     <form
       noValidate
@@ -139,7 +139,7 @@ export function DetailsForm(props: DetailsFormProps) {
         event.preventDefault();
         onSend(botCheck);
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       {notice ? <FormNotice notice={notice} /> : null}
       <IdentityFields claim={claim} errors={errors} onChange={onChange} />

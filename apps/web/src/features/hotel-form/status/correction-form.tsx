@@ -6,7 +6,7 @@ import { BotCheckField, botCheckStatusId } from "@/components/bot-check/bot-chec
 import { useBotCheck, type BotCheckControl } from "@/components/bot-check/use-bot-check";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
-import { formCardStyles } from "../form-card.styles";
+import { formPanelStyles } from "../form-card.styles";
 import { FormButton } from "../form-parts";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { STATUS_COPY } from "./status-copy";
@@ -20,7 +20,7 @@ export const CORRECTION_HEADING_ID = "hf-correction-heading";
 /** The correction's bot check; its status line describes Send. */
 const CORRECTION_BOT_CHECK_ID = "hf-correction-bot-check";
 
-/** What happened to the last Send: sent in peacock, refused in gold, a wait counted down. */
+/** What happened to the last Send: sent or refused, a wait counted down. */
 function CorrectionNotice({ notice }: { readonly notice: Correction["notice"] }) {
   if (notice === null) return null;
   return (
@@ -28,7 +28,7 @@ function CorrectionNotice({ notice }: { readonly notice: Correction["notice"] })
       id="hf-correction-notice"
       shown={notice.shown}
       message={notice.message}
-      tone={notice.kind === "done" ? "peacock" : "gold"}
+      look={notice.kind === "done" ? "done" : "needs"}
     >
       {notice.kind === "wait" ? <WaitLeft retryAt={notice.retryAt} words={COPY.waitLeft} /> : null}
     </FocusNotice>
@@ -81,10 +81,7 @@ function CorrectionFields({
  *   <CorrectionForm site={site} />
  */
 export function CorrectionForm({ site }: { readonly site: HotelFormSite }) {
-  const botCheck = useBotCheck(site.siteKey, {
-    action: HOTEL_FORM_CORRECTION_ACTION,
-    theme: "light",
-  });
+  const botCheck = useBotCheck(site.siteKey, { action: HOTEL_FORM_CORRECTION_ACTION });
   const correction = useCorrection(site, botCheck);
   return (
     <form
@@ -94,7 +91,7 @@ export function CorrectionForm({ site }: { readonly site: HotelFormSite }) {
         event.preventDefault();
         correction.send();
       }}
-      className={cn(formCardStyles, "gap-4.5")}
+      className={cn(formPanelStyles, "gap-5")}
     >
       <h2
         id={CORRECTION_HEADING_ID}

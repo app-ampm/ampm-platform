@@ -61,7 +61,7 @@ function FieldPrefix({ text }: { readonly text: string }) {
 }
 
 /**
- * A labelled input (festival-night.md §5, Input): cream with a line round it, a heavier line while
+ * A labelled input (dusk.md §4, Input): cream with a line round it, a heavier line while
  * focused, the alert colour on the line and the words under it when invalid. Other input attributes (type,
  * autoComplete, inputMode, placeholder) pass through to the input.
  *

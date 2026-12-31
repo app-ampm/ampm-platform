@@ -144,7 +144,6 @@ describe("HF-02, Your details", () => {
     expect(html).toContain("<summary");
     expect(vi.mocked(useBotCheck)).toHaveBeenCalledWith(expect.any(String), {
       action: "hf_code",
-      theme: "light",
     });
     expect(html).toContain('<div id="hf-bot-check"');
   });

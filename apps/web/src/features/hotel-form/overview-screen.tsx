@@ -1,23 +1,18 @@
-import {
-  HOTEL_FORM_SECTION_KEYS,
-  formatDay,
-  hotelFormStateOf,
-  type HotelFormDraftSections,
-  type HotelFormMe,
-} from "@ampm/core";
+import { formatDay, hotelFormStateOf, type HotelFormDraftView, type HotelFormMe } from "@ampm/core";
+import { cn } from "@ampm/ui/styles";
 
-import { FormButton, FormNotice, QuietLine } from "./form-parts";
+import { columnsStyles, mainColumnStyles, sideColumnStyles } from "./form-card.styles";
+import { FormButton, FormNotice } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
-import { lastSavedLine, lastSavedSection } from "./last-saved";
 import { LoadingStep } from "./loading-step";
+import { OverviewCard } from "./overview-card";
 import { OVERVIEW_COPY } from "./overview-copy";
 import { Helpers } from "./overview-helpers";
-import { CheckAndSend, NextAction, RequestBanner, StaffNote, StatusRow } from "./overview-parts";
-import { OverviewProgress } from "./overview-progress";
+import { CheckAndSend, StatusRow } from "./overview-parts";
 import { OverviewSections } from "./overview-sections";
-import { QuickStart } from "./quick-start";
+import { QuickStart, StaffNote, WhoSees } from "./overview-side";
 import { ReverifyPage, ReverifyPanel, reverifyOf, useFocusAfterPanel } from "./reverify-panel";
-import { doneSectionsOf } from "./section-status";
+import { SECTIONS_COPY } from "./sections-copy";
 import type { HeldSections } from "./sections/held-sections";
 import { SignOutButton } from "./sign-out-button";
 import { StepShell } from "./step-shell";
@@ -38,32 +33,61 @@ export interface OverviewScreenProps {
   readonly sections?: HeldSections | undefined;
 }
 
-/** "3 of 7 sections done. Last saved by you today at 11:42.", once the sections are read. */
-function progressLine(sections: HotelFormDraftSections): string {
-  const done = OVERVIEW_COPY.sections.progress(
-    doneSectionsOf(sections),
-    HOTEL_FORM_SECTION_KEYS.length,
-  );
-  const latest = lastSavedSection(sections);
-  const saved = latest === null ? null : lastSavedLine(latest);
-  return saved === null ? `${done}.` : `${done}. ${saved}.`;
+/** Under the request's name: what the form is and how long it takes, and until when the link works. */
+function leadOf(me: HotelFormMe, draft: HotelFormDraftView | undefined): string {
+  const { status, expiresAt } = me.request;
+  const day = formatDay(expiresAt);
+  if (hotelFormStateOf(status) !== "ready") return HOTEL_FORM_COPY.linkUntil(day);
+  return draft?.request.kind === "refresh"
+    ? `${SECTIONS_COPY.refresh.lead} ${HOTEL_FORM_COPY.linkUntil(day)}`
+    : OVERVIEW_COPY.lead(day);
 }
 
-/** What stands beside the sections at a desk, under them on a phone: who, what AMPM said, and the way out. */
+/** Beside the sections at a desk, over them on a phone: the ivory card, AMPM's note, and two short helps. */
 function OverviewAside({
+  flow,
+  me,
+}: Pick<OverviewScreenProps, "flow"> & { readonly me: HotelFormMe }) {
+  const { request } = me;
+  return (
+    <div className={cn(sideColumnStyles, "lg:order-last")}>
+      <OverviewCard status={request.status} draft={flow.draft.data} />
+      {request.staffNote ? <StaffNote note={request.staffNote} /> : null}
+      {hotelFormStateOf(request.status) === "ready" ? (
+        <>
+          <QuickStart />
+          <WhoSees />
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** The sections, the check, then who is helping, the person's own details and the way out. */
+function OverviewMain({
   flow,
   me,
   sections,
 }: Pick<OverviewScreenProps, "flow" | "sections"> & { readonly me: HotelFormMe }) {
   const { person, request } = me;
-  const state = hotelFormStateOf(request.status);
+  const draft = flow.draft.data;
   return (
-    <div className="flex min-w-0 flex-col gap-4.5 lg:w-80 lg:shrink-0">
-      {request.staffNote ? <StaffNote note={request.staffNote} /> : null}
-      {flow.draft.data ? <Helpers contributors={flow.draft.data.contributors} /> : null}
-      {state === "ready" ? <QuickStart /> : null}
-      <YourDetails person={person} canEdit={state !== "status_only"} onSave={flow.saveDetails} />
-      <SignOutButton flow={flow} sections={sections} />
+    <div className={mainColumnStyles}>
+      <div className="flex min-w-0 flex-col gap-7">
+        <OverviewSections draft={flow.draft} sections={sections} />
+        {draft ? <CheckAndSend status={request.status} sections={draft.sections} /> : null}
+      </div>
+      <div className="grid gap-9 md:grid-cols-2 md:gap-x-9">
+        {draft ? <Helpers contributors={draft.contributors} /> : null}
+        <div className="flex min-w-0 flex-col items-start gap-6">
+          <YourDetails
+            person={person}
+            canEdit={hotelFormStateOf(request.status) !== "status_only"}
+            onSave={flow.saveDetails}
+          />
+          <SignOutButton flow={flow} sections={sections} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -79,41 +103,32 @@ function Overview({
 }) {
   const { request } = me;
   const identity = reverifyOf(flow);
-  const draft = flow.draft.data;
   useFocusAfterPanel(identity !== null, BACK_AFTER_PANEL, OVERVIEW_HEADING_ID);
   return (
     <StepShell
       headingId={OVERVIEW_HEADING_ID}
       title={request.displayLabel ?? COPY.defaultTitle}
-      lead={draft ? progressLine(draft.sections) : undefined}
-      beside={<NextAction status={request.status} sections={draft?.sections} />}
+      lead={leadOf(me, flow.draft.data)}
+      under={<StatusRow status={request.status} />}
       layout="page"
     >
       {identity ? <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} /> : null}
-      {draft ? <OverviewProgress sections={draft.sections} /> : null}
-      <StatusRow status={request.status}>
-        <QuietLine>{HOTEL_FORM_COPY.linkUntil(formatDay(request.expiresAt))}</QuietLine>
-      </StatusRow>
-      <RequestBanner status={request.status} request={draft?.request} />
-      <div className="flex min-w-0 flex-col gap-4.5 lg:flex-row lg:items-start lg:gap-5.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-4.5">
-          <OverviewSections draft={flow.draft} sections={sections} />
-          {draft ? <CheckAndSend status={request.status} sections={draft.sections} /> : null}
-        </div>
-        <OverviewAside flow={flow} me={me} sections={sections} />
+      <div className={columnsStyles}>
+        <OverviewAside flow={flow} me={me} />
+        <OverviewMain flow={flow} me={me} sections={sections} />
       </div>
     </StepShell>
   );
 }
 
 /**
- * HF-04, the overview (D-190 §5; plan §4.4 and §8; Hotel-2-Overview), where signing in lands: AMPM's
- * label, how far the form has got and the way on; the request's status, a changes-requested or locked
- * banner; the seven sections with their status; beside them AMPM's note, who else is helping, "Short on
- * time?", your own details with Edit, and Sign out (which asks first while a section has changes not saved
- * yet). A refused
- * session asks for a new code in place at the top, everything below kept as it was; with no request to
- * show yet, the new code is the page.
+ * HF-04, the overview (D-190 §5; plan §4.4 and §8; AHotelForm), where signing in lands: AMPM's label, large,
+ * what the form is and the request's status; the ivory card with what AMPM asks, how far the form has got and
+ * the way on; AMPM's note, "Short on time?" and who sees the answers; the seven sections with their status;
+ * then who else is helping, your own details with Edit, and Sign out (which asks first while a section has
+ * changes not saved yet). At a desk the card and its panels stand beside the sections. A refused session asks
+ * for a new code in place at the top, everything below kept as it was; with no request to show yet, the new
+ * code is the page.
  *
  *   <OverviewScreen flow={flow} siteKey={siteKey} />
  */

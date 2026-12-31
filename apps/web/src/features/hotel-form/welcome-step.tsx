@@ -1,10 +1,12 @@
 import { formatDay } from "@ampm/core";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { textStyles } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 
 import type { OpenedLink, StepNotice } from "./flow";
 import { FormButton, FormNotice, HelpLine, QuietLine } from "./form-parts";
+import { ruledListStyles } from "./form-card.styles";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
+import { NoticeBox } from "./notice-box";
 import { PrivacyNoticeDisclosure } from "./privacy-notice-disclosure";
 import { StepShell } from "./step-shell";
 
@@ -26,23 +28,18 @@ function StateLine({ link }: { readonly link: OpenedLink | null }) {
   const text =
     link.state === "locked" ? COPY.locked : COPY.statusOnly(formatDay(link.expiresAt ?? ""));
   return (
-    <p
-      className={cn(
-        calloutStyles({ look: "good" }),
-        textStyles({ variant: "body", tone: "primary" }),
-      )}
-    >
-      {text}
-    </p>
+    <NoticeBox look="done">
+      <p className={textStyles({ variant: "body", tone: "primary" })}>{text}</p>
+    </NoticeBox>
   );
 }
 
-/** How the form works, as three short facts, each behind a tick (Hotel-1-Start). */
+/** How the form works, as three short facts, each behind a tick on its own ruled row. */
 function Facts() {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className={ruledListStyles}>
       {COPY.facts.map((fact) => (
-        <li key={fact} className="flex flex-row items-start gap-3">
+        <li key={fact} className="flex flex-row items-start gap-3.5 border-t border-subtle py-4">
           <SiteIcon name="check" className="mt-0.5 text-accent" />
           <span className={textStyles({ variant: "body", tone: "primary" })}>{fact}</span>
         </li>

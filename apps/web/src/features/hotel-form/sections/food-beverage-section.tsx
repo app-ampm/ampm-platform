@@ -4,7 +4,7 @@ import { ChipGroupField, ChoiceSegments } from "@ampm/web-forms";
 import { FileSlot } from "../files/file-slot";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { choiceField, textField } from "./bindings";
-import { FieldCard } from "./field-card";
+import { FieldPart } from "./field-group";
 import { withField, type YesNo } from "./field-values";
 import { FOOD_FACTS, foodId, type FoodBeverageFields, type FoodFact } from "./food-beverage.form";
 import { COMMON_FIELDS_COPY as COMMON, FOOD_FIELDS_COPY as COPY } from "./section-fields-copy";
@@ -41,19 +41,19 @@ interface SectionProps {
   readonly draft: HotelFormDraftView;
 }
 
-/** Upload fields 2 and 3, the menus, then the dining photos (D-197), each on a card of its own. */
+/** Upload fields 2 and 3, the menus, then the dining photos (D-197), each a part of its own. */
 function FoodUploads({ site, draft }: Omit<SectionProps, "editor">) {
   return (
     <>
-      <FieldCard>
+      <FieldPart>
         <FileSlot site={site} draft={draft} place={{ slot: "food_menu", rowId: null }} />
-      </FieldCard>
-      <FieldCard>
+      </FieldPart>
+      <FieldPart>
         <FileSlot site={site} draft={draft} place={{ slot: "beverage_menu", rowId: null }} />
-      </FieldCard>
-      <FieldCard>
+      </FieldPart>
+      <FieldPart>
         <FileSlot site={site} draft={draft} place={{ slot: "photo_dining", rowId: null }} />
-      </FieldCard>
+      </FieldPart>
     </>
   );
 }
@@ -72,7 +72,7 @@ export function FoodBeverageSection({ editor, site, draft }: SectionProps) {
   const otherId = foodId("cuisinesOther");
   return (
     <>
-      <FieldCard>
+      <FieldPart>
         <ChipGroupField
           id={foodId("cuisines")}
           legend={COPY.cuisines}
@@ -96,7 +96,7 @@ export function FoodBeverageSection({ editor, site, draft }: SectionProps) {
         {FOOD_FACTS.map((fact) => (
           <Fact key={fact} editor={editor} fact={fact} />
         ))}
-      </FieldCard>
+      </FieldPart>
       <FoodUploads site={site} draft={draft} />
     </>
   );

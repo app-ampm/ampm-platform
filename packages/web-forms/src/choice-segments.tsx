@@ -56,6 +56,9 @@ export interface ChoiceSegmentsProps {
   readonly className?: string | undefined;
 }
 
+/** The pills and Clear on one line where both fit, Clear under them where not. */
+const CLEARABLE_ROW = "flex flex-row flex-wrap items-center gap-x-4 gap-y-1";
+
 interface ChoiceSegmentProps extends Pick<ChoiceSegmentsProps, "name" | "onChange" | "required"> {
   readonly option: ChoiceOption;
   readonly isChecked: boolean;
@@ -157,6 +160,18 @@ export function ChoiceSegments(props: ChoiceSegmentsProps) {
     onChange({ target: { value: "" } });
     firstRadio.current?.focus();
   };
+  const pills = (
+    <div className={choiceTrackStyles(look)}>
+      {options.map((option, index) => (
+        <ChoiceSegment
+          key={option.value}
+          {...{ name, option, look, onChange, describedBy, required }}
+          isChecked={option.value === value}
+          inputRef={index === 0 ? firstRadio : undefined}
+        />
+      ))}
+    </div>
+  );
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
       <legend id={legendId} className={isLegendHidden ? "sr-only" : cn(fieldLabelStyles, "mb-2")}>
@@ -165,19 +180,16 @@ export function ChoiceSegments(props: ChoiceSegmentsProps) {
       {description && description.length > 0 ? (
         <ChoiceDescription id={`${name}-description`} paragraphs={description} />
       ) : null}
-      <div className={choiceTrackStyles(look)}>
-        {options.map((option, index) => (
-          <ChoiceSegment
-            key={option.value}
-            {...{ name, option, look, onChange, describedBy, required }}
-            isChecked={option.value === value}
-            inputRef={index === 0 ? firstRadio : undefined}
-          />
-        ))}
-      </div>
-      {clearLabel !== undefined && legendId !== undefined && value !== "" && !isReadOnly ? (
-        <ClearButton label={clearLabel} legendId={legendId} onClear={clear} />
-      ) : null}
+      {clearLabel === undefined || legendId === undefined ? (
+        pills
+      ) : (
+        <div className={CLEARABLE_ROW}>
+          {pills}
+          {value === "" || isReadOnly ? null : (
+            <ClearButton label={clearLabel} legendId={legendId} onClear={clear} />
+          )}
+        </div>
+      )}
       <FieldMessage id={name} error={error} help={help} />
     </fieldset>
   );
