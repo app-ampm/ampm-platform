@@ -35,7 +35,8 @@ describe("settingsGroups", () => {
     expect(pages.map(({ href }) => href)).toEqual(
       expect.arrayContaining(ALWAYS.map(({ href }) => href)),
     );
-    expect(pages).toHaveLength(ALWAYS.length + 2);
+    // Theirs too: the account, the notices and Help.
+    expect(pages).toHaveLength(ALWAYS.length + 3);
     expect(pages.map(({ label }) => label)).toContain("Message texts");
     expect(pages.every(({ subtitle }) => subtitle.length > 0)).toBe(true);
   });

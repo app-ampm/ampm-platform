@@ -61,6 +61,7 @@ describe("no page out of reach", () => {
       // The Menu's own rows: the person's account is the Menu itself.
       "/account",
       "/account/notifications",
+      "/help",
     ]);
     expect(all.filter((page) => !reached.has(page))).toEqual([]);
   });
@@ -205,11 +206,12 @@ describe("the settings", () => {
     expect(placeLink(ADMIN, settings(ADMIN), WINDOWS.desktop)).toBe("/account");
   });
 
-  it("are a row of two for anyone else", () => {
+  it("are a row of three for anyone else", () => {
     expect(placeLink(MANAGER, settings(MANAGER), WINDOWS.laptop)).toBe("/account");
     expect(labels(at(MANAGER, "/account", WINDOWS.laptop).pages)).toEqual([
       "Your account",
       "Notifications",
+      "Help",
     ]);
   });
 });

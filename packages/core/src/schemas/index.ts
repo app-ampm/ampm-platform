@@ -22,6 +22,7 @@ export * from "./legal-documents"; // the legal texts the Super Admin publishes 
 export * from "./health";
 export * from "./staff-users";
 export * from "./identity";
+export * from "./welcome"; // a new colleague's welcome, put away (D-476)
 export * from "./notification";
 export * from "./notification-preferences";
 export * from "./push-device";

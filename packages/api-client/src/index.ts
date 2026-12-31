@@ -18,6 +18,7 @@ export * from "./kept"; // what a phone keeps and does without a signal (D-412, 
 export { useMediaUrl } from "./hooks/use-media-url";
 export type { TakenPicture } from "./picture-bytes"; // a photo that was just taken or picked
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
+export { usePutWelcomeAway } from "./hooks/use-put-welcome-away"; // a new colleague's welcome (D-476)
 export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)
 export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
@@ -290,16 +291,7 @@ export {
   useUpdateProposal,
 } from "./hooks/use-staff-proposals";
 export * from "./hooks/use-staff-site-visits";
-export {
-  STAFF_MILESTONES_QUERY_KEY,
-  staffMilestonesQueryKey,
-  useCreateBookingMilestone,
-  useAttachMilestoneContract,
-  useMilestoneContractLink,
-  useStaffBookingMilestones,
-  useTransitionBookingMilestone,
-  useUpdateBookingMilestone,
-} from "./hooks/use-staff-booking-milestones";
+export * from "./hooks/use-staff-booking-milestones";
 export {
   AGREEMENT_WAITING_REFRESH_MS,
   STAFF_SERVICE_AGREEMENTS_QUERY_KEY,

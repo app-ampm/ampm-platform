@@ -31,6 +31,8 @@ export interface StaffPrincipal extends UserPrincipalBase {
    * out: `/me` hands them to the app, which compiles them as the server did (D-164).
    */
   readonly customCapabilities?: readonly string[] | undefined;
+  /** Whether their welcome still stands on their Home (D-476). For `/me`. */
+  readonly isNewHere?: boolean | undefined;
 }
 
 export interface ClientPrincipal extends UserPrincipalBase {

@@ -20,6 +20,8 @@ const PREFERENCES: MoreLink = {
   href: "/account/notification-preferences",
   icon: "sliders",
 };
+/** The team's own page of what is where (D-476). */
+export const HELP: MoreLink = { title: "Help", href: "/help", icon: "help" };
 const SETTINGS: MoreLink = { title: "Settings", href: ADMIN_CONSOLE, icon: "settings" };
 const LEGAL: readonly MoreLink[] = [
   { title: "Privacy notice", url: PRIVACY_URL, icon: "shield-check" },

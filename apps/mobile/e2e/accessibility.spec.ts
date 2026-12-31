@@ -12,6 +12,7 @@ import { open } from "./support/portal";
 const PAGES: Readonly<Record<Person | "visitor", readonly string[]>> = {
   visitor: ["/sign-in", "/forgot-password", "/demo", "/no-such-page"],
   newcomer: ["/home"],
+  colleague: ["/home", "/help"],
   admin: [
     ...["/home", "/inbox", "/tasks", "/chat", "/account", "/account/notifications"],
     ...["/admin", "/admin/users", "/admin/roles", "/admin/configuration", "/admin/audit"],

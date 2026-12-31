@@ -14,6 +14,7 @@ export { StaffUserDetailScreen } from "@/features/admin/staff-user-detail-screen
 export { StaffUsersScreen } from "@/features/admin/staff-users-screen";
 export { DeveloperScreen } from "@/features/developer/developer-screen";
 export { GuestDataScreen } from "@/features/guest-data/guest-data-screen";
+export { HelpScreen } from "@/features/help/help-screen";
 export { BooksScreen } from "@/features/books/books-screen";
 export { FinanceScreen } from "@/features/finance/finance-screen";
 export { ReconciliationScreen } from "@/features/finance/reconciliation-screen";

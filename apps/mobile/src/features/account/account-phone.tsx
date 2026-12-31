@@ -1,9 +1,8 @@
-import { listInWords, type MeResponse } from "@ampm/core";
+import type { MeResponse } from "@ampm/core";
 import { Text } from "@ampm/ui";
 
 import { SentCard } from "@/features/day-phone/sent-card";
-import { otherStaffAreas } from "@/navigation/staff-areas";
-import { otherStaffPlaces } from "@/navigation/staff-places";
+import { missingAreas } from "@/features/help/help.format";
 import { hasTeamLook } from "@/navigation/team-look";
 import { SignOutButton } from "@/navigation/sign-out-button";
 
@@ -12,20 +11,13 @@ import { PersonHeading } from "./person-heading";
 import { PlaceTiles } from "./place-tiles";
 import {
   accountLinks,
+  HELP,
   useClientLinks,
   useNoticesLinks,
   usePlanLink,
   useStaffLinks,
 } from "./use-more-links";
 import { WeddingsCard } from "./weddings-card";
-
-/** "Hotels, Finance and reports aren’t part of your role.", so a missing area is an answer, not a bug. */
-function missingAreas(me: MeResponse): string | null {
-  const others = hasTeamLook(me) ? otherStaffPlaces(me) : otherStaffAreas(me);
-  const labels = others.map(({ label }) => label);
-  if (labels.length === 0) return null;
-  return `${listInWords(labels)} ${labels.length === 1 ? "isn’t" : "aren’t"} part of your role.`;
-}
 
 function ClientPages({ me }: { readonly me: MeResponse }) {
   return (
@@ -55,7 +47,7 @@ function StaffPages({ me }: { readonly me: MeResponse }) {
   return (
     <>
       {hasTeamLook(me) ? <PlaceLinks me={me} /> : <AreaLinks me={me} />}
-      <MoreLinks links={accountLinks()} />
+      <MoreLinks links={[HELP, ...accountLinks()]} />
       {/* The new menu lists the weddings by name; the card has only the role in each. */}
       {hasTeamLook(me) ? null : <WeddingsCard memberships={me.memberships} />}
       {missing ? (

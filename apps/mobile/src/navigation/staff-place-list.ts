@@ -44,6 +44,7 @@ export interface StaffPlace {
 const SETTINGS_PAGES: readonly PlacePage[] = [
   { label: "Your account", href: "/account", group: "You" },
   { label: "Notifications", href: "/account/notifications", group: "You" },
+  { label: "Help", href: "/help", group: "You" },
   { label: "People", href: "/admin/users", group: "Your team" },
   { label: "Roles", href: "/admin/roles", group: "Your team" },
   { label: "Rules", href: "/admin/configuration", group: "How AMPM works" },

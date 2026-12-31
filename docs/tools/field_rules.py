@@ -38,6 +38,7 @@ TABLES["users"] = T(
     totp_secret_enc=F(editor=SYS, visibility="SECRET", validation="AES-256-GCM under AUTH_ENCRYPTION_KEY"),
     totp_pending_enc=F(editor=SYS, visibility="SECRET", automation="Cleared when the authenticator is confirmed"),
     failed_codes=F(editor=SYS, automation="Twenty wrong codes in a row lock the account; only a correct code clears it"),
+    welcomed_at=F(editor=SYS, automation="The welcome on a new colleague's Home goes, on every device (D-476)"),
 )
 TABLES["roles"] = T("Configuration", "SA", required=["role_key", "name"],
                     is_system=F(automation="System roles cannot be deleted or renamed"))

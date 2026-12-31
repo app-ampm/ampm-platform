@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { AppLogger } from "../common/logger.service.js";
 import { ownCaches } from "../common/shared-cache/testing.js";
 import type { Env } from "../env.js";
+import { identity, record } from "./principal.fixtures.js";
 import {
   PrincipalRepository,
   type PrincipalRecord,
@@ -68,29 +69,6 @@ const env = (dynamicRoles: boolean): Env => ({ DYNAMIC_ROLES: dynamicRoles }) as
 const logger = { warn: () => undefined } as unknown as AppLogger;
 const service = (repo: FakeRepository, dynamicRoles = false) =>
   new PrincipalService(repo, env(dynamicRoles), logger, ownCaches());
-
-const identity = (subject: string) => ({
-  subject,
-  provider: "local" as const,
-  tokenId: "jti-test",
-  expiresAt: new Date("2026-11-30T00:00:00.000Z"),
-  email: null,
-  phone: null,
-  browserMark: null,
-});
-
-const record = (overrides: Partial<PrincipalRecord>): PrincipalRecord => ({
-  id: "0192f3a0-7d3e-7b1a-9c2f-000000000001",
-  userType: "staff",
-  name: "Asha",
-  email: "admin@example.com",
-  phone: null,
-  status: "active",
-  lastLoginAt: null,
-  roles: [{ roleKey: "super_admin", roleId: "r-sa", name: "Super Admin", isSystem: true }],
-  memberships: [],
-  ...overrides,
-});
 
 describe("PrincipalService", () => {
   it("turns a staff record into a staff principal with role codes", async () => {

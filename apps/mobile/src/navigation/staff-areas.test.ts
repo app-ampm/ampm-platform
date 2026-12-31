@@ -167,7 +167,7 @@ describe("the pages inside an area", () => {
   });
 
   it("keeps the admin pages for whoever runs the platform", () => {
-    expect(pagesOf(["SM"], "settings")).toEqual(["Your account", "Notifications"]);
+    expect(pagesOf(["SM"], "settings")).toEqual(["Your account", "Notifications", "Help"]);
     expect(pagesOf(["SA"], "settings")).toEqual(expect.arrayContaining(["People", "History"]));
   });
 });

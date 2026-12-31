@@ -25,6 +25,8 @@ export interface PrincipalRecord {
   readonly phone: string | null;
   readonly status: "invited" | "active" | "disabled" | "locked";
   readonly lastLoginAt: Date | null;
+  /** When they put their welcome away; null until then (D-476). */
+  readonly welcomedAt: Date | null;
   readonly roles: readonly PrincipalRole[];
   readonly memberships: readonly {
     readonly projectId: string;
@@ -98,6 +100,7 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
       phone: user.phone,
       status: user.status,
       lastLoginAt: user.lastLoginAt,
+      welcomedAt: user.welcomedAt,
       roles: user.roles.map((entry) => ({
         roleKey: entry.role.roleKey,
         roleId: entry.role.id,

@@ -112,7 +112,8 @@ export type CustomRoleRef = z.infer<typeof customRoleRef>;
  * and for clients and demo users; they default to empty so a response without them still parses.
  *
  * `features` names the parts of AMPM that are switched on (`feature.flags`) and that the app must know of
- * to show their menu entries (D-306); left out, none are.
+ * to show their menu entries (D-306); left out, none are. `needsWelcome` is there for a new colleague until they put
+ * their welcome away (`POST /me/welcome`, D-476).
  *
  * @example
  * return meResponse.parse({ principal, roles, customRoles, customCapabilities, ...rest });
@@ -136,5 +137,6 @@ export const meResponse = z.object({
   memberships: z.array(membership),
   entitlements,
   isDemo: z.boolean(),
+  needsWelcome: z.boolean().optional(),
 });
 export type MeResponse = z.infer<typeof meResponse>;

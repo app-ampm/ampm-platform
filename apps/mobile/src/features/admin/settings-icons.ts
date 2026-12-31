@@ -4,6 +4,7 @@ import type { IconName } from "@ampm/ui";
 const ICONS: Readonly<Record<string, IconName>> = {
   account: "user",
   "account-notifications": "bell",
+  help: "help",
   users: "users",
   roles: "shield-check",
   configuration: "sliders",
