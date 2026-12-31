@@ -5,28 +5,28 @@ import { Button } from "@ampm/ui";
 import { usePageLink } from "@/navigation/use-page-link";
 
 export interface ReportOpenProps {
-  /** The report's own name, since what a card is titled with changes with its numbers. */
+  /** The report's own name, since what its part is titled with changes with its numbers. */
   readonly title: string;
   readonly href: Href;
   readonly testID: string;
 }
 
 /**
- * The button that opens a report from its card.
+ * The way to a whole report, at the right of its finding.
  *
- *   <Panel title="…" trailing={<ReportOpen title="What families pay" href={href} testID="…" />}>…</Panel>
+ *   <Section title="…" trailing={<ReportOpen title="What families pay" href={href} testID="…" />}>…</Section>
  */
 export function ReportOpen({ title, href, testID }: ReportOpenProps) {
   const link = usePageLink();
   return (
     <Button
-      variant="secondary"
+      variant="link"
       size="sm"
       {...link(href)}
       accessibilityLabel={`Open the report: ${title}`}
       testID={testID}
     >
-      Open
+      Open the report
     </Button>
   );
 }

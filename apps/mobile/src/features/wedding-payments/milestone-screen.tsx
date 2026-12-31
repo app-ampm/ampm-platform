@@ -2,29 +2,29 @@ import { useState, type ReactNode } from "react";
 
 import { useReceivePayment, useWeddingPayments } from "@ampm/api-client";
 import type { PaymentMilestone, WeddingPayments, WeddingProjectStaffView } from "@ampm/core";
-import {
-  Columns,
-  EmptyState,
-  InternalPanel,
-  QueryErrorState,
-  Stack,
-  Text,
-  useLayoutAt,
-} from "@ampm/ui";
+import { EmptyState, InternalPanel, QueryErrorState, Text } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
+import { priceText } from "@/features/wedding-budget/budget.format";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { PartLoading, WeddingPartScreen } from "@/features/weddings/wedding-part-screen";
 import { weddingPaymentsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { InvoiceSheet } from "./invoice-sheet";
 import { MilestoneAskSheet } from "./milestone-ask-sheet";
-import { MilestoneHeading, type MilestoneOpening } from "./milestone-heading";
+import {
+  MilestoneActions,
+  MilestoneHeading,
+  type MilestoneOpening,
+  type StepsProps,
+} from "./milestone-heading";
 import { MilestoneInvoice } from "./milestone-invoice";
 import { MilestoneMoney } from "./milestone-money";
 import { MilestoneSheet } from "./milestone-sheet";
 import { milestoneRights } from "./milestone-steps";
 import { MoneyMovedSheet } from "./money-moved-sheet";
-import { MILESTONE_NOT_FOUND, owedOn } from "./payments.format";
+import { MILESTONE_NOT_FOUND, owedOn, THE_REST } from "./payments.format";
 import { usePaymentPermissions } from "./use-payment-permissions";
 
 const SIGN_IN = "Sign in to view this milestone";
@@ -72,39 +72,24 @@ function MilestoneSheets({ wedding, milestone, opening, onClose }: OpeningProps)
 function InvoiceNotes({ notes }: { readonly notes: string | null }) {
   if (notes === null) return null;
   return (
-    <InternalPanel testID="milestone-notes">
+    <InternalPanel className="gap-2 md:p-6" testID="milestone-notes">
       <Text variant="label">Notes on the invoice</Text>
-      <Text>{notes}</Text>
+      <Text className="text-md">{notes}</Text>
     </InternalPanel>
   );
 }
 
-interface LayoutProps {
-  readonly heading: ReactNode;
-  readonly invoice: ReactNode;
-  readonly money: ReactNode;
-}
-
-/** The invoice beside the rest at a desk, and straight after the heading on a phone. */
-function MilestoneLayout({ heading, invoice, money }: LayoutProps) {
-  const isWide = useLayoutAt("lg");
-  if (!isWide) {
-    return (
-      <Stack gap={4.5}>
-        {heading}
-        {invoice}
-        {money}
-      </Stack>
-    );
-  }
+/** Its amount heads the page, with what it is for and what comes next. */
+function MilestoneHead({ wedding, ...steps }: { wedding: WeddingProjectStaffView } & StepsProps) {
+  const { amount, name } = steps.milestone;
   return (
-    <Columns ratios={[3, 2]} gap={4.5} align="start">
-      <Stack gap={4.5}>
-        {heading}
-        {money}
-      </Stack>
-      {invoice}
-    </Columns>
+    <WeddingHead
+      wedding={wedding}
+      section="payments"
+      record={amount ? priceText(amount) : THE_REST}
+      line={name}
+      actions={<MilestoneActions {...steps} />}
+    />
   );
 }
 
@@ -117,24 +102,27 @@ function LoadedMilestone({ wedding, milestone, place }: LoadedProps) {
   const { client } = usePaymentPermissions(wedding);
   const rights = milestoneRights(milestone, client, new Date());
   const on = { projectId: wedding.id, milestone, rights };
+  const steps = { milestone, rights, onOpen: setOpening };
+  const { invoice } = milestone;
   return (
     <>
-      <MilestoneLayout
-        heading={
-          <MilestoneHeading
-            milestone={milestone}
-            place={place}
-            rights={rights}
-            onOpen={setOpening}
-          />
+      <MilestoneHead {...steps} wedding={wedding} />
+      <PageColumns
+        look="close"
+        ratio={1.5}
+        isSideFirst={invoice?.status === "draft"}
+        main={
+          <>
+            <MilestoneHeading {...steps} place={place} />
+            <MilestoneMoney {...on} onReceive={() => setOpening("receive")} />
+          </>
         }
-        invoice={
-          <Stack gap={4.5}>
+        side={
+          <>
             <MilestoneInvoice {...on} onOpen={setOpening} />
-            <InvoiceNotes notes={milestone.invoice?.internalNotes ?? null} />
-          </Stack>
+            <InvoiceNotes notes={invoice?.internalNotes ?? null} />
+          </>
         }
-        money={<MilestoneMoney {...on} onReceive={() => setOpening("receive")} />}
       />
       <MilestoneSheets
         wedding={wedding}
@@ -158,23 +146,28 @@ interface BodyProps {
 function MilestoneBody({ wedding, milestoneId }: BodyProps) {
   const payments = useWeddingPayments(wedding.id);
   const goToSignIn = useGoToSignIn();
-  if (payments.data) {
-    const milestone = payments.data.milestones.find(({ id }) => id === milestoneId);
-    if (!milestone) {
-      return <EmptyState icon="rupee" {...MILESTONE_NOT_FOUND} testID="milestone-none" />;
-    }
+  const milestone = payments.data?.milestones.find(({ id }) => id === milestoneId);
+  if (payments.data && milestone) {
     const place = placeOf(payments.data, milestoneId);
     return <LoadedMilestone wedding={wedding} milestone={milestone} place={place} />;
   }
-  if (payments.isPending) return <PartLoading testID="milestone-loading" />;
   return (
-    <QueryErrorState
-      error={payments.error}
-      onRetry={() => void payments.refetch()}
-      onSignIn={goToSignIn}
-      signIn={{ title: SIGN_IN }}
-      notFound={MILESTONE_NOT_FOUND}
-    />
+    <>
+      <WeddingHead wedding={wedding} section="payments" record="Milestone" />
+      {payments.data ? (
+        <EmptyState icon="rupee" {...MILESTONE_NOT_FOUND} testID="milestone-none" />
+      ) : null}
+      {payments.isPending ? <PartLoading testID="milestone-loading" /> : null}
+      {payments.isError && !payments.data ? (
+        <QueryErrorState
+          error={payments.error}
+          onRetry={() => void payments.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: SIGN_IN }}
+          notFound={MILESTONE_NOT_FOUND}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -185,7 +178,7 @@ export interface MilestoneScreenProps {
 }
 
 /**
- * One part of what a wedding's client pays (TW-81, TW-82, D-325): how much and by when, its invoice with its file,
+ * One part of what a wedding's client pays (TW-81, TW-82, D-325), headed by its amount: how much and by when, its invoice with its file,
  * what they have paid on it, and what comes next. One that is not this person's, or that does not exist, reads the
  * same.
  *
@@ -203,6 +196,7 @@ export function MilestoneScreen({ projectId, milestoneId, tabBar }: MilestoneScr
       notFound={MILESTONE_NOT_FOUND}
       tabBar={tabBar}
       testID="milestone"
+      hasOwnHead
     >
       {(wedding) => <MilestoneBody wedding={wedding} milestoneId={milestoneId} />}
     </WeddingPartScreen>

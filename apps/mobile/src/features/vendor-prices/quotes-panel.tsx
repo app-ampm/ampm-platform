@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { View } from "react-native";
 
 import type { VendorOptionItem, VendorQuote, WeddingProjectStaffView } from "@ampm/core";
-import { Button, InternalPanel, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, InternalPanel, Row, SectionError, Skeleton, Text } from "@ampm/ui";
 
 import type { QuoteTarget } from "./quote-form";
 import { QuoteRow } from "./quote-row";
@@ -35,20 +36,21 @@ function LoadedQuotes({ wedding, option, quotes, canKeep }: LoadedProps) {
   const projectId = wedding.id;
   return (
     <>
-      <InternalPanel testID="vendor-quotes">
-        <Stack gap={4}>
-          <Text variant="label">What they ask us</Text>
-          {quotes.length === 0 ? <Text>No quote written down yet.</Text> : null}
-          {quotes.map((quote) => (
-            <QuoteRow
-              key={quote.id}
-              {...{ projectId, quote, canKeep }}
-              onEdit={setTarget}
-              onRemove={setLeaving}
-            />
-          ))}
-          {canKeep ? <AddQuote onPress={() => setTarget("new")} /> : null}
-        </Stack>
+      <InternalPanel label="What they ask us. The family never sees this" testID="vendor-quotes">
+        {quotes.length === 0 ? <Text className="text-md">No quote written down yet.</Text> : null}
+        {quotes.length > 0 ? (
+          <View accessibilityRole="list" className="border-b border-subtle">
+            {quotes.map((quote) => (
+              <QuoteRow
+                key={quote.id}
+                {...{ projectId, quote, canKeep }}
+                onEdit={setTarget}
+                onRemove={setLeaving}
+              />
+            ))}
+          </View>
+        ) : null}
+        {canKeep ? <AddQuote onPress={() => setTarget("new")} /> : null}
       </InternalPanel>
       {canKeep ? (
         <>
@@ -83,7 +85,7 @@ export function QuotesPanel({ wedding, option }: QuotesPanelProps) {
       />
     );
   }
-  if (quotes.isPending) return <Skeleton className="h-28 w-full rounded-3xl" />;
+  if (quotes.isPending) return <Skeleton className="h-28 w-full" />;
   const canKeep = keepsQuotes && isOpenOption(option);
   return <LoadedQuotes {...{ wedding, option, canKeep }} quotes={quotesOf(option.id)} />;
 }

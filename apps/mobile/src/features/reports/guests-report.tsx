@@ -1,52 +1,52 @@
 import { useGuestReport, type ReportFilters } from "@ampm/api-client";
 import type { GuestReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { functionWhenWords, headcountHref } from "@/features/guests/headcount.format";
 
+import { TwoLineCell, Words } from "./cells";
 import { ReportBody } from "./report-body";
 import { comingText, platesText, toAnswerText } from "./report-rows";
 import { ReportSummary } from "./report-summary";
 import { GUESTS_VIEW } from "./report-views";
-import { TwoLineCell } from "./two-line-cell";
 
 const COLUMNS: readonly DataTableColumn<GuestReportRow>[] = [
   {
     key: "function",
     header: "Function",
-    width: 190,
+    width: 160,
     grow: true,
     render: ({ name, wedding }) => <TwoLineCell title={name} detail={wedding.name} />,
   },
   {
     key: "when",
     header: "When",
-    width: 180,
-    render: (row) => <Text className="tabular-nums">{functionWhenWords(row)}</Text>,
+    width: 160,
+    render: (row) => <Words>{functionWhenWords(row)}</Words>,
   },
   {
     key: "coming",
     header: "Coming",
-    width: 120,
-    render: (row) => <Text className="tabular-nums">{comingText(row)}</Text>,
+    width: 110,
+    render: (row) => <Words>{comingText(row)}</Words>,
   },
   {
     key: "waiting",
     header: "To answer",
-    width: 120,
-    render: (row) => <Text className="tabular-nums">{toAnswerText(row)}</Text>,
+    width: 110,
+    render: (row) => <Words>{toAnswerText(row)}</Words>,
   },
   {
     key: "plates",
     header: "Food",
-    width: 220,
-    render: (row) => <Text className="tabular-nums">{platesText(row)}</Text>,
+    width: 200,
+    render: (row) => <Words>{platesText(row)}</Words>,
   },
   {
     key: "children",
     header: "Children",
     width: 100,
-    render: ({ children }) => <Text className="tabular-nums">{children}</Text>,
+    render: ({ children }) => <Words>{String(children)}</Words>,
   },
 ];
 

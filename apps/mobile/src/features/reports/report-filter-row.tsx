@@ -1,14 +1,10 @@
-import { use } from "react";
-
 import type { WeddingReport } from "@ampm/policy";
-import { Row } from "@ampm/ui";
+import { Select, useLayoutAt } from "@ampm/ui";
 
-import { TeamLookContext } from "@/navigation/team-look";
+import { ListTools } from "@/components/list-tools";
 
-import { ChoiceSwitch } from "./choice-switch";
-import { canBeAboutOne, type ReportAsk } from "./report-ask";
+import { ALL_ASKED, canBeAboutOne, type ReportAsk } from "./report-ask";
 import { DAYS, STATES, WEDDINGS } from "./report-choices";
-import { ReportPicks } from "./report-picks";
 import { WeddingPick } from "./wedding-pick";
 
 export interface ReportFilterRowProps {
@@ -17,44 +13,54 @@ export interface ReportFilterRowProps {
   readonly onAsk: (ask: ReportAsk) => void;
 }
 
-/**
- * What narrows a report, over it: which weddings, one of them alone, which answers, or which days a request was made.
- *
- *   <ReportFilterRow report="answers" ask={ask} onAsk={setAsk} />
- */
-export function ReportFilterRow({ report, ask, onAsk }: ReportFilterRowProps) {
-  const isNewLook = use(TeamLookContext) !== null;
-  if (isNewLook) return <ReportPicks report={report} ask={ask} onAsk={onAsk} />;
-  if (report === "hotel-requests") {
-    return (
-      <ChoiceSwitch
-        label="How far back"
-        choices={DAYS}
-        value={ask.days}
-        onChange={(days) => onAsk({ ...ask, days })}
-        testID="report-days"
-      />
-    );
-  }
+/** How far back, for what was asked of hotels. */
+function DaysPick({ ask, onAsk }: ReportFilterRowProps) {
   return (
-    <Row gap={3} wrap align="end">
-      <ChoiceSwitch
-        label="Which weddings"
-        choices={WEDDINGS}
+    <Select
+      look="pill"
+      label="Asked"
+      value={ask.days}
+      isOn={ask.days !== ALL_ASKED.days}
+      options={DAYS}
+      onChange={(days) => onAsk({ ...ask, days })}
+      sheetTitle="How far back?"
+      testID="report-days"
+    />
+  );
+}
+
+function StatePick({ ask, onAsk }: ReportFilterRowProps) {
+  return (
+    <Select
+      look="pill"
+      label="Answers"
+      value={ask.state}
+      isOn={ask.state !== ALL_ASKED.state}
+      options={STATES}
+      onChange={(state) => onAsk({ ...ask, state })}
+      sheetTitle="Which answers?"
+      testID="report-state"
+    />
+  );
+}
+
+/** Which weddings, which of their answers, and one of them alone. */
+function WeddingPicks(props: ReportFilterRowProps) {
+  const { report, ask, onAsk } = props;
+  return (
+    <>
+      <Select
+        look="pill"
+        label="Weddings"
         value={ask.weddings}
+        isOn={ask.weddings !== ALL_ASKED.weddings}
+        options={WEDDINGS}
         // The one that was picked may not be among the others.
         onChange={(weddings) => onAsk({ ...ask, weddings, projectId: null })}
+        sheetTitle="Which weddings?"
         testID="report-weddings"
       />
-      {report === "answers" ? (
-        <ChoiceSwitch
-          label="Which answers"
-          choices={STATES}
-          value={ask.state}
-          onChange={(state) => onAsk({ ...ask, state })}
-          testID="report-state"
-        />
-      ) : null}
+      {report === "answers" ? <StatePick {...props} /> : null}
       {canBeAboutOne(report) ? (
         <WeddingPick
           of={ask.weddings}
@@ -62,6 +68,21 @@ export function ReportFilterRow({ report, ask, onAsk }: ReportFilterRowProps) {
           onChange={(projectId) => onAsk({ ...ask, projectId })}
         />
       ) : null}
-    </Row>
+    </>
+  );
+}
+
+/**
+ * What narrows a report, over it: which weddings, one of them alone, which answers, or which days a request was made.
+ * One row of picks at a desk, and on a phone a row that moves sideways.
+ *
+ *   <ReportFilterRow report="answers" ask={ask} onAsk={setAsk} />
+ */
+export function ReportFilterRow(props: ReportFilterRowProps) {
+  const isWide = useLayoutAt("md");
+  return (
+    <ListTools isRolling={!isWide}>
+      {props.report === "hotel-requests" ? <DaysPick {...props} /> : <WeddingPicks {...props} />}
+    </ListTools>
   );
 }

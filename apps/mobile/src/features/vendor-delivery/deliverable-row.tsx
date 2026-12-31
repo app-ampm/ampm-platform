@@ -2,8 +2,9 @@ import { View } from "react-native";
 
 import { useMoveVendorDeliverable } from "@ampm/api-client";
 import type { VendorDeliverable, VendorDeliverableStatus } from "@ampm/core";
-import { Button, cn, Row, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import {
@@ -27,7 +28,6 @@ export interface DeliverableRowProps {
   readonly optionId: string;
   readonly deliverable: VendorDeliverable;
   readonly rights: DeliveryRights;
-  readonly isFirst: boolean;
   readonly onEdit: (deliverable: VendorDeliverable) => void;
   readonly onSendBack: (deliverable: VendorDeliverable) => void;
   readonly onRemove: (deliverable: VendorDeliverable) => void;
@@ -46,7 +46,7 @@ function Steps({ projectId, optionId, deliverable, rights, onSendBack }: Deliver
   return rights.movesFrom(status).map((to, index) => (
     <Button
       key={to}
-      variant={index === 0 ? "secondary" : "ghost"}
+      variant={index === 0 ? "secondary" : "link"}
       size="sm"
       loading={move.isPending && move.variables.to === to}
       onPress={() => go(to)}
@@ -65,9 +65,8 @@ function Changes({ deliverable, rights, onEdit, onRemove }: DeliverableRowProps)
     <>
       {rights.canEdit && status !== "accepted" ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="edit"
           onPress={() => onEdit(deliverable)}
           accessibilityLabel={`Edit: ${title}`}
           testID={`deliverable-edit-${id}`}
@@ -77,7 +76,7 @@ function Changes({ deliverable, rights, onEdit, onRemove }: DeliverableRowProps)
       ) : null}
       {rights.canRemove ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
           onPress={() => onRemove(deliverable)}
           accessibilityLabel={`Take off: ${title}`}
@@ -90,9 +89,13 @@ function Changes({ deliverable, rights, onEdit, onRemove }: DeliverableRowProps)
   );
 }
 
+/** Where it stands and that it is late: what somebody has to see to stands out. */
+const Marks = ({ deliverable, now }: Pick<DeliverableRowProps, "deliverable"> & { now: Date }) =>
+  deliverableChips(deliverable, now).map((chip) => <StatusMark key={chip.label} {...chip} />);
+
 /** One thing a vendor brings: what it is, for what and by when, where it stands, and what this person may do. */
 export function DeliverableRow(props: DeliverableRowProps) {
-  const { deliverable, rights, isFirst } = props;
+  const { deliverable, rights } = props;
   const now = new Date();
   const about = deliverableAbout(deliverable);
   const story = deliverableStory(deliverable, now);
@@ -101,22 +104,24 @@ export function DeliverableRow(props: DeliverableRowProps) {
   return (
     <View
       role="listitem"
-      className={cn("gap-1.5 py-3.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
+      className="gap-1 border-t border-subtle py-3.5"
       testID={`deliverable-${deliverable.id}`}
     >
-      <Row gap={2.5} wrap>
-        <Text weight="extrabold" className="min-w-40 flex-1">
+      <Row align="start" wrap className="gap-x-4 gap-y-0.5">
+        <Text weight="semibold" tone="primary" className="min-w-40 flex-1 text-md">
           {deliverable.title}
         </Text>
-        {deliverableChips(deliverable, now).map((chip) => (
-          <StatusChip key={chip.label} {...chip} size="sm" />
-        ))}
+        <Marks deliverable={deliverable} now={now} />
       </Row>
-      {about ? <Text tone="muted">{about}</Text> : null}
-      {story ? <Text>{story}</Text> : null}
-      {deliverable.notes ? <Text>{deliverable.notes}</Text> : null}
+      {about ? (
+        <Text tone="muted" className="text-sm">
+          {about}
+        </Text>
+      ) : null}
+      {story ? <Text className="text-md">{story}</Text> : null}
+      {deliverable.notes ? <Text className="text-md">{deliverable.notes}</Text> : null}
       {hasButtons ? (
-        <Row gap={2} wrap>
+        <Row gap={5} wrap className="pt-1.5">
           <Steps {...props} />
           <Changes {...props} />
         </Row>

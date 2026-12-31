@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useCostEntries } from "@ampm/api-client";
 import { formatDay, overspend, type CostEntry, type CostEntryList, type Money } from "@ampm/core";
-import { Button, cn, InternalPanel, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { costText } from "./budget.format";
 import { RemoveSpentSheet } from "./remove-spent-sheet";
@@ -14,13 +14,12 @@ const TITLE = "What we’ve spent";
 
 interface EntryRowProps {
   readonly entry: CostEntry;
-  readonly isFirst: boolean;
   /** Left out for a reader who only writes costs down. */
   readonly onChange: (() => void) | undefined;
   readonly onRemove: () => void;
 }
 
-function EntryButtons({ entry, onChange, onRemove }: Omit<EntryRowProps, "isFirst">) {
+function EntryButtons({ entry, onChange, onRemove }: EntryRowProps) {
   if (!onChange) return null;
   const { id, description } = entry;
   return (
@@ -49,22 +48,22 @@ function EntryButtons({ entry, onChange, onRemove }: Omit<EntryRowProps, "isFirs
 const daySpent = ({ incurredAt, invoiceNumber }: CostEntry): string =>
   invoiceNumber ? `${formatDay(incurredAt)}, on invoice ${invoiceNumber}` : formatDay(incurredAt);
 
-function EntryRow({ isFirst, ...row }: EntryRowProps) {
+function EntryRow(row: EntryRowProps) {
   const { id, description, amount, by, invoiceNumber } = row.entry;
   return (
     <Row
       gap={2}
       align="start"
       justify="between"
-      className={cn("py-2.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
+      className="border-t border-subtle py-3"
       testID={`spent-${id}`}
     >
       <Stack className="min-w-0 flex-1">
-        <Text weight="bold">{description}</Text>
-        <Text weight="semibold" className="tabular-nums">
-          {costText(amount)}
+        <Text weight="semibold" tone="primary" className="text-md">
+          {description}
         </Text>
-        <Text tone="muted" className="text-md">
+        <Text className="text-md tabular-nums">{costText(amount)}</Text>
+        <Text tone="muted" className="text-sm">
           {by ? `${daySpent(row.entry)}, by ${by}` : daySpent(row.entry)}
         </Text>
       </Stack>
@@ -93,11 +92,15 @@ function Total({ total, cost }: TotalProps) {
   const isOver = cost ? total.minor > cost.minor : false;
   return (
     <Stack testID="budget-line-spent-total">
-      <Text variant="title" accessibilityRole="text">
+      <Text variant="stat" accessibilityRole="text" className="text-3xl tabular-nums">
         {costText(total)}
       </Text>
       {cost === undefined ? null : (
-        <Text tone={isOver ? "alert" : "muted"} weight={isOver ? "bold" : "normal"}>
+        <Text
+          tone={isOver ? "accent" : "muted"}
+          weight={isOver ? "semibold" : "normal"}
+          className="text-sm"
+        >
           {expectedWords({ total, cost })}
         </Text>
       )}
@@ -122,27 +125,22 @@ function Entries({ costs, cost, rights, onChange, onRemove }: EntriesProps) {
       {items.length > 0 ? (
         <Total total={total} cost={cost} />
       ) : (
-        <Text tone="muted">Nothing yet. Each cost is written down here as it comes in.</Text>
+        <Text tone="muted" className="text-md">
+          Nothing yet. Each cost is written down here as it comes in.
+        </Text>
       )}
       <View>
-        {items.map((entry, index) => (
+        {items.map((entry) => (
           <EntryRow
             key={entry.id}
             entry={entry}
-            isFirst={index === 0}
             onChange={rights.canCorrectSpent ? () => onChange(entry) : undefined}
             onRemove={() => onRemove(entry)}
           />
         ))}
       </View>
       {rights.canAddSpent ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={() => onChange("new")}
-          testID="spent-add"
-        >
+        <Button variant="secondary" fullWidth onPress={() => onChange("new")} testID="spent-add">
           Write down a cost
         </Button>
       ) : null}
@@ -172,10 +170,8 @@ export function LineSpent({ projectId, lineId, cost, rights }: LineSpentProps) {
   const line = { projectId, lineId };
   return (
     <>
-      <InternalPanel testID="budget-line-spent">
-        <Text variant="heading" accessibilityRole="header">
-          {TITLE}
-        </Text>
+      <Stack gap={3} testID="budget-line-spent">
+        <Text variant="subheading">{TITLE}</Text>
         <Entries
           costs={costs.data}
           cost={cost}
@@ -183,7 +179,7 @@ export function LineSpent({ projectId, lineId, cost, rights }: LineSpentProps) {
           onChange={setTarget}
           onRemove={setRemoving}
         />
-      </InternalPanel>
+      </Stack>
       <SpentSheet {...line} target={target} onClose={() => setTarget(null)} />
       <RemoveSpentSheet {...line} entry={removing} onClose={() => setRemoving(null)} />
     </>

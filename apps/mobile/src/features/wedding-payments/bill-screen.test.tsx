@@ -35,7 +35,7 @@ const at = ({ id }: WeddingBill): string => `${BILLS}/${id}`;
 async function show(bill: WeddingBill, me: MeResponse = weddingsMe(["FA"])) {
   const api = paymentsApi(me, { bills: [bill] });
   await renderWithApi(<BillScreen projectId={WEDDING_ID} billId={bill.id} />, api.fetch);
-  await screen.findByTestId("bill-status");
+  await screen.findByTestId("fact-standing");
   return api;
 }
 

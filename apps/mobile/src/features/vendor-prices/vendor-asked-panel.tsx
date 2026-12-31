@@ -50,15 +50,18 @@ export function VendorAskedPanel({ vendorId }: { readonly vendorId: string }) {
     return <SectionError title={TITLE} error={quotes.error} onRetry={quotes.refetch} />;
   }
   return (
-    <InternalPanel testID="vendor-asked">
-      <Text variant="label">{TITLE}</Text>
+    <InternalPanel label={`${TITLE}. Only the team sees this`} testID="vendor-asked">
       {quotes.isPending ? <Skeleton className="h-16 w-full" /> : null}
-      {!quotes.isPending && quotes.items.length === 0 ? <Text>No quote from them yet.</Text> : null}
-      <RowList>
-        {quotes.items.map((it) => (
-          <AskedRow key={it.id} it={it} />
-        ))}
-      </RowList>
+      {!quotes.isPending && quotes.items.length === 0 ? (
+        <Text className="text-md">No quote from them yet.</Text>
+      ) : null}
+      {quotes.items.length > 0 ? (
+        <RowList>
+          {quotes.items.map((it) => (
+            <AskedRow key={it.id} it={it} />
+          ))}
+        </RowList>
+      ) : null}
       <LoadMore
         hasMore={quotes.hasMore}
         loading={quotes.isLoadingMore}

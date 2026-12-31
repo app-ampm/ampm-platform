@@ -1,19 +1,18 @@
 import { useHotelRequestReport, type ReportFilters } from "@ampm/api-client";
-import { formatShortDay, indiaDay, type HotelRequestReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import { formatNearDay, formatShortDay, indiaDay, type HotelRequestReportRow } from "@ampm/core";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { enquiryHref } from "@/features/consultancy-admin/queue-filter";
 
+import { TwoLineCell, Words } from "./cells";
 import { ReportBody } from "./report-body";
 import { offerText, replyText, requestRowChip } from "./report-rows";
 import { ReportSummary } from "./report-summary";
 import { HOTEL_REQUESTS_VIEW } from "./report-views";
-import { TwoLineCell } from "./two-line-cell";
 
 const NOBODY = "Nobody yet";
-const sentDay = ({ sentAt }: HotelRequestReportRow): string =>
-  formatShortDay(indiaDay(new Date(sentAt)), new Date());
+const sentOn = ({ sentAt }: HotelRequestReportRow): string => indiaDay(new Date(sentAt));
 
 const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
   {
@@ -27,7 +26,7 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
     key: "sent",
     header: "Asked",
     width: 96,
-    render: (row) => <Text className="tabular-nums">{sentDay(row)}</Text>,
+    render: (row) => <Words>{formatShortDay(sentOn(row), new Date())}</Words>,
   },
   {
     key: "status",
@@ -39,25 +38,25 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
     key: "holder",
     header: "With",
     width: 114,
-    render: ({ holder }) => <Text>{holder ?? NOBODY}</Text>,
+    render: ({ holder }) => <Words>{holder ?? NOBODY}</Words>,
   },
   {
     key: "reply",
     header: "First answer",
     width: 110,
-    render: (row) => <Text>{replyText(row)}</Text>,
+    render: (row) => <Words>{replyText(row)}</Words>,
   },
   {
     key: "offer",
     header: "Price offered",
     width: 190,
-    render: (row) => <Text className="tabular-nums">{offerText(row)}</Text>,
+    render: (row) => <Words>{offerText(row)}</Words>,
   },
 ];
 
 const wordsOf = (row: HotelRequestReportRow): string =>
   [
-    `${row.client} asked ${row.hotel} on ${sentDay(row)}`,
+    `${row.client} asked ${row.hotel} on ${formatNearDay(sentOn(row), new Date())}`,
     requestRowChip(row).label,
     `looked after by ${row.holder ?? NOBODY.toLowerCase()}`,
     `first answer: ${replyText(row)}`,

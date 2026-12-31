@@ -3,6 +3,7 @@ import {
   countWord,
   formatDay,
   formatDayRange,
+  formatNearDay,
   formatShortDay,
   indiaDay,
   isVendorGoingAhead,
@@ -31,9 +32,12 @@ export const OPTION_NOT_FOUND = {
   description: "The link may be old, or the wedding isn’t one you work on.",
 } as const;
 
-/** What the family gets of a vendor, said wherever the team works with one (Admin-VendorOptions). */
-export const FAMILY_SEES =
-  "A vendor’s name, its pictures, what it would do, and the price you share. Never its quote. Its phone number only once they chose it and you show it to them.";
+/**
+ * What the family gets of a vendor, said wherever the team works with one; that a quote is kept from it, only to those
+ * who may know there is one.
+ */
+export const familySees = (readsQuotes: boolean): string =>
+  `a vendor’s name, its pictures, what it would do, and the price you share.${readsQuotes ? " Never its quote." : ""} Its phone number only once they chose it and you show it to them.`;
 
 interface Words {
   readonly label: string;
@@ -73,7 +77,7 @@ function vendorWeddingChip({ status, isPresented }: VendorWeddingItem): Words {
 
 const PAPER: Readonly<Record<"none" | "unsigned", Words>> = {
   none: { label: "No contract yet", tone: "warning" },
-  unsigned: { label: "Contract not signed", tone: "warning" },
+  unsigned: { label: "Contract not signed", tone: "danger" },
 };
 
 /** Where a vendor stands with one wedding, and that a contract is still to be signed where the family chose it. */
@@ -113,25 +117,48 @@ export function whatFor(option: Pick<VendorOptionItem, "function">, now: Date): 
   return fn ? `${fn.name}, ${formatShortDay(fn.functionDate, now)}` : WHOLE_WEDDING;
 }
 
-const DAYS: Readonly<Record<VendorDayWarning, { readonly chip: string; readonly text: string }>> = {
-  booked: { chip: "Booked those days", text: "They said they’re booked on those days." },
-  away: { chip: "Away those days", text: "They said they’re away on those days." },
-  held: { chip: "Held for somebody", text: "They’re holding those days for somebody else." },
+const DAYS: Readonly<Record<VendorDayWarning, Words & { readonly text: string }>> = {
+  booked: {
+    label: "Booked those days",
+    tone: "danger",
+    text: "They said they’re booked on those days.",
+  },
+  away: {
+    label: "Away those days",
+    tone: "danger",
+    text: "They said they’re away on those days.",
+  },
+  held: {
+    label: "Held for somebody",
+    tone: "danger",
+    text: "They’re holding those days for somebody else.",
+  },
   another_wedding: {
-    chip: "On another wedding",
+    label: "On another wedding",
+    tone: "danger",
     text: "Another of AMPM’s weddings has them on those days.",
   },
-  not_asked: { chip: "Not asked yet", text: "Nobody has asked them about those days yet." },
-  ask_again: { chip: "Ask them again", text: "It’s a while since they were asked. Ask again." },
+  not_asked: {
+    label: "Not asked about the days",
+    tone: "warning",
+    text: "Nobody has asked them about those days yet.",
+  },
+  ask_again: {
+    label: "Ask about the days again",
+    tone: "warning",
+    text: "It’s a while since they were asked. Ask again.",
+  },
 };
 
 const warningsOf = (option: VendorOptionItem): readonly VendorDayWarning[] =>
   "days" in option ? option.days.warnings : [];
 
-/** What to know first about their days, as a chip; null when nothing is, or for who may not read it. */
-export function daysChip(option: VendorOptionItem): string | null {
+/** What to know first about their days; null when nothing is, or for who may not read it. */
+export function daysMark(option: VendorOptionItem): Words | null {
   const [first] = warningsOf(option);
-  return first ? DAYS[first].chip : null;
+  if (!first) return null;
+  const { label, tone } = DAYS[first];
+  return { label, tone };
 }
 
 /** What to know about their days in full: "They said they’re booked on those days." */
@@ -145,7 +172,7 @@ export const daysAsked = ({ from, to }: Pick<VendorOptionDays, "from" | "to">): 
 /** Where it stands and what comes next, in a sentence or two. */
 export function optionStanding(option: VendorOptionItem, now: Date): string {
   const { status, presentedAt, scopeText, answer, cancelReason } = option;
-  const on = answer ? ` on ${formatShortDay(answer.decidedAt, now)}` : "";
+  const on = answer ? ` on ${formatNearDay(answer.decidedAt, now)}` : "";
   switch (status) {
     case "option":
       if (presentedAt === null) {
@@ -155,7 +182,7 @@ export function optionStanding(option: VendorOptionItem, now: Date): string {
       }
       return answer
         ? `The family said${on} that they’re interested. They haven’t decided yet.`
-        : `The family has had this since ${formatShortDay(presentedAt, now)}, and hasn’t answered yet.`;
+        : `The family has had this since ${formatNearDay(presentedAt, now)}, and hasn’t answered yet.`;
     case "shortlisted":
       return `The family put them on their shortlist${on}. They haven’t decided yet.`;
     case "selected":
@@ -185,7 +212,7 @@ export function optionAnswerLine(
   answer: NonNullable<VendorOptionItem["answer"]>,
   now: Date,
 ): string {
-  const said = `${SAID[answer.decision]}, ${formatShortDay(answer.decidedAt, now)}`;
+  const said = `${SAID[answer.decision]}, ${formatNearDay(answer.decidedAt, now)}`;
   return answer.recordedBy ? `${said}. Written down by ${answer.recordedBy.name}` : said;
 }
 
@@ -197,7 +224,7 @@ export const optionSummary = (option: VendorOptionItem, now: Date): string =>
     optionChip(option).label,
     option.isAwaitingReply ? "they wrote" : null,
     option.isPick && !isGone(option) ? "our pick" : null,
-    daysChip(option),
+    daysMark(option)?.label ?? null,
   ]
     .filter((part) => part !== null)
     .join(", ");

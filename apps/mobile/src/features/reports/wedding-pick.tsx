@@ -1,5 +1,3 @@
-import { View } from "react-native";
-
 import type { ReportWeddings } from "@ampm/core";
 import { Select } from "@ampm/ui";
 
@@ -15,21 +13,19 @@ export interface WeddingPickProps {
   /** One wedding, or null for all of them. */
   readonly value: string | null;
   readonly onChange: (projectId: string | null) => void;
-  /** `pill` in a row of picks; else a field of its own. */
-  readonly look?: "pill" | undefined;
 }
 
 /**
- * One wedding of those a report is about. Nothing while there are fewer than two to pick from.
+ * One wedding of those a report is about, in its row of picks. Nothing while there are fewer than two to pick from.
  *
  *   <WeddingPick of="current" value={projectId} onChange={setProjectId} />
  */
-export function WeddingPick({ of, value, onChange, look }: WeddingPickProps) {
+export function WeddingPick({ of, value, onChange }: WeddingPickProps) {
   const weddings = useWeddingChoices(of);
   if (weddings.length < 2) return null;
-  const pick = (
+  return (
     <Select
-      look={look}
+      look="pill"
       label="Wedding"
       isOn={value !== null}
       sheetTitle="Which wedding?"
@@ -49,5 +45,4 @@ export function WeddingPick({ of, value, onChange, look }: WeddingPickProps) {
       testID="report-wedding"
     />
   );
-  return look === "pill" ? pick : <View className="w-full md:w-64">{pick}</View>;
 }

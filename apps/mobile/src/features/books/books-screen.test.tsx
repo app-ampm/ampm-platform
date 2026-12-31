@@ -2,7 +2,6 @@ import type { BooksSummary } from "@ampm/core";
 
 import { failure, ok, type Route } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { renderWithApi, TODAY, weddingsApi, weddingsMe } from "../weddings/weddings.test-utils";
@@ -54,6 +53,11 @@ const booksApi = (role: "FA" | "PM" | "SA" = "FA", routes: Readonly<Record<strin
     ...routes,
   });
 type Api = ReturnType<typeof booksApi>;
+/** Chooses the days by the pick over the books. */
+async function pickDays(option: string) {
+  await fireEvent.press(await screen.findByTestId("books-span"));
+  await fireEvent.press(await screen.findByRole("radio", { name: option }));
+}
 const askedOf = (api: Api, path = BOOKS): string[] =>
   api.sent.filter((sent) => sent.path === path).map(({ query }) => query.toString());
 
@@ -80,10 +84,11 @@ describe("AMPM's books for its accountant (D-343)", () => {
     expect(askedOf(api)).toEqual(["from=2026-04-01&to=2026-11-06"]);
   });
 
-  it("are saved as an Excel file of the days on show", async () => {
+  it.each([1440, 390])("are saved as an Excel file of the days on show, at %i", async (width) => {
+    mockWindow.width = width;
     const api = booksApi();
     await renderWithApi(<BooksScreen />, api.fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Last month" }));
+    await pickDays("Last month");
     await fireEvent.press(await screen.findByTestId("books-download"));
     expect(await screen.findByText("Downloaded 11 rows")).toBeOnTheScreen();
     expect(askedOf(api, `${BOOKS}/export`)).toEqual(["from=2026-10-01&to=2026-10-31"]);
@@ -95,7 +100,7 @@ describe("AMPM's books for its accountant (D-343)", () => {
   it("are taken for any days, once both are days and no more than a year apart", async () => {
     const api = booksApi();
     await renderWithApi(<BooksScreen />, api.fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Other days" }));
+    await pickDays("Other days");
     // They begin with the days that were on show, so nothing is asked for twice.
     expect(askedOf(api)).toHaveLength(1);
     await fireEvent.changeText(screen.getByTestId("books-from"), "1/1/2025");
@@ -148,27 +153,6 @@ describe("AMPM's books for its accountant (D-343)", () => {
     await renderWithApi(<BooksScreen />, api.fetch);
     expect(await screen.findByText("This isn’t part of your role")).toBeOnTheScreen();
     expect(askedOf(api)).toEqual([]);
-  });
-});
-
-describe("the books in the team's new look (D-363)", () => {
-  it.each([1440, 390])("choose their days by one pick, at %i wide", async (width) => {
-    mockWindow.width = width;
-    const api = booksApi();
-    await renderWithApi(
-      <InNewLook me={weddingsMe(["FA"])}>
-        <BooksScreen />
-      </InNewLook>,
-      api.fetch,
-    );
-    const books = within(await screen.findByTestId("books-summary"));
-    expect(books.getByText("Only the team sees this")).toBeOnTheScreen();
-    expect(books.getByLabelText("Money in: ₹6,50,000, 3 payments")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("books-span"));
-    await fireEvent.press(await screen.findByText("Last month"));
-    await waitFor(() => expect(askedOf(api).at(-1)).toBe("from=2026-10-01&to=2026-10-31"));
-    await fireEvent.press(await screen.findByTestId("books-download"));
-    expect(await screen.findByText("Downloaded 11 rows")).toBeOnTheScreen();
   });
 });
 

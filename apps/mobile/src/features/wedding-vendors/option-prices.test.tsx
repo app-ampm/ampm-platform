@@ -64,7 +64,8 @@ describe("the vendors of a wedding side by side (Admin-VendorOptions, D-332)", (
       expect(await table.findByText(heading)).toBeOnTheScreen();
     }
     expect(await table.findByText("₹2,50,000")).toBeOnTheScreen();
-    expect(table.getByText("With the family")).toBeOnTheScreen();
+    // The column's name, and where the price stands under it.
+    expect(table.getAllByText("With the family")).toHaveLength(2);
     // The latest quote, and not the one before it.
     expect(table.getByText("₹2,00,000")).toBeOnTheScreen();
     expect(table.queryByText("₹2,40,000")).toBeNull();
@@ -76,7 +77,7 @@ describe("the vendors of a wedding side by side (Admin-VendorOptions, D-332)", (
     mockWindow.width = 390;
     await renderWithApi(tab, pricesApi(vinay(), PRICED).fetch);
     const rows = await photographers();
-    expect(await rows.findByText("Client pays ₹2,50,000")).toBeOnTheScreen();
+    expect(await rows.findByText("₹2,50,000")).toBeOnTheScreen();
     expect(rows.getByText("They ask ₹2,00,000")).toBeOnTheScreen();
     expect(rows.getByText("20% margin")).toBeOnTheScreen();
     expect(
@@ -90,8 +91,8 @@ describe("the vendors of a wedding side by side (Admin-VendorOptions, D-332)", (
     await renderWithApi(tab, api.fetch);
     const list = await photographers();
     expect(await list.findByText(/₹2,50,000$/)).toBeOnTheScreen();
-    expect(list.queryByText("Their quote")).toBeNull();
-    expect(list.queryByText(/margin/i)).toBeNull();
+    // Neither a column of AMPM's own, nor a word on the page that says it has one.
+    expect(screen.queryByText(/quote|margin|has a lock/i)).toBeNull();
     expect(api.sent.some(({ path }) => path === QUOTES)).toBe(false);
   });
 });

@@ -96,6 +96,8 @@ const HAS_OWN_HEAD: ReadonlySet<WeddingSection> = new Set([
   "run-of-show",
   "contracts",
   "check-in",
+  "incidents",
+  "lost-and-found",
 ]);
 
 /** The wedding's first page opens on its photograph, which reaches the page's edges. */

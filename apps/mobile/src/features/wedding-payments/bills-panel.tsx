@@ -2,7 +2,16 @@ import { useState } from "react";
 
 import { useWeddingBills } from "@ampm/api-client";
 import type { BudgetSide, WeddingBill, WeddingBillList, WeddingProjectStaffView } from "@ampm/core";
-import { Button, InternalPanel, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import {
+  Button,
+  InternalPanel,
+  Row,
+  Section,
+  SectionError,
+  Skeleton,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
 import { costText } from "@/features/wedding-budget/budget.format";
 
@@ -28,48 +37,38 @@ function Bills({
   return <BillRows projectId={wedding.id} bills={bills} />;
 }
 
-interface HeadingProps {
-  readonly title: string;
-  readonly totals: WeddingBillList["totals"] | undefined;
+/** What they come to; nothing while there is none. */
+const totalsOf = ({ totals: { billed, paid } }: WeddingBillList): string | undefined =>
+  billed.minor > 0 ? `${costText(billed)} asked for, ${costText(paid)} paid` : undefined;
+
+interface AddBillsProps {
   readonly writes: readonly BudgetSide[];
   readonly onAdd: (side: BudgetSide) => void;
 }
 
-/** What they come to, and a way to write one down for each side this person looks after. */
-function BillsHeading({ title, totals, writes, onAdd }: HeadingProps) {
+/** A way to write one down for each side this person looks after. */
+function AddBills({ writes, onAdd }: AddBillsProps) {
+  if (writes.length === 0) return null;
   return (
-    <Row gap={3} justify="between" align="center" wrap>
-      <Stack className="min-w-48 flex-1">
-        <Text variant="heading" accessibilityRole="header">
-          {title}
-        </Text>
-        {totals && totals.billed.minor > 0 ? (
-          <Text tone="muted">
-            {`${costText(totals.billed)} asked for, ${costText(totals.paid)} paid`}
-          </Text>
-        ) : null}
-      </Stack>
-      <Row gap={2} wrap className="max-w-full">
-        {writes.map((side) => (
-          <Button
-            key={side}
-            variant="secondary"
-            size="sm"
-            icon="plus"
-            onPress={() => onAdd(side)}
-            testID={`bill-add-${side}`}
-          >
-            {ADD_BILL[side]}
-          </Button>
-        ))}
-      </Row>
+    <Row gap={2} wrap>
+      {writes.map((side) => (
+        <Button
+          key={side}
+          variant="secondary"
+          size="sm"
+          onPress={() => onAdd(side)}
+          testID={`bill-add-${side}`}
+        >
+          {ADD_BILL[side]}
+        </Button>
+      ))}
     </Row>
   );
 }
 
 /**
- * What a wedding's hotels and vendors ask AMPM to pay (TW-81, D-325), for those who may read each side's, inside the
- * panel that says no client sees it.
+ * What a wedding's hotels and vendors ask AMPM to pay (TW-81, AInvoices' "Bills we've had", D-325), for those who may
+ * read each side's, under the lock that says no client sees it.
  *
  *   <BillsPanel wedding={wedding} />
  */
@@ -78,14 +77,22 @@ export function BillsPanel({ wedding }: BillsOf) {
   const title = billsTitle(reads);
   const bills = useWeddingBills(wedding.id);
   const [target, setTarget] = useState<BillTarget | null>(null);
+  const isPhone = !useLayoutAt("md");
   if (bills.isError && !bills.data) {
     return <SectionError title={title} error={bills.error} onRetry={() => void bills.refetch()} />;
   }
+  const add = <AddBills writes={writes} onAdd={setTarget} />;
   return (
     <>
-      <InternalPanel testID="wedding-bills" className="md:rounded-3xl">
-        <BillsHeading title={title} totals={bills.data?.totals} writes={writes} onAdd={setTarget} />
-        <Bills wedding={wedding} bills={bills.data?.items} />
+      <InternalPanel look="page" testID="wedding-bills">
+        <Section
+          title={title}
+          lead={bills.data && totalsOf(bills.data)}
+          trailing={isPhone ? undefined : add}
+        >
+          <Bills wedding={wedding} bills={bills.data?.items} />
+          {isPhone ? add : null}
+        </Section>
       </InternalPanel>
       {writes.length > 0 ? (
         <BillSheet wedding={wedding} target={target} onClose={() => setTarget(null)} />

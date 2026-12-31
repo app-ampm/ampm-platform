@@ -1,122 +1,92 @@
-import { use, useState } from "react";
+import { View } from "react-native";
 
-import { useDueMilestones, useDueMilestoneViews } from "@ampm/api-client";
-import { clientAmount, formatShortDay, type DueMilestone, type PaymentsView } from "@ampm/core";
-import { MoneyText, Stack, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+import { useDueMilestones } from "@ampm/api-client";
+import type { DueMilestone, PaymentsView } from "@ampm/core";
+import { Section } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { StatusMark } from "@/components/status-mark";
+import { priceText } from "@/features/wedding-budget/budget.format";
 import { weddingMilestoneHref } from "@/features/weddings/weddings.format";
-import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { OwedRows, type OwedRow } from "./owed-rows";
 import {
   dueMilestoneChip,
   dueMilestoneSummary,
   milestoneAmount,
-  milestoneFor,
   NONE_OWED,
-  openingView,
-  owedDetail,
-  phoneOpeningView,
+  owedEnd,
+  type OwedWhen,
 } from "./owed.format";
-import { OwedList } from "./owed-list";
-import { OwedPart, type OwedRow } from "./owed-part";
 import { THE_REST } from "./payments.format";
 
-const TITLE = "From clients";
+const TITLE: Readonly<Record<PaymentsView, string>> = {
+  late: "Late",
+  soon: "In the next 30 days",
+  later: "Due later",
+  paid: "What families have paid",
+};
+/** With nobody late, what is due next says so and needs no empty part over it. */
+const NOBODY_LATE = "No family is late, and nothing is due in the next 30 days.";
 
-function AmountCell({ milestone }: { readonly milestone: DueMilestone }) {
-  const amount = milestoneAmount(milestone);
-  if (!amount) return <Text weight="extrabold">{THE_REST}</Text>;
-  return <MoneyText amount={clientAmount(amount.minor)} weight="extrabold" />;
+interface PartProps {
+  readonly view: PaymentsView;
+  readonly none: string;
 }
 
-const COLUMNS: readonly DataTableColumn<DueMilestone>[] = [
-  {
-    key: "from",
-    header: "From",
-    width: 200,
-    grow: true,
-    render: (milestone) => (
-      <Stack>
-        <Text weight="bold" numberOfLines={2}>
-          {milestone.wedding.name}
-        </Text>
-        <Text tone="muted" className="text-md" numberOfLines={2}>
-          {milestoneFor(milestone)}
-        </Text>
-      </Stack>
-    ),
-  },
-  {
-    key: "due",
-    header: "Due",
-    width: 90,
-    render: ({ dueDate }) => (
-      <Text className="tabular-nums">
-        {dueDate ? formatShortDay(dueDate, new Date()) : "No day yet"}
-      </Text>
-    ),
-  },
-  {
-    key: "amount",
-    header: "Amount",
-    width: 120,
-    render: (milestone) => <AmountCell milestone={milestone} />,
-  },
-  {
-    key: "status",
-    header: "Now",
-    width: 170,
-    render: (milestone) => <StatusMark {...dueMilestoneChip(milestone, new Date())} />,
-  },
-];
-
-/** A phone's row of one, in the team's new look. */
-function rowOf(milestone: DueMilestone): OwedRow {
-  const now = new Date();
-  const { label, tone } = dueMilestoneChip(milestone, now);
-  return {
-    title: milestone.wedding.name,
-    detail: owedDetail(milestoneFor(milestone), milestone.dueDate, now),
-    standing: label,
-    isAlert: tone === "danger",
-    trailing: <AmountCell milestone={milestone} />,
+function Part({ view, none }: PartProps) {
+  const link = usePageLink();
+  const list = useDueMilestones(view);
+  const rowOf = (milestone: DueMilestone): OwedRow => {
+    const now = new Date();
+    const { id, wedding, name, dueDate, invoiceNumber } = milestone;
+    const amount = milestoneAmount(milestone);
+    return {
+      id,
+      title: wedding.name,
+      detail: `${name}, ${amount ? priceText(amount) : THE_REST.toLowerCase()}`,
+      number: invoiceNumber ?? undefined,
+      end: owedEnd(dueMilestoneChip(milestone, now), dueDate, now),
+      link: link(weddingMilestoneHref(wedding.id, id)),
+      spoken: dueMilestoneSummary(milestone, now),
+    };
   };
+  return (
+    <Section title={TITLE[view]} testID={`owed-clients-${view}`}>
+      <OwedRows list={list} rowOf={rowOf} none={none} testID={`owed-milestones-${view}`} />
+    </Section>
+  );
+}
+
+/** What is late, over what is due within 30 days. */
+function DueNow({ isAnyLate }: { readonly isAnyLate: boolean }) {
+  if (!isAnyLate) return <Part view="soon" none={NOBODY_LATE} />;
+  return (
+    <>
+      <Part view="late" none={NONE_OWED.clients.late} />
+      <Part view="soon" none={NONE_OWED.clients.soon} />
+    </>
+  );
+}
+
+export interface OwedClientsProps {
+  readonly when: OwedWhen;
+  readonly isAnyLate: boolean;
 }
 
 /**
- * What the families of every wedding owe AMPM (Admin-Payments, TW-82), each opening its milestone, where one is
- * reminded and money is written down.
+ * What the families of every wedding owe AMPM (ADue, TW-82), what is late first, each opening its milestone, where a
+ * family is reminded and money is written down.
  *
- *   <OwedClients />
+ *   <OwedClients when="due" isAnyLate />
  */
-export function OwedClients() {
-  const link = usePageLink();
-  const isNewLook = use(TeamLookContext) !== null;
-  const isPhone = !useLayoutAt("md");
-  const views = useDueMilestoneViews().data;
-  const [picked, setPicked] = useState<PaymentsView | null>(null);
-  const opening = isNewLook && isPhone ? phoneOpeningView(views) : openingView(views);
-  const view = picked ?? opening;
-  const list = useDueMilestones(view, { keepPreviousData: true });
-  const shared = {
-    title: TITLE,
-    view,
-    onView: setPicked,
-    views,
-    list,
-    columns: COLUMNS,
-    linkTo: ({ id, wedding }: DueMilestone) => link(weddingMilestoneHref(wedding.id, id)),
-    summaryOf: (milestone: DueMilestone) => dueMilestoneSummary(milestone, new Date()),
-    none: NONE_OWED.clients[view],
-    testID: "owed-milestones",
-  };
-  if (isNewLook) return <OwedPart {...shared} rowOf={rowOf} partID="owed-clients" />;
+export function OwedClients({ when, isAnyLate }: OwedClientsProps) {
   return (
-    <Panel title={TITLE} testID="owed-clients">
-      <OwedList {...shared} />
-    </Panel>
+    <View className="gap-9 lg:gap-12" testID="owed-clients">
+      {when === "due" ? (
+        <DueNow isAnyLate={isAnyLate} />
+      ) : (
+        <Part key={when} view={when} none={NONE_OWED.clients[when]} />
+      )}
+    </View>
   );
 }

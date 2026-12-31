@@ -1,91 +1,59 @@
-import { clientAmount, type BudgetLineInternalView, type Money } from "@ampm/core";
-import {
-  Button,
-  Callout,
-  Card,
-  MoneyText,
-  Row,
-  Stack,
-  StatusChip,
-  Text,
-  type IconName,
-} from "@ampm/ui";
+import type { ReactNode } from "react";
 
+import { useStaffAccess } from "@ampm/api-client";
+import {
+  formatNearDay,
+  type BudgetLineInternalView,
+  type WeddingProjectStaffView,
+} from "@ampm/core";
+import { Button, Callout, Section, Stack } from "@ampm/ui";
+
+import { FactRows, type FactRow } from "@/components/fact-rows";
 import { teamRequestHref } from "@/features/wedding-requests/queue.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { WHOLE_WEDDING, lineChip, shiftText } from "./budget.format";
 import { promisedWords, standingWords } from "./budget-line.format";
+import {
+  WHOLE_WEDDING,
+  lineChip,
+  priceText,
+  seenWords,
+  shiftText,
+  SIDE_NAME,
+} from "./budget.format";
 import type { LineAsking } from "./line-sheets";
+import { useLineVendors, VendorLink } from "./line-vendors";
 import type { LineRights } from "./use-budget-permissions";
 
-interface LineHeadingProps {
+export interface LineHeadingProps {
+  readonly wedding: WeddingProjectStaffView;
   readonly line: BudgetLineInternalView;
   readonly rights: LineRights;
   readonly onAsk: (asking: LineAsking) => void;
 }
 
-interface LineButton {
-  readonly asking: LineAsking;
-  readonly may: Exclude<
-    keyof LineRights,
-    "canEditCost" | "canChooseSide" | "readsCost" | "readsSpent" | "canAddSpent" | "canCorrectSpent"
-  >;
-  readonly label: string;
-  readonly icon?: IconName;
-  readonly variant: "highlight" | "secondary" | "ghost";
-}
+type LineActProps = Pick<LineHeadingProps, "line" | "rights" | "onAsk">;
 
-/** What can be done with a line, asking the family first and taking it off last. */
-const BUTTONS: readonly LineButton[] = [
-  { asking: "ask", may: "canAsk", label: "Ask the family", icon: "send", variant: "highlight" },
-  {
-    asking: "take_back",
-    may: "canTakeBack",
-    label: "Take the question back",
-    icon: "undo",
-    variant: "secondary",
-  },
-  { asking: "edit", may: "canEdit", label: "Edit", icon: "edit", variant: "secondary" },
-  {
-    asking: "correct",
-    may: "canCorrect",
-    label: "Correct the amount",
-    icon: "rupee",
-    variant: "secondary",
-  },
-  { asking: "show", may: "canShow", label: "Show the family", icon: "eye", variant: "secondary" },
-  {
-    asking: "hide",
-    may: "canHide",
-    label: "Keep it to the team",
-    icon: "eye-off",
-    variant: "secondary",
-  },
-  { asking: "remove", may: "canRemove", label: "Take it off", variant: "ghost" },
-];
+/** What leads the page: asking the family first, until they have agreed an amount. */
+const LEADING = [
+  { asking: "take_back", may: "canTakeBack", label: "Take the question back" },
+  { asking: "edit", may: "canEdit", label: "Edit" },
+  { asking: "correct", may: "canCorrect", label: "Correct the amount" },
+  { asking: "ask", may: "canAsk", label: "Ask the family" },
+] as const;
 
-interface FigureProps {
-  readonly label: string;
-  readonly amount: Money | null;
-  readonly none: string;
-}
-
-function Figure({ label, amount, none }: FigureProps) {
-  return (
-    <Stack className="min-w-36">
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      {amount ? (
-        <MoneyText amount={clientAmount(amount.minor)} variant="title" />
-      ) : (
-        <Text variant="title" accessibilityRole="text" tone="muted">
-          {none}
-        </Text>
-      )}
-    </Stack>
-  );
+/** What can be done about the amount, at the top of the page: at most one of them gold. */
+export function LineActions({ line, rights, onAsk }: LineActProps) {
+  return LEADING.filter(({ may }) => rights[may]).map(({ asking, label }) => (
+    <Button
+      key={asking}
+      variant={asking === "ask" && !line.approved ? "primary" : "secondary"}
+      onPress={() => onAsk(asking)}
+      testID={`budget-line-${asking.replace("_", "-")}`}
+    >
+      {label}
+    </Button>
+  ));
 }
 
 /** What we said yes to at the family's own request, until they approve the amount that comes of it (D-327). */
@@ -104,52 +72,105 @@ function Promised({ line }: Pick<LineHeadingProps, "line">) {
   ));
 }
 
-/** What there is to press: asking leads until they have agreed an amount, and is one of several after. */
-function Buttons({ line, rights, onAsk }: LineHeadingProps) {
-  const open = BUTTONS.filter(({ may }) => rights[may]);
-  if (open.length === 0) return null;
+/** Whether the family reads the line, and the way to change that. */
+function SeenLink({ rights, onAsk }: Omit<LineActProps, "line">) {
+  const asking = rights.canShow ? "show" : rights.canHide ? "hide" : null;
+  if (asking === null) return null;
   return (
-    <Row gap={2.5} wrap>
-      {open.map(({ asking, label, icon, variant }) => (
-        <Button
-          key={asking}
-          variant={asking === "ask" && line.approved ? "secondary" : variant}
-          icon={icon}
-          onPress={() => onAsk(asking)}
-          testID={`budget-line-${asking.replace("_", "-")}`}
-        >
-          {label}
-        </Button>
-      ))}
-    </Row>
+    <Button variant="link" size="sm" onPress={() => onAsk(asking)} testID={`budget-line-${asking}`}>
+      {asking === "show" ? "Show the family" : "Keep it to the team"}
+    </Button>
   );
 }
 
+/** The hotel's proposal the line was made from, with the way to its enquiry for someone who reads those. */
+function useProposalFact({ proposal }: BudgetLineInternalView): FactRow | null {
+  const link = usePageLink();
+  const canRead = useStaffAccess().holds("consultancy.enquiries.read");
+  if (!proposal) return null;
+  const { enquiryId, versionNumber, acceptedAt } = proposal;
+  return {
+    key: "proposal",
+    label: "Proposal",
+    value: `Version ${versionNumber}`,
+    detail: acceptedAt ? `Accepted ${formatNearDay(acceptedAt, new Date())}` : undefined,
+    trailing: canRead ? (
+      <Button
+        variant="link"
+        size="sm"
+        {...link(`/enquiries/${enquiryId}`)}
+        accessibilityLabel={`Open the proposal, version ${versionNumber}`}
+        testID="budget-line-enquiry"
+      >
+        Open
+      </Button>
+    ) : undefined,
+  };
+}
+
+/** The vendors its price is of, each at its price with the way to it for someone who reads them. */
+function useVendorFacts({
+  wedding,
+  line,
+}: Pick<LineHeadingProps, "wedding" | "line">): readonly FactRow[] {
+  const { vendors, mayOpen } = useLineVendors({ wedding, line });
+  return vendors.map((vendor) => ({
+    key: vendor.optionId,
+    label: "Vendor",
+    value: vendor.vendorName,
+    // While they choose between several, what each asks is what tells them apart.
+    detail: vendors.length > 1 ? priceText(vendor.amount) : undefined,
+    trailing: mayOpen ? <VendorLink wedding={wedding} vendor={vendor} /> : undefined,
+  }));
+}
+
+const fact = (key: string, label: string, value: string, trailing?: ReactNode): FactRow => ({
+  key,
+  label,
+  value,
+  trailing,
+});
+
 /**
- * One line on a paper card (TW-37): what it is and is for, what is planned and approved, where it stands with
- * the family, and what this person may do about it.
+ * One line of the budget under the amount that heads its page (TW-37, ALineTeam): what is planned and approved, where it
+ * stands with the family, what it is for and who it is bought from, and whether the family reads it.
+ *
+ *   <LineHeading wedding={wedding} line={line} rights={rights} onAsk={setAsking} />
  */
-export function LineHeading({ line, ...actions }: LineHeadingProps) {
-  const { title, category, function: at, description, estimate, approved } = line;
+export function LineHeading({ wedding, line, rights, onAsk }: LineHeadingProps) {
+  const { category, function: at, description, estimate, approved, side, internalNotes } = line;
+  const vendors = useVendorFacts({ wedding, line });
+  const proposal = useProposalFact(line);
+  const standing = { label: "Where it stands", value: lineChip(line).label };
+  const items = [
+    fact("planned", "Planned", estimate ? priceText(estimate) : "No amount yet"),
+    fact("approved", "Approved", approved ? priceText(approved) : "Not yet"),
+    { key: "standing", ...standing, detail: standingWords(line, new Date()) },
+    fact("about", "What it’s for", `${category.name}. ${at?.name ?? WHOLE_WEDDING}`),
+    description ? fact("description", "What it covers", description) : null,
+    ...(vendors.length > 0
+      ? vendors
+      : [fact("side", "Bought from", side ? SIDE_NAME[side] : "Not said yet")]),
+    proposal,
+    fact("seen", "Who sees it", seenWords(line), <SeenLink rights={rights} onAsk={onAsk} />),
+    internalNotes ? fact("notes", "The team’s notes", internalNotes) : null,
+  ];
   return (
-    <Card tone="paper" className="gap-4 rounded-xl p-4.5 md:rounded-3xl md:px-7 md:py-6">
-      <Stack gap={1.5}>
-        <Text variant="title" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text tone="muted">{`${category.name}. ${at?.name ?? WHOLE_WEDDING}`}</Text>
-        <Row>
-          <StatusChip {...lineChip(line)} testID="budget-line-status" />
-        </Row>
+    <Section title={line.title}>
+      <Stack gap={4}>
+        <Promised line={line} />
+        <FactRows items={items.filter((item) => item !== null)} testID="budget-line-facts" />
+        {rights.canRemove ? (
+          <Button
+            variant="link"
+            size="sm"
+            onPress={() => onAsk("remove")}
+            testID="budget-line-remove"
+          >
+            Take it off the budget
+          </Button>
+        ) : null}
       </Stack>
-      <Row gap={6} align="start" wrap testID="budget-line-amounts">
-        <Figure label="Planned" amount={estimate} none="No amount yet" />
-        <Figure label="Approved" amount={approved} none="Not yet" />
-      </Row>
-      <Text>{standingWords(line, new Date())}</Text>
-      <Promised line={line} />
-      {description ? <Text tone="muted">{description}</Text> : null}
-      <Buttons line={line} {...actions} />
-    </Card>
+    </Section>
   );
 }

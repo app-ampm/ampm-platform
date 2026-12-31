@@ -1,6 +1,6 @@
 import { useVendorOptionContact, useVendorOptionNotes } from "@ampm/api-client";
 import type { VendorOptionItem } from "@ampm/core";
-import { InternalPanel, Stack, Text } from "@ampm/ui";
+import { InternalPanel, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { VendorContactFacts } from "@/features/vendors/vendor-contact-facts";
@@ -26,7 +26,7 @@ function OptionContact({
     <PartGate title="Contact" query={contact} testID="option-contact">
       {(it) => (
         <Panel title="Contact" testID="option-contact">
-          <VendorContactFacts contact={it} name={option.vendor.name} />
+          <VendorContactFacts contact={it} name={option.vendor.name} isNarrow />
           <ShareContact {...{ projectId, option, canShare }} contact={it} />
         </Panel>
       )}
@@ -40,10 +40,11 @@ function OptionOpinion({ projectId, option }: OptionPartProps) {
   return (
     <PartGate title="What we think of them" query={notes} testID="option-opinion">
       {(it) => (
-        <InternalPanel testID="option-opinion">
-          <Stack gap={3.5}>
-            <VendorNotesFacts notes={it} />
-          </Stack>
+        <InternalPanel
+          label="What we think of them. Only the team sees this"
+          testID="option-opinion"
+        >
+          <VendorNotesFacts notes={it} />
         </InternalPanel>
       )}
     </PartGate>
@@ -64,11 +65,11 @@ export function OptionTeamParts({ projectId, option, rights }: OptionTeamPartsPr
       {rights.canRing ? (
         <OptionContact {...{ projectId, option }} canShare={rights.canShareContact} />
       ) : null}
-      <InternalPanel testID="option-team-notes">
-        <Stack>
-          <Text variant="label">Notes for this wedding</Text>
-          <Text>{option.internalNotes ?? "Nothing written yet."}</Text>
-        </Stack>
+      <InternalPanel
+        label="Notes for this wedding. Only the team sees this"
+        testID="option-team-notes"
+      >
+        <Text className="text-md">{option.internalNotes ?? "Nothing written yet."}</Text>
       </InternalPanel>
       {rights.canReadOpinion ? <OptionOpinion projectId={projectId} option={option} /> : null}
     </>

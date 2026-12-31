@@ -23,8 +23,8 @@ export function RemoveVendorPanel({ vendor, onRemoved }: RemoveVendorPanelProps)
   const remove = useRemoveVendor();
   const send = useSheetChange(onRemoved);
   return (
-    <Panel title="Take them off the list" tone="night" testID="vendor-remove">
-      <Text tone="muted">
+    <Panel title="Take them off the list" testID="vendor-remove">
+      <Text className="text-md">
         For one written down twice, or by mistake. If AMPM may work with them again, choose “Not
         now” above instead.
       </Text>
@@ -32,7 +32,6 @@ export function RemoveVendorPanel({ vendor, onRemoved }: RemoveVendorPanelProps)
         <Button
           variant="secondary"
           size="sm"
-          icon="trash"
           onPress={() => setAsking(true)}
           testID="vendor-remove-ask"
         >

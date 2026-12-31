@@ -1,6 +1,7 @@
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
+  CATERING_ID,
   COPPER_ID,
   copperListed,
   failure,
@@ -22,6 +23,7 @@ import {
   written,
 } from "../weddings/weddings.test-utils";
 import {
+  CHOSEN,
   EVERY,
   KABIR,
   NOT_SENT,
@@ -82,13 +84,47 @@ describe("the Vendors tab (TW-38, D-330)", () => {
     });
   });
 
-  it("shows one kind of work at a time, and those turned down when asked", async () => {
+  it("shows one kind of work at a time, or all of them, and those turned down when asked", async () => {
     await renderWithApi(page, optionsApi(priyasMe()).fetch);
-    await press(`wedding-vendors-chip-${PHOTOGRAPHY_ID}`);
+    expect(await screen.findByText("Photography, two options sent")).toBeOnTheScreen();
     expect(screen.queryByText("Copper Pot")).toBeNull();
     expect(screen.queryByText("Lane Kitchen")).toBeNull();
+    await press("wedding-vendors-chip-all");
+    expect(await screen.findByText("Copper Pot")).toBeOnTheScreen();
+    expect(screen.getByText("Photography, two options sent")).toBeOnTheScreen();
+    await press(`wedding-vendors-chip-${CATERING_ID}`);
+    expect(await screen.findByText("Catering, one option not sent yet")).toBeOnTheScreen();
+    expect(screen.queryByText("Second Shutter")).toBeNull();
     await press("wedding-vendors-gone");
     expect(await screen.findByText("Lane Kitchen")).toBeOnTheScreen();
+  });
+
+  it.each([1440, 390])(
+    "has the one the family chose on a card of its own, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      await renderWithApi(page, optionsApi(priyasMe()).fetch);
+      const card = within(await screen.findByTestId("vendor-chosen"));
+      expect(card.getByText("Monsoon Frames")).toBeOnTheScreen();
+      expect(card.queryByText("Second Shutter")).toBeNull();
+      await fireEvent.press(card.getByRole("link", { name: "Open Monsoon Frames" }));
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/weddings/[projectId]/vendors/[optionId]",
+        params: { projectId: WEDDING_ID, optionId: CHOSEN.id },
+      });
+      // The other kind has none chosen yet.
+      await press(`wedding-vendors-chip-${CATERING_ID}`);
+      expect(await screen.findByText("Copper Pot")).toBeOnTheScreen();
+      expect(screen.queryByTestId("vendor-chosen")).toBeNull();
+    },
+  );
+
+  it("says on a phone's card that the family wrote about the one they chose", async () => {
+    mockWindow.width = 390;
+    const wrote = { ...CHOSEN, isAwaitingReply: true };
+    await renderWithApi(page, optionsApi(priyasMe(), [wrote, WAITING]).fetch);
+    const card = within(await screen.findByTestId("vendor-chosen"));
+    expect(card.getByText("They wrote")).toBeOnTheScreen();
   });
 
   it("leaves someone of the team who offers none with the list alone", async () => {

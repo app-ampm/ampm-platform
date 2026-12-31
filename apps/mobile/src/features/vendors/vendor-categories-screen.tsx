@@ -5,17 +5,19 @@ import type { VendorCategoryView, VendorCounts } from "@ampm/core";
 import {
   Button,
   EmptyState,
+  ListItem,
   QueryErrorState,
-  Row,
   Screen,
   ScreenHeader,
+  Section,
   Skeleton,
   Text,
 } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { ListChip } from "@/features/admin/list-chip";
-import { choiceSummary, RETIRED_NOTE } from "@/features/admin/reference-data.format";
+import { NotePanel } from "@/components/note-panel";
+import { PageColumns } from "@/components/page-columns";
+import { RowList } from "@/components/row-list";
+import { choiceSummary } from "@/features/admin/reference-data.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -27,75 +29,40 @@ import { vendorCountWords, VENDORS_OFF } from "./vendors.format";
 const countIn = (counts: VendorCounts | undefined, categoryId: string): number =>
   counts?.categories.find((category) => category.categoryId === categoryId)?.count ?? 0;
 
-interface CategoryChipsProps {
-  readonly categories: readonly VendorCategoryView[];
+interface CategoryRowProps {
+  readonly category: VendorCategoryView;
   readonly counts: VendorCounts | undefined;
-  readonly onOpen: (target: CategoryTarget) => void;
+  /** Left out for a reader who may not change the list. */
+  readonly onOpen: (() => void) | undefined;
 }
 
-/** The categories as pills, retired ones dashed; pressing one opens it, for whoever keeps them. */
-function CategoryChips({ categories, counts, onOpen }: CategoryChipsProps) {
-  const { canEditCategories } = useVendorPermissions();
+/** One kind of work and how many do it; pressing it opens it, for whoever keeps the list. */
+function CategoryRow({ category, counts, onOpen }: CategoryRowProps) {
+  const { key, name, isActive } = category;
+  const has = vendorCountWords(countIn(counts, category.id));
   return (
-    <Row gap={2} wrap className="pt-1">
-      {categories.map((category) => (
-        <ListChip
-          key={category.id}
-          label={category.name}
-          isRetired={!category.isActive}
-          onPress={canEditCategories ? () => onOpen(category) : undefined}
-          accessibilityLabel={choiceSummary(
-            category.name,
-            category.isActive,
-            vendorCountWords(countIn(counts, category.id)),
-          )}
-          testID={`vendor-category-${category.key}`}
-        />
-      ))}
-      {canEditCategories ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={() => onOpen("new")}
-          testID="vendor-category-add"
-        >
-          Add
-        </Button>
-      ) : null}
-    </Row>
+    <ListItem
+      tone="plain"
+      title={name}
+      subtitle={isActive ? undefined : "No longer offered. The vendors that have it keep it."}
+      trailing={counts ? <Text className="text-md">{has}</Text> : undefined}
+      showChevron={onOpen !== undefined}
+      onPress={onOpen}
+      accessibilityLabel={choiceSummary(name, isActive, has)}
+      testID={`vendor-category-${key}`}
+    />
   );
 }
 
-function CategoriesPanel({ categories }: Pick<CategoryChipsProps, "categories">) {
-  const [target, setTarget] = useState<CategoryTarget | null>(null);
-  const counts = useVendorCounts({}).data;
-  return (
-    <Panel title="Kinds of work" testID="vendor-categories">
-      <Text tone="muted">
-        Each vendor has one it does first, and any others. They narrow the list, and name what a
-        wedding needs.
-      </Text>
-      <CategoryChips categories={categories} counts={counts} onOpen={setTarget} />
-      {categories.some(({ isActive }) => !isActive) ? (
-        <Text tone="muted" className="text-md">
-          {RETIRED_NOTE}
-        </Text>
-      ) : null}
-      <VendorCategorySheet
-        target={target}
-        vendorCount={target === null || target === "new" ? 0 : countIn(counts, target.id)}
-        onClose={() => setTarget(null)}
-      />
-    </Panel>
-  );
-}
-
-function CategoriesBody() {
+function CategoriesBody({ onOpen }: { readonly onOpen: (target: CategoryTarget) => void }) {
   const goToSignIn = useGoToSignIn();
+  const { canEditCategories } = useVendorPermissions();
   const categories = useVendorCategories();
-  if (categories.data) return <CategoriesPanel categories={categories.data.items} />;
-  if (categories.isError) {
+  const counts = useVendorCounts({}).data;
+  if (categories.isPending) {
+    return <Skeleton className="h-96 w-full rounded-md" testID="vendor-categories-loading" />;
+  }
+  if (!categories.data) {
     return (
       <QueryErrorState
         error={categories.error}
@@ -105,7 +72,62 @@ function CategoriesBody() {
       />
     );
   }
-  return <Skeleton className="h-48 w-full rounded-3xl" testID="vendor-categories-loading" />;
+  return (
+    <PageColumns
+      look="close"
+      main={
+        <Section title="Kinds of work" testID="vendor-categories">
+          <RowList>
+            {categories.data.items.map((category) => (
+              <CategoryRow
+                key={category.id}
+                category={category}
+                counts={counts}
+                onOpen={canEditCategories ? () => onOpen(category) : undefined}
+              />
+            ))}
+          </RowList>
+        </Section>
+      }
+      side={
+        <NotePanel
+          icon="info"
+          title="What the list is for"
+          text="Each vendor has one it does first, and any others. They narrow the list of vendors, and name what a wedding needs."
+        />
+      }
+    />
+  );
+}
+
+/** The one gold button, for whoever keeps the list. */
+function AddButton({ onPress }: { readonly onPress: () => void }) {
+  const { isOff, canEditCategories } = useVendorPermissions();
+  if (isOff || !canEditCategories) return null;
+  return (
+    <Button onPress={onPress} testID="vendor-category-add">
+      Add a kind of work
+    </Button>
+  );
+}
+
+/** The sheet, over the page: it says how many vendors get the new name with a change. */
+function CategorySheet({
+  target,
+  onClose,
+}: {
+  readonly target: CategoryTarget | null;
+  readonly onClose: () => void;
+}) {
+  const counts = useVendorCounts({}).data;
+  const isOne = target !== null && target !== "new";
+  return (
+    <VendorCategorySheet
+      target={target}
+      vendorCount={isOne ? countIn(counts, target.id) : 0}
+      onClose={onClose}
+    />
+  );
 }
 
 /**
@@ -118,6 +140,7 @@ export function VendorCategoriesScreen({ tabBar }: { readonly tabBar?: ReactNode
   const back = useBackTo("/vendors");
   const isListed = useIsListed(false);
   const { isOff } = useVendorPermissions();
+  const [target, setTarget] = useState<CategoryTarget | null>(null);
   return (
     <Screen
       width="wide"
@@ -126,11 +149,19 @@ export function VendorCategoriesScreen({ tabBar }: { readonly tabBar?: ReactNode
         <ScreenHeader
           title="What vendors do"
           onBack={isListed ? undefined : back}
-          backLabel="Back to the vendors"
+          backLabel="All vendors"
+          actions={<AddButton onPress={() => setTarget("new")} />}
         />
       }
     >
-      {isOff ? <EmptyState {...VENDORS_OFF} testID="vendors-off" /> : <CategoriesBody />}
+      {isOff ? (
+        <EmptyState {...VENDORS_OFF} testID="vendors-off" />
+      ) : (
+        <>
+          <CategoriesBody onOpen={setTarget} />
+          <CategorySheet target={target} onClose={() => setTarget(null)} />
+        </>
+      )}
     </Screen>
   );
 }

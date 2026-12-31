@@ -40,6 +40,8 @@ export const palette = {
   paleGold: "#CDB283",
   line: "#7A7367",
   darkBronze: "#6E5B40",
+  // The part of a bar that isn't filled, on gold: its obsidian at 22%
+  goldShade: "#937D56",
   ivoryShade: "#EFE8DC",
   ivoryRule: "#D3C8B4",
   ivoryLine: "#8F8370",
@@ -218,7 +220,11 @@ export const surfaceScopes = {
   // Undoes the others: a panel or a sheet drawn inside an ivory card.
   "on-night": ON_NIGHT,
   // The main number of a screen: one at most.
-  "on-gold": onColour(palette.gold, palette.obsidian, palette.ivory),
+  "on-gold": {
+    ...onColour(palette.gold, palette.obsidian, palette.ivory),
+    waiting: palette.goldShade,
+    "waiting-ink": palette.obsidian,
+  },
   // What is settled: a graphite panel.
   "on-peacock": {
     ...onColour(palette.graphite, palette.ivory, palette.obsidian),

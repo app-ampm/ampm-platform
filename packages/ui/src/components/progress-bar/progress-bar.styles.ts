@@ -1,23 +1,20 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * A progress bar: a pill track one step in from its card, filled with peacock (deep peacock on paper;
- * gold for a countdown or something that needs the person; quiet for a measure that falls short). 8 tall, 6 for a wizard's steps.
+ * A progress bar: gold on umber, ivory's own line under it on ivory, obsidian on gold; quiet for a measure that falls
+ * short. 8 tall, 6 for a wizard's steps.
  * The website reuses these recipes on plain DOM elements, so every flex recipe also sets `flex`.
  *
  *   <div className={progressTrackStyles({ size: "lg" })}>
  *     <div className={progressFillStyles({ tone: "highlight" })} style={{ width: "80%" }} />
  *   </div>
  */
-export const progressTrackStyles = variants(
-  "w-full overflow-hidden rounded-full bg-surface-inset",
-  {
-    variants: {
-      size: { sm: "h-1.5", md: "h-2", lg: "h-2.5", xl: "h-4.5" },
-    },
-    defaultVariants: { size: "md" },
+export const progressTrackStyles = variants("w-full overflow-hidden rounded-full bg-waiting", {
+  variants: {
+    size: { sm: "h-1.5", md: "h-2", lg: "h-2.5", xl: "h-4.5" },
   },
-);
+  defaultVariants: { size: "md" },
+});
 
 export type ProgressTrackStyleProps = VariantProps<typeof progressTrackStyles>;
 export type ProgressBarSize = NonNullable<ProgressTrackStyleProps["size"]>;
@@ -44,7 +41,7 @@ export const progressSegmentStyles = variants("flex-1 rounded-full", {
   variants: {
     size: { sm: "h-1.5", md: "h-2", lg: "h-2.5", xl: "h-4.5" },
     tone: { highlight: "", brand: "", quiet: "" },
-    filled: { true: "", false: "bg-surface-inset" },
+    filled: { true: "", false: "bg-waiting" },
   },
   compoundVariants: [
     { filled: true, tone: "highlight", class: "bg-brand" },

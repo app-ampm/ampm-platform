@@ -23,7 +23,7 @@ function Books() {
   };
   const isWhole = Object.keys(daysFaults(days)).length === 0;
   return (
-    <Stack gap={4.5}>
+    <Stack gap={8}>
       <BooksDaysRow span={span} onSpan={choose} days={days} onDays={setDays} />
       {isWhole ? <BooksPanel days={days} /> : null}
     </Stack>

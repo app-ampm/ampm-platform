@@ -41,9 +41,11 @@ function PapersPart({ title, none, add, papers, onAdd, children, testID }: Paper
   if (error) return <SectionError title={title} error={error} onRetry={() => void refetch()} />;
   return (
     <Stack gap={2} testID={testID}>
-      <Text variant="label">{title}</Text>
+      <Text variant="subheading" aria-level={3}>
+        {title}
+      </Text>
       {isPending ? <Skeleton className="h-16 w-full" /> : null}
-      {!isPending && items.length === 0 ? <Text>{none}</Text> : children}
+      {!isPending && items.length === 0 ? <Text className="text-md">{none}</Text> : children}
       {canAdd && !isPending ? (
         <Row>
           <Button
@@ -74,7 +76,7 @@ const Contracts = ({ wedding, papers, onAdd }: PartOf<SupplierContract>) => (
     {...{ papers, onAdd }}
     testID="vendor-contracts"
   >
-    <ContractRows projectId={wedding.id} contracts={papers.items} />
+    <ContractRows projectId={wedding.id} contracts={papers.items} isOfOne />
   </PapersPart>
 );
 
@@ -88,7 +90,7 @@ function Bills({ wedding, papers, onAdd }: PartOf<WeddingBill>) {
       {...{ papers, onAdd }}
       testID="vendor-bills"
     >
-      {soFar ? <Text>{soFar}</Text> : null}
+      {soFar ? <Text className="text-md">{soFar}</Text> : null}
       <BillRows projectId={wedding.id} bills={papers.items} />
     </PapersPart>
   );
@@ -113,7 +115,10 @@ export function VendorPapersPanel({ wedding, option }: VendorPapersPanelProps) {
   const writeBill = () => setBill(newBillFrom(option, figures, written));
   return (
     <>
-      <InternalPanel testID="vendor-papers">
+      <InternalPanel
+        label="Our papers with them. The family never sees this"
+        testID="vendor-papers"
+      >
         <Stack gap={5}>
           {contracts ? (
             <Contracts wedding={wedding} papers={contracts} onAdd={writeContract} />

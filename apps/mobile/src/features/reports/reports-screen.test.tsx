@@ -20,7 +20,9 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }));
 
 const REPORTS = "/projects-admin/reports";
+/** A report on the page: drawn at the left with its bars, or a row under "Other reports". */
 const card = async (report: string) => within(await screen.findByTestId(`report-card-${report}`));
+const NOT_THEIRS = /margin|we keep|costs us|only the team|leave us/i;
 
 beforeEach(() => {
   setToday(TODAY);
@@ -28,19 +30,19 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
-  it.each([1440, 390])("title each card with what its numbers show, at %i wide", async (width) => {
+describe("the reports a person has (AReports, TW-83, D-342)", () => {
+  it.each([1440, 390])("title each with what its numbers show, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["SA"])).fetch);
     const weddings = await card("weddings");
     expect(weddings.getByText("One of two weddings has something late")).toBeOnTheScreen();
     expect(weddings.getByLabelText("Tasks late: 1")).toBeOnTheScreen();
-    const budgets = await card("budgets");
-    expect(budgets.getByLabelText("Approved: ₹40,00,000")).toBeOnTheScreen();
-    expect((await card("answers")).getByText(/in three days/)).toBeOnTheScreen();
-    expect((await card("vendors")).getByText(/chosen have signed/)).toBeOnTheScreen();
-    expect((await card("hotel-requests")).getByText(/1 in 4 requests/)).toBeOnTheScreen();
     expect((await card("leads")).getByLabelText("New: 3")).toBeOnTheScreen();
+    const others = within(screen.getByTestId("other-reports"));
+    expect(await others.findByText(/in three days/)).toBeOnTheScreen();
+    expect(await others.findByText(/chosen have signed/)).toBeOnTheScreen();
+    expect(await others.findByText(/1 in 4 requests/)).toBeOnTheScreen();
+    expect(await others.findByLabelText(/Open the report: What families pay$/)).toBeOnTheScreen();
   });
 
   it("keep the margins in the panel that says only the team sees them", async () => {
@@ -49,6 +51,31 @@ describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
     expect(margins.getByText("One wedding is under our 18% margin")).toBeOnTheScreen();
     expect(margins.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(margins.getByLabelText("Ananya & Kabir: 16.1%, under")).toBeOnTheScreen();
+    expect((await card("budgets")).getByLabelText("Approved: ₹40,00,000")).toBeOnTheScreen();
+  });
+
+  it.each(["SM", "VC", "HT", "RG", "HL"] as const)(
+    "give %s, who may not see a margin, no box, no row and no hint of one",
+    async (role) => {
+      const features = [WEDDINGS_FEATURE, GUESTS_FEATURE, WEDDING_DAY_FEATURE];
+      const api = reportsApi(weddingsMe([role], { features }));
+      await renderWithApi(<ReportsScreen />, api.fetch);
+      expect((await screen.findAllByTestId(/^report-card-[a-z-]+$/)).length).toBeGreaterThan(0);
+      await waitFor(() => expect(screen.queryAllByTestId(/^report-card-.+-loading$/)).toEqual([]));
+      expect(screen.queryAllByText(NOT_THEIRS)).toEqual([]);
+      expect(screen.queryAllByLabelText(NOT_THEIRS)).toEqual([]);
+      expect(api.sent.some(({ path }) => path.endsWith("/margins"))).toBe(false);
+    },
+  );
+
+  it("say what a file leaves out to whoever may take one, and to nobody else", async () => {
+    await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["FA"])).fetch);
+    expect(await screen.findByTestId("reports-left-out")).toBeOnTheScreen();
+    await screen.unmount();
+    // Sales reads what it has here, and takes none of it away (§5.16).
+    await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["SM"])).fetch);
+    await card("weddings");
+    expect(screen.queryByTestId("reports-left-out")).toBeNull();
   });
 
   it("have the guests' among them once guests are switched on, for the RSVP team too", async () => {
@@ -87,9 +114,9 @@ describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
     expect(screen.queryByTestId("report-card-leads")).toBeNull();
   });
 
-  it("open the whole report from its card", async () => {
+  it("open the whole report from its row or its heading", async () => {
     await renderWithApi(<ReportsScreen />, reportsApi(weddingsMe(["SA"])).fetch);
-    await fireEvent.press(await screen.findByLabelText("Open the report: What families pay"));
+    await fireEvent.press(await screen.findByLabelText(/Open the report: What families pay$/));
     expect(mockPush).toHaveBeenLastCalledWith(
       expect.objectContaining({ params: { report: "budgets" } }),
     );
@@ -105,7 +132,7 @@ describe("the reports a person has (Admin-Reports, TW-83, D-342)", () => {
         ok({ summary: nothing, items: [], nextCursor: null, truncated: false }),
     });
     await renderWithApi(<ReportsScreen />, api.fetch);
-    expect((await card("vendors")).getByText("No vendors here yet.")).toBeOnTheScreen();
+    expect((await card("vendors")).getByText("No vendors here yet")).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByTestId("report-card-budgets")).toBeOnTheScreen());
     expect((await card("margins")).getByText(/under our 18% margin/)).toBeOnTheScreen();
   });

@@ -1,8 +1,8 @@
 import { useVendorConversation, useWriteAboutVendor } from "@ampm/api-client";
 import type { VendorOptionItem } from "@ampm/core";
+import { Section } from "@ampm/ui";
 
 import { Conversation } from "@/components/conversation";
-import { Panel } from "@/components/panel";
 
 import { isGone } from "./vendor-options.format";
 
@@ -27,7 +27,7 @@ export function OptionTalk({ projectId, option, canWrite }: OptionTalkProps) {
     ? "This vendor is off the wedding, so nothing more is said here."
     : "You can read this, and those who run the wedding’s vendors write in it.";
   return (
-    <Panel title="With the family" testID="option-talk">
+    <Section title="With the family" testID="option-talk">
       <Conversation
         said={said}
         send={send}
@@ -37,6 +37,6 @@ export function OptionTalk({ projectId, option, canWrite }: OptionTalkProps) {
         placeholder="Write to the family"
         name={`option-talk-${option.id}`}
       />
-    </Panel>
+    </Section>
   );
 }

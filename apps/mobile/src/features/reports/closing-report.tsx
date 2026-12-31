@@ -1,11 +1,12 @@
 import { useClosingReport, type ReportFilters } from "@ampm/api-client";
 import type { ClosingFinanceRow, ClosingReportAnswer, ClosingReportRow } from "@ampm/core";
-import { Stack, Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { closingHref } from "@/features/closing/closing.format";
 import { weddingDays, weddingHref } from "@/features/weddings/weddings.format";
 
+import { OwnFigure, Words } from "./cells";
 import { ClosingLeft } from "./closing-left";
 import { accountRowChip, closingText, hasLeft, incidentsText, leftText } from "./day-rows";
 import { ReportBody } from "./report-body";
@@ -22,28 +23,33 @@ const COLUMNS: readonly DataTableColumn<Row>[] = [
   {
     key: "wedding",
     header: "Wedding",
-    width: 170,
+    width: 150,
     grow: true,
     render: ({ wedding }) => <WeddingCell wedding={wedding} />,
   },
-  { key: "lead", header: "Run by", width: 130, render: ({ lead }) => <Text>{lead}</Text> },
-  { key: "tasks", header: "Tasks late", width: 105, render: (row) => <Text>{lateText(row)}</Text> },
+  { key: "lead", header: "Run by", width: 110, render: ({ lead }) => <Words>{lead}</Words> },
+  {
+    key: "tasks",
+    header: "Tasks late",
+    width: 100,
+    render: (row) => <Words>{lateText(row)}</Words>,
+  },
   {
     key: "incidents",
     header: "Incidents",
-    width: 150,
-    render: (row) => <Text>{incidentsText(row)}</Text>,
+    width: 120,
+    render: (row) => <Words>{incidentsText(row)}</Words>,
   },
   {
     key: "closing",
     header: "Closing",
-    width: 165,
-    render: (row) => <Text>{closingText(row)}</Text>,
+    width: 120,
+    render: (row) => <Words>{closingText(row)}</Words>,
   },
   {
     key: "account",
     header: "Final account",
-    width: 150,
+    width: 135,
     render: (row) => <StatusMark {...accountRowChip(row)} />,
   },
 ];
@@ -54,9 +60,10 @@ const WITH_LEFT: readonly DataTableColumn<Row>[] = [
   {
     key: "left",
     header: "We keep",
-    width: 170,
+    width: 135,
     align: "end",
-    render: (row) => <Text className="tabular-nums">{keptText(row)}</Text>,
+    internal: true,
+    render: (row) => <OwnFigure>{keptText(row)}</OwnFigure>,
   },
 ];
 
@@ -79,7 +86,7 @@ const leftOfAll = (summary: ClosingReportAnswer["summary"] | null) =>
 
 /**
  * What is still open on the weddings (TW-83, §5.16 "Overdue tasks, incidents, final reconciliation, closure report",
- * D-430). Finance and the Super Admin are sent what each left as well, inside the panel that says only the team sees it.
+ * D-430). Finance and the Super Admin are sent what each left as well, in a column and a panel that carry the lock.
  *
  *   <ClosingReport filters={{ weddings: "all" }} />
  */
@@ -98,13 +105,12 @@ export function ClosingReport({ filters }: { readonly filters: ReportFilters }) 
         closing ? closingHref(wedding.id) : weddingHref(wedding.id)
       }
       opensIn="weddings"
-      isInternal={isWithLeft}
     >
       {(summary) => (
-        <Stack gap={4.5}>
+        <>
           <ReportSummary view={CLOSING_VIEW} summary={summary} testID="report-summary" />
           <ClosingLeft left={leftOfAll(summary) ?? null} />
-        </Stack>
+        </>
       )}
     </ReportBody>
   );

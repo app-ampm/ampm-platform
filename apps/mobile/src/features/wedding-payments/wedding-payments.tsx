@@ -6,25 +6,18 @@ import {
   type WeddingPayments as PaymentsOfWedding,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import {
-  Button,
-  Columns,
-  EmptyState,
-  Row,
-  SectionError,
-  Skeleton,
-  Stack,
-  Text,
-  type EmptyStateProps,
-} from "@ampm/ui";
+import { Button, EmptyState, Section, SectionError, Skeleton, Stack } from "@ampm/ui";
+
+import { PageColumns } from "@/components/page-columns";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 
 import { BillsPanel } from "./bills-panel";
 import { CancelledInvoices } from "./cancelled-invoices";
-import { MilestoneCards } from "./milestone-cards";
+import { HowTheyPay } from "./how-they-pay";
 import { MilestoneSheet } from "./milestone-sheet";
+import { MilestonesTable } from "./milestones-table";
 import { NextInvoice } from "./next-invoice";
 import { totalsWords } from "./payments.format";
-import { SentInvoices } from "./sent-invoices";
 import { usePaymentPermissions } from "./use-payment-permissions";
 
 interface WeddingOf {
@@ -34,91 +27,117 @@ interface WeddingOf {
 function PaymentsLoading() {
   return (
     <Stack gap={4.5} testID="payments-loading">
-      <Skeleton className="h-32 w-full rounded-3xl" />
-      <Skeleton className="h-56 w-full rounded-3xl" />
+      <Skeleton className="h-56 w-full" />
+      <Skeleton className="h-56 w-full" />
     </Stack>
   );
 }
 
-const NONE: Pick<EmptyStateProps, "icon" | "title" | "description"> = {
-  icon: "rupee",
-  title: "No milestones yet",
-  description: "Say in which parts the family pays, and by when. Each part gets an invoice.",
-};
-
-interface HeadingProps {
-  readonly words: string;
-  /** Left out for one who only reads, or once a wedding holds all it can. */
-  readonly onAdd: (() => void) | undefined;
-}
-
-function Heading({ words, onAdd }: HeadingProps) {
-  return (
-    <Row gap={4} justify="between" align="center" wrap>
-      <Stack className="min-w-72 flex-1">
-        <Text variant="title" accessibilityRole="header" aria-level={2}>
-          Payments
-        </Text>
-        <Text tone="muted">{words}</Text>
-      </Stack>
-      {onAdd ? (
-        <Button variant="secondary" icon="plus" onPress={onAdd} testID="milestone-add">
-          Add a milestone
-        </Button>
-      ) : null}
-    </Row>
-  );
-}
-
-interface PartsProps extends WeddingOf {
+interface FamilyProps extends WeddingOf {
   readonly payments: PaymentsOfWedding;
-  readonly onAdd: (() => void) | undefined;
 }
 
-/** Its parts, the invoices the family has and the next one to send; or that nothing is planned yet. */
-function Parts({ wedding, payments, onAdd }: PartsProps) {
-  if (payments.milestones.length === 0) {
-    return (
-      <EmptyState
-        {...NONE}
-        action={onAdd ? { label: "Add a milestone", onPress: onAdd } : undefined}
-        testID="payments-none"
-      />
-    );
-  }
+/** The parts the family pays in, each with its invoice, or that nothing is planned yet. */
+function ToTheFamily({ wedding, payments }: FamilyProps) {
+  const { milestones, totals } = payments;
   return (
-    <>
-      <MilestoneCards projectId={wedding.id} payments={payments} />
-      <Columns ratios={[2, 1]} gap={4.5} align="start">
-        <SentInvoices projectId={wedding.id} payments={payments} />
-        <NextInvoice wedding={wedding} payments={payments} />
-      </Columns>
-    </>
+    <Section title="To the family" lead={`${totalsWords(totals)}.`} testID="payments-family">
+      <MilestonesTable projectId={wedding.id} payments={{ milestones }} />
+    </Section>
   );
 }
 
-/** What the client pays AMPM. */
-function FromClient({ wedding }: WeddingOf) {
-  const { client } = usePaymentPermissions(wedding);
+interface ClientHalfProps extends WeddingOf {
+  readonly onAdd: () => void;
+}
+
+/** That nothing is planned yet, with the way to begin for whoever may. */
+function NoParts({ onAdd }: { readonly onAdd: (() => void) | undefined }) {
+  return (
+    <EmptyState
+      icon="rupee"
+      title="No milestones yet"
+      description="Say in which parts the family pays, and by when. Each part gets an invoice."
+      action={onAdd && { label: "Add a milestone", onPress: onAdd, variant: "primary" }}
+      testID="payments-none"
+    />
+  );
+}
+
+/** What the client pays AMPM at the left, over the bills, and what there is to do about it beside them. */
+function ClientHalf({ wedding, onAdd }: ClientHalfProps) {
+  const { client, bills } = usePaymentPermissions(wedding);
   const payments = useWeddingPayments(wedding.id);
-  const [isAdding, setIsAdding] = useState(false);
-  if (payments.isPending) return <PaymentsLoading />;
+  const ours = bills.reads.length > 0 ? <BillsPanel wedding={wedding} /> : null;
   if (!payments.data) {
     const retry = (): void => void payments.refetch();
-    return <SectionError title="Payments" error={payments.error} onRetry={retry} />;
+    return (
+      <>
+        {payments.isError ? (
+          <SectionError title="To the family" error={payments.error} onRetry={retry} />
+        ) : (
+          <PaymentsLoading />
+        )}
+        {ours}
+      </>
+    );
   }
-  const { milestones, cancelled, totals } = payments.data;
+  const { milestones, cancelled, reference } = payments.data;
   const isNone = milestones.length === 0;
-  const hasRoom = milestones.length < MAX_PAYMENT_MILESTONES;
-  const add = client.canAdd && hasRoom ? () => setIsAdding(true) : undefined;
+  const main = (
+    <>
+      {isNone ? (
+        <NoParts onAdd={client.canAdd ? onAdd : undefined} />
+      ) : (
+        <ToTheFamily wedding={wedding} payments={payments.data} />
+      )}
+      {ours}
+      <CancelledInvoices invoices={cancelled} />
+    </>
+  );
+  if (isNone) return main;
+  const side = (
+    <>
+      <NextInvoice wedding={wedding} payments={payments.data} />
+      <HowTheyPay reference={reference} />
+    </>
+  );
+  return <PageColumns look="close" ratio={2.2} at="xl" main={main} side={side} />;
+}
+
+/** Whether there is a way to add one more part at the top of the page: not while there is none, nor past the most. */
+function useCanAddAnother(wedding: WeddingProjectStaffView): boolean {
+  const { client } = usePaymentPermissions(wedding);
+  const { data } = useWeddingPayments(wedding.id, { enabled: client.canRead });
+  const count = data?.milestones.length ?? 0;
+  return client.canAdd && count > 0 && count < MAX_PAYMENT_MILESTONES;
+}
+
+function OpenPayments({ wedding }: WeddingOf) {
+  const { client } = usePaymentPermissions(wedding);
+  const canAddAnother = useCanAddAnother(wedding);
+  const [isAdding, setIsAdding] = useState(false);
+  const add = (): void => setIsAdding(true);
   return (
     <>
-      <Heading
-        words={isNone ? "What the family pays AMPM." : `${totalsWords(totals)}.`}
-        onAdd={isNone ? undefined : add}
+      <WeddingHead
+        wedding={wedding}
+        section="payments"
+        actions={
+          canAddAnother ? (
+            <Button variant="secondary" onPress={add} testID="milestone-add">
+              Add a milestone
+            </Button>
+          ) : undefined
+        }
       />
-      <Parts wedding={wedding} payments={payments.data} onAdd={add} />
-      <CancelledInvoices invoices={cancelled} />
+      <Stack gap={9} className="lg:gap-12" testID="wedding-payments">
+        {client.canRead ? (
+          <ClientHalf wedding={wedding} onAdd={add} />
+        ) : (
+          <BillsPanel wedding={wedding} />
+        )}
+      </Stack>
       <MilestoneSheet
         projectId={wedding.id}
         target={isAdding ? "new" : null}
@@ -129,25 +148,24 @@ function FromClient({ wedding }: WeddingOf) {
 }
 
 /**
- * A wedding's payments (TW-81, TW-82, Admin-Invoices, D-325): what its client pays in parts, each with its invoice,
- * and apart from that what its hotels and vendors ask AMPM for, which no client reads. Each half is there for those
- * who may read it.
+ * A wedding's payments (TW-81, TW-82, AInvoices, D-325): what its client pays in parts, each with its invoice, and
+ * apart from that what its hotels and vendors ask AMPM for, which no client reads. Each half is there for those who
+ * may read it.
  *
  *   <WeddingPayments wedding={wedding} />
  */
 export function WeddingPayments({ wedding }: WeddingOf) {
-  const { canOpen, client, bills } = usePaymentPermissions(wedding);
+  const { canOpen } = usePaymentPermissions(wedding);
   const isKnown = useMe().data !== undefined;
-  if (!isKnown) return <PaymentsLoading />;
-  if (!canOpen) return <EmptyState icon="lock" title="Payments aren’t part of your role" />;
+  if (isKnown && canOpen) return <OpenPayments wedding={wedding} />;
   return (
-    <Stack gap={4.5} testID="wedding-payments">
-      {client.canRead ? (
-        <FromClient wedding={wedding} />
+    <>
+      <WeddingHead wedding={wedding} section="payments" />
+      {isKnown ? (
+        <EmptyState icon="lock" title="Payments aren’t part of your role" />
       ) : (
-        <Heading words="What AMPM is asked to pay for this wedding." onAdd={undefined} />
+        <PaymentsLoading />
       )}
-      {bills.reads.length > 0 ? <BillsPanel wedding={wedding} /> : null}
-    </Stack>
+    </>
   );
 }

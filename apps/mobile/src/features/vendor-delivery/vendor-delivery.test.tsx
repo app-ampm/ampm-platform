@@ -140,7 +140,9 @@ describe("who may do what", () => {
     const finished = { at: "2026-11-05T06:30:00.000Z", by: KABIR };
     const done = { ...AT_WORK, status: "completed" as const };
     await renderWithApi(page, deliveryApi(priyasMe(), done, { items: every, finished }).fetch);
-    expect(await screen.findByText("Finished on 5 Nov, as Kabir Malhotra said.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Finished on 5 November, as Kabir Malhotra said."),
+    ).toBeOnTheScreen();
     expect(await buttons(TEASER.id)).toEqual([]);
     expect(screen.queryByTestId("deliverable-add")).toBeNull();
   });

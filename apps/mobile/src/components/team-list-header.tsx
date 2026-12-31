@@ -39,6 +39,8 @@ export interface TeamListHeaderProps {
   readonly subtitle?: string | undefined;
   /** Only where the menu does not list the page. */
   readonly onBack?: (() => void) | undefined;
+  /** Where that leads: "Settings". */
+  readonly backLabel?: string | undefined;
   /** A phone has it under the title; at a desk it is with what narrows the list (`ListTools`). */
   readonly search?: ListSearch | undefined;
   /** The page's one gold button, for whoever may add. */
@@ -68,7 +70,8 @@ function SearchToggle({ label, testID, isOpen, onPress }: SearchToggleProps) {
 }
 
 /** Where the list is short of room: the search and the rest are round buttons beside the title. */
-function FoldedHeader({ title, subtitle, onBack, search, add, actions }: TeamListHeaderProps) {
+function FoldedHeader(props: TeamListHeaderProps) {
+  const { title, subtitle, onBack, backLabel, search, add, actions } = props;
   const [isSearching, setSearching] = useState(Boolean(search?.words));
   const toggle = (): void => {
     if (isSearching) search?.onSearch("");
@@ -77,7 +80,7 @@ function FoldedHeader({ title, subtitle, onBack, search, add, actions }: TeamLis
   return (
     <Stack gap={3}>
       <ScreenHeader
-        {...{ title, subtitle, onBack }}
+        {...{ title, subtitle, onBack, backLabel }}
         trailing={
           <Row gap={2.5}>
             {search ? (
@@ -127,10 +130,11 @@ function HeaderSearch({
 }
 
 /** A phone's: the title, the gold button under it, then the search across the page. */
-function PhoneHeader({ title, subtitle, onBack, search, add, actions }: TeamListHeaderProps) {
+function PhoneHeader(props: TeamListHeaderProps) {
+  const { title, subtitle, onBack, backLabel, search, add, actions } = props;
   return (
     <Stack gap={4}>
-      <ScreenHeader {...{ title, subtitle, onBack }} />
+      <ScreenHeader {...{ title, subtitle, onBack, backLabel }} />
       {add || actions ? (
         <Row gap={2.5} wrap>
           {add ? (
@@ -157,12 +161,13 @@ export function TeamListHeader(props: TeamListHeaderProps) {
   const isWide = useLayoutAt("md");
   if (!isWide)
     return props.search?.isFolded ? <FoldedHeader {...props} /> : <PhoneHeader {...props} />;
-  const { title, subtitle, onBack, add, actions } = props;
+  const { title, subtitle, onBack, backLabel, add, actions } = props;
   return (
     <ScreenHeader
       title={title}
       subtitle={subtitle}
       onBack={onBack}
+      backLabel={backLabel}
       actions={
         add || actions ? (
           <>

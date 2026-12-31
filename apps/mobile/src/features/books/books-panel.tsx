@@ -1,5 +1,3 @@
-import { use, type ReactNode } from "react";
-
 import { useBooks } from "@ampm/api-client";
 import {
   formatDayRange,
@@ -8,17 +6,15 @@ import {
   type BooksSum,
   type BooksSummary,
 } from "@ampm/core";
-import { Button, EmptyState, InternalPanel, QueryErrorState, Row, Text } from "@ampm/ui";
+import { Button, EmptyState, InternalPanel, QueryErrorState, Row, Section, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
-import { ListPart } from "@/components/list-part";
-import { NumbersNote } from "@/components/numbers-note";
+import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
 import { CAN_SAVE_FILES } from "@/features/admin/download-file";
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { costText } from "@/features/wedding-budget/budget.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { TeamLookContext } from "@/navigation/team-look";
 
 import { isEmpty } from "./books-days";
 import { useKeepBooks } from "./use-keep-books";
@@ -60,7 +56,7 @@ function KeepRow({ days }: { readonly days: BooksQuery }) {
     );
   }
   return (
-    <Row>
+    <Row className="pt-1.5">
       <Button
         icon="download"
         loading={isKeeping}
@@ -90,29 +86,33 @@ function BooksFailure({ error, onRetry }: { readonly error: Error; readonly onRe
   );
 }
 
-interface DaysBooksProps {
+interface FileProps {
   readonly days: BooksQuery;
-  readonly facts: readonly FactRow[];
-  readonly children: ReactNode;
+  /** Some costs are on an invoice too, and the file says which. */
+  readonly hasInvoicedCosts: boolean;
 }
 
-/** What the days come to under their own heading: on a card, and on the page in the team's new look. */
-function DaysBooks({ days, facts, children }: DaysBooksProps) {
-  const isNewLook = use(TeamLookContext) !== null;
-  const title = formatDayRange(days.from, days.to, { day: "written" });
-  const Part = isNewLook ? ListPart : Panel;
+/** The file itself: what is in it, and the page's one gold button. */
+function BooksFile({ days, hasInvoicedCosts }: FileProps) {
   return (
-    <Part title={title} testID="books-summary">
-      <InternalPanel look={isNewLook ? "page" : "box"}>
-        <FactRows items={facts} />
-      </InternalPanel>
-      {children}
-    </Part>
+    <Panel title="The Excel file" testID="books-file">
+      <Text className="text-md">
+        Every invoice, payment and cost of these days, for the accountant. Every download is written
+        down.
+      </Text>
+      {hasInvoicedCosts ? (
+        <Text className="text-md">
+          Some costs are on an invoice to us too. The file says which, so the same money isn’t
+          counted twice.
+        </Text>
+      ) : null}
+      <KeepRow days={days} />
+    </Panel>
   );
 }
 
 /**
- * What the books of some days come to, and the file of them (D-343). Remount it for other days.
+ * What the books of some days come to, and beside it the file of them (D-343). Remount it for other days.
  *
  *   <BooksPanel days={{ from: "2026-04-01", to: "2027-03-31" }} />
  */
@@ -132,14 +132,17 @@ export function BooksPanel({ days }: { readonly days: BooksQuery }) {
     );
   }
   return (
-    <DaysBooks days={days} facts={factsOf(summary)}>
-      {summary.invoicedCosts.count > 0 ? (
-        <NumbersNote>
-          Some costs are on an invoice to us too. The file says which, so the same money isn’t
-          counted twice.
-        </NumbersNote>
-      ) : null}
-      <KeepRow days={days} />
-    </DaysBooks>
+    <PageColumns
+      look="close"
+      testID="books-summary"
+      main={
+        <Section title={formatDayRange(days.from, days.to, { day: "written" })}>
+          <InternalPanel look="page">
+            <FactRows items={factsOf(summary)} />
+          </InternalPanel>
+        </Section>
+      }
+      side={<BooksFile days={days} hasInvoicedCosts={summary.invoicedCosts.count > 0} />}
+    />
   );
 }

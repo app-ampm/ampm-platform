@@ -45,11 +45,11 @@ export interface PriceDraft {
   readonly cost: string;
 }
 
-/** The fields that can be wrong, in the order the sheet shows them, with their labels. */
+/** The fields that can be wrong, in the order the form shows them, with their labels. */
 export const PRICE_LABELS = {
   title: "What it’s for",
-  amount: "The family pays",
   inclusions: "What’s in the price",
+  amount: "The family pays",
   validUntil: "Good until",
   cost: "Our cost",
 } as const;

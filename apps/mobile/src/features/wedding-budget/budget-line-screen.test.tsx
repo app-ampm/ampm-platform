@@ -98,7 +98,7 @@ describe("one line of the budget (TW-37, D-323)", () => {
       const internal = await inside("budget-line-internal");
       expect(await internal.findByText("₹8,20,000")).toBeOnTheScreen();
       expect(internal.getByText("18%, ₹1,80,000")).toBeOnTheScreen();
-      expect(internal.getByText("A hotel")).toBeOnTheScreen();
+      expect((await inside("budget-line-facts")).getByText("A hotel")).toBeOnTheScreen();
       const asked = await inside("budget-ask-1");
       expect(asked.getByText("Yes, from Ananya")).toBeOnTheScreen();
       expect(screen.getByText("Corrected from ₹10,00,000 to ₹9,50,000")).toBeOnTheScreen();
@@ -164,16 +164,17 @@ describe("what each role may do with it (permission-matrix §5.7)", () => {
   ] as const)("%s", async (_, role, line, may) => {
     const client = await renderWithApi(pageOf(line), budgetApi(weddingsMe([role])).fetch);
     // Who is reading decides them: nothing may still be on its way, and then the page is drawn from it.
-    await screen.findByTestId("budget-line-status");
+    await screen.findByTestId("budget-line-facts");
     await everyAnswer(client);
     await waitFor(() => expect(buttons()).toEqual(may));
   });
 
-  it("keeps the cost from someone who may not know it, and asks for none", async () => {
+  it("has no locked box for someone who may not know the cost, and asks for none", async () => {
     const api = budgetApi(weddingsMe(["CD"]));
     await renderWithApi(pageOf(HALL), api.fetch);
-    const internal = await inside("budget-line-internal");
-    expect(internal.queryByText("Our cost")).toBeNull();
+    await screen.findByTestId("budget-line-facts");
+    expect(screen.queryByTestId("budget-line-internal")).toBeNull();
+    expect(screen.queryByText(/margin|cost/i)).toBeNull();
     expect(api.sent.some(({ path }) => path.endsWith("/costs"))).toBe(false);
   });
 });

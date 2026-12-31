@@ -107,9 +107,27 @@ export const linesCount = (count: number): string => (count === 1 ? "1 line" : `
 export const approvedShare = ({ planned, approved }: BudgetSum): number =>
   planned.minor === 0 ? 0 : approved.minor / planned.minor;
 
+/** A part of a whole as it is said: "46%". */
+export const partWords = (share: number): string => percentText(Math.round(share * 100));
+
 /** What the margin leaves out: approved lines nobody has put a cost on. */
 export function uncostedWords({ uncosted }: Pick<BudgetCostSum, "uncosted">): string | null {
   if (uncosted === 0) return null;
   const lines = uncosted === 1 ? "approved line has" : "approved lines have";
   return `${capitalised(countWord(uncosted))} ${lines} no cost yet, so the margin leaves ${uncosted === 1 ? "it" : "them"} out.`;
+}
+
+/**
+ * Under the margin: what is left of the approved amounts, what was spent so far, and which lines that leaves out.
+ *
+ * @example
+ * marginWords(costs); // ["₹24,00,000, on ₹89,45,000 of cost", "₹12,00,000 spent so far"]
+ */
+export function marginWords(costs: BudgetCostSum): readonly string[] {
+  const { marginPercent, margin, cost, spent } = costs;
+  return [
+    marginPercent === null ? null : `${costText(margin)}, on ${costText(cost)} of cost`,
+    spent.minor > 0 ? `${costText(spent)} spent so far` : null,
+    uncostedWords(costs),
+  ].filter((words) => words !== null);
 }

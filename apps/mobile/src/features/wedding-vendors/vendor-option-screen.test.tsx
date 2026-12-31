@@ -76,7 +76,9 @@ describe("one vendor of a wedding (D-330)", () => {
     mockWindow.width = width;
     await renderWithApi(pageOf(WAITING), optionsApi(priyasMe()).fetch);
     expect(await screen.findByRole("header", { name: "Second Shutter" })).toBeOnTheScreen();
-    expect(screen.getByText("Photography. Sangeet, 13 Feb. Jaipur")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Ananya & Kabir. Photography. Sangeet, 13 February. Jaipur"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Two photographers for every function.")).toBeOnTheScreen();
     const days = within(screen.getByTestId("option-days-panel"));
     expect(days.getByText("13 February 2027")).toBeOnTheScreen();
@@ -84,7 +86,7 @@ describe("one vendor of a wedding (D-330)", () => {
     expect(days.getByText(/They said they’re booked.*all the same\.$/)).toBeOnTheScreen();
     expect(await screen.findByLabelText("Call Booking desk")).toBeOnTheScreen();
     const notes = within(screen.getByTestId("option-team-notes"));
-    expect(notes.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(notes.getByText("Notes for this wedding. Only the team sees this")).toBeOnTheScreen();
     expect(notes.getByText("Ask for the album price.")).toBeOnTheScreen();
     expect(await screen.findByText("Came late once.")).toBeOnTheScreen();
   });
@@ -93,7 +95,7 @@ describe("one vendor of a wedding (D-330)", () => {
     await renderWithApi(pageOf(CHOSEN), optionsApi(priyasMe()).fetch);
     const said = within(await screen.findByTestId("option-answer-panel"));
     expect(said.getByText("Rhea Sharma")).toBeOnTheScreen();
-    expect(said.getByText("Chose them, 5 Nov")).toBeOnTheScreen();
+    expect(said.getByText("Chose them, 5 November")).toBeOnTheScreen();
     expect(said.getByText("“We love their light”")).toBeOnTheScreen();
     expect(said.queryByText("Open their message")).toBeNull();
     await press("option-vendor");
@@ -284,7 +286,9 @@ describe("writing down what the family said (AC-08.4)", () => {
     const recorded = { ...CHOSEN, answer };
     await renderWithApi(pageOf(recorded), optionsApi(priyasMe(), [recorded]).fetch);
     const said = within(await screen.findByTestId("option-answer-panel"));
-    expect(said.getByText("Chose them, 5 Nov. Written down by Priya Manager")).toBeOnTheScreen();
+    expect(
+      said.getByText("Chose them, 5 November. Written down by Priya Manager"),
+    ).toBeOnTheScreen();
     expect(said.getByText("Open their message")).toBeOnTheScreen();
   });
 });

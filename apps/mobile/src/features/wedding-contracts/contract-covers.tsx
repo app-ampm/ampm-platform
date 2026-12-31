@@ -1,8 +1,8 @@
 import type { SupplierContract, WeddingProjectStaffView } from "@ampm/core";
-import { ListItem, StatusChip, Text } from "@ampm/ui";
+import { ListItem, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { lineStatusChip } from "@/features/wedding-budget/budget.format";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
@@ -20,7 +20,7 @@ export function ContractCovers({ wedding, contract: { lines }, canEdit }: Contra
   const link = usePageLink();
   const { canOpen } = useBudgetPermissions(wedding);
   return (
-    <Panel title="What it pays for" testID="contract-covers">
+    <Section title="What it pays for" testID="contract-covers">
       {lines.length === 0 ? (
         <Text tone="muted">
           {canEdit
@@ -35,13 +35,13 @@ export function ContractCovers({ wedding, contract: { lines }, canEdit }: Contra
             tone="plain"
             title={title}
             titleLines={2}
-            trailing={<StatusChip {...lineStatusChip(status)} size="sm" />}
+            trailing={<StatusMark {...lineStatusChip(status)} />}
             showChevron={canOpen}
             {...(canOpen ? link(weddingBudgetLineHref(wedding.id, id)) : {})}
             testID={`contract-covers-${id}`}
           />
         ))}
       </RowList>
-    </Panel>
+    </Section>
   );
 }

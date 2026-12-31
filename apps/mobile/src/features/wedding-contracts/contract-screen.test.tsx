@@ -78,12 +78,16 @@ describe("one contract (D-324)", () => {
     mockWindow.width = width;
     await renderWithApi(pageOf(WITH_PALACE), contractsApi(weddingsMe(["SA"])).fetch);
     expect(await screen.findByRole("header", { name: WITH_PALACE.title })).toBeOnTheScreen();
-    expect(screen.getByText("With Raj Niwas Palace. 12 to 14 February 2027")).toBeOnTheScreen();
-    expect(screen.getByText("We pay ₹8,20,000")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Ananya & Kabir. With Raj Niwas Palace. 12 to 14 February 2027"),
+    ).toBeOnTheScreen();
     expect((await inside("contract-file")).getByText("Version 1")).toBeOnTheScreen();
     expect((await inside("contract-covers")).getByText(HALL.title)).toBeOnTheScreen();
     const internal = await inside("contract-internal");
-    expect(internal.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(internal.getByText("What we pay. The family never sees this")).toBeOnTheScreen();
+    expect(internal.getByLabelText("We pay: ₹8,20,000")).toBeOnTheScreen();
+    // What AMPM pays is in that box, and nowhere else.
+    expect(screen.getAllByText("₹8,20,000")).toHaveLength(1);
     expect(internal.getByText("The price holds until December.")).toBeOnTheScreen();
   });
 

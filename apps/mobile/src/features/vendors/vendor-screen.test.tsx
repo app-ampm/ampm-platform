@@ -81,9 +81,12 @@ describe("what each role is given", () => {
     await renderWithApi(page, vendorsApi(weddingsMe(["SM"])).fetch);
     expect(await screen.findByText("Families see 1 picture of their work")).toBeOnTheScreen();
     expect(screen.getByText("Quiet, natural photographs.")).toBeOnTheScreen();
-    for (const hidden of ["vendor-edit-link", "vendor-contact", "vendor-notes", "vendor-bank"]) {
+    for (const hidden of ["vendor-edit-link", "vendor-private", "vendor-asked", "vendor-bank"]) {
       expect(screen.queryByTestId(hidden)).toBeNull();
     }
+    // No empty box with a lock on it either.
+    expect(screen.queryByText(/Only the team sees this/)).toBeNull();
+    expect(screen.queryByText("Families don’t get the number")).toBeNull();
   });
 });
 
@@ -107,7 +110,7 @@ describe("their work", () => {
     });
     await renderWithApi(page, api.fetch);
     expect(await screen.findByText("Families see no pictures of their work yet")).toBeOnTheScreen();
-    expect(await screen.findByText("Add photos")).toBeOnTheScreen();
+    expect(await screen.findByText("Add photographs")).toBeOnTheScreen();
   });
 });
 
@@ -154,12 +157,12 @@ describe("who to ring", () => {
 });
 
 describe("what AMPM thinks of them", () => {
-  it("is on the team's own panel, and is rated in a sheet", async () => {
+  it("is in the team's own box, and is rated in a sheet", async () => {
     const api = vendorsApi(weddingsMe(["VC"]));
     await renderWithApi(page, api.fetch);
-    const panel = await screen.findByTestId("vendor-notes");
-    expect(within(panel).getByText("Only the team sees this")).toBeOnTheScreen();
-    expect(within(panel).getByText("Book them early.")).toBeOnTheScreen();
+    const box = within(await screen.findByTestId("vendor-private"));
+    expect(box.getByText("Contact and notes. Only the team sees this")).toBeOnTheScreen();
+    expect(await box.findByText("Book them early.")).toBeOnTheScreen();
     await press("vendor-notes-edit");
     await press("vendor-rating");
     await press("vendor-rating-option-none");

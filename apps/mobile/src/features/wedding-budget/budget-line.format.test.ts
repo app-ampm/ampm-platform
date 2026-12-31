@@ -54,7 +54,7 @@ describe("where a line stands (TW-37, D-323)", () => {
   });
 
   it("says what they are deciding on, and what stands until then", () => {
-    expect(standing(BAND)).toBe("They were asked about ₹2,50,000 on 4 Nov, and are deciding.");
+    expect(standing(BAND)).toBe("They were asked about ₹2,50,000 on 4 November, and are deciding.");
     expect(standing({ ...BAND, approved: rupees(200_000) })).toMatch(
       /₹2,00,000 stands until they say yes\.$/,
     );
@@ -101,9 +101,9 @@ describe("what has happened with it", () => {
   it("puts questions and corrections in one list, the newest first", () => {
     const entries = historyEntries({ asks: [ASK], corrections: [CORRECTION] });
     expect(entries.map(({ kind }) => kind)).toEqual(["correction", "ask"]);
-    expect(plain(askWords(ASK, NOW))).toBe("Version 1, asked 4 Nov by Ishaan Sethi");
-    expect(plain(correctionWords(CORRECTION, NOW))).toBe("By Farah Finance, 6 Nov");
-    expect(correctionWords({ ...CORRECTION, by: null }, NOW)).toMatch(/^By someone at AMPM, /);
+    expect(askWords(ASK)).toBe("Version 1, asked by Ishaan Sethi");
+    expect(correctionWords(CORRECTION)).toBe("By Farah Finance");
+    expect(correctionWords({ ...CORRECTION, by: null })).toBe("By someone at AMPM");
   });
 
   it("tells a question AMPM took back from one a newer version replaced", () => {

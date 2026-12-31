@@ -10,7 +10,7 @@ export interface VendorCategoryChipsProps {
 }
 
 /**
- * What vendors do, as chips with how many do it (Admin-Vendors): everyone first, then each category some vendor of
+ * What vendors do, as chips with how many do it (AVendorList): all of them first, then each category some vendor of
  * the filtered list has. The one chosen stays, whatever the filters leave of it.
  *
  *   <VendorCategoryChips categories={categories} counts={counts} categoryId={null} onCategory={setCategoryId} />
@@ -25,7 +25,7 @@ export function VendorCategoryChips({
   return (
     <>
       <FilterChip
-        label="Everyone"
+        label="All"
         // The whole list's count, whatever is chosen below it.
         count={counts?.total}
         selected={categoryId === null}

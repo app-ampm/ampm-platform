@@ -48,7 +48,7 @@ describe("ProgressBar", () => {
     );
     const filled = segments.filter((segment) => segment.props.className.includes("bg-brand"));
     expect(filled).toHaveLength(3);
-    expect(segments[3]?.props.className).toContain("bg-surface-inset");
+    expect(segments[3]?.props.className).toContain("bg-waiting");
     expect(screen.queryByTestId("rsvp-fill")).toBeNull();
   });
 
@@ -69,7 +69,7 @@ describe("ProgressBar", () => {
     expect(progressTrackStyles({ size: "sm" })).toContain("h-1.5");
     expect(progressTrackStyles({ size: "md" })).toContain("h-2");
     expect(progressTrackStyles({ size: "lg" })).toContain("h-2.5");
-    expect(progressTrackStyles({})).toContain("bg-surface-inset");
+    expect(progressTrackStyles({})).toContain("bg-waiting");
     expect(progressTrackStyles({})).toContain("rounded-full");
     expect(progressFillStyles({ tone: "highlight" })).toContain("bg-brand");
     expect(progressFillStyles({ tone: "brand" })).toContain("bg-brand");

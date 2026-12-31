@@ -20,7 +20,7 @@ export function VendorsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const isNewLook = useIsNewLook();
   if (isNewLook === null) {
     return (
-      <Screen width="wide" tabBar={tabBar} header={<ScreenHeader title="Vendors" />}>
+      <Screen width="wide" tabBar={tabBar} header={<ScreenHeader title="All vendors" />}>
         <TableLoading testID="vendors-loading" />
       </Screen>
     );

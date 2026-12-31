@@ -1,16 +1,16 @@
 import { useVendorReport, type ReportFilters } from "@ampm/api-client";
 import type { VendorReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { vendorHref } from "@/features/vendors/vendors.format";
 import { WHOLE_WEDDING } from "@/features/wedding-budget/budget.format";
 
+import { TwoLineCell, Words } from "./cells";
 import { ReportBody } from "./report-body";
 import { BILLS, bringsText, vendorRowChip } from "./report-rows";
 import { ReportSummary } from "./report-summary";
 import { VENDORS_VIEW } from "./report-views";
-import { TwoLineCell } from "./two-line-cell";
 
 const COLUMNS: readonly DataTableColumn<VendorReportRow>[] = [
   {
@@ -24,9 +24,7 @@ const COLUMNS: readonly DataTableColumn<VendorReportRow>[] = [
     key: "wedding",
     header: "Wedding",
     width: 180,
-    render: (row) => (
-      <Text numberOfLines={2}>{`${row.wedding.name}, ${row.function ?? WHOLE_WEDDING}`}</Text>
-    ),
+    render: (row) => <Words>{`${row.wedding.name}, ${row.function ?? WHOLE_WEDDING}`}</Words>,
   },
   {
     key: "status",
@@ -34,12 +32,17 @@ const COLUMNS: readonly DataTableColumn<VendorReportRow>[] = [
     width: 190,
     render: (row) => <StatusMark {...vendorRowChip(row)} />,
   },
-  { key: "brings", header: "Brought", width: 140, render: (row) => <Text>{bringsText(row)}</Text> },
+  {
+    key: "brings",
+    header: "Brought",
+    width: 140,
+    render: (row) => <Words>{bringsText(row)}</Words>,
+  },
   {
     key: "bills",
     header: "Bills",
     width: 120,
-    render: ({ payment }) => <Text>{BILLS[payment]}</Text>,
+    render: ({ payment }) => <Words>{BILLS[payment]}</Words>,
   },
 ];
 

@@ -1,5 +1,6 @@
 import type { VendorNotes } from "@ampm/core";
-import { Stack, Text } from "@ampm/ui";
+
+import { FactRows } from "@/components/fact-rows";
 
 import { ratingText } from "./vendors.format";
 
@@ -11,17 +12,16 @@ import { ratingText } from "./vendors.format";
 export function VendorNotesFacts({ notes }: { readonly notes: VendorNotes }) {
   const { internalRating, internalNotes } = notes;
   return (
-    <>
-      <Stack>
-        <Text variant="label">Our rating</Text>
-        <Text weight="bold" className="tabular-nums">
-          {internalRating === null ? "Not rated yet" : ratingText(internalRating)}
-        </Text>
-      </Stack>
-      <Stack>
-        <Text variant="label">Notes</Text>
-        <Text>{internalNotes ?? "Nothing written yet."}</Text>
-      </Stack>
-    </>
+    <FactRows
+      isNarrow
+      items={[
+        {
+          key: "rating",
+          label: "Our rating",
+          value: internalRating === null ? "Not rated yet" : ratingText(internalRating),
+        },
+        { key: "notes", label: "Notes", value: internalNotes ?? "Nothing written yet." },
+      ]}
+    />
   );
 }

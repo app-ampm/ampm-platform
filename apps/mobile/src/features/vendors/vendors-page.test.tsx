@@ -6,7 +6,6 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { papersToLookAt } from "./vendor-papers";
 import { VendorsListScreen } from "./vendors-list-screen";
 import {
-  CATERING_ID,
   COPPER_ID,
   copperListed,
   failure,
@@ -22,7 +21,7 @@ import {
   type WeddingsApi,
 } from "./vendors.test-utils";
 
-/* The vendors in the team's new look (D-361): one row of tools at a desk, whose papers need a look first on a phone. */
+/* The vendors as the team reads them (AVendorList): chips over one table, and whose papers need a look first on a phone. */
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -90,7 +89,9 @@ describe("at a desk", () => {
     for (const words of ["12 Feb", "Not signed", "First choice", "Rated 5 of 5", "New to us"]) {
       expect(await table.findByText(words)).toBeOnTheScreen();
     }
-    expect(screen.queryByTestId("vendors-categories")).toBeNull();
+    // What each does and where is in columns of its own.
+    expect(table.getByText("Photography, Videography")).toBeOnTheScreen();
+    expect(table.getByText("Udaipur")).toBeOnTheScreen();
     await fireEvent.press(table.getByLabelText(/^Monsoon Frames/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/vendors/[vendorId]",
@@ -101,11 +102,10 @@ describe("at a desk", () => {
   it("is narrowed by what they do and where AMPM stands with them", async () => {
     const api = await open(weddingsMe(["VC"]));
     await screen.findByTestId("vendors-table");
-    await press("vendors-work");
-    expect(await screen.findByTestId(`vendors-work-option-${PHOTOGRAPHY_ID}`)).toBeOnTheScreen();
+    expect(await screen.findByTestId("vendors-category-photography")).toBeOnTheScreen();
     // Nobody of the list does it, so it is not offered.
-    expect(screen.queryByTestId(`vendors-work-option-${CATERING_ID}`)).toBeNull();
-    await press(`vendors-work-option-${PHOTOGRAPHY_ID}`);
+    expect(screen.queryByTestId("vendors-category-catering")).toBeNull();
+    await press("vendors-category-photography");
     await pick("vendors-filter-status", "preferred");
     expect(lastAsked(api)).toContain("status=preferred");
     expect(lastAsked(api)).toContain(`categoryId=${PHOTOGRAPHY_ID}`);
@@ -134,39 +134,44 @@ describe("on a phone", () => {
     mockWindow.width = 390;
   });
 
+  const FRAMES_ROW = /^Monsoon Frames/;
+
   it("puts first whose contract for the next wedding is not signed, then everyone else", async () => {
     await open(weddingsMe(["VC"]));
     const papers = within(await screen.findByTestId("vendors-papers"));
-    expect(papers.getByText("Contract not signed, next job 12 Feb")).toBeOnTheScreen();
-    expect(papers.queryByTestId(`vendor-row-${COPPER_ID}`)).toBeNull();
+    expect(papers.getByText("Not signed")).toBeOnTheScreen();
+    expect(papers.getByText("12 Feb")).toBeOnTheScreen();
+    expect(papers.queryByLabelText(/^Copper Pot/)).toBeNull();
     expect(screen.getByRole("header", { name: "Everyone else" })).toBeOnTheScreen();
-    expect(screen.getAllByTestId(`vendor-row-${FRAMES_ID}`)).toHaveLength(1);
+    expect(screen.getAllByLabelText(FRAMES_ROW)).toHaveLength(1);
   });
 
   it("is one list once it is narrowed, or while vendors are being picked", async () => {
     await open(weddingsMe(["VC"]));
     await screen.findByTestId("vendors-papers");
-    await press("vendors-filters-toggle");
     await press("vendors-pick");
     expect(screen.queryByTestId("vendors-papers")).toBeNull();
     await press("vendors-pick");
     expect(await screen.findByTestId("vendors-papers")).toBeOnTheScreen();
     await press("vendors-category-photography");
     expect(screen.queryByTestId("vendors-papers")).toBeNull();
-    expect(screen.getByTestId(`vendor-row-${FRAMES_ID}`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(FRAMES_ROW)).toBeOnTheScreen();
   });
 
   it("still lists them when what they do for AMPM could not be read", async () => {
     const api = await open(weddingsMe(["VC"]), { [WORK]: () => failure("internal", 500) });
     await waitFor(() => expect(api.sent.some(({ path }) => path === WORK)).toBe(true));
-    expect(await screen.findByTestId(`vendor-row-${FRAMES_ID}`)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(FRAMES_ROW)).toBeOnTheScreen();
     expect(screen.queryByTestId("vendors-papers")).toBeNull();
   });
 
   it("asks nothing about their work for someone who reads only their own weddings", async () => {
     const api = await open(weddingsMe(["PM"]));
-    expect(await screen.findByTestId(`vendor-row-${FRAMES_ID}`)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(FRAMES_ROW)).toBeOnTheScreen();
     expect(api.sent.some(({ path }) => path === WORK)).toBe(false);
+    // Nor is there an empty place for it.
+    expect(screen.queryByText("With us")).toBeNull();
+    expect(screen.queryByText("Next job")).toBeNull();
   });
 });
 

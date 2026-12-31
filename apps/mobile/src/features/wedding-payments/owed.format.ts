@@ -1,6 +1,6 @@
 import {
   formatDay,
-  formatShortDay,
+  formatNearDay,
   isPaymentLate,
   stillOwed,
   type DueBill,
@@ -15,19 +15,21 @@ import { costText, priceText } from "@/features/wedding-budget/budget.format";
 
 import { SAYS_PAID, THE_REST, type PaymentChip } from "./payments.format";
 
-/* What Finance reads of the payments of every wedding (Admin-Payments, TW-82, D-325). No fetching, no rendering. */
+/* What Finance reads of the payments of every wedding (ADue, TW-82, D-325). No fetching, no rendering. */
 
-export interface OwedViewOption {
-  readonly view: PaymentsView;
+/** What the page shows of both lists: what is late or due within 30 days, what is due after that, what is paid. */
+export type OwedWhen = "due" | "later" | "paid";
+
+export interface OwedWhenOption {
+  readonly value: OwedWhen;
   readonly label: string;
 }
 
-/** The ways of looking at what is owed, the most pressing first. */
-export const OWED_VIEWS: readonly OwedViewOption[] = [
-  { view: "late", label: "Late" },
-  { view: "soon", label: "Next 30 days" },
-  { view: "later", label: "Later" },
-  { view: "paid", label: "Paid" },
+/** The most pressing first. */
+export const OWED_WHEN: readonly OwedWhenOption[] = [
+  { value: "due", label: "Due now" },
+  { value: "later", label: "Later" },
+  { value: "paid", label: "Paid" },
 ];
 
 /** What an empty view of what clients owe says, and one of what AMPM owes. */
@@ -37,39 +39,33 @@ export const NONE_OWED: Readonly<
   clients: {
     late: "No family is late.",
     soon: "Nothing is due in the next 30 days.",
-    later: "Nothing is due after that.",
+    later: "Nothing is due after the next 30 days.",
     paid: "No milestone is paid yet.",
   },
   suppliers: {
     late: "We’re late with nobody.",
     soon: "Nothing is to be paid in the next 30 days.",
-    later: "Nothing is to be paid after that.",
+    later: "Nothing is to be paid after the next 30 days.",
     paid: "No invoice is paid yet.",
   },
 };
 
-/** How many a view holds. */
-export const countIn = (
-  views: PaymentsViews | undefined,
-  view: PaymentsView,
-): number | undefined => {
-  if (!views) return undefined;
-  return view === "paid" ? views.paid : views[view].count;
-};
+/** How many both lists hold, of those the reader reads; undefined while none has come. */
+export function countOf(
+  lists: readonly (PaymentsViews | undefined)[],
+  when: OwedWhen,
+): number | undefined {
+  const known = lists.filter((views) => views !== undefined);
+  if (known.length === 0) return undefined;
+  return known.reduce((sum, { late, soon, later, paid }) => {
+    if (when === "paid") return sum + paid;
+    return sum + (when === "later" ? later.count : late.count + soon.count);
+  }, 0);
+}
 
-/** The view a list opens on: what is late, or else the first that holds something still to be paid. */
-export const openingView = (views: PaymentsViews | undefined): PaymentsView =>
-  (["late", "soon", "later"] as const).find((view) => (views?.[view].count ?? 0) > 0) ?? "late";
-
-/**
- * The view a phone's list opens on. The family that is late the longest stands on the page's gold card, so when no
- * other is late the list goes on to what is due next.
- */
-export const phoneOpeningView = (views: PaymentsViews | undefined): PaymentsView => {
-  const view = openingView(views);
-  if (!views || view !== "late" || views.late.count > 1) return view;
-  return openingView({ ...views, late: { ...views.late, count: 0 } });
-};
+/** What the page opens on: what is due now, or what is due later while that is all there is. */
+export const openingWhen = (lists: readonly (PaymentsViews | undefined)[]): OwedWhen =>
+  (countOf(lists, "due") ?? 0) === 0 && (countOf(lists, "later") ?? 0) > 0 ? "later" : "due";
 
 /** The figures over the lists: what is late, and that with what is due within 30 days. */
 export function owedSums({ late, soon }: PaymentsViews): { late: Money; soon: Money; both: Money } {
@@ -85,13 +81,16 @@ interface Owed {
   readonly status: DueMilestone["status"] | DueBill["status"];
 }
 
+/** Said of nearly every payment to come, so that a row's end leaves it out. */
+const NOT_PAID = "Not paid yet";
+
 function chipOf(item: Owed, paidSoFar: Money, now: Date): PaymentChip {
   if (item.status === "paid") return { label: "Paid", tone: "success" };
   if (isPaymentLate(item, now)) {
     return { label: lateWords(item.dueDate, now) ?? "Late", tone: "danger" };
   }
   if (paidSoFar.minor > 0) return { label: "Part paid", tone: "warning" };
-  return { label: "Not paid yet", tone: "warning" };
+  return { label: NOT_PAID, tone: "warning" };
 }
 
 /**
@@ -121,15 +120,34 @@ export const billAmount = ({ status, cost, paid }: DueBill): Money =>
   status === "paid" ? cost : (stillOwed(cost, paid) ?? cost);
 
 /** Under a wedding's name: the part, and its invoice once there is one. */
-export const milestoneFor = ({ name, invoiceNumber }: DueMilestone): string =>
+const milestoneFor = ({ name, invoiceNumber }: DueMilestone): string =>
   invoiceNumber ? `${name}, ${invoiceNumber}` : name;
 
 const dueWords = (dueDate: string | null): string =>
   dueDate ? `due ${formatDay(dueDate)}` : "no day yet";
 
-/** Under a name in a phone's row: what it is for and when. */
-export const owedDetail = (what: string, dueDate: string | null, now: Date): string =>
-  `${what}, ${dueDate ? `due ${formatShortDay(dueDate, now)}` : "no day yet"}`;
+/** The end of a row: that it is late or paid, or the day it is due, over a quieter line. */
+export interface OwedEnd {
+  readonly mark: PaymentChip;
+  readonly note: string | null;
+}
+
+/**
+ * What stands at the end of a row: "Five days late" over the day it was due, or the day over what is to be known of it.
+ *
+ * @example
+ * owedEnd(chip, "2027-01-22", now); // { mark: { label: "22 January", tone: "info" }, note: "Not asked for yet" }
+ */
+export function owedEnd(chip: PaymentChip, dueDate: string | null, now: Date): OwedEnd {
+  const day = dueDate ? formatNearDay(dueDate, now) : null;
+  if (chip.tone === "danger" || chip.tone === "success") {
+    return { mark: chip, note: day && `Due ${day}` };
+  }
+  return {
+    mark: { label: day ?? "No day yet", tone: "info" },
+    note: chip.label === NOT_PAID ? null : chip.label,
+  };
+}
 
 /** What a screen reader hears for one row of what clients owe. */
 export function dueMilestoneSummary(milestone: DueMilestone, now: Date): string {

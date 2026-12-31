@@ -2,7 +2,7 @@ import type { VendorAssignmentStatus, VendorPaperStanding } from "@ampm/core";
 
 import {
   daysAsked,
-  daysChip,
+  daysMark,
   daysWarning,
   optionAnswerLine,
   optionChip,
@@ -53,13 +53,13 @@ describe("where a vendor stands", () => {
       "they are interested",
       optionFixture({ presentedAt: SENT, answer: interested }),
       "Interested",
-      /^The family said on 5 Nov that they’re interested/,
+      /^The family said on 5 November that they’re interested/,
     ],
     [
       "they chose it",
       CHOSEN,
       "Chosen",
-      /^The family chose them on 5 Nov\. Once the price is agreed/,
+      /^The family chose them on 5 November\. Once the price is agreed/,
     ],
     ["they turned it down", TURNED_DOWN, "Turned down", /^The family turned them down on 5 Nov/],
     [
@@ -74,10 +74,10 @@ describe("where a vendor stands", () => {
   });
 
   it("says what the family said and when, and who wrote it down for them", () => {
-    expect(optionAnswerLine(answerFixture(), NOW)).toBe("Chose them, 5 Nov");
+    expect(optionAnswerLine(answerFixture(), NOW)).toBe("Chose them, 5 November");
     const recordedBy = { id: "018f0000-0000-7000-8000-000000000001", name: "Vinay" };
     expect(optionAnswerLine(answerFixture({ decision: "shortlisted", recordedBy }), NOW)).toBe(
-      "Put them on the shortlist, 5 Nov. Written down by Vinay",
+      "Put them on the shortlist, 5 November. Written down by Vinay",
     );
   });
 
@@ -143,11 +143,11 @@ describe("reminding the family", () => {
 });
 
 describe("their days", () => {
-  it("names the most pressing thing on the chip, and all of them on the page", () => {
-    expect(daysChip(WAITING)).toBe("Booked those days");
-    expect(daysChip(CHOSEN)).toBeNull();
+  it("names the most pressing thing in the list, and all of them on the page", () => {
+    expect(daysMark(WAITING)).toEqual({ label: "Booked those days", tone: "danger" });
+    expect(daysMark(CHOSEN)).toBeNull();
     // Someone who may not read when a vendor is free is told nothing.
-    expect(daysChip(optionFixture())).toBeNull();
+    expect(daysMark(optionFixture())).toBeNull();
     expect(daysWarning({ ...TAKEN, warnings: [...TAKEN.warnings] })).toBe(
       "They said they’re booked on those days. Another of AMPM’s weddings has them on those days.",
     );
@@ -190,6 +190,6 @@ describe("the wedding's vendors together", () => {
     expect(optionSummary(WAITING, NOW)).toBe(
       "Second Shutter, Sangeet, 13 Feb, Waiting for them, Booked those days",
     );
-    expect(optionSummary(NOT_SENT, NOW)).toContain("Not asked yet");
+    expect(optionSummary(NOT_SENT, NOW)).toContain("Not asked about the days");
   });
 });

@@ -8,6 +8,8 @@ export interface VendorContactFactsProps {
   readonly contact: VendorContact;
   /** The vendor's own name, for a contact with none. */
   readonly name: string;
+  /** Shorter labels, in a narrow box at the side. */
+  readonly isNarrow?: boolean | undefined;
 }
 
 /** Whether nobody has written down who to ring at a vendor. */
@@ -19,7 +21,7 @@ export const hasNobodyToRing = ({ contactName, phone, email }: VendorContact): b
  *
  *   <VendorContactFacts contact={contact} name={vendor.name} />
  */
-export function VendorContactFacts({ contact, name }: VendorContactFactsProps) {
+export function VendorContactFacts({ contact, name, isNarrow }: VendorContactFactsProps) {
   const { contactName, phone, email } = contact;
   if (hasNobodyToRing(contact)) {
     return <Text tone="muted">Nobody to ring is written down yet.</Text>;
@@ -27,6 +29,7 @@ export function VendorContactFacts({ contact, name }: VendorContactFactsProps) {
   return (
     <>
       <FactRows
+        isNarrow={isNarrow}
         items={[
           { key: "name", label: "Contact", value: contactName },
           { key: "phone", label: "Phone", value: phone, isCopied: true },

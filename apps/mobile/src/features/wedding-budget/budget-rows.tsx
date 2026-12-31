@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
 
-import { Card, Icon, ListItem, Row, StatusChip, Text } from "@ampm/ui";
+import { Card, Icon, ListItem, Row, Text } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
-
+import { StatusMark } from "@/components/status-mark";
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -22,8 +22,8 @@ function amountsLine({ line: { estimate, approved } }: BudgetRow): string {
 /** Where the line stands, and what it costs AMPM for someone who may know. */
 function LineFooter({ row: { line, costs } }: { readonly row: BudgetRow }) {
   return (
-    <Row gap={2} wrap className="shrink">
-      <StatusChip {...lineChip(line)} size="sm" />
+    <Row gap={2.5} wrap className="shrink">
+      <StatusMark {...lineChip(line)} />
       {costs ? <CostAndMargin {...costs} /> : null}
     </Row>
   );
@@ -58,7 +58,7 @@ interface GroupCardProps extends Pick<BudgetListProps, "projectId" | "by" | "onF
 function GroupCard({ group, isFolded, projectId, by, onFold }: GroupCardProps) {
   const link = usePageLink();
   return (
-    <Card tone="paper" className="gap-3 rounded-xl" testID={`budget-group-${group.key}`}>
+    <Card className="gap-3" testID={`budget-group-${group.key}`}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={groupSummary(group, isFolded)}
@@ -70,7 +70,7 @@ function GroupCard({ group, isFolded, projectId, by, onFold }: GroupCardProps) {
           {group.name}
         </Text>
         <Text tone="muted">{linesCount(group.rows.length)}</Text>
-        <Icon name={isFolded ? "chevron-down" : "chevron-up"} size="sm" />
+        <Icon name={isFolded ? "chevron-down" : "chevron-up"} size="sm" tone="accent" />
       </Pressable>
       <SumLine total={group} />
       {isFolded ? null : (

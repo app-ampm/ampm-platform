@@ -1,14 +1,16 @@
+import type { PaymentMilestone } from "@ampm/core";
+
 import { rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { TODAY } from "../weddings/weddings.test-utils";
 import { askWords } from "./milestone-steps";
 import {
   currentMilestone,
   invoiceChip,
+  invoiceStep,
   milestoneChip,
   milestoneStanding,
   nextToAsk,
   paymentDetail,
-  sentInvoices,
   totalsWords,
   wasToldToday,
 } from "./payments.format";
@@ -19,6 +21,7 @@ import {
   HELD,
   INVOICE,
   MILESTONES,
+  PAPER,
   paymentsOf,
   PLANNED,
   REST,
@@ -126,14 +129,19 @@ describe("a wedding's payments together", () => {
     expect(totalsWords(paymentsOf([PLANNED]).totals)).toBe("Nothing paid yet");
   });
 
-  it("lists the invoices the family has, the latest first, and never a draft", () => {
-    const later = {
-      ...PLANNED,
-      invoice: { ...DRAFT_INVOICE, sentAt: "2026-11-05T06:30:00.000Z" },
-    };
-    const draft = { ...REST, invoice: DRAFT_INVOICE };
-    const sent = sentInvoices({ milestones: [ASKED, later, draft] });
-    expect(sent.map(({ milestone }) => milestone.id)).toEqual([later.id, ASKED.id]);
+  it.each<[string, PaymentMilestone, string]>([
+    ["nobody was asked for", PLANNED, "Not asked yet"],
+    ["written down without a file", { ...PLANNED, invoice: DRAFT_INVOICE }, "Waits for its file"],
+    ["with its file", { ...PLANNED, invoice: { ...DRAFT_INVOICE, file: PAPER } }, "Ready to send"],
+    ["the family has", ASKED, "With the family"],
+    ["part paid", { ...ASKED, invoice: { ...INVOICE, status: "partially_paid" } }, "Part paid"],
+    ["paid", HELD, "Paid 1 Nov"],
+  ])("says of a part that is %s what is left to do", (_which, milestone, label) => {
+    expect(invoiceStep(milestone, NOW).label).toBe(label);
+  });
+
+  it("says that the family's payment is late before anything else", () => {
+    expect(invoiceStep(ASKED, DAY_AFTER)).toEqual({ label: "One day late", tone: "danger" });
   });
 
   it("knows which one is being paid, and which one is asked for next", () => {

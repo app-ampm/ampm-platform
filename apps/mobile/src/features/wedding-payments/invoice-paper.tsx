@@ -15,7 +15,7 @@ export interface InvoicePaperProps<Answer> {
   readonly invoice: { readonly number: string; readonly file: InvoiceFile | null };
   readonly attach: PaperToAttach<Answer>["attach"];
   readonly canAttach: boolean;
-  /** Whether attaching it is what comes next here, so the button is the page's gold one. */
+  /** Whether attaching it is what comes next here, so that it stands on the page's ivory card. */
   readonly isNext?: boolean | undefined;
   readonly link: Pick<UseMutationResult<DocumentLinkView, Error, void>, "mutate" | "isPending">;
 }
@@ -53,17 +53,18 @@ export function InvoicePaper<Answer>(props: InvoicePaperProps<Answer>) {
   return (
     <Row gap={3} justify="between" align="center" wrap testID="invoice-file">
       <Stack className="min-w-36 flex-1">
-        <Text weight="bold">{file ? "Its file" : "No file yet"}</Text>
-        <Text tone="muted" className="text-md">
+        <Text weight="semibold" tone="primary" className="text-md">
+          {file ? "Its file" : "No file yet"}
+        </Text>
+        <Text tone="muted" className="text-sm">
           {file ? `Attached ${formatDay(file.addedAt)}` : "A PDF, or a picture of it"}
         </Text>
       </Stack>
       <Row gap={2} wrap>
         {canAttach ? (
           <Button
-            variant={file ? "ghost" : isNext ? "primary" : "secondary"}
+            variant={file ? "link" : isNext ? "ink" : "secondary"}
             size="sm"
-            icon="paperclip"
             loading={isPending}
             onPress={choose}
             testID="invoice-file-attach"

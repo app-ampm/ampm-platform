@@ -1,17 +1,17 @@
-import { use, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { View } from "react-native";
 import type { Href } from "expo-router";
 
 import { useMe, type ReportResult } from "@ampm/api-client";
 import { MAX_REPORT_ROWS } from "@ampm/core";
 import type { WeddingReport } from "@ampm/policy";
-import { Callout, EmptyState, QueryErrorState, Stack, type DataTableColumn } from "@ampm/ui";
+import { Callout, EmptyState, QueryErrorState, type DataTableColumn } from "@ampm/ui";
 
 import { TableLoading } from "@/features/hotels-admin/table-card";
 import { WEDDING_NOT_FOUND } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import type { StaffAreaKey } from "@/navigation/staff-area.types";
 import { hasStaffArea } from "@/navigation/staff-areas";
-import { TeamLookContext } from "@/navigation/team-look";
 
 import { REPORT_NAMES } from "./report-names";
 import { ReportTable } from "./report-table";
@@ -28,8 +28,6 @@ export interface ReportBodyProps<Row, Summary> {
   readonly hrefOf: (row: Row) => Href;
   /** The area a row opens in: without it, the rows are only read. */
   readonly opensIn: StaffAreaKey;
-  /** Amounts no client sees: the table stands in the panel that says so. */
-  readonly isInternal?: boolean | undefined;
   /** What all the rows come to. */
   readonly children: (summary: Summary) => ReactNode;
 }
@@ -48,7 +46,6 @@ export function ReportBody<Row, Summary>(props: ReportBodyProps<Row, Summary>) {
   const { report, result, total, opensIn, children, ...table } = props;
   const goToSignIn = useGoToSignIn();
   const me = useMe().data;
-  const isNewLook = use(TeamLookContext) !== null;
   if (result.isError) {
     return (
       <QueryErrorState
@@ -65,7 +62,7 @@ export function ReportBody<Row, Summary>(props: ReportBodyProps<Row, Summary>) {
     return <EmptyState title={REPORT_NAMES[report].none} testID="report-empty" />;
   }
   return (
-    <Stack gap={isNewLook ? 8 : 4.5} testID={`report-${report}`}>
+    <View className="gap-9 lg:gap-12" testID={`report-${report}`}>
       {result.truncated ? (
         <Callout kind="info" title="This isn’t all of it" testID="report-cut-short">
           {CUT_SHORT}
@@ -78,6 +75,6 @@ export function ReportBody<Row, Summary>(props: ReportBodyProps<Row, Summary>) {
         result={result}
         isOpened={me !== undefined && hasStaffArea(me, opensIn)}
       />
-    </Stack>
+    </View>
   );
 }

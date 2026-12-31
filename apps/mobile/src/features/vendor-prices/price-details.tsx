@@ -1,11 +1,11 @@
 import type { VendorProposalItem } from "@ampm/core";
 import { clientAmount, formatDay } from "@ampm/core";
-import { InternalFigure, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
-import { View } from "react-native";
+import { MoneyText, Row, Stack, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { TickedList } from "@/components/ticked-list";
 
-import { costWords, versionChip } from "./vendor-prices.format";
+import { versionChip } from "./vendor-prices.format";
 
 interface VersionOf {
   readonly version: VendorProposalItem;
@@ -23,22 +23,18 @@ function Inclusions({ version: { inclusions } }: VersionOf) {
 }
 
 /**
- * One version as the family reads it, with where it stands; and what it costs AMPM, boxed, for the few who may know.
+ * One version as the family reads it, with where it stands. What it costs AMPM is not here but in a box of its own.
  *
  *   <PriceDetails version={versions[0]} />
  */
 export function PriceDetails({ version }: VersionOf) {
   const { amount, versionNumber, title, description, validUntil } = version;
-  const cost = costWords(version);
   return (
     <Stack gap={3.5}>
-      <Stack gap={1.5}>
-        <Row gap={3} wrap>
+      <Stack gap={1}>
+        <Row gap={4} align="center" wrap>
           <MoneyText amount={clientAmount(amount.minor)} variant="title" testID="price-shown" />
-          <View>
-            <StatusChip {...versionChip(version)} testID="price-status" />
-          </View>
-          {cost ? <InternalFigure testID="price-cost-shown">{cost}</InternalFigure> : null}
+          <StatusMark {...versionChip(version)} testID="price-status" />
         </Row>
         <Text tone="muted">{`${title}. Version ${versionNumber}`}</Text>
       </Stack>

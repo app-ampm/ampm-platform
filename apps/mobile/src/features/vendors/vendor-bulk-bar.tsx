@@ -33,12 +33,12 @@ function Picked({ picked, shown, onPick }: Omit<VendorBulkBarProps, "onDone">) {
   const areAllPicked = all.every((id) => picked.includes(id));
   return (
     <View className="min-w-40 flex-1">
-      <Text weight="bold" testID="vendors-bulk-count">
+      <Text variant="label" tone="body" testID="vendors-bulk-count">
         {picked.length === 0 ? "Pick the vendors to change" : `${picked.length} picked`}
       </Text>
       <Row>
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
           onPress={() => onPick(areAllPicked ? [] : all)}
           testID="vendors-bulk-all"
@@ -98,7 +98,7 @@ export function VendorBulkBar({ onDone, ...picking }: VendorBulkBarProps) {
         >
           Change
         </Button>
-        <Button variant="ghost" size="sm" onPress={onDone} testID="vendors-bulk-cancel">
+        <Button variant="link" size="sm" onPress={onDone} testID="vendors-bulk-cancel">
           Cancel
         </Button>
       </Row>

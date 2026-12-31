@@ -12,7 +12,6 @@ import { PriceAnswerSheet } from "./price-answer-sheet";
 import type { PriceAsking } from "./price-buttons";
 import type { PriceTarget } from "./price-form";
 import { PricePanel } from "./price-panel";
-import { PriceSheet } from "./price-sheet";
 import { SharePriceSheet } from "./share-price-sheet";
 import { TakeBackSheet } from "./take-back-sheet";
 import { useVendorPricePermissions, type PriceRights } from "./use-vendor-price-permissions";
@@ -32,13 +31,18 @@ interface LoadedProps extends VendorPriceProps {
   readonly quotes: readonly VendorQuote[];
 }
 
-/** What the sheet is opened for. The version stays as it was then, so a read behind it never empties the form. */
-const targetOf = (asking: PriceAsking, { option, own, quotes }: LoadedProps): PriceTarget => ({
-  option,
-  quotes,
-  version: own[0],
-  isNew: asking === "write",
-});
+/** What stands in its fields on the page: the draft for who may change it, or the version somebody began to write. */
+function targetOf(
+  { option, own, quotes }: LoadedProps,
+  rights: PriceRights,
+  isBeginning: boolean,
+): PriceTarget | null {
+  const [newest] = own;
+  if (rights.canEdit && newest?.status === "draft") {
+    return { option, quotes, version: newest, isNew: false };
+  }
+  return rights.canWrite && isBeginning ? { option, quotes, version: newest, isNew: true } : null;
+}
 
 interface AskingProps extends LoadedProps {
   readonly rights: PriceRights;
@@ -81,20 +85,21 @@ function PriceSheets(props: AskingProps) {
   );
 }
 
-/** The price and what its buttons open over the page, one at a time. */
+/** The price, written on the page itself, and what its buttons open over it, one at a time. */
 function LoadedPrice(props: LoadedProps) {
   const { wedding, option, own } = props;
   const [asking, setAsking] = useState<PriceAsking | null>(null);
-  const [target, setTarget] = useState<PriceTarget | null>(null);
+  const [isBeginning, setBeginning] = useState(false);
   const rights = useVendorPricePermissions(wedding).rightsOn(option, own);
-  const ask = (next: PriceAsking): void => {
-    if (next === "write" || next === "edit") return setTarget(targetOf(next, props));
-    setAsking(next);
-  };
   return (
     <>
-      <PricePanel {...{ wedding, option, rights }} versions={own} onAsk={ask} />
-      <PriceSheet wedding={wedding} target={target} onClose={() => setTarget(null)} />
+      <PricePanel
+        {...{ wedding, option, rights }}
+        versions={own}
+        target={targetOf(props, rights, isBeginning)}
+        onAsk={(next) => (next === "write" ? setBeginning(true) : setAsking(next))}
+        onWritten={() => setBeginning(false)}
+      />
       <PriceSheets {...props} {...{ rights, asking }} onClose={() => setAsking(null)} />
     </>
   );
@@ -122,7 +127,7 @@ export function VendorPrice(props: VendorPriceProps) {
   }
   // A new price starts from the vendor's newest quote, so the form waits for those too.
   if (proposals.isPending || (readsQuotes && quotes.isPending)) {
-    return <Skeleton className="h-48 w-full rounded-3xl" testID="vendor-price-loading" />;
+    return <Skeleton className="h-48 w-full" testID="vendor-price-loading" />;
   }
   return (
     <LoadedPrice

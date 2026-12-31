@@ -1,29 +1,21 @@
 import { useState, type ReactNode } from "react";
 
-import { useBudgetLine, useBudgetLineCosts, useWedding } from "@ampm/api-client";
+import { useBudgetLine, useWedding } from "@ampm/api-client";
 import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
-import {
-  Columns,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
-import { WideWeddingFrame } from "@/features/weddings/wedding-frame";
+import { PageColumns } from "@/components/page-columns";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { weddingBudgetHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
-import { BUDGET_LINE_NOT_FOUND } from "./budget.format";
+import { BUDGET_LINE_NOT_FOUND, priceText, WHOLE_WEDDING } from "./budget.format";
 import { LineInternal } from "./line-costs";
-import { LineHeading } from "./line-heading";
+import { LineActions, LineHeading } from "./line-heading";
 import { LineHistory } from "./line-history";
-import { LineSpent } from "./line-spent";
 import { LineSheets, type LineAsking } from "./line-sheets";
-import { useBudgetPermissions, type LineRights } from "./use-budget-permissions";
+import { useBudgetPermissions } from "./use-budget-permissions";
 
 const BACK_LABEL = "Back to the budget";
 
@@ -33,75 +25,34 @@ interface LinePageProps {
   readonly tabBar: ReactNode;
 }
 
-interface LinePartsProps extends Pick<LinePageProps, "wedding" | "line"> {
-  readonly rights: LineRights;
-  readonly onAsk: (asking: LineAsking) => void;
-}
-
-/** The line, what only the team knows of it, and what has been agreed: side by side on a computer. */
-function LineParts({ wedding, line, rights, onAsk }: LinePartsProps) {
-  const isWide = useLayoutAt("lg");
-  const projectId = wedding.id;
-  const heading = <LineHeading line={line} rights={rights} onAsk={onAsk} />;
-  const { data: costs } = useBudgetLineCosts(projectId, line.id, { enabled: rights.readsCost });
-  const internal = <LineInternal wedding={wedding} line={line} rights={rights} />;
-  const spent = rights.readsSpent ? (
-    <LineSpent projectId={projectId} lineId={line.id} cost={costs?.cost} rights={rights} />
-  ) : null;
-  const history = <LineHistory projectId={projectId} line={line} />;
-  if (!isWide) {
-    return (
-      <Stack gap={4.5}>
-        {heading}
-        {internal}
-        {spent}
-        {history}
-      </Stack>
-    );
-  }
-  return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start">
-      <Stack gap={4.5}>
-        {heading}
-        {spent}
-        {history}
-      </Stack>
-      {internal}
-    </Columns>
-  );
-}
-
-/** From 768 up the page keeps the wedding's own head and tabs; a phone names the wedding over it. */
 function LoadedLine({ wedding, line, tabBar }: LinePageProps) {
-  const isWide = useLayoutAt("md");
-  const back = useBackTo(weddingBudgetHref(wedding.id));
-  // Held here, over either page, so turning a phone on its side keeps what is typed.
   const [asking, setAsking] = useState<LineAsking | null>(null);
   const rights = useBudgetPermissions(wedding).rightsOn(line);
-  const parts = <LineParts wedding={wedding} line={line} rights={rights} onAsk={setAsking} />;
+  const isInternal = rights.readsCost || rights.readsSpent;
+  // What the family agreed to counts; until they do, what they would be asked about.
+  const amount = line.approved ?? line.estimate;
   return (
     <>
-      {isWide ? (
-        <WideWeddingFrame
+      <Screen width="wide" tabBar={tabBar} testID="budget-line">
+        <WeddingHead
           wedding={wedding}
           section="budget"
-          tabBar={tabBar}
-          onBack={back}
-          backLabel={BACK_LABEL}
-          testID="budget-line"
-        >
-          {parts}
-        </WideWeddingFrame>
-      ) : (
-        <Screen
-          width="wide"
-          tabBar={tabBar}
-          header={<ScreenHeader title={wedding.name} onBack={back} backLabel={BACK_LABEL} />}
-          testID="budget-line"
-        >
-          {parts}
-        </Screen>
-      )}
+          record={amount ? priceText(amount) : "No amount yet"}
+          line={`${line.title}, ${line.function?.name ?? WHOLE_WEDDING}`}
+          actions={<LineActions line={line} rights={rights} onAsk={setAsking} />}
+        />
+        <PageColumns
+          look="close"
+          ratio={1.3}
+          main={
+            <>
+              <LineHeading wedding={wedding} line={line} rights={rights} onAsk={setAsking} />
+              <LineHistory projectId={wedding.id} line={line} />
+            </>
+          }
+          side={isInternal ? <LineInternal wedding={wedding} line={line} rights={rights} /> : null}
+        />
+      </Screen>
       <LineSheets
         wedding={wedding}
         line={line}
@@ -120,7 +71,7 @@ export interface BudgetLineScreenProps {
 }
 
 /**
- * TW-37, one line of a wedding's budget (D-323): what is planned and approved, where it stands with the
+ * TW-37, one line of a wedding's budget (ALineTeam, D-323), headed by its amount: what is planned and approved, where it stands with the
  * family, what it costs AMPM, the contract that pays for it and what was spent so far (D-324) for those who may
  * know, and what has been agreed and corrected. One that is not this person's,
  * or that does not exist, reads the same.
@@ -152,8 +103,8 @@ export function BudgetLineScreen({ projectId, lineId, tabBar }: BudgetLineScreen
         />
       ) : (
         <Stack gap={4.5} testID="budget-line-loading">
-          <Skeleton className="h-56 w-full rounded-3xl" />
-          <Skeleton className="h-56 w-full rounded-3xl" />
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-56 w-full" />
         </Stack>
       )}
     </Screen>

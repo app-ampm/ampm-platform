@@ -1,13 +1,10 @@
+import { useState } from "react";
+
 import { useCreateVendorProposal, useUpdateVendorProposal } from "@ampm/api-client";
 import type { VendorQuote, WeddingProjectStaffView } from "@ampm/core";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
-import {
-  useBlockedSave,
-  useSheetDraft,
-  type BlockedSave,
-} from "@/features/hotels-admin/use-sheet-form";
-import { useLast } from "@/features/weddings/use-last";
+import { useBlockedSave, type BlockedSave } from "@/features/hotels-admin/use-sheet-form";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import {
@@ -24,15 +21,15 @@ import {
 } from "./price-form";
 import { useVendorPricePermissions } from "./use-vendor-price-permissions";
 
-export interface PriceSheetProps {
+export interface PriceFormProps {
   readonly wedding: WeddingProjectStaffView;
-  /** A draft to change, or what a new version starts from; null while the sheet is closed. */
-  readonly target: PriceTarget | null;
-  readonly onClose: () => void;
+  /** A draft to change, or what a new version starts from. */
+  readonly target: PriceTarget;
+  /** Once a new version is there, and the page shows it as the draft. */
+  readonly onBegun: () => void;
 }
 
 export interface PriceForm extends Pick<BlockedSave<PriceField>, "fieldRef"> {
-  readonly target: PriceTarget | null;
   /** The person says what it costs AMPM too. */
   readonly setsCost: boolean;
   readonly quotes: readonly VendorQuote[];
@@ -40,54 +37,57 @@ export interface PriceForm extends Pick<BlockedSave<PriceField>, "fieldRef"> {
   readonly patch: (next: Partial<PriceDraft>) => void;
   /** None until a save has been blocked. */
   readonly errors: Partial<PriceErrors>;
+  /** Whether anything was typed that is not saved yet. */
+  readonly isChanged: boolean;
   readonly isPending: boolean;
   readonly submit: () => void;
 }
 
-/** Begins a version, or saves what changed of the draft. */
-function useSavePrice({ wedding, onClose }: PriceSheetProps, setsCost: boolean) {
-  const create = useCreateVendorProposal(wedding.id);
-  const change = useSheetChange(onClose);
-  const saved = () => ({ title: "The price is saved", tone: "success" }) as const;
-  const begin = (draft: PriceDraft, { option }: PriceTarget): void =>
-    change(create, priceBody(draft, option.id, setsCost), saved);
-  return { begin, change, saved, isPending: create.isPending };
+/** What was typed, over what the version holds: what comes back from the server shows under it at once. */
+function useTyped(target: PriceTarget) {
+  const [typed, setTyped] = useState<Partial<PriceDraft>>({});
+  return {
+    draft: { ...draftFromTarget(target), ...typed },
+    isTouched: Object.keys(typed).length > 0,
+    patch: (next: Partial<PriceDraft>): void => setTyped((before) => ({ ...before, ...next })),
+    forget: (): void => setTyped({}),
+  };
 }
 
 /**
- * The state, the checks and the save of a version of a vendor's price: an edit sends only what it changed, and one
- * that changed nothing closes the sheet.
+ * The state, the checks and the save of a version of a vendor's price, written on the vendor's page: a new one is begun
+ * whole, and a draft is sent only what changed of it.
  *
- *   const form = usePriceForm({ wedding, target, onClose });
+ *   const form = usePriceForm({ wedding, target, onBegun });
  */
-export function usePriceForm(props: PriceSheetProps): PriceForm {
-  const { wedding, onClose } = props;
-  const isOpen = props.target !== null;
-  const target = useLast(props.target);
+export function usePriceForm({ wedding, target, onBegun }: PriceFormProps): PriceForm {
   const { setsCost } = useVendorPricePermissions(wedding);
-  const { begin, change, saved, ...creating } = useSavePrice(props, setsCost);
-  const update = useUpdateVendorProposal(wedding.id, target?.version?.id ?? "");
-  const sheet = useSheetDraft(isOpen, target, draftFromTarget);
-  const { draft, patch, showErrors, setShowErrors } = sheet;
+  const { draft, isTouched, patch, forget } = useTyped(target);
+  const [showErrors, setShowErrors] = useState(false);
   const { blocked, fieldRef } = useBlockedSave(PRICE_LABELS, PRICE_FIELD_ORDER);
-  const isPending = creating.isPending || update.isPending;
+  const create = useCreateVendorProposal(wedding.id);
+  const update = useUpdateVendorProposal(wedding.id, target.version?.id ?? "");
+  const saved = () => ({ title: "The price is saved", tone: "success" }) as const;
+  const begun = useSheetChange(onBegun);
+  const changed = useSheetChange(forget);
+  const isPending = create.isPending || update.isPending;
+  const changes = target.isNew ? {} : priceChanges(draft, target, setsCost);
+  const isChanged = target.isNew ? isTouched : Object.keys(changes).length > 0;
   const submit = (): void => {
-    if (!isOpen || !target || isPending) return;
+    if (isPending) return;
     const errors = checkPrice(draft, new Date());
     setShowErrors(hasErrors(errors));
     if (blocked(errors)) return;
-    if (target.isNew) return begin(draft, target);
-    const body = priceChanges(draft, target, setsCost);
-    if (Object.keys(body).length === 0) return onClose();
-    change(update, body, saved);
+    if (target.isNew) return begun(create, priceBody(draft, target.option.id, setsCost), saved);
+    if (isChanged) changed(update, changes, saved);
   };
   return {
-    target,
     setsCost,
-    quotes: target?.quotes ?? [],
+    quotes: target.quotes,
     draft,
     patch,
     errors: showErrors ? checkPrice(draft, new Date()) : {},
+    isChanged,
     fieldRef,
     isPending,
     submit,

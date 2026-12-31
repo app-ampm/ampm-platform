@@ -1,7 +1,9 @@
 import { useAttachVendorQuoteFile, useVendorQuoteFileLink } from "@ampm/api-client";
 import { DOCUMENT_UPLOAD_TYPES, type VendorQuote } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
+import { View } from "react-native";
 
+import { StatusMark } from "@/components/status-mark";
 import { costText } from "@/features/wedding-budget/budget.format";
 import { useAttachPaper } from "@/features/weddings/use-attach-paper";
 
@@ -53,11 +55,10 @@ function QuoteButtons({
 }: Pick<QuoteRowProps, "quote" | "onEdit" | "onRemove">) {
   const name = quoteName(quote);
   return (
-    <Row gap={2.5} wrap>
+    <Row gap={5} wrap>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
-        icon="edit"
         onPress={() => onEdit(quote)}
         accessibilityLabel={`Edit the quote of ${name}`}
         testID={`quote-edit-${quote.id}`}
@@ -65,7 +66,7 @@ function QuoteButtons({
         Edit
       </Button>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
         onPress={() => onRemove(quote)}
         accessibilityLabel={`Take off the quote of ${name}`}
@@ -82,20 +83,25 @@ export function QuoteRow({ projectId, quote, canKeep, onEdit, onRemove }: QuoteR
   const { id, amount, versionNumber, internalNotes, isUsed } = quote;
   const canChange = canKeep && !isUsed;
   return (
-    <Stack gap={1.5} testID={`quote-${id}`}>
-      <Row gap={2.5} wrap>
-        <Text weight="extrabold" className="tabular-nums">
+    <View role="listitem" className="gap-1 border-t border-subtle py-3" testID={`quote-${id}`}>
+      <Row gap={3} justify="between" align="center" wrap>
+        <Text weight="semibold" tone="primary" className="text-md tabular-nums">
           {costText(amount)}
         </Text>
-        <StatusChip {...quoteChip(quote)} size="sm" />
+        <StatusMark {...quoteChip(quote)} />
       </Row>
-      <Text tone="muted">{`Version ${versionNumber}. ${quoteDays(quote, new Date())}`}</Text>
-      {internalNotes ? <Text>{internalNotes}</Text> : null}
+      <Text
+        tone="muted"
+        className="text-sm"
+      >{`Version ${versionNumber}. ${quoteDays(quote, new Date())}`}</Text>
+      {internalNotes ? <Text className="text-md">{internalNotes}</Text> : null}
       {isUsed ? (
-        <Text tone="muted">The family saw a price built on it, so it stays as it is.</Text>
+        <Text tone="muted" className="text-sm">
+          The family saw a price built on it, so it stays as it is.
+        </Text>
       ) : null}
       <QuoteFile projectId={projectId} quote={quote} canAttach={canChange} />
       {canChange ? <QuoteButtons {...{ quote, onEdit, onRemove }} /> : null}
-    </Stack>
+    </View>
   );
 }

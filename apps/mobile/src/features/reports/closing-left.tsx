@@ -1,12 +1,8 @@
-import { use } from "react";
-
 import type { AccountLeft } from "@ampm/core";
-import { InternalPanel } from "@ampm/ui";
+import { InternalPanel, Section } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { costText, priceText } from "@/features/wedding-budget/budget.format";
-import { TeamLookContext } from "@/navigation/team-look";
 
 import { leftText } from "./day-rows";
 
@@ -16,11 +12,10 @@ import { leftText } from "./day-rows";
  *   <ClosingLeft left={summary.left} />
  */
 export function ClosingLeft({ left }: { readonly left: AccountLeft | null }) {
-  const isNewLook = use(TeamLookContext) !== null;
   if (!left) return null;
   return (
-    <Panel title="What the final accounts come to" testID="report-left">
-      <InternalPanel look={isNewLook ? "page" : "box"}>
+    <Section title="What the final accounts come to" className="max-w-3xl" testID="report-left">
+      <InternalPanel look="page">
         <FactRows
           items={[
             { key: "billed", label: "Billed", value: priceText(left.billed) },
@@ -29,6 +24,6 @@ export function ClosingLeft({ left }: { readonly left: AccountLeft | null }) {
           ]}
         />
       </InternalPanel>
-    </Panel>
+    </Section>
   );
 }

@@ -40,7 +40,7 @@ describe("what they asked us, wedding by wedding (TW-61, D-332)", () => {
     const routes = { [`${FRAMES}/quotes`]: () => ok({ items, nextCursor: null }) };
     await renderWithApi(page, vendorsApi(weddingsMe(["VC"], ON_IT), routes).fetch);
     const panel = within(await screen.findByTestId("vendor-asked"));
-    expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(panel.getByText("What they asked us. Only the team sees this")).toBeOnTheScreen();
     expect(await panel.findByText("₹5,25,000, version 2")).toBeOnTheScreen();
     expect(panel.getByText("Tara & Dev. Photography. Came 2 November 2026")).toBeOnTheScreen();
     expect(panel.queryByRole("link", { name: /Tara & Dev/ })).toBeNull();

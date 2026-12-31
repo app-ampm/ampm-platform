@@ -1,9 +1,13 @@
 import { formatDay, type WeddingPayments } from "@ampm/core";
-import { cn, Stack, Text } from "@ampm/ui";
+import { Section } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { RowList } from "@/components/row-list";
+import { FactRows } from "@/components/fact-rows";
 import { priceText } from "@/features/wedding-budget/budget.format";
+
+type CancelledInvoice = WeddingPayments["cancelled"][number];
+
+const aboutOf = ({ milestoneName, issueDate, sentAt }: CancelledInvoice): string =>
+  `${milestoneName}. From ${formatDay(issueDate)}${sentAt ? "" : ", never sent"}`;
 
 /**
  * The invoices that were cancelled, the latest first, with why. They stay as the record; nothing is done with them.
@@ -17,23 +21,15 @@ export function CancelledInvoices({
 }) {
   if (invoices.length === 0) return null;
   return (
-    <Panel title="Cancelled" testID="cancelled-invoices">
-      <RowList>
-        {invoices.map((invoice, index) => (
-          <Stack
-            key={invoice.id}
-            className={cn("py-2.5", index === 0 ? "pt-0.5" : "border-t border-subtle")}
-          >
-            <Text weight="bold">{`${invoice.number}, ${priceText(invoice.amount)}`}</Text>
-            <Text tone="muted" className="text-md">
-              {`${invoice.milestoneName}. From ${formatDay(invoice.issueDate)}${invoice.sentAt ? "" : ", never sent"}`}
-            </Text>
-            {invoice.cancelReason ? (
-              <Text tone="muted" className="text-md">{`“${invoice.cancelReason}”`}</Text>
-            ) : null}
-          </Stack>
-        ))}
-      </RowList>
-    </Panel>
+    <Section title="Cancelled" testID="cancelled-invoices">
+      <FactRows
+        items={invoices.map((invoice) => ({
+          key: invoice.id,
+          label: invoice.number,
+          value: `${priceText(invoice.amount)}. ${aboutOf(invoice)}`,
+          detail: invoice.cancelReason ? `“${invoice.cancelReason}”` : undefined,
+        }))}
+      />
+    </Section>
   );
 }

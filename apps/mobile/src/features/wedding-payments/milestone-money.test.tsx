@@ -65,7 +65,7 @@ const confirm = async (name: string, sheet = "milestone-ask") =>
 async function show(milestone: PaymentMilestone, me: MeResponse = weddingsMe(["FA"])) {
   const api = paymentsApi(me, { milestones: [milestone] });
   await renderWithApi(pageOf(milestone), api.fetch);
-  await screen.findByTestId("milestone-status");
+  await screen.findByTestId("fact-standing");
   return api;
 }
 

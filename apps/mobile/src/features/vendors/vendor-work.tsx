@@ -1,6 +1,6 @@
 import { useVendorClientView, useVendorPortfolio } from "@ampm/api-client";
 import type { VendorClientView, VendorProfile } from "@ampm/core";
-import { Button, Grid, PhotoPanel, Row, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Grid, PhotoPanel, Section, Skeleton, Text, useLayoutAt } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 import { rightsClearedForClients } from "@/features/hotels-admin/media.format";
@@ -9,17 +9,34 @@ import { usePageLink } from "@/navigation/use-page-link";
 import type { PartPermission } from "./use-vendor-permissions";
 import { vendorPhotosHref } from "./vendors.format";
 
-const SHOWN = 4;
-const FRAME = "h-28 w-full rounded-2xl md:h-36";
+/** Three beside each other from a tablet up; two and two on a phone (AVendorEdit, AmVendorEdit). */
+const SHOWN = { wide: 3, phone: 4 } as const;
+const FRAME = "h-28 w-full overflow-hidden rounded-md md:h-36";
 
 export interface VendorWorkProps {
   readonly vendor: Pick<VendorProfile, "id" | "name" | "primaryCategory">;
   readonly photos: PartPermission;
 }
 
+/** The way to all of them, or to the first, for whoever keeps or reads them. */
+function PhotosLink({ vendor, photos }: VendorWorkProps) {
+  const link = usePageLink();
+  const { items, isPending } = useVendorPortfolio(vendor.id, { enabled: photos.canRead });
+  if (!photos.canRead) return null;
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      {...link(vendorPhotosHref(vendor.id))}
+      testID="vendor-photos-link"
+    >
+      {photos.canWrite && !isPending && items.length === 0 ? "Add photographs" : "All photographs"}
+    </Button>
+  );
+}
+
 /** How many pictures families see, and how many wait for a yes. */
 function PhotosLine({ vendor, photos, shown }: VendorWorkProps & { readonly shown: number }) {
-  const link = usePageLink();
   const { items, hasMore } = useVendorPortfolio(vendor.id, { enabled: photos.canRead });
   const waiting = items.filter((item) => !rightsClearedForClients(item.rightsStatus)).length;
   const families =
@@ -33,32 +50,20 @@ function PhotosLine({ vendor, photos, shown }: VendorWorkProps & { readonly show
         ? "1 more still needs a yes"
         : `${waiting}${hasMore ? "+" : ""} more still need a yes`;
   return (
-    <Row gap={3} justify="between" wrap>
-      <Text tone="muted" className="min-w-48 flex-1 text-md">
-        {[families, owed].filter(Boolean).join(". ")}
-      </Text>
-      {photos.canRead ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="image"
-          {...link(vendorPhotosHref(vendor.id))}
-          testID="vendor-photos-link"
-        >
-          {photos.canWrite && items.length === 0 ? "Add photos" : "All photos"}
-        </Button>
-      ) : null}
-    </Row>
+    <Text tone="muted" className="text-sm">
+      {[families, owed].filter(Boolean).join(". ")}
+    </Text>
   );
 }
 
 function Pictures({ vendor, view }: Pick<VendorWorkProps, "vendor"> & { view: VendorClientView }) {
-  const pictures = view.gallery.slice(0, SHOWN);
+  const isWide = useLayoutAt("md");
+  const pictures = view.gallery.slice(0, isWide ? SHOWN.wide : SHOWN.phone);
   if (pictures.length === 0) {
     return <PhotoPanel name={vendor.name} className={FRAME} />;
   }
   return (
-    <Grid columns={{ base: 2, md: SHOWN }} gap={2.5}>
+    <Grid columns={{ base: 2, md: SHOWN.wide }} gap={2.5}>
       {pictures.map(({ id, caption, thumbnailUrl }) => (
         <MediaImage
           key={id}
@@ -73,23 +78,26 @@ function Pictures({ vendor, view }: Pick<VendorWorkProps, "vendor"> & { view: Ve
 }
 
 /**
- * The first pictures of a vendor's work that a family may see (Admin-Vendor), or a panel with its name; and the
- * way to all of them for whoever keeps or reads them. A failure to read them leaves the rest of the page alone.
+ * The first pictures of a vendor's work that a family may see (AVendorEdit), or a panel with its name; and the way to
+ * all of them for whoever keeps or reads them. A failure to read them leaves the rest of the page alone.
  *
  *   <VendorWork vendor={vendor} photos={photos} />
  */
 export function VendorWork({ vendor, photos }: VendorWorkProps) {
   const view = useVendorClientView(vendor.id);
   return (
-    <Stack gap={2.5} testID="vendor-work">
-      {view.isPending ? (
-        <Skeleton className={FRAME} />
-      ) : view.data ? (
-        <Pictures vendor={vendor} view={view.data} />
-      ) : null}
+    <Section
+      title="Photographs"
+      trailing={<PhotosLink vendor={vendor} photos={photos} />}
+      testID="vendor-work"
+    >
+      {view.isPending ? <Skeleton className={FRAME} /> : null}
       {view.data ? (
-        <PhotosLine vendor={vendor} photos={photos} shown={view.data.gallery.length} />
+        <>
+          <Pictures vendor={vendor} view={view.data} />
+          <PhotosLine vendor={vendor} photos={photos} shown={view.data.gallery.length} />
+        </>
       ) : null}
-    </Stack>
+    </Section>
   );
 }

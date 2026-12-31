@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Section, Text } from "@ampm/ui";
+
 import { Bars } from "@/components/bars";
-import { NumbersNote } from "@/components/numbers-note";
-import { Panel } from "@/components/panel";
 
 import type { ReportView } from "./report-views";
 
@@ -15,8 +15,8 @@ export interface ReportSummaryProps<Summary> {
 }
 
 /**
- * What a report comes to (Admin-Reports): titled with what its numbers show, with the numbers as bars and the rest in
- * a note.
+ * What a report comes to (AReports): titled with what its numbers show, with the numbers as bars and the rest in a
+ * line under them.
  *
  *   <ReportSummary view={ANSWERS_VIEW} summary={summary} testID="report-summary" />
  */
@@ -28,9 +28,9 @@ export function ReportSummary<Summary>({
 }: ReportSummaryProps<Summary>) {
   const note = view.note(summary);
   return (
-    <Panel title={view.finding(summary)} trailing={trailing} className="grow" testID={testID}>
+    <Section title={view.finding(summary)} trailing={trailing} testID={testID}>
       <Bars bars={view.bars(summary)} hasLongValues={view.hasLongValues} />
-      {note ? <NumbersNote>{note}</NumbersNote> : null}
-    </Panel>
+      {note ? <Text className="text-md">{note}</Text> : null}
+    </Section>
   );
 }

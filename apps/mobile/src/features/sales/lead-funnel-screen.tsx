@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { Bars } from "@/components/bars";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -14,23 +13,14 @@ import {
   QueryErrorState,
   Screen,
   ScreenHeader,
-  Section,
   SegmentedControl,
   Skeleton,
   Stack,
-  Text,
 } from "@ampm/ui";
 
-import {
-  FUNNEL_WINDOWS,
-  funnelRange,
-  funnelWindowLabel,
-  sourceBars,
-  statusBars,
-  type FunnelWindow,
-} from "./lead-funnel";
-import { convertedFinding, leadsNote, rangeInWords, sourceFinding } from "./lead-funnel-words";
-import { statusLabel } from "./sales.format";
+import { FUNNEL_WINDOWS, funnelRange, funnelWindowLabel, type FunnelWindow } from "./lead-funnel";
+import { LeadSources, LeadStages } from "./lead-funnel-sections";
+import { rangeInWords } from "./lead-funnel-words";
 
 const FUNNEL_PERMISSION = "reports.lead_source_conversion_funnel.read";
 
@@ -45,31 +35,10 @@ function FunnelReport({ view }: { readonly view: LeadFunnelView }) {
       />
     );
   }
-  const stages = statusBars(view).map(({ status, count, fraction }) => ({
-    key: status,
-    label: statusLabel(status),
-    value: String(count),
-    fraction,
-  }));
-  const sources = sourceBars(view).map(({ sourceKey, name, count, fraction }) => ({
-    key: sourceKey,
-    label: name,
-    value: String(count),
-    fraction,
-  }));
   return (
     <Columns ratios={[1, 1]} gap={12} stackedGap={9} align="start" testID="funnel-columns">
-      <Section title={convertedFinding(view)} testID="funnel-by-stage">
-        <Bars bars={stages} />
-        <Text className="text-md" testID="funnel-total">
-          {leadsNote(view)}
-        </Text>
-      </Section>
-      {sources.length > 0 ? (
-        <Section title={sourceFinding(view)} testID="funnel-by-source">
-          <Bars bars={sources} />
-        </Section>
-      ) : null}
+      <LeadStages view={view} />
+      {view.bySource.length > 0 ? <LeadSources view={view} /> : null}
     </Columns>
   );
 }

@@ -2,8 +2,9 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import type { FunctionCheckIns } from "@ampm/core";
-import { Card, ListItem, Section, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Card, Section, Stack, Text, useLayoutAt } from "@ampm/ui";
 
+import { OpenRow } from "@/components/open-row";
 import { PageColumns } from "@/components/page-columns";
 import { RowList } from "@/components/row-list";
 
@@ -18,28 +19,18 @@ interface RowProps {
   readonly onOpen: () => void;
 }
 
-/** Screen readers hear the open one as the current one: selected natively, aria-current on the web. */
-const CURRENT = { "aria-current": "true", accessibilityState: { selected: true } } as const;
-
 /** One household that was found; a gold bar beside its rules marks the one that stands open. */
 function FoundRow({ home, isOpen, onOpen }: RowProps) {
   return (
-    <View className="border-t border-subtle">
-      {isOpen ? <View className="absolute inset-y-2.5 -left-3 w-1 rounded-full bg-brand" /> : null}
-      <ListItem
-        tone="plain"
-        title={home.household.name}
-        titleLines={2}
-        subtitle={[home.names.join(", "), foundLine(home)].join(". ")}
-        subtitleLines={4}
-        onPress={onOpen}
-        showChevron
-        accessibilityLabel={foundSummary(home)}
-        {...(isOpen ? CURRENT : {})}
-        className="border-t-0"
-        testID={`found-${home.household.id}`}
-      />
-    </View>
+    <OpenRow
+      isOpen={isOpen}
+      title={home.household.name}
+      subtitle={[home.names.join(", "), foundLine(home)].join(". ")}
+      subtitleLines={4}
+      onPress={onOpen}
+      accessibilityLabel={foundSummary(home)}
+      testID={`found-${home.household.id}`}
+    />
   );
 }
 

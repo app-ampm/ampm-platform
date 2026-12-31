@@ -69,8 +69,9 @@ beforeEach(() => {
 describe("what was spent on a line (TW-37, D-324)", () => {
   it("lists each cost and what they come to, as the team's alone", async () => {
     await renderWithApi(page, spentApi(weddingsMe(["FA"])).fetch);
-    const spent = await inside("budget-line-spent");
-    expect(spent.getByText("Only the team sees this")).toBeOnTheScreen();
+    const internal = await inside("budget-line-internal");
+    expect(internal.getByText("Cost and margin. The family never sees this")).toBeOnTheScreen();
+    expect(await internal.findByTestId("budget-line-spent")).toBeOnTheScreen();
     const total = await inside("budget-line-spent-total");
     expect(total.getByText("₹1,00,000")).toBeOnTheScreen();
     expect(await total.findByText("Of ₹8,20,000 expected.")).toBeOnTheScreen();
@@ -114,7 +115,7 @@ describe("what was spent on a line (TW-37, D-324)", () => {
   it("is not there, nor asked for, for someone who may not know what a line costs", async () => {
     const api = spentApi(weddingsMe(["CD"]));
     await renderWithApi(page, api.fetch);
-    await screen.findByTestId("budget-line-internal");
+    await screen.findByTestId("budget-line-facts");
     expect(screen.queryByTestId("budget-line-spent")).toBeNull();
     expect(api.sent.some(({ path }) => path === ENTRIES)).toBe(false);
   });
@@ -172,7 +173,7 @@ describe("the contract that pays for a line", () => {
 
   it("is named with where it stands, and opened from here", async () => {
     await renderWithApi(page, spentApi(weddingsMe(["HT"]), { costs: { contract } }).fetch);
-    const on = await inside("budget-line-contract");
+    const on = await inside("fact-contract");
     expect(on.getByText("Raj Niwas Palace")).toBeOnTheScreen();
     expect(on.getByText("Signed")).toBeOnTheScreen();
     await press("budget-line-contract-open");
@@ -185,6 +186,6 @@ describe("the contract that pays for a line", () => {
   it("is not mentioned while there is none", async () => {
     await renderWithApi(page, spentApi(weddingsMe(["HT"])).fetch);
     await screen.findByTestId("budget-line-spent");
-    expect(screen.queryByTestId("budget-line-contract")).toBeNull();
+    expect(screen.queryByTestId("fact-contract")).toBeNull();
   });
 });
