@@ -72,7 +72,7 @@ export function ChangeLook({ projectId, fn }: FunctionPartProps) {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
         onPress={() => setIsOpen(true)}
         testID="function-look-change"
@@ -112,7 +112,7 @@ export function ChangeLogistics({ projectId, fn }: FunctionPartProps) {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
         onPress={() => setIsOpen(true)}
         testID="function-logistics-change"

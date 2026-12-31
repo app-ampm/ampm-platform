@@ -2,7 +2,7 @@ import {
   formatDayRange,
   formatShortDayRange,
   indiaDate,
-  type WeddingProjectCounts,
+  type WeddingProjectStaffView,
   type WeddingProjectStatus,
   type WeddingProjectSummary,
 } from "@ampm/core";
@@ -25,7 +25,7 @@ const STATUS: Readonly<Record<WeddingProjectStatus, { label: string; tone: Statu
   live: { label: "Happening now", tone: "brand" },
   closure: { label: "Closing", tone: "info" },
   closed: { label: "Finished", tone: "neutral" },
-  on_hold: { label: "On hold", tone: "danger" },
+  on_hold: { label: "On hold", tone: "neutral" },
 };
 
 /** Where a wedding stands, as its chip reads. */
@@ -285,6 +285,14 @@ export function whenAndWhere(wedding: WeddingProjectSummary, now: Date): string 
 /** The days a record keeps, year and all: "12 to 14 Feb 2027". */
 export const weddingDays = ({ dateFrom, dateTo }: Span): string => formatDayRange(dateFrom, dateTo);
 
+/** Under the couple's names: "The Lake Pavilion, Udaipur. 12 to 14 February 2027. Run by Ritu Kapoor." */
+export function whereWhenWho(wedding: WeddingProjectStaffView): string {
+  const { primaryHotel, destination } = wedding;
+  const where = [primaryHotel?.name, destination?.name].filter(Boolean).join(", ");
+  const parts = [where, weddingDays(wedding), `Run by ${wedding.projectLead.name}`];
+  return `${parts.filter(Boolean).join(". ")}.`;
+}
+
 /** Beside a wedding whose large changes somebody has still to look at (D-327): "2 changes to look at". */
 export function changesMark({
   changesToLookAt: count,
@@ -306,11 +314,4 @@ export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): st
   ]
     .filter(Boolean)
     .join(", ");
-}
-
-/** "18 weddings": all but the finished ones. "Weddings" while they are not counted, or there is none. */
-export function weddingsTitle(counts: WeddingProjectCounts | undefined): string {
-  const open = counts ? counts.comingUp + counts.closing : 0;
-  if (open === 0) return "Weddings";
-  return open === 1 ? "1 wedding" : `${open} weddings`;
 }

@@ -19,7 +19,7 @@ export function OpenGuestsButton({ projectId }: OpenGuestsButtonProps) {
   if (!useGuestPermissions().canOpen) return null;
   return (
     <Button
-      variant="secondary"
+      variant="link"
       size="sm"
       {...link(guestsHref(projectId))}
       accessibilityLabel="Open the guest list"

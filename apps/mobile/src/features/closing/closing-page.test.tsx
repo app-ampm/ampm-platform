@@ -159,11 +159,11 @@ describe("a wedding's final account (TW-84, D-426)", () => {
   });
 });
 
-describe("the page that closes a wedding (Admin-Closing)", () => {
+describe("the page that closes a wedding (AClosing)", () => {
   it.each([
     ["ready", "It opens the day after the wedding, 15 February 2027.", "2027-01-20T11:00:00+05:30"],
     ["live", "Start closing it once every function is over.", "2027-02-20T11:00:00+05:30"],
-    ["closed", "This wedding is closed.", "2027-02-20T11:00:00+05:30"],
+    ["closed", "This wedding is closed", "2027-02-20T11:00:00+05:30"],
   ] as const)("says where a wedding that is %s stands", async (status, words, today) => {
     setToday(today);
     await show(undefined, { status });

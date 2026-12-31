@@ -23,15 +23,16 @@ export function useHeadcountFact(projectId: string): FactRow | null {
     key: "headcount",
     label: "Replies",
     value: repliesWords(data),
-    trailing: (
+    // Under the words, which are long for a panel at the side.
+    below: (
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
         {...link(headcountHref(projectId))}
-        accessibilityLabel="Open the headcount"
+        className="self-start"
         testID="wedding-headcount-link"
       >
-        Open
+        Open the headcount
       </Button>
     ),
   };

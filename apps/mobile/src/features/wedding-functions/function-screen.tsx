@@ -3,49 +3,44 @@ import { useState, type ReactNode } from "react";
 import { useWedding, useWeddingFunction } from "@ampm/api-client";
 import type { WeddingFunction, WeddingProjectStaffView } from "@ampm/core";
 import {
-  Photo,
   Button,
   Callout,
-  Card,
-  Columns,
   QueryErrorState,
-  Row,
   Screen,
   ScreenHeader,
   Skeleton,
   Stack,
-  StatusChip,
-  Text,
   useLayoutAt,
 } from "@ampm/ui";
 
-import { PicturePage } from "@/components/picture-page";
+import { PageColumns } from "@/components/page-columns";
 import { FunctionComingPanel } from "@/features/guests/function-coming-panel";
-import { FunctionMenusPanel } from "@/features/wedding-menus/function-menus-panel";
-import { WideWeddingFrame } from "@/features/weddings/wedding-frame";
-import { weddingFunctionsHref } from "@/features/weddings/weddings.format";
+import { useRunOfShowPermissions } from "@/features/run-of-show/use-run-of-show-permissions";
+import { WeddingHead } from "@/features/weddings/wedding-head";
+import { weddingFunctionsHref, weddingRunOfShowHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { FunctionDetails } from "./function-details";
-import { functionLook } from "./function-look";
 import { FunctionProgramme } from "./function-programme";
+import { FunctionReady } from "./function-ready";
 import { FunctionSheet } from "./function-sheet";
-import { FunctionStanding, type FunctionStandingProps } from "./function-standing";
+import { FunctionStanding } from "./function-standing";
 import { FunctionStrip } from "./function-strip";
-import {
-  cancelledWords,
-  FUNCTION_NOT_FOUND,
-  functionSentence,
-  functionStatus,
-} from "./functions.format";
+import { cancelledWords, FUNCTION_NOT_FOUND, standingLine } from "./functions.format";
+import { OnThisFunction } from "./on-this-function";
 import { useFunctionPermissions } from "./use-function-permissions";
+import { VenuePanel } from "./venue-panel";
 
 const BACK_LABEL = "Back to the functions";
 
-interface FunctionPageProps {
+interface FunctionProps {
   readonly wedding: WeddingProjectStaffView;
   readonly fn: WeddingFunction;
+}
+
+interface FunctionPageProps extends FunctionProps {
   readonly tabBar: ReactNode;
   /** Opens the form; left out for a reader who may not change the whole of it. */
   readonly onEdit: (() => void) | undefined;
@@ -53,26 +48,8 @@ interface FunctionPageProps {
   readonly onAdd: (() => void) | undefined;
 }
 
-interface FunctionChipProps {
-  readonly fn: WeddingFunction;
-  /** On a function's own colour every chip is the plain one: the settled green is some functions' own. */
-  readonly isOnColour?: boolean | undefined;
-}
-
-function FunctionChip({ fn, isOnColour = false }: FunctionChipProps) {
-  const { label, tone, icon } = functionStatus(fn);
-  return (
-    <StatusChip
-      label={label}
-      tone={isOnColour ? "info" : tone}
-      icon={icon}
-      testID="function-status"
-    />
-  );
-}
-
 /** Said over a cancelled one, whose page is only to read. */
-function Cancelled({ fn }: { readonly fn: WeddingFunction }) {
+function Cancelled({ fn }: Pick<FunctionProps, "fn">) {
   if (!fn.cancelledAt) return null;
   return (
     <Callout kind="info" title={cancelledWords(fn.cancelledAt)} testID="function-cancelled">
@@ -81,164 +58,113 @@ function Cancelled({ fn }: { readonly fn: WeddingFunction }) {
   );
 }
 
-interface StandingProps extends FunctionStandingProps {
-  readonly wedding: WeddingProjectStaffView;
-}
-
-/** Whether it is going ahead, how many come, and what they eat. */
-function Standing({ wedding, ...props }: StandingProps) {
+/** What has to be right before it, and what happens at it. */
+function Main({ wedding, fn }: FunctionProps) {
+  const { canReadProgramme, canShare, rightsOn } = useFunctionPermissions(wedding);
   return (
     <>
-      <FunctionStanding {...props} />
-      <FunctionComingPanel projectId={props.projectId} functionId={props.fn.id} />
-      <FunctionMenusPanel wedding={wedding} fn={props.fn} />
+      <FunctionReady wedding={wedding} fn={fn} />
+      {canReadProgramme ? (
+        <FunctionProgramme
+          projectId={wedding.id}
+          functionId={fn.id}
+          rights={rightsOn(fn)}
+          canShare={canShare}
+        />
+      ) : null}
     </>
   );
 }
 
-/** Everything under the heading; a phone asks whether it is going ahead before the programme. */
-function FunctionBody({ wedding, fn }: Pick<FunctionPageProps, "wedding" | "fn">) {
+/**
+ * A page of one in two columns (AFuncTeam). Whether it is going ahead comes first for whoever has the yes to give, over
+ * everything else on a phone; for the others it is said after what the function is.
+ */
+function FunctionParts({ wedding, fn }: FunctionProps) {
   const isWide = useLayoutAt("lg");
-  const { canReadProgramme, canShare, rightsOn } = useFunctionPermissions(wedding);
-  const rights = rightsOn(fn);
-  const projectId = wedding.id;
-  const standing = <Standing {...{ wedding, projectId, fn }} moves={rights.moves} />;
-  const details = <FunctionDetails wedding={wedding} fn={fn} rights={rights} />;
-  const programme = canReadProgramme ? (
-    <FunctionProgramme
-      projectId={projectId}
-      functionId={fn.id}
-      rights={rights}
-      canShare={canShare}
-    />
-  ) : null;
-  if (!isWide || !programme) {
-    return (
-      <Stack gap={4.5}>
-        <Cancelled fn={fn} />
-        {standing}
-        {programme}
-        {details}
-      </Stack>
-    );
-  }
+  const rights = useFunctionPermissions(wedding).rightsOn(fn);
+  const isAsked = rights.moves.includes("confirm");
+  const standing = <FunctionStanding projectId={wedding.id} fn={fn} moves={rights.moves} />;
   return (
-    <Stack gap={4.5}>
-      <Cancelled fn={fn} />
-      <Columns ratios={[2, 1]} gap={4.5} align="start">
-        {programme}
-        <Stack gap={4.5}>
-          {standing}
-          {details}
-        </Stack>
-      </Columns>
-    </Stack>
+    <>
+      {isAsked && !isWide ? standing : null}
+      <PageColumns
+        look="close"
+        ratio={1.2}
+        main={<Main wedding={wedding} fn={fn} />}
+        side={
+          <>
+            {isAsked && isWide ? standing : null}
+            <VenuePanel fn={fn} />
+            <OnThisFunction wedding={wedding} fn={fn} />
+            <FunctionComingPanel projectId={wedding.id} functionId={fn.id} />
+          </>
+        }
+        foot={
+          <>
+            <FunctionDetails wedding={wedding} fn={fn} rights={rights} />
+            {isAsked ? null : standing}
+          </>
+        }
+      />
+    </>
   );
 }
 
-/** The function on a card of its own colour, with its photograph (Admin-Function). */
-function HeadingCard({ fn, onEdit }: Pick<FunctionPageProps, "fn" | "onEdit">) {
-  const { tone, photo } = functionLook(fn.type);
+interface HeadActionsProps extends FunctionProps {
+  readonly hasRunOfShow: boolean;
+  readonly onEdit: (() => void) | undefined;
+}
+
+/** The way to its running order, for whoever reads that, and into the form. */
+function HeadActions({ wedding, fn, hasRunOfShow, onEdit }: HeadActionsProps) {
+  const link = usePageLink();
   return (
-    <Card
-      tone={fn.status === "cancelled" ? "night" : tone}
-      className="flex-row items-center gap-6 rounded-3xl p-5 pl-6"
-      testID="function-heading"
-    >
-      <Photo name={photo} className="h-30 w-28 shrink-0 rounded" />
-      <Stack gap={2} className="min-w-0 flex-1">
-        <Text variant="title" accessibilityRole="header">
-          {fn.name}
-        </Text>
-        <Text weight="semibold">{functionSentence(fn)}</Text>
-        <FunctionChip fn={fn} isOnColour={fn.status !== "cancelled"} />
-      </Stack>
+    <>
+      {hasRunOfShow ? (
+        <Button
+          variant="secondary"
+          {...link(weddingRunOfShowHref(wedding.id))}
+          testID="function-run-of-show"
+        >
+          Run of show
+        </Button>
+      ) : null}
       {onEdit ? (
         <Button
-          variant="paper"
-          icon="edit"
+          variant="secondary"
           onPress={onEdit}
-          className="self-center"
+          accessibilityLabel={`Edit ${fn.name}`}
           testID="function-edit"
         >
           Edit
         </Button>
       ) : null}
-    </Card>
+    </>
   );
 }
 
-function WideFunction({ wedding, fn, tabBar, onEdit, onAdd }: FunctionPageProps) {
-  const back = useBackTo(weddingFunctionsHref(wedding.id));
+function FunctionPage({ wedding, fn, tabBar, onEdit, onAdd }: FunctionPageProps) {
+  // A phone goes from one to the next by way of the list.
+  const hasStrip = useLayoutAt("md");
+  const hasRunOfShow = useRunOfShowPermissions(wedding).canOpen && fn.status !== "cancelled";
   return (
-    <WideWeddingFrame
-      wedding={wedding}
-      section="functions"
-      tabBar={tabBar}
-      onBack={back}
-      backLabel={BACK_LABEL}
-      testID="function"
-    >
-      <Stack gap={4.5}>
-        <FunctionStrip projectId={wedding.id} functionId={fn.id} onAdd={onAdd} />
-        <HeadingCard fn={fn} onEdit={onEdit} />
-        <FunctionBody wedding={wedding} fn={fn} />
-      </Stack>
-    </WideWeddingFrame>
-  );
-}
-
-interface PhoneControlsProps extends Pick<FunctionPageProps, "onEdit"> {
-  readonly name: string;
-  readonly onBack: () => void;
-}
-
-/** Over the photograph: back to the list, and the way into the form. */
-function PhoneControls({ name, onBack, onEdit }: PhoneControlsProps) {
-  return (
-    <Row justify="between">
-      <Button
-        variant="paper"
-        size="sm"
-        icon="arrow-left"
-        accessibilityLabel={BACK_LABEL}
-        onPress={onBack}
+    <Screen width="wide" tabBar={tabBar} testID="function">
+      <WeddingHead
+        wedding={wedding}
+        section="functions"
+        record={fn.name}
+        line={standingLine(fn)}
+        actions={
+          hasRunOfShow || onEdit ? (
+            <HeadActions {...{ wedding, fn, hasRunOfShow, onEdit }} />
+          ) : undefined
+        }
       />
-      {onEdit ? (
-        <Button
-          variant="paper"
-          size="sm"
-          icon="edit"
-          accessibilityLabel={`Edit ${name}`}
-          onPress={onEdit}
-          testID="function-edit"
-        />
-      ) : null}
-    </Row>
-  );
-}
-
-/** A phone opens on the function's photograph, with its words on a sheet over its foot (App-Function). */
-function PhoneFunction({ wedding, fn, tabBar, onEdit }: FunctionPageProps) {
-  const back = useBackTo(weddingFunctionsHref(wedding.id));
-  return (
-    <PicturePage
-      sheet="night"
-      tabBar={tabBar}
-      picture={<Photo name={functionLook(fn.type).photo} className="absolute inset-0" />}
-      controls={<PhoneControls name={fn.name} onBack={back} onEdit={onEdit} />}
-      testID="function"
-    >
-      <Stack gap={2}>
-        <Text tone="muted">{wedding.name}</Text>
-        <Text variant="title" accessibilityRole="header">
-          {fn.name}
-        </Text>
-        <Text>{functionSentence(fn)}</Text>
-        <FunctionChip fn={fn} />
-      </Stack>
-      <FunctionBody wedding={wedding} fn={fn} />
-    </PicturePage>
+      {hasStrip ? <FunctionStrip projectId={wedding.id} functionId={fn.id} onAdd={onAdd} /> : null}
+      <Cancelled fn={fn} />
+      <FunctionParts wedding={wedding} fn={fn} />
+    </Screen>
   );
 }
 
@@ -246,34 +172,22 @@ function LoadedFunction({
   wedding,
   fn,
   tabBar,
-}: Pick<FunctionPageProps, "wedding" | "fn" | "tabBar">) {
-  const isWide = useLayoutAt("md");
-  // Held here, over either page, so turning a phone on its side keeps what is typed.
+}: FunctionProps & Pick<FunctionPageProps, "tabBar">) {
   const [form, setForm] = useState<"edit" | "add" | null>(null);
   const permissions = useFunctionPermissions(wedding);
   const { canEdit } = permissions.rightsOn(fn);
-  const Page = isWide ? WideFunction : PhoneFunction;
+  const close = (): void => setForm(null);
   return (
     <>
-      <Page
+      <FunctionPage
         wedding={wedding}
         fn={fn}
         tabBar={tabBar}
         onEdit={canEdit ? () => setForm("edit") : undefined}
         onAdd={permissions.canAdd ? () => setForm("add") : undefined}
       />
-      <FunctionSheet
-        wedding={wedding}
-        fn={fn}
-        open={canEdit && form === "edit"}
-        onClose={() => setForm(null)}
-      />
-      <FunctionSheet
-        wedding={wedding}
-        fn={null}
-        open={form === "add"}
-        onClose={() => setForm(null)}
-      />
+      <FunctionSheet wedding={wedding} fn={fn} open={canEdit && form === "edit"} onClose={close} />
+      <FunctionSheet wedding={wedding} fn={null} open={form === "add"} onClose={close} />
     </>
   );
 }
@@ -285,9 +199,9 @@ export interface FunctionScreenProps {
 }
 
 /**
- * TW-35, one function of a wedding (Admin-Function, D-314): what it is, when and where, its programme, where
- * it stands and the team's notes. Its menus stand beside it (D-379); its vendors, designs, readiness and
- * running order join with their own parts. One that is not this person's, or that does not exist, reads the same.
+ * TW-35, one function of a wedding (AFuncTeam, D-314): when it is, what has to be right before it and what happens at
+ * it, beside its venue, the vendors, designs and menus that are for it (D-379), who comes, and the team's notes. One that
+ * is not this person's, or that does not exist, reads the same.
  *
  *   <FunctionScreen projectId={projectId} functionId={functionId} tabBar={<AppTabBar />} />
  */
@@ -316,8 +230,8 @@ export function FunctionScreen({ projectId, functionId, tabBar }: FunctionScreen
         />
       ) : (
         <Stack gap={4.5} testID="function-loading">
-          <Skeleton className="h-40 w-full rounded-3xl" />
-          <Skeleton className="h-72 w-full rounded-3xl" />
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-72 w-full" />
         </Stack>
       )}
     </Screen>

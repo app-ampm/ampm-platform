@@ -47,7 +47,7 @@ it("opens the design, there and where they asked for changes", async () => {
   const changes = within(await screen.findByTestId("changes-asked"));
   expect(changes.getByText("“Can the canopy be ivory?”")).toBeOnTheScreen();
   await fireEvent.press(changes.getByRole("link", { name: "Add version 2" }));
-  await fireEvent.press(within(screen.getByTestId("approvals-table")).getByText(WITH_FAMILY.title));
+  await fireEvent.press(screen.getByTestId(`approval-${ASKED.id}`));
   const open = await screen.findByTestId("approval-open-record");
   expect(open).toHaveTextContent("Open the design");
   await fireEvent.press(open);

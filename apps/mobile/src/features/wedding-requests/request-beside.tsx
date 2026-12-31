@@ -1,36 +1,61 @@
+import { View } from "react-native";
+
 import { useTeamRequest } from "@ampm/api-client";
 import type { StaffClientRequestDetail } from "@ampm/core";
-import { Button, Card, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { teamRequestHref } from "./queue.format";
-import { RequestAnswer } from "./request-answer";
-import { RequestNotes } from "./request-notes";
-import { RequestSaid } from "./request-said";
-import { RequestStanding } from "./request-standing";
+import { teamRequestChip, teamRequestHref } from "./queue.format";
+import { RequestCost } from "./request-cost";
+import { RequestFacts } from "./request-facts";
+import { RequestTalk } from "./request-talk";
 
 interface WholeProps {
   readonly request: StaffClientRequestDetail;
   readonly isOnItsWedding: boolean;
 }
 
-/** All of it on one paper card: its words, where it stands and the answer. */
-function Whole({ request, isOnItsWedding }: WholeProps) {
-  const number = (
-    <Text tone="muted" weight="semibold" className="text-md">
-      {`Request ${request.number}`}
-    </Text>
-  );
+/** What it is called, over where it stands and its number. */
+function Heading({ request: { title, status, number } }: Pick<WholeProps, "request">) {
   return (
-    <Panel title={request.title} trailing={number}>
-      <Stack gap={4.5}>
-        <RequestSaid request={request} isUnderTitle />
-        <RequestStanding request={request} isOnItsWedding={isOnItsWedding} />
-        <RequestAnswer request={request} />
-      </Stack>
-    </Panel>
+    <Stack gap={2}>
+      <Text variant="heading" accessibilityRole="header" aria-level={2}>
+        {title}
+      </Text>
+      <Row gap={3} align="center">
+        <StatusMark {...teamRequestChip(status)} testID="request-status" />
+        <Text tone="muted" className="text-sm">
+          {`Request ${number}`}
+        </Text>
+      </Row>
+    </Stack>
+  );
+}
+
+/** The talk and what is known of the request: beside each other where both have room, else one under the other. */
+function Whole({ request, isOnItsWedding }: WholeProps) {
+  const link = usePageLink();
+  return (
+    <View className="flex-row flex-wrap items-start gap-9" testID="request-beside">
+      <View className="min-w-0 grow basis-96 gap-5">
+        <Heading request={request} />
+        <RequestTalk request={request} />
+        <Button
+          variant="link"
+          size="sm"
+          {...link(teamRequestHref(request.id))}
+          testID="request-open-page"
+        >
+          Open it on its own page
+        </Button>
+      </View>
+      <View className="min-w-0 grow basis-64 gap-6">
+        <RequestCost request={request} isStacked />
+        <RequestFacts request={request} isOnItsWedding={isOnItsWedding} isStacked />
+      </View>
+    </View>
   );
 }
 
@@ -40,41 +65,24 @@ export interface RequestBesideProps {
 }
 
 /**
- * The chosen request beside the list, at a desk (Admin-Requests): what they asked, where it stands and the
- * answer on one paper card, with the team's own notes under it.
+ * The chosen request beside the list, at a desk (AReqTeam): what they asked and the answer, with what a yes would mean
+ * and the facts of it at the right, or under it where the window is narrower.
  *
  *   <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding />
  */
 export function RequestBeside({ requestId, isOnItsWedding }: RequestBesideProps) {
   const request = useTeamRequest(requestId);
-  const link = usePageLink();
   if (request.isError) {
     return (
-      <Card tone="paper" className="rounded-3xl">
-        <SectionError
-          title="This request"
-          error={request.error}
-          onRetry={() => void request.refetch()}
-        />
-      </Card>
+      <SectionError
+        title="This request"
+        error={request.error}
+        onRetry={() => void request.refetch()}
+      />
     );
   }
   if (request.isPending) {
-    return <Skeleton className="h-96 w-full rounded-3xl" testID="request-beside-loading" />;
+    return <Skeleton className="h-96 w-full rounded-md" testID="request-beside-loading" />;
   }
-  return (
-    <Stack gap={3.5} testID="request-beside">
-      <Whole request={request.data} isOnItsWedding={isOnItsWedding} />
-      <RequestNotes requestId={requestId} />
-      <Button
-        variant="ghost"
-        size="sm"
-        iconEnd="arrow-right"
-        {...link(teamRequestHref(requestId))}
-        testID="request-open-page"
-      >
-        Open it on its own page
-      </Button>
-    </Stack>
-  );
+  return <Whole request={request.data} isOnItsWedding={isOnItsWedding} />;
 }

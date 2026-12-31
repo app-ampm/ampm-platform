@@ -6,7 +6,7 @@ import { Stack, Text } from "@ampm/ui";
 
 import { YoursToday } from "@/features/tasks/yours-today";
 import { weddingHref, weddingTodayHref } from "@/features/weddings/weddings.format";
-import { WeddingsPhoneList } from "@/features/weddings/weddings-phone-list";
+import { WeddingsTable } from "@/features/weddings/weddings-table";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { useIsCutOff } from "./use-is-cut-off";
@@ -27,19 +27,18 @@ function KeptWeddings({ children }: { readonly children: ReactNode }) {
   return (
     <Stack gap={5} testID="home-without-signal">
       <Stack gap={1.5}>
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
+        <Text variant="heading" accessibilityRole="header">
           {weddings.items.length === 1 ? "Your wedding still opens" : "Your weddings still open"}
         </Text>
         <Text tone="muted">
           The checks, the run of show, the incidents and your own tasks are on this phone.
         </Text>
       </Stack>
-      <WeddingsPhoneList
+      <WeddingsTable
         weddings={weddings.items}
         linkTo={(projectId) =>
           link(isOn(projectId) ? weddingTodayHref(projectId) : weddingHref(projectId))
         }
-        hasNext={false}
       />
       <YoursToday />
     </Stack>

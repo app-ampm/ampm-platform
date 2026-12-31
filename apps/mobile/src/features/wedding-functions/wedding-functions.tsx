@@ -1,104 +1,81 @@
 import { useState } from "react";
 
-import { useMe, useWeddingFunctions } from "@ampm/api-client";
-import { dayOfWeek, type WeddingFunction, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, EmptyState, Grid, Icon, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { useGuestHeadcount, useMe, useWeddingFunctions } from "@ampm/api-client";
+import type { WeddingFunction, WeddingProjectStaffView } from "@ampm/core";
+import { Button, EmptyState, Grid, SectionError, Skeleton } from "@ampm/ui";
 
-import { FunctionCard } from "./function-card";
+import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { WeddingHead } from "@/features/weddings/wedding-head";
+
 import { FunctionSheet } from "./function-sheet";
-import { functionsByDay, functionsCount, outsideWords } from "./functions.format";
+import { FunctionTile } from "./function-tile";
+import { useFunctionChecks } from "./use-function-checks";
 import { useFunctionPermissions } from "./use-function-permissions";
+
+/** Two beside each other from a tablet up (AFuncsTeam). */
+const TWO = { base: 1, md: 2, lg: 2 } as const;
+const ADD = "Add a function";
 
 export interface WeddingFunctionsProps {
   readonly wedding: WeddingProjectStaffView;
 }
 
-interface FunctionsListProps {
-  readonly wedding: WeddingProjectStaffView;
+interface FunctionsListProps extends WeddingFunctionsProps {
   readonly functions: readonly WeddingFunction[];
-  /** Opens the form for one more; left out for a reader who may not add one. */
-  readonly onAdd: (() => void) | undefined;
 }
 
 function FunctionsLoading() {
   return (
-    <Stack gap={4.5} testID="functions-loading">
-      <Skeleton className="h-12 w-full rounded-2xl" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
-    </Stack>
+    <Grid columns={TWO} gap={5} testID="functions-loading">
+      <Skeleton className="h-48 w-full" />
+      <Skeleton className="h-48 w-full" />
+    </Grid>
   );
 }
 
-/** The day, and that it isn't one of the wedding's where it isn't. */
-function DayHeading({
-  day,
-  wedding,
-}: Pick<FunctionsListProps, "wedding"> & { readonly day: string }) {
-  const outside = outsideWords(day, wedding);
-  return (
-    <Stack gap={1}>
-      <Text variant="heading" accessibilityRole="header">
-        {dayOfWeek(day)}
-      </Text>
-      {outside ? (
-        <Row gap={2}>
-          <Icon name="alert-triangle" size="sm" tone="alert" />
-          <Text className="shrink">{outside}</Text>
-        </Row>
-      ) : null}
-    </Stack>
-  );
+/** How many come to each, by its id, as they answered so far; nothing for whoever does not read the answers. */
+function useComing(projectId: string): ReadonlyMap<string, number> {
+  const { replies } = useGuestPermissions();
+  const { data } = useGuestHeadcount(projectId, { enabled: replies.canRead });
+  const asked = data?.functions.filter(({ invited }) => invited > 0) ?? [];
+  return new Map(asked.map(({ id, coming }) => [id, coming]));
 }
 
-/** The functions under their days; those of one day stand side by side where the window has the room. */
-function FunctionsList({ wedding, functions, onAdd }: FunctionsListProps) {
+/** The functions in the order of their days, each saying which. */
+function FunctionsList({ wedding, functions }: FunctionsListProps) {
+  const checks = useFunctionChecks(wedding);
+  const coming = useComing(wedding.id);
   return (
-    <Stack gap={6} testID="wedding-functions">
-      <Row gap={3} justify="between" wrap>
-        <Text tone="muted" className="shrink">
-          {functionsCount(functions)}
-        </Text>
-        {onAdd ? (
-          <Button variant="secondary" size="sm" icon="plus" onPress={onAdd} testID="function-add">
-            Add a function
-          </Button>
-        ) : null}
-      </Row>
-      {functionsByDay(functions).map(({ day, functions: onDay }) => (
-        <Stack key={day} gap={3} testID={`function-day-${day}`}>
-          <DayHeading day={day} wedding={wedding} />
-          <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5}>
-            {onDay.map((fn) => (
-              <FunctionCard key={fn.id} projectId={wedding.id} fn={fn} />
-            ))}
-          </Grid>
-        </Stack>
+    <Grid columns={TWO} gap={5} testID="wedding-functions">
+      {functions.map((fn) => (
+        <FunctionTile
+          key={fn.id}
+          projectId={wedding.id}
+          fn={fn}
+          checks={checks.get(fn.id)}
+          inFull={{ wedding, coming: coming.get(fn.id) }}
+        />
       ))}
-    </Stack>
+    </Grid>
   );
 }
 
-/** What stands on the tab: the list, what to do while it is empty, or that it did not load. */
-function FunctionsBody({
-  wedding,
-  onAdd,
-}: WeddingFunctionsProps & Pick<FunctionsListProps, "onAdd">) {
-  const functions = useWeddingFunctions(wedding.id);
-  if (functions.isError) {
+interface FunctionsBodyProps extends WeddingFunctionsProps {
+  readonly query: ReturnType<typeof useWeddingFunctions>;
+  /** Opens the form for one more; left out for a reader who may not add one. */
+  readonly onAdd: (() => void) | undefined;
+}
+
+/** What stands on the page: the list, what to do while it is empty, or that it did not load. */
+function FunctionsBody({ wedding, query, onAdd }: FunctionsBodyProps) {
+  if (query.isError) {
     return (
-      <SectionError
-        title="Functions"
-        error={functions.error}
-        onRetry={() => void functions.refetch()}
-      />
+      <SectionError title="Functions" error={query.error} onRetry={() => void query.refetch()} />
     );
   }
-  if (functions.isPending) return <FunctionsLoading />;
-  const { items } = functions.data;
-  if (items.length > 0) {
-    return <FunctionsList wedding={wedding} functions={items} onAdd={onAdd} />;
-  }
+  if (query.isPending) return <FunctionsLoading />;
+  const { items } = query.data;
+  if (items.length > 0) return <FunctionsList wedding={wedding} functions={items} />;
   return (
     <EmptyState
       title="No functions yet"
@@ -107,27 +84,33 @@ function FunctionsBody({
           ? "Add the Mehendi, the Sangeet and the rest, each with its day. Times and venues can wait."
           : "The days of this wedding will be here once they are planned."
       }
-      action={onAdd ? { label: "Add a function", onPress: onAdd, variant: "primary" } : undefined}
+      action={onAdd ? { label: ADD, onPress: onAdd, variant: "primary" } : undefined}
       testID="functions-none"
     />
   );
 }
 
-/**
- * The functions of a wedding by day (TW-34, D-314): each on a card of its own colour that opens its page,
- * and the form that adds one more.
- *
- *   <WeddingFunctions wedding={wedding} />
- */
-export function WeddingFunctions({ wedding }: WeddingFunctionsProps) {
-  const { canOpen, canAdd } = useFunctionPermissions(wedding);
-  const isKnown = useMe().data !== undefined;
+function FunctionsPage({ wedding }: WeddingFunctionsProps) {
+  const { canAdd } = useFunctionPermissions(wedding);
+  const functions = useWeddingFunctions(wedding.id);
   const [isAdding, setIsAdding] = useState(false);
-  if (!isKnown) return <FunctionsLoading />;
-  if (!canOpen) return <EmptyState icon="lock" title="Functions aren’t part of your role" />;
+  const onAdd = canAdd ? () => setIsAdding(true) : undefined;
+  // While there is none, the empty page asks for the first.
+  const hasSome = (functions.data?.items.length ?? 0) > 0;
   return (
     <>
-      <FunctionsBody wedding={wedding} onAdd={canAdd ? () => setIsAdding(true) : undefined} />
+      <WeddingHead
+        wedding={wedding}
+        section="functions"
+        actions={
+          onAdd && hasSome ? (
+            <Button onPress={onAdd} testID="function-add">
+              {ADD}
+            </Button>
+          ) : undefined
+        }
+      />
+      <FunctionsBody wedding={wedding} query={functions} onAdd={onAdd} />
       {canAdd ? (
         <FunctionSheet
           wedding={wedding}
@@ -136,6 +119,28 @@ export function WeddingFunctions({ wedding }: WeddingFunctionsProps) {
           onClose={() => setIsAdding(false)}
         />
       ) : null}
+    </>
+  );
+}
+
+/**
+ * The functions of a wedding (TW-34, D-314, AFuncsTeam): a panel each, by day, with when and where it is, how ready it
+ * is and how many come, opening its page; and the form that adds one more.
+ *
+ *   <WeddingFunctions wedding={wedding} />
+ */
+export function WeddingFunctions({ wedding }: WeddingFunctionsProps) {
+  const { canOpen } = useFunctionPermissions(wedding);
+  const isKnown = useMe().data !== undefined;
+  if (canOpen) return <FunctionsPage wedding={wedding} />;
+  return (
+    <>
+      <WeddingHead wedding={wedding} section="functions" />
+      {isKnown ? (
+        <EmptyState icon="lock" title="Functions aren’t part of your role" />
+      ) : (
+        <FunctionsLoading />
+      )}
     </>
   );
 }

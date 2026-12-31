@@ -75,7 +75,7 @@ export function AccountWeddings({ accountId }: AccountWeddingsProps) {
       trailing={
         start && !weddings.isPending ? (
           <Button variant="link" size="sm" onPress={start} testID="account-wedding-new">
-            New wedding
+            Start a wedding
           </Button>
         ) : undefined
       }

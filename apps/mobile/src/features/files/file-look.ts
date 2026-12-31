@@ -11,35 +11,13 @@ import {
   type DocumentType,
   type WeddingFile,
 } from "@ampm/core";
-import type { IconName, PickedFile } from "@ampm/ui";
+import type { PickedFile } from "@ampm/ui";
 
 import { documentKindLabel } from "@/features/hotels-admin/hotel-documents.format";
 
 /*
- * How a wedding's file looks and what one may be, for its team and its family alike (TW-44, CP-38, D-339). No fetching.
+ * What a wedding's file is called and what one may be, for its team and its family alike (TW-44, CP-38, D-339). No fetching.
  */
-
-const ICON_OF_TYPE: Readonly<Partial<Record<DocumentType, IconName>>> = {
-  contract: "file",
-  invoice: "receipt",
-  schedule: "calendar-days",
-  floor_plan: "map",
-  menu: "utensils",
-  guest_list: "users",
-  reference: "image",
-};
-
-/**
- * The drawing beside a file's name: a price's by the record it is on, any other's by what it is.
- *
- * @example
- * fileIcon({ source: "wedding", type: "menu" }); // "utensils"
- */
-export function fileIcon({ source, type }: Pick<WeddingFile, "source" | "type">): IconName {
-  if (source === "vendor_proposal" || source === "vendor_quote") return "rupee";
-  if (source === "bill") return "receipt";
-  return ICON_OF_TYPE[type] ?? "paperclip";
-}
 
 /** "PDF, 1.2 MB". */
 export const kindAndSize = ({

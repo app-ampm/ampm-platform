@@ -56,36 +56,35 @@ beforeEach(() => {
 describe("the Designs tab (TW-40, D-336)", () => {
   it.each([1440, 390])("shows what waits for the family first, at %i wide", async (width) => {
     mockWindow.width = width;
-    await renderWithApi(page, designsApi(priyasMe()).fetch);
-    const waiting = within(await screen.findByTestId("design-waiting"));
+    const oldestFirst = [AGREED, DRAFTED, WITH_FAMILY, NOT_STARTED, AWAY];
+    await renderWithApi(page, designsApi(priyasMe(), oldestFirst).fetch);
+    await screen.findByTestId(`design-${WITH_FAMILY.id}`);
     for (const text of [
       "Sangeet stage",
       "With the family",
       "Version 2. Décor drawing, for Sangeet",
-      "Shared 6 Nov. They have until 13 Nov.",
+      "Shared 6 November. They have until 13 November.",
       "One note from the team",
     ]) {
-      expect(waiting.getByText(text)).toBeOnTheScreen();
+      expect(card(WITH_FAMILY).getByText(text)).toBeOnTheScreen();
     }
-    expect(screen.getByText("4 designs, 1 with the family")).toBeOnTheScreen();
+    const shown = screen.getAllByTestId(/^design-018f/).map(({ props }) => props.testID as string);
+    expect(shown[0]).toBe(`design-${WITH_FAMILY.id}`);
+    expect(screen.getByText(/ 4 designs, 1 with the family$/)).toBeOnTheScreen();
     expect(card(AGREED).getByText("Approved 4 Nov")).toBeOnTheScreen();
     expect(card(DRAFTED).getByText("Only the team sees it")).toBeOnTheScreen();
-    expect(card(NOT_STARTED).getByText("Not started")).toBeOnTheScreen();
-    // Shown once: not among the cards as well.
-    expect(screen.queryByTestId(`design-${WITH_FAMILY.id}`)).toBeNull();
+    expect(card(NOT_STARTED).getByText(/^Not started\. /)).toBeOnTheScreen();
   });
 
-  it("opens one from its card, and from the large one", async () => {
+  it("opens one from its panel", async () => {
     await renderWithApi(page, designsApi(priyasMe()).fetch);
-    await press("design-waiting");
-    expect(mockPush).toHaveBeenLastCalledWith(hrefOf(WITH_FAMILY.id));
     await press(`design-${AGREED.id}`);
     expect(mockPush).toHaveBeenLastCalledWith(hrefOf(AGREED.id));
   });
 
   it("keeps those put away out of the way until they are asked for", async () => {
     await renderWithApi(page, designsApi(priyasMe()).fetch);
-    await screen.findByTestId("design-waiting");
+    await screen.findByTestId(`design-${WITH_FAMILY.id}`);
     expect(screen.queryByText("The first mandap")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "One put away" }));
     expect(card(AWAY).getByText("Put away")).toBeOnTheScreen();
@@ -120,7 +119,7 @@ describe("who sees it", () => {
 
   it.each(["HL", "VC", "RG"] as const)("lets %s look, and add none", async (role) => {
     await renderWithApi(page, designsApi(staff(role)).fetch);
-    expect(await screen.findByTestId("design-waiting")).toBeOnTheScreen();
+    expect(await screen.findByTestId(`design-${WITH_FAMILY.id}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("design-add")).toBeNull();
   });
 
@@ -139,7 +138,7 @@ describe("who sees it", () => {
   it("adds none to a finished wedding", async () => {
     const closed = weddingFixture({ status: "closed" });
     await renderWithApi(<WeddingDesigns wedding={closed} />, designsApi(priyasMe()).fetch);
-    await screen.findByTestId("design-waiting");
+    await screen.findByTestId(`design-${WITH_FAMILY.id}`);
     expect(screen.queryByTestId("design-add")).toBeNull();
   });
 });

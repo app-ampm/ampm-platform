@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useCancelFunction, useConfirmFunction, useRemoveFunction } from "@ampm/api-client";
 import type { WeddingFunction } from "@ampm/core";
-import { Button, ConfirmSheet, Row, Text } from "@ampm/ui";
+import { Button, ConfirmSheet, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { useLast } from "@/features/weddings/use-last";
@@ -73,23 +73,35 @@ interface MoveButtonsProps {
 
 function MoveButtons({ moves, onMove }: MoveButtonsProps) {
   return (
-    <Row gap={2} wrap>
+    <Stack gap={2} className="pt-1.5">
       {moves.includes("confirm") ? (
-        <Button variant="highlight" onPress={() => onMove("confirm")} testID="function-confirm">
+        <Button fullWidth onPress={() => onMove("confirm")} testID="function-confirm">
           Confirm it
         </Button>
       ) : null}
-      {moves.includes("cancel") ? (
-        <Button variant="secondary" onPress={() => onMove("cancel")} testID="function-cancel">
-          Cancel it
-        </Button>
-      ) : null}
-      {moves.includes("remove") ? (
-        <Button variant="ghost" onPress={() => onMove("remove")} testID="function-remove">
-          Take it off
-        </Button>
-      ) : null}
-    </Row>
+      <Row gap={5} wrap>
+        {moves.includes("cancel") ? (
+          <Button
+            variant="link"
+            size="sm"
+            onPress={() => onMove("cancel")}
+            testID="function-cancel"
+          >
+            Cancel it
+          </Button>
+        ) : null}
+        {moves.includes("remove") ? (
+          <Button
+            variant="link"
+            size="sm"
+            onPress={() => onMove("remove")}
+            testID="function-remove"
+          >
+            Take it off
+          </Button>
+        ) : null}
+      </Row>
+    </Stack>
   );
 }
 
@@ -101,20 +113,23 @@ export interface FunctionStandingProps {
 
 /**
  * Where a function stands and what can be done about it (permission-matrix §7): confirm it, cancel it for
- * good, or take it off as a mistake while it is planned. Nothing for someone who may do none of them.
+ * good, or take it off as a mistake while it is planned. Ivory for whoever has the yes to give. Nothing for someone who
+ * may do none of them.
  *
  *   <FunctionStanding projectId={wedding.id} fn={fn} moves={rights.moves} />
  */
 export function FunctionStanding({ projectId, fn, moves }: FunctionStandingProps) {
   const [verb, setVerb] = useState<FunctionVerb | null>(null);
+  const isAsked = moves.includes("confirm");
   return (
     <>
       {moves.length > 0 ? (
         <Panel
           title={fn.status === "confirmed" ? "It’s confirmed" : "Is it going ahead?"}
+          tone={isAsked ? "ivory" : undefined}
           testID="function-standing"
         >
-          <Text>{standingWords(fn, moves.includes("confirm"))}</Text>
+          <Text className="text-md">{standingWords(fn, isAsked)}</Text>
           <MoveButtons moves={moves} onMove={setVerb} />
         </Panel>
       ) : null}

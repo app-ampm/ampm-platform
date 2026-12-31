@@ -1,112 +1,89 @@
-import { View } from "react-native";
-
-import type { WeddingProjectSummary } from "@ampm/core";
-import {
-  DataTable,
-  Photo,
-  Row,
-  placePhoto,
-  Stack,
-  Text,
-  type DataTableColumn,
-  type PageLink,
-} from "@ampm/ui";
+import { formatDayRange, type WeddingProjectSummary } from "@ampm/core";
+import { DataTable, Stack, Text, useLayoutAt, type DataTableColumn, type PageLink } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { TablePanel } from "@/components/table-panel";
 
 import { areDatesOpen } from "./dates-open";
-import {
-  changesMark,
-  startsIn,
-  weddingRowSummary,
-  weddingStatus,
-  whenAndWhere,
-} from "./weddings.format";
+import { changesMark, startsIn, weddingRowSummary, weddingStatus } from "./weddings.format";
 
 interface CellProps {
   readonly wedding: WeddingProjectSummary;
 }
 
-/** The place's photograph, whose wedding it is, and when and where. */
-function WeddingCell({ wedding }: CellProps) {
-  return (
-    <Row gap={3.5}>
-      <Photo
-        name={placePhoto(wedding.destination?.name)}
-        className="h-11.5 w-14 shrink-0 rounded-lg"
-      />
-      <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={1}>
-          {wedding.name}
-        </Text>
-        <Text tone="muted" numberOfLines={1} className="text-md">
-          {whenAndWhere(wedding, new Date())}
-        </Text>
-      </View>
-    </Row>
-  );
-}
-
-function StartsCell({ wedding }: CellProps) {
+/** Its days, and under them how far off they are, or that they may still move. */
+function DaysCell({ wedding }: CellProps) {
+  const { dateFrom, dateTo } = wedding;
+  const starts = startsIn(wedding, new Date());
   return (
     <Stack>
-      <Text className="tabular-nums">{startsIn(wedding, new Date())}</Text>
-      {areDatesOpen(wedding) ? (
-        <Text tone="muted" className="text-sm">
-          Dates not fixed
-        </Text>
-      ) : null}
+      <Text className="text-md tabular-nums">{formatDayRange(dateFrom, dateTo)}</Text>
+      <Text tone="muted" className="text-sm">
+        {areDatesOpen(wedding) ? `${starts}, not fixed yet` : starts}
+      </Text>
     </Stack>
   );
 }
 
+/** Where it stands, and in gold the large changes somebody has still to look at. */
 function StatusCell({ wedding }: CellProps) {
   const { label, tone } = weddingStatus(wedding.status);
   const changes = changesMark(wedding);
   return (
     <Stack gap={1} align="start">
       <StatusMark label={label} tone={tone} />
-      {changes ? (
-        <Text weight="bold" className="text-sm text-alert">
-          {changes}
-        </Text>
-      ) : null}
+      {changes ? <StatusMark label={changes} tone="danger" /> : null}
     </Stack>
   );
 }
 
-// The widths add up to 600, inside the card at 768 beside the folded menu; all but the status share the
-// spare width, so a name keeps to one line on a computer.
-const COLUMNS: DataTableColumn<WeddingProjectSummary>[] = [
+// The widths add up to 600, inside the page at 768 beside the folded menu; the name takes the spare width.
+const COLUMNS: readonly DataTableColumn<WeddingProjectSummary>[] = [
   {
     key: "wedding",
     header: "Wedding",
-    width: 230,
-    grow: true,
-    render: (wedding) => <WeddingCell wedding={wedding} />,
-  },
-  {
-    key: "starts",
-    header: "Starts",
     width: 120,
     grow: true,
-    render: (wedding) => <StartsCell wedding={wedding} />,
+    render: ({ name }) => (
+      <Text weight="semibold" tone="primary" className="text-md">
+        {name}
+      </Text>
+    ),
   },
   {
-    key: "status",
-    header: "Where it stands",
-    width: 140,
-    render: (wedding) => <StatusCell wedding={wedding} />,
+    key: "days",
+    header: "Days",
+    width: 130,
+    render: (wedding) => <DaysCell wedding={wedding} />,
+  },
+  {
+    key: "where",
+    header: "Where",
+    width: 120,
+    render: (wedding) => (
+      <Text className="text-md">{wedding.destination?.name ?? "Not chosen yet"}</Text>
+    ),
   },
   {
     key: "lead",
     header: "Run by",
-    width: 110,
-    grow: true,
-    render: (wedding) => <Text numberOfLines={2}>{wedding.projectLead.name}</Text>,
+    width: 95,
+    render: ({ projectLead }) => <Text className="text-md">{projectLead.name}</Text>,
+  },
+  {
+    key: "status",
+    header: "How it’s going",
+    width: 125,
+    render: (wedding) => <StatusCell wedding={wedding} />,
   },
 ];
+
+/** From 1280 the columns stand further apart (AWedList), so the names are not alone at the far left. */
+const ROOMY: Readonly<Record<string, number>> = { days: 225, where: 260, lead: 160, status: 200 };
+const ROOMY_COLUMNS = COLUMNS.map((column) => ({
+  ...column,
+  width: ROOMY[column.key] ?? column.width,
+}));
 
 export interface WeddingsTableProps {
   /** The loaded weddings, the nearest first. */
@@ -115,18 +92,20 @@ export interface WeddingsTableProps {
 }
 
 /**
- * The weddings as a table, from 768 (Admin-Weddings): the place's photograph with whose
- * wedding it is, how far off it is, where it stands with any large change still to look at, and who runs it. A
- * row opens the wedding.
+ * The weddings as a table, a block each on a phone (AWedList): whose it is, its days and how far off they are, where,
+ * who runs it and how it is going, with any large change still to look at. A row opens the wedding.
+ *
+ *   <WeddingsTable weddings={weddings.items} linkTo={linkTo} />
  */
 export function WeddingsTable({ weddings, linkTo }: WeddingsTableProps) {
+  const isRoomy = useLayoutAt("xl");
   return (
     <TablePanel testID="weddings-table">
       <DataTable
-        columns={COLUMNS}
+        columns={isRoomy ? ROOMY_COLUMNS : COLUMNS}
         rows={weddings}
-        keyExtractor={(wedding) => wedding.id}
-        rowLink={(wedding) => linkTo(wedding.id)}
+        keyExtractor={({ id }) => id}
+        rowLink={({ id }) => linkTo(id)}
         rowAccessibilityLabel={(wedding) => weddingRowSummary(wedding, new Date())}
       />
     </TablePanel>

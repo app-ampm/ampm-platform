@@ -14,12 +14,7 @@ export function DropPhotosLink({ projectId }: { readonly projectId: string }) {
   const gone = { title: "The link is off their home", tone: "success" } as const;
   return (
     <>
-      <Button
-        size="sm"
-        variant="secondary"
-        onPress={() => setOpen(true)}
-        testID="closing-photos-drop"
-      >
+      <Button size="sm" variant="link" onPress={() => setOpen(true)} testID="closing-photos-drop">
         Take it away
       </Button>
       <ConfirmSheet

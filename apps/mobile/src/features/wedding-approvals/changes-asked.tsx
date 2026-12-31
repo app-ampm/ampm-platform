@@ -1,4 +1,4 @@
-import { formatShortDay, type StaffApproval, type WeddingProjectStaffView } from "@ampm/core";
+import { formatNearDay, type StaffApproval, type WeddingProjectStaffView } from "@ampm/core";
 import { Button, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
@@ -27,13 +27,13 @@ function Asked({ wedding, approval }: AskedProps) {
   const { title, answers, versionNumber, recordType } = approval;
   const last = answers.at(-1);
   if (!last) return null;
-  const on = formatShortDay(last.decidedAt, new Date());
+  const on = formatNearDay(last.decidedAt, new Date());
   return (
     <Stack gap={2.5} testID={`changes-${approval.id}`}>
-      {last.comment ? <Text className="text-lg">{`“${last.comment}”`}</Text> : null}
-      <Text tone="muted">{`${last.approver.name}, ${on}, on ${title}`}</Text>
+      {last.comment ? <Text tone="primary" className="text-md">{`“${last.comment}”`}</Text> : null}
+      <Text tone="muted" className="text-sm">{`${last.approver.name}, ${on}, on ${title}`}</Text>
       {isWritten ? (
-        <Button variant="secondary" {...link(page.href)}>
+        <Button variant="secondary" size="sm" className="self-start" {...link(page.href)}>
           {`${ADDED.includes(recordType) ? "Add" : "Write"} version ${versionNumber + 1}`}
         </Button>
       ) : null}
@@ -46,10 +46,10 @@ export interface ChangesAskedProps extends Pick<AskedProps, "wedding"> {
   readonly approvals: readonly StaffApproval[];
 }
 
-/** What the family asked to change and AMPM has not sent again yet (Admin-Approvals), in their words. */
+/** What the family asked to change and AMPM has not sent again yet (AApprTeam), in their words. */
 export function ChangesAsked({ wedding, approvals }: ChangesAskedProps) {
   return (
-    <Panel title="Changes asked" tone="night" testID="changes-asked">
+    <Panel title="Changes asked" testID="changes-asked">
       <Stack gap={5}>
         {approvals.map((approval) => (
           <Asked key={approval.id} wedding={wedding} approval={approval} />

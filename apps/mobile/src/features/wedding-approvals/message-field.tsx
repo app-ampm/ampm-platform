@@ -14,7 +14,9 @@ export function MessageField({ file, errorText, onChoose }: MessageFieldProps) {
   const choose = useUnsavedField(file?.name, onChoose);
   return (
     <Stack gap={2}>
-      <Text variant="label">Their message</Text>
+      <Text variant="label" tone="primary" className="text-md">
+        Their message
+      </Text>
       <Row gap={3} align="center" justify="between">
         <Text tone={file ? "primary" : "muted"} numberOfLines={1} className="flex-1">
           {file ? `${file.name}, ${fileSizeText(file.sizeBytes)}` : "A photo or a PDF of it"}

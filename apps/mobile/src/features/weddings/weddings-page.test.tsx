@@ -18,14 +18,13 @@ import {
   priyasMe,
   renderWithApi,
   TODAY,
-  WEDDING_ID,
   weddingsApi,
   weddingsMe,
   weddingSummaryFixture,
   type WeddingsApi,
 } from "./weddings.test-utils";
 
-/* The weddings in the team's new look (D-361): one row of tools at a desk, the next wedding first on a phone. */
+/* The weddings (AWedList): which of them to show over one table, a block each on a phone. */
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -92,8 +91,7 @@ describe("at a desk", () => {
     const table = within(await screen.findByTestId("weddings-table"));
     expect(table.getAllByText("Planning")).toHaveLength(2);
     expect(table.getByText("2 changes to look at")).toBeOnTheScreen();
-    expect(table.getByText("Dates not fixed")).toBeOnTheScreen();
-    expect(screen.queryByTestId("weddings-views")).toBeNull();
+    expect(table.getByText(/not fixed yet$/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText(/^Tara & Dev/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]",
@@ -104,13 +102,13 @@ describe("at a desk", () => {
   it("shows another kind, and those of one colleague or your own", async () => {
     const me = weddingsMe(["SA"]);
     const api = await open(me);
-    await pick("weddings-show", "finished");
-    expect(await screen.findByText("The latest comes first.")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("weddings-view-finished"));
+    expect(await screen.findByText("The latest first")).toBeOnTheScreen();
     expect(lastAsked(api)).toContain("view=finished");
     await pick("weddings-run-by", PRIYA_ID);
     expect(lastAsked(api)).toContain(`view=finished&leadUserId=${PRIYA_ID}`);
-    await pick("weddings-run-by", "me");
-    expect(lastAsked(api)).toContain(`leadUserId=${me.principal.userId}`);
+    await fireEvent.press(screen.getByTestId("weddings-view-mine"));
+    expect(lastAsked(api)).toContain(`view=coming_up&leadUserId=${me.principal.userId}`);
   });
 
   it("offers a role that cannot make a wedding only everyone's and its own, and asks for no names", async () => {
@@ -125,7 +123,8 @@ describe("at a desk", () => {
   it("is only their own for someone who works on some of them", async () => {
     await open(priyasMe());
     expect(await screen.findByRole("header", { name: "My weddings" })).toBeOnTheScreen();
-    expect(screen.getByTestId("weddings-show")).toBeOnTheScreen();
+    expect(screen.getByTestId("weddings-view-finished")).toBeOnTheScreen();
+    expect(screen.queryByTestId("weddings-view-mine")).toBeNull();
     expect(screen.queryByTestId("weddings-run-by")).toBeNull();
   });
 
@@ -145,15 +144,15 @@ describe("on a phone", () => {
     return open(me, { window: "phone" });
   };
 
-  it("puts the next wedding first, with its picture, and a row for each after it", async () => {
+  it("is a block for each wedding, with each fact under its own name", async () => {
     await openOnPhone(weddingsMe(["SA"]));
-    expect(await screen.findByTestId(`wedding-card-${WEDDING_ID}`)).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "After that" })).toBeOnTheScreen();
-    const row = within(screen.getByTestId(`wedding-row-${OTHER_WEDDING_ID}`));
-    expect(row.getByText("In 98 days")).toBeOnTheScreen();
+    const table = within(await screen.findByTestId("weddings-table"));
+    expect(table.getByText("Ananya & Kabir")).toBeOnTheScreen();
+    expect(table.getAllByText("How it’s going")).toHaveLength(2);
+    expect(table.getByText("In 98 days")).toBeOnTheScreen();
   });
 
-  it("has a chip for each kind and for your own; those not to come are rows alone", async () => {
+  it("has a chip for each kind and for your own", async () => {
     const me = weddingsMe(["SA"]);
     const api = await openOnPhone(me);
     await fireEvent.press(await screen.findByTestId("weddings-view-mine"));
@@ -161,17 +160,15 @@ describe("on a phone", () => {
     await fireEvent.press(screen.getByTestId("weddings-view-closing"));
     expect(lastAsked(api)).toContain("view=closing");
     expect(lastAsked(api)).not.toContain("leadUserId");
-    expect(await screen.findByTestId(`wedding-row-${WEDDING_ID}`)).toBeOnTheScreen();
-    expect(screen.queryByTestId(`wedding-card-${WEDDING_ID}`)).toBeNull();
   });
 
-  it("keeps the colleague picked on a wider window, as a chip that lets go of them", async () => {
+  it("keeps the colleague picked on a wider window, and lets go of them", async () => {
     const api = await open(weddingsMe(["SA"]));
     await pick("weddings-run-by", PRIYA_ID);
     await resizeTo(PHONE);
-    await fireEvent.press(await screen.findByRole("button", { name: "Run by Priya Manager" }));
+    expect(lastAsked(api)).toContain(`leadUserId=${PRIYA_ID}`);
+    await pick("weddings-run-by", "anyone");
     expect(lastAsked(api)).not.toContain("leadUserId");
-    expect(screen.queryByTestId("weddings-colleague")).toBeNull();
   });
 });
 

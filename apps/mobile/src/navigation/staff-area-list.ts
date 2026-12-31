@@ -153,7 +153,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     pages: [
       { label: "All weddings", href: "/weddings", permission: null },
       {
-        label: "New wedding",
+        label: "Start a wedding",
         href: "/weddings/new",
         permission: "projects.wedding_projects.create",
       },

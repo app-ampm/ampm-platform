@@ -52,7 +52,7 @@ describe("the requests of every wedding (TW-42, D-321)", () => {
   it("looks for one by its words, and says when none match", async () => {
     const api = queueApi(EVERY);
     await renderWithApi(<TeamRequestsScreen />, api.fetch);
-    await screen.findByTestId("requests-table");
+    await screen.findByTestId("requests-list");
     await fireEvent.changeText(screen.getByLabelText("Search requests"), "songs");
     await waitFor(() => expect(screen.queryByText(PARKING.title)).toBeNull());
     expect(

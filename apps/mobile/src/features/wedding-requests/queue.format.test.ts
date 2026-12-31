@@ -6,6 +6,7 @@ import {
   queueViews,
   requestLineFor,
   requestSpoken,
+  rowEnd,
   teamRequestChip,
 } from "./queue.format";
 import { COUNTS, PARKING, PRIYA, SONGS, ZOYA } from "./wedding-requests.test-utils";
@@ -31,6 +32,13 @@ describe("the queue's words (TW-42, D-321)", () => {
     expect(holderWords({ ...SONGS, takenBy: ZOYA }, PRIYA.id)).toBe("Zoya");
     // Taken back before anyone had it.
     expect(holderWords({ takenBy: null, status: "withdrawn" }, PRIYA.id)).toBe("Nobody");
+  });
+
+  it("ends a row with who has it, that it is new, or where it stands among mixed ones", () => {
+    expect(rowEnd(PARKING, "to_answer", PRIYA.id)).toEqual({ label: "New", tone: "danger" });
+    expect(rowEnd(SONGS, "to_answer", PRIYA.id)).toEqual({ label: "You" });
+    expect(rowEnd(SONGS, "yours", PRIYA.id).label).toBe("Being checked");
+    expect(rowEnd({ ...SONGS, status: "implemented" }, "settled", PRIYA.id).label).toBe("Done");
   });
 
   it("says who asked, when and about what, and whose wedding only among all of them", () => {

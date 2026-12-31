@@ -45,13 +45,12 @@ describe("the row of an approval whose answer was just written down (D-349)", ()
     await fireEvent.changeText(screen.getByTestId("answer-note"), "On a call");
     await press("record-answer-submit");
     expect(await screen.findByText("Ananya’s yes is written down")).toBeOnTheScreen();
-    const list = within(screen.getByTestId("approvals-table"));
     // The lists hear of a change one tick after the words above are said; what is asked again never comes back here.
     await waitFor(() => {
-      expect(list.getAllByText("Raj Niwas Palace")).toHaveLength(1);
-      expect(list.queryByText("Chase")).toBeNull();
-      expect(list.getByText("Yes, from Ananya")).toBeOnTheScreen();
-      expect(screen.getByText("One with the client")).toBeOnTheScreen();
+      expect(within(screen.getByTestId("approvals-table")).queryByText(PALACE.title)).toBeNull();
+      const row = within(screen.getByTestId(`approval-${PALACE.id}`));
+      expect(row.getByText("Approved")).toBeOnTheScreen();
+      expect(row.getByText(/^Ananya\b/)).toBeOnTheScreen();
     });
   });
 });

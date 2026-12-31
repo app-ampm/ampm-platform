@@ -40,11 +40,11 @@ export function DaysToGo({ count, size }: DaysToGoProps) {
         {count.big}
       </Text>
       <Text
-        className={isDesk ? "max-w-16 pb-3.5 text-base" : "text-xs"}
+        className={isDesk ? "max-w-24 pb-3.5 text-base" : "text-xs"}
         align={isDesk ? "left" : "right"}
         maxFontSizeMultiplier={1.3}
       >
-        {count.line}
+        {isDesk ? count.line.replace(/^(days?) /, "$1\n") : count.line}
       </Text>
     </View>
   );

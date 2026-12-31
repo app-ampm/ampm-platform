@@ -14,7 +14,7 @@ export interface TakeRequestButtonProps extends Pick<
 }
 
 /**
- * Takes a request on, or over from whoever has it (Admin-Requests). The family reads that it is being checked.
+ * Takes a request on, or over from whoever has it (AReqTeam). The family reads that it is being checked.
  *
  *   {can.canTake ? <TakeRequestButton request={request} /> : null}
  */

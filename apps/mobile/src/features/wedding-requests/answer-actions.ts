@@ -1,5 +1,4 @@
 import { wordsAskedFor, type ClientRequestMove, type StaffClientRequestDetail } from "@ampm/core";
-import type { ButtonProps } from "@ampm/ui";
 
 /*
  * What someone of the team can say to a family, and what each does to the request (permission-matrix §7). The
@@ -11,95 +10,59 @@ export type AnswerKey = ClientRequestMove | "write";
 
 export interface AnswerAction {
   readonly key: AnswerKey;
+  /** What is next for the request, as "What’s next" offers it. */
   readonly label: string;
-  readonly variant: NonNullable<ButtonProps["variant"]>;
   /** What the page says once it is done; null where the thread shows it. */
   readonly said: string | null;
 }
 
-const ACTIONS: Readonly<Record<AnswerKey, AnswerAction>> = {
-  answered: {
-    key: "answered",
-    label: "Send this answer",
-    variant: "primary",
-    said: "Your answer is with them",
-  },
-  accepted: {
-    key: "accepted",
-    label: "Say yes",
-    variant: "primary",
-    said: "They know it’s a yes. Mark it done once it is",
-  },
-  implemented: {
-    key: "implemented",
-    label: "Mark it done",
-    variant: "highlight",
-    said: "It’s done, and they know",
-  },
-  clarification_requested: {
+/** In one order everywhere. */
+const ACTIONS: readonly AnswerAction[] = [
+  { key: "answered", label: "Answer it", said: "Your answer is with them" },
+  { key: "accepted", label: "Say yes", said: "They know it’s a yes. Mark it done once it is" },
+  { key: "implemented", label: "Mark it done", said: "It’s done, and they know" },
+  {
     key: "clarification_requested",
     label: "Ask them something",
-    variant: "secondary",
     said: "Your question is with them",
   },
-  under_review: {
-    key: "under_review",
-    label: "Look at it again",
-    variant: "secondary",
-    said: "It’s being checked again",
-  },
-  write: { key: "write", label: "Just write to them", variant: "secondary", said: null },
-  rejected: {
-    key: "rejected",
-    label: "Say no",
-    variant: "destructive",
-    said: "They know it can’t be done",
-  },
-  closed: { key: "closed", label: "Close it", variant: "ghost", said: "The request is closed" },
-};
-
-/** What settles it, the one button that stands out. */
-const MAIN: readonly AnswerKey[] = ["answered", "accepted", "implemented"];
-const OTHERS: readonly AnswerKey[] = [
-  "clarification_requested",
-  "write",
-  "under_review",
-  "rejected",
-  "closed",
+  { key: "write", label: "Just write to them", said: null },
+  { key: "under_review", label: "Look at it again", said: "It’s being checked again" },
+  { key: "rejected", label: "Say no", said: "They know it can’t be done" },
+  { key: "closed", label: "Close it", said: "The request is closed" },
 ];
 
-export interface AnswerActions {
-  readonly main: AnswerAction | null;
-  readonly others: readonly AnswerAction[];
-}
+/** What the words do unless something else is chosen. Never a yes or a no: those are always chosen. */
+const FIRST: readonly AnswerKey[] = ["answered", "implemented", "write"];
 
 /**
- * The buttons under the answer: the one that settles it, then the rest. Where nothing settles it yet, writing
- * to the family stands out.
+ * What the words to the family can do, the likeliest first: the answer to a question, a change that is done, or just
+ * words that move nothing; then the rest. None for a reader.
  *
  * @example
- * answerActions(request); // { main: { label: "Send this answer" }, others: [{ label: "Ask them something" }, …] }
+ * answerActions(request); // [{ label: "Answer it" }, { label: "Ask them something" }, …]
  */
-export function answerActions({ can }: Pick<StaffClientRequestDetail, "can">): AnswerActions {
+export function answerActions({
+  status,
+  can,
+}: Pick<StaffClientRequestDetail, "status" | "can">): readonly AnswerAction[] {
   const open = new Set<AnswerKey>([...can.moves, ...(can.canWrite ? (["write"] as const) : [])]);
-  const settles = MAIN.find((key) => open.has(key));
-  const others = OTHERS.filter((key) => open.has(key));
-  if (settles) return { main: ACTIONS[settles], others: others.map((key) => ACTIONS[key]) };
-  if (!open.has("write")) return { main: null, others: others.map((key) => ACTIONS[key]) };
-  const write: AnswerAction = { ...ACTIONS.write, label: "Send it to them", variant: "primary" };
-  return {
-    main: write,
-    others: others.filter((key) => key !== "write").map((key) => ACTIONS[key]),
-  };
+  const actions = ACTIONS.filter(({ key }) => open.has(key)).map((action) =>
+    action.key === "write" && status === "under_review"
+      ? { ...action, label: "We’re checking" }
+      : action,
+  );
+  const first = FIRST.map((key) => actions.find((action) => action.key === key)).find(Boolean);
+  return first ? [first, ...actions.filter((action) => action !== first)] : actions;
 }
 
 /** What to ask for when they press it with nothing written; null where no words are needed. */
 export const wordsMissing = (key: AnswerKey): string | null =>
   key === "write" ? "Write what to tell them" : wordsAskedFor(key);
 
-/** Over the box: an answer where one can be given, a message to them where not. */
-export const answerLabel = (main: AnswerAction | null): string =>
-  main?.key === "answered" || main?.key === "accepted" ? "Your answer" : "Write to them";
+/** On the button: who reads the words, or what it does where it needs none. */
+export const sendLabel = ({ key, label }: AnswerAction, reader: string): string =>
+  wordsMissing(key) === null ? label : `Send to ${reader}`;
 
 /** Why the reader can't settle a change they look after; undefined where they can, or it is none of theirs. */
 export function whoDecides({

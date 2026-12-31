@@ -113,11 +113,13 @@ describe("the People tab (TW-33)", () => {
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), people()).fetch);
     expect(await within(await team()).findByText("Priya Manager")).toBeOnTheScreen();
     const priya = await screen.findByTestId(`team-${PRIYA_ID}`);
-    expect(within(priya).getByText("Runs it")).toBeOnTheScreen();
+    expect(within(priya).getByText("Priya Manager")).toBeOnTheScreen();
+    expect(within(await team()).getByText("Runs it")).toBeOnTheScreen();
     expect(screen.queryByTestId(`team-${PRIYA_ID}-change`)).toBeNull();
-    const rakesh = await screen.findByTestId(`family-${RAKESH_ID}`);
-    expect(within(rakesh).getByText("Father of the bride")).toBeOnTheScreen();
-    expect(within(rakesh).getByText("Invited 3 Nov")).toBeOnTheScreen();
+    await screen.findByTestId(`family-${RAKESH_ID}`);
+    const theirs = within(await family());
+    expect(theirs.getByText("Father of the bride")).toBeOnTheScreen();
+    expect(theirs.getByText("Invited 3 November")).toBeOnTheScreen();
   });
 
   it("moves between the tabs in place", async () => {

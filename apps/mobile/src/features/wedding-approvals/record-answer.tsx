@@ -21,7 +21,12 @@ export interface RecordAnswerProps {
 
 function WhatField({ form, approval, waiting, onChoose }: RecordAnswerProps) {
   if (approval && waiting.length < 2) {
-    return <Text weight="bold">{`${approval.title}, version ${approval.versionNumber}`}</Text>;
+    return (
+      <Text
+        weight="semibold"
+        tone="primary"
+      >{`${approval.title}, version ${approval.versionNumber}`}</Text>
+    );
   }
   return (
     <Select
@@ -70,7 +75,9 @@ function SaidField({ form: { draft, patch } }: Pick<RecordAnswerProps, "form">) 
   });
   return (
     <Stack gap={2}>
-      <Text variant="label">What they said</Text>
+      <Text variant="label" tone="primary" className="text-md">
+        What they said
+      </Text>
       <SegmentedControl
         fullWidth
         accessibilityLabel="What they said"
@@ -84,8 +91,8 @@ function SaidField({ form: { draft, patch } }: Pick<RecordAnswerProps, "form">) 
 }
 
 /**
- * Writing down an answer one of the family gave on a call or in a message (Admin-Approvals' "A yes on the
- * phone"): what it was about, whose it is, what they said, and a note or their message that shows it. The
+ * Writing down an answer one of the family gave on a call or in a message (AApprTeam's "They told you
+ * on the phone?"): what it was about, whose it is, what they said, and a note or their message that shows it. The
  * family reads the note and that AMPM wrote it, never who did.
  *
  *   <RecordAnswer form={form} approval={approval} waiting={waiting} onChoose={choose} />

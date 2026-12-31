@@ -61,7 +61,7 @@ export function WordsSheet(props: WordsSheetProps) {
     <Sheet
       open={isOpen}
       onClose={onClose}
-      title={version ? `Version ${number}` : `Add version ${number}`}
+      title={version ? `Version ${number}` : `Start version ${number}`}
       footer={
         <Button fullWidth loading={isPending} onPress={submit} testID="design-words-submit">
           {version ? "Save" : `Start version ${number}`}

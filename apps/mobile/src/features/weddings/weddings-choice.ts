@@ -1,5 +1,5 @@
 import type { WeddingsQuery } from "@ampm/api-client";
-import type { WeddingProjectCounts } from "@ampm/core";
+import { capitalised, type WeddingProjectCounts } from "@ampm/core";
 
 import { weddingsQuery, weddingsViewOption, type WeddingsView } from "./weddings-views";
 
@@ -32,13 +32,25 @@ export function choiceQuery(
   return { ...weddingsQuery(show, { search, userId }), ...byWhom };
 }
 
-/** How many a choice of time holds, in words, while nothing else narrows the list: the server counts them all. */
-export function countWords(counts: WeddingProjectCounts, show: WeddingsShow): string {
-  const count = counts[show];
-  if (count === 0) return "None";
-  return count === 1 ? "1 wedding" : `${count} weddings`;
-}
+const WORDS: Readonly<Record<WeddingsShow, string>> = {
+  comingUp: "coming up",
+  closing: "closing",
+  finished: "finished",
+};
 
-/** What the page says under how many weddings there are. */
-export const orderWords = ({ show }: WeddingsChoice): string =>
-  show === "finished" ? "The latest comes first." : "The nearest comes first.";
+/**
+ * What the page says under its title: how many there are, while nothing else narrows them, and their order.
+ *
+ * @example
+ * listLine(counts, EVERY_WEDDING, true); // "18 coming up, the soonest first"
+ */
+export function listLine(
+  counts: WeddingProjectCounts | undefined,
+  { show }: WeddingsChoice,
+  isWhole: boolean,
+): string {
+  const order = show === "finished" ? "the latest first" : "the soonest first";
+  const count = counts?.[show] ?? 0;
+  if (count === 0 || !isWhole) return capitalised(order);
+  return `${count} ${WORDS[show]}, ${order}`;
+}

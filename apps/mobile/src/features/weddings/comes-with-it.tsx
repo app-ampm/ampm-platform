@@ -1,6 +1,4 @@
-import { SectionError, Skeleton, Stack, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
+import { Section, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { RecordChecklist, recordGroups } from "./client-records";
 import type { WeddingForm } from "./use-wedding-form";
@@ -26,7 +24,7 @@ export function ComesWithIt({ form }: { readonly form: WeddingForm }) {
       leftOut: isTaken ? draft.leftOut.filter((left) => left !== id) : [...draft.leftOut, id],
     });
   return (
-    <Panel title={TITLE} testID="wedding-takes">
+    <Section title={TITLE} className="border-t border-subtle pt-9" testID="wedding-takes">
       {groups === null ? <Skeleton className="h-24 w-full" /> : null}
       {groups?.length === 0 ? (
         <Text tone="muted">They have nothing with us yet that isn’t on a wedding.</Text>
@@ -48,6 +46,6 @@ export function ComesWithIt({ form }: { readonly form: WeddingForm }) {
           {fields.errors.link}
         </Text>
       ) : null}
-    </Panel>
+    </Section>
   );
 }

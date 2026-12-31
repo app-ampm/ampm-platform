@@ -71,7 +71,7 @@ export function WeddingsEmpty({ view, isSearching, isFirst }: WeddingsEmptyProps
       }
       action={
         canCreate
-          ? { label: "New wedding", variant: "primary", ...link("/weddings/new") }
+          ? { label: "Start a wedding", variant: "primary", ...link("/weddings/new") }
           : undefined
       }
       testID="weddings-none-yet"

@@ -1,51 +1,92 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useTeamRequests, type CursorListResult } from "@ampm/api-client";
-import type { StaffClientRequest, StaffRequestView } from "@ampm/core";
+import type { StaffClientRequest, StaffClientRequestCounts, StaffRequestView } from "@ampm/core";
 import {
   Columns,
   EmptyState,
   LoadMore,
   QueryErrorState,
+  Skeleton,
   Stack,
   useLayoutAt,
-  type PressTarget,
 } from "@ampm/ui";
 
-import { useGapBesideTable } from "@/components/table-panel";
-import { TableLoading } from "@/features/hotels-admin/table-card";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { QueueRows } from "./queue-rows";
-import { QueueTable } from "./queue-table";
+import { QueueChips } from "./queue-chips";
+import { QueueRows, type QueueRowsProps } from "./queue-rows";
 import { noneIn, teamRequestHref } from "./queue.format";
 import { RequestBeside } from "./request-beside";
 import { useTeamRequestPermissions } from "./use-team-request-permissions";
 
 type Requests = CursorListResult<StaffClientRequest>;
 
-interface ListProps {
-  readonly requests: Requests;
-  /** The one shown beside the list. */
-  readonly chosen: StaffClientRequest | undefined;
-  readonly pressOf: (request: StaffClientRequest) => PressTarget;
-  readonly showsWedding: boolean;
-  readonly onTaken: (requestId: string) => void;
+/** The list's rows while they load. */
+export function RequestsLoading() {
+  return (
+    <Stack gap={4} testID="requests-loading">
+      <Skeleton className="h-12 w-full rounded-md" />
+      <Skeleton className="h-12 w-full rounded-md" />
+      <Skeleton className="h-12 w-full rounded-md" />
+    </Stack>
+  );
 }
 
-function QueueList({ requests, chosen, ...list }: ListProps) {
-  const isTable = useLayoutAt("md");
-  const { userId, takesThemOn } = useTeamRequestPermissions();
-  const shared = { ...list, requests: requests.items, readerId: userId };
+interface FrameProps {
+  readonly chips: ReactNode;
+  readonly list: ReactNode;
+  /** The open request; what the page has to say instead while there is none. */
+  readonly beside?: ReactNode;
+}
+
+/** The chips over the list, and from 1280 the open request at their right. */
+function Frame({ chips, list, beside }: FrameProps) {
+  const isSplit = useLayoutAt("xl");
+  if (!isSplit) {
+    return (
+      <Stack gap={5}>
+        {chips}
+        {list ?? beside}
+      </Stack>
+    );
+  }
   return (
-    <Stack gap={isTable ? 4.5 : 2.5}>
-      {isTable ? (
-        <QueueTable {...shared} chosenId={chosen?.id} takesThemOn={takesThemOn} />
-      ) : (
-        <QueueRows {...shared} />
-      )}
+    <Columns ratios={[1, 2.1]} gap={9} align="start" testID="requests-split">
+      <Stack gap={5.5}>
+        {chips}
+        {list}
+      </Stack>
+      {beside ?? null}
+    </Columns>
+  );
+}
+
+interface LoadedProps extends Pick<QueueRowsProps, "view" | "showsWedding"> {
+  readonly requests: Requests;
+  readonly chips: ReactNode;
+}
+
+/** The list, and at a desk the chosen request beside it: the first one until another is pressed. */
+function Loaded({ requests, chips, view, showsWedding }: LoadedProps) {
+  const isSplit = useLayoutAt("xl");
+  const link = usePageLink();
+  const { userId } = useTeamRequestPermissions();
+  const [chosenId, choose] = useState<string | null>(null);
+  const chosen = isSplit
+    ? (requests.items.find(({ id }) => id === chosenId) ?? requests.items[0])
+    : undefined;
+  const list = (
+    <Stack gap={4.5}>
+      <QueueRows
+        requests={requests.items}
+        pressOf={({ id }) => (isSplit ? { onPress: () => choose(id) } : link(teamRequestHref(id)))}
+        chosenId={chosen?.id}
+        readerId={userId}
+        {...{ view, showsWedding }}
+      />
       <LoadMore
         hasMore={requests.hasMore}
         loading={requests.isLoadingMore}
@@ -55,63 +96,15 @@ function QueueList({ requests, chosen, ...list }: ListProps) {
       />
     </Stack>
   );
+  const beside = chosen ? (
+    <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding={!showsWedding} />
+  ) : null;
+  return <Frame {...{ chips, list, beside }} />;
 }
 
-/** The list, and at a desk the chosen request beside it: the first one until another is pressed. */
-function Loaded({ requests, showsWedding }: Pick<ListProps, "requests" | "showsWedding">) {
-  const isSplit = useLayoutAt("lg");
-  const link = usePageLink();
-  const gap = useGapBesideTable();
-  const [chosenId, choose] = useState<string | null>(null);
-  const list = { requests, showsWedding, onTaken: choose };
-  if (!isSplit) {
-    const pressOf = ({ id }: StaffClientRequest) => link(teamRequestHref(id));
-    return <QueueList {...list} chosen={undefined} pressOf={pressOf} />;
-  }
-  const chosen = requests.items.find(({ id }) => id === chosenId) ?? requests.items[0];
-  return (
-    <Columns ratios={[3, 2]} gap={gap} align="start" testID="requests-split">
-      <QueueList {...list} chosen={chosen} pressOf={({ id }) => ({ onPress: () => choose(id) })} />
-      {chosen ? (
-        <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding={!showsWedding} />
-      ) : null}
-    </Columns>
-  );
-}
-
-export interface RequestsQueueProps {
-  readonly view: StaffRequestView;
-  /** One wedding's; left out for every one's, each line then saying whose it is. */
-  readonly projectId?: string | undefined;
-  readonly search?: string | undefined;
-}
-
-/**
- * The families' requests as a list to work through (TW-42): a table with the open one beside it at a desk, a
- * table that opens each one's page on a tablet, cards on a phone.
- *
- *   <RequestsQueue view="to_answer" projectId={wedding.id} />
- */
-export function RequestsQueue({ view, projectId, search = "" }: RequestsQueueProps) {
-  const goToSignIn = useGoToSignIn();
-  const asked = {
-    view,
-    ...(projectId === undefined ? {} : { projectId }),
-    ...(search === "" ? {} : { search }),
-  };
-  const requests = useTeamRequests(asked, { keepPreviousData: true });
-  if (requests.isPending) return <TableLoading testID="requests-loading" />;
-  if (requests.isError) {
-    return (
-      <QueryErrorState
-        error={requests.error}
-        onRetry={() => void requests.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to see the requests" }}
-      />
-    );
-  }
-  if (requests.items.length === 0 && search !== "") {
+/** Why the list is empty: nothing matches what is searched for, or it holds none. */
+function NoRequests({ view, isSearched }: Pick<QueueRowsProps, "view"> & { isSearched: boolean }) {
+  if (isSearched) {
     return (
       <EmptyState
         reason="noMatch"
@@ -121,12 +114,53 @@ export function RequestsQueue({ view, projectId, search = "" }: RequestsQueuePro
       />
     );
   }
+  return <EmptyState icon="inbox" title="No requests" {...noneIn(view)} testID="requests-none" />;
+}
+
+export interface RequestsQueueProps {
+  readonly counts: StaffClientRequestCounts | undefined;
+  /** One wedding's; left out for every one's, each line then saying whose it is. */
+  readonly projectId?: string | undefined;
+  readonly search?: string | undefined;
+}
+
+/**
+ * The families' requests as a list to work through (TW-42, AReqTeam): which of them, then ruled rows; from 1280 the
+ * open one stands beside them, and narrower each opens its own page.
+ *
+ *   <RequestsQueue counts={counts} projectId={wedding.id} />
+ */
+export function RequestsQueue({ counts, projectId, search = "" }: RequestsQueueProps) {
+  const goToSignIn = useGoToSignIn();
+  const isSplit = useLayoutAt("xl");
+  const { takesThemOn } = useTeamRequestPermissions();
+  const [view, onView] = useState<StaffRequestView>("to_answer");
+  const asked = {
+    view,
+    ...(projectId === undefined ? {} : { projectId }),
+    ...(search === "" ? {} : { search }),
+  };
+  const requests = useTeamRequests(asked, { keepPreviousData: true });
+  const chips = <QueueChips {...{ counts, view, onView, takesThemOn }} wraps={isSplit} />;
+  if (requests.isPending) return <Frame chips={chips} list={<RequestsLoading />} />;
+  if (requests.isError) {
+    const failed = (
+      <QueryErrorState
+        error={requests.error}
+        onRetry={() => void requests.refetch()}
+        onSignIn={goToSignIn}
+        signIn={{ title: "Sign in to see the requests" }}
+      />
+    );
+    return <Frame chips={chips} list={null} beside={failed} />;
+  }
   if (requests.items.length === 0) {
-    return <EmptyState icon="inbox" title="No requests" {...noneIn(view)} testID="requests-none" />;
+    const none = <NoRequests view={view} isSearched={search !== ""} />;
+    return <Frame chips={chips} list={null} beside={none} />;
   }
   return (
     <KeepState>
-      <Loaded requests={requests} showsWedding={projectId === undefined} />
+      <Loaded showsWedding={projectId === undefined} {...{ requests, chips, view }} />
     </KeepState>
   );
 }

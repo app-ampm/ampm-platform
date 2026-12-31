@@ -6,7 +6,6 @@ import {
   weddingDays,
   weddingRowSummary,
   weddingStatus,
-  weddingsTitle,
   whenAndWhere,
 } from "./weddings.format";
 
@@ -67,17 +66,5 @@ describe("what a wedding reads as", () => {
     expect(weddingStatus("setup")).toEqual({ label: "Setting up", tone: "warning" });
     expect(weddingStatus("closure").label).toBe("Closing");
     expect(weddingStatus("closed").label).toBe("Finished");
-  });
-});
-
-describe("weddingsTitle", () => {
-  it("counts all but the finished ones", () => {
-    expect(weddingsTitle({ comingUp: 15, mine: 4, closing: 3, finished: 9 })).toBe("18 weddings");
-    expect(weddingsTitle({ comingUp: 1, mine: 0, closing: 0, finished: 0 })).toBe("1 wedding");
-  });
-
-  it("gives no number while there is none to give", () => {
-    expect(weddingsTitle(undefined)).toBe("Weddings");
-    expect(weddingsTitle({ comingUp: 0, mine: 0, closing: 0, finished: 5 })).toBe("Weddings");
   });
 });

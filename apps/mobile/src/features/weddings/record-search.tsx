@@ -21,16 +21,16 @@ export interface ChosenRecordProps {
 export function ChosenRecord({ label, name, onChange, testID }: ChosenRecordProps) {
   return (
     <Stack gap={1} testID={`${testID}-chosen`}>
-      <Text weight="bold" className="text-md">
+      <Text weight="semibold" className="text-sm">
         {label}
       </Text>
       <Row gap={3} justify="between" align="center">
-        <Text weight="extrabold" className="min-w-0 flex-1 text-lg">
+        <Text weight="semibold" className="min-w-0 flex-1">
           {name}
         </Text>
         {onChange ? (
           <Button
-            variant="secondary"
+            variant="link"
             size="sm"
             onPress={onChange}
             accessibilityLabel={`Change the ${label.toLowerCase()}`}
@@ -101,6 +101,7 @@ export function RecordSearch<T extends NamedRecord>(props: RecordSearchProps<T>)
         value={props.words}
         onChangeText={props.onWords}
         leadingIcon="search"
+        look="field"
         autoCorrect={false}
         required={props.required}
         helpText={props.helpText}

@@ -62,7 +62,7 @@ export interface WriteDownSheetProps extends Omit<WriteDownTarget, "askers"> {
 }
 
 /**
- * Write down for a family what one of them asked for on the phone (Admin-Requests, D-321).
+ * Write down for a family what one of them asked for on the phone (AReqTeam, D-321).
  *
  *   <WriteDownSheet wedding={wedding} open={isWriting} onClose={close} onWritten={openIt} />
  */

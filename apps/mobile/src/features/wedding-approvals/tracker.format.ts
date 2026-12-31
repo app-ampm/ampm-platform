@@ -1,39 +1,31 @@
 import {
   canRemind,
   capitalised,
+  clientAmount,
   countWord,
-  decidedCount,
+  formatAmount,
+  formatNearDay,
   formatShortDay,
   indiaDay,
   listInWords,
-  type ApprovalCounts,
   type ApprovalDecision,
   type ApprovalRecordType,
   type StaffApproval,
   type WeddingApprovalStanding,
 } from "@ampm/core";
 
-import { calledBy } from "@/features/approvals/approvals.format";
+import type { StatusMarkProps } from "@/components/status-mark";
+import { approvalKind, calledBy } from "@/features/approvals/approvals.format";
 import type { AnswerChip } from "@/features/approvals/decided.format";
+import { dayWords } from "@/features/requests/requests.format";
 
-/* What the team reads about what a wedding's family was asked (TW-43, Admin-Approvals, D-318). */
+/* What the team reads about what a wedding's family was asked (TW-43, AApprTeam, D-318). */
 
 const DAY_MS = 86_400_000;
 /** Days without an answer after which someone should call them. */
 const CHASE_AFTER_DAYS = 4;
 
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
-
-/**
- * What heads the tab: how many wait for the family.
- *
- * @example
- * trackerTitle({ waiting: 4, approved: 9, changesAsked: 0, declined: 0 }); // "Four with the client"
- */
-export function trackerTitle(counts: ApprovalCounts): string {
-  if (counts.waiting > 0) return `${capitalised(countWord(counts.waiting))} with the client`;
-  return decidedCount(counts) > 0 ? "Everything is answered" : "Nothing asked yet";
-}
 
 /** Whole days in India since they were asked. */
 function daysWaited({ requestedAt }: Pick<StaffApproval, "requestedAt">, now: Date): number {
@@ -52,13 +44,38 @@ export function waitingCell(approval: StaffApproval, now: Date): string {
   return approval.status === "submitted" ? capitalised(waited(approval, now)) : "Decided";
 }
 
-/** A calendar day as a chip or a cell says it: "29 Dec". */
-export const shortDay = (day: string, now: Date): string =>
-  formatShortDay(day, now, { day: "written" });
+/** A calendar day in a sentence: "29 December". */
+export const nearDay = (day: string, now: Date): string =>
+  formatNearDay(day, now, { day: "written" });
+
+/** The same where there is little room: "29 Dec". */
+const shortDay = (day: string, now: Date): string => formatShortDay(day, now, { day: "written" });
+
+/** What kind of thing it is, and for how much where that is what they are asked: "Vendor proposal, ₹10,20,000". */
+export function kindAndPrice({
+  recordType,
+  amount,
+}: Pick<StaffApproval, "recordType" | "amount">): string {
+  const price = amount ? `, ${formatAmount(clientAmount(amount.minor))}` : "";
+  return `${approvalKind(recordType)}${price}`;
+}
+
+/** Who at AMPM asked them, and when: "Ishaan, 26 December", "Ishaan, today". */
+export const sentBy = (
+  { requestedBy, requestedAt }: Pick<StaffApproval, "requestedBy" | "requestedAt">,
+  now: Date,
+): string => `${requestedBy.name.trim().split(/\s+/)[0]}, ${dayWords(requestedAt, now)}`;
 
 /** Its day has come, or it has waited long enough for a call. */
-const isToChase = (approval: StaffApproval, now: Date): boolean =>
+export const isToChase = (approval: StaffApproval, now: Date): boolean =>
   approval.answerBy <= indiaDay(now) || daysWaited(approval, now) >= CHASE_AFTER_DAYS;
+
+/** Under how long it has waited: by when they should answer, and whose answer is missing once one of two has given theirs. */
+export function waitingFor(approval: StaffApproval, now: Date): string {
+  const by = nearDay(approval.answerBy, now);
+  const left = whoIsLeft(approval);
+  return left ? `For ${left}, by ${by}` : `By ${by}`;
+}
 
 /** The first names of those who gave this answer. */
 function whoSaid({ answers, approvers }: StaffApproval, decision: ApprovalDecision): string {
@@ -102,11 +119,67 @@ export function answerChip(approval: StaffApproval, now: Date): AnswerChip {
   }
 }
 
+/** What became of one they answered, at the end of its row. */
+export function outcomeMark({ status }: Pick<StaffApproval, "status">): StatusMarkProps {
+  if (status === "approved") return { label: "Approved", tone: "success" };
+  if (status === "revision_requested") return { label: "Changes asked" };
+  return { label: status === "rejected" ? "Said no" : "Replaced" };
+}
+
+/** What one they answered has under its name and at its end. */
+export interface AnsweredWords {
+  readonly line: string;
+  /** Who said it and what it was, under words of theirs. */
+  readonly meta: string | undefined;
+  /** The day, where the line has no room for it. */
+  readonly day: string | undefined;
+}
+
+/**
+ * How an answered row reads: who and when for a yes; what they wrote for a no or a wish for changes, which the team has
+ * to act on.
+ *
+ * @example
+ * answeredWords(approval, now).line; // "Ananya, 20 December. Budget, ₹2,40,000"
+ */
+export function answeredWords(approval: StaffApproval, now: Date): AnsweredWords {
+  const { answers, approvers, decidedAt, status } = approval;
+  const who = listInWords(answers.map(({ approver }) => calledBy(approvers)(approver)));
+  const day = decidedAt ? formatNearDay(decidedAt, now) : undefined;
+  const what = kindAndPrice(approval);
+  const said = status === "approved" ? null : answers.at(-1)?.comment;
+  if (said) return { line: `“${said}”`, meta: `${who}. ${what}`, day };
+  const whoAndDay = [who, day].filter(Boolean).join(", ");
+  return { line: whoAndDay ? `${whoAndDay}. ${what}` : what, meta: undefined, day: undefined };
+}
+
+/**
+ * Whose yes it takes, by the rule each was asked under.
+ *
+ * @example
+ * decidersLine(waiting); // "Ananya or Kabir. One yes is enough, and we tell the other one."
+ */
+export function decidersLine(asked: readonly StaffApproval[]): string | null {
+  const approvers = asked[0]?.approvers ?? [];
+  const names = approvers.map(calledBy(approvers));
+  if (names.length === 0) return null;
+  if (names.length === 1) return `${names[0]} decides for the family.`;
+  const every = names.length === 2 ? "both" : "all";
+  const needAll = asked.filter(({ requiredDecisions }) => requiredDecisions > 1);
+  if (needAll.length === asked.length) return `${listInWords(names)} ${every} need to say yes.`;
+  const others = names.length === 2 ? "the other one" : "the others";
+  const one = `${names.join(" or ")}. One yes is enough, and we tell ${others}.`;
+  if (needAll.length === 0) return one;
+  const titles = listInWords(needAll.map(({ title }) => title));
+  return `${one} ${titles} ${plural(needAll.length, "needs", "need")} a yes from ${every}.`;
+}
+
 /** The whole row as a screen reader says it. */
 export function rowSummary(approval: StaffApproval, now: Date): string {
-  const by = `answer by ${shortDay(approval.answerBy, now)}`;
+  const isWaiting = approval.status === "submitted";
+  const by = isWaiting ? [`answer by ${nearDay(approval.answerBy, now)}`] : [];
   const version = `version ${approval.versionNumber}`;
-  return [approval.title, version, by, answerChip(approval, now).label].join(", ");
+  return [approval.title, version, ...by, answerChip(approval, now).label].join(", ");
 }
 
 /** What reminding the family comes to just now: whom about, or why not today. */
@@ -136,11 +209,18 @@ export function remindState(waiting: readonly StaffApproval[], now: Date): Remin
 export const remindedWords = (people: number): string =>
   people === 1 ? "One of them has a reminder" : "They each have a reminder";
 
-/** When they were asked, by when they should answer, and when they were last reminded. */
+/** When they were asked, by when they should answer, and when they were last reminded, in short days (an enquiry's side). */
 export function askedLine(approval: StaffApproval, now: Date): string {
   const { requestedAt, answerBy, remindedAt } = approval;
   const reminded = remindedAt ? ` Reminded ${formatShortDay(remindedAt, now)}.` : "";
   return `Asked ${formatShortDay(requestedAt, now)}, to answer by ${shortDay(answerBy, now)}.${reminded}`;
+}
+
+/** The same with its months in full: "Asked 2 November, to answer by 20 November." */
+export function askedInFull(approval: StaffApproval, now: Date): string {
+  const { requestedAt, answerBy, remindedAt } = approval;
+  const reminded = remindedAt ? ` Reminded ${formatNearDay(remindedAt, now)}.` : "";
+  return `Asked ${formatNearDay(requestedAt, now)}, to answer by ${nearDay(answerBy, now)}.${reminded}`;
 }
 
 const SAID: Readonly<Record<ApprovalDecision, string>> = {
@@ -153,7 +233,7 @@ type StaffAnswer = StaffApproval["answers"][number];
 
 /** What one of them said and when, and who at AMPM wrote it down for them. */
 export function answerLine({ decision, decidedAt, recordedBy }: StaffAnswer, now: Date): string {
-  const said = `${SAID[decision]}, ${formatShortDay(decidedAt, now)}`;
+  const said = `${SAID[decision]}, ${formatNearDay(decidedAt, now)}`;
   return recordedBy ? `${said}. Written down by ${recordedBy.name}` : said;
 }
 

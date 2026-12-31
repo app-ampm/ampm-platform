@@ -14,8 +14,7 @@ export interface LateRowProps {
 }
 
 /**
- * One thing that is late, as a row that opens where it is settled. The first has the panel's heading over it, and so
- * no rule.
+ * One thing that is late, as a row that opens where it is settled.
  *
  *   <LateRow title="Four tasks are late" detail="…" href={tasksHref(wedding.id)} testID="late-tasks" />
  */

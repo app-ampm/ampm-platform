@@ -100,7 +100,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     icon: "heart",
     pages: [
       { label: "All weddings", href: "/weddings" },
-      { label: "New wedding", href: "/weddings/new", isAction: true },
+      { label: "Start a wedding", href: "/weddings/new", isAction: true },
     ],
   },
   {

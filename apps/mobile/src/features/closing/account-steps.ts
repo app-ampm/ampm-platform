@@ -1,4 +1,5 @@
 import type { FinalAccount } from "@ampm/core";
+import type { NumberedListItem } from "@ampm/ui";
 
 import type { AskWords } from "@/features/wedding-payments/ask-why-sheet";
 
@@ -9,10 +10,10 @@ import type { AccountPermissions } from "./use-closing-permissions";
 export type AccountStep = "prepare" | "again" | "approve" | "back";
 
 export interface AccountSteps {
-  /** The panel's gold button; null while there is nothing for this person to do. */
+  /** The gold button; null while there is nothing for this person to do. */
   readonly main: Exclude<AccountStep, "back"> | null;
   readonly canGoBack: boolean;
-  /** Why there is no button, or who is next. */
+  /** When it can be done, or who does it, where the reader has no button for it. */
   readonly note: string | null;
 }
 
@@ -26,10 +27,12 @@ interface Reader {
 export const isWhole = ({ missing }: Pick<FinalAccount, "missing">): boolean =>
   missing.milestones.length === 0 && missing.bills.length === 0;
 
+const APPROVERS = "In Finance, or a Super Admin";
+
 function whoApproves({ prepared, needsSecondPerson }: FinalAccount, { may, myId }: Reader) {
-  if (!may.canApprove) return "Finance or a Super Admin approves it.";
+  if (!may.canApprove) return APPROVERS;
   if (needsSecondPerson && prepared?.by.id === myId) {
-    return "You prepared it, so somebody else in Finance or a Super Admin approves it.";
+    return "You prepared it, so somebody else in Finance or a Super Admin";
   }
   return null;
 }
@@ -44,8 +47,7 @@ export function accountSteps(account: FinalAccount, reader: Reader): AccountStep
   const { may, isClosing } = reader;
   const { status, hasMoved } = account;
   if (status === "draft") {
-    if (!isClosing)
-      return { main: null, canGoBack: false, note: "It is prepared once the wedding is over." };
+    if (!isClosing) return { main: null, canGoBack: false, note: "Once the wedding is over" };
     const isReady = may.canPrepare && isWhole(account);
     return { main: isReady ? "prepare" : null, canGoBack: false, note: null };
   }
@@ -64,6 +66,46 @@ export const STEP_LABEL: Readonly<Record<Exclude<AccountStep, "back">, string>> 
   again: "Prepare it again",
   approve: "Approve it",
 };
+
+/**
+ * What comes next, in order, until the family has its statement; nothing once it does (AFinal's "Then what?").
+ *
+ * @example
+ * stepsAhead(account, steps).map(({ title }) => title);
+ * // ["You prepare it", "Somebody else approves it", "The family gets its statement"]
+ */
+export function stepsAhead(
+  account: FinalAccount,
+  { main, note }: Pick<AccountSteps, "main" | "note">,
+): readonly NumberedListItem[] {
+  const { status, hasMoved, needsSecondPerson } = account;
+  if (status === "approved" && !hasMoved) return [];
+  // Everyone who reads the account may prepare it (permission-matrix §7).
+  const kept = isWhole(account)
+    ? "It keeps the figures as they are now"
+    : "Once nothing is missing";
+  const prepare = {
+    key: "prepare",
+    title: hasMoved ? "You prepare it again" : "You prepare it",
+    detail: note ?? kept,
+  };
+  const isPreparing = status === "draft" || hasMoved;
+  const approvers = (isPreparing ? null : note) ?? APPROVERS;
+  const somebody = needsSecondPerson ? "Somebody else approves it" : "It is approved";
+  return [
+    ...(isPreparing ? [prepare] : []),
+    {
+      key: "approve",
+      title: main === "approve" ? "You approve it" : somebody,
+      detail: main === "approve" ? "Or send it back and say why" : approvers,
+    },
+    {
+      key: "statement",
+      title: "The family gets its statement",
+      detail: "One page, with nothing of what we paid",
+    },
+  ];
+}
 
 /** What is asked before a step, and said after it. */
 export function stepWords(

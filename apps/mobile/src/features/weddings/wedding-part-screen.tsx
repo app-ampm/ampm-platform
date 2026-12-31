@@ -3,29 +3,29 @@ import type { ReactNode } from "react";
 
 import { useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
-import { WideWeddingFrame } from "./wedding-frame";
+import { WeddingHead } from "./wedding-head";
 import type { WeddingSection } from "./wedding-here";
 
 /** What stands in for a page like this while it loads. */
 export function PartLoading({ testID }: { readonly testID: string }) {
   return (
     <Stack gap={4.5} testID={testID}>
-      <Skeleton className="h-56 w-full rounded-3xl" />
-      <Skeleton className="h-36 w-full rounded-3xl" />
+      <Skeleton className="h-56 w-full" />
+      <Skeleton className="h-36 w-full" />
     </Stack>
   );
 }
 
 export interface WeddingPartScreenProps {
   readonly projectId: string;
-  /** The tab it belongs to, which stays the one that is on. */
+  /** The wedding's page it is opened from. */
   readonly section: WeddingSection;
-  /** The page's name until the wedding's is known. */
+  /** What the page is of, until its own name is known: "Contract". */
   readonly title: string;
   readonly home: Href;
   readonly backLabel: string;
@@ -33,13 +33,15 @@ export interface WeddingPartScreenProps {
   readonly notFound: { readonly title: string; readonly description: string };
   readonly tabBar?: ReactNode;
   readonly testID: string;
+  /** Whether what it holds draws its own `WeddingHead`, once it knows the name of the thing. */
+  readonly hasOwnHead?: boolean | undefined;
   readonly children: (wedding: WeddingProjectStaffView) => ReactNode;
 }
 
 /**
- * The page of one thing of a wedding, a contract or a payment, that is opened from one of its tabs. From 768 up
- * it keeps the wedding's own head and tabs; a phone names the wedding over it. A wedding that is not this
- * person's, or that does not exist, reads as the thing not being there.
+ * The page of one thing of a wedding, a contract or a payment, that is opened from one of its pages: its name, whose
+ * wedding it is and the way back over what it holds. A wedding that is not this person's, or that does not exist, reads
+ * as the thing not being there.
  *
  *   <WeddingPartScreen projectId={projectId} section="contracts" title="Contract" home={home} …>
  *     {(wedding) => <ContractBody wedding={wedding} contractId={contractId} />}
@@ -47,27 +49,29 @@ export interface WeddingPartScreenProps {
  */
 export function WeddingPartScreen(props: WeddingPartScreenProps) {
   const { projectId, section, title, home, backLabel, signIn, notFound } = props;
-  const { tabBar, testID, children } = props;
+  const { tabBar, testID, children, hasOwnHead = false } = props;
   const wedding = useWedding(projectId);
-  const isWide = useLayoutAt("md");
   const goToSignIn = useGoToSignIn();
   const onBack = useBackTo(home);
-  if (wedding.data && isWide) {
-    const frame = { wedding: wedding.data, section, tabBar, onBack, backLabel, testID };
-    return <WideWeddingFrame {...frame}>{children(wedding.data)}</WideWeddingFrame>;
+  if (wedding.data) {
+    return (
+      <Screen width="wide" tabBar={tabBar} testID={testID}>
+        {hasOwnHead ? null : (
+          <WeddingHead wedding={wedding.data} section={section} record={title} />
+        )}
+        {children(wedding.data)}
+      </Screen>
+    );
   }
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={
-        <ScreenHeader title={wedding.data?.name ?? title} onBack={onBack} backLabel={backLabel} />
-      }
+      header={<ScreenHeader title={title} onBack={onBack} backLabel={backLabel} />}
       testID={testID}
     >
-      {wedding.data ? children(wedding.data) : null}
       {wedding.isPending ? <PartLoading testID={`${testID}-loading`} /> : null}
-      {wedding.isError && !wedding.data ? (
+      {wedding.isError ? (
         <QueryErrorState
           error={wedding.error}
           onRetry={() => void wedding.refetch()}

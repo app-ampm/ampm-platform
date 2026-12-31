@@ -138,7 +138,7 @@ function Standing({ form: { draft }, budget }: FieldsProps) {
   const share = standing && shareWords(standing);
   if (!standing || !share) return null;
   const large = largeWords(standing);
-  if (!large) return <Text weight="bold">{`That’s ${share}.`}</Text>;
+  if (!large) return <Text weight="semibold" tone="primary">{`That’s ${share}.`}</Text>;
   return (
     <Callout
       kind={standing.needsSuperAdmin ? "warning" : "info"}

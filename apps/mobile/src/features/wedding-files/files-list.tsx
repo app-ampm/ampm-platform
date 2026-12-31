@@ -1,22 +1,12 @@
-import { View } from "react-native";
-
 import type { WeddingFile } from "@ampm/core";
-import {
-  Card,
-  DataTable,
-  Row,
-  StatusChip,
-  Text,
-  useLayoutAt,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { DataTable, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
-import { FileRow } from "@/features/files/file-row";
-import { FileTile } from "@/features/files/file-tile";
-import { TableCard } from "@/features/hotels-admin/table-card";
+import { TablePanel } from "@/components/table-panel";
+import { kindAndSize } from "@/features/files/file-look";
 
 import { OpenTeamFile } from "./open-team-file";
-import { addedLine, fileLine, fileSpoken, teamFileIcon, whoChip } from "./wedding-files.format";
+import { aboutLine, fileSpoken, whatItIs } from "./wedding-files.format";
+import { WhoSeesMark } from "./who-sees-mark";
 
 export interface FilesListProps {
   readonly projectId: string;
@@ -25,56 +15,77 @@ export interface FilesListProps {
   readonly pressOf: (file: WeddingFile) => (() => void) | undefined;
 }
 
-function NameCell({ file }: { readonly file: WeddingFile }) {
-  return (
-    <Row gap={3.5} className="min-w-0">
-      <FileTile icon={teamFileIcon(file)} />
-      <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={2}>
-          {file.title}
-        </Text>
-        <Text tone="muted" className="text-md" numberOfLines={2}>
-          {fileLine(file)}
-        </Text>
-      </View>
-    </Row>
-  );
+/** What a cell says, and under it what goes with that. */
+interface TwoLinesProps {
+  readonly first: string;
+  readonly second: string;
+  readonly isName?: boolean | undefined;
+  readonly testID?: string | undefined;
 }
 
-/** 620 in all, inside the card at 768 beside the folded menu. */
+const TwoLines = ({ first, second, isName = false, testID }: TwoLinesProps) => (
+  <Stack gap={0} testID={testID}>
+    <Text
+      weight={isName ? "semibold" : "normal"}
+      tone={isName ? "primary" : "body"}
+      numberOfLines={2}
+      className="text-md"
+    >
+      {first}
+    </Text>
+    <Text tone="muted" className="text-sm">
+      {second}
+    </Text>
+  </Stack>
+);
+
+/** 590 in all: what is left of 768 beside the folded menu. */
 const columnsFor = (projectId: string, now: Date): DataTableColumn<WeddingFile>[] => [
   {
     key: "file",
     header: "File",
-    width: 230,
+    width: 190,
     grow: true,
-    render: (file) => <NameCell file={file} />,
+    render: (file) => (
+      <TwoLines
+        isName
+        first={file.title}
+        second={aboutLine(file, now)}
+        testID={`file-${file.id}`}
+      />
+    ),
   },
   {
-    key: "added",
-    header: "Added",
-    width: 130,
-    render: (file) => <Text>{addedLine(file, now)}</Text>,
+    key: "kind",
+    header: "Kind",
+    width: 150,
+    render: (file) => <TwoLines first={whatItIs(file)} second={kindAndSize(file)} />,
   },
   {
     key: "who",
-    header: "Who can open it",
-    width: 150,
-    render: (file) => <StatusChip {...whoChip(file)} size="sm" wraps />,
+    header: "Who sees it",
+    width: 160,
+    render: (file) => <WhoSeesMark file={file} />,
   },
   {
     key: "open",
     header: "",
-    width: 110,
+    width: 90,
     holdsControl: () => true,
-    render: (file) => <OpenTeamFile projectId={projectId} file={file} look="word" />,
+    render: (file) => <OpenTeamFile projectId={projectId} file={file} />,
   },
 ];
 
-function FilesTable({ projectId, files, pressOf }: FilesListProps) {
+/**
+ * A wedding's files, newest first (AFilesTeam): each with what it is about and who added it when, its kind, who sees it,
+ * and the way to open it. A press on one kept with the wedding opens what can be done with it.
+ *
+ *   <FilesList projectId={wedding.id} files={files} pressOf={(file) => () => open(file)} />
+ */
+export function FilesList({ projectId, files, pressOf }: FilesListProps) {
   const now = new Date();
   return (
-    <TableCard testID="files-table">
+    <TablePanel testID="files-table">
       <DataTable
         columns={columnsFor(projectId, now)}
         rows={files}
@@ -85,41 +96,6 @@ function FilesTable({ projectId, files, pressOf }: FilesListProps) {
         }}
         rowAccessibilityLabel={(file) => fileSpoken(file, now)}
       />
-    </TableCard>
+    </TablePanel>
   );
-}
-
-/** A phone's rows on one paper card (App-Documents), each with its round button. */
-function FileRows({ projectId, files, pressOf }: FilesListProps) {
-  const now = new Date();
-  return (
-    <Card tone="paper" className="py-2" accessibilityRole="list" testID="files-rows">
-      {files.map((file, index) => (
-        <FileRow
-          key={file.id}
-          icon={teamFileIcon(file)}
-          title={file.title}
-          line={fileLine(file)}
-          added={addedLine(file, now)}
-          footer={<StatusChip {...whoChip(file)} size="sm" />}
-          isFirst={index === 0}
-          onPress={pressOf(file)}
-          spoken={fileSpoken(file, now)}
-          button={<OpenTeamFile projectId={projectId} file={file} look="round" />}
-          testID={`file-${file.id}`}
-        />
-      ))}
-    </Card>
-  );
-}
-
-/**
- * A wedding's files, newest first (Admin-Files): what each is, when it was added and by whom, who can open it, and the
- * way to open it; a table from 768, and rows on a phone.
- *
- *   <FilesList projectId={wedding.id} files={files} pressOf={(file) => () => open(file)} />
- */
-export function FilesList(props: FilesListProps) {
-  const isTable = useLayoutAt("md");
-  return isTable ? <FilesTable {...props} /> : <FileRows {...props} />;
 }

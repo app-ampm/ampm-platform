@@ -50,11 +50,11 @@ describe("WeddingsListScreen", () => {
     await renderWithApi(<WeddingsListScreen />, weddingsApi(weddingsMe(["SA"])).fetch);
     const table = await screen.findByTestId("weddings-table");
     expect(within(table).getByText("Ananya & Kabir")).toBeOnTheScreen();
-    expect(within(table).getByText("12 to 14 February, Jaipur")).toBeOnTheScreen();
+    expect(within(table).getByText("12 to 14 February 2027")).toBeOnTheScreen();
     expect(within(table).getByText("In 98 days")).toBeOnTheScreen();
     expect(within(table).getByText("Planning")).toBeOnTheScreen();
     expect(within(table).getByText("Priya Manager")).toBeOnTheScreen();
-    expect(await screen.findByRole("header", { name: "1 wedding" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Weddings" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText(/^Ananya & Kabir, 12 to 14 February/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]",
@@ -62,7 +62,7 @@ describe("WeddingsListScreen", () => {
     });
   });
 
-  it("is a card each on a phone, with the one happening now marked", async () => {
+  it("is a block each on a phone, with the one happening now marked", async () => {
     mockWindow.width = 390;
     const { fetch } = weddingsApi(weddingsMe(["SA"]), {
       [LIST]: () =>
@@ -75,11 +75,9 @@ describe("WeddingsListScreen", () => {
         }),
     });
     await renderWithApi(<WeddingsListScreen />, fetch);
-    const first = await screen.findByTestId(`wedding-card-${WEDDING_ID}`);
-    expect(within(first).getByText("Now")).toBeOnTheScreen();
-    const second = screen.getByTestId(`wedding-card-${OTHER_WEDDING_ID}`);
-    expect(within(second).getByText("Dates not fixed")).toBeOnTheScreen();
-    expect(screen.queryByTestId("weddings-table")).toBeNull();
+    const list = within(await screen.findByTestId("weddings-table"));
+    expect(list.getByText("Now")).toBeOnTheScreen();
+    expect(list.getByText(/not fixed yet$/)).toBeOnTheScreen();
   });
 
   it("asks the server for each view and for what is searched", async () => {
@@ -132,7 +130,7 @@ describe("WeddingsListScreen, with nothing to list", () => {
     });
     await renderWithApi(<WeddingsListScreen />, fetch);
     const empty = await screen.findByTestId("weddings-none-yet");
-    await fireEvent.press(within(empty).getByRole("link", { name: "New wedding" }));
+    await fireEvent.press(within(empty).getByRole("link", { name: "Start a wedding" }));
     expect(mockPush).toHaveBeenCalledWith("/weddings/new");
   });
 

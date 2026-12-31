@@ -2,14 +2,15 @@ import { useState } from "react";
 
 import { useMe, useWeddingPlaces } from "@ampm/api-client";
 import type { ExternalVenue, WeddingHotel, WeddingProjectStaffView } from "@ampm/core";
-import { Columns, EmptyState, Skeleton, StatusChip, Text } from "@ampm/ui";
+import { Button, EmptyState, Grid, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { AddHotelSheet } from "./add-hotel-sheet";
 import { HotelPlaceSheet } from "./hotel-place-sheet";
-import { ListPanel } from "./list-panel";
-import { PlaceRow, type PlaceContact } from "./place-row";
+import { ListSection } from "./list-section";
+import { PlaceTile, type PlaceContact } from "./place-tile";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import { VenueSheet } from "./venue-sheet";
+import { WeddingHead } from "./wedding-head";
 import { hotelRoleLabel, venueLine } from "./wedding-places.format";
 
 interface WeddingProps {
@@ -34,64 +35,59 @@ function venueContacts({ id, name, contact }: ExternalVenue): readonly PlaceCont
   return [{ id, name: contact.name ?? name, role: null, phone: contact.phone, email: null }];
 }
 
-interface HotelRowsProps {
+/** Two beside each other from a tablet up, as a wedding's functions stand (AFuncsTeam). */
+const TWO = { base: 1, md: 2, lg: 2 } as const;
+
+type Opened<Place> = { readonly place: Place } | "new" | null;
+
+interface HotelTilesProps {
   readonly hotels: readonly WeddingHotel[];
   /** Opens one to change; left out for a reader who may not. */
   readonly onChange: ((place: WeddingHotel) => void) | undefined;
 }
 
-function HotelRows({ hotels, onChange }: HotelRowsProps) {
+function HotelTiles({ hotels, onChange }: HotelTilesProps) {
   if (hotels.length === 0) return <Text tone="muted">No hotel chosen yet.</Text>;
-  return hotels.map((place, index) => (
-    <PlaceRow
-      key={place.id}
-      name={place.hotel.name}
-      line={place.hotel.destinationName}
-      chip={
-        <StatusChip
-          label={hotelRoleLabel(place.role)}
-          tone={place.role === "primary" ? "info" : "neutral"}
-          icon={null}
+  return (
+    <Grid columns={TWO} gap={4}>
+      {hotels.map((place) => (
+        <PlaceTile
+          key={place.id}
+          name={place.hotel.name}
+          line={place.hotel.destinationName}
+          role={hotelRoleLabel(place.role)}
+          contacts={hotelContacts(place)}
+          notes={place.notes}
+          onChange={onChange ? () => onChange(place) : undefined}
+          testID={`hotel-${place.id}`}
         />
-      }
-      contacts={hotelContacts(place)}
-      notes={place.notes}
-      isFirst={index === 0}
-      onChange={onChange ? () => onChange(place) : undefined}
-      testID={`hotel-${place.id}`}
-    />
-  ));
+      ))}
+    </Grid>
+  );
 }
 
-function Hotels({ wedding }: WeddingProps) {
+interface HotelsProps extends WeddingProps {
+  readonly opened: Opened<WeddingHotel>;
+  readonly onOpen: (next: Opened<WeddingHotel>) => void;
+}
+
+function Hotels({ wedding, opened, onOpen }: HotelsProps) {
   const { canChoose } = useWeddingPlacesPermissions(wedding);
   const places = useWeddingPlaces(wedding.id);
-  const [isAdding, setIsAdding] = useState(false);
-  const [changing, setChanging] = useState<WeddingHotel | null>(null);
   const hotels = places.data?.hotels ?? NO_HOTELS;
-  // The likely role depends on the hotels there are, so nothing is added before they are known.
-  const canAdd = canChoose && places.isSuccess;
+  const sheet = { wedding, hotels, onClose: () => onOpen(null) };
   return (
     <>
-      <ListPanel
-        title="Hotels"
-        query={places}
-        add={canAdd ? { label: "Add a hotel", onPress: () => setIsAdding(true) } : undefined}
-        testID="wedding-hotels"
-      >
-        <HotelRows hotels={hotels} onChange={canChoose ? setChanging : undefined} />
-      </ListPanel>
-      <AddHotelSheet
-        wedding={wedding}
-        hotels={hotels}
-        open={isAdding}
-        onClose={() => setIsAdding(false)}
-      />
+      <ListSection title="Hotels" query={places} testID="wedding-hotels">
+        <HotelTiles
+          hotels={hotels}
+          onChange={canChoose ? (place) => onOpen({ place }) : undefined}
+        />
+      </ListSection>
+      <AddHotelSheet {...sheet} open={opened === "new"} />
       <HotelPlaceSheet
-        wedding={wedding}
-        hotels={hotels}
-        place={changing}
-        onClose={() => setChanging(null)}
+        {...sheet}
+        place={opened === null || opened === "new" ? null : opened.place}
       />
     </>
   );
@@ -104,7 +100,7 @@ function Venues({ wedding }: WeddingProps) {
   const venues = places.data?.venues ?? NO_VENUES;
   return (
     <>
-      <ListPanel
+      <ListSection
         title="Other venues"
         query={places}
         add={canChoose ? { label: "Add a venue", onPress: () => setTarget("new") } : undefined}
@@ -112,26 +108,56 @@ function Venues({ wedding }: WeddingProps) {
       >
         {venues.length === 0 ? (
           <Text tone="muted">Nothing outside the hotels, such as a temple or a lawn.</Text>
-        ) : null}
-        {venues.map((venue, index) => (
-          <PlaceRow
-            key={venue.id}
-            name={venue.name}
-            line={venueLine(venue)}
-            contacts={venueContacts(venue)}
-            notes={venue.notes}
-            isFirst={index === 0}
-            onChange={canEditVenues ? () => setTarget(venue) : undefined}
-            testID={`venue-${venue.id}`}
-          />
-        ))}
-      </ListPanel>
+        ) : (
+          <Grid columns={TWO} gap={4}>
+            {venues.map((venue) => (
+              <PlaceTile
+                key={venue.id}
+                name={venue.name}
+                line={venueLine(venue)}
+                contacts={venueContacts(venue)}
+                notes={venue.notes}
+                onChange={canEditVenues ? () => setTarget(venue) : undefined}
+                testID={`venue-${venue.id}`}
+              />
+            ))}
+          </Grid>
+        )}
+      </ListSection>
       <VenueSheet
         projectId={wedding.id}
         target={target}
         canRemove={canChoose}
         onClose={() => setTarget(null)}
       />
+    </>
+  );
+}
+
+function PlacesPage({ wedding }: WeddingProps) {
+  const { canChoose } = useWeddingPlacesPermissions(wedding);
+  const places = useWeddingPlaces(wedding.id);
+  const [opened, setOpened] = useState<Opened<WeddingHotel>>(null);
+  // The likely role depends on the hotels there are, so nothing is added before they are known.
+  const canAdd = canChoose && places.isSuccess;
+  return (
+    <>
+      <WeddingHead
+        wedding={wedding}
+        section="hotels"
+        title="Hotels and venues"
+        actions={
+          canAdd ? (
+            <Button onPress={() => setOpened("new")} testID="wedding-hotels-add">
+              Add a hotel
+            </Button>
+          ) : undefined
+        }
+      />
+      <Stack gap={12}>
+        <Hotels wedding={wedding} opened={opened} onOpen={setOpened} />
+        <Venues wedding={wedding} />
+      </Stack>
     </>
   );
 }
@@ -145,17 +171,15 @@ function Venues({ wedding }: WeddingProps) {
 export function WeddingPlaces({ wedding }: WeddingProps) {
   const { canOpen } = useWeddingPlacesPermissions(wedding);
   const isKnown = useMe().data !== undefined;
-  if (!canOpen) {
-    return isKnown ? (
-      <EmptyState icon="lock" title="Where this wedding happens isn’t part of your role" />
-    ) : (
-      <Skeleton className="h-72 w-full rounded-3xl" />
-    );
-  }
+  if (canOpen) return <PlacesPage wedding={wedding} />;
   return (
-    <Columns ratios={[1, 1]} gap={4.5} align="start">
-      <Hotels wedding={wedding} />
-      <Venues wedding={wedding} />
-    </Columns>
+    <>
+      <WeddingHead wedding={wedding} section="hotels" title="Hotels and venues" />
+      {isKnown ? (
+        <EmptyState icon="lock" title="Where this wedding happens isn’t part of your role" />
+      ) : (
+        <Skeleton className="h-72 w-full" />
+      )}
+    </>
   );
 }

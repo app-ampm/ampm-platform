@@ -241,7 +241,7 @@ describe("the Weddings, Vendors and Tasks areas, behind their switch (D-306, D-3
     expect(areaKeys(on([role]))).toContain("tasks");
   });
 
-  it("follows Hotels for every role that reads weddings, with New wedding for those who make them", () => {
+  it("follows Hotels for every role that reads weddings, with Start a wedding for those who make them", () => {
     expect(areaKeys(on(["SA"]))).toEqual([
       "chat",
       "enquiries",
@@ -258,7 +258,7 @@ describe("the Weddings, Vendors and Tasks areas, behind their switch (D-306, D-3
         .find((area) => area.key === "weddings")
         ?.pages?.map((page) => page.label);
     for (const role of ["SA", "SM", "PM"] as const) {
-      expect(pagesOf(role)).toEqual(["All weddings", "New wedding", "Requests"]);
+      expect(pagesOf(role)).toEqual(["All weddings", "Start a wedding", "Requests"]);
     }
     // The Hotel team's requests are those about a hotel (D-321).
     for (const role of ["HT", "CD", "VC", "RG", "HL", "FA"] as const) {

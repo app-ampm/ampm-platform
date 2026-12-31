@@ -76,6 +76,6 @@ describe("what a change would cost (AC-29.2, D-327)", () => {
     );
     expect(at("accepted")).toBe("Plan it into Flowers on the budget, and ask the family there.");
     expect(at("implemented")).toBe("17.5% of the line, 4.2% of the whole budget.");
-    expect(costDetail(SONGS)).toMatch(/^Say it before you say yes/);
+    expect(costDetail(SONGS)).toBeUndefined();
   });
 });

@@ -3,17 +3,17 @@ import { View } from "react-native";
 
 import { useFunctionProgramme } from "@ampm/api-client";
 import type { ProgrammeItem } from "@ampm/core";
-import { Button, cn, Icon, Row, Stack, Text } from "@ampm/ui";
+import { Button, Icon, Row, Stack, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { InternalHint } from "@/features/hotels-admin/internal-hint";
-import { ListPanel } from "@/features/weddings/list-panel";
+import { ListSection } from "@/features/weddings/list-section";
 
 import { ProgrammeLineSheet } from "./programme-line-sheet";
 import type { FunctionRights } from "./use-function-permissions";
 
 interface ProgrammeRowProps {
   readonly line: ProgrammeItem;
-  readonly isFirst: boolean;
   /** Opens it to change; left out for a reader who may not. */
   readonly onChange: (() => void) | undefined;
 }
@@ -31,33 +31,35 @@ function WhoSees({ isShared }: { readonly isShared: boolean }) {
   );
 }
 
-function ProgrammeRow({ line, isFirst, onChange }: ProgrammeRowProps) {
+function ProgrammeRow({ line, onChange }: ProgrammeRowProps) {
   const { startTime, endTime, title, description, clientVisible } = line;
   return (
     <Row
       gap={4}
       align="start"
-      className={cn("py-3.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
+      className="min-h-17 border-t border-subtle py-3.5"
       testID={`line-${line.id}`}
     >
       <View className="w-14 shrink-0 md:w-20">
-        <Text weight="bold" tone="muted" className="tabular-nums">
+        <Text weight="semibold" className="text-md tabular-nums">
           {startTime}
         </Text>
         {endTime ? (
-          <Text tone="muted" className="text-md tabular-nums">
+          <Text tone="muted" className="text-sm tabular-nums">
             {`to ${endTime}`}
           </Text>
         ) : null}
       </View>
       <Stack gap={1} className="min-w-0 flex-1">
-        <Text weight="extrabold">{title}</Text>
-        {description ? <Text tone="muted">{description}</Text> : null}
+        <Text variant="subheading" accessibilityRole="none">
+          {title}
+        </Text>
+        {description ? <Text className="text-md">{description}</Text> : null}
         <WhoSees isShared={clientVisible} />
       </Stack>
       {onChange ? (
         <Button
-          variant="secondary"
+          variant="link"
           size="sm"
           onPress={onChange}
           accessibilityLabel={`Change ${title}`}
@@ -81,7 +83,7 @@ function ProgrammeLines({ query, rights, onOpen }: ProgrammeLinesProps) {
   const lines = query.data?.items ?? [];
   const { canAddLines, canEditLines } = rights;
   return (
-    <ListPanel
+    <ListSection
       title="Programme"
       query={query}
       add={canAddLines ? { label: "Add a line", onPress: () => onOpen("new") } : undefined}
@@ -94,15 +96,18 @@ function ProgrammeLines({ query, rights, onOpen }: ProgrammeLinesProps) {
             : "Nothing is written on it."}
         </Text>
       ) : null}
-      {lines.map((line, index) => (
-        <ProgrammeRow
-          key={line.id}
-          line={line}
-          isFirst={index === 0}
-          onChange={canEditLines ? () => onOpen(line) : undefined}
-        />
-      ))}
-    </ListPanel>
+      {lines.length > 0 ? (
+        <RowList>
+          {lines.map((line) => (
+            <ProgrammeRow
+              key={line.id}
+              line={line}
+              onChange={canEditLines ? () => onOpen(line) : undefined}
+            />
+          ))}
+        </RowList>
+      ) : null}
+    </ListSection>
   );
 }
 

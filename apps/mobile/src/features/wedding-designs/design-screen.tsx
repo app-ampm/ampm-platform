@@ -4,6 +4,7 @@ import { useDesign, useMe } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { EmptyState, QueryErrorState } from "@ampm/ui";
 
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { PartLoading, WeddingPartScreen } from "@/features/weddings/wedding-part-screen";
 import { weddingDesignsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -11,6 +12,8 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { DesignPage } from "./design-page";
 import { useDesignPermissions } from "./use-design-permissions";
 
+/** What the page is called until the design's own name is known. */
+const TITLE = "Design";
 const SIGN_IN = "Sign in to view this design";
 const NOT_FOUND = {
   title: "We couldn’t find this design",
@@ -22,12 +25,12 @@ interface DesignBodyProps {
   readonly designId: string;
 }
 
-function DesignBody({ wedding, designId }: DesignBodyProps) {
+/** What the page says until there is a design to show, or because there is none. */
+function NoDesign({ wedding, designId }: DesignBodyProps) {
   const { canOpen } = useDesignPermissions(wedding);
   const isKnown = useMe().data !== undefined;
   const design = useDesign({ projectId: wedding.id, designId }, { enabled: canOpen });
   const goToSignIn = useGoToSignIn();
-  if (design.data) return <DesignPage wedding={wedding} design={design.data} />;
   if (design.isError) {
     return (
       <QueryErrorState
@@ -41,6 +44,18 @@ function DesignBody({ wedding, designId }: DesignBodyProps) {
   }
   if (!isKnown || canOpen) return <PartLoading testID="design-loading" />;
   return <EmptyState icon="image" {...NOT_FOUND} testID="design-none" />;
+}
+
+function DesignBody({ wedding, designId }: DesignBodyProps) {
+  const { canOpen } = useDesignPermissions(wedding);
+  const design = useDesign({ projectId: wedding.id, designId }, { enabled: canOpen });
+  if (design.data) return <DesignPage wedding={wedding} design={design.data} />;
+  return (
+    <>
+      <WeddingHead wedding={wedding} section="designs" record={TITLE} />
+      <NoDesign wedding={wedding} designId={designId} />
+    </>
+  );
 }
 
 export interface DesignScreenProps {
@@ -61,13 +76,14 @@ export function DesignScreen({ projectId, designId, tabBar }: DesignScreenProps)
     <WeddingPartScreen
       projectId={projectId}
       section="designs"
-      title="Design"
+      title={TITLE}
       home={weddingDesignsHref(projectId)}
       backLabel="Back to the designs"
       signIn={SIGN_IN}
       notFound={NOT_FOUND}
       tabBar={tabBar}
       testID="design-page"
+      hasOwnHead
     >
       {(wedding) => <DesignBody wedding={wedding} designId={designId} />}
     </WeddingPartScreen>

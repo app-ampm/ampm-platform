@@ -4,17 +4,19 @@ import { useRouter, type Href } from "expo-router";
 import { useMe, useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import {
-  Columns,
+  Button,
   EmptyState,
   QueryErrorState,
   Screen,
   ScreenHeader,
   Skeleton,
   Stack,
+  useLayoutAt,
 } from "@ampm/ui";
 
 import { FormGate } from "@/components/form-gate";
 import { FormSaveBar } from "@/components/form-save-bar";
+import { PageColumns } from "@/components/page-columns";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -24,6 +26,9 @@ import { useWeddingForm } from "./use-wedding-form";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import { WeddingFormFields } from "./wedding-form-fields";
 import { WEDDING_NOT_FOUND, weddingHref, WEDDINGS_OFF } from "./weddings.format";
+import { WhatMovesAcross } from "./what-moves-across";
+
+const START = "Start the wedding";
 
 const NOT_FOR_THIS_ROLE = {
   icon: "lock",
@@ -54,15 +59,15 @@ function FormHeader({ wedding, onBack }: FormHeaderProps) {
   }
   return (
     <ScreenHeader
-      title="A new wedding"
-      subtitle="The client, the name, the dates and who runs it. The rest can wait."
+      title="Start a wedding"
+      subtitle="Only the client, a name, the days and who runs it are needed."
       onBack={onBack}
       backLabel="Back to weddings"
     />
   );
 }
 
-/** A wedding being made (`null`) or changed: its cards, and the one button at the foot. */
+/** A wedding being made (`null`) or changed: what is asked, and the one button that saves it. */
 function WeddingFormPage({
   wedding,
   clientId = null,
@@ -70,6 +75,7 @@ function WeddingFormPage({
   const router = useRouter();
   const isNew = wedding === null;
   const back = useBackTo(wedding ? weddingHref(wedding.id) : "/weddings");
+  const isDesk = useLayoutAt("lg");
   const { canEditNotes } = useWeddingPermissions();
   const form = useWeddingForm(wedding, clientId);
   const page = useUnsavedPage(form.isChanged);
@@ -78,21 +84,47 @@ function WeddingFormPage({
       page.moveOn(() => (isNew ? router.replace(weddingHref(projectId)) : back())),
     );
   const hasNotes = wedding?.internalNotes !== undefined && canEditNotes(wedding);
+  // At a desk the button of a new one is on the card that says what it sets off.
+  const isOnCard = isNew && isDesk;
   return (
     <Screen
       width="wide"
       header={<FormHeader wedding={wedding} onBack={back} />}
       footer={
-        <FormSaveBar
-          label={isNew ? "Create the wedding" : "Save"}
-          status={savedLine(isNew, form.isChanged)}
-          isSaving={form.isSaving}
-          onSave={onSave}
-          testID="wedding-save"
-        />
+        isOnCard ? undefined : (
+          <FormSaveBar
+            label={isNew ? START : "Save"}
+            status={savedLine(isNew, form.isChanged)}
+            isSaving={form.isSaving}
+            onSave={onSave}
+            testID="wedding-save"
+          />
+        )
       }
     >
-      <WeddingFormFields form={form} isNew={isNew} hasNotes={hasNotes} />
+      <PageColumns
+        look="close"
+        ratio={1.6}
+        main={<WeddingFormFields form={form} isNew={isNew} hasNotes={hasNotes} />}
+        side={
+          isNew ? (
+            <WhatMovesAcross form={form}>
+              {isOnCard ? (
+                <Button
+                  variant="ink"
+                  fullWidth
+                  loading={form.isSaving}
+                  onPress={onSave}
+                  testID="wedding-save"
+                >
+                  {START}
+                </Button>
+              ) : null}
+            </WhatMovesAcross>
+          ) : null
+        }
+        testID="wedding-form"
+      />
       <UnsavedSheet {...page} />
     </Screen>
   );
@@ -100,13 +132,10 @@ function WeddingFormPage({
 
 function FormLoading() {
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="wedding-form-loading">
-      <Stack key="wedding" gap={4.5}>
-        <Skeleton className="h-80 w-full rounded-3xl" />
-        <Skeleton className="h-72 w-full rounded-3xl" />
-      </Stack>
-      <Skeleton key="handling" className="h-48 w-full rounded-3xl" />
-    </Columns>
+    <Stack gap={9} testID="wedding-form-loading">
+      <Skeleton className="h-80 w-full" />
+      <Skeleton className="h-72 w-full" />
+    </Stack>
   );
 }
 
@@ -180,7 +209,7 @@ function CreateGate({ home, children }: { readonly home: Href; readonly children
   const closed = isOff ? WEDDINGS_OFF : NOT_FOR_THIS_ROLE;
   return (
     <FormGate
-      title="A new wedding"
+      title="Start a wedding"
       signInTitle="Sign in to make a wedding"
       home={home}
       closed={isMeKnown && !canCreate ? closed : undefined}

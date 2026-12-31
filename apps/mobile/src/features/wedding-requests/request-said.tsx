@@ -22,29 +22,36 @@ function Line({ line }: { readonly line: ClientRequestMessage }) {
 
 export interface RequestSaidProps {
   readonly request: StaffClientRequestDetail;
-  /** Right under its title, which a short request is in full: its words are not said twice. */
-  readonly isUnderTitle?: boolean | undefined;
+}
+
+/** What they asked, as the message it was; who and when alone where its words are the title over it, not said twice. */
+function Asked({ request: { title, description, askedBy, askedAt } }: RequestSaidProps) {
+  const who = firstNameOf(askedBy.name);
+  const meta = `${who}, ${dayWords(askedAt, new Date())}`;
+  if (description === title) {
+    return (
+      <Text tone="muted" className="text-md">
+        {meta}
+      </Text>
+    );
+  }
+  return (
+    <MessageBubble body={description} mine={false} meta={meta} spokenSender={`${who} asked`} />
+  );
 }
 
 /**
- * What the family asked, in its own words, and all that both sides wrote since, oldest first (Admin-Requests).
+ * What the family asked, in its own words, and all that both sides wrote since, oldest first (AReqTeam). It stands
+ * under the request's title.
  *
  *   <RequestSaid request={request} />
  */
-export function RequestSaid({ request, isUnderTitle = false }: RequestSaidProps) {
-  const { id, title, description, askedBy, askedAt } = request;
-  const messages = useTeamRequestMessages(id);
+export function RequestSaid({ request }: RequestSaidProps) {
+  const messages = useTeamRequestMessages(request.id);
   return (
-    <Stack gap={4} testID="request-said">
-      <Stack gap={1.5}>
-        {isUnderTitle && description === title ? null : (
-          <Text className="text-lg">{`“${description}”`}</Text>
-        )}
-        <Text tone="muted" className="text-md">
-          {`${firstNameOf(askedBy.name)}, ${dayWords(askedAt, new Date())}`}
-        </Text>
-      </Stack>
-      {messages.isPending ? <Skeleton className="h-12 w-3/5" /> : null}
+    <Stack gap={3} testID="request-said">
+      <Asked request={request} />
+      {messages.isPending ? <Skeleton className="h-12 w-3/5 rounded-md" /> : null}
       {messages.isError ? (
         <SectionError
           title="What was said since"
@@ -52,20 +59,16 @@ export function RequestSaid({ request, isUnderTitle = false }: RequestSaidProps)
           onRetry={() => void messages.refetch()}
         />
       ) : null}
-      {messages.items.length > 0 ? (
-        <Stack gap={3}>
-          {messages.items.map((line) => (
-            <Line key={line.id} line={line} />
-          ))}
-          <LoadMore
-            hasMore={messages.hasMore}
-            loading={messages.isLoadingMore}
-            failed={messages.loadMoreError}
-            onLoadMore={messages.loadMore}
-            testID="request-said-more"
-          />
-        </Stack>
-      ) : null}
+      {messages.items.map((line) => (
+        <Line key={line.id} line={line} />
+      ))}
+      <LoadMore
+        hasMore={messages.hasMore}
+        loading={messages.isLoadingMore}
+        failed={messages.loadMoreError}
+        onLoadMore={messages.loadMore}
+        testID="request-said-more"
+      />
     </Stack>
   );
 }

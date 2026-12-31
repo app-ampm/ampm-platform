@@ -8,7 +8,7 @@ import type { PinCorner } from "./picture-place";
 export interface PinMarkProps {
   /** Null shows a plus: a comment that is still being written. */
   readonly number: number | null;
-  /** Whether it is the one that is looked at: peacock instead of gold. */
+  /** Whether it is the one that is looked at: gold instead of ivory. */
   readonly isSelected?: boolean | undefined;
   /** Where it points, on a picture; round all over without one, in a list. */
   readonly corner?: PinCorner | undefined;
@@ -27,15 +27,15 @@ function pointingCorner({ isLeftOf, isUnder }: PinCorner): string {
  *   <PinMark number={2} isSelected={id === selectedId} />
  */
 export function PinMark({ number, isSelected = false, corner }: PinMarkProps) {
-  const ink = isSelected ? "onHighlight" : "onBrand";
+  const ink = isSelected ? "onBrand" : "primary";
   return (
     <View
       aria-hidden
       className={cn(
-        // The night's own colours wherever it stands: on a picture, a paper card or the page.
-        "on-night h-9.5 w-9.5 items-center justify-center rounded-full",
-        corner && cn("border-2 border-strong", pointingCorner(corner)),
-        isSelected ? "bg-highlight" : "bg-brand",
+        "h-9.5 w-9.5 items-center justify-center rounded-full",
+        // Its own colours wherever it stands: on a picture, an ivory card or the page.
+        isSelected ? "on-night bg-brand" : "on-paper bg-surface",
+        corner && pointingCorner(corner),
       )}
     >
       {number === null ? (

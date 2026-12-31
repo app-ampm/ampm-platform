@@ -65,7 +65,7 @@ describe("the weddings on a client's page (TW-13, D-344)", () => {
       </>,
       weddingsApi(weddingsMe(["SM"])).fetch,
     );
-    expect(await screen.findByRole("button", { name: "New wedding" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Start a wedding" })).toBeOnTheScreen();
     expect(screen.queryByTestId("account-start-wedding")).toBeNull();
   });
 

@@ -2,9 +2,9 @@ import { View } from "react-native";
 
 import { useWeddingChanges } from "@ampm/api-client";
 import { MONEY_CHANGES, type WeddingChange, type WeddingProjectStaffView } from "@ampm/core";
-import { Button, cn, Row, Stack, Text } from "@ampm/ui";
+import { Button, Row, Section, Stack, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { PartError } from "@/features/day-phone/part-error";
 import { taskHref } from "@/features/tasks/tasks.format";
 import { teamRequestHref } from "@/features/wedding-requests/queue.format";
@@ -14,7 +14,6 @@ import { changesTitle, changeWords, looksWords, madeWords, yourLook } from "./ch
 
 interface ChangeLineProps {
   readonly change: WeddingChange;
-  readonly isFirst: boolean;
 }
 
 /** The way to the reader's own look, and to the request a change came from. */
@@ -51,20 +50,16 @@ function ChangeButtons({ change }: Pick<ChangeLineProps, "change">) {
   );
 }
 
-function ChangeLine({ change, isFirst }: ChangeLineProps) {
+function ChangeLine({ change }: ChangeLineProps) {
   const now = new Date();
   const { title, detail } = changeWords(change.what, now);
   return (
     <View
-      role="listitem"
-      className={cn(
-        "gap-3 py-3 md:flex-row md:items-center md:gap-5",
-        isFirst ? "pt-0" : "border-t border-subtle",
-      )}
+      className="min-h-17 gap-3 border-t border-subtle py-3 md:flex-row md:items-center md:gap-5"
       testID={`change-${change.id}`}
     >
       <Stack className="min-w-0 md:flex-1">
-        <Text weight="extrabold">{title}</Text>
+        <Text weight="semibold">{title}</Text>
         <Text>{detail}</Text>
         <Text tone="muted" className="text-md">
           {`${madeWords(change, now)}. ${looksWords(change)}`}
@@ -102,12 +97,12 @@ export function ChangesPanel({ wedding, isOfMoney = false }: ChangesPanelProps) 
   const items = isOfMoney ? all.filter(({ what }) => MONEY_CHANGES.has(what.kind)) : all;
   if (items.length === 0) return null;
   return (
-    <Panel title={changesTitle(items.length)} testID="wedding-changes">
-      <View accessibilityRole="list">
-        {items.map((change, index) => (
-          <ChangeLine key={change.id} change={change} isFirst={index === 0} />
+    <Section title={changesTitle(items.length)} testID="wedding-changes">
+      <RowList>
+        {items.map((change) => (
+          <ChangeLine key={change.id} change={change} />
         ))}
-      </View>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

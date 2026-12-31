@@ -13,21 +13,21 @@ function PageTile({ item }: { readonly item: WeddingPageItem }) {
   return (
     <Card
       padding="none"
-      className="min-h-20 flex-1 justify-between gap-2 rounded-xl p-3"
+      className="min-h-20 flex-1 justify-between gap-2 p-3.5"
       {...link(href)}
       accessibilityLabel={[label, ...waiting].join(", ")}
       testID={`wedding-page-${key}`}
     >
       <View className="flex-row items-start justify-between">
-        <Icon name={icon} size="md" />
+        <Icon name={icon} size="md" tone="accent" />
         {badge > 0 ? <Badge count={badge} size="md" /> : null}
         {badge === 0 && count > 0 ? (
-          <Text variant="data" tone="muted" className="text-md">
+          <Text tone="muted" className="text-sm">
             {String(count)}
           </Text>
         ) : null}
       </View>
-      <Text weight="bold" className="text-md leading-5">
+      <Text weight="semibold" className="text-sm">
         {label}
       </Text>
     </Card>

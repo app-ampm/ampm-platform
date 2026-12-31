@@ -1,77 +1,56 @@
 import { useState, type ReactNode } from "react";
 
 import { useMe, useTeamRequestCounts } from "@ampm/api-client";
-import type { StaffRequestView } from "@ampm/core";
+import type { StaffClientRequestCounts } from "@ampm/core";
 import { EmptyState, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
-import { TableLoading } from "@/features/hotels-admin/table-card";
 import { WEDDINGS_OFF } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { QueueChips } from "./queue-chips";
 import { queueSentence } from "./queue.format";
-import { RequestsQueue } from "./requests-queue";
+import { RequestsLoading, RequestsQueue } from "./requests-queue";
 import { useTeamRequestPermissions } from "./use-team-request-permissions";
 
 const TITLE = "Requests";
 
 interface HeaderProps {
-  readonly view: StaffRequestView;
-  readonly onView: (view: StaffRequestView) => void;
+  readonly counts: StaffClientRequestCounts | undefined;
   readonly onSearch: (words: string) => void;
 }
 
-/** How they stand, a search over what was asked and whose wedding it is, and the chips. */
-function Header({ view, onView, onSearch }: HeaderProps) {
+/** How they stand, and a search over what was asked and whose wedding it is. */
+function Header({ counts, onSearch }: HeaderProps) {
   const { isWide } = useWindowClass();
   const isListed = useIsListed(false);
   const back = useBackTo("/weddings");
-  const { takesThemOn } = useTeamRequestPermissions();
-  const counts = useTeamRequestCounts().data;
-  const subtitle = counts ? queueSentence(counts) : undefined;
-  const search = (className: string) => (
-    <SearchField
-      label="Search requests"
-      onSearch={onSearch}
-      className={className}
-      testID="requests-search"
-    />
-  );
   return (
-    <Stack gap={isWide ? 4.5 : 3.5}>
-      {isWide ? (
-        <ScreenHeader title={TITLE} subtitle={subtitle} actions={search("w-56 xl:w-80")} />
-      ) : (
-        <>
-          <ScreenHeader
-            title={TITLE}
-            subtitle={subtitle}
-            onBack={isListed ? undefined : back}
-            backLabel="Back to weddings"
-          />
-          {search("w-full")}
-        </>
-      )}
-      <QueueChips {...{ counts, view, onView, takesThemOn }} />
+    <Stack gap={isWide ? 6 : 4}>
+      <ScreenHeader
+        title={TITLE}
+        subtitle={counts ? queueSentence(counts) : undefined}
+        onBack={isWide || isListed ? undefined : back}
+        backLabel="Weddings"
+      />
+      <SearchField label="Search requests" onSearch={onSearch} testID="requests-search" />
     </Stack>
   );
 }
 
 function OpenRequests({ tabBar }: TeamRequestsScreenProps) {
-  const [view, setView] = useState<StaffRequestView>("to_answer");
   const [search, setSearch] = useState("");
+  const counts = useTeamRequestCounts().data;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={<Header view={view} onView={setView} onSearch={setSearch} />}
+      header={<Header counts={counts} onSearch={setSearch} />}
       testID="team-requests"
     >
-      <RequestsQueue view={view} search={search} />
+      <RequestsQueue counts={counts} search={search} />
     </Screen>
   );
 }
@@ -92,7 +71,7 @@ function NotOpen() {
     );
   }
   if (isOff) return <EmptyState {...WEDDINGS_OFF} testID="requests-off" />;
-  if (!me.data) return <TableLoading testID="requests-loading" />;
+  if (!me.data) return <RequestsLoading />;
   return <EmptyState icon="lock" title="Requests aren’t part of your role" />;
 }
 

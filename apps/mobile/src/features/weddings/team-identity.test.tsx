@@ -1,7 +1,7 @@
 import type { MeResponse, WeddingTeamMember } from "@ampm/core";
 
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, within } from "../../test/render";
+import { fireEvent, screen } from "../../test/render";
 import { WeddingScreen } from "./wedding-screen";
 import {
   ok,
@@ -50,9 +50,7 @@ describe("who opens the guests’ identity documents (P-5)", () => {
     expect(await screen.findByText(/on this wedding only\. We tell every/)).toBeOnTheScreen();
     await press("team-identity");
     expect(await screen.findByText("Zoya Khan can open identity documents")).toBeOnTheScreen();
-    expect(
-      await screen.findByText("RSVP / Guest Team. Opens identity documents"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Opens identity documents")).toBeOnTheScreen();
     expect(written(api)).toMatchObject([
       { method: "PUT", path: `${WEDDING}/team/${ZOYA_ID}/identity`, body: { isAllowed: true } },
     ]);
@@ -61,9 +59,7 @@ describe("who opens the guests’ identity documents (P-5)", () => {
   it("is taken back the same way, from whoever runs the wedding too", async () => {
     const lead = { ...rsvp, isLead: true, canLead: true, readsIdentity: true };
     const api = await show(weddingsMe(["SA"], on), lead);
-    expect(
-      within(await screen.findByTestId(`team-${ZOYA_ID}`)).getByText("Runs it"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Runs it. Opens identity documents")).toBeOnTheScreen();
     await press(`team-${ZOYA_ID}-change`);
     await press("team-identity");
     expect(

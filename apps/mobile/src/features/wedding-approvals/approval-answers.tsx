@@ -22,7 +22,7 @@ function AnswerRow({
   return (
     <ListItem
       tone="plain"
-      leading={<Avatar name={approver.name} tone="highlight" />}
+      leading={<Avatar name={approver.name} tone="line" />}
       title={approver.name}
       subtitle={answerLine(answer, new Date())}
       footer={
@@ -56,7 +56,7 @@ export function ApprovalAnswers({ approval }: { readonly approval: StaffApproval
         <ListItem
           key={person.id}
           tone="plain"
-          leading={<Avatar name={person.name} />}
+          leading={<Avatar name={person.name} tone="line" />}
           title={person.name}
           subtitle="Hasn’t answered yet"
           testID={`answer-${person.id}`}

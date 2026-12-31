@@ -1,9 +1,8 @@
-import { View } from "react-native";
-
 import { useWeddingLate } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
+import { Section } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { PartError } from "@/features/day-phone/part-error";
 
 import { LateRow } from "./late-row";
@@ -28,12 +27,12 @@ export function WeddingLatePanel({
   const lines = late.data ? lateLines(wedding.id, late.data, new Date()) : [];
   if (lines.length === 0) return null;
   return (
-    <Panel title={LATE_TITLE} className="gap-1" testID="wedding-late">
-      <View>
+    <Section title={LATE_TITLE} testID="wedding-late">
+      <RowList>
         {lines.map(({ key, title, detail, href }) => (
           <LateRow key={key} title={title} detail={detail} href={href} testID={`late-${key}`} />
         ))}
-      </View>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

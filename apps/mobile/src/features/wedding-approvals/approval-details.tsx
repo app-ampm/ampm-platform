@@ -1,13 +1,14 @@
 import type { StaffApproval, WeddingProjectStaffView } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Stack, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { versionLine } from "@/features/approvals/approvals.format";
 import { RecordPicture } from "@/features/approvals/record-picture";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { AnswerDay } from "./answer-day";
 import { ApprovalAnswers } from "./approval-answers";
-import { answerChip, askedLine } from "./tracker.format";
+import { answerChip, askedInFull } from "./tracker.format";
 import { useApprovalPermissions } from "./use-approval-permissions";
 import { useRecordPages } from "./use-record-pages";
 
@@ -43,13 +44,15 @@ export function ApprovalDetails({ wedding, approval, onClose }: ApprovalDetailsP
   const now = new Date();
   return (
     <Stack gap={4}>
-      <RecordPicture record={approval} className="h-36 w-full rounded-xl" />
+      {approval.pictureUrl ? (
+        <RecordPicture record={approval} className="h-36 w-full rounded-md" />
+      ) : null}
       <Stack gap={1.5}>
-        <Text weight="bold">{versionLine(approval)}</Text>
-        <Text tone="muted">{askedLine(approval, now)}</Text>
-        <Row>
-          <StatusChip {...answerChip(approval, now)} wraps />
-        </Row>
+        <Text weight="semibold" tone="primary">
+          {versionLine(approval)}
+        </Text>
+        <Text tone="muted">{askedInFull(approval, now)}</Text>
+        <StatusMark {...answerChip(approval, now)} />
       </Stack>
       <ApprovalAnswers approval={approval} />
       {canChase && approval.status === "submitted" ? (

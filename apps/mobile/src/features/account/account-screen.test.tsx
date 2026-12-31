@@ -137,7 +137,7 @@ describe("AccountScreen", () => {
   });
 
   it("lists the areas a phone's tabs have no room for, and names those outside the role", async () => {
-    // Sales: Home, Inbox, Enquiries and Clients are tabs, so Hotels and Finance wait here.
+    // Sales: Home, Inbox, Hotel requests and Clients are tabs, so Hotels and Finance wait here.
     await renderScreen(serves(STAFF));
     await fireEvent.press(await screen.findByRole("link", { name: "Finance and reports" }));
     await fireEvent.press(screen.getByRole("link", { name: "Component gallery" }));
@@ -162,7 +162,7 @@ describe("AccountScreen", () => {
     await renderScreen(serves(CREATIVE));
     expect(
       await screen.findByText(
-        "Enquiries, Leads and clients, Hotels and Finance and reports aren’t part of your role.",
+        "Hotel requests, Leads and clients, Hotels and Finance and reports aren’t part of your role.",
       ),
     ).toBeOnTheScreen();
   });
