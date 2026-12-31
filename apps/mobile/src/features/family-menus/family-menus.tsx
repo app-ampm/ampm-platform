@@ -15,8 +15,8 @@ export function MenusLoading() {
       accessibilityRole="progressbar"
       accessibilityLabel="Loading your menus"
     >
-      <Skeleton className="h-48 w-full rounded-2xl" />
-      <Skeleton className="h-48 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-md" />
+      <Skeleton className="h-48 w-full rounded-md" />
     </Stack>
   );
 }
@@ -40,7 +40,7 @@ export function FamilyMenus({ projectId }: { readonly projectId: string }) {
       />
     );
   return (
-    <Grid columns={{ base: 1, md: 2, xl: 3 }} gap={3.5} testID="family-menus">
+    <Grid columns={{ base: 1, md: 2, xl: 3 }} gap={6} testID="family-menus">
       {items.map((menu) => (
         <FamilyMenuCard key={menu.id} projectId={projectId} menu={menu} />
       ))}

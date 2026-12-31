@@ -1,17 +1,16 @@
+import type { ReactNode } from "react";
+import { View } from "react-native";
+
 import { useClientInvitation, useClientInvitations } from "@ampm/api-client";
-import type { ClientInvitationItem } from "@ampm/core";
-import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
+import type { ClientInvitationDetail, ClientInvitationItem } from "@ampm/core";
+import { EmptyState, Skeleton, Stack } from "@ampm/ui";
 
-import { useReaderId } from "@/features/approvals/use-reader-id";
-import { aboutLine } from "@/features/invitations/invitation-look";
-import { InvitationTile } from "@/features/invitations/invitation-tile";
+import { PageColumns } from "@/components/page-columns";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
-import { familyInvitationHref } from "@/features/own-weddings/own-wedding.format";
-import { cardChip, cardLine } from "@/features/shown-versions/shown-version.format";
-import { useWindowClass } from "@/navigation/use-window-class";
 
-import { DeskInvitation } from "./desk-invitation";
-import { invitationSpoken } from "./family-invitations.format";
+import { InvitationShown } from "./invitation-shown";
+import { InvitationStanding } from "./invitation-standing";
+import { useChosenVersion } from "./use-shown-invitation";
 import { WhenTheyGoOut } from "./when-they-go-out";
 
 /** While the invitations are read, on the list and on one's own page. */
@@ -24,69 +23,77 @@ export function InvitationsLoading() {
       accessibilityRole="progressbar"
       accessibilityLabel="Loading your invitations"
     >
-      <Skeleton className="h-72 w-full rounded-3xl" />
-      <Skeleton className="h-48 w-full rounded-3xl" />
+      <Skeleton className="h-72 w-full rounded-md" />
+      <Skeleton className="h-48 w-full rounded-md" />
     </Stack>
+  );
+}
+
+interface WholeProps {
+  readonly projectId: string;
+  readonly invitation: ClientInvitationDetail;
+  /** Every one of them, under the answer. */
+  readonly all: ReactNode;
+}
+
+/** One of them whole, to read and answer where it stands. */
+function WholeInvitation({ projectId, invitation, all }: WholeProps) {
+  const { version, choose } = useChosenVersion(invitation);
+  if (!version) return all;
+  return (
+    <PageColumns
+      look="close"
+      main={
+        <InvitationShown
+          key={version.id}
+          invitation={invitation}
+          version={version}
+          onChoose={choose}
+        />
+      }
+      side={
+        <>
+          <InvitationStanding {...{ projectId, invitation, version }} />
+          {all}
+        </>
+      }
+    />
   );
 }
 
 interface AllProps {
   readonly projectId: string;
   readonly items: readonly ClientInvitationItem[];
+  /** The one that waits for them longest. */
+  readonly first: ClientInvitationItem;
 }
 
-function PhoneInvitations({ projectId, items }: AllProps) {
-  const readerId = useReaderId();
-  const now = new Date();
+function AllInvitations({ projectId, items, first }: AllProps) {
+  const { data, isError, error, refetch } = useClientInvitation({
+    projectId,
+    invitationId: first.id,
+  });
+  const all = <WhenTheyGoOut projectId={projectId} invitations={items} />;
+  if (data) return <WholeInvitation {...{ projectId, all }} invitation={data} />;
   return (
-    <Grid columns={{ base: 1, md: 2 }} gap={3.5} testID="family-invitations">
-      {items.map((invitation) => (
-        <InvitationTile
-          key={invitation.id}
-          title={invitation.title}
-          picture={invitation.current.cover?.webUrl}
-          about={aboutLine(invitation)}
-          chip={cardChip(invitation, now)}
-          line={cardLine(invitation, readerId, now)}
-          href={familyInvitationHref(projectId, invitation.id)}
-          spoken={invitationSpoken(invitation, readerId, now)}
-          testID={`family-invitation-${invitation.id}`}
-        />
-      ))}
-    </Grid>
-  );
-}
-
-/** The one that waits for them longest, whole, to read and answer where it stands. */
-function FirstInvitation({
-  projectId,
-  invitationId,
-}: Record<"projectId" | "invitationId", string>) {
-  const { data, isError, error, refetch } = useClientInvitation({ projectId, invitationId });
-  if (data) return <DeskInvitation projectId={projectId} invitation={data} />;
-  if (isError) return <OwnWeddingError error={error} onRetry={() => void refetch()} />;
-  return <InvitationsLoading />;
-}
-
-function DeskInvitations({ projectId, items }: AllProps) {
-  const [first] = items;
-  if (!first) return null;
-  return (
-    <Stack gap={4.5} testID="family-invitations">
-      <FirstInvitation key={first.id} projectId={projectId} invitationId={first.id} />
-      <WhenTheyGoOut projectId={projectId} invitations={items} />
-    </Stack>
+    <View className="gap-9">
+      {isError ? (
+        <OwnWeddingError error={error} onRetry={() => void refetch()} />
+      ) : (
+        <InvitationsLoading />
+      )}
+      {all}
+    </View>
   );
 }
 
 /**
- * What the family's guests will be sent (CP-30, D-338): on a phone a card for each they were shown, those that wait for
- * them first; at a desk the first of them whole, as Portal-Invites has it, then a line for each.
+ * What the family's guests will be sent (CP-30, AInvites, D-338): the first of those that wait for them whole, with their
+ * answer beside it, then a row for each.
  *
  *   <FamilyInvitations projectId={wedding.id} />
  */
 export function FamilyInvitations({ projectId }: { readonly projectId: string }) {
-  const { isWide } = useWindowClass();
   const invitations = useClientInvitations(projectId);
   if (!invitations.data)
     return invitations.isError ? (
@@ -95,7 +102,8 @@ export function FamilyInvitations({ projectId }: { readonly projectId: string })
       <InvitationsLoading />
     );
   const { items } = invitations.data;
-  if (items.length === 0)
+  const [first] = items;
+  if (!first)
     return (
       <EmptyState
         title="Your invitations show here once we share the first"
@@ -103,6 +111,9 @@ export function FamilyInvitations({ projectId }: { readonly projectId: string })
         testID="family-invitations-empty"
       />
     );
-  const Layout = isWide ? DeskInvitations : PhoneInvitations;
-  return <Layout projectId={projectId} items={items} />;
+  return (
+    <View testID="family-invitations">
+      <AllInvitations key={first.id} projectId={projectId} items={items} first={first} />
+    </View>
+  );
 }

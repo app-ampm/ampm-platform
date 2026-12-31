@@ -1,10 +1,8 @@
 import { useClientHouseholdRooms } from "@ampm/api-client";
 import { SectionError } from "@ampm/ui";
 
-import { FactRows } from "@/components/fact-rows";
-
 import { householdRoomRows, ROOM_STANDINGS } from "./family-rooms.format";
-import { HouseholdPart } from "./household-part";
+import { HouseholdPart, HouseholdRows } from "./household-part";
 
 const TITLE = "Where they sleep";
 
@@ -27,7 +25,7 @@ export function HouseholdRooms({ projectId, householdId }: HouseholdRoomsProps) 
   if (!standing) return null;
   return (
     <HouseholdPart title={TITLE} standing={standing} testID="household-sleeps">
-      {data.rooms.length > 0 ? <FactRows isStacked items={householdRoomRows(data.rooms)} /> : null}
+      <HouseholdRows rows={householdRoomRows(data.rooms)} />
     </HouseholdPart>
   );
 }

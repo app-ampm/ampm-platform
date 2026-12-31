@@ -46,23 +46,32 @@ describe("the designs of a wedding (CP-28)", () => {
   it.each([390, 1280])("each have a card that opens them, at %i wide", async (width) => {
     mockWindow.width = width;
     await show();
-    const title = "One to decide, one being changed and one settled";
-    expect(await screen.findByRole("header", { name: title })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Designs" })).toBeOnTheScreen();
+    const line = /^One to decide, one being changed and one settled\. Nothing is made/;
+    expect(await screen.findByText(line)).toBeOnTheScreen();
     const stage = within(screen.getByTestId(`family-design-${STAGE.id}`));
-    expect(stage.getByText("Version 3")).toBeOnTheScreen();
-    expect(stage.getByText("Décor drawing, for Sangeet")).toBeOnTheScreen();
+    expect(stage.getByText("Version 3, for Sangeet")).toBeOnTheScreen();
     expect(stage.getByText(/^By 29.December$/)).toBeOnTheScreen();
     const colours = within(screen.getByTestId(`family-design-${COLOURS.id}`));
-    expect(colours.getByText("Settled")).toBeOnTheScreen();
+    expect(colours.getByText("Approved 21 December")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Designs" })).toBeSelected();
     await fireEvent.press(screen.getByTestId(`family-design-${MANDAP.id}`));
     expect(mockPush).toHaveBeenCalledWith(familyDesignHref(OWN_WEDDING.id, MANDAP.id));
   });
 
+  it("are looked through by function once there are many", async () => {
+    const tent = { ...STAGE, id: MANDAP.id.replace(/.$/, "9"), title: "Tent" };
+    await show({ designs: [STAGE, MANDAP, tent, COLOURS] });
+    expect(await screen.findByRole("radio", { name: "Everything" })).toBeChecked();
+    await fireEvent.press(screen.getByRole("radio", { name: "The whole wedding" }));
+    expect(screen.getByTestId(`family-design-${COLOURS.id}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId(`family-design-${STAGE.id}`)).toBeNull();
+  });
+
   it("say what will be here before the first is shared", async () => {
     await show({ designs: [] });
     expect(await screen.findByText(/^Your designs show here once/)).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Your designs" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Designs" })).toBeOnTheScreen();
   });
 
   it("offer another try when they don't load", async () => {

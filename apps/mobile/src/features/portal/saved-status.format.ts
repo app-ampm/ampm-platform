@@ -27,7 +27,7 @@ const CLOSED: Readonly<Record<HotelEnquiryOutcome, SavedStatus>> = {
 
 const AVAILABLE = { label: "Available", tone: "success" } as const;
 /** Gold, for what needs the client; a green tick would say that it is done. */
-const PROPOSAL = { label: "Proposal", tone: "danger", icon: "clock" } as const;
+const PROPOSAL = { label: "Proposal", tone: "danger", icon: "alert-circle" } as const;
 const ASKED = { label: "Asked hotel", tone: "warning" } as const;
 
 /** A proposal that waited for an answer their plan no longer lets them give: theirs to read, not gold. */

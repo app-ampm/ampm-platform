@@ -16,9 +16,7 @@ export function PriceFile({ projectId, price: { id, hasFile, versionNumber } }: 
   if (!hasFile) return null;
   return (
     <Button
-      variant="secondary"
-      size="sm"
-      icon="file"
+      variant="link"
       loading={link.isPending}
       onPress={open}
       accessibilityLabel={`Open the full offer, version ${versionNumber}`}

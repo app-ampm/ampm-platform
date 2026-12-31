@@ -7,8 +7,13 @@ import { variants, type VariantProps } from "../../lib/variants";
 export const avatarStyles = variants("flex items-center justify-center rounded-full", {
   variants: {
     size: { sm: "h-8 w-8", md: "h-11 w-11", lg: "h-12 w-12", xl: "h-14 w-14", "2xl": "h-16 w-16" },
-    // Ink is midnight, for a corner of a picture.
-    tone: { brand: "bg-brand", highlight: "bg-highlight", ink: "on-night bg-surface" },
+    // Ink is midnight, for a corner of a picture; a line for one of several people in a list (APortal).
+    tone: {
+      brand: "bg-brand",
+      highlight: "bg-highlight",
+      ink: "on-night bg-surface",
+      line: "border border-brand",
+    },
   },
   defaultVariants: { size: "md", tone: "brand" },
 });
@@ -31,6 +36,7 @@ export const avatarInitialsTone = {
   brand: "onBrand",
   highlight: "onHighlight",
   ink: "primary",
+  line: "primary",
 } as const;
 
 /**

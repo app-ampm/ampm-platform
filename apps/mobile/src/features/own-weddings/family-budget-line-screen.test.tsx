@@ -4,7 +4,7 @@ import { setAccessToken } from "@/lib/session";
 
 import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { answered, KABIR, YOU } from "../approvals/approvals.fixtures";
 import { jsonResponse, ME_LOCKED, ME_SUBSCRIBER, portalApi } from "../portal/portal.fixtures";
 import type * as RouterStub from "../portal/portal.test-router";
@@ -136,10 +136,21 @@ describe("what AMPM asks them to agree to", () => {
 describe("a line that waits for nothing", () => {
   it("says what is planned, with nothing to answer", async () => {
     await show(PLANNED);
-    expect(await screen.findByText("Planned")).toBeOnTheScreen();
+    const standing = within(await screen.findByTestId("budget-standing"));
+    expect(standing.getByText("Planned")).toBeOnTheScreen();
+    expect(standing.getByText("₹2,40,000")).toBeOnTheScreen();
     for (const testID of [...ANSWERS, "budget-answers"]) {
       expect(screen.queryByTestId(testID)).toBeNull();
     }
+  });
+
+  it("has the way to ask about it, as nothing else is asked of them", async () => {
+    await show(PLANNED);
+    await press("budget-ask");
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/requests/new",
+      params: { wedding: OWN_WEDDING.id, kind: "question" },
+    });
   });
 
   it("keeps what they answered before, with the words that went with it", async () => {

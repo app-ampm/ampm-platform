@@ -21,7 +21,7 @@ export function DaysToGo({ count, size }: DaysToGoProps) {
   if (!count) return null;
   const isDesk = size === "desk";
   const figure = isDesk ? "text-7xl" : "text-5.5xl";
-  const word = isDesk ? "text-6xl" : "text-4xl";
+  const word = isDesk ? "text-6.5xl" : "text-4xl";
   return (
     <View
       accessible
@@ -40,7 +40,7 @@ export function DaysToGo({ count, size }: DaysToGoProps) {
         {count.big}
       </Text>
       <Text
-        className={isDesk ? "max-w-16 pb-3 text-lg" : "text-sm"}
+        className={isDesk ? "max-w-16 pb-3.5 text-base" : "text-xs"}
         align={isDesk ? "left" : "right"}
         maxFontSizeMultiplier={1.3}
       >

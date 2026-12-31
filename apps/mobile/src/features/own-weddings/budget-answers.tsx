@@ -1,9 +1,9 @@
 import { View } from "react-native";
 
 import { clientAmount } from "@ampm/core";
-import { MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { MoneyText, Row, Section, StatusChip, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { decidedChip, decidedLine, decidedWords } from "@/features/approvals/decided.format";
 import { useReaderId } from "@/features/approvals/use-reader-id";
 
@@ -13,18 +13,27 @@ function Answer({ ask: { approval } }: { readonly ask: FamilyAsk }) {
   const readerId = useReaderId();
   const words = decidedWords(approval);
   return (
-    <Stack gap={1.5} testID={`budget-answer-${approval.versionNumber}`}>
-      <Row gap={3} justify="between" wrap>
+    <View
+      className="gap-1 border-t border-subtle py-3.5"
+      testID={`budget-answer-${approval.versionNumber}`}
+    >
+      <Row gap={3} justify="between" align="center" wrap>
         {approval.amount ? (
-          <MoneyText amount={clientAmount(approval.amount.minor)} variant="body" weight="bold" />
+          <MoneyText
+            amount={clientAmount(approval.amount.minor)}
+            variant="body"
+            weight="semibold"
+            tone="primary"
+            className="text-md"
+          />
         ) : null}
         <StatusChip {...decidedChip(approval, readerId)} size="sm" wraps />
       </Row>
-      <Text tone="muted" className="text-md">
+      <Text className="text-sm">
         {`Version ${approval.versionNumber}. ${decidedLine(approval, readerId, new Date())}`}
       </Text>
-      {words ? <Text>{`“${words}”`}</Text> : null}
-    </Stack>
+      {words ? <Text className="text-md">{`“${words}”`}</Text> : null}
+    </View>
   );
 }
 
@@ -36,17 +45,12 @@ function Answer({ ask: { approval } }: { readonly ask: FamilyAsk }) {
 export function BudgetAnswers({ asks }: { readonly asks: readonly FamilyAsk[] }) {
   if (asks.length === 0) return null;
   return (
-    <Panel title="What you’ve answered" tone="night" testID="budget-answers">
-      <View className="gap-4">
-        {asks.map((ask, index) => (
-          <View
-            key={ask.approval.id}
-            className={index > 0 ? "border-t border-subtle pt-4" : undefined}
-          >
-            <Answer ask={ask} />
-          </View>
+    <Section title="What you’ve answered" testID="budget-answers">
+      <RowList>
+        {asks.map((ask) => (
+          <Answer key={ask.approval.id} ask={ask} />
         ))}
-      </View>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

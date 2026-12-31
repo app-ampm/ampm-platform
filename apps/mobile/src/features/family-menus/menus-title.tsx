@@ -1,8 +1,6 @@
 import { ScreenHeader } from "@ampm/ui";
 
-import { useWindowClass } from "@/navigation/use-window-class";
-
-import { MENUS_LINE, menusHeadline } from "./family-menus.format";
+import { menusLine } from "./family-menus.format";
 import { useShownMenus } from "./use-shown-menus";
 
 /**
@@ -11,13 +9,6 @@ import { useShownMenus } from "./use-shown-menus";
  *   <MenusTitle projectId={wedding.id} />
  */
 export function MenusTitle({ projectId }: { readonly projectId: string }) {
-  const { isWide } = useWindowClass();
   const items = useShownMenus(projectId).items ?? [];
-  return (
-    <ScreenHeader
-      size="display"
-      title={menusHeadline(items)}
-      subtitle={isWide && items.length > 0 ? MENUS_LINE : undefined}
-    />
-  );
+  return <ScreenHeader size="display" title="Menus" subtitle={menusLine(items)} />;
 }

@@ -19,7 +19,11 @@ interface StepWords {
   readonly href: Href;
 }
 
+/** `card` (default) in a column of its own; `band` across a wide page, the button at its right. */
+type StepLook = "card" | "band";
+
 export interface StepCardProps extends StepWords {
+  readonly look?: StepLook | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -31,18 +35,24 @@ export function StepCard({
   body,
   button,
   href,
+  look = "card",
   className,
   testID = "next-step",
 }: StepCardProps) {
   const link = usePageLink();
+  const isBand = look === "band";
   return (
     <Card
       tone="ivory"
       padding="none"
-      className={cn("p-5 md:px-9 md:py-8", className)}
+      className={cn(
+        "p-5 md:px-9 md:py-8",
+        isBand && "md:flex-row md:items-center md:gap-9",
+        className,
+      )}
       testID={testID}
     >
-      <View className="grow">
+      <View className={cn("grow", isBand && "md:min-w-0 md:flex-1")}>
         {label ? (
           <Text variant="label" weight="bold" tone="primary" className="pb-2.5 lg:text-md">
             {label}
@@ -55,7 +65,13 @@ export function StepCard({
           {body}
         </Text>
       </View>
-      <Button size="lg" fullWidth {...link(href)} className="mt-5" testID="next-step-go">
+      <Button
+        size="lg"
+        fullWidth={!isBand}
+        {...link(href)}
+        className={isBand ? "mt-5 md:mt-0" : "mt-5"}
+        testID="next-step-go"
+      >
         {button}
       </Button>
     </Card>
@@ -66,6 +82,7 @@ type ProposalStepOf = Extract<NextStep, { readonly kind: "proposal" }>;
 
 interface ProposalStepProps {
   readonly step: ProposalStepOf;
+  readonly look?: StepLook | undefined;
   readonly className?: string | undefined;
 }
 
@@ -95,7 +112,7 @@ function useOfferLine({ enquiry, others }: ProposalStepOf): string {
 }
 
 /** The proposal that needs an answer: when by, whose it is, and what it costs. */
-function ProposalStep({ step, className }: ProposalStepProps) {
+function ProposalStep({ step, look, className }: ProposalStepProps) {
   const { enquiry, hotelName } = step;
   return (
     <StepCard
@@ -104,6 +121,7 @@ function ProposalStep({ step, className }: ProposalStepProps) {
       body={useOfferLine(step)}
       button="Read it"
       href={`/portal/requests/${enquiry.id}`}
+      look={look}
       className={className}
     />
   );
@@ -118,13 +136,15 @@ const SAVE_STEP: StepWords = {
 
 export interface NextStepCardProps {
   readonly step: NextStep;
+  readonly look?: StepLook | undefined;
   readonly className?: string | undefined;
 }
 
-/** The home's gold card: the one thing worth doing next, and the way to it. */
-export function NextStepCard({ step, className }: NextStepCardProps) {
-  if (step.kind === "proposal") return <ProposalStep step={step} className={className} />;
-  if (step.kind === "save") return <StepCard {...SAVE_STEP} className={className} />;
+/** The home's ivory card: the one thing worth doing next, and the way to it. */
+export function NextStepCard({ step, look, className }: NextStepCardProps) {
+  if (step.kind === "proposal")
+    return <ProposalStep step={step} look={look} className={className} />;
+  if (step.kind === "save") return <StepCard {...SAVE_STEP} look={look} className={className} />;
   const several = step.hotelIds.length > 1;
   return (
     <StepCard
@@ -135,6 +155,7 @@ export function NextStepCard({ step, className }: NextStepCardProps) {
         pathname: "/portal/requests/new",
         params: { hotelIds: step.hotelIds.join(",") },
       }}
+      look={look}
       className={className}
     />
   );

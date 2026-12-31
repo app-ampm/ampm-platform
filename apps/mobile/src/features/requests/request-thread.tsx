@@ -6,11 +6,11 @@ import {
   type ClientRequestMessage,
 } from "@ampm/core";
 import {
-  Avatar,
   Button,
   ChatComposer,
   LoadMore,
   MessageBubble,
+  Section,
   SectionError,
   Skeleton,
   Stack,
@@ -18,12 +18,12 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { WaitingWords } from "@/components/waiting-words";
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useKeptText } from "@/lib/kept-state";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
-import { askHref, lineMeta, spokenLine } from "./requests.format";
+import { askHref, isWaitingForThem, lineMeta, spokenLine } from "./requests.format";
 
 interface RequestOf {
   readonly request: ClientRequestDetail;
@@ -31,7 +31,6 @@ interface RequestOf {
 
 /** One line: the family's at the right, whoever of them wrote it, and AMPM's at the left. */
 function Line({ line }: { readonly line: Omit<ClientRequestMessage, "id"> & { id: string } }) {
-  const { isWide } = useWindowClass();
   const readerId = useReaderId();
   const { author, body } = line;
   return (
@@ -40,7 +39,6 @@ function Line({ line }: { readonly line: Omit<ClientRequestMessage, "id"> & { id
       mine={author.side === "client"}
       meta={lineMeta(line, readerId, new Date())}
       spokenSender={spokenLine(line, readerId)}
-      avatar={isWide ? <Avatar name={author.name} tone="brand" /> : undefined}
       testID={`line-${line.id}`}
     />
   );
@@ -54,17 +52,13 @@ const askedIn = ({ id, description, askedBy, askedAt }: ClientRequestDetail) => 
   createdAt: askedAt,
 });
 
-/**
- * What was asked and all that was said about it since, oldest first (App-Request, Portal-Request).
- *
- *   <RequestThread request={request} />
- */
-export function RequestThread({ request }: RequestOf) {
+/** What was asked and all that was said about it since, oldest first. */
+function Lines({ request }: RequestOf) {
   const messages = useClientRequestMessages(request.id);
   return (
-    <Stack gap={3} testID="request-thread">
+    <Stack gap={2.5} testID="request-thread">
       <Line line={askedIn(request)} />
-      {messages.isPending ? <Skeleton className="h-12 w-3/5" /> : null}
+      {messages.isPending ? <Skeleton className="h-16 w-4/5 rounded-md" /> : null}
       {messages.isError ? (
         <SectionError
           title="What was said since"
@@ -94,7 +88,6 @@ function Finished({ request }: RequestOf) {
       <Text tone="muted">This request is finished.</Text>
       <Button
         variant="secondary"
-        icon="plus"
         {...link(askHref({ weddingId: request.wedding.id }))}
         className="self-stretch md:self-start"
         testID="request-ask-again"
@@ -105,31 +98,20 @@ function Finished({ request }: RequestOf) {
   );
 }
 
-export interface RequestReplyProps extends RequestOf {
+interface ReplyProps extends RequestOf {
   /** Whoever has it, by first name. */
   readonly who: string;
-  /** Told when they start to write and when a line has gone, so the page can keep the last one in sight. */
-  readonly onWrite?: (() => void) | undefined;
 }
 
-/**
- * The field the family writes back in; the draft clears once AMPM has it, and stays if it could not be sent.
- *
- *   <RequestReply request={request} who="Ritu" />
- */
-export function RequestReply({ request, who, onWrite }: RequestReplyProps) {
-  const { isWide } = useWindowClass();
+/** The field the family writes back in; the draft clears once AMPM has it, and stays if it could not be sent. */
+function Reply({ request, who }: ReplyProps) {
   const [draft, setDraft] = useKeptText(`request-${request.id}`);
   const toast = useToast();
   const reply = useReplyToRequest(request.id);
-  if (!request.canReply) return <Finished request={request} />;
   const send = (text: string): void => {
     if (reply.isPending) return;
     reply.mutate(text, {
-      onSuccess: () => {
-        setDraft("");
-        onWrite?.();
-      },
+      onSuccess: () => setDraft(""),
       onError: (error) =>
         toast.show({
           title: isAppError(error) ? error.message : "Your message didn’t reach us. Try again.",
@@ -142,12 +124,29 @@ export function RequestReply({ request, who, onWrite }: RequestReplyProps) {
       value={draft}
       onChangeText={setDraft}
       onSend={send}
-      onFocus={onWrite}
       sending={reply.isPending}
       maxLength={CLIENT_REQUEST_TEXT_MAX}
-      look={isWide ? "pill" : "bar"}
-      placeholder={isWide ? `Write to ${who}` : `Reply to ${who}`}
+      look="pill"
+      placeholder={`Write to ${who}`}
       testID="request-reply"
     />
+  );
+}
+
+/**
+ * The talk about a request, from what was asked on, and under it the field to write back in (ARequest); once it is
+ * finished, the way to ask for something else.
+ *
+ *   <RequestThread request={request} who="Ritu" />
+ */
+export function RequestThread({ request, who }: ReplyProps) {
+  return (
+    <Section
+      title="What’s been said"
+      trailing={isWaitingForThem(request) ? <WaitingWords>Answer this</WaitingWords> : undefined}
+    >
+      <Lines request={request} />
+      {request.canReply ? <Reply request={request} who={who} /> : <Finished request={request} />}
+    </Section>
   );
 }

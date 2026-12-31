@@ -5,6 +5,8 @@ import { Button, ConfirmSheet, Input } from "@ampm/ui";
 
 import { useKeptFlag, useKeptText } from "@/lib/kept-state";
 
+import { NO_BUTTON, type AnswerLook } from "./answer-look";
+
 export interface SayNoProps {
   readonly recordId: string;
   /** "Say no to this proposal?" */
@@ -20,6 +22,7 @@ export interface SayNoProps {
   readonly isSending: boolean;
   /** Sends the no, with why not where it was asked; `onDone` once AMPM has it. */
   readonly onSend: (onDone: () => void, why: string) => void;
+  readonly look?: AnswerLook | undefined;
   readonly testID: string;
 }
 
@@ -72,15 +75,15 @@ const INSTEAD =
 /** Saying no settles it and cannot be undone in the app, so it takes a second press (D-250). */
 export function SayNo(props: SayNoProps) {
   const { title, whyPlaceholder, isWhyOptional, isSending, testID } = props;
-  const { label = "Say no", description = INSTEAD } = props;
+  const { label = "Say no", description = INSTEAD, look = "row" } = props;
   const no = useNo(props);
+  const { short: _, ...button } = NO_BUTTON[look];
   return (
     <>
       <Button
-        variant="secondary"
+        {...button}
         loading={isSending}
         onPress={() => no.setIsAsking(true)}
-        className="flex-auto"
         testID={`${testID}-decline`}
       >
         {label}

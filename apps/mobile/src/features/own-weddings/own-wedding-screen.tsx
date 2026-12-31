@@ -5,7 +5,6 @@ import type { ClientWeddingView } from "@ampm/core";
 import { Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { KeepState } from "@/lib/kept-state";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignsTitle } from "../family-designs/designs-title";
 import { FamilyDesigns } from "../family-designs/family-designs";
@@ -21,8 +20,10 @@ import { FamilyVendors } from "../family-vendors/family-vendors";
 import { VendorsTitle } from "../family-vendors/vendors-title";
 
 import { AboutWedding } from "./about-wedding";
+import { BudgetTitle } from "./budget-title";
 import { FamilyBudget } from "./family-budget";
-import { mainWedding, weddingSubtitle, weddingTitle } from "./own-wedding.format";
+import { FunctionsTitle } from "./functions-title";
+import { mainWedding } from "./own-wedding.format";
 import { OwnWeddingTabs, sectionHref, type OwnWeddingSection } from "./own-wedding-tabs";
 import { Programme } from "./programme";
 import { SampleNote } from "./sample-note";
@@ -30,59 +31,44 @@ import { useWeddingStops } from "./use-wedding-stops";
 import { WeddingChoice } from "./wedding-choice";
 import { WeddingStopNote } from "./wedding-stop-note";
 
+/** The parts that share this page; what they ask of AMPM has one of its own, with a form. */
+export type OwnWeddingPart = Exclude<OwnWeddingSection, "requests">;
+
 interface HeaderProps {
   readonly wedding: ClientWeddingView | undefined;
-  readonly section: OwnWeddingSection;
+  readonly section: OwnWeddingPart;
 }
 
-/** What a part of it is about, for one that has more to say than the days and the place. */
+/** What each part of it opens with: what is in it, or what waits for them there. */
 const TITLES: Readonly<
-  Partial<Record<OwnWeddingSection, ComponentType<{ readonly projectId: string }>>>
+  Record<OwnWeddingPart, ComponentType<{ readonly wedding: ClientWeddingView }>>
 > = {
-  designs: DesignsTitle,
-  vendors: VendorsTitle,
-  guests: GuestsTitle,
-  menus: MenusTitle,
-  invitations: InvitationsTitle,
-  files: FilesTitle,
-};
-
-function Title({
-  wedding,
-  section,
-}: Pick<HeaderProps, "section"> & { readonly wedding: ClientWeddingView }) {
-  const Own = TITLES[section];
-  if (Own) return <Own projectId={wedding.id} />;
-  return (
+  about: () => (
     <ScreenHeader
       size="display"
-      title={weddingTitle(wedding)}
-      subtitle={weddingSubtitle(wedding)}
+      title="The wedding"
+      subtitle="Who’s who, and the facts everyone asks for"
     />
-  );
-}
+  ),
+  programme: FunctionsTitle,
+  designs: ({ wedding }) => <DesignsTitle projectId={wedding.id} />,
+  menus: ({ wedding }) => <MenusTitle projectId={wedding.id} />,
+  vendors: ({ wedding }) => <VendorsTitle projectId={wedding.id} />,
+  budget: BudgetTitle,
+  guests: ({ wedding }) => <GuestsTitle projectId={wedding.id} />,
+  invitations: ({ wedding }) => <InvitationsTitle projectId={wedding.id} />,
+  files: ({ wedding }) => <FilesTitle projectId={wedding.id} />,
+};
 
-/** The days and the place, with the parts of the wedding under them on a phone and over them at a desk. */
+/** What the page is about, with the parts of the wedding under it. */
 function Header({ wedding, section }: HeaderProps) {
-  const { isWide } = useWindowClass();
   // One that is not theirs has no parts to open: the page says it isn't here.
   if (!wedding) return <ScreenHeader size="display" title="Your wedding" />;
-  const tabs = <OwnWeddingTabs projectId={wedding.id} section={section} />;
-  if (section === "budget") {
-    // At a desk what is paid heads the page itself (Portal-Budget).
-    if (isWide) return tabs;
-    return (
-      <Stack gap={4}>
-        <ScreenHeader size="display" title="Budget" />
-        {tabs}
-      </Stack>
-    );
-  }
+  const Title = TITLES[section];
   return (
-    <Stack gap={isWide ? 3 : 4}>
-      {isWide ? tabs : null}
-      <Title wedding={wedding} section={section} />
-      {isWide ? null : tabs}
+    <Stack gap={4} className="md:pb-2 lg:gap-6 lg:pb-4">
+      <Title wedding={wedding} />
+      <OwnWeddingTabs projectId={wedding.id} section={section} />
     </Stack>
   );
 }
@@ -103,7 +89,7 @@ export interface OwnWeddingScreenProps {
   readonly weddings: readonly ClientWeddingView[];
   /** The one the address names; without it, the first that is not finished. */
   readonly weddingId?: string | undefined;
-  readonly section: OwnWeddingSection;
+  readonly section: OwnWeddingPart;
   readonly tabBar?: ReactNode;
 }
 
@@ -124,7 +110,7 @@ export function OwnWeddingScreen({ weddings, weddingId, section, tabBar }: OwnWe
   const chosenId = weddingId ?? mainWedding(weddings)?.id ?? "";
   const shown = weddings.find(({ id }) => id === chosenId);
   const Section = SECTIONS[section];
-  // Around the whole page: which kind of vendor a phone is on is said over its title, and pressed under it.
+  // Around the whole page: what is chosen in a part is said over its title, and pressed under it.
   return (
     <KeepState>
       <Screen

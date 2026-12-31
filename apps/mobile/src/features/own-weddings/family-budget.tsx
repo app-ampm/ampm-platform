@@ -1,22 +1,26 @@
 import { useClientBudget, useClientPayments } from "@ampm/api-client";
 import type { ClientBudget, FamilyPayments } from "@ampm/core";
-import { EmptyState, Skeleton, Stack, Text } from "@ampm/ui";
+import { EmptyState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 import { View } from "react-native";
 
+import { PageColumns } from "@/components/page-columns";
+
 import { AskAboutMoney } from "./ask-about-money";
+import { BudgetBar } from "./budget-bar";
 import { BudgetCategories } from "./budget-categories";
+import { BudgetPayments } from "./budget-payments";
+import { BudgetPlan } from "./budget-plan";
 import { ClosingStatementCard } from "./closing-statement-card";
 import { waitingPayment } from "./family-money";
-import { MoneyOverview } from "./money-overview";
+import { GetStatement } from "./get-statement";
 import { OwnWeddingError } from "./own-wedding-error";
-import { PaymentCards } from "./payment-cards";
 import { WaitingPaymentCard } from "./waiting-payment-card";
 
 function BudgetLoading() {
   return (
-    <Stack gap={3.5} testID="budget-loading" accessible accessibilityLabel="Loading your budget">
-      <Skeleton className="h-40 w-full rounded-xl md:h-64 md:rounded-3xl" />
-      <Skeleton className="h-96 w-full rounded-xl md:rounded-3xl" />
+    <Stack gap={8} testID="budget-loading" accessible accessibilityLabel="Loading your budget">
+      <Skeleton className="h-20 w-full rounded-md" />
+      <Skeleton className="h-96 w-full rounded-md" />
     </Stack>
   );
 }
@@ -27,31 +31,48 @@ interface BudgetPageProps {
   readonly payments: FamilyPayments;
 }
 
-function BudgetPage({ projectId, budget, payments }: BudgetPageProps) {
-  const { milestones, reference } = payments;
+/** What is asked of them, every payment, and the papers of it. */
+function MoneySide({ projectId, budget, payments: { milestones, reference } }: BudgetPageProps) {
   const waiting = waitingPayment(milestones);
   return (
-    <Stack gap={4} className="md:gap-5" testID="family-budget">
-      <View className="gap-4 md:flex-row md:gap-5">
-        <MoneyOverview budget={budget} payments={payments} />
-        {waiting ? <WaitingPaymentCard milestone={waiting} reference={reference} /> : null}
-      </View>
+    <>
+      {waiting ? <WaitingPaymentCard milestone={waiting} reference={reference} /> : null}
       <ClosingStatementCard projectId={projectId} />
-      {budget.lines.length > 0 ? <BudgetCategories projectId={projectId} budget={budget} /> : null}
-      {milestones.length > 0 ? (
-        <Stack gap={3}>
-          <Text variant="heading">Your payments</Text>
-          <PaymentCards milestones={milestones} waitingId={waiting?.id} />
-        </Stack>
-      ) : null}
-      <AskAboutMoney projectId={projectId} />
-    </Stack>
+      <BudgetPayments milestones={milestones} />
+      {budget.lines.length > 0 ? <GetStatement projectId={projectId} /> : null}
+    </>
+  );
+}
+
+/** The bar over everything on a phone, where what is asked of them comes before where the money goes (AmBudget). */
+function BudgetPage(props: BudgetPageProps) {
+  const { projectId, budget, payments } = props;
+  const isDesk = useLayoutAt("lg");
+  const bar = <BudgetBar budget={budget} payments={payments} />;
+  return (
+    <View className="gap-9" testID="family-budget">
+      {isDesk ? null : bar}
+      <PageColumns
+        isSideFirst
+        main={
+          <>
+            {isDesk ? bar : null}
+            <BudgetPlan budget={budget} />
+            {budget.lines.length > 0 ? (
+              <BudgetCategories projectId={projectId} budget={budget} />
+            ) : null}
+          </>
+        }
+        side={<MoneySide {...props} />}
+        foot={<AskAboutMoney projectId={projectId} />}
+      />
+    </View>
   );
 }
 
 /**
- * The family's budget (CP-24, App-Budget and Portal-Budget, D-326): what is paid, due, approved and still open; the
- * payment that waits; where the money goes; and every payment. Only what AMPM shares with them is ever sent.
+ * The family's budget (CP-24, ABudget, D-326): what is paid, due, approved and still open; the payment that waits; the
+ * whole as a floor plan with the list under it; and every payment. Only what AMPM shares with them is ever sent.
  *
  *   <FamilyBudget projectId={wedding.id} />
  */

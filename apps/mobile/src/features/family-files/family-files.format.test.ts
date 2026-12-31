@@ -1,12 +1,18 @@
 import { OWN_WEDDING_DETAIL } from "../own-weddings/own-weddings.fixtures";
-import { familyFileLine, familyFilesChips, familyFilesIn, whoOpens } from "./family-files.format";
+import {
+  familyFileLine,
+  familyFilesChips,
+  familyFilesIn,
+  whoOpens,
+  wholeProgramme,
+} from "./family-files.format";
 import { EVERY_FILE, INVOICE, MENU, OUR_LIST } from "./family-files.fixtures";
 
 const NOW = new Date("2026-12-22T06:30:00.000Z");
 
 describe("the words of a family's files (CP-38, D-339)", () => {
   it("say what an invoice asks for, and once it is paid that it is", () => {
-    expect(familyFileLine(INVOICE, NOW)).toBe("₹12,50,000, due 4 Jan");
+    expect(familyFileLine(INVOICE, NOW)).toBe("₹12,50,000, due 4 January");
     const paid = { ...INVOICE, asks: INVOICE.asks && { ...INVOICE.asks, isPaid: true } };
     expect(familyFileLine(paid, NOW)).toBe("₹12,50,000, paid");
   });
@@ -34,5 +40,13 @@ describe("the words of a family's files (CP-38, D-339)", () => {
       "Only you, Vikram Malhotra and AMPM can open these.",
     );
     expect(whoOpens([])).toBe("Only you and AMPM can open these.");
+  });
+
+  it("call the programme by how many functions there are", () => {
+    expect([1, 2, 4].map(wholeProgramme)).toEqual([
+      "The whole programme",
+      "Both functions",
+      "All four functions",
+    ]);
   });
 });

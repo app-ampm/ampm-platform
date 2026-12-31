@@ -110,21 +110,23 @@ describe("the family's programme (CP-22)", () => {
     },
   );
 
-  it("names AMPM's people under it at a desk", async () => {
-    mockWindow.width = 1440;
+  it("counts those that stand, and keeps them all for a calendar", async () => {
     await showTab();
-    expect(await screen.findByText("Runs your wedding")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "One function" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: /^Add to my calendar: the whole programme/ }),
+    ).toBeOnTheScreen();
   });
 
-  it("goes to the details and stays there when they are pressed again", async () => {
+  it("goes to the overview and stays there when they are pressed again", async () => {
     await showTab();
-    await fireEvent.press(await screen.findByRole("tab", { name: "Details" }));
+    await fireEvent.press(await screen.findByRole("tab", { name: "Overview" }));
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: "/portal/wedding/about",
       params: { wedding: OWN_WEDDING.id },
     });
     mockReplace.mockClear();
-    await fireEvent.press(screen.getByRole("tab", { name: "Programme" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Functions" }));
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -132,13 +134,14 @@ describe("the family's programme (CP-22)", () => {
     await showTab();
     const tabs = await screen.findAllByRole("tab");
     expect(tabs.map(({ props }) => props.accessibilityLabel)).toEqual([
-      "Programme",
+      "Overview",
+      "Functions",
       "Designs",
       "Vendors",
       "Budget",
       "Invitations",
+      "Requests",
       "Files",
-      "Details",
     ]);
     await fireEvent.press(screen.getByRole("tab", { name: "Vendors" }));
     expect(mockReplace).toHaveBeenCalledWith({
@@ -213,9 +216,9 @@ describe("one function of it (CP-23)", () => {
       await showFunction({
         [`${WEDDING}/designs`]: data({ items: [STAGE, COLOURS].map(listedDesign) }),
       });
-      await fireEvent.press(await screen.findByTestId(`family-design-${STAGE.id}`));
+      await fireEvent.press(await screen.findByTestId(`function-design-${STAGE.id}`));
       expect(mockPush).toHaveBeenCalledWith(familyDesignHref(OWN_WEDDING.id, STAGE.id));
-      expect(screen.queryByTestId(`family-design-${COLOURS.id}`)).toBeNull();
+      expect(screen.queryByTestId(`function-design-${COLOURS.id}`)).toBeNull();
     },
   );
 
@@ -233,7 +236,7 @@ describe("one function of it (CP-23)", () => {
       [`${WEDDING}/functions/${SANGEET.id}`]: () => failure("not_found", 404),
     });
     expect(await screen.findByText("This function isn’t here")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Open the programme" }));
+    await fireEvent.press(screen.getByRole("button", { name: "See all functions" }));
     expect(mockBack).toHaveBeenCalled();
   });
 });
@@ -251,7 +254,7 @@ describe("the sample wedding a demo looks around (AC-03.5, D-316)", () => {
       api(ME_DEMO, { [WEDDING]: data({ ...OWN_WEDDING_DETAIL, family: [] }) }),
     );
     expect(await screen.findByText("Runs your wedding")).toBeOnTheScreen();
-    for (const words of ["Tell AMPM", "Something changed, or isn’t right?", "AMPM-2027-014"]) {
+    for (const words of ["Something changed? Tell AMPM", "AMPM-2027-014"]) {
       expect(screen.queryByText(words)).toBeNull();
     }
     expect(screen.queryByTestId("own-wedding-family")).toBeNull();
@@ -263,7 +266,7 @@ describe("the sample wedding a demo looks around (AC-03.5, D-316)", () => {
 
   it("has no budget to open (D-326)", async () => {
     await showTab({}, ME_DEMO);
-    expect(await screen.findByText("Details")).toBeOnTheScreen();
+    expect(await screen.findByText("Overview")).toBeOnTheScreen();
     expect(screen.queryByText("Budget")).toBeNull();
     await screen.unmount();
     await showTab();

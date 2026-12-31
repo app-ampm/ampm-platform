@@ -14,7 +14,7 @@ export function HomeChatButton() {
   const canChat = useIsChatClient();
   const unread = useClientChatUnread();
   if (!canChat) return null;
-  const label = "Chat with AMPM";
+  const label = "Messages";
   return (
     <View>
       <Button

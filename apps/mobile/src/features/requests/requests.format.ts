@@ -1,5 +1,6 @@
 import {
-  formatShortDay,
+  capitalised,
+  formatNearDay,
   relativeDay,
   type ClientRequest,
   type ClientRequestMessage,
@@ -7,10 +8,10 @@ import {
   type ClientTeamMember,
   type RequestType,
 } from "@ampm/core";
-import type { StatusChipProps } from "@ampm/ui";
+import type { NumberedListItem } from "@ampm/ui";
 import type { Href } from "expo-router";
 
-import { functionLook, type FunctionLook } from "@/features/wedding-functions/function-look";
+import { kindLabel } from "./ask.format";
 
 /*
  * The words of what a family asks of AMPM (CP-36, CP-37, slice 2d): what it is called, where it stands and who
@@ -20,6 +21,12 @@ import { functionLook, type FunctionLook } from "@/features/wedding-functions/fu
 /** The page that lists them. */
 export const REQUESTS = "/portal/wedding/requests";
 export const NEW_REQUEST = "/portal/wedding/requests/new";
+
+/** The list from one of their weddings, whose other parts stand over it. */
+export const requestsHref = (weddingId: string): Href => ({
+  pathname: REQUESTS,
+  params: { wedding: weddingId },
+});
 
 export const requestHref = (id: string): Href => `/portal/wedding/requests/${id}`;
 
@@ -72,10 +79,10 @@ export const answererName = ({ takenBy }: Pick<ClientRequest, "takenBy">, lead: 
 const nameFor = ({ id, name }: { readonly id: string; readonly name: string }, readerId: string) =>
   id === readerId ? "You" : firstWord(name);
 
-/** "today", "yesterday", "5 Nov". */
+/** "today", "yesterday", "5 November". */
 export function dayWords(iso: string, now: Date): string {
   const day = relativeDay(iso, now);
-  return day === "Today" || day === "Yesterday" ? day.toLowerCase() : formatShortDay(iso, now);
+  return day === "Today" || day === "Yesterday" ? day.toLowerCase() : formatNearDay(iso, now);
 }
 
 type Standing = Pick<ClientRequest, "status" | "outcome" | "requestType">;
@@ -86,31 +93,33 @@ const standsAt = ({ status, outcome }: Pick<Standing, "status" | "outcome">) => 
   return outcome === "accepted" ? "implemented" : (outcome ?? "answered");
 };
 
-type Chip = Pick<StatusChipProps, "label" | "tone" | "icon">;
-
-const CHIPS: Readonly<Record<ReturnType<typeof standsAt>, Chip>> = {
-  submitted: { label: "Sent", tone: "warning" },
-  under_review: { label: "Being checked", tone: "info" },
-  clarification_requested: { label: "Needs your reply", tone: "danger", icon: "message" },
-  answered: { label: "Answered", tone: "success" },
-  accepted: { label: "Yes", tone: "success" },
-  implemented: { label: "Done", tone: "success" },
-  rejected: { label: "Not possible", tone: "neutral", icon: "x" },
-  withdrawn: { label: "Taken back", tone: "neutral", icon: "undo" },
+const STANDINGS: Readonly<Record<ReturnType<typeof standsAt>, string>> = {
+  submitted: "Sent",
+  under_review: "Being checked",
+  clarification_requested: "Needs your reply",
+  answered: "Answered",
+  accepted: "Yes",
+  implemented: "Done",
+  rejected: "Not possible",
+  withdrawn: "Taken back",
 };
 
 /**
- * Where a request stands, on a chip.
+ * Where a request stands, in a word or two.
  *
  * @example
- * requestChip({ status: "closed", outcome: "accepted" }); // { label: "Done", tone: "success" }
+ * standingLabel({ status: "closed", outcome: "accepted" }); // "Done"
  */
-export const requestChip = (request: Pick<Standing, "status" | "outcome">): Chip =>
-  CHIPS[standsAt(request)];
+export const standingLabel = (request: Pick<Standing, "status" | "outcome">): string =>
+  STANDINGS[standsAt(request)];
+
+/** Whether AMPM waits for the family to write back about it. */
+export const isWaitingForThem = ({ status }: Pick<ClientRequest, "status">): boolean =>
+  status === "clarification_requested";
 
 /** Where a request made of a chat's message stands, under that message. */
 export const chatRequestStanding = (status: ClientRequest["status"]): string =>
-  status === "closed" ? "Finished" : CHIPS[status].label;
+  status === "closed" ? "Finished" : STANDINGS[status];
 
 /** That AMPM wrote it down for them, and never who did; undefined for one they sent themselves. */
 export function writtenDown({
@@ -119,28 +128,6 @@ export function writtenDown({
 }: Pick<ClientRequest, "isWrittenByAmpm" | "isFromChat">): string | undefined {
   if (isFromChat) return "We wrote it down from the chat, so it doesn’t get lost.";
   return isWrittenByAmpm ? "We wrote it down for you." : undefined;
-}
-
-/** How far along it is, a part a step; null for one that came to nothing. */
-export function requestSteps(
-  request: Standing,
-): { readonly steps: number; readonly done: number } | null {
-  const steps = request.requestType === "change_request" ? 4 : 3;
-  switch (standsAt(request)) {
-    case "submitted":
-      return { steps, done: 1 };
-    case "under_review":
-    case "clarification_requested":
-      return { steps, done: 2 };
-    case "answered":
-    case "accepted":
-      return { steps, done: 3 };
-    case "implemented":
-      return { steps, done: steps };
-    case "rejected":
-    case "withdrawn":
-      return null;
-  }
 }
 
 /** Where it stands, in a sentence or two, for the page of one. `who` answers it, by first name. */
@@ -170,30 +157,6 @@ export function requestNews(request: ClientRequest, who: string, readerId: strin
   }
 }
 
-/** "You, 5 Nov"; on a phone the day alone, when it is the reader's own. */
-export const askedLine = (request: ClientRequest, readerId: string, now: Date): string =>
-  `${nameFor(request.askedBy, readerId)}, ${dayWords(request.askedAt, now)}`;
-
-/** The same where there is little room: the reader knows their own. */
-export const shortAskedLine = (request: ClientRequest, readerId: string, now: Date): string =>
-  request.askedBy.id === readerId
-    ? dayWords(request.askedAt, now)
-    : askedLine(request, readerId, now);
-
-const DOING: Partial<Record<ClientRequest["status"], string>> = {
-  under_review: "is checking it",
-  clarification_requested: "asked you something",
-  accepted: "is seeing to it",
-};
-
-/** Under a title at a desk: who asked and when, then who has it, while someone does. */
-export function requestLine(request: ClientRequest, readerId: string, now: Date): string {
-  const asked = askedLine(request, readerId, now);
-  const doing = DOING[request.status];
-  if (!request.takenBy || !doing) return asked;
-  return `${asked}. ${firstWord(request.takenBy.name)} ${doing}`;
-}
-
 const TOPICS = { hotel: "The hotel", guests: "Guests", money: "Money" } as const;
 
 /** What it is about: a function by its name, "Guests"; null when they named nothing. */
@@ -203,21 +166,85 @@ export const aboutWords = ({
 }: Pick<ClientRequest, "topic" | "function">): string | null =>
   fn?.name ?? (topic ? TOPICS[topic] : null);
 
-/** "Request 31, Sangeet". */
-export function requestNumber(request: ClientRequest): string {
-  const about = aboutWords(request);
-  return `Request ${request.number}${about ? `, ${about}` : ""}`;
+const TOPIC_IN_WORDS = { hotel: "the hotel", guests: "the guests", money: "the money" } as const;
+
+/** Under its name on its own page: "Request 31, about Sangeet", "Request 29, about the hotel", "Request 12". */
+export function requestNumber({
+  number,
+  topic,
+  function: fn,
+}: Pick<ClientRequest, "number" | "topic" | "function">): string {
+  const about = fn?.name ?? (topic ? TOPIC_IN_WORDS[topic] : null);
+  return `Request ${number}${about ? `, about ${about}` : ""}`;
 }
 
-/** The card at the top of its page on a phone: its function's own, or the plain raised one. */
-export const requestTone = ({
-  function: fn,
-}: Pick<ClientRequest, "function">): FunctionLook["tone"] =>
-  fn ? functionLook({ key: fn.typeKey }).tone : "peacock";
+const DOING: Partial<Record<ClientRequest["status"], string>> = {
+  clarification_requested: "asked you something",
+  accepted: "is seeing to it",
+};
+
+/**
+ * Under its name in the list: what it is about, or else what kind it is, and what AMPM says of it.
+ *
+ * @example
+ * requestLine(request); // "Sangeet. Ritu asked you something"
+ */
+export function requestLine(request: ClientRequest): string {
+  const { takenBy, status, requestType } = request;
+  const about = aboutWords(request) ?? kindLabel(requestType);
+  const doing = takenBy && DOING[status];
+  return doing ? `${about}. ${firstWord(takenBy.name)} ${doing}` : about;
+}
+
+/** At the end of its row: who has it, or where it stands; "Answer this" while AMPM waits for the family. */
+export function rowStanding(request: ClientRequest): string {
+  if (isWaitingForThem(request)) return "Answer this";
+  return request.status === "under_review" && request.takenBy
+    ? `With ${firstWord(request.takenBy.name)}`
+    : standingLabel(request);
+}
+
+/** Under that while it is open: "Asked today", "Kabir, 18 December". */
+export const askedLine = (request: ClientRequest, readerId: string, now: Date): string =>
+  request.askedBy.id === readerId
+    ? `Asked ${dayWords(request.askedAt, now)}`
+    : `${firstWord(request.askedBy.name)}, ${dayWords(request.askedAt, now)}`;
+
+/** The day it was settled: "22 December", "Yesterday". */
+export const settledLine = ({ statusSince }: Pick<ClientRequest, "statusSince">, now: Date) =>
+  capitalised(dayWords(statusSince, now));
+
+/** Whoever at AMPM has it; the team until someone does. */
+const stepTitle = (request: ClientRequest): string => {
+  if (request.status === "submitted") return "With your AMPM team";
+  return request.status === "under_review" && request.takenBy
+    ? `With ${request.takenBy.name}`
+    : standingLabel(request);
+};
+
+/**
+ * How far it has come, in order (ARequest's "Where it stands"): who asked and when, then where it is now. What comes
+ * after that nobody can promise, so nothing says it.
+ *
+ *   <NumberedList items={standingSteps(request, "Ritu", readerId, new Date())} />
+ */
+export function standingSteps(
+  request: ClientRequest,
+  who: string,
+  readerId: string,
+  now: Date,
+): readonly NumberedListItem[] {
+  const { askedBy, askedAt } = request;
+  const by = askedBy.id === readerId ? "you" : firstWord(askedBy.name);
+  return [
+    { key: "asked", title: "Asked", detail: `${capitalised(dayWords(askedAt, now))}, by ${by}` },
+    { key: "now", title: stepTitle(request), detail: requestNews(request, who, readerId) },
+  ];
+}
 
 type Line = Pick<ClientRequestMessage, "author" | "createdAt">;
 
-/** Under a bubble: "You, 5 Nov", "Ritu, today". */
+/** Under a bubble: "You, 5 November", "Ritu, today". */
 export const lineMeta = ({ author, createdAt }: Line, readerId: string, now: Date): string =>
   `${nameFor(author, readerId)}, ${dayWords(createdAt, now)}`;
 

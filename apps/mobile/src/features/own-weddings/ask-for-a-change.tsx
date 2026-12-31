@@ -28,8 +28,7 @@ export function AskForAChange({ projectId, fn, className }: AskForAChangeProps) 
     return null;
   return (
     <Button
-      variant="paper"
-      icon="message"
+      variant="secondary"
       {...link(askHref({ weddingId: projectId, functionId: fn.id, kind }))}
       className={className}
       testID="function-ask"

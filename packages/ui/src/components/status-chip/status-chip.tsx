@@ -31,7 +31,7 @@ export interface StatusChipProps extends Omit<ViewProps, "children"> {
 /** The icon a tone takes when the caller names none; a plain fact has one only when one fits. */
 const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
   success: "check",
-  warning: "clock",
+  warning: "alert-circle",
   danger: "alert-triangle",
   neutral: "history",
   info: null,

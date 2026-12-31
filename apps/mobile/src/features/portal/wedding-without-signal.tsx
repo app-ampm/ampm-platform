@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 
 import { useClientFunctions } from "@ampm/api-client";
 import { listInWords, type ClientWeddingView } from "@ampm/core";
-import { Card, Screen, ScreenHeader, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Screen, ScreenHeader, SectionError, Skeleton, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { useWaitingApprovals } from "@/features/approvals/use-waiting-approvals";
 import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { useShownGuests } from "@/features/family-guests/use-shown-guests";
@@ -35,7 +37,7 @@ function useKeptWords(projectId: string): string {
 
 function KeptFunctions({ projectId }: { readonly projectId: string }) {
   const functions = useClientFunctions(projectId);
-  if (functions.isPending) return <Skeleton className="h-96 w-full rounded-xl" />;
+  if (functions.isPending) return <Skeleton className="h-96 w-full rounded-md" />;
   if (functions.isError) {
     return (
       <SectionError
@@ -47,18 +49,16 @@ function KeptFunctions({ projectId }: { readonly projectId: string }) {
   }
   const standing = standingFunctions(functions.data.items);
   if (standing.length === 0) {
-    return (
-      <Card testID="functions-none">
-        <Text tone="muted">Your functions show here once their days are set.</Text>
-      </Card>
-    );
+    return <Text testID="functions-none">Your functions show here once their days are set.</Text>;
   }
   return (
-    <Stack gap={2.5} role="list" testID="kept-functions">
-      {standing.map((fn) => (
-        <KeptFunctionCard key={fn.id} projectId={projectId} fn={fn} />
-      ))}
-    </Stack>
+    <View testID="kept-functions">
+      <RowList>
+        {standing.map((fn) => (
+          <KeptFunctionCard key={fn.id} projectId={projectId} fn={fn} />
+        ))}
+      </RowList>
+    </View>
   );
 }
 
@@ -80,7 +80,7 @@ export function WeddingWithoutSignal({ wedding, choice, tabBar }: WeddingWithout
   const kept = useKeptWords(wedding.id);
   return (
     <Screen
-      width="split"
+      width="wide"
       tabBar={tabBar}
       header={<ScreenHeader size="display" title="Your wedding still opens" subtitle={kept} />}
       testID="wedding-without-signal"
@@ -88,7 +88,7 @@ export function WeddingWithoutSignal({ wedding, choice, tabBar }: WeddingWithout
       {choice}
       <WeddingStopNote stop={stop} />
       <KeptFunctions projectId={wedding.id} />
-      <Text tone="muted">
+      <Text className="text-md">
         Approving and paying need a signal, so they can’t happen by accident.
       </Text>
     </Screen>

@@ -25,12 +25,13 @@ export function RequestWithdraw({ request }: { readonly request: ClientRequestDe
   return (
     <>
       <Button
-        variant="secondary"
-        fullWidth
+        variant="link"
+        size="sm"
         onPress={() => setIsAsking(true)}
+        className="self-start"
         testID="request-withdraw"
       >
-        Take the request back
+        Take this request back
       </Button>
       <ConfirmSheet
         open={isAsking}

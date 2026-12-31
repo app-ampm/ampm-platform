@@ -13,15 +13,13 @@ export function GetStatement({ projectId }: { readonly projectId: string }) {
   const open = useOpenLink(link.isPending, (callbacks) => link.mutate(undefined, callbacks));
   return (
     <Button
-      variant="secondary"
-      size="sm"
-      icon="download"
+      variant="link"
       loading={link.isPending}
       onPress={open}
-      accessibilityLabel="Get a statement, as a PDF"
+      accessibilityLabel="Download the statement, as a PDF"
       testID="budget-statement"
     >
-      Get a statement
+      Download the statement
     </Button>
   );
 }

@@ -46,7 +46,7 @@ export function ChatCard() {
     <Card padding="none" className="px-5 py-1 md:px-8" testID="home-links">
       <ListItem
         tone="plain"
-        title="Chat with AMPM"
+        title="Messages"
         subtitle={waiting > 0 ? "We replied" : "Ask a quick question"}
         leading={<Icon name="message" />}
         trailing={<Badge count={waiting} />}

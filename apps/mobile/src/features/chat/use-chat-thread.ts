@@ -56,3 +56,5 @@ export function useChatThread(conversationId: string) {
     close,
   };
 }
+
+export type ChatThread = ReturnType<typeof useChatThread>;

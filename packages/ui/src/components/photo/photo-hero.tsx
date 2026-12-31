@@ -40,6 +40,7 @@ export function PhotoHero({
   ...rest
 }: PhotoHeroProps) {
   const { isPhone } = useBreakpoint();
+  const name = fade ?? (isPhone ? "phone" : "page");
   return (
     <View className={cn("justify-between gap-16 overflow-hidden", className)} {...rest}>
       {/* Absolute, both of them: the picture and its fade lie behind the words. */}
@@ -48,7 +49,8 @@ export function PhotoHero({
       ) : (
         <View className="absolute inset-0 bg-surface-inset">{photo.picture}</View>
       )}
-      <PhotoFade name={fade ?? (isPhone ? "phone" : "page")} side={!isPhone} />
+      {/* A card's few words stand at its foot, so its left stays as light as the rest of it. */}
+      <PhotoFade name={name} side={!isPhone && name !== "card"} />
       <View>{top}</View>
       <View>{children}</View>
     </View>

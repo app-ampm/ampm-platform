@@ -6,6 +6,8 @@ import { Button, Checkbox, ConfirmSheet, Input, NumberedList, Text } from "@ampm
 
 import { useKeptFlag, useKeptText } from "@/lib/kept-state";
 
+import { CHANGES_BUTTON, type AnswerLook } from "./answer-look";
+
 /** One of the usual things to change, to tick: "A lower price". */
 export interface ChangeChoice {
   readonly key: string;
@@ -26,6 +28,7 @@ export interface AskForChangesProps {
   readonly isSending: boolean;
   /** Sends what they wrote; `onDone` once AMPM has it. */
   readonly onSend: (changes: string, onDone: () => void) => void;
+  readonly look?: AnswerLook | undefined;
   /** Begins the test ids: `proposal` for `proposal-changes`. */
   readonly testID: string;
 }
@@ -124,18 +127,13 @@ function Next({ next }: { readonly next: readonly string[] }) {
  *   <AskForChanges recordId={proposal.id} description="We take it up with the hotel…" … testID="proposal" />
  */
 export function AskForChanges(props: AskForChangesProps) {
-  const { description, placeholder, choices, next, isSending, testID } = props;
+  const { description, placeholder, choices, next, isSending, look = "row", testID } = props;
   const changes = useChanges(props);
+  const { short = "Ask for changes", ...button } = CHANGES_BUTTON[look];
   return (
     <>
-      <Button
-        variant="secondary"
-        loading={isSending}
-        onPress={changes.open}
-        className="flex-auto"
-        testID={`${testID}-changes`}
-      >
-        Ask for changes
+      <Button {...button} loading={isSending} onPress={changes.open} testID={`${testID}-changes`}>
+        {short}
       </Button>
       <ConfirmSheet
         open={changes.isAsking}

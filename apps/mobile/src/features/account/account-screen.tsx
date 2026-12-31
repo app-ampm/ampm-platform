@@ -41,7 +41,7 @@ function WhatsNew() {
       {...link("/account/notifications")}
       testID="account-notices"
     >
-      {unread > 0 ? `What’s new, ${unread}` : "What’s new"}
+      {unread > 0 ? `Notifications, ${unread}` : "Notifications"}
     </Button>
   );
 }

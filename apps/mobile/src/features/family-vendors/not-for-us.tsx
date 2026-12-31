@@ -1,3 +1,4 @@
+import type { AnswerLook } from "@/features/approvals/answer-look";
 import { SayNo } from "@/features/approvals/say-no";
 
 import type { Offer } from "./family-works";
@@ -14,16 +15,16 @@ export const NO_TO_VENDOR = {
 export interface NotForUsProps {
   readonly projectId: string;
   readonly offer: Offer;
-  /** Told once they are off the list. */
-  readonly onGone?: (() => void) | undefined;
+  /** In words alone unless it says otherwise. */
+  readonly look?: AnswerLook | undefined;
 }
 
 /**
- * Saying no to one vendor, with why if they like (App-Vendors).
+ * Saying no to one vendor, with why if they like (AVendors2).
  *
  *   <NotForUs projectId={wedding.id} offer={offer} />
  */
-export function NotForUs({ projectId, offer, onGone }: NotForUsProps) {
+export function NotForUs({ projectId, offer, look = "stack" }: NotForUsProps) {
   const { decline, isDeclining } = useVendorChoice(projectId, offer);
   const { id, vendor } = offer.option;
   return (
@@ -33,12 +34,8 @@ export function NotForUs({ projectId, offer, onGone }: NotForUsProps) {
       title={`Say no to ${vendor.name}?`}
       {...NO_TO_VENDOR}
       isSending={isDeclining}
-      onSend={(onDone, why) =>
-        decline(() => {
-          onDone();
-          onGone?.();
-        }, why)
-      }
+      onSend={decline}
+      look={look}
       testID="vendor"
     />
   );

@@ -1,26 +1,26 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { useClientHouseholds } from "@ampm/api-client";
 import type { ClientHousehold } from "@ampm/core";
 import {
-  DataTable,
+  FilterChip,
+  Icon,
+  ListItem,
   LoadMore,
+  Row,
+  Section,
   SectionError,
-  SegmentedControl,
   Skeleton,
-  Stack,
-  StatusChip,
   Text,
-  type DataTableColumn,
 } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { SearchField } from "@/components/search-field";
 import { NeedsSignal } from "@/features/day-phone/needs-signal";
 import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
-import { SIDE_WORDS } from "@/features/guests/guests.format";
 
 import {
+  householdLine,
   householdSpoken,
   noHouseholds,
   REPLY_CHIPS,
@@ -28,30 +28,32 @@ import {
   type ReplyPick,
 } from "./family-guests.format";
 import { HouseholdSheet } from "./household-sheet";
+import { StatusMark } from "@/components/status-mark";
 
-const COLUMNS: readonly DataTableColumn<ClientHousehold>[] = [
-  {
-    key: "household",
-    header: "Household",
-    width: 116,
-    grow: true,
-    render: ({ name, side }) => (
-      <Stack gap={0}>
-        <Text weight="extrabold">{name}</Text>
-        <Text tone="muted" className="text-md">
-          {SIDE_WORDS[side].long}
-        </Text>
-      </Stack>
-    ),
-  },
-  { key: "people", header: "People", width: 76, render: ({ people }) => <Text>{people}</Text> },
-  {
-    key: "reply",
-    header: "Reply",
-    width: 124,
-    render: ({ reply }) => <StatusChip {...REPLY_CHIPS[reply]} size="sm" />,
-  },
-];
+interface HouseholdRowProps {
+  readonly household: ClientHousehold;
+  readonly onOpen: (household: ClientHousehold) => void;
+}
+
+function HouseholdRow({ household, onOpen }: HouseholdRowProps) {
+  return (
+    <ListItem
+      tone="plain"
+      title={household.name}
+      titleLines={2}
+      subtitle={householdLine(household)}
+      trailing={
+        <Row gap={4} align="center">
+          <StatusMark {...REPLY_CHIPS[household.reply]} />
+          <Icon name="arrow-right" size="sm" tone="accent" />
+        </Row>
+      }
+      onPress={() => onOpen(household)}
+      accessibilityLabel={householdSpoken(household)}
+      testID={`household-${household.id}`}
+    />
+  );
+}
 
 interface HouseholdRowsProps {
   readonly households: ReturnType<typeof useClientHouseholds>;
@@ -63,21 +65,15 @@ interface HouseholdRowsProps {
 function HouseholdRows({ households, none, onOpen }: HouseholdRowsProps) {
   const { items, isPending, isError, error, refetch } = households;
   if (isError) return <SectionError title="Your households" error={error} onRetry={refetch} />;
-  if (isPending) return <Skeleton className="h-64 w-full" testID="households-loading" />;
+  if (isPending) return <Skeleton className="h-64 w-full rounded-md" testID="households-loading" />;
   if (items.length === 0) return <Text tone="muted">{none}</Text>;
   return (
     <>
-      <DataTable
-        // Three narrow columns, which a phone has room for.
-        stackBelow={false}
-        columns={COLUMNS}
-        rows={items}
-        keyExtractor={({ id }) => id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={householdSpoken}
-        className="-mx-3 lg:-mx-3.5"
-        testID="households"
-      />
+      <RowList>
+        {items.map((household) => (
+          <HouseholdRow key={household.id} household={household} onOpen={onOpen} />
+        ))}
+      </RowList>
       <LoadMore
         hasMore={households.hasMore}
         loading={households.isLoadingMore}
@@ -90,8 +86,27 @@ function HouseholdRows({ households, none, onOpen }: HouseholdRowsProps) {
   );
 }
 
+interface PicksProps {
+  readonly pick: ReplyPick;
+  readonly onPick: (pick: ReplyPick) => void;
+}
+
+const Picks = ({ pick, onPick }: PicksProps) => (
+  <Row gap={2} wrap role="group" aria-label="Which households" testID="households-reply">
+    {REPLY_PICKS.map(({ value, label }) => (
+      <FilterChip
+        key={value}
+        label={label}
+        selected={value === pick}
+        onPress={() => onPick(value)}
+        testID={`households-reply-${value}`}
+      />
+    ))}
+  </Row>
+);
+
 /**
- * Every household invited to the wedding, and where it stands (CP-31, Portal-Guests); each opens on who is in it and what
+ * Every household invited to the wedding, and where it stands (CP-31, AGuestList); each opens on who is in it and what
  * they said (CP-32).
  *
  *   <HouseholdsCard projectId={wedding.id} />
@@ -104,26 +119,15 @@ export function HouseholdsCard({ projectId }: { readonly projectId: string }) {
     ...(search ? { search } : {}),
     ...(pick === "all" ? {} : { reply: pick }),
   });
-  const onPick = useCallback((value: string) => {
-    const found = REPLY_PICKS.find((each) => each.value === value);
-    if (found) setPick(found.value);
-  }, []);
   // Who is in each is never kept on a phone (D-417).
   const isMissing = useIsCutOff() && households.items.length === 0;
   if (isMissing) return <NeedsSignal>Who is in each household needs a signal.</NeedsSignal>;
   return (
-    <Panel title="Households" testID="households-card">
+    <Section title="Your households" titleClassName="lg:text-3xl" testID="households-card">
       <SearchField label="Search households" hint="A family or a name" onSearch={setSearch} />
-      <SegmentedControl
-        fullWidth
-        accessibilityLabel="Which households"
-        options={REPLY_PICKS}
-        value={pick}
-        onChange={onPick}
-        testID="households-reply"
-      />
+      <Picks pick={pick} onPick={setPick} />
       <HouseholdRows households={households} none={noHouseholds(search, pick)} onOpen={setOpened} />
       <HouseholdSheet projectId={projectId} household={opened} onClose={() => setOpened(null)} />
-    </Panel>
+    </Section>
   );
 }

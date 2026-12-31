@@ -97,6 +97,7 @@ export * from "./components/stat";
 export * from "./components/avatar";
 export * from "./components/money-text";
 export * from "./components/photo";
+export * from "./components/budget-rooms";
 export * from "./components/venue-scale";
 export * from "./components/fact-list";
 export * from "./components/numbered-list";

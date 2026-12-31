@@ -47,7 +47,7 @@ describe("where a saved hotel stands", () => {
   });
 
   it("marks a proposal that waits in gold, with the day to decide by, and never as done", () => {
-    const gold = { label: "Proposal", tone: "danger", icon: "clock" };
+    const gold = { label: "Proposal", tone: "danger", icon: "alert-circle" };
     expect(savedStatus(waitsUntil("2027-01-05"), NOW)).toEqual({
       chip: gold,
       line: "They have your dates. Read the proposal and decide by 5\u00A0January.",

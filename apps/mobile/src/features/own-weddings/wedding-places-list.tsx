@@ -1,9 +1,9 @@
 import { View } from "react-native";
 
 import type { ClientWeddingDetail } from "@ampm/core";
-import { Icon, ListItem, PhotoPanel, Text } from "@ampm/ui";
+import { Icon, ListItem, PhotoPanel, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { hotelRoleLabel } from "@/features/weddings/wedding-places.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -20,8 +20,8 @@ function HotelRow({ hotel }: { readonly hotel: HotelOf }) {
       title={name}
       titleLines={2}
       subtitle={`${hotelRoleLabel(role)}, ${destinationName}`}
-      leading={<PhotoPanel name={name} isSmall className="h-14 w-16 rounded" />}
-      showChevron
+      leading={<PhotoPanel name={name} isSmall className="h-13 w-16 rounded md:h-15.5 md:w-21" />}
+      trailing={<Icon name="arrow-right" size="sm" tone="accent" />}
       {...link({ pathname: "/hotels/[id]", params: { id } })}
       testID={`own-wedding-hotel-${id}`}
     />
@@ -37,8 +37,8 @@ function VenueRow({ venue }: { readonly venue: VenueOf }) {
       titleLines={2}
       subtitle={venue.address ?? "Outside the hotel"}
       leading={
-        <View className="h-14 w-16 items-center justify-center rounded bg-surface-elevated">
-          <Icon name="map-pin" />
+        <View className="h-13 w-16 items-center justify-center rounded bg-surface-inset md:h-15.5 md:w-21">
+          <Icon name="map-pin" tone="accent" />
         </View>
       }
       testID={`own-wedding-venue-${venue.id}`}
@@ -53,18 +53,19 @@ function VenueRow({ venue }: { readonly venue: VenueOf }) {
 export function WeddingPlacesList({ wedding }: { readonly wedding: ClientWeddingDetail }) {
   const { hotels, venues } = wedding;
   return (
-    <Panel title="Where it happens" testID="own-wedding-places">
+    <Section title="Where it happens" testID="own-wedding-places">
       {hotels.length + venues.length === 0 ? (
         <Text tone="muted">The hotel shows here once it’s settled.</Text>
-      ) : null}
-      <View>
-        {hotels.map((hotel) => (
-          <HotelRow key={hotel.id} hotel={hotel} />
-        ))}
-        {venues.map((venue) => (
-          <VenueRow key={venue.id} venue={venue} />
-        ))}
-      </View>
-    </Panel>
+      ) : (
+        <RowList>
+          {hotels.map((hotel) => (
+            <HotelRow key={hotel.id} hotel={hotel} />
+          ))}
+          {venues.map((venue) => (
+            <VenueRow key={venue.id} venue={venue} />
+          ))}
+        </RowList>
+      )}
+    </Section>
   );
 }

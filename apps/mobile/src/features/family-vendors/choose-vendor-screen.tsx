@@ -1,55 +1,48 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { EmptyState, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
+import { EmptyState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
-import { BackLink } from "@/components/back-link";
 import { KeepState } from "@/lib/kept-state";
 import { useBackTo } from "@/navigation/use-back-to";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { OwnWeddingError } from "../own-weddings/own-wedding-error";
+import { OwnWeddingTabs } from "../own-weddings/own-wedding-tabs";
 import { familyVendorsHref } from "../own-weddings/own-wedding.format";
 import { useWeddingStops } from "../own-weddings/use-wedding-stops";
 import { WeddingStopNote } from "../own-weddings/wedding-stop-note";
 import { ChosenVendor } from "./chosen-vendor";
 import { CompareVendors } from "./compare-vendors";
-import { chooseBy, chooseTitle, forLine, VENDOR_NOT_HERE, workLine } from "./family-vendors.format";
+import { chooseTitle, forLine, VENDOR_NOT_HERE } from "./family-vendors.format";
 import type { FamilyWork } from "./family-works";
 import { LookingAgain } from "./looking-again";
 import { useFamilyWorks } from "./use-family-works";
 import { VendorsLoading } from "./vendors-loading";
+import { chooseLine } from "./vendors-page.format";
 
 interface HeaderProps {
+  readonly projectId: string;
   readonly work: FamilyWork | undefined;
-  readonly onBack: () => void;
 }
 
-function Header({ work, onBack }: HeaderProps) {
-  const { isWide } = useWindowClass();
+/** The question and by when to answer it, over the parts of the wedding. */
+function Header({ projectId, work }: HeaderProps) {
+  const back = useBackTo(familyVendorsHref(projectId));
+  const now = new Date();
   const isChoosing = work?.standing === "choose";
-  const by = isChoosing ? chooseBy(work, new Date()) : null;
-  const line = work ? workLine(work) : undefined;
-  if (!isWide)
-    return (
-      <ScreenHeader
-        title={isChoosing ? "Choose one" : (work?.category.name ?? "Your vendors")}
-        subtitle={by ? `${line}. ${by}` : line}
-        onBack={onBack}
-        backLabel="Back to your vendors"
-      />
-    );
+  const about = work && (isChoosing ? chooseLine(work, now) : `${forLine(work, now)}.`);
   return (
-    <Stack gap={2}>
-      <BackLink label="Vendors" onPress={onBack} testID="choose-vendor-back" />
+    <Stack gap={4} className="md:pb-2 lg:gap-6 lg:pb-4">
       <ScreenHeader
         size="display"
         title={isChoosing ? chooseTitle(work) : (work?.category.name ?? "Your vendors")}
-        subtitle={work ? forLine(work, new Date()) : undefined}
-        actions={
-          by ? <StatusChip label={by} tone="danger" icon="clock" testID="choose-by" /> : undefined
-        }
+        subtitle={about}
+        onBack={back}
+        backLabel="All vendors"
       />
+      {projectId ? (
+        <OwnWeddingTabs projectId={projectId} section="vendors" onReselect={back} />
+      ) : null}
     </Stack>
   );
 }
@@ -73,15 +66,13 @@ export interface ChooseVendorScreenProps {
 }
 
 /**
- * Choosing for one kind of work at `/portal/wedding/vendors/choose` (CP-26, Portal-Vendor and App-VendorPick, D-333):
- * those sent for it side by side, each with its price where AMPM has shared one. Once it is settled it shows who was
- * chosen.
+ * Choosing for one kind of work at `/portal/wedding/vendors/choose` (CP-26, AVendors2, D-333): those sent for it side by
+ * side, each with its price and what is in it where AMPM has shared one. Once it is settled it shows who was chosen.
  *
  *   <ChooseVendorScreen projectId={wedding.id} workKey={work} tabBar={<AppTabBar />} />
  */
 export function ChooseVendorScreen({ projectId, workKey, tabBar }: ChooseVendorScreenProps) {
   const router = useRouter();
-  const onBack = useBackTo(familyVendorsHref(projectId));
   const stop = useWeddingStops()(projectId);
   const { works, error, refetch } = useFamilyWorks(projectId);
   const work = works?.find(({ key }) => key === workKey);
@@ -90,7 +81,7 @@ export function ChooseVendorScreen({ projectId, workKey, tabBar }: ChooseVendorS
     <Screen
       width="split"
       tabBar={tabBar}
-      header={<Header work={work} onBack={onBack} />}
+      header={<Header projectId={projectId} work={work} />}
       testID="choose-vendor-screen"
     >
       {!works ? (

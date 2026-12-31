@@ -49,7 +49,7 @@ async function show(option: ClientVendorOption, shown: VendorsShown = {}) {
   const api = familyVendorsApi({ options: [option], ...shown });
   await renderWithApi(<WeddingVendorScreen optionId={option.id} />, api.fetch);
   // The work and what is said are read once the vendor is there, so a test begins with them in place.
-  await screen.findByTestId("vendor-about");
+  await screen.findByTestId("vendor-gets");
   await waitFor(() => expect(screen.queryAllByTestId(/-loading$/)).toEqual([]));
   return api;
 }
@@ -74,7 +74,7 @@ describe("who they are and what they cost", () => {
     await show(LUMEN);
     expect(await screen.findByRole("header", { name: "Lumen and Lace" })).toBeOnTheScreen();
     for (const text of [
-      "Photography, the whole wedding",
+      "Photography, the whole wedding. Our pick for you.",
       "Quiet photographs in daylight.",
       "Two photographers for every function.",
       "From Jaipur. They cover: Rajasthan.",
@@ -249,7 +249,7 @@ describe("before there is a price", () => {
     expect(screen.getByTestId("vendor-decline")).toBeOnTheScreen();
     await press("vendor-shortlist");
     expect(
-      await screen.findByText(/^You put them on your shortlist on 21.Dec\.$/),
+      await screen.findByText(/^You put them on your shortlist on 21.December\.$/),
     ).toBeOnTheScreen();
     expect(sent).toHaveLength(1);
     expect(screen.queryByTestId("vendor-shortlist")).toBeNull();
@@ -267,11 +267,11 @@ describe("what became of it", () => {
     const earlier = settledPrice(LUMEN_PRICE, "changes_asked", "With an album");
     const agreed = settledPrice({ ...LUMEN_PRICE, id: MARIGOLD_PRICE.id }, "accepted");
     await show(CHOSEN, { prices: [{ ...agreed, versionNumber: 2 }, earlier] });
-    expect(await screen.findByText(/^Agreed on 21.Dec\.$/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Agreed on 21.December\.$/)).toBeOnTheScreen();
     expect(screen.getByText("Earlier prices")).toBeOnTheScreen();
-    expect(screen.getByText(/^You asked for changes on 21.Dec\.$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^You asked for changes on 21.December\.$/)).toBeOnTheScreen();
     expect(screen.getByText("“With an album”")).toBeOnTheScreen();
-    expect(screen.getByText(/^You chose them on 21.Dec\.$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^You chose them on 21.December\.$/)).toBeOnTheScreen();
   });
 
   it("only reads once they said no, with why", async () => {

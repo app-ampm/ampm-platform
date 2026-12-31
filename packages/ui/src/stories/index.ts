@@ -21,6 +21,7 @@ import { stories as functionBar } from "../components/function-bar/function-bar.
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
 import { stories as photo } from "../components/photo/photo.stories";
+import { stories as budgetRooms } from "../components/budget-rooms/budget-rooms.stories";
 import { stories as venueScale } from "../components/venue-scale/venue-scale.stories";
 import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
 import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
@@ -124,6 +125,7 @@ export const allStories: readonly StoryModule[] = [
   foodMark,
   functionBar,
   photo,
+  budgetRooms,
   venueScale,
   image,
   pinnedPicture,

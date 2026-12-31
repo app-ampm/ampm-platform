@@ -45,8 +45,9 @@ it("says how many rooms are given out, and of which kind", async () => {
   await show();
   const card = within(await screen.findByTestId("family-rooms"));
   expect(card.getByRole("header", { name: "Rooms" })).toBeOnTheScreen();
-  expect(card.getByLabelText("5 rooms given out")).toBeOnTheScreen();
-  expect(card.getByLabelText("42 rooms left")).toBeOnTheScreen();
+  expect(
+    card.getByText("5 of 47 given out, to 9 people. 2 of them are children."),
+  ).toBeOnTheScreen();
   expect(card.getByLabelText("Heritage room: 2 of 35 given out")).toBeOnTheScreen();
   expect(card.getByText(/^93 people have no room yet/)).toBeOnTheScreen();
 });
@@ -63,7 +64,7 @@ it("has a household's room, its people and nights on its sheet", async () => {
   const sheet = await openKapoors();
   expect(await sheet.findByText("They have a room")).toBeOnTheScreen();
   expect(
-    sheet.getByLabelText(/^Lake-view suite, The Lake Pavilion: Meera Kapoor, Rohan Kapoor/),
+    sheet.getByLabelText(/^Lake-view suite, The Lake Pavilion: Meera Kapoor and Rohan Kapoor/),
   ).toBeOnTheScreen();
 });
 

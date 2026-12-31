@@ -13,7 +13,6 @@ import {
   familyInvitationsApi,
   INVITATIONS_PATH,
   SAVE_THE_DATE,
-  SUITE,
   type InvitationsShown,
 } from "./family-invitations.fixtures";
 
@@ -46,35 +45,26 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-it("has a card for each on a phone, which opens it", async () => {
-  await show();
-  const title = "One to decide and one settled";
-  expect(await screen.findByRole("header", { name: title })).toBeOnTheScreen();
-  const suite = within(screen.getByTestId(`family-invitation-${SUITE.id}`));
-  expect(suite.getByText("WhatsApp and printed cards.")).toBeOnTheScreen();
-  expect(suite.getByText(/^By 29.December$/)).toBeOnTheScreen();
-  expect(screen.getByRole("tab", { name: "Invitations" })).toBeSelected();
-  await fireEvent.press(screen.getByTestId(`family-invitation-${SAVE_THE_DATE.id}`));
-  expect(mockPush).toHaveBeenCalledWith(familyInvitationHref(OWN_WEDDING.id, SAVE_THE_DATE.id));
-});
-
-describe("at a desk (Portal-Invites)", () => {
+describe.each([390, 1280])("the invitations of a wedding (AInvites), at %i wide", (width) => {
   beforeEach(() => {
-    mockWindow.width = 1280;
+    mockWindow.width = width;
   });
 
-  it("has the first of them whole, to answer where it stands", async () => {
+  it("have the first of them whole, to answer where it stands", async () => {
     const { sent } = await show();
-    const paper = within(await screen.findByTestId("invitation-paper"));
-    expect(paper.getByText(BRIDE_WORDS)).toBeOnTheScreen();
-    await fireEvent.press(paper.getByRole("button", { name: "Approve the suite" }));
+    expect(await screen.findByRole("header", { name: "Invitations" })).toBeOnTheScreen();
+    expect(await screen.findByText(/^One to decide and one settled\. Nothing/)).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Invitations" })).toBeSelected();
+    expect(await screen.findByText(BRIDE_WORDS)).toBeOnTheScreen();
+    const asked = within(screen.getByTestId("invitation-asked"));
+    await fireEvent.press(asked.getByRole("button", { name: "Approve the suite" }));
     expect(await screen.findByText(/nothing goes to your guests yet/)).toBeOnTheScreen();
     expect(sent).toEqual([]);
     await fireEvent.press(screen.getByTestId("invitation-yes-confirm"));
     await waitFor(() => expect(sent.map(({ body }) => body)).toEqual([{ decision: "approved" }]));
   });
 
-  it("says of every one that it waits for their yes, and opens it", async () => {
+  it("say of every one that it waits for their yes, and open it", async () => {
     await show();
     const when = within(await screen.findByTestId("invitations-when"));
     expect(when.getByText("After your yes")).toBeOnTheScreen();
@@ -91,7 +81,7 @@ describe("at a desk (Portal-Invites)", () => {
 it("says what will be here before the first is shared", async () => {
   await show({ invitations: [] });
   expect(await screen.findByText(/^Your invitations show here once/)).toBeOnTheScreen();
-  expect(screen.getByRole("header", { name: "Your invitations" })).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "Invitations" })).toBeOnTheScreen();
 });
 
 it("offers another try when they don't load", async () => {

@@ -60,10 +60,13 @@ describe("what is served", () => {
     mockWindow.width = width;
     await show(DINNER);
     expect(await screen.findByRole("header", { name: "Sangeet dinner" })).toBeOnTheScreen();
-    expect(screen.getByText(/^Version 2, from Ritu\.?$/)).toBeOnTheScreen();
+    expect(screen.getByText("Saturday 13 February")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Version 2, from Ritu\. Please answer by 29.December/),
+    ).toBeOnTheScreen();
     expect(standing().getByText(/^By 29.December$/)).toBeOnTheScreen();
-    expect(screen.getByText("Three changes, marked in gold")).toBeOnTheScreen();
-    expect(screen.getByText("No longer on it: Jalebi.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Changed since version 1" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Taken out: Jalebi")).toBeOnTheScreen();
     expect(screen.getByText("The kadhi without onion.")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "To start" })).toBeOnTheScreen();
     const dinner = within(screen.getByTestId("course-1"));
@@ -75,10 +78,11 @@ describe("what is served", () => {
 
   it("goes back to the version before it, only to read", async () => {
     await show(DINNER);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1, Kabir answered/ }));
     expect(await screen.findByText("Jalebi")).toBeOnTheScreen();
     expect(screen.queryByText("New")).toBeNull();
-    expect(screen.getByTestId("menu-change-0")).toHaveTextContent("6 dishes");
+    expect(screen.queryByText(/^Changed since/)).toBeNull();
+    expect(screen.getByLabelText("On it: 6 dishes")).toBeOnTheScreen();
     expect(
       screen.getByText(/^Kabir answered on 12.December: “No onion, please”$/),
     ).toBeOnTheScreen();
@@ -88,7 +92,7 @@ describe("what is served", () => {
 
   it("says nothing of who comes until AMPM shows it", async () => {
     await show({ ...DINNER, coming: null });
-    expect(await screen.findByTestId("menu-change-0")).toBeOnTheScreen();
+    expect(await screen.findByTestId("menu-side")).toBeOnTheScreen();
     expect(screen.queryByText(/coming so far/)).toBeNull();
   });
 
@@ -143,7 +147,7 @@ describe("their answer (AC-09.1)", () => {
     await show(BRUNCH);
     const settled = within(await screen.findByTestId("settled"));
     expect(settled.getByText(/^Kabir/)).toBeOnTheScreen();
-    expect(standing().getByText("Settled")).toBeOnTheScreen();
+    expect(standing().getByText("Approved 21 December")).toBeOnTheScreen();
     expect(screen.queryByTestId("menu-accept")).toBeNull();
   });
 
@@ -152,7 +156,7 @@ describe("their answer (AC-09.1)", () => {
     expect(await screen.findByTestId("version-answer")).toHaveTextContent(
       /^Kabir asked for changes on 21.December: “Less chilli”$/,
     );
-    expect(standing().getByText("Being changed")).toBeOnTheScreen();
+    expect(standing().getByText("Changes asked 21 December")).toBeOnTheScreen();
   });
 
   it("isn't asked for while the wedding is on hold, which it says", async () => {

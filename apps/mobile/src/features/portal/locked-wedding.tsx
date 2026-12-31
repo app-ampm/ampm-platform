@@ -2,7 +2,17 @@ import { useState, type ReactNode } from "react";
 
 import { useMe } from "@ampm/api-client";
 import type { DemoContactKind } from "@ampm/core";
-import { Photo, Button, Columns, Icon, Row, Screen, Stack, Text, type PressTarget } from "@ampm/ui";
+import {
+  Button,
+  CheckList,
+  Columns,
+  Photo,
+  Row,
+  Screen,
+  Stack,
+  Text,
+  type PressTarget,
+} from "@ampm/ui";
 
 import { DemoContactSheet } from "@/features/demo/demo-contact-sheet";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -40,7 +50,7 @@ function FunctionPhotos() {
   return (
     <Row gap={2} className="md:gap-4">
       {FUNCTION_PHOTOS.map((name) => (
-        <Photo key={name} name={name} className="h-32 min-w-0 flex-1 rounded lg:h-52" />
+        <Photo key={name} name={name} className="h-32 min-w-0 flex-1 rounded md:h-52 lg:h-112" />
       ))}
     </Row>
   );
@@ -70,24 +80,15 @@ function WhatOpens({ ask, isAppointed }: WhatOpensProps) {
     <Stack gap={5}>
       <Stack gap={2.5}>
         <Text variant="title">{title}</Text>
-        <Text tone="body">{about}</Text>
+        <Text>{about}</Text>
       </Stack>
-      <Stack gap={1.5}>
-        {INSIDE.map((text) => (
-          <Row key={text} gap={3} className="min-h-touch">
-            <Icon name="check" size="sm" tone="accent" />
-            <Text weight="semibold" className="flex-1">
-              {text}
-            </Text>
-          </Row>
-        ))}
-      </Stack>
+      <CheckList items={INSIDE} />
       <Stack gap={5} className="md:items-start">
         <Button size="lg" {...ask} className="md:self-start" testID="wedding-talk">
           {button}
         </Button>
         {note ? (
-          <Text variant="bodySmall" tone="muted" className="text-center md:text-left">
+          <Text variant="bodySmall" tone="muted">
             {note}
           </Text>
         ) : null}
@@ -107,7 +108,7 @@ export function LockedWedding({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { isAppointed } = useAppointment();
   return (
     <Screen width="wide" tabBar={tabBar} testID="wedding-locked">
-      <Columns ratios={[1, 1]} gap={5} className="pt-2.5 lg:items-center lg:pt-16">
+      <Columns ratios={[1, 1]} gap={12} className="pt-2.5 lg:items-center">
         <FunctionPhotos />
         <WhatOpens ask={ask} isAppointed={isAppointed} />
       </Columns>

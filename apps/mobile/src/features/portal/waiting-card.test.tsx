@@ -85,13 +85,19 @@ describe("what waits for the family on the wedding's home", () => {
 
   // TO_PAY is due on 4 January: a yes wanted before that comes first, one wanted after it waits.
   it.each([
-    ["2027-01-04", "₹6,50,000 to pay"],
-    ["2027-01-03", APPROVAL.title],
-  ])("is the invoice or their yes, whichever is wanted first: %s", async (answerBy, title) => {
-    const approvals = { "GET /approvals": list([{ ...APPROVAL, answerBy }]) };
-    await onHome({ ...INVOICED, ...approvals });
-    expect((await step()).getByText(title)).toBeOnTheScreen();
-  });
+    ["2027-01-04", 1],
+    ["2027-01-03", 0],
+  ])(
+    "is their yes, with an invoice over it only when that is wanted first: %s",
+    async (answerBy, invoices) => {
+      const approvals = { "GET /approvals": list([{ ...APPROVAL, answerBy }]) };
+      await onHome({ ...INVOICED, ...approvals });
+      const waiting = within(await screen.findByTestId("home-approvals"));
+      expect(waiting.getByText("One thing needs your yes")).toBeOnTheScreen();
+      expect(waiting.getByText(APPROVAL.title)).toBeOnTheScreen();
+      expect(screen.queryAllByText("₹6,50,000 to pay")).toHaveLength(invoices);
+    },
+  );
 
   it("is an agreement AMPM waits for them to accept", async () => {
     await onHome(AGREEMENT);

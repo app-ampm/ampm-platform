@@ -1,5 +1,5 @@
 import { CLIENT_REQUEST_TEXT_MAX } from "@ampm/core";
-import { Avatar, Button, Callout, Input, Row, Select, Stack, Text, cn } from "@ampm/ui";
+import { Button, Callout, Input, Select, Stack, Text } from "@ampm/ui";
 
 import { AboutField } from "./about-field";
 import { askLabel, sendNote } from "./ask.format";
@@ -12,9 +12,9 @@ interface FormOf {
 
 /**
  * What a family writes a request with: the wedding, where they have more than one, whether it is a question, a
- * change or help, what it is about, and their own words. Give it a paper card.
+ * change or help, what it is about, and their own words. Give it the page's ivory card.
  *
- *   <Panel title="A new request"><RequestFields form={form} /><RequestSend form={form} /></Panel>
+ *   <Panel tone="ivory" title="Ask for something"><RequestFields form={form} /><RequestSend form={form} /></Panel>
  */
 export function RequestFields({ form }: FormOf) {
   return (
@@ -58,6 +58,7 @@ export function RequestFields({ form }: FormOf) {
 export function RequestSend({ form }: FormOf) {
   return (
     <Button
+      size="lg"
       fullWidth
       onPress={form.send}
       disabled={!form.canSend}
@@ -70,16 +71,8 @@ export function RequestSend({ form }: FormOf) {
 }
 
 /** Who checks it, and that a change of the plan or the price is theirs to approve first. */
-export function RequestPromise({ form, hasFace }: FormOf & { readonly hasFace: boolean }) {
-  const { lead } = form;
-  return (
-    <Row gap={3}>
-      {hasFace && lead.fullName ? (
-        <Avatar name={lead.fullName} tone="brand" size="lg" aria-hidden />
-      ) : null}
-      <Text tone="muted" className={cn("min-w-0 flex-1", !hasFace && "text-md")}>
-        {sendNote(form.draft.kind, form.wedding.chosen?.status, lead)}
-      </Text>
-    </Row>
-  );
-}
+export const RequestPromise = ({ form }: FormOf) => (
+  <Text className="text-sm">
+    {sendNote(form.draft.kind, form.wedding.chosen?.status, form.lead)}
+  </Text>
+);

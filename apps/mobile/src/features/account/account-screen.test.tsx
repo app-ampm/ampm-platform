@@ -99,7 +99,7 @@ describe("AccountScreen", () => {
     expect(
       await screen.findByRole("link", { name: "My enquiries, 1 to answer" }),
     ).toBeOnTheScreen();
-    expect(await screen.findByRole("link", { name: "Chat with AMPM, 2 new" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Messages, 2 new" })).toBeOnTheScreen();
     expect(await screen.findByRole("link", { name: "Notifications, 3 new" })).toBeOnTheScreen();
     await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 Jan" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
@@ -121,7 +121,7 @@ describe("AccountScreen", () => {
     const person = within(await screen.findByTestId("person"));
     expect(person.getByText("Demo account")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Notifications" })).toBeOnTheScreen();
-    for (const name of [/^My enquiries/, /^Your requests/, /^Chat with AMPM/, /^Your plan/])
+    for (const name of [/^My enquiries/, /^Your requests/, /^Messages/, /^Your plan/])
       expect(screen.queryByRole("link", { name })).toBeNull();
   });
 
@@ -267,8 +267,8 @@ describe("AccountScreen at a desk", () => {
     const topics = within(await screen.findByTestId("topics"));
     expect(topics.getByText("Your enquiries")).toBeOnTheScreen();
     expect(topics.getByText("In the app and email")).toBeOnTheScreen();
-    await fireEvent.press(topics.getByRole("link", { name: "Change what we send you" }));
-    await fireEvent.press(await screen.findByRole("link", { name: "What’s new, 3" }));
+    await fireEvent.press(topics.getByRole("link", { name: "Choose what we send you" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Notifications, 3" }));
     expect(mockPush.mock.calls).toEqual([
       ["/portal/plan"],
       ["/account/notification-preferences"],

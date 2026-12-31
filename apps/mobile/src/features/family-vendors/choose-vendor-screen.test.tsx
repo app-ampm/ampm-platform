@@ -46,7 +46,7 @@ async function show(shown: VendorsShown = {}, workKey = PHOTOGRAPHY_WORK) {
 }
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const cardOf = async ({ id }: { readonly id: string }) =>
-  within(await screen.findByTestId(`compare-${id}`));
+  within(await screen.findByTestId(`vendor-card-${id}`));
 
 beforeEach(() => {
   setAccessToken("signed-in-token");
@@ -62,8 +62,9 @@ describe("those to choose from, side by side", () => {
     expect(
       await screen.findByRole("header", { name: "Choose who takes the photos" }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("For the whole wedding")).toBeOnTheScreen();
-    expect(screen.getByText(/^By 29.December$/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Three for the whole wedding\. .* then choose one by 29.December\./),
+    ).toBeOnTheScreen();
     const pick = await cardOf(LUMEN);
     for (const text of ["Our pick", "₹4,50,000", "Two photographers", "An album"]) {
       expect(pick.getByText(text)).toBeOnTheScreen();
@@ -71,15 +72,8 @@ describe("those to choose from, side by side", () => {
     const other = await cardOf(SLOW_LIGHT);
     expect(other.queryByText("Our pick")).toBeNull();
     expect(other.getByText("We’ll ask you about the price once we have it.")).toBeOnTheScreen();
-    await press(`compare-open-${SLOW_LIGHT.id}`);
+    await press(`vendor-open-${SLOW_LIGHT.id}`);
     expect(mockPush).toHaveBeenCalledWith(familyVendorHref(OWN_WEDDING.id, SLOW_LIGHT.id));
-  });
-
-  it("asks the question in short on a phone", async () => {
-    mockWindow.width = 390;
-    await show();
-    expect(await screen.findByRole("header", { name: "Choose one" })).toBeOnTheScreen();
-    expect(screen.getByText(/^Photography, the whole wedding\. By 29.December$/)).toBeOnTheScreen();
   });
 
   it("compares the shortlist once it has two, with the way back to the others", async () => {
@@ -87,9 +81,7 @@ describe("those to choose from, side by side", () => {
       options: [answeredBy(LUMEN, "shortlisted"), SLOW_LIGHT, answeredBy(OLD_LENS, "shortlisted")],
     });
     await cardOf(OLD_LENS);
-    expect(screen.queryByTestId(`compare-${SLOW_LIGHT.id}`)).toBeNull();
-    // Both are on it, so neither says so.
-    expect(screen.queryByText("On your shortlist")).toBeNull();
+    expect(screen.queryByTestId(`vendor-card-${SLOW_LIGHT.id}`)).toBeNull();
     await fireEvent.press(screen.getByText("Look at Slow Light Studio again"));
     await cardOf(SLOW_LIGHT);
     expect(screen.getAllByText("On your shortlist")).toHaveLength(2);
@@ -148,7 +140,7 @@ describe("choosing", () => {
   it("can't be done at a price that has ended", async () => {
     await show({ prices: [{ ...LUMEN_PRICE, validUntil: "2026-12-21" }] });
     expect(await screen.findByTestId(`choose-held-${LUMEN.id}`)).toHaveTextContent(
-      /^This price ended on 21.Dec\. Open their page to ask for a new one\.$/,
+      /^This price ended on 21.December\. Open their page to ask for a new one\.$/,
     );
   });
 });

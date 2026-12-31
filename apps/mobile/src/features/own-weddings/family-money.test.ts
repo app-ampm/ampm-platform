@@ -1,76 +1,79 @@
-import { ASKED, BUDGET, budgetOf, PALACE_LINE } from "./family-budget.fixtures";
+import { BUDGET, budgetOf, PALACE_LINE } from "./family-budget.fixtures";
 import { LATER, PAID_PART, PAYMENTS, TO_PAY } from "./family-payment.fixtures";
 import {
-  categoryShares,
+  budgetHeadline,
+  categoryWords,
   familyAccount,
-  moneyHeadline,
   moneyParts,
   waitingPayment,
 } from "./family-money";
 
 const rupees = (amount: number) => ({ minor: amount * 100, currency: "INR" as const });
 const NOTHING = { milestones: [] };
+const NOW = new Date("2026-12-22T06:30:00.000Z");
 const SAID = { ...TO_PAY, saidPaidAt: "2026-12-22T06:30:00.000Z" };
 
-describe("what the wedding comes to, in a sentence", () => {
-  it("says how much is paid, of what is planned", () => {
-    expect(moneyHeadline(BUDGET, PAYMENTS)).toEqual({
-      title: "₹8.5 lakh paid",
-      of: "of ₹42.4 lakh planned",
+describe("what the wedding comes to, over its budget", () => {
+  it("is the whole plan, and how much of it is paid", () => {
+    expect(budgetHeadline(BUDGET, PAYMENTS)).toEqual({
+      title: "₹42,40,000",
+      line: "Your whole budget. ₹8,50,000 is paid.",
     });
   });
 
   it("counts from what is approved once that is more, or the plan is not shown to them", () => {
     const over = budgetOf([{ ...PALACE_LINE, estimate: rupees(3_000_000) }]);
-    expect(moneyHeadline(over, NOTHING)).toEqual({
-      title: "Nothing paid yet",
-      of: "of ₹38.5 lakh approved",
+    expect(budgetHeadline(over, NOTHING)).toEqual({
+      title: "₹38,50,000",
+      line: "What you’ve approved so far. Nothing is paid yet.",
     });
     const hidden = budgetOf([PALACE_LINE], { showsPlanned: false });
-    expect(moneyHeadline(hidden, PAYMENTS).of).toBe("of ₹38.5 lakh approved");
+    expect(budgetHeadline(hidden, PAYMENTS).line).toBe(
+      "What you’ve approved so far. ₹8,50,000 is paid.",
+    );
   });
 
   it("says no whole that is less than what they paid", () => {
     const small = budgetOf([{ ...PALACE_LINE, estimate: rupees(100), approved: null }]);
-    expect(moneyHeadline(small, PAYMENTS)).toEqual({ title: "₹8.5 lakh paid", of: null });
-    expect(moneyHeadline(budgetOf([]), NOTHING)).toEqual({ title: "Nothing paid yet", of: null });
+    expect(budgetHeadline(small, PAYMENTS)).toEqual({ title: "₹8,50,000 paid", line: null });
+    expect(budgetHeadline(budgetOf([]), NOTHING)).toEqual({ title: "Your budget", line: null });
   });
 });
 
-describe("the bar in four parts", () => {
-  const valuesOf = (...given: Parameters<typeof moneyParts>) =>
-    moneyParts(...given).map(({ key, value }) => [key, value / 100]);
+describe("the bar in its parts", () => {
+  const partsOf = (
+    budget: Parameters<typeof moneyParts>[0],
+    payments: Parameters<typeof moneyParts>[1],
+    now = NOW,
+  ) => moneyParts(budget, payments, now).map(({ label, value }) => [label, value / 100]);
 
   it("adds up to the plan, counting no rupee twice", () => {
-    expect(valuesOf(BUDGET, PAYMENTS)).toEqual([
-      ["paid", 850_000],
-      ["due", 650_000],
-      ["approved", 2_350_000],
-      ["open", 390_000],
+    expect(partsOf(BUDGET, PAYMENTS)).toEqual([
+      ["Paid", 850_000],
+      ["Due by 4 January", 650_000],
+      ["Approved, to pay later", 2_350_000],
+      ["Not decided", 390_000],
     ]);
   });
 
-  it("never goes below nothing where more was asked for than is approved or planned", () => {
-    expect(valuesOf(budgetOf([]), PAYMENTS)).toEqual([
-      ["paid", 850_000],
-      ["due", 650_000],
-      ["approved", 0],
-      ["open", 0],
+  it("leaves out what there is nothing of", () => {
+    const little = budgetOf([{ ...PALACE_LINE, estimate: rupees(1_000_000), approved: null }]);
+    expect(partsOf(little, PAYMENTS)).toEqual([
+      ["Paid", 850_000],
+      ["Due by 4 January", 650_000],
     ]);
   });
 
   it("says approved only of all they approved: once an invoice is out the rest is to pay later", () => {
-    const labels = (payments: Parameters<typeof moneyParts>[1]) =>
-      moneyParts(BUDGET, payments).map(({ label }) => label);
-    expect(labels(NOTHING)[2]).toBe("Approved, ₹38.5 lakh");
-    expect(labels(PAYMENTS)[2]).toBe("To pay later, ₹23.5 lakh");
+    expect(partsOf(BUDGET, NOTHING)[0]).toEqual(["Approved", 3_850_000]);
   });
 
-  it("speaks each amount in full", () => {
-    expect(moneyParts(BUDGET, PAYMENTS)[1]).toMatchObject({
-      label: "Due now, ₹6.5 lakh",
-      spoken: "Due now, ₹6,50,000",
-    });
+  it("names no day for two invoices with a day each, nor once the day has passed", () => {
+    const dueOf = (payments: Parameters<typeof moneyParts>[1], now?: Date) =>
+      partsOf(BUDGET, payments, now)[1]?.[0];
+    const next = { ...TO_PAY, id: "next", dueDate: "2027-01-20" };
+    expect(dueOf({ milestones: [PAID_PART, TO_PAY, next] })).toBe("Due now");
+    expect(dueOf(PAYMENTS, new Date("2027-01-05T06:30:00.000Z"))).toBe("Due now");
   });
 });
 
@@ -101,24 +104,38 @@ describe("what it came to in the end (D-428)", () => {
   });
 });
 
-describe("a category's bar", () => {
-  it("is measured against the largest, and against its own plan", () => {
-    const [palace, decor] = BUDGET.byCategory.map(categoryShares(BUDGET));
-    expect(palace).toEqual({
-      value: 0.9625,
-      ofOwn: 0.9625,
-      mark: 1,
-      words: "₹38,50,000 approved of ₹40,00,000 planned",
+describe("how a category stands in its row", () => {
+  const [palace, decor] = BUDGET.byCategory;
+
+  it("says what is planned for it, and how much of that is open", () => {
+    expect(palace && categoryWords(palace, true)).toEqual({
+      amount: "₹40,00,000",
+      standing: "₹1,50,000 not decided",
+      spoken: "₹38,50,000 approved of ₹40,00,000 planned",
     });
-    expect(decor).toMatchObject({ value: 0, mark: 0.06, words: expect.stringMatching(/^nothing/) });
+    expect(decor && categoryWords(decor, true).standing).toBe("Nothing approved yet");
+  });
+
+  it("says when all of it is approved, or more than was planned", () => {
+    const [sum] = budgetOf([{ ...PALACE_LINE, estimate: PALACE_LINE.approved }]).byCategory;
+    expect(sum && categoryWords(sum, true).standing).toBe("Approved");
+    const [more] = budgetOf([{ ...PALACE_LINE, estimate: rupees(3_000_000) }]).byCategory;
+    expect(more && categoryWords(more, true)).toMatchObject({
+      amount: "₹30,00,000",
+      standing: "₹38,50,000 approved",
+    });
   });
 
   it("says nothing of a plan they don’t see", () => {
-    const hidden = budgetOf([PALACE_LINE, { ...ASKED.line, estimate: null }], {
-      showsPlanned: false,
+    expect(palace && categoryWords(palace, false)).toEqual({
+      amount: "₹38,50,000",
+      standing: "Approved",
+      spoken: "₹38,50,000 approved",
     });
-    const [palace, decor] = hidden.byCategory.map(categoryShares(hidden));
-    expect(palace).toEqual({ value: 1, ofOwn: 1, mark: undefined, words: "₹38,50,000 approved" });
-    expect(decor).toMatchObject({ value: 0, mark: undefined, words: "nothing approved yet" });
+    expect(decor && categoryWords(decor, false)).toEqual({
+      amount: "Not yet",
+      standing: "Nothing approved yet",
+      spoken: "nothing approved yet",
+    });
   });
 });

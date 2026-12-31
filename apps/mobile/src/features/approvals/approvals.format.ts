@@ -253,6 +253,8 @@ export function approvalsLine(waiting: readonly ClientApproval[], readerId: stri
   const order = waiting.length > 1 ? " The soonest comes first." : "";
   const others = othersToAnswer(first, readerId);
   const isOneWedding = waiting.every(({ wedding }) => wedding.id === first.wedding.id);
+  if (!waiting.some(({ canDecide }) => canDecide) && (!isOneWedding || others.length === 0))
+    return "Someone else answers these. You can still look at each.";
   if (!isOneWedding || others.length === 0)
     return waiting.length > 1 ? `Look at each, then tell us.${order}` : "Look at it, then tell us.";
   if (!first.canDecide) return `${capitalised(eitherOf(others))} can still decide.${order}`;

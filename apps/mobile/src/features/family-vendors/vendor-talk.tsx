@@ -4,9 +4,9 @@ import {
   useVendorConversation,
   useWriteAboutVendor,
 } from "@ampm/api-client";
+import { Section } from "@ampm/ui";
 
 import { Conversation } from "@/components/conversation";
-import { Panel } from "@/components/panel";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 
 import type { Offer } from "./family-works";
@@ -43,7 +43,7 @@ function Talk({ projectId, offer }: VendorTalkProps) {
   const send = useWriteAboutVendor(at);
   const isStopped = useWeddingStops()(projectId) !== null;
   return (
-    <Panel title="Ask us about them" tone="night" testID="vendor-talk">
+    <Section title="Ask us about them" testID="vendor-talk">
       <Conversation
         said={said}
         send={send}
@@ -53,6 +53,6 @@ function Talk({ projectId, offer }: VendorTalkProps) {
         placeholder="Write to AMPM"
         name={`vendor-talk-${offer.option.id}`}
       />
-    </Panel>
+    </Section>
   );
 }

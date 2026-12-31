@@ -5,7 +5,7 @@ import {
   cardChip,
   cardLine,
   given,
-  standingsHeadline,
+  standingsLine,
   versionLabel,
 } from "@/features/shown-versions/shown-version.format";
 
@@ -17,11 +17,44 @@ export const DESIGN_NOT_HERE = {
   description: "We may have taken it back, or the link is an old one.",
 } as const;
 
-export const DESIGNS_LINE = "Nothing is made until you say yes to it.";
+const DESIGNS_LINE = "Nothing is made until you say yes to it.";
 
-/** What heads the page: "One to decide and two settled". */
-export const designsHeadline = (designs: readonly Pick<ClientDesignItem, "standing">[]): string =>
-  standingsHeadline(designs, "Your designs");
+/** Under the title: "One to decide and two settled. Nothing is made until you say yes to it." */
+export const designsLine = (designs: readonly Pick<ClientDesignItem, "standing">[]): string =>
+  standingsLine(designs, DESIGNS_LINE);
+
+/** Every design, and those of the wedding rather than of one function, among the functions to look through. */
+export const EVERY_FUNCTION = "every";
+const NO_FUNCTION = "none";
+
+/** What the designs are looked through by, once there are more than a row of them for more than one function. */
+const WORTH_SORTING = 4;
+
+type ForFunction = Pick<ClientDesignItem, "function">;
+
+const groupOf = (design: ForFunction): string => design.function?.id ?? NO_FUNCTION;
+
+/**
+ * The functions there are designs for, to look through them by (ADesigns' chips); none while there are few of them, or
+ * all are for the same.
+ *
+ * @example
+ * designGroups(designs); // [{ value: "every", label: "Everything" }, { value: "…", label: "Mehendi" }, …]
+ */
+export function designGroups(
+  designs: readonly ForFunction[],
+): readonly { readonly value: string; readonly label: string }[] {
+  const names = new Map(
+    designs.map((design) => [groupOf(design), design.function?.name ?? "The whole wedding"]),
+  );
+  if (designs.length < WORTH_SORTING || names.size < 2) return [];
+  const groups = [...names].map(([value, label]) => ({ value, label }));
+  return [{ value: EVERY_FUNCTION, label: "Everything" }, ...groups];
+}
+
+/** Those of one of its groups. */
+export const designsOf = <D extends ForFunction>(designs: readonly D[], group: string): D[] =>
+  designs.filter((design) => group === EVERY_FUNCTION || groupOf(design) === group);
 
 /** A card as a screen reader says it, once. */
 export function designSpoken(design: ClientDesignItem, readerId: string, now: Date): string {

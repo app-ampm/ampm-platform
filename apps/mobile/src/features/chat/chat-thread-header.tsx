@@ -1,19 +1,12 @@
-import { View } from "react-native";
+import { useState } from "react";
 
 import type { ConversationView } from "@ampm/core";
-import { Avatar, Button, Row, Text } from "@ampm/ui";
-
-import { useBackTo } from "@/navigation/use-back-to";
-import { useWindowClass } from "@/navigation/use-window-class";
+import { Button, ConfirmSheet, ScreenHeader, Section } from "@ampm/ui";
 
 import { answeringName } from "./chat.format";
+import type { ChatThread } from "./use-chat-thread";
 
-export interface ChatThreadHeaderProps {
-  readonly conversation: ConversationView | undefined;
-  readonly onClose: () => void;
-}
-
-/** "Your hotel request, closed" under the name: what it is about, and that it is over when it is. */
+/** "Your hotel request, closed": what it is about, and that it is over when it is. */
 function aboutLine(conversation: ConversationView | undefined): string {
   if (!conversation) return "One moment";
   return conversation.status === "closed"
@@ -21,67 +14,75 @@ function aboutLine(conversation: ConversationView | undefined): string {
     : conversation.subject;
 }
 
-/** Who is answering, over what it is about. */
-function WhoAndWhat({ conversation }: Pick<ChatThreadHeaderProps, "conversation">) {
-  const { isWide } = useWindowClass();
+/** Closes it once they say so; a new message opens the conversation again. */
+function CloseChat({
+  thread,
+  isShort,
+}: {
+  readonly thread: ChatThread;
+  readonly isShort: boolean;
+}) {
+  const [isAsking, setIsAsking] = useState(false);
+  const { data } = thread.conversation;
+  if (!data || data.status === "closed") return null;
+  const done = (): void => setIsAsking(false);
   return (
-    <View className="min-w-0 flex-1">
-      <Text
-        variant={isWide ? "heading" : "body"}
-        weight={isWide ? undefined : "extrabold"}
-        accessibilityRole="header"
-        numberOfLines={1}
-        className="text-lg md:text-2xl lg:text-3xl"
+    <>
+      <Button
+        variant={isShort ? "link" : "secondary"}
+        onPress={() => setIsAsking(true)}
+        accessibilityLabel="Close this chat"
+        testID="thread-close"
       >
-        {answeringName(conversation)}
-      </Text>
-      <Text tone="muted" numberOfLines={1} className="text-sm md:text-md">
-        {aboutLine(conversation)}
-      </Text>
-    </View>
+        {isShort ? "Close" : "Close this chat"}
+      </Button>
+      <ConfirmSheet
+        open={isAsking}
+        onClose={done}
+        title="Close this chat?"
+        description="Write in it again whenever you like, and it opens again."
+        confirmLabel="Close it"
+        loading={thread.close.isPending}
+        onConfirm={() => thread.close.mutate(data.id, { onSettled: done })}
+        testID="thread-close-sheet"
+      />
+    </>
   );
 }
 
+export interface ChatThreadHeaderProps {
+  readonly thread: ChatThread;
+  /** On a phone, where the conversation is the page: the way back to them all. */
+  readonly onBack?: (() => void) | undefined;
+}
+
 /**
- * Who at AMPM is answering and what about: beside the round arrow on a phone (App-Chat), and at the head
- * of the chat's own card at a desk (Portal-Chat). Closing it is a quiet button while it is open.
+ * Who at AMPM is answering, over what it is about: the page's own title on a phone, and the open conversation's at a desk
+ * (AMessages). Closing it is a quiet button while it is open.
+ *
+ *   <ChatThreadHeader thread={thread} onBack={back} />
  */
-export function ChatThreadHeader({ conversation, onClose }: ChatThreadHeaderProps) {
-  const { isWide } = useWindowClass();
-  const back = useBackTo("/portal/chat");
-  return (
-    <Row
-      gap={isWide ? 3.5 : 3}
-      align="center"
-      className="md:border-b md:border-subtle md:pb-4"
-      testID="thread-header"
-    >
-      {isWide ? null : (
-        <Button
-          variant="night"
-          size="sm"
-          icon="arrow-left"
-          accessibilityLabel="Back"
-          onPress={back}
-        />
-      )}
-      <Avatar
-        name={answeringName(conversation)}
-        size={isWide ? "lg" : "md"}
-        tone={isWide ? "brand" : "highlight"}
+export function ChatThreadHeader({ thread, onBack }: ChatThreadHeaderProps) {
+  const { data } = thread.conversation;
+  const about = aboutLine(data);
+  if (!onBack) {
+    return (
+      <Section
+        title={answeringName(data)}
+        lead={about}
+        trailing={<CloseChat thread={thread} isShort={false} />}
+        testID="thread-header"
       />
-      <WhoAndWhat conversation={conversation} />
-      {conversation && conversation.status !== "closed" ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          onPress={onClose}
-          accessibilityLabel="Close this conversation"
-          testID="thread-close"
-        >
-          Close
-        </Button>
-      ) : null}
-    </Row>
+    );
+  }
+  return (
+    <ScreenHeader
+      title={answeringName(data)}
+      titleClassName="text-3xl md:text-4xl"
+      subtitle={about}
+      onBack={onBack}
+      trailing={<CloseChat thread={thread} isShort />}
+      testID="thread-header"
+    />
   );
 }

@@ -19,7 +19,7 @@ export function TheirAnswer({ version }: TheirAnswerProps) {
   if (!version.answer) return null;
   const { comment } = version.answer;
   return (
-    <Text tone="muted" testID="version-answer">
+    <Text className="text-md" testID="version-answer">
       {comment ? `${line}: “${comment}”` : `${line}.`}
     </Text>
   );

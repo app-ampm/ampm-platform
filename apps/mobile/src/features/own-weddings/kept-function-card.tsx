@@ -1,6 +1,6 @@
 import { useClientFunction } from "@ampm/api-client";
 import type { ClientFunction } from "@ampm/core";
-import { Card, Icon, Stack, Text } from "@ampm/ui";
+import { Icon, ListItem } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -22,21 +22,15 @@ export function KeptFunctionCard({ projectId, fn }: KeptFunctionCardProps) {
   const isHere = useClientFunction(projectId, fn.id).data !== undefined;
   const spoken = [functionSpoken(fn), isHere ? "on this phone" : null];
   return (
-    <Card
-      tone="night"
-      padding="none"
-      className="flex-row items-center gap-3.5 rounded-xl px-3.5 py-3"
+    <ListItem
+      tone="plain"
+      title={fn.name}
+      subtitle={`${functionWhen(fn)}, ${fn.venue?.name ?? "venue to come"}`}
+      trailing={isHere ? <Icon name="check" size="sm" tone="success" /> : undefined}
+      showChevron
       {...link(familyFunctionHref(projectId, fn.id))}
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
       testID={`kept-function-${fn.id}`}
-    >
-      <Stack gap={1} className="min-w-0 flex-1">
-        <Text variant="heading" accessibilityRole="none">
-          {fn.name}
-        </Text>
-        <Text tone="muted">{`${functionWhen(fn)}, ${fn.venue?.name ?? "venue to come"}`}</Text>
-      </Stack>
-      {isHere ? <Icon name="check" tone="success" /> : null}
-    </Card>
+    />
   );
 }

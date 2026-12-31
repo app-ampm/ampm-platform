@@ -16,7 +16,7 @@ export interface AvatarProps extends Omit<ViewProps, "children"> {
   readonly name: string;
   /** sm 32 · md 44 (default) · lg 48 · xl 56. */
   readonly size?: AvatarSize | undefined;
-  /** Gold (default) or peacock fill. */
+  /** Gold (default), brown, or a gold line round it for one of several people in a list. */
   readonly tone?: AvatarTone | undefined;
   /** Defaults to the name. */
   readonly accessibilityLabel?: string | undefined;
@@ -25,7 +25,7 @@ export interface AvatarProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A person as initials in a gold or peacock circle, read
+ * A person as initials in a circle, read
  * aloud as their name. Not pressable: wrap it in a Button or a pressable Card for an action.
  *
  *   <Avatar name="Ananya Sharma" tone="highlight" />

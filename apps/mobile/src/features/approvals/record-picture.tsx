@@ -13,7 +13,7 @@ export interface RecordPictureProps {
   readonly record: PicturedRecord;
   /** Size and corners: `h-16 w-16 rounded`. */
   readonly className: string;
-  /** Too small for a name: without a picture it shows the first letter. */
+  /** Too small for a name, or with the name under it: without a picture it shows the first letter. */
   readonly isSmall?: boolean | undefined;
 }
 

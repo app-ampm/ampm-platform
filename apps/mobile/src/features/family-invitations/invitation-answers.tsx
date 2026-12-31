@@ -1,10 +1,10 @@
 import type { ClientApproval, ClientInvitationVersion, InvitationType } from "@ampm/core";
 
-import { VersionAnswers } from "@/features/shown-versions/version-answers";
+import { VersionAnswers, type AnswersLook } from "@/features/shown-versions/version-answers";
 
 import { approveLabel } from "./family-invitations.format";
 
-export interface InvitationAnswersProps {
+export interface InvitationAnswersProps extends AnswersLook {
   readonly type: InvitationType;
   readonly version: ClientInvitationVersion;
   /** What they are asked about it. */
@@ -12,15 +12,16 @@ export interface InvitationAnswersProps {
 }
 
 /**
- * The family's answer to the version that waits for them (App-Invite, Portal-Invites, AC-09.7): yes to its pictures and
- * every word of it, for both sides at once; what should change; or no.
+ * The family's answer to the version that waits for them (AInvites, AC-09.7): yes to its pictures and every word of it,
+ * for both sides at once; what should change; or no.
  *
- *   <InvitationAnswers type={invitation.type} version={version} approval={invitation.approval} />
+ *   <InvitationAnswers type={invitation.type} version={version} approval={invitation.approval} look="stack" />
  */
-export function InvitationAnswers({ type, version, approval }: InvitationAnswersProps) {
+export function InvitationAnswers({ type, version, approval, ...look }: InvitationAnswersProps) {
   const { versionNumber } = version;
   return (
     <VersionAnswers
+      {...look}
       version={version}
       approval={approval}
       yes={{

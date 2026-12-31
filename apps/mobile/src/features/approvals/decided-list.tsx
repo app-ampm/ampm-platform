@@ -1,59 +1,78 @@
-import { View } from "react-native";
-
 import { useClientApprovals } from "@ampm/api-client";
 import type { ClientApproval } from "@ampm/core";
-import { Card, ListItem, LoadMore, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import {
+  Icon,
+  ListItem,
+  LoadMore,
+  Row,
+  Section,
+  SectionError,
+  Skeleton,
+  Stack,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { useWindowClass } from "@/navigation/use-window-class";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 
+import { ApprovalRow } from "./approval-row";
 import { decidedChip, decidedLine } from "./decided.format";
 import { RecordPicture } from "./record-picture";
 import { useApprovalLink } from "./use-approval-link";
 import { useReaderId } from "./use-reader-id";
 
 export interface DecidedListProps {
-  /** Heads the card; left out on the page that has the title already. */
+  /** Heads the list; left out on the page that has the title already. */
   readonly title?: string | undefined;
   /** The reader's family has more than one wedding, so each says which it is for. */
   readonly hasMany: boolean;
+  /** In the narrow column at the left of a desk: a small panel each, without its picture. */
+  readonly isBeside?: boolean | undefined;
 }
 
-interface DecidedRowProps {
+interface DecidedRowProps extends Pick<DecidedListProps, "hasMany" | "isBeside"> {
   readonly approval: ClientApproval;
-  readonly hasMany: boolean;
 }
 
-function DecidedRow({ approval, hasMany }: DecidedRowProps) {
-  const { isWide } = useWindowClass();
+function DecidedRow({ approval, hasMany, isBeside = false }: DecidedRowProps) {
+  const isWide = useLayoutAt("md");
   const readerId = useReaderId();
   const link = useApprovalLink()(approval);
-  const chip = <StatusChip {...decidedChip(approval, readerId)} wraps />;
-  const line = decidedLine(approval, readerId, new Date());
+  const chip = decidedChip(approval, readerId);
+  const settled = decidedLine(approval, readerId, new Date());
+  const line = hasMany ? `${approval.wedding.name}. ${settled}` : settled;
+  const shared = {
+    title: `${approval.title}, version\u00A0${approval.versionNumber}`,
+    testID: `decided-${approval.id}`,
+  };
+  if (isBeside) return <ApprovalRow {...shared} {...{ line, chip, link }} />;
+  const words = <StatusMark {...chip} />;
   return (
     <ListItem
+      {...shared}
       tone="plain"
-      title={`${approval.title}, version\u00A0${approval.versionNumber}`}
       titleLines={3}
-      subtitle={hasMany ? `${approval.wedding.name}. ${line}` : line}
-      leading={<RecordPicture record={approval} className="h-12 w-16 rounded" isSmall />}
-      {...(isWide ? { trailing: chip } : { footer: chip })}
-      showChevron={link !== undefined}
+      subtitle={line}
+      leading={
+        <RecordPicture record={approval} isSmall className="h-13 w-16 rounded md:h-15.5 md:w-21" />
+      }
+      footer={isWide ? undefined : words}
+      trailing={
+        <Row gap={3} align="center">
+          {isWide ? words : null}
+          {link ? <Icon name="arrow-right" size="sm" tone="accent" /> : null}
+        </Row>
+      }
       {...link}
-      testID={`decided-${approval.id}`}
     />
   );
 }
 
-/**
- * What the family has answered, the newest first: who said what and when, and the answers AMPM wrote down
- * for them (Portal-Approvals' "Already decided").
- *
- *   <DecidedList title="Already decided" hasMany={false} />
- */
-export function DecidedList({ title, hasMany }: DecidedListProps) {
+/** The rows as one list: beside the open one 6 apart, otherwise ruled. */
+function DecidedRows({ hasMany, isBeside }: Omit<DecidedListProps, "title">) {
   const decided = useClientApprovals({ state: "settled" });
-  if (decided.isPending) return <Skeleton className="h-40 w-full rounded-xl md:rounded-3xl" />;
+  if (decided.isPending) return <Skeleton className="h-40 w-full rounded-md" />;
   if (decided.isError) {
     return (
       <SectionError
@@ -63,14 +82,19 @@ export function DecidedList({ title, hasMany }: DecidedListProps) {
       />
     );
   }
-  const rows = (
-    <View>
-      {decided.items.length === 0 ? (
-        <Text tone="muted">Nothing yet. Each answer you give is kept here.</Text>
+  const rows = decided.items.map((approval) => (
+    <DecidedRow key={approval.id} {...{ approval, hasMany, isBeside }} />
+  ));
+  return (
+    <>
+      {rows.length === 0 ? <Text>Nothing yet. Each answer you give is kept here.</Text> : null}
+      {rows.length > 0 ? (
+        isBeside ? (
+          <Stack gap={1.5}>{rows}</Stack>
+        ) : (
+          <RowList>{rows}</RowList>
+        )
       ) : null}
-      {decided.items.map((approval) => (
-        <DecidedRow key={approval.id} approval={approval} hasMany={hasMany} />
-      ))}
       <LoadMore
         hasMore={decided.hasMore}
         loading={decided.isLoadingMore}
@@ -78,12 +102,21 @@ export function DecidedList({ title, hasMany }: DecidedListProps) {
         onLoadMore={decided.loadMore}
         testID="decided-load-more"
       />
-    </View>
+    </>
   );
-  if (!title) return <Card className="rounded-xl md:rounded-3xl md:p-7">{rows}</Card>;
+}
+
+/**
+ * What the family has answered, the newest first: who said what and when, and the answers AMPM wrote down for them
+ * (AApprovals).
+ *
+ *   <DecidedList title="Already decided" hasMany={false} />
+ */
+export function DecidedList({ title, ...rows }: DecidedListProps) {
+  if (!title) return <DecidedRows {...rows} />;
   return (
-    <Panel title={title} tone="night" testID="decided">
-      {rows}
-    </Panel>
+    <Section title={title} testID="decided">
+      <DecidedRows {...rows} />
+    </Section>
   );
 }

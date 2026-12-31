@@ -2,89 +2,101 @@ import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import type { ClientWeddingView } from "@ampm/core";
-import { Button, Columns, Screen, ScreenHeader } from "@ampm/ui";
+import { Button, Screen, ScreenHeader, Stack, Text, useLayoutAt } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
+import { mainWedding } from "@/features/own-weddings/own-wedding.format";
+import { OwnWeddingTabs } from "@/features/own-weddings/own-wedding-tabs";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { RequestFields, RequestPromise, RequestSend } from "./request-fields";
 import { RequestList } from "./request-list";
 import { NEW_REQUEST, requestHref } from "./requests.format";
+import { useAsked } from "./use-asked";
 import { useNewRequest, type NewRequestForm } from "./use-new-request";
 
 const NOTHING_CHOSEN = {};
+export const ASK_TITLE = "Ask for something";
+export const ASK_LEAD = "Anything you’d like changed, answered or arranged";
 
-/** Its name, and the way to ask where the form is not beside the list. */
-function Heading() {
+/** A desk's form, beside the list, and under it who checks what is sent (ARequests). */
+const AskForm = ({ form }: { readonly form: NewRequestForm }) => (
+  <>
+    <Panel tone="ivory" title={ASK_TITLE}>
+      <RequestFields form={form} />
+      <RequestSend form={form} />
+    </Panel>
+    <RequestPromise form={form} />
+  </>
+);
+
+/** On a phone the form is a page of its own: the way to it, under the list. */
+function AskCard() {
   const link = usePageLink();
-  const { isWide, isDesktop } = useWindowClass();
-  const ask = (
-    <Button icon="plus" {...link(NEW_REQUEST)} testID="requests-new">
-      New
-    </Button>
-  );
   return (
-    <ScreenHeader
-      size="display"
-      title={isWide ? "Ask for anything" : "Your requests"}
-      subtitle={
-        isWide
-          ? "Bigger than a chat message. We check what it changes, then come back to you."
-          : undefined
-      }
-      trailing={isDesktop ? undefined : ask}
-    />
-  );
-}
-
-interface DeskRequestsProps {
-  readonly hasMany: boolean;
-  readonly form: NewRequestForm;
-}
-
-/** A desk: the list, and the form beside it (Portal-Requests). */
-function DeskRequests({ hasMany, form }: DeskRequestsProps) {
-  const { isRailExpanded } = useWindowClass();
-  return (
-    // The form is wide enough for its three kinds to be read, on a tablet on its side too.
-    <Columns ratios={[isRailExpanded ? 1.85 : 1.4, 1]} gap={5.5} align="start">
-      <RequestList hasMany={hasMany} />
-      <Panel title="A new request">
-        <RequestFields form={form} />
-        <RequestSend form={form} />
-        <RequestPromise form={form} hasFace={false} />
-      </Panel>
-    </Columns>
+    <Panel tone="ivory" title={ASK_TITLE}>
+      <Text className="text-md">
+        Bigger than a chat message. We check what it changes, then come back to you.
+      </Text>
+      <Button size="lg" fullWidth {...link(NEW_REQUEST)} testID="requests-new">
+        New request
+      </Button>
+    </Panel>
   );
 }
 
 export interface RequestsScreenProps {
   readonly weddings: readonly ClientWeddingView[];
+  /** The one it was opened from, whose other parts stand over the list; their main one when the address names none. */
+  readonly weddingId?: string | undefined;
   readonly tabBar?: ReactNode;
 }
 
 /**
- * CP-36 (App-Requests, Portal-Requests): what the family has asked AMPM and where each one stands, with the
- * way to ask for something else, a page of its own on a phone and beside the list at a desk.
+ * CP-36 (ARequests): what the family has asked AMPM and where each one stands, with the way to ask for something else, a
+ * page of its own on a phone and beside the list at a desk. One of the parts of their wedding, though it lists what they
+ * asked about every one.
  *
- *   <RequestsScreen weddings={weddings} tabBar={<AppTabBar />} />
+ *   <RequestsScreen weddings={weddings} weddingId={wedding} tabBar={<AppTabBar />} />
  */
-export function RequestsScreen({ weddings, tabBar }: RequestsScreenProps) {
+export function RequestsScreen({ weddings, weddingId, tabBar }: RequestsScreenProps) {
   const router = useRouter();
   const link = usePageLink();
-  const { isDesktop } = useWindowClass();
+  const isDesk = useLayoutAt("lg");
   // Held here, so a tablet turned on its side and back keeps what was written.
   const form = useNewRequest(weddings, NOTHING_CHOSEN, (id) => router.push(requestHref(id)));
-  const hasMany = weddings.length > 1;
+  const asked = useAsked();
+  // With nothing asked yet, the list says how to begin.
+  const askCard = asked.isNone ? null : <AskCard />;
   return (
-    <Screen width="split" tabBar={tabBar} header={<Heading />} testID="requests-screen">
-      {isDesktop ? (
-        <DeskRequests hasMany={hasMany} form={form} />
-      ) : (
-        <RequestList hasMany={hasMany} ask={{ label: "Ask for something", ...link(NEW_REQUEST) }} />
-      )}
+    <Screen
+      width="split"
+      tabBar={tabBar}
+      header={
+        <Stack gap={4} className="md:pb-2 lg:gap-6 lg:pb-4">
+          <ScreenHeader size="display" title="Requests" subtitle={ASK_LEAD} />
+          <OwnWeddingTabs
+            projectId={weddingId ?? mainWedding(weddings)?.id ?? ""}
+            section="requests"
+          />
+        </Stack>
+      }
+      testID="requests-screen"
+    >
+      <PageColumns
+        main={
+          <RequestList
+            asked={asked}
+            hasMany={weddings.length > 1}
+            ask={
+              isDesk ? undefined : { label: ASK_TITLE, ...link(NEW_REQUEST), variant: "primary" }
+            }
+          />
+        }
+        side={isDesk ? <AskForm form={form} /> : askCard}
+      />
       <UnsavedSheet {...form.page} />
     </Screen>
   );

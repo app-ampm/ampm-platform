@@ -23,7 +23,7 @@ export interface MenuTileProps {
 }
 
 /**
- * One menu on a card of paper, in the team's list and in the family's: the function it is for in that function's
+ * One menu on a card of paper, in the team's list: the function it is for in that function's
  * colour, how much is on it, and where its version stands. The whole card opens it.
  *
  *   <MenuTile title="Wedding dinner" servedAt={menu.function} chip={chip} size="14 dishes" line="…" href={href} … />
@@ -38,7 +38,7 @@ export function MenuTile(props: MenuTileProps) {
       tone="paper"
       {...link(href)}
       accessibilityLabel={spoken}
-      className="grow gap-3 rounded-2xl p-5"
+      className="grow gap-3 rounded-md p-5"
       testID={testID}
     >
       <Stack gap={1}>

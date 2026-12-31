@@ -72,7 +72,7 @@ describe("ClientTopNav for a wedding's own family (D-320)", () => {
     screen
       .getAllByRole("link")
       .map((link) => String(link.props.accessibilityLabel))
-      .filter((label) => !/^(Chat|Account)/.test(label));
+      .filter((label) => !/^(Messages|Account)/.test(label));
 
   it("has Requests in More's place at a desk, and the unseen notices on the avatar", async () => {
     await show("/portal/wedding/requests");

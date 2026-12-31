@@ -47,7 +47,7 @@ function SeeLarger({ picture, uri, alt }: SeeLargerProps) {
   return (
     <>
       <Button
-        variant="paper"
+        variant="night"
         size="sm"
         icon="expand"
         accessibilityLabel="See the picture larger"

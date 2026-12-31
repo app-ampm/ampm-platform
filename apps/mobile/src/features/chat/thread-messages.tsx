@@ -4,7 +4,6 @@ import { ScrollView, type ScrollViewInstance } from "react-native";
 import type { useChatMessages } from "@ampm/api-client";
 import type { ChatMessageView, ChatTypingNotice } from "@ampm/core";
 import {
-  Avatar,
   LoadMore,
   MessageBubble,
   QueryErrorState,
@@ -15,7 +14,6 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { messageMeta, spokenSender, threadDays } from "./chat.format";
 
@@ -30,35 +28,18 @@ interface ThreadMessagesProps {
   readonly under?: ((message: ChatMessageView) => ReactNode) | undefined;
 }
 
-/** Whoever wrote it, or AMPM for its system notes. */
-const senderName = (message: ChatMessageView): string => message.senderName ?? "AMPM";
-
-/** Everyone who wrote from the other side, whoever wrote first at the front. */
-function otherSenders(newestFirst: readonly ChatMessageView[]): string[] {
-  const oldestFirst = [...newestFirst].reverse();
-  return [...new Set(oldestFirst.filter(({ mine }) => !mine).map(senderName))];
-}
-
 interface ThreadMessageProps {
   readonly message: ChatMessageView;
-  readonly senders: readonly string[];
   readonly namesOwn: boolean;
 }
 
-/** One message, with its writer's initials where there is room for them. */
-function ThreadMessage({ message, senders, namesOwn }: ThreadMessageProps) {
-  // A phone names the other side in its header, and keeps the width for the words; the team's inbox
-  // has one client a chat, named above it.
-  const { isWide } = useWindowClass();
-  const name = senderName(message);
-  // Gold for the first who answered, peacock for the next: two people are told apart.
-  const tone = senders.indexOf(name) % 2 === 0 ? "brand" : "highlight";
+/** One message, who wrote it and when under its words. */
+function ThreadMessage({ message, namesOwn }: ThreadMessageProps) {
   return (
     <MessageBubble
       body={message.body}
       mine={message.mine}
       meta={messageMeta(message, namesOwn)}
-      avatar={isWide && !namesOwn ? <Avatar name={name} tone={tone} /> : undefined}
       spokenSender={spokenSender(message, namesOwn)}
       testID={`message-${message.id}`}
     />
@@ -67,7 +48,6 @@ function ThreadMessage({ message, senders, namesOwn }: ThreadMessageProps) {
 
 /** The days of the thread, each under its name, then whoever is typing. */
 function ThreadDays({ messages, typing, namesOwn = false, under }: ThreadMessagesProps) {
-  const senders = otherSenders(messages.items);
   return (
     <Stack gap={3}>
       <LoadMore
@@ -91,7 +71,7 @@ function ThreadDays({ messages, typing, namesOwn = false, under }: ThreadMessage
           </Text>
           {day.messages.map((message) => (
             <Fragment key={message.id}>
-              <ThreadMessage {...{ message, senders, namesOwn }} />
+              <ThreadMessage {...{ message, namesOwn }} />
               {under?.(message)}
             </Fragment>
           ))}
@@ -103,7 +83,7 @@ function ThreadDays({ messages, typing, namesOwn = false, under }: ThreadMessage
 }
 
 /**
- * The thread, oldest at the top (App-Chat, Portal-Chat): it opens at the newest message and moves to each new one,
+ * The thread, oldest at the top (AMessages): it opens at the newest message and moves to each new one,
  * but stays put while earlier messages load above.
  */
 export function ThreadMessages({ messages, typing, namesOwn, under }: ThreadMessagesProps) {

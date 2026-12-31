@@ -1,5 +1,6 @@
 import { clientAmount, type BudgetLineClientView } from "@ampm/core";
-import { Card, ConfirmSheet, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Card, ConfirmSheet, MoneyText, Text } from "@ampm/ui";
+import { View } from "react-native";
 
 import { alsoSeenBy, dueLabel, neededAfterYours } from "@/features/approvals/approvals.format";
 import { ApprovePanel } from "@/features/approvals/approve-panel";
@@ -89,34 +90,29 @@ function Answers({ line, ask: { approval } }: Omit<BudgetQuestionProps, "isReadO
   );
 }
 
-/** What AMPM asks them to agree to: the amount and what it is for, as it was asked, and the answers. */
+/** What AMPM asks them to agree to, on the page's ivory card: the amount as it was asked, by when, and the answers. */
 export function BudgetQuestion({ line, ask, isReadOnly }: BudgetQuestionProps) {
-  const { approval, description } = ask;
+  const { approval } = ask;
   const before = standsUntil(line);
   return (
-    <Card
-      tone="paper"
-      className="gap-4.5 rounded-xl p-5 md:rounded-3xl md:p-7"
-      testID="budget-question"
-    >
-      <Stack gap={1.5}>
-        <Text weight="semibold" tone="muted">
+    <Card tone="ivory" className="gap-4 p-5 md:px-9 md:py-8" testID="budget-question">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-0.5">
+        <Text weight="bold" accessibilityRole="header" aria-level={2} className="text-md">
           We’d like your yes to
         </Text>
-        {approval.amount ? (
-          <MoneyText amount={clientAmount(approval.amount.minor)} variant="display" />
-        ) : null}
-        <Row>
-          <StatusChip
-            label={dueLabel(approval.answerBy, new Date())}
-            tone="info"
-            icon="clock"
-            testID="budget-due"
-          />
-        </Row>
-      </Stack>
-      {description ? <Text>{description}</Text> : null}
-      {before ? <Text tone="muted">{before}</Text> : null}
+        <Text className="text-sm" testID="budget-due">
+          {dueLabel(approval.answerBy, new Date())}
+        </Text>
+      </View>
+      {approval.amount ? (
+        <MoneyText
+          amount={clientAmount(approval.amount.minor)}
+          variant="stat"
+          weight="normal"
+          className="text-5.5xl lg:text-6xl"
+        />
+      ) : null}
+      {before ? <Text className="text-md">{before}</Text> : null}
       {isReadOnly ? null : <Answers line={line} ask={ask} />}
     </Card>
   );

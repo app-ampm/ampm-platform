@@ -1,6 +1,8 @@
 import { isFeatureOn, useClientWeddings, useClosingStatement, useMe } from "@ampm/api-client";
 import { isWeddingOver, WEDDING_DAY_FEATURE } from "@ampm/core";
-import { Card, Stack, Text } from "@ampm/ui";
+import { Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { OpenStatement } from "./open-statement";
 
@@ -17,14 +19,11 @@ export function ClosingStatementCard({ projectId }: { readonly projectId: string
   const statement = useClosingStatement(projectId, { enabled: isOn && isOver });
   if (!isOn || !isOver || !statement.data?.isReady) return null;
   return (
-    <Card className="gap-3 rounded-xl p-4.5 md:rounded-3xl md:p-7" testID="closing-statement">
-      <Stack gap={1}>
-        <Text variant="heading" accessibilityRole="header">
-          Your closing statement is ready
-        </Text>
-        <Text tone="muted">Every invoice you had from AMPM and every payment you made.</Text>
-      </Stack>
+    <Panel title="Your closing statement is ready" testID="closing-statement">
+      <Text className="pb-1 text-md">
+        Every invoice you had from AMPM and every payment you made.
+      </Text>
       <OpenStatement projectId={projectId} label="Open the statement" />
-    </Card>
+    </Panel>
   );
 }

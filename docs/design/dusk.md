@@ -131,6 +131,7 @@ The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 7
 - **Two columns** at 1.4 to 1 with 72 between on the client's pages, 48 on the team's: `PageColumns` with what the page is about in `main` (its sections 48 apart) and what there is to do about it in `side` (its panels 24 apart). On a phone they stand one under another; `isSideFirst` puts the answer first there, and `foot` stays last.
 - A part of a page is a `Section`, straight on the page: its heading and, at the right, one quiet link. It stands on a `Panel` only when it is not the page's own subject: the plan, the payments, whom to ask. The page's one ivory `Panel` holds what waits for the reader, with a dark button the panel's whole width.
 - **A page that is read from top to bottom**, as a hotel's is, is `Screen width="bands"`: each part a `Band` whose colour and rule run to the window's edges while its words keep the column. One `Band` may be ivory, for what is read rather than looked at. The links to its parts (`useScrollToPart`) stand at the head of it.
+- **The pages of one wedding** share a head: the title says how many there are ("Four functions", "Seven things need your yes"), the line under it the hotel and the days, then the wedding's pages as `SegmentedControl look="tabs"`, which roll sideways on a phone. The home has the photograph instead, with the couple's names on it.
 - Whatever repeats is **rows, not cards**: `RowList` rules them above, between and below. A row says its name in 600, a second line muted, and at its end an arrow, or gold words where it waits for the reader (`WaitingWords`).
 
 ## 4. Parts (`packages/ui`)
@@ -153,6 +154,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `Checkbox`, `Toggle` ● | Gold when on, with a dark tick or knob. On ivory, dark. `isChoice` keeps each name bold in a list of choices |
 | `SegmentedControl` ● | `pill`: brown for the one that is on. `tabs` and `nav`: words, with a gold line under the open one |
 | `StatusChip` ● | A small label, radius 2. `danger` gold: someone must act now. `warning` brown: someone else has it. `success` a line and a gold tick. `info` a faint line. `neutral` grey: old or closed |
+| `Avatar` ● | Initials on gold for the reader. `tone="line"`, a gold ring, for people in a list: AMPM's team |
 | `Badge` ● | Brown with ivory figures. It counts what waits for the reader, never a total |
 | `Card`, `ListItem` ● | Section 1 |
 | `NavRail`, `PageList`, `TabBar` ● | On the page's own ground with a line at the edge. The open place: one step in at a desk, gold icon and word on a phone |
@@ -180,9 +182,9 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `Band` ● | One part of a page that runs to the window's edges, on `Screen width="bands"` | AHotel |
 | `NumberedList` ● | Steps that are not anybody's yet, with a gold numeral at 30. `look="plain"` has no lines between them, for the few that stand under a form | AStart, AAsk |
 | `CheckList` ● | What is in something (a gold tick) or not (a lock) | APlans, ADemo |
-| `VenuePlan` | The hotel's plan as line work: solid walls indoors, a dashed line for open air, the chosen function gold | AGuide3, APortal |
+| `VenuePlan` | The hotel's plan as line work. Not built: AMPM keeps no plan of a hotel, so the home lists the functions under their days instead (`own-weddings/function-days.tsx`) | AGuide3, APortal |
 | `VenueScale`, `VenueScaleKey` ● | Every venue of a hotel at one scale, from its length and width: solid walls indoors, a dashed line in the open air. One circle is a table of ten, gold for the guests who are coming. A venue without its measures has its words alone | AHotel |
-| `BudgetRooms` | The budget as rooms. Area is the planned amount, hatching is approved, gold is paid. The table always stands under it | ABudget, AFinance |
+| `BudgetRooms`, `BudgetRoomsKey` ● | The budget as rooms. Area is the planned amount, hatching is approved, gold is paid. The table always stands under it. It takes plain numbers, the largest first; without `paid` (the client’s page does not know it room by room) there is no gold and the key leaves it out. Hidden from a screen reader, and a small room drops its words: the table says it all | ABudget, AFinance |
 | `BookingSteps` ● | Steps with a day and whose each one is | ABooking |
 | `PriceBar` ● | A price and its parts, in the same order as the lines | AProposal |
 | `DateFit` ● | The nights asked for (solid) and the ones that would also work (dashed) | AEnquiries |
@@ -197,7 +199,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `PhotoTile` ● | A picture with its name straight under it, the whole of it a link: places, saved hotels |
 | `RowList`, `FactRows` ● | Ruled rows, and ruled facts that wrap on a phone |
 | `BackLink` ● | The way back over a page's title, naming where it goes |
-| `WaitingWords` ● | "By 20 January" in gold behind a clock, at the end of a row that waits for the reader |
+| `WaitingWords` ● | "By 20 January" in gold behind the waiting mark (a circled exclamation mark, on the boards 181 times; never a clock), at the end of a row that waits for the reader |
 
 ## 5. Pictures
 

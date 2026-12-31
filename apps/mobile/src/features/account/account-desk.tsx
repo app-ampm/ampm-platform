@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { useNotificationPreferences, usePortalPlan } from "@ampm/api-client";
+import { usePortalPlan } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import {
   Avatar,
@@ -11,14 +11,13 @@ import {
   Link,
   Row,
   SectionError,
-  Skeleton,
   Stack,
   Text,
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { SentCard } from "@/features/day-phone/sent-card";
-import { channelsLine, topicCopy } from "@/features/notifications/preferences.format";
+import { TellMeAbout } from "@/features/notifications/tell-me-about";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
 import { hasTeamLook } from "@/navigation/team-look";
@@ -43,37 +42,6 @@ function You({ me }: { readonly me: MeResponse }) {
         </View>
       </Row>
       <FactList items={contactFacts(me)} />
-    </Panel>
-  );
-}
-
-/** What AMPM tells them about and how, as it is set now, with the way to change it. */
-function TellMeAbout() {
-  const link = usePageLink();
-  const { data, error, refetch } = useNotificationPreferences();
-  if (error)
-    return <SectionError title="Tell me about" error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Skeleton className="h-48 w-full rounded-3xl" testID="topics-loading" />;
-  return (
-    <Panel title="Tell me about" testID="topics">
-      <View>
-        {data.topics.map(({ topic, channels }, index) => (
-          <View key={topic} className={index > 0 ? "border-t border-subtle py-2.5" : "pb-2.5"}>
-            <Text weight="bold">{topicCopy(topic).label}</Text>
-            <Text tone="muted" className="text-md">
-              {channelsLine(channels)}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <Button
-        variant="secondary"
-        size="sm"
-        {...link("/account/notification-preferences")}
-        testID="account-preferences"
-      >
-        Change what we send you
-      </Button>
     </Panel>
   );
 }

@@ -1,6 +1,7 @@
 import {
+  countWord,
   documentTypeLabel,
-  formatShortDay,
+  formatNearDay,
   listInWords,
   WEDDING_FILE_SHELVES,
   weddingFileShelf,
@@ -56,13 +57,13 @@ const whatItIs = ({ source, type }: FamilyFile): string =>
  * Under a file's name: what an invoice asks for; of any other, what it is, who of them sent it, and the file itself.
  *
  * @example
- * familyFileLine(invoice, now); // "₹12,50,000, due 15 Dec"
+ * familyFileLine(invoice, now); // "₹12,50,000, due 15 December"
  * familyFileLine(guests, now); // "Guest list from Rhea. Excel, 24 KB"
  */
 export function familyFileLine(file: FamilyFile, now: Date): string {
   const { asks, addedBy } = file;
   if (asks) {
-    const until = asks.isPaid ? "paid" : `due ${formatShortDay(asks.dueDate, now)}`;
+    const until = asks.isPaid ? "paid" : `due ${formatNearDay(asks.dueDate, now)}`;
     return `${priceText(asks.amount)}, ${until}`;
   }
   return `${whatItIs(file)}${addedBy ? ` from ${addedBy}` : ""}. ${kindAndSize(file)}`;
@@ -79,4 +80,10 @@ export function whoOpens(family: readonly ClientFamilyMember[]): string {
     .filter(({ represents, isYou }) => represents !== null && !isYou)
     .map(({ name }) => name);
   return `Only ${listInWords(["you", ...others, "AMPM"])} can open these.`;
+}
+
+/** What the programme's first row is called: "All four functions", "Both functions"; a lone one's is the whole of it. */
+export function wholeProgramme(functions: number): string {
+  if (functions === 1) return "The whole programme";
+  return functions === 2 ? "Both functions" : `All ${countWord(functions)} functions`;
 }

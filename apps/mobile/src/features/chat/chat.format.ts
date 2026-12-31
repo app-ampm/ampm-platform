@@ -7,6 +7,10 @@ import {
   type ConversationView,
 } from "@ampm/core";
 
+/** What the chat is called in the menu and on its own pages. */
+export const CHAT_TITLE = "Messages";
+export const CHAT_SUBTITLE = "Someone at AMPM answers here";
+
 /** The longest message the API takes (chatMessageSend). */
 export const MESSAGE_MAX_LENGTH = 4000;
 /** The longest subject the API takes (conversationCreate). */
@@ -40,17 +44,15 @@ export function lastMessageLine(conversation: ConversationView): string {
 }
 
 /**
- * Under a bubble: the reader's own with whether the other side read it ("Read, 11:42"), the other side's
- * with who ("Ritu, 11:47"). Staff name their own side's too (`namesOwn`), since several of them may write
- * in one conversation ("Ritu, 11:42, read").
+ * Under a bubble: who and when, and after the reader's own whether the other side read it ("You, 11:42, read"; "Ritu,
+ * 11:47"). Staff name whoever of their side wrote (`namesOwn`), since several of them may write in one conversation
+ * ("Ritu, 11:42, read").
  */
 export function messageMeta(message: ChatMessageView, namesOwn = false): string {
   const time = clockTime(message.createdAt);
-  const receipt = message.readAt ? "Read" : "Sent";
   if (!message.mine) return `${firstName(message.senderName)}, ${time}`;
-  return namesOwn
-    ? `${firstName(message.senderName)}, ${time}, ${receipt.toLowerCase()}`
-    : `${receipt}, ${time}`;
+  const writer = namesOwn ? firstName(message.senderName) : "You";
+  return `${writer}, ${time}, ${message.readAt ? "read" : "sent"}`;
 }
 
 /** Whoever at AMPM is answering, or AMPM until someone has taken the conversation. */

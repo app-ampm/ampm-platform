@@ -13,7 +13,13 @@ import {
   MANDAP,
   STAGE,
 } from "./family-designs.fixtures";
-import { designSpoken, designsHeadline } from "./family-designs.format";
+import {
+  designGroups,
+  designsLine,
+  designsOf,
+  designSpoken,
+  EVERY_FUNCTION,
+} from "./family-designs.format";
 
 /* What a family reads about what is designed for them (CP-28, D-337). */
 
@@ -23,18 +29,44 @@ if (!NEWEST || !BEFORE) throw new Error("The stage has two versions");
 const SAID_NO = answeredDesign(STAGE, "rejected");
 
 describe("the words over the designs", () => {
+  const made = "Nothing is made until you say yes to it.";
   it("count what is theirs to decide, what is being changed and what is settled", () => {
-    expect(designsHeadline(EVERY_DESIGN)).toBe("One to decide, one being changed and one settled");
-    expect(designsHeadline([STAGE, STAGE])).toBe("Two to decide");
-    expect(designsHeadline([])).toBe("Your designs");
+    expect(designsLine(EVERY_DESIGN)).toBe(
+      `One to decide, one being changed and one settled. ${made}`,
+    );
+    expect(designsLine([STAGE, STAGE])).toBe(`Two to decide. ${made}`);
+    expect(designsLine([])).toBe(made);
+  });
+});
+
+describe("the functions the designs are looked through by", () => {
+  const MANY = [STAGE, MANDAP, COLOURS, STAGE];
+  it("are each function with a design, and the wedding as a whole", () => {
+    expect(designGroups(MANY).map(({ label }) => label)).toEqual([
+      "Everything",
+      "Sangeet",
+      "The whole wedding",
+    ]);
+  });
+
+  it("aren't there for a few designs, or for one function's", () => {
+    expect(designGroups(EVERY_DESIGN)).toEqual([]);
+    expect(designGroups([STAGE, STAGE, STAGE, MANDAP])).toEqual([]);
+  });
+
+  it("show their own designs", () => {
+    const [, sangeet, whole] = designGroups(MANY).map(({ value }) => value);
+    expect(designsOf(MANY, EVERY_FUNCTION)).toHaveLength(4);
+    expect(designsOf(MANY, sangeet ?? "")).toEqual([STAGE, MANDAP, STAGE]);
+    expect(designsOf(MANY, whole ?? "")).toEqual([COLOURS]);
   });
 });
 
 describe("a card", () => {
   it("says the day to answer by while it waits, and where it stands after", () => {
     expect(cardChip(listedDesign(STAGE), NOW).label).toMatch(/^By 29.December$/);
-    expect(cardChip(listedDesign(MANDAP), NOW).label).toBe("Being changed");
-    expect(cardChip(listedDesign(COLOURS), NOW).label).toBe("Settled");
+    expect(cardChip(listedDesign(MANDAP), NOW).label).toBe("Changes asked 21 December");
+    expect(cardChip(listedDesign(COLOURS), NOW).label).toBe("Approved 21 December");
     expect(cardChip(listedDesign(SAID_NO), NOW).label).toBe("You said no");
   });
 
@@ -48,7 +80,7 @@ describe("a card", () => {
 
   it("is read out once, in one go", () => {
     expect(designSpoken(listedDesign(MANDAP), YOU.id, NOW)).toBe(
-      "Mandap, Version 1, Décor drawing, for Sangeet, Being changed, “Could it be lower?”",
+      "Mandap, Version 1, Décor drawing, for Sangeet, Changes asked 21 December, “Could it be lower?”",
     );
   });
 });

@@ -3,7 +3,6 @@ import type { ClientVendorOption } from "@ampm/core";
 import {
   answeredBy,
   DECOR_WORK,
-  EVERY_OPTION,
   EVERY_PRICE,
   LUMEN,
   LUMEN_PRICE,
@@ -16,11 +15,10 @@ import {
 } from "./family-vendors.fixtures";
 import {
   answerDay,
-  cardAfter,
-  cardOf,
   comparedOffers,
   familyWorks,
   hasPriceEnded,
+  isAsked,
   needsReader,
   offersOf,
   priceOn,
@@ -54,9 +52,9 @@ describe("familyWorks", () => {
     expect(works[1]?.chosen?.option.id).toBe(MARIGOLD.id);
   });
 
-  it("puts the shortlist before the others of the same work", () => {
+  it("leaves each in its place whatever they say of it, so no card moves under their thumb", () => {
     const { open } = only([LUMEN, answeredBy(OLD_LENS, "shortlisted")]);
-    expect(names(open)).toEqual(["Old Lens", "Lumen and Lace"]);
+    expect(names(open)).toEqual(["Lumen and Lace", "Old Lens"]);
   });
 
   it("keeps the same work at two functions apart", () => {
@@ -130,11 +128,25 @@ describe("the price of one", () => {
   });
 });
 
-describe("what a phone and the page to choose on show", () => {
-  const [first, second, third] = offersOf(EVERY_OPTION.slice(0, 3), []);
-  if (!first || !second || !third) throw new Error("three photographers");
+describe("isAsked", () => {
+  const askedOf = (option: ClientVendorOption, prices = [LUMEN_PRICE]) =>
+    offersOf([option], prices).map(isAsked);
 
-  it("compares everybody until two are on the shortlist, then those two", () => {
+  it("is the price that waits for the reader, and before there is one the vendor", () => {
+    expect(askedOf(LUMEN)).toEqual([true]);
+    expect(askedOf(LUMEN, [])).toEqual([true]);
+    expect(askedOf(answeredBy(LUMEN, "selected"))).toEqual([true]);
+  });
+
+  it("is nothing once their yes waits for the other's, or there is nothing left to say", () => {
+    const approval = { ...LUMEN_PRICE.approval, canDecide: false };
+    expect(askedOf(LUMEN, [{ ...LUMEN_PRICE, approval }])).toEqual([false]);
+    expect(askedOf(answeredBy(LUMEN, "selected"), [])).toEqual([false]);
+  });
+});
+
+describe("those side by side to choose from", () => {
+  it("are everybody until two are on the shortlist, then those two", () => {
     const one = only([answeredBy(LUMEN, "shortlisted"), SLOW_LIGHT, OLD_LENS]);
     expect(comparedOffers(one)).toHaveLength(3);
     const two = only([
@@ -143,19 +155,5 @@ describe("what a phone and the page to choose on show", () => {
       answeredBy(OLD_LENS, "shortlisted"),
     ]);
     expect(names(comparedOffers(two))).toEqual(["Lumen and Lace", "Old Lens"]);
-  });
-
-  it("opens on the last looked at, else the first not on the shortlist", () => {
-    const work = only([answeredBy(LUMEN, "shortlisted"), SLOW_LIGHT, OLD_LENS]);
-    expect(cardOf(work, OLD_LENS.id)?.option.id).toBe(OLD_LENS.id);
-    expect(cardOf(work, "")?.option.id).toBe(SLOW_LIGHT.id);
-    expect(cardOf({ open: [] }, "")).toBeUndefined();
-  });
-
-  it("goes on to the next one not on the shortlist, round to the first, until none is left", () => {
-    expect(cardAfter({ open: [first, second, third] }, first)).toBe(second);
-    expect(cardAfter({ open: [first, second, third] }, third)).toBe(first);
-    const [kept] = offersOf([answeredBy(LUMEN, "shortlisted")], []);
-    expect(kept && cardAfter({ open: [kept, second] }, second)).toBeUndefined();
   });
 });

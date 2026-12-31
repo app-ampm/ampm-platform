@@ -102,7 +102,7 @@ const FAMILY_DESK_AREAS: readonly ClientArea[] = [...FAMILY_FIRST, REQUESTS_AREA
  */
 export const CHAT_AREA: ClientArea = {
   key: "chat",
-  label: "Chat with AMPM",
+  label: "Messages",
   icon: "message",
   href: "/portal/chat",
 };

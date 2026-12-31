@@ -1,30 +1,17 @@
 import { useState } from "react";
-import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useClientWeddings, useHotel, useOpenConversation } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import {
-  Button,
-  Callout,
-  Card,
-  FormArea,
-  Input,
-  Screen,
-  ScreenHeader,
-  Select,
-  Stack,
-} from "@ampm/ui";
+import { Button, Callout, Card, FormArea, Input, Screen, ScreenHeader, Select } from "@ampm/ui";
 
-import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
-import { useWindowClass } from "@/navigation/use-window-class";
 
-import { ChatSide } from "./chat-side";
 import { MESSAGE_MAX_LENGTH, SUBJECT_MAX_LENGTH } from "./chat.format";
+import { TalkingNote } from "./talking-note";
 
 const ALL_CHATS = "/portal/chat";
 
@@ -125,7 +112,7 @@ function WhichWedding({ which }: { readonly which: ReturnType<typeof useWhichWed
 /** The API's refusal, then what it is about, the message, and Send. */
 function NewConversationFields({ form }: { readonly form: ReturnType<typeof useNewConversation> }) {
   return (
-    <Card tone="paper" className="p-4.5 md:rounded-3xl md:px-7 md:py-6" testID="new-chat">
+    <Card tone="paper" className="p-5 md:px-8 md:py-7" testID="new-chat">
       <FormArea gap={4}>
         {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
         <WhichWedding which={form.which} />
@@ -163,39 +150,21 @@ function NewConversationFields({ form }: { readonly form: ReturnType<typeof useN
 
 function NewConversation({ about }: { readonly about: ConversationAbout }) {
   const back = useBackTo(ALL_CHATS);
-  const { isWide, isDesktop } = useWindowClass();
   const form = useNewConversation(about);
-  const fields = <NewConversationFields form={form} />;
-  if (!isWide)
-    return (
-      <Screen
-        width="content"
-        header={
-          <ScreenHeader title="Ask AMPM" subtitle="Someone at AMPM answers here." onBack={back} />
-        }
-      >
-        {fields}
-        <UnsavedSheet {...form.page} />
-      </Screen>
-    );
   return (
     <Screen
-      width={isDesktop ? "split" : "content"}
+      width="content"
       header={
-        <Stack gap={3}>
-          <BackLink label="Back" onPress={back} />
-          <ScreenHeader
-            size="display"
-            title="Ask AMPM"
-            subtitle="A hotel, a date, your plan: someone at AMPM answers here."
-          />
-        </Stack>
+        <ScreenHeader
+          size="display"
+          title="Ask AMPM"
+          subtitle="A hotel, a date, your plan: someone at AMPM answers here."
+          onBack={back}
+        />
       }
     >
-      <View className="flex-row items-start gap-5.5">
-        <View className="min-w-0 flex-1">{fields}</View>
-        {isDesktop ? <ChatSide /> : null}
-      </View>
+      <NewConversationFields form={form} />
+      <TalkingNote />
       <UnsavedSheet {...form.page} />
     </Screen>
   );

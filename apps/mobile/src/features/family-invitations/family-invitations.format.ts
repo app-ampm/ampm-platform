@@ -5,9 +5,8 @@ import {
   cardChip,
   cardLine,
   given,
-  standingsHeadline,
+  standingsLine,
 } from "@/features/shown-versions/shown-version.format";
-import type { Chip } from "@/features/shown-versions/version.format";
 
 /* What a family reads about what its guests will be sent (CP-30, D-338). No fetching. */
 
@@ -17,16 +16,19 @@ export const INVITATION_NOT_HERE = {
   description: "We may have taken it back, or the link is an old one.",
 } as const;
 
-export const INVITATIONS_LINE = "Nothing goes to your guests before you say yes.";
+const INVITATIONS_LINE = "Nothing goes to your guests before you say yes.";
 
 /** That a yes sends nothing (AC-09.7). */
 export const NOT_SENT =
   "Nobody has been sent it: your yes settles the pictures and the words, and nothing more.";
 
-/** What heads the page: "One to decide and one settled". */
-export const invitationsHeadline = (
+/** What a yes to one does, and doesn't yet. */
+export const SENDS_NOTHING = "It settles the pictures and every word, and sends nothing yet.";
+
+/** Under the title: "One to decide and one settled. Nothing goes to your guests before you say yes." */
+export const invitationsLine = (
   invitations: readonly Pick<ClientInvitationItem, "standing">[],
-): string => standingsHeadline(invitations, "Your invitations");
+): string => standingsLine(invitations, INVITATIONS_LINE);
 
 /** A card as a screen reader says it, once. */
 export const invitationSpoken = (
@@ -41,13 +43,12 @@ export const invitationSpoken = (
     cardLine(invitation, readerId, now),
   ].join(", ");
 
-/** Which version it is, who at AMPM sent it, and what they say of it: "Version 1, from Ishaan. Gold foil on ivory." */
+/** Who at AMPM sent it, and what they say of it: "From Ishaan. Gold foil on ivory." */
 export function fromLine({
-  versionNumber,
   shared,
   summary,
-}: Pick<ClientInvitationVersion, "versionNumber" | "shared" | "summary">): string {
-  const from = `Version ${versionNumber}, from ${given(shared.by.name)}.`;
+}: Pick<ClientInvitationVersion, "shared" | "summary">): string {
+  const from = `From ${given(shared.by.name)}.`;
   return summary ? `${from} ${summary}` : from;
 }
 
@@ -55,14 +56,12 @@ export function fromLine({
 export const approveLabel = (type: InvitationType, versionNumber: number): string =>
   type === "invitation" ? "Approve the suite" : `Approve version ${versionNumber}`;
 
-/** When it can go out, beside its name (Portal-Invites): never before their yes, and no day is set yet. */
-export function whenChip({
+/** When it can go out, beside its name: never before their yes, and no day is set yet. */
+export function whenWords({
   standing,
   current,
-}: Pick<ClientInvitationItem, "standing" | "current">): Chip {
-  if (standing === "approved") return { label: "Not sent yet", tone: "success" };
-  if (current.status === "rejected") return { label: "You said no", tone: "neutral", icon: "x" };
-  return standing === "waiting"
-    ? { label: "After your yes", tone: "warning", icon: "clock" }
-    : { label: "Being changed", tone: "warning", icon: "edit" };
+}: Pick<ClientInvitationItem, "standing" | "current">): string {
+  if (standing === "approved") return "Not sent yet";
+  if (current.status === "rejected") return "You said no";
+  return standing === "waiting" ? "After your yes" : "Being changed";
 }

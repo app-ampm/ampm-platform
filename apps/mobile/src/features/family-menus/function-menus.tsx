@@ -19,7 +19,7 @@ export function FunctionMenus({ projectId, functionId }: FunctionMenusProps) {
   const menus = items.filter((menu) => menu.function.id === functionId);
   if (menus.length === 0) return null;
   return (
-    <Stack gap={3.5} testID="function-menus">
+    <Stack gap={6} testID="function-menus">
       {menus.map((menu) => (
         <FamilyMenuCard key={menu.id} projectId={projectId} menu={menu} />
       ))}

@@ -133,6 +133,15 @@ export function addDays(day: string, by: number): string {
 }
 
 /**
+ * How many days on `to` is from `from`; less than nought when it is before it.
+ *
+ * @example
+ * daysBetween("2027-02-12", "2027-02-14"); // 2
+ */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / DAY_MS);
+
+/**
  * The same day so many months on, or the last day of a month that is too short for it.
  *
  * @example

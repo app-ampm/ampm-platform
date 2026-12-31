@@ -1,144 +1,193 @@
 import { View } from "react-native";
 
 import type { ClientApproval } from "@ampm/core";
-import { Button, Card, Icon, Row, StatusChip, Text, useLargeText } from "@ampm/ui";
+import {
+  Button,
+  Card,
+  cn,
+  Icon,
+  ListItem,
+  PhotoHero,
+  Row,
+  Text,
+  useLargeText,
+  useLayoutAt,
+} from "@ampm/ui";
 
-import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
+import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 
-import { dueLabel, othersTurn, versionLine } from "./approvals.format";
-import type { AnswerChip } from "./decided.format";
+import { ApprovalRow } from "./approval-row";
+import { decideNote } from "./approvals.format";
 import { RecordPicture } from "./record-picture";
 import { useApprovalLink } from "./use-approval-link";
 import { useReaderId } from "./use-reader-id";
+import { useWaitingWords, type WaitingApprovalProps } from "./use-waiting-words";
 
-export interface WaitingApprovalProps {
-  readonly approval: ClientApproval;
-  /** The soonest, which the gold is for. */
-  readonly isFirst: boolean;
-  /** Why nothing can be answered on its wedding just now. */
-  readonly stop: WeddingStop | null;
-  /** The reader's family has more than one wedding, so each says which it is for. */
-  readonly hasMany: boolean;
-}
+export type { WaitingApprovalProps } from "./use-waiting-words";
 
-interface Waiting {
-  readonly line: string;
-  readonly chip: AnswerChip;
-  readonly spoken: string;
-}
-
-/** The day to answer by, or whose turn it is when it isn't the reader's. */
-function useWaiting({ approval, isFirst, stop, hasMany }: WaitingApprovalProps): Waiting {
-  const readerId = useReaderId();
-  const turn = othersTurn(approval, readerId);
-  const due = dueLabel(approval.answerBy, new Date());
-  const chip: AnswerChip = stop
-    ? { label: stop.chip, tone: "neutral" }
-    : turn
-      ? { label: turn.chip, tone: "warning" }
-      : { label: due, tone: isFirst ? "danger" : "info", icon: "clock" };
-  const version = versionLine(approval);
-  const line = hasMany ? `${approval.wedding.name}. ${version}` : version;
-  return { line, chip, spoken: [approval.title, line, chip.label].join(", ") };
-}
-
-/** The soonest on a phone (App-Approvals): its picture, the day, and the way to decide. */
-export function WaitingHero(props: WaitingApprovalProps) {
-  const { approval, stop } = props;
-  const { line, chip } = useWaiting(props);
+/** The way to the page it is answered on: the page's one filled button while the answer is the reader's. */
+function LookButton(props: WaitingApprovalProps & { readonly className?: string }) {
+  const { approval, className } = props;
+  const { isYours } = useWaitingWords(props);
   const link = useApprovalLink()(approval);
-  const isTheirs = approval.canDecide && !stop;
+  if (!link) return null;
+  const words = isYours ? "Look and decide" : "Look at it";
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="overflow-hidden rounded-xl"
-      testID={`approval-${approval.id}`}
+    <Button
+      variant={isYours ? "primary" : "secondary"}
+      size="lg"
+      {...link}
+      accessibilityLabel={`${words}, ${approval.title}`}
+      className={className}
+      testID={`approval-open-${approval.id}`}
     >
-      <RecordPicture record={approval} className="h-48 w-full" />
-      <View className="gap-3.5 p-4.5">
-        <Row gap={3} justify="between" align="center" wrap>
-          <View className="min-w-36 flex-1">
-            <Text variant="heading" accessibilityRole="header" className="text-2xl">
-              {approval.title}
-            </Text>
-            <Text tone="muted">{line}</Text>
-          </View>
-          <StatusChip {...chip} />
-        </Row>
-        {link ? (
-          <Button
-            variant={isTheirs ? "primary" : "secondary"}
-            size="lg"
-            fullWidth
-            {...link}
-            accessibilityLabel={`${isTheirs ? "Look and decide" : "Look at it"}, ${approval.title}`}
-            testID={`approval-open-${approval.id}`}
-          >
-            {isTheirs ? "Look and decide" : "Look at it"}
-          </Button>
-        ) : null}
+      {words}
+    </Button>
+  );
+}
+
+/** Whether there is anything to see of it: a menu and an invitation are always shown by a photograph. */
+const isPictured = ({ recordType, pictureUrl }: ClientApproval): boolean =>
+  pictureUrl !== null || recordType === "menu_version" || recordType === "invitation_version";
+
+interface NamedProps extends WaitingApprovalProps {
+  /** Height and gutters while it has a picture; without one the panel is as tall as the words. */
+  readonly className: string;
+}
+
+/** Its picture with its name at the foot, or the name alone on a panel. */
+function Pictured({ className, ...props }: NamedProps) {
+  const { approval } = props;
+  const { line } = useWaitingWords(props);
+  const words = (
+    <>
+      <Text variant="heading" className="text-4xl md:text-5xl">
+        {approval.title}
+      </Text>
+      <Text tone="primary" className="text-md">
+        {line}
+      </Text>
+    </>
+  );
+  if (!isPictured(approval))
+    return (
+      <View className={cn("bg-surface-elevated pt-6", className, "min-h-0 lg:min-h-0")}>
+        {words}
+      </View>
+    );
+  return (
+    <PhotoHero
+      photo={{ picture: <RecordPicture record={approval} className="h-full w-full" /> }}
+      fade="card"
+      className={className}
+    >
+      {words}
+    </PhotoHero>
+  );
+}
+
+/** The soonest on a phone: its picture, the day, and the way to decide. */
+export function WaitingHero(props: WaitingApprovalProps) {
+  const { approval } = props;
+  const { chip } = useWaitingWords(props);
+  return (
+    <Card padding="none" className="overflow-hidden rounded-md" testID={`approval-${approval.id}`}>
+      <Pictured {...props} className="min-h-72 px-5 pb-4" />
+      <View className="gap-4 px-5 pb-5">
+        <StatusMark {...chip} />
+        <LookButton {...props} className="self-stretch" />
       </View>
     </Card>
   );
 }
 
-/** The others on a phone, a row each. */
+/** The others on a phone and a tablet, a row each. */
 export function WaitingRow(props: WaitingApprovalProps) {
   const { approval } = props;
-  const { line, chip, spoken } = useWaiting(props);
+  const { line, chip, spoken } = useWaitingWords(props);
   const link = useApprovalLink()(approval);
+  const isWide = useLayoutAt("md");
+  const words = <StatusMark {...chip} />;
   // Large text runs on instead of being cut: two hotels may share their first word.
-  const lines = useLargeText() ? undefined : 2;
+  const isLarge = useLargeText();
   return (
-    <Card
+    <ListItem
+      tone="plain"
       {...link}
-      accessibilityLabel={spoken}
-      className="min-h-20 flex-row items-center gap-3.5 rounded-xl p-3 pr-4"
-      testID={`approval-${approval.id}`}
-    >
-      <RecordPicture record={approval} className="h-20 w-20 shrink-0 rounded-lg" isSmall />
-      <View className="min-w-0 flex-1 gap-1">
-        <Text variant="heading" numberOfLines={lines} className="text-xl">
-          {approval.title}
-        </Text>
-        <Text tone="muted" numberOfLines={lines} className="text-md">
-          {line}
-        </Text>
-        <Row>
-          <StatusChip {...chip} size="sm" wraps />
+      title={approval.title}
+      titleLines={isLarge ? undefined : 3}
+      subtitle={line}
+      subtitleLines={isLarge ? undefined : 2}
+      leading={
+        <RecordPicture record={approval} isSmall className="h-13 w-16 rounded md:h-15.5 md:w-21" />
+      }
+      footer={isWide ? undefined : words}
+      trailing={
+        <Row gap={3} align="center">
+          {isWide ? words : null}
+          {link ? <Icon name="arrow-right" size="sm" tone="accent" /> : null}
         </Row>
-      </View>
-      {link ? <Icon name="chevron-right" /> : null}
-    </Card>
+      }
+      accessibilityLabel={spoken}
+      testID={`approval-${approval.id}`}
+    />
   );
 }
 
-/** One of the cards at a desk (Portal-Approvals), the whole of it a way to look and decide. */
-export function WaitingCard(props: WaitingApprovalProps) {
+/** One of those that wait in the list at a desk. */
+export function WaitingSideRow({
+  isShown,
+  ...props
+}: WaitingApprovalProps & { readonly isShown: boolean }) {
   const { approval } = props;
-  const { line, chip, spoken } = useWaiting(props);
-  const link = useApprovalLink()(approval);
+  const { line, chip } = useWaitingWords(props);
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      {...link}
-      accessibilityLabel={spoken}
-      className="grow overflow-hidden rounded-3xl"
+    <ApprovalRow
+      {...{ line, chip, isShown }}
+      title={approval.title}
+      link={useApprovalLink()(approval)}
       testID={`approval-${approval.id}`}
-    >
-      <RecordPicture record={approval} className="h-52 w-full" />
-      <View className="grow gap-1 px-6 pb-5 pt-4">
-        <Text variant="heading" className="text-2xl">
-          {approval.title}
-        </Text>
-        <Text tone="muted">{line}</Text>
-        <Row gap={3} justify="between" align="center" className="mt-auto pt-3">
-          <StatusChip {...chip} wraps />
-          {link ? <Icon name="arrow-right" /> : null}
-        </Row>
+    />
+  );
+}
+
+/** What is asked about it and by when, on ivory while the answer is the reader's; whose it is where it isn't. */
+function Decision(props: WaitingApprovalProps) {
+  const { approval, stop } = props;
+  const readerId = useReaderId();
+  const { turn, isYours } = useWaitingWords(props);
+  const title = isYours
+    ? "Your decision"
+    : stop
+      ? "Nothing to answer just now"
+      : (turn?.title ?? "Nothing to answer just now");
+  const words = isYours
+    ? decideNote(approval, readerId, new Date())
+    : stop
+      ? "You can still read all of it."
+      : (turn?.message ?? "You can still read all of it.");
+  return (
+    <Panel tone={isYours ? "ivory" : "paper"} title={title} testID="approval-decision">
+      <View className="gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-9">
+        <Text className="text-md lg:min-w-0 lg:flex-1">{words}</Text>
+        <LookButton {...props} />
       </View>
-    </Card>
+    </Panel>
+  );
+}
+
+/**
+ * The soonest from 768 (AApprovals): large with its name on it, and under it by when to answer and the way to the page
+ * where it is looked at and answered.
+ *
+ *   <WaitingShown approval={first} stop={null} hasMany={false} />
+ */
+export function WaitingShown(props: WaitingApprovalProps) {
+  return (
+    <View className="gap-4" testID="approval-shown">
+      <Pictured {...props} className="min-h-96 rounded-md px-7 pb-6 lg:min-h-112" />
+      <Decision {...props} />
+    </View>
   );
 }

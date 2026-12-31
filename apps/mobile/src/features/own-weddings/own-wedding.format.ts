@@ -8,6 +8,7 @@ import {
   type ClientTeamMember,
   type ClientTeamWork,
   type ClientWeddingView,
+  daysBetween,
 } from "@ampm/core";
 import type { Href } from "expo-router";
 
@@ -18,12 +19,6 @@ import { representativeRole } from "@/features/weddings/wedding-people.format";
  * The words of a wedding as its own family reads it (CP-20, CP-21, D-315): how far off it is, where, what
  * each of AMPM's people does. Those of its functions are in `family-function.format.ts`. No fetching.
  */
-
-const DAY_MS = 86_400_000;
-
-/** Whole days from one YYYY-MM-DD day to another. */
-const daysBetween = (from: string, to: string): number =>
-  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
 type Dates = Pick<ClientWeddingView, "dateFrom" | "dateTo">;
 

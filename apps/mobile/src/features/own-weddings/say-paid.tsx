@@ -4,26 +4,33 @@ import { useIsOnline, useSayPaid } from "@ampm/api-client";
 import { isAppError, type FamilyMilestone } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
-import { leftToPay, priceText } from "./family-payment.format";
+import { isToPay, leftToPay, priceText } from "./family-payment.format";
 
 export interface SayPaidProps {
   readonly milestone: FamilyMilestone;
   /** What they were asked to write on the transfer. */
   readonly reference: string;
+  /** `main` the one filled button of the page (APayment); `quiet` words beside the way to pay it. */
+  readonly look: "main" | "quiet";
 }
 
+const LOOKS = {
+  main: { variant: "primary", size: "lg", fullWidth: true },
+  quiet: { variant: "link" },
+} as const;
+
 /**
- * "I’ve paid" on a payment that waits (Portal-Budget, D-326). It asks once, then tells AMPM's Finance team where to
+ * "I’ve paid" on a payment that waits (APayment, D-326). It asks once, then tells AMPM's Finance team where to
  * look; it moves no money and settles nothing. Gone once they have said it; it needs a signal (D-417).
  *
- *   <SayPaid milestone={milestone} reference={reference} />
+ *   <SayPaid milestone={milestone} reference={reference} look="main" />
  */
-export function SayPaid({ milestone, reference }: SayPaidProps) {
+export function SayPaid({ milestone, reference, look }: SayPaidProps) {
   const said = useSayPaid(milestone.id);
   const toast = useToast();
   const isOnline = useIsOnline();
   const [isAsking, setAsking] = useState(false);
-  if (milestone.status !== "invoiced" || milestone.saidPaidAt) return null;
+  if (!isToPay(milestone)) return null;
   const left = leftToPay(milestone);
   const tell = (): void =>
     said.mutate(undefined, {
@@ -40,7 +47,7 @@ export function SayPaid({ milestone, reference }: SayPaidProps) {
   return (
     <>
       <Button
-        variant="secondary"
+        {...LOOKS[look]}
         disabled={!isOnline}
         onPress={() => setAsking(true)}
         testID="payment-say-paid"

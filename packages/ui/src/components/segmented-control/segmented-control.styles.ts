@@ -4,8 +4,9 @@ import { textStyles } from "../text/text.styles";
 
 const TRACK_FRAME = "rounded-md border border-track-active bg-transparent";
 const TRACK_LAYOUT = "flex flex-row gap-1 p-1";
-/** Tabs have no track: each is a pill of its own on the page or the card, 8 apart. */
-const TABS_LAYOUT = "flex flex-row gap-2";
+/** Tabs have no track: words on the page or the card, over a rule that runs from edge to edge (APortal's pages). */
+const TABS_GAP = "gap-5 md:gap-6 lg:gap-8";
+const TABS_LAYOUT = ["flex flex-row border-b border-subtle", TABS_GAP];
 /** An area's pages: only the page you are on has a fill, so the pills stand 2 apart. */
 const NAV_LAYOUT = "flex flex-row gap-0.5";
 
@@ -24,6 +25,7 @@ export const segmentedTrackStyles = variants("", {
     variant: { pill: [TRACK_FRAME, TRACK_LAYOUT], tabs: TABS_LAYOUT, nav: NAV_LAYOUT },
     fullWidth: { true: "self-stretch", false: "self-start" },
   },
+  compoundVariants: [{ variant: "tabs", className: "self-stretch" }],
   defaultVariants: { variant: "pill", fullWidth: false },
 });
 
@@ -31,7 +33,10 @@ export const segmentedTrackStyles = variants("", {
  * Around the scrollable strip (the hotel page tabs): it spans the width, or shrinks to the room its
  * neighbours leave, and its arrows stand on it.
  */
-export const segmentedScrollFrameStyles = "relative shrink self-stretch";
+export const segmentedScrollFrameStyles = variants("relative shrink self-stretch", {
+  variants: { variant: { pill: "", tabs: "border-b border-subtle", nav: "" } },
+  defaultVariants: { variant: "pill" },
+});
 
 /**
  * The scrollable strip: segments scroll inside the track. Only a phone's build clips it to its round
@@ -72,7 +77,7 @@ export const stripArrowButtonStyles = "bg-surface-elevated";
 export const segmentedScrollContentStyles = variants("flex flex-row", {
   variants: {
     size: { sm: "px-1 py-1.5", md: "p-1" },
-    variant: { pill: "", tabs: "px-0", nav: "px-0" },
+    variant: { pill: "", tabs: "p-0", nav: "px-0" },
   },
   defaultVariants: { size: "md", variant: "pill" },
 });
@@ -83,7 +88,7 @@ export const segmentedScrollContentStyles = variants("flex flex-row", {
  */
 export const segmentedRowStyles = variants("relative flex grow flex-row", {
   variants: {
-    variant: { pill: "gap-1", tabs: "gap-2", nav: "gap-0.5" },
+    variant: { pill: "gap-1", tabs: TABS_GAP, nav: "gap-0.5" },
   },
   defaultVariants: { variant: "pill" },
 });
@@ -137,6 +142,8 @@ export const segmentStyles = variants(
         className: "border-b-2 border-brand",
       },
       { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
+      // The line under the open one is as long as its word.
+      { variant: "tabs", className: "min-h-13 px-0 md:px-0" },
       // Sharing a phone's width or a side panel's, the words need the room more than the ends do.
       { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-2" },
       // Inside its target it is the target that takes the share.
@@ -152,6 +159,11 @@ export const segmentStyles = variants(
         disabled: false,
         nested: true,
         className: "group-active:bg-primary/8 web:group-hover:bg-primary/8",
+      },
+      {
+        variant: "tabs",
+        className:
+          "active:bg-transparent group-active:bg-transparent web:hover:bg-transparent web:group-hover:bg-transparent",
       },
     ],
     defaultVariants: {

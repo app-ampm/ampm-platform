@@ -3,10 +3,12 @@ import { useState } from "react";
 import { listInWords, PROPOSAL_COMMENT_MAX } from "@ampm/core";
 import { Button, ConfirmSheet, Input } from "@ampm/ui";
 
+import { NotePanel } from "@/components/note-panel";
 import { useKeptFlag, useKeptText } from "@/lib/kept-state";
 
 import type { FamilyWork } from "./family-works";
 import { useNoneOfThem } from "./use-vendor-choice";
+import { noneWords } from "./vendors-page.format";
 
 export interface NoneOfTheseProps {
   readonly projectId: string;
@@ -35,7 +37,7 @@ function useMissing({ projectId, work }: NoneOfTheseProps) {
 }
 
 /**
- * "None of these feels right" (Portal-Vendor): no to everybody still open for a work, with what is missing, so AMPM
+ * "None of these feels right?" (AVendors2): no to everybody still open for a work, with what is missing, so AMPM
  * can look again.
  *
  *   <NoneOfThese projectId={wedding.id} work={work} />
@@ -44,9 +46,14 @@ export function NoneOfThese({ projectId, work }: NoneOfTheseProps) {
   const none = useMissing({ projectId, work });
   const names = listInWords(work.open.map(({ option }) => option.vendor.name));
   return (
-    <>
-      <Button variant="secondary" onPress={() => none.setAsking(true)} testID="vendors-none">
-        {work.open.length === 1 ? "This one doesn’t feel right" : "None of these feels right"}
+    <NotePanel icon="message" {...noneWords(work)}>
+      <Button
+        variant="secondary"
+        onPress={() => none.setAsking(true)}
+        className="self-start"
+        testID="vendors-none"
+      >
+        {work.open.length === 1 ? "Not this one" : "None of these"}
       </Button>
       <ConfirmSheet
         open={none.isAsking}
@@ -70,6 +77,6 @@ export function NoneOfThese({ projectId, work }: NoneOfTheseProps) {
           testID="vendors-none-missing"
         />
       </ConfirmSheet>
-    </>
+    </NotePanel>
   );
 }

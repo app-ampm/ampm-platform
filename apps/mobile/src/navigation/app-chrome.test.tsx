@@ -233,7 +233,7 @@ describe("AppChrome for a client", () => {
   it("gives a client the Chat pill with the conversations AMPM answered, and holds the chat socket", async () => {
     mockIo.mockClear();
     await renderChrome("/portal/chat", CLIENT, 2);
-    const chat = screen.getByRole("link", { name: "Chat with AMPM, 2 waiting" });
+    const chat = screen.getByRole("link", { name: "Messages, 2 waiting" });
     expect(chat).toBeSelected();
     expect(screen.getByRole("link", { name: "Home" })).not.toBeSelected();
     await fireEvent.press(chat);

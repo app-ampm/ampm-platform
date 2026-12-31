@@ -63,9 +63,10 @@ describe("what the guests will read", () => {
     await show(SUITE);
     expect(await screen.findByRole("header", { name: "Invitation suite" })).toBeOnTheScreen();
     expect(standing().getByText(/^By 29.December$/)).toBeOnTheScreen();
-    expect(screen.getByText("Version 2, from Ishaan. Gold foil on ivory.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Invitation suite, version 2" })).toBeOnTheScreen();
+    expect(screen.getByText(/^From Ishaan\. Gold foil on ivory\. Please answer/)).toBeOnTheScreen();
     expect(screen.getByText(BRIDE_WORDS)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("tab", { name: "Groom’s side" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Groom’s side" }));
     expect(screen.getByText(GROOM_WORDS)).toBeOnTheScreen();
     expect(screen.queryByText(BRIDE_WORDS)).toBeNull();
     expect(screen.getByTestId("invitation-check")).toHaveTextContent(/on both sides/);
@@ -80,7 +81,7 @@ describe("what the guests will read", () => {
 
   it("goes back to the version before it, only to read", async () => {
     await show(SUITE);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1, Kabir answered/ }));
     expect(await screen.findByText("Come to our wedding.")).toBeOnTheScreen();
     expect(screen.getByText(/^Kabir answered on 12.December: “One text/)).toBeOnTheScreen();
     expect(standing().getByText("Earlier version")).toBeOnTheScreen();
@@ -138,7 +139,7 @@ describe("their answer (AC-09.7)", () => {
     expect(await screen.findByTestId("version-answer")).toHaveTextContent(
       /^Kabir asked for changes on 21.December: “Lakshmi has a k”$/,
     );
-    expect(standing().getByText("Being changed")).toBeOnTheScreen();
+    expect(standing().getByText("Changes asked 21 December")).toBeOnTheScreen();
   });
 
   it("isn't asked for while the wedding is on hold, which it says", async () => {
