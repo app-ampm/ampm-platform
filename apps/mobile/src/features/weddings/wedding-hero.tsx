@@ -42,7 +42,8 @@ export function WeddingHero({ wedding }: { readonly wedding: WeddingProjectStaff
   return (
     <PhotoHero
       photo="mandap2"
-      fade="home"
+      // On a phone it is short, so its words reach half way up: the darker fade there.
+      fade={isWide ? "home" : "phone"}
       className="min-h-56 md:min-h-96 lg:min-h-112"
       top={isListed ? null : <BackOverPicture />}
       testID="wedding-hero"
