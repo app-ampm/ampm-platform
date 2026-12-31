@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 26 | 183 | 80 | 10 | 8 |
+| A — Identity, access and administration | 26 | 184 | 80 | 10 | 8 |
 | B — CRM, subscriptions and commercial agreements | 16 | 183 | 64 | 92 | 28 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 6 | 58 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **151** | **1676** | **636** | **642** | **201** |
+| **Total** | **151** | **1677** | **636** | **642** | **201** |
 
-Fields by visibility class: INTERNAL 769, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 18, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 770, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 18, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -62,7 +62,7 @@ Created at stage: **Account setup** · Default editor: SA; SM and PM (a) for cli
 | `last_login_at` | timestamp (UTC) |  | SYS | INTERNAL | System | Inactive accounts reported for review |
 | `password_hash` | Argon2id PHC string; 12 to 128 character passwords |  | SYS | SECRET | Optional | — |
 | `password_changed_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
-| `totp_secret_enc` | AES-256-GCM under AUTH_ENCRYPTION_KEY |  | SYS | SECRET | Optional | — |
+| `totp_secret_enc` | AES-256-GCM under AUTH_ENCRYPTION_KEY |  | SYS | SECRET | Optional | Sealed again with the new key after that one is changed (D-480) |
 | `totp_pending_enc` | string, up to 255 characters; SECRET; a secret shown for enrolment, not yet confirmed |  | SYS | SECRET | Optional | Cleared when the authenticator is confirmed |
 | `totp_confirmed_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `totp_last_step` | integer, 0 or more; the step of the last accepted code; never accepted twice |  | SA; SM and PM (a) for client logins | INTERNAL | Optional | — |
@@ -78,6 +78,7 @@ Created at stage: **System** · Default editor: SYS · Default visibility: INTER
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `user_id` (FK) | references see data model |  | SYS | INTERNAL | At creation | — |
 | `code_hash` | HMAC-SHA256 of the normalised code; ten issued when the authenticator is confirmed |  | SYS | SECRET | At creation | — |
+| `key_number` | 1 or higher: the number of the encryption key the code is hashed with (D-480) |  | SYS | INTERNAL | Optional | — |
 | `used_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | Single use; a used code is refused |
 
 ### `roles`

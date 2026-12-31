@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../../common/logger.service.js";
 import type { Env } from "../../../env.js";
+import { KeyRing } from "../../../identity/key-ring.js";
 import { SecretBox } from "../../../identity/secret-box.js";
 import type { SignInKeys } from "../../../identity/sign-in-keys.js";
 import type { OneTimeCodeMessages } from "../../admin/notification/one-time-code-messages.js";
@@ -18,7 +19,7 @@ import type { RsvpRepository } from "./rsvp.repository.js";
 const LINK = { id: "0192f1a0-0000-7000-8000-000000000001" };
 const HOUSEHOLD = "0192f1a0-0000-7000-8000-000000000002";
 const ASHA = { name: "Asha Sen", phone: "+919876500001" };
-const box = new SecretBox(randomBytes(32));
+const box = new SecretBox(KeyRing.of(randomBytes(32)));
 
 function codes(env: Partial<Env>, send = vi.fn(async () => ["sms"])) {
   const messages = { waysTo: async () => ["sms"], send } as unknown as OneTimeCodeMessages;

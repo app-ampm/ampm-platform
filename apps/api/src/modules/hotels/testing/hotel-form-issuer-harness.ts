@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import type { BotCheckAdapter } from "../../../common/bot-check/bot-check.adapter.js";
 import type { AppLogger } from "../../../common/logger.service.js";
 import type { Env } from "../../../env.js";
+import type { SignInKeys } from "../../../identity/sign-in-keys.js";
 import type { AuditService } from "../../../policy/audit.service.js";
 import type { NotificationService } from "../../admin/notification/notification.service.js";
 import type { HotelInfoRequestJournal } from "../hotel-info-request-journal.js";
@@ -53,6 +54,8 @@ export interface IssuerOptions {
   readonly burns?: BurnedChallenge[];
   readonly human?: boolean;
   readonly smsFails?: boolean;
+  /** AMPM's keys, when one was changed; else those of every suite. */
+  readonly keys?: SignInKeys;
 }
 
 /** The challenges repository's fake, recording what it created and the order of the writes. */
@@ -114,7 +117,7 @@ export function buildIssuer(options: IssuerOptions = {}) {
     { queue: fakes.queue } as unknown as NotificationService,
     logger as unknown as AppLogger,
     { verify: fakes.verify } as unknown as BotCheckAdapter,
-    FORM_KEYS,
+    options.keys ?? FORM_KEYS,
     options.env ?? SCREEN_ENV,
   );
   return { issuer, repository, challenges, created, order, entries, ...fakes };

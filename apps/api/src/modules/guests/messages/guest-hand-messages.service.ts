@@ -126,10 +126,10 @@ export class GuestHandMessages {
     const batch = await this.batches.byId(row.batchId);
     if (!batch || batch.version.status !== "approved") throw errors.conflict(WORDS_CHANGED);
     const type = batch.invitation.invitationType;
-    const linkId = carriesLink(type)
+    const link = carriesLink(type)
       ? await this.links.openOf(projectId, household.id, weddingEnds)
       : null;
-    if (carriesLink(type) && linkId === null) throw errors.conflict(NO_LINK);
+    if (carriesLink(type) && link === null) throw errors.conflict(NO_LINK);
     const { templateKey, variables } = messageOf({
       type,
       language: household.language,
@@ -137,7 +137,7 @@ export class GuestHandMessages {
       words: wordsFor(batch.version, household.side, batch.othersRead) ?? "",
       wedding: batch.project.name,
       settings: await this.settings.find(projectId),
-      link: linkId && this.links.addressOf(linkId),
+      link: link?.address ?? null,
     });
     const template = templateOf(await this.config.get("notification.templates"), templateKey);
     const { content } = renderTemplate(template ?? {}, "email", variables);

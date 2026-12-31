@@ -370,7 +370,7 @@ model User {
   /// PHC-format Argon2id hash; null until the account sets a password at activation.
   passwordHash           String?    @map("password_hash") @db.VarChar(255)
   passwordChangedAt      DateTime?  @map("password_changed_at") @db.Timestamptz(6)
-  /// The confirmed authenticator secret, AES-256-GCM under AUTH_ENCRYPTION_KEY.
+  /// The confirmed authenticator secret, AES-256-GCM under AUTH_ENCRYPTION_KEY, whose number it begins with (D-480).
   totpSecretEnc          String?    @map("totp_secret_enc")
   /// A secret shown for enrolment and not yet confirmed with a code.
   totpPendingEnc         String?    @map("totp_pending_enc")
@@ -1044,11 +1044,13 @@ model AuthToken {
 }
 
 /// A staff member's single-use recovery codes (D-142): ten, issued when the authenticator is confirmed
-/// and shown once. Only a SHA-256 of each code is stored (SECRET); using one sets `used_at`.
+/// and shown once. Only an HMAC-SHA256 of each code is stored (SECRET); using one sets `used_at`.
 model UserRecoveryCode {
   id        String    @id @default(uuid(7)) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
   codeHash  String    @map("code_hash") @db.VarChar(64)
+  /// The number of the encryption key it is hashed with (D-480): a code can't be hashed anew when the key changes.
+  keyNumber Int       @default(1) @map("key_number") @db.SmallInt
   usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 

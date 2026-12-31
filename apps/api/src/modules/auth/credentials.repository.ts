@@ -133,6 +133,8 @@ export class CredentialsRepository {
       secretEnc: string;
       step: number;
       codeHashes: readonly string[];
+      /** The number of the key the codes are hashed with (`KeyRing`). */
+      codesKeyNumber: number;
       now: Date;
     },
   ): Promise<void> {
@@ -149,14 +151,25 @@ export class CredentialsRepository {
     });
     await tx.userRecoveryCode.deleteMany({ where: { userId: input.userId } });
     await tx.userRecoveryCode.createMany({
-      data: input.codeHashes.map((codeHash) => ({ userId: input.userId, codeHash })),
+      data: input.codeHashes.map((codeHash) => ({
+        userId: input.userId,
+        codeHash,
+        keyNumber: input.codesKeyNumber,
+      })),
     });
   }
 
-  /** Spends one unused recovery code; true when this call spent it (a code works once). */
-  async spendRecoveryCode(userId: string, codeHash: string, now: Date): Promise<boolean> {
+  /**
+   * Spends one unused recovery code, which stands under one of these hashes; true when this call spent it (a code works
+   * once).
+   */
+  async spendRecoveryCode(
+    userId: string,
+    codeHashes: readonly string[],
+    now: Date,
+  ): Promise<boolean> {
     const spent = await this.prisma.userRecoveryCode.updateMany({
-      where: { userId, codeHash, usedAt: null },
+      where: { userId, codeHash: { in: [...codeHashes] }, usedAt: null },
       data: { usedAt: now },
     });
     return spent.count === 1;

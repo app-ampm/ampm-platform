@@ -18,7 +18,7 @@ import {
 import { AppLogger } from "../../../common/logger.service.js";
 import { requestContext } from "../../../common/request-context.js";
 import { ENV, type Env } from "../../../env.js";
-import { hashDestination } from "../../../identity/destination-hash.js";
+import { destinationHashes, hashDestination } from "../../../identity/destination-hash.js";
 import {
   generateOneTimeCode,
   hashOneTimeCode,
@@ -53,6 +53,8 @@ interface Issue {
   readonly body: HotelFormCodeRequest;
   readonly client: FormClient;
   readonly destinationHash: string;
+  /** The same mobile under the keys before today's too, for what was stored under them (D-480). */
+  readonly mobileHashes: readonly string[];
   readonly delivery: HotelFormCodeDelivery;
   readonly code: string;
   readonly challengeId: string;
@@ -96,7 +98,8 @@ export class HotelFormCodeIssuer {
     await this.checkBot(body.botToken, client.ip);
     await this.refuseRemoved(request.id, body.mobile);
     const destinationHash = hashDestination(body.mobile, this.keys.hotelFormAddress);
-    await this.refuseLocked(request.id, destinationHash, now);
+    const mobileHashes = destinationHashes(body.mobile, this.keys.hotelFormAddress);
+    await this.refuseLocked(request.id, mobileHashes, now);
     await this.limits.allowCodeRequest({ ip: client.ip, destinationHash, requestId: request.id });
     const delivery = hotelFormDeliveryFor(this.env);
     if (delivery === "sms") await this.limits.allowSms(policy.smsDailyCap, now);
@@ -105,6 +108,7 @@ export class HotelFormCodeIssuer {
       body,
       client,
       destinationHash,
+      mobileHashes,
       delivery,
       code: generateOneTimeCode(),
       challengeId: newId(now.getTime()),
@@ -144,10 +148,14 @@ export class HotelFormCodeIssuer {
   }
 
   /** The lock after three burned codes in an hour (hotel-form-lock.ts): 429 until it ends. */
-  private async refuseLocked(requestId: string, destinationHash: string, now: Date): Promise<void> {
+  private async refuseLocked(
+    requestId: string,
+    mobileHashes: readonly string[],
+    now: Date,
+  ): Promise<void> {
     const since = new Date(now.getTime() - BURN_LOOKBACK_MS);
     const until = lockedUntil(
-      await this.challenges.recentBurns(requestId, destinationHash, since),
+      await this.challenges.recentBurns(requestId, mobileHashes, since),
       now,
     );
     if (until === null) return;
@@ -163,7 +171,7 @@ export class HotelFormCodeIssuer {
     const { request, body, challengeId } = issue;
     requestContext.setHotelFormActor({ requestId: request.id, challengeId });
     await this.requests.transaction(async (tx) => {
-      await this.challenges.retireOpen(request.id, issue.destinationHash, now, tx);
+      await this.challenges.retireOpen(request.id, issue.mobileHashes, now, tx);
       await this.challenges.create(
         {
           id: challengeId,

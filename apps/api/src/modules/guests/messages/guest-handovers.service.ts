@@ -8,7 +8,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { GuestSettingsRepository, type StoredGuestSettings } from "../guest-settings.repository.js";
-import { GuestLinkMaker } from "../links/guest-link-maker.service.js";
+import { GuestLinkMaker, type SendableLink } from "../links/guest-link-maker.service.js";
 import { GuestBatchesRepository, type BatchRow } from "./guest-batches.repository.js";
 import { GuestHomesRepository, isUnanswered, type HomeRow } from "./guest-homes.repository.js";
 import { GuestMessageClock } from "./guest-message-clock.js";
@@ -34,7 +34,7 @@ interface Held {
 interface Outgoing extends Held {
   readonly guestId: string;
   readonly channel: "email" | "whatsapp";
-  readonly linkId: string | null;
+  readonly link: SendableLink | null;
 }
 
 /** All that the messages of one step share. */
@@ -162,10 +162,10 @@ export class GuestHandovers {
       : null;
     const outgoing: Outgoing[] = [];
     for (const { id, home, route } of reached) {
-      const linkId = links?.get(home.id) ?? null;
-      await this.write(id, route, linkId, tx);
+      const link = links?.get(home.id) ?? null;
+      await this.write(id, route, link?.id ?? null, tx);
       if (route.way !== "by_hand") {
-        outgoing.push({ id, home, guestId: route.guestId, channel: route.way, linkId });
+        outgoing.push({ id, home, guestId: route.guestId, channel: route.way, link });
       }
     }
     return outgoing;
@@ -190,7 +190,7 @@ export class GuestHandovers {
 
   /** Gives one message to the queue. One it does not take is marked as failed there, and the others go on. */
   private async queue(
-    { id, home, guestId, channel, linkId }: Outgoing,
+    { id, home, guestId, channel, link }: Outgoing,
     { batch, wedding, settings }: Step,
   ): Promise<void> {
     const { templateKey, variables } = messageOf({
@@ -200,7 +200,7 @@ export class GuestHandovers {
       words: wordsFor(batch.version, home.side, batch.othersRead) ?? "",
       wedding,
       settings,
-      link: linkId && this.links.addressOf(linkId),
+      link: link?.address ?? null,
     });
     try {
       await this.notifications.queue({

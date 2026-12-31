@@ -58,7 +58,8 @@ describe("Vendor quotes (e2e)", () => {
     const optionId = await optionOf("Wrong Days");
     const add = (extra: object) =>
       quotes(prices.vc, "post", "", { optionId, amount: inr(100), receivedOn: TODAY, ...extra });
-    expect((await add({ receivedOn: `${YEAR}-01-01` })).status).toBe(400);
+    // Not its first day: that is today in India while UTC still has 31 December.
+    expect((await add({ receivedOn: `${YEAR}-12-31` })).status).toBe(400);
     expect((await add({ validUntil: "2020-01-01" })).status).toBe(400);
     const quote = await prices.quote(id, optionId);
     const early = { validUntil: "2020-01-01" };

@@ -43,6 +43,8 @@ export class LocalStorageAdapter implements StorageAdapter {
     private readonly signingSecret: string,
     /** Its folders and files are the API's own user's alone, as the store of identity documents wants (D-392). */
     private readonly isPrivate = false,
+    /** The signing secret before this one, whose links still open for the minutes they have left (D-480). */
+    private readonly secretBefore?: string,
   ) {}
 
   /**
@@ -132,24 +134,25 @@ export class LocalStorageAdapter implements StorageAdapter {
     const latest = Math.floor(Date.now() / 1000) + ttlSeconds;
     const expiresAtEpoch =
       ttlSeconds > 2 * ADDRESS_WINDOW_SECONDS ? latest - (latest % ADDRESS_WINDOW_SECONDS) : latest;
-    const signature = this.sign(key, expiresAtEpoch);
+    const signature = this.sign(key, expiresAtEpoch, this.signingSecret);
     const query = `key=${encodeURIComponent(key)}&exp=${expiresAtEpoch}&sig=${signature}`;
     return { url: `${DOWNLOAD_PATH}?${query}`, expiresAt: new Date(expiresAtEpoch * 1000) };
   }
 
   verifyDownload(key: string, expiresAtEpoch: number, signature: string): boolean {
     if (!Number.isSafeInteger(expiresAtEpoch) || expiresAtEpoch * 1000 <= Date.now()) return false;
-    const expected = this.sign(key, expiresAtEpoch);
     const given = Buffer.from(signature);
-    const want = Buffer.from(expected);
-    // Length-check first: timingSafeEqual throws on unequal lengths.
-    return given.length === want.length && timingSafeEqual(given, want);
+    const { signingSecret, secretBefore } = this;
+    const secrets = secretBefore === undefined ? [signingSecret] : [signingSecret, secretBefore];
+    return secrets.some((secret) => {
+      const want = Buffer.from(this.sign(key, expiresAtEpoch, secret));
+      // Length-check first: timingSafeEqual throws on unequal lengths.
+      return given.length === want.length && timingSafeEqual(given, want);
+    });
   }
 
-  private sign(key: string, expiresAtEpoch: number): string {
-    return createHmac("sha256", this.signingSecret)
-      .update(`${key}.${expiresAtEpoch}`)
-      .digest("hex");
+  private sign(key: string, expiresAtEpoch: number, secret: string): string {
+    return createHmac("sha256", secret).update(`${key}.${expiresAtEpoch}`).digest("hex");
   }
 
   /** Resolves `key` under the base directory and rejects any traversal outside it (`..`, absolute keys). */

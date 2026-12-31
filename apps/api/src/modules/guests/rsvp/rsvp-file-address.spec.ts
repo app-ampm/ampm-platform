@@ -2,9 +2,10 @@ import { randomBytes } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
+import { KeyRing } from "../../../identity/key-ring.js";
 import { readRsvpFile, signRsvpFile } from "./rsvp-file-address.js";
 
-const KEY = randomBytes(32);
+const KEY = KeyRing.of(randomBytes(32));
 const NOW = new Date("2027-01-10T06:00:00.000Z");
 const until = new Date(NOW.getTime() + 60_000);
 const address = {
@@ -23,6 +24,12 @@ describe("the address of a guest's file (D-369)", () => {
     expect(readRsvpFile(signRsvpFile(pdf, KEY), KEY, NOW)).toEqual(pdf);
   });
 
+  it("opens still when the key was changed meanwhile (D-480)", () => {
+    const changed = new KeyRing({ number: 2, key: randomBytes(32) }, KEY.all);
+    expect(readRsvpFile(name, changed, NOW)).toEqual(address);
+    expect(readRsvpFile(signRsvpFile(address, changed), KEY, NOW)).toBeNull();
+  });
+
   it("opens nothing once a part of it is changed, or for another key", () => {
     const [session = "", at = "", signature = ""] = name.split(".");
     const changed = [
@@ -33,6 +40,6 @@ describe("the address of a guest's file (D-369)", () => {
       [session, at, signature],
     ].map((parts) => parts.join("."));
     for (const one of changed) expect(readRsvpFile(one, KEY, NOW), one).toBeNull();
-    expect(readRsvpFile(name, randomBytes(32), NOW)).toBeNull();
+    expect(readRsvpFile(name, KeyRing.of(randomBytes(32)), NOW)).toBeNull();
   });
 });

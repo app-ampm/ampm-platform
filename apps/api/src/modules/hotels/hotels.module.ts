@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { IdentityModule } from "../../identity/identity.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { MediaModule } from "../media/media.module.js";
@@ -115,7 +116,7 @@ import { PublicDestinationsService } from "./public-destinations.service.js";
  * with PortalService.
  */
 @Module({
-  imports: [NotificationModule, MediaModule, DocumentsModule, WeddingAboutModule],
+  imports: [IdentityModule, NotificationModule, MediaModule, DocumentsModule, WeddingAboutModule],
   controllers: [
     PublicDestinationsController,
     HotelVerificationQueueController,
