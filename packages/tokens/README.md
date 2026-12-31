@@ -21,12 +21,10 @@ runs it before any task that needs it):
 
 Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step
 (`bg-overlay/70`, `text-primary/70`). The steps in `opacity.ts` are the whole tint vocabulary. Dusk
-follows no light or dark setting: both schemes hold the same values. Every page stands on obsidian; `on-day`, the
-team's light ground before Dusk, holds the same values until the last step of the rebrand takes it out.
+follows no light or dark setting: both schemes hold the same values. Every page stands on obsidian.
 
 A coloured card re-points the variables for everything inside it. `surfaceScopes` in `colors.ts` holds one
-set of overrides for each card (`on-paper`, `on-gold`, `on-peacock`, one for each function, and `on-night`
-to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
+set of overrides for each card (`on-ivory`, `on-gold`, `on-graphite`, and `on-night` to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
 pair in `contrastPairs` (`contrast-pairs.ts`) is under 4.5:1 on the page or inside any scope.
 
 A part that takes one of these only in some states also carries `scope-ready` (`scopeReady` in `colors.ts`)
@@ -34,7 +32,7 @@ in every state. It changes no colour; without it NativeWind makes the view again
 
 ```tsx
 import { breakpoints, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
-<View className="on-paper rounded-3xl bg-surface p-7">
+<View className="on-ivory rounded-lg bg-surface p-7">
   <Text variant="heading" /> {/* obsidian, by itself */}
   <Text className="font-sans-medium text-sm text-muted" />
 </View>;

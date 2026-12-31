@@ -1,6 +1,6 @@
 # Peacock Night: the AMPM design system
 
-> **Archived. Replaced on 21 December 2026 by [Festival Night](../festival-night.md) (D-259).** Kept as the
+> **Archived. Replaced on 21 December 2026 by [Festival Night](festival-night.md) (D-259).** Kept as the
 > history of how the first design system was built; nothing here is a rule any more.
 
 **Status:** adopted 7 November 2026. Peacock Night is the approved visual system for every AMPM surface:

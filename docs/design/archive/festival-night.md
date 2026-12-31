@@ -1,10 +1,10 @@
 # Festival Night: the AMPM design system before Dusk
 
-> **Replaced by [Dusk](dusk.md)** for colour, type, shape, parts and pictures (sections 1 to 6 and 9). What stays in force until step 18 of the rebrand moves it: section 7 (movement), section 8 (behaviour and navigation) and "The team's Home" in section 1. Where those name a colour, an arch, a garland or the moon, read dusk.md instead.
+> **Archived, 31 December 2026.** Replaced by [Dusk](../dusk.md) for how the product looks and by [behaviour.md](../behaviour.md) for how it works. Kept for the record: nothing here is in force.
 
 Festival Night is Peacock Night turned up. The four approved colours stay. They now fill whole cards instead of tinting glass, four wedding colours join them, and headlines move to a typeface with some weight.
 
-**Status:** built (D-259), waiting for AMPM's approval before it goes live. The approvals needed are in [BUILD-PLAN.md](../../reference_docs/design/festival-night/BUILD-PLAN.md#before-you-start-ampm-says-yes). The guide it replaces is in [archive/peacock-night.md](archive/peacock-night.md).
+**Status:** built (D-259), waiting for AMPM's approval before it goes live. The approvals needed are in [BUILD-PLAN.md](../../../reference_docs/design/festival-night/BUILD-PLAN.md#before-you-start-ampm-says-yes). The guide it replaces is in [archive/peacock-night.md](peacock-night.md).
 
 **What wins when two sources disagree:** the token files, then this document, then the boards. The boards were drawn by hand, so their sizes wander by a pixel or two. The known differences are [listed at the end](#9-where-a-board-and-this-document-differ).
 
@@ -73,7 +73,7 @@ Components keep writing `text-primary` and `text-muted`. They never ask which ca
 | `on-night` | A night card inside any of these | Back to pearl | Gold, midnight text |
 | `on-day` | None: it is the ground under the team's pages, below | Midnight, muted `#565A72` | Gold, midnight text |
 
-Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](../../reference_docs/design/festival-night/code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
+Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](../../../reference_docs/design/festival-night/code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
 
 ### The team's light ground
 
@@ -168,7 +168,7 @@ Rough share of a screen: night 55%, paper 30%, colour 15%. If a screen is all ni
 
 ## 4. The three signatures
 
-**The arch.** A cusped arch frames a hotel, a function or a day. `archPath(width, height, { cusps })` in [code/shapes.ts](../../reference_docs/design/festival-night/code/shapes.ts) returns the outline: 4 cusps for pictures, 3 for marks under 50 wide. Gold edge on midnight, pearl edge on a colour, 3px. In a table a small filled arch in the function's colour stands beside its name.
+**The arch.** A cusped arch frames a hotel, a function or a day. `archPath(width, height, { cusps })` in [code/shapes.ts](../../../reference_docs/design/festival-night/code/shapes.ts) returns the outline: 4 cusps for pictures, 3 for marks under 50 wide. Gold edge on midnight, pearl edge on a colour, 3px. In a table a small filled arch in the function's colour stands beside its name.
 
 **The garland.** Progress you can count: the RSVP steps, the checks before going live, an enquiry's steps. One marigold for each step, done ones in colour. `garland(steps, done, width)` in the same file gives the positions, and `art/marigold.svg`, `marigold-dim.svg` (night) and `marigold-dim-light.svg` (paper) are the flowers. Give it the accessible name "3 of 7 done". Ten steps at most; above that use a bar.
 
@@ -176,7 +176,7 @@ Rough share of a screen: night 55%, paper 30%, colour 15%. If a screen is all ni
 
 ### Pictures
 
-The 31 illustrations in [art/](../../reference_docs/design/festival-night/art/) replace the striped placeholders. They stand in until a hotel has a photo AMPM is cleared to use, and a real photo always wins.
+The 31 illustrations in [art/](../../../reference_docs/design/festival-night/art/) replace the striped placeholders. They stand in until a hotel has a photo AMPM is cleared to use, and a real photo always wins.
 
 | Picture | Stands for |
 |---|---|
@@ -191,7 +191,7 @@ The 31 illustrations in [art/](../../reference_docs/design/festival-night/art/) 
 
 ## 5. Parts (`packages/ui`)
 
-Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/Guide-Parts.jpg) beside this table.
+Open [Guide-Parts](../../../reference_docs/design/festival-night/screens/pictures/Guide-Parts.jpg) beside this table.
 
 | Component | What it is |
 |---|---|
@@ -225,7 +225,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
 | `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone". While AMPM can't be reached, one line of it stands above every screen ("No signal. What's open stays open."), a thin bar from 768 up; on a phone that keeps weddings it says since when and what is safe ("No signal since 14:05. 3 updates saved on this phone."), and with a signal it stands only while updates are still being sent (`cloud-check`) or one wasn't taken (`alert-circle`), with a way to the list on the person's own page (D-414); a page with nothing to show says so with `OfflineState`, and one already open stays as it was |
-| `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
+| `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
 | `Sheet`, `Toast` | Paper; a toast over the team's light pages is midnight. Sheet radius 32 on its top corners. A toast is never drawn on a sheet: a tall one stops 8 below it |
 | `PhotoPlaceholder` | Draws an illustration by `scene` |
 | `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
@@ -249,7 +249,7 @@ The website uses the same recipes through `@ampm/ui/styles`, so every recipe sta
 
 ### The website's form fields (`packages/web-forms`)
 
-The site's forms (the contact form, the hotel information form) are plain DOM fields on the same recipes (D-175, D-190 §5). Open [Hotel-3-Section](../../reference_docs/design/festival-night/screens/pictures/Hotel-3-Section.jpg) beside this table. The hotel's form is a midnight bar over a pearl page (`on-paper`), with its sections, questions and answers on cream cards; how each field behaves is unchanged from before the redesign.
+The site's forms (the contact form, the hotel information form) are plain DOM fields on the same recipes (D-175, D-190 §5). Open [Hotel-3-Section](../../../reference_docs/design/festival-night/screens/pictures/Hotel-3-Section.jpg) beside this table. The hotel's form is a midnight bar over a pearl page (`on-paper`), with its sections, questions and answers on cream cards; how each field behaves is unchanged from before the redesign.
 
 | Pattern | What it is |
 |---|---|
@@ -286,7 +286,7 @@ Late text without a chip (a list row, a table cell) is `text-alert`: `#A62B18` o
 
 ## 8. How it should behave
 
-The boards fix sixteen things that slowed people down ([Guide-Review](../../reference_docs/design/festival-night/screens/pictures/Guide-Review.jpg)). A screen isn't done until its fix is in.
+The boards fix sixteen things that slowed people down ([Guide-Review](../../../reference_docs/design/festival-night/screens/pictures/Guide-Review.jpg)). A screen isn't done until its fix is in.
 
 **For couples and guests**
 
@@ -417,7 +417,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 
 Building one:
 
-1. Find its board in [SCREENS.md](../../reference_docs/design/festival-night/SCREENS.md) and read the exact values from the HTML.
+1. Find its board in [SCREENS.md](../../../reference_docs/design/festival-night/SCREENS.md) and read the exact values from the HTML.
 2. Compose the parts in section 5. A variant before a component; a token before a value.
 3. One gold action. Paper for what is read or decided on, night for the rest.
 4. Loading, empty, error and offline, with the shared parts; targets of 44; a visible focus ring.
