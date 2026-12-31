@@ -20,8 +20,7 @@ import { ReadOnlyNote } from "./read-only-note";
 import { VisitsSection } from "./visits-section";
 import { useCanAnswer } from "./use-proposal-answering";
 
-export interface ProposalPageProps {
-  readonly header: ReactNode;
+export interface ProposalPartsProps {
   readonly proposal: HotelProposalClientView;
   /** Every version AMPM has shared on the enquiry, this one with them. */
   readonly versions: readonly HotelProposalClientView[];
@@ -36,12 +35,12 @@ export interface ProposalPageProps {
 }
 
 /** What AMPM last said of it, which a phone has before the price. */
-function Message({ enquiry }: Pick<ProposalPageProps, "enquiry">) {
+function Message({ enquiry }: Pick<ProposalPartsProps, "enquiry">) {
   return enquiry ? <EnquiryMessage enquiryId={enquiry.id} events={enquiry.events} /> : null;
 }
 
 /** What is told, asked and followed, beside the price. */
-function Records({ proposal, versions, enquiry, onEditNote, isReadOnly }: ProposalPageProps) {
+function Records({ proposal, versions, enquiry, onEditNote, isReadOnly }: ProposalPartsProps) {
   return (
     <>
       <ProposalChanges proposal={proposal} versions={versions} />
@@ -58,22 +57,23 @@ function Records({ proposal, versions, enquiry, onEditNote, isReadOnly }: Propos
   );
 }
 
-/**
- * A proposal and the answer to it (AProposal, CP-09 and CP-10): what AMPM says of it, what changed, the comments and
- * what was asked for, beside the ivory card with the price and the answer. On a phone the price comes first, and the
- * answer stays at the page's foot.
- */
-export function ProposalPage(props: ProposalPageProps) {
-  const { header, proposal, versions, enquiry, isReadOnly, stop } = props;
-  const isStacked = !useLayoutAt("lg");
+/** The answer at a phone's foot, for the page's `Screen`; nothing where it isn't the reader's to give. */
+export function useProposalFoot(
+  proposal: HotelProposalClientView | undefined,
+  isReadOnly: boolean,
+): ReactNode {
   const isPhone = !useLayoutAt("md");
   const canAnswer = useCanAnswer(proposal, isReadOnly);
+  if (!proposal || !isPhone || !canAnswer) return undefined;
+  return <ProposalDecision key={proposal.id} proposal={proposal} isAtFoot />;
+}
+
+/** Everything under the page's title, for a page that has its own `Screen`. */
+export function ProposalParts(props: ProposalPartsProps) {
+  const { proposal, versions, enquiry, isReadOnly, stop } = props;
+  const isStacked = !useLayoutAt("lg");
   return (
-    <Screen
-      width="wide"
-      header={header}
-      footer={isPhone && canAnswer ? <ProposalDecision proposal={proposal} isAtFoot /> : undefined}
-    >
+    <>
       <ReadOnlyNote stop={stop} />
       {isStacked ? <Message enquiry={enquiry} /> : null}
       <PageColumns
@@ -98,6 +98,24 @@ export function ProposalPage(props: ProposalPageProps) {
           </>
         }
       />
+    </>
+  );
+}
+
+export interface ProposalPageProps extends ProposalPartsProps {
+  readonly header: ReactNode;
+}
+
+/**
+ * A proposal and the answer to it (AProposal, CP-09 and CP-10): what AMPM says of it, what changed, the comments and
+ * what was asked for, beside the ivory card with the price and the answer. On a phone the price comes first, and the
+ * answer stays at the page's foot.
+ */
+export function ProposalPage({ header, ...parts }: ProposalPageProps) {
+  const foot = useProposalFoot(parts.proposal, parts.isReadOnly);
+  return (
+    <Screen width="wide" header={header} footer={foot}>
+      <ProposalParts {...parts} />
     </Screen>
   );
 }

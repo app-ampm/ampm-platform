@@ -62,9 +62,19 @@ export function useProposalAnswering({
   };
 }
 
-/** Whether the reader can answer it now: it waits for an answer, within its days, and theirs is wanted. */
-export function useCanAnswer(proposal: HotelProposalClientView, isReadOnly: boolean): boolean {
-  const { approval, turn } = useProposalAnswering(proposal);
+/**
+ * Whether the reader can answer it now: it waits for an answer, within its days, and theirs is wanted. Never before
+ * there is a proposal.
+ */
+export function useCanAnswer(
+  proposal: HotelProposalClientView | undefined,
+  isReadOnly: boolean,
+): boolean {
+  const { approval, turn } = useProposalAnswering({
+    id: proposal?.id ?? "",
+    enquiryId: proposal?.enquiryId ?? "",
+  });
+  if (!proposal) return false;
   const isOpen = proposal.status === "shared" && !isExpiredForDecision(proposal, new Date());
   return isOpen && !isReadOnly && approval !== undefined && !turn;
 }

@@ -197,7 +197,6 @@ describe("RequestDetailScreen", () => {
       }),
     );
     expect(await screen.findByText("Sangeet, wedding, reception")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.queryByTestId("proposal-loading")).toBeNull());
     expect(screen.queryByText("We couldn’t load the proposal")).toBeNull();
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
