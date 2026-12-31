@@ -28,7 +28,7 @@ export const stories = defineStories({
     {
       name: "A thread",
       description:
-        "The reader's own at the right in deep peacock; the other side's at the left, one step in from what it stands on.",
+        "The reader's own in the chosen brown, set in from the left; the other side's a panel, set in from the right.",
       render: () => (
         <Stack gap={3}>
           <MessageBubble mine body="Can we move the menu tasting to Saturday?" meta="Read, 11:42" />
@@ -49,7 +49,7 @@ export const stories = defineStories({
       render: () => <ComposerStory />,
     },
     {
-      name: "On a card: who is writing, and the composer in one pill",
+      name: "Under a few comments: who is writing, and a field with a named Send",
       description:
         "From a tablet up, a thread sits on a night card beside the other conversations.",
       render: () => (

@@ -28,7 +28,13 @@ export function EnquiryWithdraw({ enquiry }: { readonly enquiry: HotelEnquiryCli
     });
   return (
     <>
-      <Button variant="ghost" onPress={() => setConfirming(true)} testID="enquiry-withdraw">
+      <Button
+        variant="link"
+        size="sm"
+        onPress={() => setConfirming(true)}
+        className="self-start"
+        testID="enquiry-withdraw"
+      >
         Take this enquiry back
       </Button>
       <ConfirmSheet

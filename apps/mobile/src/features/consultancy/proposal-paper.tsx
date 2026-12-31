@@ -1,155 +1,134 @@
-import { View } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, View } from "react-native";
 
 import { useBookingMilestones, useProposalDocumentLink } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
-import { Button, Card, Row, StatusChip, Text } from "@ampm/ui";
+import { Card, cn, focusRingStyles, Icon, Text, useLayoutAt } from "@ampm/ui";
 
-import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
+import { decideNote } from "@/features/approvals/approvals.format";
 
-import { OpenLinkButton } from "../hotels-admin/open-link-button";
+import { useOpenLink } from "../hotels-admin/use-open-link";
 import { ProposalDecision } from "./proposal-decision";
-import { answerLine, depositDue, ifYouSayYes, proposalChip } from "./proposal-page.format";
-import { ProposalRows, ProposalSplit } from "./proposal-price";
-import { isExpiredForDecision } from "./proposal.format";
-import { useProposalAnswering } from "./use-proposal-answering";
+import { answerLine, depositDue, heldLine, ifYouSayYes } from "./proposal-page.format";
+import { ProposalPrice } from "./proposal-price";
+import { useCanAnswer, useProposalAnswering } from "./use-proposal-answering";
 
 interface PaperProps {
   readonly proposal: HotelProposalClientView;
 }
 
-function PaperHeading({ proposal }: PaperProps) {
-  const { isWide } = useWindowClass();
-  const chip = proposalChip(proposal, new Date(), isWide);
-  // A day to decide by is a day, not a warning.
-  const isDay = proposal.status === "shared";
+export interface ProposalCardProps extends PaperProps {
+  /** Beside its name, in place of how long the price is held: "Not sent yet". */
+  readonly note?: string | undefined;
+  /** Under the price: the answer, the document. */
+  readonly children?: ReactNode;
+  readonly testID?: string | undefined;
+}
+
+/** One version on the page's ivory card (AProposal): its name, how long the price is held, and what it costs. */
+export function ProposalCard({ proposal, note, children, testID }: ProposalCardProps) {
   return (
-    <Row gap={2.5} justify="between" align="center">
-      <Text
-        weight="bold"
-        tone="muted"
-        accessibilityRole="header"
-        className="flex-1 text-sm md:text-lg"
-      >
-        {`Proposal, version ${proposal.versionNumber}`}
-      </Text>
-      <StatusChip
-        label={chip.label}
-        tone={chip.tone}
-        icon={isDay ? (isWide ? "clock" : null) : undefined}
-      />
-    </Row>
+    <Card tone="ivory" className="gap-4.5 p-5 md:px-9 md:pb-6 md:pt-8" testID={testID}>
+      <View className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-0.5">
+        <Text weight="bold" accessibilityRole="header" aria-level={2} className="text-md">
+          {`Proposal, version ${proposal.versionNumber}`}
+        </Text>
+        <Text tone="body" className="text-sm" testID="proposal-held">
+          {note ?? heldLine(proposal, new Date())}
+        </Text>
+      </View>
+      <ProposalPrice proposal={proposal} />
+      {children}
+    </Card>
   );
 }
 
-/** At a desk, what a yes would set going, before it is said. */
+/** What a yes would set going, before it is said. */
 function IfYouSayYes({ proposal }: PaperProps) {
   const milestones = useBookingMilestones(proposal.enquiryId);
   const deposit = depositDue(milestones.data?.items ?? []);
   const { stillNeeded } = useProposalAnswering(proposal);
   return (
-    <View className="gap-1.5 rounded-lg bg-surface-inset px-5 py-3.5">
-      <Text weight="extrabold">If you say yes</Text>
-      <Text>{ifYouSayYes(deposit, new Date(), stillNeeded)}</Text>
+    <View className="gap-1 rounded bg-surface-inset px-5 py-4">
+      <Text weight="bold" accessibilityRole="header" aria-level={3} className="text-md">
+        If you say yes
+      </Text>
+      <Text className="text-md">{ifYouSayYes(deposit, new Date(), stillNeeded)}</Text>
     </View>
   );
 }
 
 /** The document AMPM prepared, opened through a fresh link each time. */
-function ProposalDocument({ proposal }: PaperProps) {
+export function ProposalDocument({ proposal }: PaperProps) {
   const link = useProposalDocumentLink("client");
+  const open = useOpenLink(link.isPending, (callbacks) => link.mutate(proposal.id, callbacks));
   if (!proposal.documentId) return null;
   return (
-    <Row gap={4} justify="between" align="center" testID="proposal-document">
-      <Text tone="muted" className="flex-1 text-md">
-        The whole proposal, as a document
-      </Text>
-      <OpenLinkButton link={link} id={proposal.id} inBrowser name="the proposal document" />
-    </Row>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ busy: link.isPending }}
+      onPress={open}
+      className={cn(
+        "min-h-12 flex-row items-center justify-between gap-3.5 border-t border-subtle pt-3",
+        focusRingStyles,
+      )}
+      testID="proposal-document"
+    >
+      <Text variant="label">Open the full proposal</Text>
+      <Icon name="arrow-right" size="sm" />
+    </Pressable>
   );
 }
 
-/** What the client answered, once they have; and for changes, the way to the comments that say which. */
-function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
-  const link = usePageLink();
+/** What was answered, once it was. */
+function Answered({ proposal }: PaperProps) {
   const line = answerLine(proposal, new Date(), useProposalAnswering(proposal));
   if (!line) return null;
   return (
-    <View className="gap-3 rounded-lg bg-surface-inset px-5 py-3.5" testID="proposal-answered">
-      <Text weight="semibold">{line}</Text>
-      {proposal.status === "revision_requested" && !isOnItsPage ? (
-        <Button
-          variant="ink"
-          size="sm"
-          {...link({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })}
-          testID="proposal-say-changes"
-        >
-          Open the comments
-        </Button>
-      ) : null}
+    <View className="rounded bg-surface-inset px-5 py-4" testID="proposal-answered">
+      <Text weight="semibold" className="text-md">
+        {line}
+      </Text>
     </View>
   );
 }
 
+/** Under a phone's price, whose buttons are at the page's foot: by when to answer, and who else can. */
+function DecideNote({ proposal }: PaperProps) {
+  const { approval, readerId } = useProposalAnswering(proposal);
+  if (!approval) return null;
+  return (
+    <Text tone="muted" className="text-sm" testID="proposal-decide-note">
+      {decideNote(approval, readerId, new Date())}
+    </Text>
+  );
+}
+
 export interface ProposalPaperProps extends PaperProps {
-  /** On the version's own page, which has the comments; elsewhere the card links to them. */
-  readonly isOnItsPage?: boolean | undefined;
   /** It can be read, not changed: the answer is not asked for. */
   readonly isReadOnly?: boolean | undefined;
 }
 
-/** The way to the version's own page, for its comments (CP-10). */
-function CommentsLink({ proposal }: PaperProps) {
-  const link = usePageLink();
-  return (
-    <Button
-      variant="link"
-      size="sm"
-      {...link({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })}
-      testID={`open-proposal-${proposal.id}`}
-    >
-      Comments on this version
-    </Button>
-  );
-}
-
 /**
- * One version of the hotel's proposal on paper (App-Enquiry, Portal-Enquiry): what it costs and what of,
- * its document, and at a desk the answer too. On a phone the answer stands under the card, on the page.
- * Client amounts only.
+ * One version of the hotel's proposal and the answer to it (AProposal): what it costs and what of, what a yes sets
+ * going, and the buttons, which a phone has at the page's foot (`ProposalFooter`). Client amounts only.
  *
  *   <ProposalPaper proposal={proposal} />
  */
-export function ProposalPaper({
-  proposal,
-  isOnItsPage = false,
-  isReadOnly = false,
-}: ProposalPaperProps) {
-  const { isWide } = useWindowClass();
+export function ProposalPaper({ proposal, isReadOnly = false }: ProposalPaperProps) {
+  const isWide = useLayoutAt("md");
   const isOpen = proposal.status === "shared" && !isReadOnly;
-  const { turn } = useProposalAnswering(proposal);
-  const canAccept = isOpen && !turn && !isExpiredForDecision(proposal, new Date());
+  const canAnswer = useCanAnswer(proposal, isReadOnly);
   return (
-    <>
-      <Card
-        tone="paper"
-        className="gap-2.5 rounded-xl p-4.5 md:gap-3.5 md:rounded-3xl md:p-7"
-        testID={`proposal-${proposal.id}`}
-      >
-        <PaperHeading proposal={proposal} />
-        {isWide ? <ProposalRows proposal={proposal} /> : <ProposalSplit proposal={proposal} />}
-        <ProposalDocument proposal={proposal} />
-        <Answered proposal={proposal} isOnItsPage={isOnItsPage} />
-        {isWide && canAccept ? <IfYouSayYes proposal={proposal} /> : null}
-        {isWide && isOpen ? <ProposalDecision proposal={proposal} /> : null}
-        {isWide && canAccept ? (
-          <Text tone="muted" className="text-md">
-            We’ll ask you once more before anything is booked.
-          </Text>
-        ) : null}
-        {isOnItsPage ? null : <CommentsLink proposal={proposal} />}
-      </Card>
-      {!isWide && isOpen ? <ProposalDecision proposal={proposal} /> : null}
-    </>
+    <ProposalCard proposal={proposal} testID={`proposal-${proposal.id}`}>
+      <Answered proposal={proposal} />
+      {canAnswer ? <IfYouSayYes proposal={proposal} /> : null}
+      {canAnswer && !isWide ? <DecideNote proposal={proposal} /> : null}
+      {isOpen && (isWide || !canAnswer) ? <ProposalDecision proposal={proposal} /> : null}
+      {canAnswer && isWide ? (
+        <Text className="text-sm">We’ll ask you once more before anything is booked.</Text>
+      ) : null}
+      <ProposalDocument proposal={proposal} />
+    </ProposalCard>
   );
 }

@@ -14,6 +14,9 @@
   }
   body {
     background-color: rgb(var(--color-surface));
+    /* As on the website: light letters on a dark page look a weight heavier without it. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   /* A page's title takes the focus when the page opens, to be read out; it does nothing, so it shows no ring. */
   h1[tabindex="-1"] {

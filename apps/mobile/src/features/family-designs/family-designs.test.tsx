@@ -51,7 +51,7 @@ describe("the designs of a wedding (CP-28)", () => {
     const stage = within(screen.getByTestId(`family-design-${STAGE.id}`));
     expect(stage.getByText("Version 3")).toBeOnTheScreen();
     expect(stage.getByText("Décor drawing, for Sangeet")).toBeOnTheScreen();
-    expect(stage.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(stage.getByText(/^By 29.December$/)).toBeOnTheScreen();
     const colours = within(screen.getByTestId(`family-design-${COLOURS.id}`));
     expect(colours.getByText("Settled")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Designs" })).toBeSelected();

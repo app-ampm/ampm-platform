@@ -35,6 +35,23 @@ describe("Checkbox", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 
+  it("names a choice in bold with or without a line under it, and leaves a sentence to agree to light", async () => {
+    await renderWithProviders(
+      <>
+        <Harness label="Fewer rooms" isChoice />
+        <Harness label="A lower price" description="Tell us what you had in mind" />
+        <Harness label="I've read the privacy notice" />
+      </>,
+    );
+    const isBold = (label: string) =>
+      classes(screen.getByText(label).props.className).includes("font-sans-semibold");
+    expect(["Fewer rooms", "A lower price", "I've read the privacy notice"].map(isBold)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
   it("is gold with a tick when ticked, a line when not", async () => {
     await renderWithProviders(<Harness label="Mehendi" />);
     expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-strong");

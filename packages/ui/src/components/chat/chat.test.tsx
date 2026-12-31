@@ -21,15 +21,15 @@ describe("MessageBubble", () => {
     expect(screen.getByText("Ritu, 11:47")).toBeOnTheScreen();
   });
 
-  it("puts the reader's own at the right in peacock, the other side's at the left", async () => {
+  it("sets the reader's own in from the left in brown, the other side's in from the right", async () => {
     await renderWithProviders(
       <>
         <MessageBubble mine body="Mine" testID="mine" />
         <MessageBubble mine={false} body="Theirs" testID="theirs" />
       </>,
     );
-    expect(classes(screen.getByTestId("mine").props.className)).toContain("self-end");
-    expect(classes(screen.getByTestId("theirs").props.className)).toContain("self-start");
+    expect(classes(screen.getByTestId("mine").props.className)).toContain("ml-6");
+    expect(classes(screen.getByTestId("theirs").props.className)).toContain("mr-6");
   });
 
   it("sets who it is from before the other side's only, and never reads it out twice", async () => {
@@ -95,7 +95,7 @@ describe("ChatComposer", () => {
     expect(screen.queryByLabelText("Message")).toBeNull();
   });
 
-  it("is a bar at a screen's foot, or one pill around the field and Send on a card", async () => {
+  it("is a bar at a screen's foot, or a field with a named Send for comments on a card", async () => {
     const composer = (look?: "bar" | "pill") => (
       <ChatComposer
         value="Hi"
@@ -110,8 +110,8 @@ describe("ChatComposer", () => {
     expect(root()).not.toContain("bg-track");
     expect(field()).toEqual(expect.arrayContaining(["bg-field", "border-field-line"]));
     await rerender(composer("pill"));
-    expect(root()).toEqual(expect.arrayContaining(["rounded-3xl", "bg-track"]));
-    expect(field()).toContain("bg-transparent");
+    expect(field()).toEqual(expect.arrayContaining(["bg-field", "border-field-line"]));
+    expect(screen.getByText("Send")).toBeOnTheScreen();
   });
 
   it("is a panel with its tools and a named Send for the team at a desk", async () => {

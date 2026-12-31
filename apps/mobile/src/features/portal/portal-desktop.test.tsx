@@ -118,7 +118,9 @@ describe("The client's home (AHomeSub, AStart)", () => {
     await renderPortal(homeApi(HOTELS, [waiting, PROPOSAL_WAITS]));
     expect(await screen.findByRole("header", { name: /, Ananya$/ })).toBeOnTheScreen();
     const enquiries = within(screen.getByTestId("home-enquiries"));
-    expect(enquiries.getByText("We asked on 4 Nov.")).toBeOnTheScreen();
+    expect(
+      enquiries.getByText("The hotel is checking your dates. We asked on 4 November."),
+    ).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("your-hotels")).getByText("Aravalli Lake Resort"),
     ).toBeOnTheScreen();

@@ -21,11 +21,11 @@ export interface ChatComposerProps {
   /** What the field is read out as; "Message" unless the page has another field to write in. */
   readonly label?: string | undefined;
   /**
-   * `bar` (default) at the foot of a screen · `pill` inside a card, with Send in the field's own pill ·
+   * `bar` (default) at the foot of a screen · `pill` under a few comments, with a named Send in outline ·
    * `paper` on a paper footer · `desk` a paper card of its own, with `tools` beside a named Send.
    */
   readonly look?: ComposerLook | undefined;
-  /** What Send says: its spoken name, and its label in the `desk` look ("Send to Rohit"). */
+  /** What Send says: its spoken name, and its label in the `desk` and `pill` looks ("Send to Rohit"). */
   readonly sendLabel?: string | undefined;
   /** The `desk` look only: beside Send, what helps to write (saved replies). */
   readonly tools?: ReactNode;
@@ -45,7 +45,9 @@ function draftLines(draft: string, look: ComposerLook): number {
   return Math.min(Math.max(lines, look === "desk" ? DESK_LINES : 1), MOST_LINES);
 }
 
-/** Send: a round button, or named at the end of the tools in the `desk` look. */
+const SEND_VARIANT = { bar: "primary", pill: "secondary", paper: "ink", desk: "ink" } as const;
+
+/** Send: a round button; named beside the field in the `pill` look and at the end of the tools in `desk`. */
 function SendButton({
   look,
   label,
@@ -61,19 +63,20 @@ function SendButton({
   readonly onPress: () => void;
   readonly testID: string;
 }) {
-  const isOnPaper = look === "paper" || look === "desk";
+  const isNamed = look === "desk" || look === "pill";
   return (
     <Button
-      variant={isOnPaper ? "ink" : "primary"}
+      variant={SEND_VARIANT[look]}
       size={look === "desk" ? "sm" : undefined}
-      icon="send"
+      icon={look === "pill" ? undefined : "send"}
       accessibilityLabel={label}
       loading={loading}
       disabled={disabled}
       onPress={onPress}
+      className={look === "pill" ? "h-13" : ""}
       testID={testID}
     >
-      {look === "desk" ? label : undefined}
+      {isNamed ? label : undefined}
     </Button>
   );
 }

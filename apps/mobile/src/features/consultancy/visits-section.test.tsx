@@ -5,7 +5,7 @@ import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { screen, within } from "../../test/render";
 import { ENQUIRY_ID, fakeApi, HOTEL_ID, ok, page } from "./consultancy.fixtures";
-import { VisitsSection } from "./request-progress";
+import { VisitsSection } from "./visits-section";
 
 const STAMP = "2026-12-01T10:00:00.000Z";
 

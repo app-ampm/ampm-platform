@@ -150,7 +150,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `FilterChip` ● | 44 tall, round, a line. On: brown, gold line, a tick where several can be on, or its own icon filled (`iconFilled`, a saved hotel's heart) |
 | `ScreenHeader` ● | The one title, the line under it, the way back. Its buttons stand beside the title from 768, beside a `hero` only from 1024 |
 | `MoneyText` ● | In full, with a range in one line. `inWords` for a headline: "₹65–80 lakh", spoken in full |
-| `Checkbox`, `Toggle` ● | Gold when on, with a dark tick or knob. On ivory, dark |
+| `Checkbox`, `Toggle` ● | Gold when on, with a dark tick or knob. On ivory, dark. `isChoice` keeps each name bold in a list of choices |
 | `SegmentedControl` ● | `pill`: brown for the one that is on. `tabs` and `nav`: words, with a gold line under the open one |
 | `StatusChip` ● | A small label, radius 2. `danger` gold: someone must act now. `warning` brown: someone else has it. `success` a line and a gold tick. `info` a faint line. `neutral` grey: old or closed |
 | `Badge` ● | Brown with ivory figures. It counts what waits for the reader, never a total |
@@ -161,10 +161,10 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `OfflineBanner` ● | A line round it. Says what is safe first |
 | `DataTable` | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick |
 | `InternalPanel` | A dashed gold line and a lock: "Only the team sees this". Use the `lock` icon in place of the closed eye |
-| `Stepper` | Done brown with a tick, now gold, to come a line. Each step says whose it is |
+| `Stepper` ● | Done brown with a tick, now gold, to come a line. Each step says whose it is |
 | `ProgressBar` ● | Gold on a brown or graphite track |
 | `EmptyState`, `ErrorState`, `Skeleton` | [AGuide4](../../reference_docs/design/dusk/screens/pictures/AGuide4.jpg). What happened, what is safe, what to do next. Skeletons only after 300 ms |
-| `FactList` ● | Facts beside a muted label 160 wide, ruled like rows |
+| `FactList` ● | Facts beside a muted label 160 wide, ruled like rows. `labelTone="accent"` where the label is a time: "Now", "Then" |
 | `PhotoPlaceholder`, `Artwork`, `ArchImage`, `Garland`, `FunctionArch`, `FunctionMark` | Gone (step 2). In their place: `Photo` and `PhotoPanel`, `ProgressBar` with the count in words, and the function's name with its photograph |
 
 ### New parts
@@ -178,14 +178,14 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `Wordmark` ● | "AMPM" upright and "verse" in italics and pale gold. It is the name in the menu and on the sign-in pages; the logo mark, the app's icon and the opening stay as they are | ALogin, AHomeSub |
 | `Section` ● | A part of a page: a heading at 30, 36 at a desk, a quiet link at its right, what it holds. `size="lg"` (42, 60 at a desk) on a page read from top to bottom | AHomeSub, AHotel |
 | `Band` ● | One part of a page that runs to the window's edges, on `Screen width="bands"` | AHotel |
-| `NumberedList` ● | Steps that are not anybody's yet, with a gold numeral at 30 | AStart |
+| `NumberedList` ● | Steps that are not anybody's yet, with a gold numeral at 30. `look="plain"` has no lines between them, for the few that stand under a form | AStart, AAsk |
 | `CheckList` ● | What is in something (a gold tick) or not (a lock) | APlans, ADemo |
 | `VenuePlan` | The hotel's plan as line work: solid walls indoors, a dashed line for open air, the chosen function gold | AGuide3, APortal |
 | `VenueScale`, `VenueScaleKey` ● | Every venue of a hotel at one scale, from its length and width: solid walls indoors, a dashed line in the open air. One circle is a table of ten, gold for the guests who are coming. A venue without its measures has its words alone | AHotel |
 | `BudgetRooms` | The budget as rooms. Area is the planned amount, hatching is approved, gold is paid. The table always stands under it | ABudget, AFinance |
-| `BookingSteps` | Steps with a day and whose each one is | ABooking |
-| `PriceBar` | A price and its parts, in the same order as the lines | AProposal |
-| `DateFit` | The nights asked for (solid) and the ones that would also work (dashed) | AEnquiries |
+| `BookingSteps` ● | Steps with a day and whose each one is | ABooking |
+| `PriceBar` ● | A price and its parts, in the same order as the lines | AProposal |
+| `DateFit` ● | The nights asked for (solid) and the ones that would also work (dashed) | AEnquiries |
 
 ### The app's own (`apps/mobile/src/components`)
 
@@ -196,6 +196,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `NotePanel` ● | A gold icon, a line and a sentence or two beside what the page is about ("Why isn't it free?") |
 | `PhotoTile` ● | A picture with its name straight under it, the whole of it a link: places, saved hotels |
 | `RowList`, `FactRows` ● | Ruled rows, and ruled facts that wrap on a phone |
+| `BackLink` ● | The way back over a page's title, naming where it goes |
 | `WaitingWords` ● | "By 20 January" in gold behind a clock, at the end of a row that waits for the reader |
 
 ## 5. Pictures

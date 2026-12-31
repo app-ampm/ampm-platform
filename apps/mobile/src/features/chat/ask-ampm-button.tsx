@@ -9,10 +9,11 @@ interface AskAmpmButtonProps {
   readonly about: ConversationAbout;
   /** Over a picture: the message icon alone on a pearl circle, named for readers. */
   readonly compact?: boolean | undefined;
-  /** `link` under a card's own buttons, so it does not compete with them; it says what it opens. */
-  readonly look?: "secondary" | "link" | undefined;
+  /** `primary` where it is what an ivory card is for; `link` under a card's own buttons, saying what it opens. */
+  readonly look?: "primary" | "secondary" | "link" | undefined;
   /** What the button says; "Ask AMPM", or "Chat about this" as a link. */
   readonly label?: string | undefined;
+  readonly fullWidth?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -25,6 +26,7 @@ export function AskAmpmButton({
   compact = false,
   look = "secondary",
   label = look === "link" ? "Chat about this" : "Ask AMPM",
+  fullWidth = false,
   className,
 }: AskAmpmButtonProps) {
   const link = usePageLink();
@@ -50,7 +52,14 @@ export function AskAmpmButton({
     );
   }
   return (
-    <Button variant={look} icon="message" {...page} className={className} testID="ask-ampm">
+    <Button
+      variant={look}
+      size={look === "primary" ? "lg" : "md"}
+      fullWidth={fullWidth}
+      {...page}
+      className={className}
+      testID="ask-ampm"
+    >
       {label}
     </Button>
   );

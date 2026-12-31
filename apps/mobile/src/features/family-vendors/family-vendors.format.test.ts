@@ -113,7 +113,7 @@ describe("where a kind of work stands", () => {
     const dearer = { ...LUMEN_PRICE, optionId: OLD_LENS.id, amount };
     expect(wordsOf([LUMEN, SLOW_LIGHT, OLD_LENS], [LUMEN_PRICE, dearer])).toEqual([
       "Three to choose from, ₹4.5–6.1 L",
-      "Choose by 29 Dec",
+      "Choose by 29 December",
     ]);
     expect(wordsOf([SLOW_LIGHT], [])).toEqual(["One to look at", "Choose"]);
   });

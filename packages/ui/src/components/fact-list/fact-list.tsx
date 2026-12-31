@@ -14,6 +14,8 @@ export interface FactListItem {
 
 export interface FactListProps extends Omit<ViewProps, "children"> {
   readonly items: readonly FactListItem[];
+  /** `accent` where the labels are days that lead somewhere (AAccept); muted otherwise. */
+  readonly labelTone?: "muted" | "accent" | undefined;
   readonly className?: string;
 }
 
@@ -24,7 +26,7 @@ export interface FactListProps extends Omit<ViewProps, "children"> {
  *
  *   <FactList items={[{ key: "now", label: "Now", title: "They hold it for you", detail: "80 rooms" }]} />
  */
-export function FactList({ items, className, ...rest }: FactListProps) {
+export function FactList({ items, labelTone = "muted", className, ...rest }: FactListProps) {
   return (
     <View
       accessibilityRole="list"
@@ -39,7 +41,7 @@ export function FactList({ items, className, ...rest }: FactListProps) {
           accessibilityLabel={[label, title, detail].filter(Boolean).join(", ")}
           className="flex flex-row items-start gap-5 border-t border-subtle py-3"
         >
-          <Text tone="muted" className="w-24 shrink-0 text-md">
+          <Text tone={labelTone} className="w-24 shrink-0 text-sm md:w-28">
             {label}
           </Text>
           <View className="min-w-0 flex-1">

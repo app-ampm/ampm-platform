@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 
 import { useBookingMilestones, useHotelEnquiry, useHotelProposal } from "@ampm/api-client";
 import {
@@ -26,7 +28,6 @@ import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useMoveOn } from "@/navigation/use-move-on";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ProposalAcceptFrame } from "./proposal-accept-frame";
 import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
@@ -44,14 +45,22 @@ interface AcceptProps {
 const proposalHref = (id: string) =>
   ({ pathname: "/portal/proposals/[id]", params: { id } }) as const;
 
-/** "12 to 14 Feb 2027, for ₹70,50,000 before taxes", as much of it as has loaded. */
-function termsLine(
-  { clientTotal, lines }: HotelProposalClientView,
-  enquiry: HotelEnquiryClientDetailView | undefined,
-): string {
-  const total = formatAmount(clientAmount(clientTotal.minor, clientTotal.currency));
-  const price = [total, taxNote(lines)?.toLowerCase()].filter(Boolean).join(" ");
-  return enquiry ? `${formatDayRange(enquiry.dateFrom, enquiry.dateTo)}, for ${price}` : price;
+interface TermsProps extends AcceptProps {
+  readonly enquiry: HotelEnquiryClientDetailView | undefined;
+}
+
+/** "19 to 21 November 2027, for ₹1,03,08,716 with taxes and service", as much of it as has loaded. */
+function Terms({ proposal: { clientTotal, lines }, enquiry }: TermsProps) {
+  const note = taxNote(lines)?.toLowerCase();
+  return (
+    <>
+      {enquiry ? `${formatDayRange(enquiry.dateFrom, enquiry.dateTo)}, for ` : ""}
+      <Text weight="semibold" tone="primary" className="text-md lg:text-lg">
+        {formatAmount(clientAmount(clientTotal.minor, clientTotal.currency))}
+      </Text>
+      {note ? ` ${note}` : ""}
+    </>
+  );
 }
 
 /** Records the yes, says so, and opens the enquiry it books. */
@@ -79,37 +88,29 @@ function useAccept(proposal: HotelProposalClientView) {
 
 /** "Yes, book it", which records the yes and opens the enquiry; and "Not yet", back to the proposal. */
 function AcceptButtons({ proposal }: AcceptProps) {
-  const { isWide } = useWindowClass();
   const back = useBackTo(proposalHref(proposal.id));
   const { accept, isAccepting } = useAccept(proposal);
-  const yes = (
-    <Button size="lg" fullWidth loading={isAccepting} onPress={accept} testID="accept-yes">
-      Yes, book it
-    </Button>
-  );
-  const notYet = (
-    <Button
-      variant="secondary"
-      size={isWide ? "lg" : "md"}
-      fullWidth
-      onPress={back}
-      testID="accept-not-yet"
-    >
-      Not yet
-    </Button>
-  );
-  if (isWide)
-    return (
-      <Columns ratios={[2, 1]} at="md" gap={3} className="pt-2">
-        {yes}
-        {notYet}
-      </Columns>
-    );
   return (
-    <Stack gap={2.5} className="pt-1.5">
-      {yes}
-      {notYet}
-    </Stack>
+    <Columns ratios={[2, 1]} at="md" gap={3} className="pt-1.5">
+      <Button size="lg" fullWidth loading={isAccepting} onPress={accept} testID="accept-yes">
+        Yes, book it
+      </Button>
+      <Button variant="secondary" size="lg" fullWidth onPress={back} testID="accept-not-yet">
+        Not yet
+      </Button>
+    </Columns>
+  );
+}
+
+/** The page's title, and what it is about in a line. */
+function Question({ title, line }: { readonly title: string; readonly line?: ReactNode }) {
+  return (
+    <View className="gap-2 lg:gap-3.5">
+      <Text variant="title" className="md:text-6.5xl">
+        {title}
+      </Text>
+      {line ? <Text className="text-md lg:text-lg">{line}</Text> : null}
+    </View>
   );
 }
 
@@ -119,17 +120,19 @@ const NOT_WAITING = "This proposal isn’t waiting for an answer";
 function NothingToAccept({ proposal, stop }: AcceptProps & { readonly stop: WeddingStop | null }) {
   const back = useBackTo(proposalHref(proposal.id));
   return (
-    <Stack gap={4} testID="accept-closed">
-      <Text variant="title" accessibilityRole="header">
-        {stop?.title ?? NOT_WAITING}
-      </Text>
-      <Text tone="muted">
-        {stop?.message ??
+    <Stack gap={5} testID="accept-closed">
+      <Question
+        title={stop?.title ?? NOT_WAITING}
+        line={
+          stop?.message ??
           (proposal.status === "shared"
             ? "It has expired. Ask us to bring it up to date."
-            : "You’ve answered it already, or a newer version took its place.")}
-      </Text>
-      <Button onPress={back}>Back to the proposal</Button>
+            : "You’ve answered it already, or a newer version took its place.")
+        }
+      />
+      <Button size="lg" onPress={back}>
+        Back to the proposal
+      </Button>
     </Stack>
   );
 }
@@ -140,13 +143,8 @@ const AcceptLoading = () => <Skeleton className="h-64 w-full" testID="accept-loa
 function CannotAccept({ proposal, name }: AcceptProps & { readonly name: string }) {
   const back = useBackTo(proposalHref(proposal.id));
   return (
-    <Stack gap={4} testID="accept-closed">
-      <Text variant="title" accessibilityRole="header">
-        You can’t answer this proposal just now
-      </Text>
-      <Text weight="semibold" tone="muted" className="md:text-lg">
-        {name}
-      </Text>
+    <Stack gap={5} testID="accept-closed">
+      <Question title="You can’t answer this proposal just now" line={name} />
       <ReadOnlyNote stop={null} />
       <Button variant="secondary" onPress={back}>
         Back to the proposal
@@ -170,13 +168,12 @@ function AcceptQuestion({ proposal }: AcceptProps) {
   const deposit = depositDue(milestones.data?.items ?? []);
   return (
     <>
-      <Text variant="title" accessibilityRole="header" className="text-4xl lg:text-5xl">
-        {`Book ${name === "Your hotel" ? "your hotel" : name}?`}
-      </Text>
-      <Text weight="semibold" tone="muted" className="md:text-lg">
-        {termsLine(proposal, enquiry.data)}
-      </Text>
+      <Question
+        title={`Book ${name === "Your hotel" ? "your hotel" : name}?`}
+        line={<Terms proposal={proposal} enquiry={enquiry.data} />}
+      />
       <FactList
+        labelTone="accent"
         items={acceptRows(enquiry.data?.roomsRequired ?? null, deposit, now, stillNeeded)}
       />
       <AcceptButtons proposal={proposal} />
@@ -185,7 +182,7 @@ function AcceptQuestion({ proposal }: AcceptProps) {
 }
 
 /**
- * The page before yes (App-Accept, Portal-Accept; CP-10): what saying yes sets going, and the yes itself.
+ * The page before yes (AAccept; CP-10): what saying yes sets going, and the yes itself.
  * A yes cannot be undone in the app, so it has a page of its own (D-250).
  */
 export function ProposalAcceptScreen({ proposalId }: { readonly proposalId: string }) {

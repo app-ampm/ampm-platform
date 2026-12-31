@@ -12,6 +12,8 @@ export interface SectionProps extends Omit<ViewProps, "children"> {
   readonly lead?: string | undefined;
   /** `lg` (42, 60 at a desk) for the parts of a page that is read from top to bottom, as a hotel's is. */
   readonly size?: "md" | "lg" | undefined;
+  /** The title's size where a board has this part larger than the page's others: `lg:text-5xl` (ABooking). */
+  readonly titleClassName?: string | undefined;
   readonly children?: ReactNode;
   readonly className?: string;
 }
@@ -29,6 +31,7 @@ export function Section({
   trailing,
   lead,
   size = "md",
+  titleClassName,
   children,
   className,
   ...rest
@@ -50,7 +53,11 @@ export function Section({
             variant={isLarge ? "title" : "heading"}
             // As large as a page's own title, and still a part of it.
             aria-level={2}
-            className={cn("min-w-36 shrink", isLarge ? "lg:text-6xl" : "lg:text-4xl")}
+            className={cn(
+              "min-w-36 shrink",
+              isLarge ? "lg:text-6xl" : "lg:text-4xl",
+              titleClassName,
+            )}
           >
             {title}
           </Text>

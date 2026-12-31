@@ -4,14 +4,16 @@ import { Callout } from "@ampm/ui";
 import { alsoSeenBy } from "@/features/approvals/approvals.format";
 import { ApprovePanel } from "@/features/approvals/approve-panel";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
+import { afterChanges, changeChoices } from "./proposal-changes.format";
 import { isExpiredForDecision } from "./proposal.format";
 import { useProposalAnswering } from "./use-proposal-answering";
 import { useProposalDecision } from "./use-proposal-decision";
 
 export interface ProposalDecisionProps {
   readonly proposal: HotelProposalClientView;
+  /** At a phone's foot: the buttons alone, as the card above says by when to answer. */
+  readonly isAtFoot?: boolean | undefined;
 }
 
 /** Past its day, the API takes neither a yes nor a no: AMPM can only be asked to bring it up to date. */
@@ -28,15 +30,14 @@ function ExpiredProposal({ onRefresh }: { readonly onRefresh: (() => void) | und
 }
 
 /**
- * The client's answer to a shared proposal (App-Enquiry, Portal-Enquiry): accept, which opens the page that
+ * The client's answer to a shared proposal (AProposal): accept, which opens the page that
  * asks once more; ask for changes, saying which; or say no. On a wedding it is the family's to answer, so
  * someone who doesn't decide for it reads who does (D-317).
  *
  *   {proposal.status === "shared" ? <ProposalDecision proposal={proposal} /> : null}
  */
-export function ProposalDecision({ proposal }: ProposalDecisionProps) {
+export function ProposalDecision({ proposal, isAtFoot = false }: ProposalDecisionProps) {
   const link = usePageLink();
-  const { isWide } = useWindowClass();
   const { pending, decide } = useProposalDecision(proposal);
   const { approval, readerId, turn } = useProposalAnswering(proposal);
   if (isExpiredForDecision(proposal, new Date())) {
@@ -50,12 +51,14 @@ export function ProposalDecision({ proposal }: ProposalDecisionProps) {
       approval={approval}
       readerId={readerId}
       yes={{
-        label: isWide ? "Accept this proposal" : "Accept proposal",
+        label: "Accept this proposal",
         ...link({ pathname: "/portal/proposals/[id]/accept", params: { id: proposal.id } }),
       }}
       changes={{
-        description: `We take it up with the hotel and send you a new version. ${seenBy}`.trim(),
-        placeholder: "e.g. Ten rooms fewer, and dinner on the terrace",
+        description: `Tick what applies, and tell us the rest in your own words. ${seenBy}`.trim(),
+        placeholder: "e.g. Could the food come down to about ₹3,000 a plate?",
+        choices: changeChoices(proposal, new Date()),
+        next: afterChanges(proposal),
         isSending: pending === "revision_requested",
         onSend: (note, onDone) => decide({ decision: "revision_requested", note }, onDone),
       }}
@@ -64,6 +67,7 @@ export function ProposalDecision({ proposal }: ProposalDecisionProps) {
         isSending: pending === "declined",
         onSend: (onDone) => decide({ decision: "declined" }, onDone),
       }}
+      hasNote={!isAtFoot}
       testID="proposal"
     />
   );

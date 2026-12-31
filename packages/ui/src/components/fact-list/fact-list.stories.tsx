@@ -21,6 +21,18 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Its labels in gold: what a yes sets going, in order",
+      render: () => (
+        <FactList
+          labelTone="accent"
+          items={[
+            { key: "now", label: "Now", title: "AMPM books it with the hotel" },
+            { key: "then", label: "Then", title: "You follow each step here" },
+          ]}
+        />
+      ),
+    },
+    {
       name: "On night",
       render: () => (
         <Card>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { View } from "react-native";
 
 import {
   useHotel,
@@ -7,27 +8,15 @@ import {
   useMe,
   useWeddingDetails,
 } from "@ampm/api-client";
-import {
-  Callout,
-  Columns,
-  Icon,
-  QueryErrorState,
-  Row,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  Text,
-} from "@ampm/ui";
+import { Callout, QueryErrorState, Screen, ScreenHeader, Skeleton, useLayoutAt } from "@ampm/ui";
 
-import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
+import { PageColumns } from "@/components/page-columns";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useHotelPagePermissions } from "@/features/hotels/hotel-actions";
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import {
   knownRequest,
@@ -36,15 +25,12 @@ import {
   type RequestTarget,
 } from "./assistance-request.form";
 import { ASKING_CLOSED } from "./consultancy.format";
-import { RequestHotelsCard } from "./request-hotels-card";
-import { RequestMoreCard } from "./request-more-card";
-import { RequestLinks, RequestSendButton } from "./request-send";
-import { RequestSideCard } from "./request-side-card";
-import {
-  RequestWeddingCard,
-  type AddHotelsProps,
-  type RequestFormProps,
-} from "./request-wedding-card";
+import type { RequestFormProps } from "./request-form.types";
+import { RequestHelp } from "./request-help";
+import { RequestHotels } from "./request-hotels";
+import { RequestSend } from "./request-send";
+import { RequestSideCard, WhatHappensNext } from "./request-side-card";
+import { RequestStay } from "./request-stay";
 import { useAssistanceRequest, type RequestStart } from "./use-assistance-request";
 
 /** Why the last send failed: offline (the request is kept), or the API's refusal. */
@@ -59,81 +45,57 @@ function SendNotice({ form }: RequestFormProps) {
   return form.errorText ? <Callout kind="danger" title={form.errorText} /> : null;
 }
 
-/** Whom the request is for, under the phone's title: the hotel and its place, or how many hotels. */
-function useTargetLine(target: RequestTarget): string | undefined {
-  const ids = target.kind === "hotels" ? target.hotelIds : [];
-  const { data: hotel } = useHotel(ids[0] ?? "");
-  if (target.kind === "choose") return "Help me choose a hotel";
-  if (!hotel) return undefined;
-  if (ids.length > 1) return `${hotel.name} and ${ids.length - 1} more`;
-  return `${hotel.name}, ${hotel.destination.name}`;
-}
-
 function AskHeader({ form }: RequestFormProps) {
   const { target } = form.state;
   const back = useBackTo(requestHome(target));
-  const { isWide } = useWindowClass();
-  const line = useTargetLine(target);
   const [hotelId = ""] = target.kind === "hotels" ? target.hotelIds : [];
   const { data: hotel } = useHotel(hotelId);
-  if (!isWide) return <ScreenHeader title="Ask about your dates" subtitle={line} onBack={back} />;
   return (
-    <Stack gap={3}>
-      <BackLink label={hotel?.name ?? "Back"} onPress={back} testID="request-back" />
-      <ScreenHeader
-        size="display"
-        titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
-        title="Ask AMPM to check your dates"
-        subtitle="We talk to the hotel for you and answer you here. It isn’t a booking."
-      />
-    </Stack>
+    <ScreenHeader
+      size="hero"
+      title="Ask about your dates"
+      subtitle="We speak to the hotels for you. Nothing is booked at this stage."
+      onBack={back}
+      backLabel={hotel?.name ?? "Back"}
+    />
   );
 }
 
-/** Under the phone's cards: what sending does, asking more hotels, and keeping it for later. */
-function AskNote({ form, onAddHotels }: AddHotelsProps) {
-  return (
-    <Stack gap={2}>
-      <Row gap={2.5} align="start">
-        <Icon name="clock" tone="muted" className="mt-0.5" />
-        <Text tone="muted" className="flex-1 text-md" testID="request-note">
-          {form.needs ?? "We talk to the hotel for you and answer you here. It isn’t a booking."}
-        </Text>
-      </Row>
-      <RequestLinks form={form} onAddHotels={onAddHotels} />
-    </Stack>
-  );
-}
-
-function AskPage({ start }: { readonly start: RequestStart }) {
-  const { isDesktop } = useWindowClass();
-  const wedding = useWeddingDetails().data;
-  const latest = useHotelEnquiries().items.find(({ status }) => status !== "draft");
-  const form = useAssistanceRequest(start, knownRequest(wedding, latest));
-  const { target } = start;
+/** Which hotels, chosen on the page or already known; the list opens for a request with none. */
+function useHotelChoice({ target }: RequestStart) {
   const [isChoosing, setIsChoosing] = useState(
     target.kind === "choose" || target.hotelIds.length === 0,
   );
-  const onAddHotels = isChoosing ? undefined : () => setIsChoosing(true);
-  const cards = (
-    <Stack gap={isDesktop ? 5 : 3}>
-      <SendNotice form={form} />
-      {isChoosing ? <RequestHotelsCard form={form} /> : null}
-      <RequestWeddingCard form={form} />
-      <RequestMoreCard form={form} />
-      {isDesktop ? null : <AskNote form={form} onAddHotels={onAddHotels} />}
-    </Stack>
-  );
+  return { isChoosing, onAddHotels: isChoosing ? undefined : () => setIsChoosing(true) };
+}
+
+function AskPage({ start }: { readonly start: RequestStart }) {
+  const isDesk = useLayoutAt("lg");
+  const wedding = useWeddingDetails().data;
+  const latest = useHotelEnquiries().items.find(({ status }) => status !== "draft");
+  const form = useAssistanceRequest(start, knownRequest(wedding, latest));
+  const { isChoosing, onAddHotels } = useHotelChoice(start);
+  const side = <RequestSideCard form={form} onAddHotels={onAddHotels} />;
   return (
     <Screen
-      width={isDesktop ? "split" : "content"}
+      width="wide"
       header={<AskHeader form={form} />}
-      footer={isDesktop ? undefined : <RequestSendButton form={form} size="lg" />}
+      footer={isDesk ? undefined : <RequestSend form={form} />}
     >
-      <Columns ratios={[1.7, 1]} gap={5.5} align="start">
-        {cards}
-        {isDesktop ? <RequestSideCard form={form} onAddHotels={onAddHotels} /> : null}
-      </Columns>
+      <SendNotice form={form} />
+      {isDesk || isChoosing ? null : side}
+      <PageColumns
+        ratio={1.7}
+        main={
+          <View className="gap-7 lg:gap-9">
+            {isChoosing ? <RequestHotels form={form} /> : null}
+            <RequestStay form={form} isFirst={!isChoosing} />
+            <RequestHelp form={form} />
+            {isDesk ? null : <WhatHappensNext form={form} />}
+          </View>
+        }
+        side={isDesk ? side : null}
+      />
       <UnsavedSheet {...form.page} />
     </Screen>
   );
@@ -146,7 +108,10 @@ function ResumeDraft({ draftId }: { readonly draftId: string }) {
   const goToSignIn = useGoToSignIn();
   if (enquiry.isSuccess) return <AskPage start={stateFromDraft(enquiry.data)} />;
   return (
-    <Screen width="content" header={<ScreenHeader title="Ask about your dates" onBack={back} />}>
+    <Screen
+      width="wide"
+      header={<ScreenHeader size="hero" title="Ask about your dates" onBack={back} />}
+    >
       {enquiry.isError ? (
         <QueryErrorState
           error={enquiry.error}
@@ -155,7 +120,7 @@ function ResumeDraft({ draftId }: { readonly draftId: string }) {
           notFound={{ title: "Draft not found" }}
         />
       ) : (
-        <Skeleton className="h-64 w-full rounded-xl" testID="request-loading" />
+        <Skeleton className="h-64 w-full" testID="request-loading" />
       )}
     </Screen>
   );
@@ -168,7 +133,7 @@ export interface AssistanceRequestStart {
 }
 
 /**
- * CP-07 (App-AskHotel, Portal-Ask): one page, filled in from what AMPM already knows, that asks about one
+ * CP-07 (AAsk): one page, filled in from what AMPM already knows, that asks about one
  * hotel or several, each its own enquiry, sent or saved for later; or, with no hotel yet, starts a chat
  * with the hotel team about a place. A client whose plan does not include asking is shown the plans
  * instead of a form they could not send. A form screen: a way back, which asks before what was entered is

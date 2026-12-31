@@ -10,7 +10,7 @@ import { ConsoleClientPanel, ConsoleClientSheet } from "./console-client-panel";
 import { ConsoleComposer } from "./console-composer";
 import { DeskConversation, PageConversation } from "./console-conversation";
 import { ConsoleColumn, ConsoleFrame } from "./console-frame";
-import { consoleHref, type ConsoleView } from "./console.format";
+import { consoleHref, type ConsoleView } from "./console-address";
 
 interface ScreenProps {
   readonly conversationId: string;

@@ -54,7 +54,7 @@ export const stepperStyles = variants("flex w-full", {
       horizontal: "flex-row items-start",
       vertical: "flex-col",
       inline: "flex-row flex-wrap items-center gap-x-3 gap-y-2 md:gap-x-4",
-      bars: "flex-row items-start gap-1.5",
+      bars: "flex-row items-stretch gap-1",
     },
   },
   defaultVariants: { orientation: "horizontal" },
@@ -63,11 +63,45 @@ export const stepperStyles = variants("flex w-full", {
 export type StepperStyleProps = VariantProps<typeof stepperStyles>;
 export type StepperOrientation = NonNullable<StepperStyleProps["orientation"]>;
 
-/** One step of the `bars`: settled in deep peacock, where it stands now in gold, the rest in the track. */
-export const stepBarStyles = variants("h-2.5 w-full rounded-full", {
+/** One step of the `bars` without its name: settled in brown, where it stands now in gold, the rest a line. */
+export const stepBarStyles = variants("h-2.5 w-full rounded-xs border", {
   variants: {
-    state: { done: "bg-highlight", current: "bg-brand", upcoming: "bg-surface-inset" },
+    state: {
+      done: "border-waiting bg-waiting",
+      current: "border-brand bg-brand",
+      upcoming: "border-strong",
+    },
   },
+});
+
+/**
+ * One step of the `bars` with its name in it (AProposal): a tick once it is done, a gold line round where it stands
+ * now. On an ivory card (AEnquiries), which has no gold, that one is dark (`isNowFilled`).
+ */
+export const stepBoxStyles = variants(
+  "flex min-h-10 w-full flex-1 flex-row items-center gap-2 rounded-xs border px-3 py-1.5",
+  {
+    variants: {
+      state: {
+        done: "border-waiting bg-waiting",
+        current: "border-brand",
+        upcoming: "border-waiting",
+      },
+      isNowFilled: { true: "", false: "" },
+    },
+    compoundVariants: [{ state: "current", isNowFilled: true, class: "bg-brand" }],
+    defaultVariants: { state: "upcoming", isNowFilled: false },
+  },
+);
+
+/** The name in a box, in the ink of its fill. */
+export const stepBoxNameStyles = variants("shrink text-xs", {
+  variants: {
+    state: { done: "text-waiting-ink", current: "text-accent", upcoming: "text-muted" },
+    isNowFilled: { true: "", false: "" },
+  },
+  compoundVariants: [{ state: "current", isNowFilled: true, class: "text-brand-ink" }],
+  defaultVariants: { state: "upcoming", isNowFilled: false },
 });
 
 /** Label strength by state: the current step full strength, done steps body, upcoming muted. */

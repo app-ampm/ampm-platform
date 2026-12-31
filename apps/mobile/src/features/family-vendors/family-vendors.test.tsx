@@ -69,7 +69,7 @@ describe("at a desk", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("AMPM works with every vendor for you. You only choose.")).toBeTruthy();
     expect(screen.getByText("Three to choose from, ₹4.5 L")).toBeOnTheScreen();
-    expect(screen.getByText(/^Choose by 29.Dec$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Choose by 29.December$/)).toBeOnTheScreen();
     expect(screen.getByText("Marigold Lane")).toBeOnTheScreen();
     expect(screen.getByText("We’re booking them")).toBeOnTheScreen();
   });

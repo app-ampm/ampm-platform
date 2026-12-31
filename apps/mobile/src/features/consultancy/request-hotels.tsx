@@ -1,7 +1,8 @@
 import { useDestinations, useHotel, useSavedHotels } from "@ampm/api-client";
 import { ASSISTANCE_REQUEST_MAX_HOTELS, type HotelView } from "@ampm/core";
-import { Card, Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
+import { Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
 
+import { RequestPart } from "./request-part";
 import type { AssistanceRequestForm } from "./use-assistance-request";
 
 const MODES = [
@@ -18,7 +19,7 @@ function PickedHotel({
   readonly onToggle: () => void;
 }) {
   const hotel = useHotel(hotelId);
-  if (hotel.isPending) return <Skeleton className="h-11 w-full rounded-lg" />;
+  if (hotel.isPending) return <Skeleton className="h-11 w-full" />;
   return (
     <Checkbox
       checked
@@ -112,8 +113,8 @@ function DestinationChoice({ form }: { readonly form: AssistanceRequestForm }) {
   );
 }
 
-/** Which hotels to ask, or help choosing one: the first card of a request that did not start at a hotel. */
-export function RequestHotelsCard({ form }: { readonly form: AssistanceRequestForm }) {
+/** Which hotels to ask, or help choosing one: the first part of a request that did not start at a hotel. */
+export function RequestHotels({ form }: { readonly form: AssistanceRequestForm }) {
   const mode = form.state.target.kind;
   const onMode = (next: string): void => {
     if (next === mode) return;
@@ -124,10 +125,7 @@ export function RequestHotelsCard({ form }: { readonly form: AssistanceRequestFo
     );
   };
   return (
-    <Card tone="paper" className="gap-4 p-4 md:px-7 md:pb-6 md:pt-5.5" testID="request-hotels">
-      <Text variant="heading" accessibilityRole="header" className="text-2xl">
-        Which hotels?
-      </Text>
+    <RequestPart title="Which hotels?" isFirst testID="request-hotels">
       <SegmentedControl
         options={MODES}
         value={mode}
@@ -136,6 +134,6 @@ export function RequestHotelsCard({ form }: { readonly form: AssistanceRequestFo
         accessibilityLabel="Which hotels"
       />
       {mode === "hotels" ? <HotelChoices form={form} /> : <DestinationChoice form={form} />}
-    </Card>
+    </RequestPart>
   );
 }

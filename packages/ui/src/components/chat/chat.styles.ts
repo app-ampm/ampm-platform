@@ -1,35 +1,25 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * Live chat's pieces. A bubble is the reader's own (deep peacock, at the right) or the other side's (a
- * night card, at the left), 22 round with the corner nearest its sender tightened, within four fifths of
- * the width. The composer is the field in a night pill with the gold round Send beside it.
+ * Live chat's pieces (AMessages). A bubble is the reader's own (the chosen brown, set in from the left) or the other
+ * side's (a panel, set in from the right); both are as wide as the column leaves them, with who and when inside. The
+ * composer is a field with Send beside it.
  */
 export const bubbleRowStyles = variants("flex flex-row items-start gap-2.5", {
-  variants: { mine: { true: "ml-10 self-end", false: "mr-6 self-start" } },
+  variants: { mine: { true: "ml-6 md:ml-16", false: "mr-6 md:mr-16" } },
   defaultVariants: { mine: false },
 });
 
-/** The bubble over its meta line, both on the sender's side. */
-export const bubbleColumnStyles = variants(
-  "flex max-w-sm shrink flex-col gap-1 md:max-w-md xl:max-w-xl",
-  {
-    variants: { mine: { true: "items-end", false: "items-start" } },
-    defaultVariants: { mine: false },
-  },
-);
-
-export const bubbleStyles = variants("rounded-lg px-4 py-3 md:rounded-xl md:px-5 md:py-3.5", {
+export const bubbleStyles = variants("flex min-w-0 flex-1 flex-col gap-1.5 rounded px-4.5 py-3.5", {
   variants: {
     mine: {
-      true: "on-peacock rounded-br-sm bg-surface",
-      // The track is one step in from whatever it stands on: the page, or a night card.
-      false: "rounded-tl-sm bg-track",
+      true: "bg-waiting",
+      // The track is one step in from whatever it stands on: the page, or a panel.
+      false: "bg-track",
     },
   },
   defaultVariants: { mine: false },
 });
-
 export const typingStyles =
   "flex-row items-center gap-1.5 self-start rounded-full bg-track px-3.5 py-2.5";
 
@@ -40,7 +30,7 @@ export const typingDotStyles = variants("h-1.5 w-1.5 rounded-full", {
 });
 
 /**
- * `bar`: the field and Send side by side at a screen's foot · `pill`: both inside one pill, on a card ·
+ * `bar`: the field and Send side by side at a screen's foot · `pill`: a field with a named Send beside it, for comments (AProposal) ·
  * `paper`: the bar on a paper footer, its field cream · `desk`: a paper card of its own, the words over
  * a row of tools and a named Send, for the team's inbox.
  */
@@ -48,7 +38,7 @@ export const composerStyles = variants("", {
   variants: {
     look: {
       bar: "flex-row items-end gap-2.5",
-      pill: "flex-row items-end gap-2 rounded-3xl bg-track p-2",
+      pill: "flex-row items-end gap-2.5",
       paper: "flex-row items-end gap-2.5",
       desk: "gap-2.5 rounded-xl bg-surface-elevated px-4 py-3.5",
     },
@@ -67,7 +57,7 @@ export const composerFieldStyles = variants(
     variants: {
       look: {
         bar: "flex-1 rounded-bar border border-field-line bg-field px-4.5 py-3.5",
-        pill: "flex-1 rounded-bar bg-transparent px-4.5 py-3.5",
+        pill: "flex-1 rounded border border-field-line bg-field px-4 py-3.5",
         paper: "flex-1 rounded-bar border-1.5 border-field-line bg-field px-4.5 py-3.5",
         desk: "w-full rounded bg-transparent px-1.5 py-2.5",
       },

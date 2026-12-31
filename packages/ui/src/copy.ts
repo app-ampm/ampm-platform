@@ -100,6 +100,11 @@ export const uiCopy = {
     current: "current step",
     upcoming: "not started",
   },
+  dateFit: {
+    yours: (word: string, count: number) => (count === 1 ? "Your night" : `Your ${word} nights`),
+    also: "Would also work",
+    alsoSpoken: "A few days either side would also work.",
+  },
   progress: {
     label: "Progress",
     steps: (filled: number, total: number) => `${filled} of ${total}`,

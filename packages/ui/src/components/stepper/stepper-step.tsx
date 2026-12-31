@@ -6,6 +6,8 @@ import { Icon } from "../icon";
 import { Text } from "../text";
 import {
   stepBarStyles,
+  stepBoxNameStyles,
+  stepBoxStyles,
   stepConnectorStyles,
   stepCurrentDotStyles,
   stepLabelTone,
@@ -32,8 +34,10 @@ export interface StepView {
   readonly before: StepConnectorState;
   readonly after: StepConnectorState;
   readonly isLast: boolean;
-  /** Off for `bars` too many to name under each: the label is then only spoken. */
+  /** Off for `bars` with no room for the names: each is then only spoken. */
   readonly isLabelled: boolean;
+  /** `bars` only: where it stands now is filled, on an ivory card. */
+  readonly isNowFilled: boolean;
   readonly testID: string | undefined;
 }
 
@@ -165,28 +169,41 @@ export function InlineStep({ step }: { step: StepView }) {
   );
 }
 
-/** One step as a length of bar with its name under it, for a record's progress in a list (Portal-Enquiries). */
+/** A step's name in its box, behind a tick once it is done. */
+function StepBox({ state, label, isNowFilled }: Pick<StepView, "state" | "label" | "isNowFilled">) {
+  return (
+    <View className={stepBoxStyles({ state, isNowFilled })}>
+      {state === "done" ? <Icon name="check" size="xs" tone="accent" /> : null}
+      <Text
+        variant="caption"
+        weight={state === "upcoming" ? "medium" : "semibold"}
+        tone="inherit"
+        className={stepBoxNameStyles({ state, isNowFilled })}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** One step of a record's progress: a box with its name in it, or a length of bar where there is no room for names. */
 export function BarStep({ step }: { step: StepView }) {
-  const isCurrent = step.state === "current";
+  const { state, label, isLabelled } = step;
   return (
     <View
       role="listitem"
       accessible
       accessibilityLabel={step.spoken}
-      className="flex min-w-0 flex-1 flex-col gap-1.5"
+      className={cn("flex min-w-0 flex-col", isLabelled ? "flex-auto" : "flex-1")}
       testID={step.testID}
     >
-      <View className={stepBarStyles({ state: step.state })} />
-      {step.isLabelled ? (
-        <Text
-          variant="caption"
-          weight={isCurrent ? "extrabold" : "semibold"}
-          tone={step.state === "upcoming" ? "muted" : "primary"}
-        >
-          {step.label}
-        </Text>
+      {isLabelled ? (
+        <StepBox state={state} label={label} isNowFilled={step.isNowFilled} />
       ) : (
-        <Text className="native:hidden web:sr-only">{step.label}</Text>
+        <>
+          <View className={stepBarStyles({ state })} />
+          <Text className="native:hidden web:sr-only">{label}</Text>
+        </>
       )}
       <Text className="native:hidden web:sr-only">{`, ${step.stateWord}`}</Text>
     </View>

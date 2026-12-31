@@ -93,18 +93,18 @@ describe("what it is, and which version", () => {
     expect(screen.getByText("From Ishaan. Décor drawing, for Sangeet.")).toBeOnTheScreen();
     expect(screen.getByText("The canopy is ivory now.")).toBeOnTheScreen();
     const standing = within(screen.getByTestId("design-standing"));
-    expect(standing.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(standing.getByText(/^By 29.December$/)).toBeOnTheScreen();
   });
 
   it.each([
     [390, "tab", "Version 2"],
-    [1280, "radio", /^Version 2, Kabir answered on 12.Dec$/],
+    [1280, "radio", /^Version 2, Kabir answered on 12.December$/],
   ] as const)("goes back to the one before it, only to read, at %i", async (width, role, name) => {
     mockWindow.width = width;
     await show(STAGE);
     await fireEvent.press(screen.getByRole(role, { name }));
     expect(
-      await screen.findByText(/^Kabir answered on 12.Dec: “Ivory, not gold”$/),
+      await screen.findByText(/^Kabir answered on 12.December: “Ivory, not gold”$/),
     ).toBeOnTheScreen();
     expect(await screen.findByText(/^This was an earlier version/)).toBeOnTheScreen();
     const standing = within(screen.getByTestId("design-standing"));
@@ -232,7 +232,9 @@ describe("their answer (AC-09.1)", () => {
   it("is what they asked for while a new version is made, which is never said to be started", async () => {
     await show(answeredDesign(STAGE, "revision_requested", "Lower the lanterns"));
     const answer = screen.getByTestId("version-answer");
-    expect(answer).toHaveTextContent(/^Kabir asked for changes on 21.Dec: “Lower the lanterns”$/);
+    expect(answer).toHaveTextContent(
+      /^Kabir asked for changes on 21.December: “Lower the lanterns”$/,
+    );
     const standing = within(screen.getByTestId("design-standing"));
     expect(standing.getByText("Being changed")).toBeOnTheScreen();
     expect(screen.queryByTestId("design-accept")).toBeNull();

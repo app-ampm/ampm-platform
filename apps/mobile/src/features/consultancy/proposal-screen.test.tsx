@@ -4,6 +4,7 @@ import type { HotelProposalClientView, ProposalCommentView } from "@ampm/core";
 
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
+import type * as RouterStub from "../portal/portal.test-router";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   API_BASE,
@@ -27,7 +28,12 @@ const mockRouter = {
   push: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({
+  ...jest
+    .requireActual<typeof RouterStub>("../portal/portal.test-router")
+    .expoRouterStub({ push: (href) => mockRouter.push(href) }),
+  useRouter: () => mockRouter,
+}));
 
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -92,13 +98,13 @@ beforeEach(() => {
 describe("ProposalScreen (CP-10)", () => {
   it("shows the version, its client lines and total, and the decision while it is open", async () => {
     await renderProposal(proposalApi(SHARED_PROPOSAL));
-    expect(await screen.findByText("The hotel’s proposal, version 2")).toBeOnTheScreen();
-    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    // The page is named for the version, and so is its price.
+    expect(await screen.findAllByRole("header", { name: "Proposal, version 2" })).toHaveLength(2);
+    expect(await screen.findByText("12 to 14 February 2027, for 300 guests")).toBeOnTheScreen();
     expect(screen.getByText("Rooms, 3 nights")).toBeOnTheScreen();
     expect(screen.getByText("₹70,50,000")).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: "Accept proposal" })).toBeOnTheScreen();
-    // The comments are on this page, so nothing leads to them.
-    expect(screen.queryByTestId(`open-proposal-${PROPOSAL_ID}`)).toBeNull();
+    expect(screen.getByRole("link", { name: "Accept this proposal" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Comments on this version" })).toBeOnTheScreen();
   });
 
   it("says what changed since the version before it", async () => {
@@ -108,6 +114,7 @@ describe("ProposalScreen (CP-10)", () => {
       id: NEWER_ID,
       versionNumber: 1,
       status: "superseded" as const,
+      clientTotal: { ...SHARED_PROPOSAL.clientTotal, minor: 734_250_000 },
       lines: rooms
         ? [{ ...rooms, quantity: 85, totalAmount: { ...rooms.totalAmount, minor: 497_250_000 } }]
         : [],
@@ -118,18 +125,19 @@ describe("ProposalScreen (CP-10)", () => {
       }),
     );
     const changes = within(await screen.findByTestId("proposal-changes-list"));
-    expect(changes.getByText("What changed since version 1")).toBeOnTheScreen();
     expect(changes.getByText("₹2,92,500 less than version 1")).toBeOnTheScreen();
+    expect(changes.getByText("₹2,92,500 less")).toBeOnTheScreen();
     expect(changes.getByText("80 instead of 85")).toBeOnTheScreen();
+    expect(changes.getByRole("link", { name: "See version 1" })).toBeOnTheScreen();
   });
 
   it("goes back to where the client was, or to the enquiry when nothing is behind", async () => {
     await renderProposal(proposalApi(SHARED_PROPOSAL));
-    await screen.findByText("The Lake Pavilion");
-    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+    await screen.findByText("12 to 14 February 2027, for 300 guests");
+    await fireEvent.press(screen.getByRole("button", { name: "The Lake Pavilion" }));
     expect(mockRouter.back).toHaveBeenCalled();
     mockRouter.canGoBack.mockReturnValueOnce(false);
-    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+    await fireEvent.press(screen.getByRole("button", { name: "The Lake Pavilion" }));
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/portal/requests/[id]",
       params: { id: ENQUIRY_ID },
@@ -145,7 +153,7 @@ describe("ProposalScreen (CP-10)", () => {
     expect(paper.getByText("If you say yes")).toBeOnTheScreen();
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-comment-field")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("link", { name: "Back" }));
+    await fireEvent.press(screen.getByRole("button", { name: "The Lake Pavilion" }));
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
@@ -153,7 +161,7 @@ describe("ProposalScreen (CP-10)", () => {
     const calls: FakeCall[] = [];
     await renderProposal(proposalApi(SHARED_PROPOSAL, {}, calls));
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
-    expect(screen.getByText(/^Meera from AMPM, 17 December 2026/)).toBeOnTheScreen();
+    expect(screen.getByText("Meera from AMPM, 17 December")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("proposal-comment-field"), "And parking?");
     await fireEvent.press(screen.getByTestId("proposal-comment-send"));
     await waitFor(() =>
@@ -178,9 +186,7 @@ describe("ProposalScreen (CP-10)", () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const withDocument = { ...SHARED_PROPOSAL, documentId: "018f0000-0000-7000-8000-0000000000f1" };
     await renderProposal(proposalApi(withDocument));
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Open the proposal document" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Open the full proposal" }));
     await waitFor(() => expect(openURL).toHaveBeenCalledWith(`${API_BASE}/documents/links/l1/t1`));
   });
 
@@ -189,7 +195,7 @@ describe("ProposalScreen (CP-10)", () => {
     const expired = { ...SHARED_PROPOSAL, validUntil: "2020-01-31" };
     await renderProposal(proposalApi(expired, {}, calls));
     expect(await screen.findByText("This proposal has expired")).toBeOnTheScreen();
-    expect(screen.queryByRole("link", { name: "Accept proposal" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Accept this proposal" })).toBeNull();
     await fireEvent.press(screen.getByText("Ask AMPM to refresh"));
     await waitFor(() =>
       expect(calls).toContainEqual({
@@ -199,7 +205,7 @@ describe("ProposalScreen (CP-10)", () => {
     );
   });
 
-  it("marks a replaced version, links to the newer one, and keeps its thread closed", async () => {
+  it("says what a replaced version said, with the way to the one in its place and its thread closed", async () => {
     const replaced = { ...SHARED_PROPOSAL, status: "superseded" as const };
     const newer = { ...SHARED_PROPOSAL, id: NEWER_ID, versionNumber: 3 };
     await renderProposal(
@@ -207,10 +213,13 @@ describe("ProposalScreen (CP-10)", () => {
         [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([newer, replaced])),
       }),
     );
-    expect(await screen.findByText("A newer version replaced this one")).toBeOnTheScreen();
+    expect(await screen.findByText("Version 3 replaced this")).toBeOnTheScreen();
+    expect(screen.getByText("We keep this one so you can look back at it.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "What it said" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("proposal-accept")).toBeNull();
     expect(screen.getByText("This version’s comments are closed.")).toBeOnTheScreen();
     expect(screen.queryByTestId("proposal-comment")).toBeNull();
-    await fireEvent.press(await screen.findByText("Open version 3"));
+    await fireEvent.press(await screen.findByText("Go to version 3"));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
       params: { id: NEWER_ID },

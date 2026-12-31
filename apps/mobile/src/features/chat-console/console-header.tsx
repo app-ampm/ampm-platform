@@ -5,7 +5,8 @@ import { ScreenHeader, SegmentedControl, Stack } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { CONSOLE_VIEWS, inboxTitle, lateRule, type ConsoleView } from "./console.format";
+import { CONSOLE_VIEWS, type ConsoleView } from "./console-address";
+import { inboxTitle, lateRule } from "./console.format";
 import { useWaitingChats } from "./use-waiting-chats";
 
 /**

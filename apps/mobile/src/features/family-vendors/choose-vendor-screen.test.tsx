@@ -63,7 +63,7 @@ describe("those to choose from, side by side", () => {
       await screen.findByRole("header", { name: "Choose who takes the photos" }),
     ).toBeOnTheScreen();
     expect(screen.getByText("For the whole wedding")).toBeOnTheScreen();
-    expect(screen.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^By 29.December$/)).toBeOnTheScreen();
     const pick = await cardOf(LUMEN);
     for (const text of ["Our pick", "₹4,50,000", "Two photographers", "An album"]) {
       expect(pick.getByText(text)).toBeOnTheScreen();
@@ -79,7 +79,7 @@ describe("those to choose from, side by side", () => {
     mockWindow.width = 390;
     await show();
     expect(await screen.findByRole("header", { name: "Choose one" })).toBeOnTheScreen();
-    expect(screen.getByText(/^Photography, the whole wedding\. By 29.Dec$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Photography, the whole wedding\. By 29.December$/)).toBeOnTheScreen();
   });
 
   it("compares the shortlist once it has two, with the way back to the others", async () => {

@@ -21,7 +21,7 @@ export interface EnquiryStatus {
   readonly statusOf: (enquiry: HotelEnquiryClientView | undefined, now: Date) => SavedStatus;
   /** Whether it needs their answer and can have it, which is what gold asks for. */
   readonly isDue: (enquiry: HotelEnquiryClientView, now: Date) => boolean;
-  /** "Needs your answer by 5 Jan" while it is due; null when it is not. */
+  /** "Needs your answer by 5 January" while it is due; null when it is not. */
   readonly dueLine: (enquiry: HotelEnquiryClientView, now: Date) => string | null;
   /** The same for the end of a row: "By 5 January". */
   readonly dueWords: (enquiry: HotelEnquiryClientView, now: Date) => string | null;

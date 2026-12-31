@@ -36,7 +36,7 @@ describe("AssistanceRequestScreen: leaving", () => {
     const app = await open();
     await filledIn();
     await fireEvent.changeText(screen.getByTestId("request-question"), "Is the lawn free?");
-    await press("Back");
+    await press(HOTEL.name);
     expect(screen.getByText("Leave without saving?")).toBeOnTheScreen();
     await press("Stay here");
     expect(screen.getByTestId("request-question")).toHaveDisplayValue("Is the lawn free?");
@@ -48,7 +48,7 @@ describe("AssistanceRequestScreen: leaving", () => {
   it("goes straight back from a page that is only filled in from what AMPM knows", async () => {
     const app = await open();
     await filledIn();
-    await press("Back");
+    await press(HOTEL.name);
     expect(app.getPathname()).toBe(`/hotels/${HOTEL_ID}`);
   });
 });

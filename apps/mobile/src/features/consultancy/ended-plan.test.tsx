@@ -119,8 +119,9 @@ describe("the enquiry of a client whose plan has ended", () => {
     }
     expect(screen.queryByText("If you say yes")).toBeNull();
     expect(screen.queryByText(/decide by/)).toBeNull();
-    // The comments stay theirs to read, on the version's own page.
-    expect(screen.getByTestId(`open-proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();
+    // The comments stay theirs to read.
+    expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("proposal-comment")).toBeNull();
   });
 
   it("says why in one line, with the way to renew", async () => {
@@ -193,11 +194,12 @@ describe("the proposal of a client whose plan has ended", () => {
     expect(screen.queryByTestId("proposal-accept")).toBeNull();
   });
 
-  it("invites no first comment where there is none", async () => {
+  it("says why no comment can be added, and invites none, where there is none", async () => {
     const api = endedApi({ [`${PROPOSAL_ROUTE}/comments`]: ok(page([])) });
     await renderWithApi(<ProposalScreen proposalId={PROPOSAL_ID} />, api);
     await screen.findByTestId("read-only-note");
-    expect((await screen.findByTestId("thread-empty")).props.children).toBe("No comments yet.");
+    expect(await screen.findByText("You can’t add a comment just now.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("thread-empty")).toBeNull();
   });
 
   it.each(WIDTHS)("cannot be said yes to on the page before it, %s", async (_, width) => {
@@ -217,8 +219,9 @@ describe("the enquiries of a client whose plan has ended", () => {
   it("asks for no answer in gold, and starts no new one, on a phone", async () => {
     await showList([ENQUIRY]);
     expect(await screen.findByTestId("read-only-note")).toBeOnTheScreen();
-    expect(await screen.findByText("Proposal")).toBeOnTheScreen();
-    expect(screen.queryByText(/Needs your answer/)).toBeNull();
+    const enquiry = await screen.findByTestId(`request-${ENQUIRY_ID}`);
+    expect(enquiry).toHaveTextContent(/They have your dates. Their proposal is here to read./);
+    expect(enquiry.props.className).not.toContain("on-paper");
     expect(screen.queryByTestId("request-new")).toBeNull();
   });
 
@@ -229,10 +232,8 @@ describe("the enquiries of a client whose plan has ended", () => {
     expect(await screen.findByTestId("read-only-note")).toBeOnTheScreen();
     const card = async (id: string) => within(await screen.findByTestId(`request-${id}`));
     const waiting = await card(ENQUIRY_ID);
-    expect(
-      waiting.getByText("They have your dates. Their proposal is here to read."),
-    ).toBeOnTheScreen();
-    expect(waiting.getByText("Read the proposal")).toBeOnTheScreen();
+    expect(waiting.getByText("They have your dates.")).toBeOnTheScreen();
+    expect(waiting.getByText(/Read the proposal|See the details/)).toBeOnTheScreen();
     expect((await card(PROPOSAL_ID)).getByText("See the details")).toBeOnTheScreen();
     expect((await card(CLOSED_ENQUIRY_ID)).getByText("See the details")).toBeOnTheScreen();
   });

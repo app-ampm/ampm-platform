@@ -50,6 +50,9 @@ export { useUnsavedField } from "./hooks/use-unsaved-field";
 export { uiCopy } from "./copy";
 
 // Foundations: type, inner rows and the focus ring, icons, layout.
+export * from "./components/booking-steps";
+export * from "./components/date-fit";
+export * from "./components/price-bar";
 export * from "./components/text";
 export * from "./components/icon";
 export * from "./components/layout";

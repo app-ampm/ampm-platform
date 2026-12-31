@@ -1,14 +1,13 @@
 import type { ConversationView } from "@ampm/core";
 
 import { conversation } from "../chat/chat.fixtures";
+import { consoleHref, parseConsoleView } from "./console-address";
 import {
-  consoleHref,
   inboxTitle,
   isOverdue,
   lateRule,
   longestWaitFirst,
   ownerLabel,
-  parseConsoleView,
   rowMessage,
   rowTime,
   settledLabel,

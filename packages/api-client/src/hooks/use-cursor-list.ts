@@ -31,6 +31,11 @@ export interface CursorListResult<T> {
   /** The **first** page failed to load (nothing is on screen) — show the full error state. */
   readonly isError: boolean;
   readonly error: Error | null;
+  /**
+   * It could not be read before, whatever it does now. A list that failed is asked for again by every part of a page
+   * that starts to read it, and is pending again meanwhile: a page that waits for it must not go back to waiting.
+   */
+  readonly hasFailed: boolean;
   readonly refetch: () => void;
   /** Another page is available beyond the loaded ones. */
   readonly hasMore: boolean;
@@ -78,6 +83,7 @@ export function useCursorPages<T, Page extends CursorPage<T>>(
     // list that is already on screen — it is surfaced as `loadMoreError` on the footer instead.
     isError: query.isLoadingError,
     error: query.error,
+    hasFailed: query.errorUpdateCount > 0,
     refetch: () => void query.refetch(),
     hasMore: query.hasNextPage,
     loadMore: () => void query.fetchNextPage(),

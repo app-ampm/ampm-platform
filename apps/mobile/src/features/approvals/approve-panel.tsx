@@ -25,9 +25,11 @@ export interface ApprovePanelProps {
   readonly yes: YesButton;
   readonly changes: Pick<
     AskForChangesProps,
-    "description" | "placeholder" | "isSending" | "onSend"
+    "description" | "placeholder" | "choices" | "next" | "isSending" | "onSend"
   >;
   readonly no: Omit<SayNoProps, "recordId" | "testID">;
+  /** Off where the page says elsewhere by when to answer and who else can, as over a phone's buttons at its foot. */
+  readonly hasNote?: boolean | undefined;
   /** Begins the test ids: `proposal` for `proposal-accept`, `proposal-changes` and `proposal-decline`. */
   readonly testID: string;
 }
@@ -45,7 +47,7 @@ function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
       </Row>
     );
   return (
-    <Columns ratios={[1.4, 1]} at="md" gap={2.5}>
+    <Columns ratios={[1, 1]} at="md" gap={2.5}>
       <Row gap={0}>{ask}</Row>
       <Row gap={0}>{decline}</Row>
     </Columns>
@@ -53,7 +55,7 @@ function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
 }
 
 /**
- * The answer to one version of something AMPM shared (App-Approve, Portal-Approve): yes, the page's gold
+ * The answer to one version of something AMPM shared (AProposal): yes, the page's one filled
  * action; what should change; or no. On a wedding it says who else can answer and what a yes does, and for
  * someone whose answer isn't wanted, whose is. Without a signal there is no yes, so nothing is approved by accident
  * (D-417). It takes its colours from the card or the ground it stands on.
@@ -61,8 +63,7 @@ function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
  *   <ApprovePanel recordId={proposal.id} approval={approval} readerId={me} yes={{ label: "Accept", … }} … />
  */
 export function ApprovePanel(props: ApprovePanelProps) {
-  const { approval, readerId, yes, testID } = props;
-  const { isWide } = useWindowClass();
+  const { approval, readerId, yes, hasNote = true, testID } = props;
   const isOnline = useIsOnline();
   if (approval === undefined)
     return <Skeleton className="h-28 w-full" testID={`${testID}-asking`} />;
@@ -76,19 +77,13 @@ export function ApprovePanel(props: ApprovePanelProps) {
   }
   const { label, ...press } = yes;
   return (
-    <Stack gap={isWide ? 3.5 : 2.5}>
-      <Button
-        size={isWide ? "lg" : "md"}
-        fullWidth
-        disabled={!isOnline}
-        {...press}
-        testID={`${testID}-accept`}
-      >
+    <Stack gap={2.5}>
+      <Button size="lg" fullWidth disabled={!isOnline} {...press} testID={`${testID}-accept`}>
         {isOnline ? label : "Your answer needs a signal"}
       </Button>
       <OtherAnswers {...props} />
-      {approval ? (
-        <Text tone="muted" className="text-md" testID={`${testID}-decide-note`}>
+      {approval && hasNote ? (
+        <Text tone="muted" className="text-sm" testID={`${testID}-decide-note`}>
           {decideNote(approval, readerId, new Date())}
         </Text>
       ) : null}

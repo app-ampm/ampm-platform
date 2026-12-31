@@ -9,5 +9,11 @@ const STEPS = [
 
 export const stories = defineStories({
   title: "NumberedList",
-  stories: [{ name: "Three steps to a hotel", render: () => <NumberedList items={STEPS} /> }],
+  stories: [
+    { name: "Three steps to a hotel", render: () => <NumberedList items={STEPS} /> },
+    {
+      name: "Plain: what happens next, on a card or in a sheet",
+      render: () => <NumberedList look="plain" items={STEPS} />,
+    },
+  ],
 });

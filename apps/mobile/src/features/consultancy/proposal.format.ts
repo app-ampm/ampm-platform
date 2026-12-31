@@ -1,6 +1,6 @@
 import {
   formatMoment,
-  formatShortDay,
+  formatNearDay,
   isProposalExpired,
   PROPOSAL_COMMENT_MAX,
   type HotelProposalClientView,
@@ -33,11 +33,11 @@ export function isExpiredForDecision(proposal: OfferDay, now: Date): boolean {
  * null while it stands or has no last day.
  *
  * @example
- * endedLine({ status: "shared", validUntil: "2026-12-20" }, now); // "The hotel held its price until 20 Dec. …"
+ * endedLine({ status: "shared", validUntil: "2026-12-20" }, now); // "The hotel held its price until 20 December. …"
  */
 export function endedLine(proposal: OfferDay, now: Date): string | null {
   if (!proposal.validUntil || !isExpiredForDecision(proposal, now)) return null;
-  const day = formatShortDay(proposal.validUntil, now, { day: "written" });
+  const day = formatNearDay(proposal.validUntil, now, { day: "written" });
   return `The hotel held its price until ${day}. We can ask for a new one.`;
 }
 
@@ -72,11 +72,20 @@ function firstName(comment: ProposalCommentView): string {
   return givenName(comment) ?? (comment.author.side === "ampm" ? "AMPM" : "Client");
 }
 
-/** The line under a comment: who wrote it (staff marked "AMPM") and when, "Meera from AMPM, 5 Nov 2026, 18:02". */
-export function commentMeta(comment: ProposalCommentView): string {
+/** Who wrote a comment, staff marked as AMPM's: "Meera from AMPM", "Kabir". */
+function commentAuthor(comment: ProposalCommentView): string {
   const name = givenName(comment);
-  const who = comment.author.side === "ampm" && name ? `${name} from AMPM` : firstName(comment);
-  return `${who}, ${formatMoment(comment.createdAt)}`;
+  return comment.author.side === "ampm" && name ? `${name} from AMPM` : firstName(comment);
+}
+
+/** The line under a comment: who wrote it and when, "Meera from AMPM, 5 November 2026, 18:02". */
+export function commentMeta(comment: ProposalCommentView): string {
+  return `${commentAuthor(comment)}, ${formatMoment(comment.createdAt)}`;
+}
+
+/** The same with the day alone, for a thread of a few: "Meera from AMPM, 5 November". */
+export function commentDay(comment: ProposalCommentView, now: Date): string {
+  return `${commentAuthor(comment)}, ${formatNearDay(comment.createdAt, now)}`;
 }
 
 /** What a screen reader says before a comment. */

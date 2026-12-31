@@ -6,7 +6,8 @@ import { Avatar, Badge, Button, ListItem, Text } from "@ampm/ui";
 import { Panel } from "@/components/panel";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { consoleHref, waitingMinutes, waitLabel } from "../chat-console/console.format";
+import { consoleHref } from "../chat-console/console-address";
+import { waitingMinutes, waitLabel } from "../chat-console/console.format";
 import type { ChatSummary } from "./dashboard.format";
 
 /** How many waiting conversations the card lists; the console has the rest. */

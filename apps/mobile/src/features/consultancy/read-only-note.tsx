@@ -26,10 +26,11 @@ export function ReadOnlyNote({ stop }: ReadOnlyNoteProps) {
   const { link } = useAreaNavigation();
   if (stop) return <WeddingStopNote stop={stop} />;
   if (!isReadOnly || plan.isPending) return null;
-  const { kind, title, body, renew } = readOnlyNotice(plan.data?.current);
+  const { title, body, renew } = readOnlyNotice(plan.data?.current);
   const action = renew ? { label: renew, ...link("/portal") } : undefined;
   return (
-    <Callout kind={kind} title={title} action={action} testID="read-only-note">
+    // Never the ivory look: the page's one ivory card is the enquiry's own.
+    <Callout kind="awaiting-confirmation" title={title} action={action} testID="read-only-note">
       {body}
     </Callout>
   );

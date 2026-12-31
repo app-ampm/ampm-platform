@@ -6,31 +6,21 @@ import type {
   HotelEnquiryStaffDetailView,
   HotelProposalInternalView,
 } from "@ampm/core";
-import {
-  Callout,
-  Columns,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { Callout, QueryErrorState, Screen, ScreenHeader, Text } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { EnquiryAbout } from "../consultancy/enquiry-about";
 import { EnquiryActivity } from "../consultancy/enquiry-activity";
 import { EnquiryDetailLoading } from "../consultancy/enquiry-detail-loading";
-import { EnquiryBubble } from "../consultancy/enquiry-message";
-import { EnquiryStandingPaper } from "../consultancy/enquiry-standing";
-import { enquiryLine } from "../consultancy/enquiry.format";
-import { savedStatus } from "../portal/saved-status.format";
+import { EnquiryProgress, EnquiryStanding } from "../consultancy/enquiry-header";
+import { EnquiryMessage } from "../consultancy/enquiry-message";
+import { stayLine } from "../consultancy/enquiry.format";
 
 import { newestVersion } from "./consultancy-admin.format";
 import { ENQUIRY_FALLBACK_TITLE } from "./enquiry-heading";
-import { EnquiryPicture } from "./enquiry-picture";
 import { PreviewProposal } from "./preview-proposal";
 import { enquiryHref } from "./queue-filter";
 
@@ -39,48 +29,49 @@ const ENQUIRY_PREVIEW_NOTICE =
 
 type Staff = HotelEnquiryStaffDetailView | undefined;
 
-/** The hotel's picture with its name and the stay on a plate, as the client's page opens. */
-function PreviewPicture({
-  enquiry,
-  staff,
-}: {
+interface HeadProps {
   readonly enquiry: HotelEnquiryClientDetailView;
   readonly staff: Staff;
-}) {
+}
+
+/** The head of the client's own page: the hotel, the stay, how far it has come and where it stands. */
+function PreviewHead({ enquiry, staff }: HeadProps) {
   return (
-    <View className="h-64 justify-end overflow-hidden rounded-xl p-4.5 md:h-80 md:rounded-3xl md:p-6">
-      {staff ? <EnquiryPicture enquiry={staff} /> : null}
-      <View className="max-w-full self-start rounded-lg bg-surface px-4.5 pb-3 pt-2.5 md:rounded-bar md:px-6 md:pb-3.5 md:pt-3">
-        <Text variant="title" aria-level={2} className="text-2xl md:text-3xl lg:text-4xl">
+    <View className="gap-4.5">
+      <View className="gap-1.5">
+        <Text variant="title" aria-level={2} className="lg:text-6xl">
           {staff?.hotelName ?? ENQUIRY_FALLBACK_TITLE}
         </Text>
-        <Text weight="semibold">{enquiryLine(enquiry, new Date())}</Text>
+        <Text>{stayLine(enquiry)}</Text>
       </View>
+      <EnquiryProgress enquiry={enquiry} />
+      <EnquiryStanding enquiry={enquiry} />
     </View>
   );
 }
 
-interface BodyProps {
-  readonly enquiry: HotelEnquiryClientDetailView;
-  readonly staff: Staff;
+interface BodyProps extends HeadProps {
   readonly proposal: HotelProposalInternalView | undefined;
 }
 
-/** Portal-Enquiry with nothing to press: the hotel and what is known, beside the proposal. */
+/** The client's page with nothing to press: what is known, beside the proposal. */
 function PreviewBody({ enquiry, staff, proposal }: BodyProps) {
   return (
-    <Columns ratios={[1.2, 1]} gap={5} align="start">
-      <Stack gap={5}>
-        <PreviewPicture enquiry={enquiry} staff={staff} />
-        <EnquiryBubble events={enquiry.events} />
-        <EnquiryAbout enquiry={enquiry} />
-        <EnquiryActivity events={enquiry.events} />
-      </Stack>
-      <Stack gap={5}>
-        {proposal ? <PreviewProposal proposal={proposal} /> : null}
-        <EnquiryStandingPaper enquiry={enquiry} />
-      </Stack>
-    </Columns>
+    <>
+      <PreviewHead enquiry={enquiry} staff={staff} />
+      <PageColumns
+        ratio={1}
+        isSideFirst
+        main={
+          <>
+            <EnquiryMessage events={enquiry.events} />
+            <EnquiryAbout enquiry={enquiry} />
+            <EnquiryActivity events={enquiry.events} />
+          </>
+        }
+        side={proposal ? <PreviewProposal proposal={proposal} /> : null}
+      />
+    </>
   );
 }
 
@@ -96,17 +87,11 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
   const preview = useEnquiryClientPreview(enquiryId);
   const staff = useStaffEnquiry(enquiryId).data;
   const proposal = newestVersion(useStaffProposals(enquiryId).data?.items ?? []);
-  const chip = preview.data ? savedStatus(preview.data, new Date()).chip : null;
   return (
     <Screen
       width="wide"
       header={
-        <ScreenHeader
-          title="What the client sees"
-          onBack={back}
-          backLabel="Back to the enquiry"
-          trailing={chip ? <StatusChip {...chip} /> : null}
-        />
+        <ScreenHeader title="What the client sees" onBack={back} backLabel="Back to the enquiry" />
       }
     >
       {preview.isSuccess ? (

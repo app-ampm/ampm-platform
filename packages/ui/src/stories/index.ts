@@ -1,5 +1,6 @@
 import { stories as avatar } from "../components/avatar/avatar.stories";
 import { stories as badge } from "../components/badge/badge.stories";
+import { stories as bookingSteps } from "../components/booking-steps/booking-steps.stories";
 import { stories as button } from "../components/button/button.stories";
 import { stories as callout } from "../components/callout/callout.stories";
 import { stories as card } from "../components/card/card.stories";
@@ -10,6 +11,7 @@ import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
 import { stories as calendar } from "../components/calendar/calendar.stories";
+import { stories as dateFit } from "../components/date-fit/date-fit.stories";
 import { stories as dateInput } from "../components/date-input/date-input.stories";
 import { stories as dateRangeField } from "../components/date-range-field/date-range-field.stories";
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
@@ -40,6 +42,7 @@ import { stories as offlineBanner } from "../components/offline-banner/offline-b
 import { stories as otpInput } from "../components/otp-input/otp-input.stories";
 import { stories as phoneInput } from "../components/phone-input/phone-input.stories";
 import { stories as pageMenu } from "../components/page-menu/page-menu.stories";
+import { stories as priceBar } from "../components/price-bar/price-bar.stories";
 import { stories as progressBar } from "../components/progress-bar/progress-bar.stories";
 import { stories as rating } from "../components/rating/rating.stories";
 import { stories as queryErrorState } from "../components/query-error-state/query-error-state.stories";
@@ -77,6 +80,7 @@ export const allStories: readonly StoryModule[] = [
   wordmark,
   icon,
   layout,
+  bookingSteps,
   button,
   link,
   filterChip,
@@ -90,6 +94,7 @@ export const allStories: readonly StoryModule[] = [
   checkbox,
   select,
   calendar,
+  dateFit,
   dateInput,
   timeInput,
   dateRangeField,
@@ -105,6 +110,7 @@ export const allStories: readonly StoryModule[] = [
   internalPanel,
   stat,
   avatar,
+  priceBar,
   progressBar,
   rating,
   shareBar,

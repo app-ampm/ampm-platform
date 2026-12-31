@@ -1,8 +1,8 @@
 import { useClientApprovals, useHotelEnquiry } from "@ampm/api-client";
 import type { ClientApproval, HotelProposalClientView } from "@ampm/core";
-import { Callout, FactList, type PageLink } from "@ampm/ui";
+import { Link, Section } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { FactRows } from "@/components/fact-rows";
 import { othersTurn } from "@/features/approvals/approvals.format";
 import { versionStory } from "@/features/approvals/decided.format";
 import { useReaderId } from "@/features/approvals/use-reader-id";
@@ -10,8 +10,8 @@ import { VersionTimeline } from "@/features/approvals/version-timeline";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { proposalBadge, proposalDates } from "./consultancy.format";
-import { proposalChanges, versionBefore } from "./proposal-page.format";
-import { currentVersion, versionsNewestFirst } from "./proposal.format";
+import { versionsNewestFirst } from "./proposal.format";
+import { changesTitle, proposalChanges, versionBefore } from "./version-difference.format";
 
 export interface ProposalVersionsProps {
   readonly proposal: HotelProposalClientView;
@@ -19,46 +19,26 @@ export interface ProposalVersionsProps {
   readonly versions: readonly HotelProposalClientView[];
 }
 
-function useVersionLink() {
-  const link = usePageLink();
-  return (id: string): PageLink => link({ pathname: "/portal/proposals/[id]", params: { id } });
-}
+export const versionHref = (id: string) =>
+  ({ pathname: "/portal/proposals/[id]", params: { id } }) as const;
 
-/** What moved since the version before it (Portal-Enquiry). Nothing for a first version. */
+/** What moved since the version before it, and the way to look back at that one (AProposal). Nothing for a first. */
 export function ProposalChanges({ proposal, versions }: ProposalVersionsProps) {
   const before = versionBefore(proposal, versions);
-  const changes = before ? proposalChanges(proposal, before) : [];
+  const changes = before ? proposalChanges(proposal, before, new Date()) : [];
   if (!before || changes.length === 0) return null;
   return (
-    <Panel
-      title={`What changed since version ${before.versionNumber}`}
+    <Section
+      title={changesTitle(proposal, before)}
+      trailing={
+        <Link href={versionHref(before.id)} variant="standalone">
+          {`See version ${before.versionNumber}`}
+        </Link>
+      }
       testID="proposal-changes-list"
     >
-      <FactList items={changes} />
-    </Panel>
-  );
-}
-
-/** A replaced version is kept to read; the note opens the one that replaced it. */
-export function ReplacedNote({ proposal, versions }: ProposalVersionsProps) {
-  const linkTo = useVersionLink();
-  if (proposal.status !== "superseded") return null;
-  const current = currentVersion(proposal, versions);
-  return (
-    <Callout
-      kind="info"
-      title="A newer version replaced this one"
-      action={
-        current
-          ? {
-              label: `Open version ${current.versionNumber}`,
-              ...linkTo(current.id),
-            }
-          : undefined
-      }
-    >
-      We keep this one so you can look back at it.
-    </Callout>
+      <FactRows items={changes} />
+    </Section>
   );
 }
 
@@ -74,7 +54,7 @@ function useVersionAnswers(enquiryId: string): ReadonlyMap<string, ClientApprova
 
 /** Every version AMPM has shared, newest first, each to open. Nothing while there is only this one. */
 export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
-  const linkTo = useVersionLink();
+  const link = usePageLink();
   const readerId = useReaderId();
   const answers = useVersionAnswers(proposal.enquiryId);
   const now = new Date();
@@ -86,8 +66,9 @@ export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
       id: version.id,
       versionNumber: version.versionNumber,
       line: story ?? proposalDates(version) ?? "",
-      chip: turn ? { label: turn.chip, tone: "warning" as const } : proposalBadge[version.status],
-      link: linkTo(version.id),
+      standing: turn ? turn.chip : proposalBadge[version.status].label,
+      isWaiting: version.status === "shared",
+      link: link(versionHref(version.id)),
     };
   });
   return <VersionTimeline versions={timeline} shownId={proposal.id} testID="proposal-versions" />;

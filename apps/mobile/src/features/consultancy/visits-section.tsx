@@ -1,35 +1,12 @@
-import { useBookingMilestones, useSiteVisits, useUpdateSiteVisitFeedback } from "@ampm/api-client";
-import {
-  canReviewVisit,
-  clientAmount,
-  type BookingMilestoneClientView,
-  type SiteVisitClientView,
-} from "@ampm/core";
-import {
-  Button,
-  FormArea,
-  Input,
-  MoneyText,
-  Row,
-  SectionError,
-  StatusChip,
-  Stepper,
-  Text,
-  useToast,
-  type StepperStep,
-} from "@ampm/ui";
+import { useSiteVisits, useUpdateSiteVisitFeedback } from "@ampm/api-client";
+import { canReviewVisit, type SiteVisitClientView } from "@ampm/core";
+import { Button, FormArea, Input, SectionError, StatusChip, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
 import { useKeptText } from "@/lib/kept-state";
 
-import {
-  formatPickedDay,
-  milestoneBadge,
-  milestoneStepStates,
-  milestoneTypeLabel,
-  visitBadge,
-} from "./consultancy.format";
+import { formatPickedDay, visitBadge } from "./consultancy.format";
 
 export interface VisitsSectionProps {
   readonly enquiryId: string;
@@ -126,61 +103,5 @@ function VisitFeedback(props: VisitProps) {
         Save
       </Button>
     </FormArea>
-  );
-}
-
-/** A milestone's status word and, where W-14 shows it, its client amount, under the step's label. */
-function MilestoneMeta({ milestone }: { readonly milestone: BookingMilestoneClientView }) {
-  const badge = milestoneBadge[milestone.status];
-  return (
-    <Row gap={3} wrap>
-      <StatusChip label={badge.label} tone={badge.tone} />
-      {milestone.amount ? (
-        <MoneyText amount={clientAmount(milestone.amount.minor, milestone.amount.currency)} />
-      ) : null}
-    </Row>
-  );
-}
-
-/**
- * The milestones as vertical steps in the API's order, each with its own state: they need not finish
- * in order, and an overdue one needs the client's attention whatever comes before it.
- */
-function milestoneSteps(milestones: readonly BookingMilestoneClientView[]): StepperStep[] {
-  const states = milestoneStepStates(milestones.map((milestone) => milestone.status));
-  return milestones.map((milestone, index) => ({
-    key: milestone.id,
-    label: milestoneTypeLabel(milestone.milestoneType),
-    detail: milestone.dueAt ? `By ${formatPickedDay(milestone.dueAt)}` : undefined,
-    state: states[index],
-    content: <MilestoneMeta milestone={milestone} />,
-  }));
-}
-
-/**
- * The steps of the booking, for the client to follow: the contract, the payments and the rest, each with
- * its day (and its amount only where W-14 is on).
- */
-export function MilestonesSection({ enquiryId }: { readonly enquiryId: string }) {
-  const milestones = useBookingMilestones(enquiryId);
-  if (milestones.isPending) return null;
-  if (milestones.isError)
-    return (
-      <SectionError
-        title="We couldn’t load the booking’s steps"
-        error={milestones.error}
-        onRetry={() => void milestones.refetch()}
-      />
-    );
-  if (milestones.data.items.length === 0) return null;
-  return (
-    <Panel title="Your booking, step by step">
-      <Stepper
-        orientation="vertical"
-        current={-1}
-        steps={milestoneSteps(milestones.data.items)}
-        testID="booking-milestones"
-      />
-    </Panel>
   );
 }

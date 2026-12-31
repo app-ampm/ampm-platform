@@ -14,4 +14,14 @@ describe("NumberedList", () => {
     expect(screen.getByLabelText("1. Pick a place. Udaipur or Jaipur.")).toBeOnTheScreen();
     expect(screen.getByLabelText("2. Ask about your dates")).toBeOnTheScreen();
   });
+
+  it("draws no rules between things that stand on a card already", async () => {
+    const items = [{ key: "a", title: "We ask the hotel" }];
+    const { rerender } = await renderWithProviders(<NumberedList items={items} />);
+    const drawn = () => JSON.stringify(screen.toJSON());
+    expect(drawn()).toContain("border-subtle");
+    await rerender(<NumberedList look="plain" items={items} />);
+    expect(drawn()).not.toContain("border-subtle");
+    expect(screen.getByLabelText("1. We ask the hotel")).toBeOnTheScreen();
+  });
 });

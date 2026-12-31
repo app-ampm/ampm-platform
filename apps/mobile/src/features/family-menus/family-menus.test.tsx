@@ -58,7 +58,7 @@ it.each([390, 1280])("has a card for each at %i wide, which opens it", async (wi
   const dinner = within(screen.getByTestId(`family-menu-${DINNER.id}`));
   expect(dinner.getByText("Sangeet, Sat 13 Feb")).toBeOnTheScreen();
   expect(dinner.getByText("7 dishes")).toBeOnTheScreen();
-  expect(dinner.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+  expect(dinner.getByText(/^By 29.December$/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId(`family-menu-${BRUNCH.id}`));
   expect(mockPush).toHaveBeenCalledWith(familyMenuHref(OWN_WEDDING.id, BRUNCH.id));
 });

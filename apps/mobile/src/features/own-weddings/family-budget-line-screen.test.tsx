@@ -80,7 +80,7 @@ describe("what AMPM asks them to agree to", () => {
     expect(screen.getByText("₹2,40,000")).toBeOnTheScreen();
     expect(screen.getByText("Marigold and jasmine")).toBeOnTheScreen();
     expect(
-      screen.getByText(/^Please answer by 29.Dec\. Your yes locks this amount\./),
+      screen.getByText(/^Please answer by 29.December\. Your yes locks this amount\./),
     ).toBeOnTheScreen();
     for (const testID of ANSWERS) expect(screen.getByTestId(testID)).toBeOnTheScreen();
   });

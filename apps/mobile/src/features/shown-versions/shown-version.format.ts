@@ -1,7 +1,7 @@
 import {
   capitalised,
   countWord,
-  formatShortDay,
+  formatNearDay,
   listInWords,
   type ShownStanding,
   type ShownVersion,
@@ -29,16 +29,16 @@ const answeredBy = ({ by }: NonNullable<Version["answer"]>, readerId: string): s
  * What happened with one version, for its card and under its name.
  *
  * @example
- * versionLine(version, me, now); // "Kabir asked for changes on 2 Nov"
+ * versionLine(version, me, now); // "Kabir asked for changes on 2 November"
  */
 export function versionLine(version: Version, readerId: string, now: Date): string {
   const { status, answer, shared } = version;
   if (!answer) {
-    const day = formatShortDay(shared.at, now);
+    const day = formatNearDay(shared.at, now);
     return status === "superseded" ? `Shared ${day}, then replaced` : `Shared ${day}`;
   }
   const who = answeredBy(answer, readerId);
-  const on = `on ${formatShortDay(answer.at, now)}`;
+  const on = `on ${formatNearDay(answer.at, now)}`;
   switch (status) {
     case "approved":
       return `${who} said yes ${on}`;
@@ -99,7 +99,7 @@ export const cardChip = ({ standing, current }: Listed, now: Date): Chip =>
  * The line of words on its card: what AMPM says of it, or what they last said themselves.
  *
  * @example
- * cardLine(design, me, now); // "Kabir asked for changes on 2 Nov"
+ * cardLine(design, me, now); // "Kabir asked for changes on 2 November"
  */
 export function cardLine({ current }: Listed, readerId: string, now: Date): string {
   const { status, summary, answer } = current;

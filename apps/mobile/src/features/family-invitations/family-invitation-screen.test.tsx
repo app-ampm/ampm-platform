@@ -62,7 +62,7 @@ describe("what the guests will read", () => {
     mockWindow.width = width;
     await show(SUITE);
     expect(await screen.findByRole("header", { name: "Invitation suite" })).toBeOnTheScreen();
-    expect(standing().getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(standing().getByText(/^By 29.December$/)).toBeOnTheScreen();
     expect(screen.getByText("Version 2, from Ishaan. Gold foil on ivory.")).toBeOnTheScreen();
     expect(screen.getByText(BRIDE_WORDS)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("tab", { name: "Groom’s side" }));
@@ -82,7 +82,7 @@ describe("what the guests will read", () => {
     await show(SUITE);
     await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
     expect(await screen.findByText("Come to our wedding.")).toBeOnTheScreen();
-    expect(screen.getByText(/^Kabir answered on 12.Dec: “One text/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Kabir answered on 12.December: “One text/)).toBeOnTheScreen();
     expect(standing().getByText("Earlier version")).toBeOnTheScreen();
     expect(screen.queryByTestId("invitation-side")).toBeNull();
     expect(screen.queryByTestId("invitation-accept")).toBeNull();
@@ -136,7 +136,7 @@ describe("their answer (AC-09.7)", () => {
   it("is what they asked for while the next is written, which is never said to be started", async () => {
     await show(answeredInvitation(SUITE, "revision_requested", "Lakshmi has a k"));
     expect(await screen.findByTestId("version-answer")).toHaveTextContent(
-      /^Kabir asked for changes on 21.Dec: “Lakshmi has a k”$/,
+      /^Kabir asked for changes on 21.December: “Lakshmi has a k”$/,
     );
     expect(standing().getByText("Being changed")).toBeOnTheScreen();
   });

@@ -52,7 +52,7 @@ it("has a card for each on a phone, which opens it", async () => {
   expect(await screen.findByRole("header", { name: title })).toBeOnTheScreen();
   const suite = within(screen.getByTestId(`family-invitation-${SUITE.id}`));
   expect(suite.getByText("WhatsApp and printed cards.")).toBeOnTheScreen();
-  expect(suite.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+  expect(suite.getByText(/^By 29.December$/)).toBeOnTheScreen();
   expect(screen.getByRole("tab", { name: "Invitations" })).toBeSelected();
   await fireEvent.press(screen.getByTestId(`family-invitation-${SAVE_THE_DATE.id}`));
   expect(mockPush).toHaveBeenCalledWith(familyInvitationHref(OWN_WEDDING.id, SAVE_THE_DATE.id));

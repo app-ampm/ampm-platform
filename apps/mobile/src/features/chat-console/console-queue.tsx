@@ -16,7 +16,8 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ConsoleQueueRow } from "./console-queue-row";
-import { longestWaitFirst, queueQuery, type ConsoleView } from "./console.format";
+import { type ConsoleView } from "./console-address";
+import { longestWaitFirst, queueQuery } from "./console.format";
 
 /** What each view says when it has nothing. */
 const EMPTY: Readonly<Record<ConsoleView, { readonly title: string; readonly text: string }>> = {

@@ -6,6 +6,7 @@ import {
   CLOSED_ENQUIRY,
   CLOSED_ENQUIRY_ID,
   ENQUIRY,
+  ENQUIRY_DETAIL,
   ENQUIRY_ID,
   enquiryDetailApi,
   fail,
@@ -92,12 +93,17 @@ describe("the hotel's picture for a client whose plan has ended", () => {
     },
   );
 
-  it("is the same panel at the head of the enquiry at a desk", async () => {
-    mockWindow.width = 1440;
-    await renderWithApi(<RequestDetailScreen enquiryId={ENQUIRY_ID} />, endedApi());
-    expect(await screen.findByTestId("photo-panel", hidden)).toBeOnTheScreen();
-    expect(screen.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
-  });
+  it.each(WIDTHS)(
+    "leaves a booked hotel's page to its name, with nothing that loads for ever, %s",
+    async (_, width) => {
+      mockWindow.width = width;
+      const booked = ok({ ...ENQUIRY_DETAIL, status: "confirmed" });
+      const api = endedApi({ [`GET /consultancy/enquiries/${ENQUIRY_ID}`]: booked });
+      await renderWithApi(<RequestDetailScreen enquiryId={ENQUIRY_ID} />, api);
+      expect(await screen.findByText(`${NAME} is booked`)).toBeOnTheScreen();
+      expect(screen.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
+    },
+  );
 
   it("is still a loading block while the hotel is on its way", async () => {
     const never = new Promise<Response>(() => undefined);

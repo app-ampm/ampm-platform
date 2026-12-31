@@ -11,6 +11,8 @@ export interface NumberedListItem {
 
 export interface NumberedListProps extends Omit<ViewProps, "children"> {
   readonly items: readonly NumberedListItem[];
+  /** `plain` for sentences one under another without rules, on a card that says more (AAsk); `ruled` otherwise. */
+  readonly look?: "ruled" | "plain" | undefined;
   readonly className?: string;
 }
 
@@ -20,11 +22,12 @@ export interface NumberedListProps extends Omit<ViewProps, "children"> {
  *
  *   <NumberedList items={[{ key: "place", title: "Pick a place", detail: "Udaipur, Jaipur, Goa." }]} />
  */
-export function NumberedList({ items, className, ...rest }: NumberedListProps) {
+export function NumberedList({ items, look = "ruled", className, ...rest }: NumberedListProps) {
+  const isRuled = look === "ruled";
   return (
     <View
       accessibilityRole="list"
-      className={cn("flex flex-col border-b border-subtle", className)}
+      className={cn("flex flex-col", isRuled && "border-b border-subtle", className)}
       {...rest}
     >
       {items.map(({ key, title, detail }, index) => (
@@ -33,7 +36,10 @@ export function NumberedList({ items, className, ...rest }: NumberedListProps) {
           role="listitem"
           accessible
           accessibilityLabel={[`${index + 1}. ${title}`, detail].filter(Boolean).join(". ")}
-          className="flex flex-row items-start gap-4 border-t border-subtle py-3.5"
+          className={cn(
+            "flex flex-row items-start gap-4",
+            isRuled ? "border-t border-subtle py-3.5" : "py-1",
+          )}
         >
           <Text
             variant="stat"
@@ -44,7 +50,7 @@ export function NumberedList({ items, className, ...rest }: NumberedListProps) {
             {index + 1}
           </Text>
           <View className="min-w-0 flex-1">
-            <Text weight="semibold" tone="primary" className="text-md">
+            <Text weight={isRuled ? "semibold" : "normal"} tone="primary" className="text-md">
               {title}
             </Text>
             {detail ? <Text className="text-md">{detail}</Text> : null}

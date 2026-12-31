@@ -84,7 +84,7 @@ describe("who they are and what they cost", () => {
     ]) {
       expect(screen.getByText(text)).toBeOnTheScreen();
     }
-    expect(screen.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^By 29.December$/)).toBeOnTheScreen();
   });
 
   it("shows their work, with the pictures and film they may see", async () => {

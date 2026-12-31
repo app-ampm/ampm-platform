@@ -32,7 +32,7 @@ describe("the words over the designs", () => {
 
 describe("a card", () => {
   it("says the day to answer by while it waits, and where it stands after", () => {
-    expect(cardChip(listedDesign(STAGE), NOW).label).toMatch(/^By 29.Dec$/);
+    expect(cardChip(listedDesign(STAGE), NOW).label).toMatch(/^By 29.December$/);
     expect(cardChip(listedDesign(MANDAP), NOW).label).toBe("Being changed");
     expect(cardChip(listedDesign(COLOURS), NOW).label).toBe("Settled");
     expect(cardChip(listedDesign(SAID_NO), NOW).label).toBe("You said no");
@@ -43,7 +43,7 @@ describe("a card", () => {
     expect(line(STAGE)).toBe("The canopy is ivory now.");
     expect(line(COLOURS)).toBe("Marigold and rose.");
     expect(line(MANDAP)).toBe("“Could it be lower?”");
-    expect(line(SAID_NO)).toMatch(/^Kabir said no on 21.Dec$/);
+    expect(line(SAID_NO)).toMatch(/^Kabir said no on 21.December$/);
   });
 
   it("is read out once, in one go", () => {
@@ -60,10 +60,10 @@ describe("a version", () => {
   });
 
   it("says when they were shown it, and who answered", () => {
-    expect(versionLine(NEWEST, YOU.id, NOW)).toMatch(/^Shared 20.Dec$/);
-    expect(versionLine(BEFORE, YOU.id, NOW)).toMatch(/^Kabir answered on 12.Dec$/);
-    expect(versionLine(BEFORE, KABIR.id, NOW)).toMatch(/^You answered on 12.Dec$/);
+    expect(versionLine(NEWEST, YOU.id, NOW)).toMatch(/^Shared 20.December$/);
+    expect(versionLine(BEFORE, YOU.id, NOW)).toMatch(/^Kabir answered on 12.December$/);
+    expect(versionLine(BEFORE, KABIR.id, NOW)).toMatch(/^You answered on 12.December$/);
     const replaced = { ...BEFORE, answer: null };
-    expect(versionLine(replaced, YOU.id, NOW)).toMatch(/^Shared 10.Dec, then replaced$/);
+    expect(versionLine(replaced, YOU.id, NOW)).toMatch(/^Shared 10.December, then replaced$/);
   });
 });

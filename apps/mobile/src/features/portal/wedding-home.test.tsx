@@ -200,7 +200,7 @@ describe("the home while their wedding is on hold (D-307)", () => {
     });
     await renderPortal(approvalsApi([APPROVAL, LATER], api));
     const step = within(await screen.findByTestId("next-step"));
-    expect(step.getByText(/Needs your answer by 29.Dec/)).toBeOnTheScreen();
+    expect(step.getByText(/Needs your answer by 29.December/)).toBeOnTheScreen();
     expect(step.getByText(/One more waits after it\./)).toBeOnTheScreen();
     await fireEvent.press(step.getByRole("link", { name: /Look and decide/ }));
     expect(mockPush).toHaveBeenCalledWith({

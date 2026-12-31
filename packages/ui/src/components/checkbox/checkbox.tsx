@@ -35,6 +35,8 @@ export interface CheckboxProps extends Omit<
   readonly hideLabel?: boolean | undefined;
   /** For one line of a list to work through: a bold label, struck through once it is ticked. */
   readonly strikesWhenTicked?: boolean | undefined;
+  /** For one of several choices in a list: its name is bold even where no line under it explains it. */
+  readonly isChoice?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   /** Turns the box's line the alert colour and shows the message under the label; announced. */
   readonly errorText?: string | undefined;
@@ -68,6 +70,7 @@ interface TextProps {
   readonly disabled: boolean;
   /** Undefined for a plain label; whether it is ticked for one that is struck through then. */
   readonly isStruck: boolean | undefined;
+  readonly isChoice: boolean;
 }
 
 /**
@@ -78,14 +81,14 @@ function CheckboxLabel({
   label,
   disabled,
   isStruck,
-  isExplained,
-}: Pick<TextProps, "label" | "disabled" | "isStruck"> & { readonly isExplained: boolean }) {
+  isNamed,
+}: Pick<TextProps, "label" | "disabled" | "isStruck"> & { readonly isNamed: boolean }) {
   if (isStruck === undefined) {
     return (
       <Text
         variant="bodySmall"
-        weight={isExplained ? "semibold" : undefined}
-        tone={disabled ? "disabled" : isExplained ? "primary" : "body"}
+        weight={isNamed ? "semibold" : undefined}
+        tone={disabled ? "disabled" : isNamed ? "primary" : "body"}
       >
         {label}
       </Text>
@@ -102,11 +105,11 @@ function CheckboxLabel({
   );
 }
 
-function CheckboxText({ description, descriptionId, ...words }: TextProps) {
+function CheckboxText({ description, descriptionId, isChoice, ...words }: TextProps) {
   const { disabled } = words;
   return (
     <View className={checkboxTextStyles}>
-      <CheckboxLabel {...words} isExplained={Boolean(description)} />
+      <CheckboxLabel {...words} isNamed={isChoice || Boolean(description)} />
       {description ? (
         <Text variant="bodySmall" tone={disabled ? "disabled" : "muted"} nativeID={descriptionId}>
           {description}
@@ -180,6 +183,7 @@ function CheckboxRow({
   description,
   hideLabel = false,
   strikesWhenTicked = false,
+  isChoice = false,
   disabled = false,
   errorText,
   accessibilityLabel,
@@ -212,15 +216,14 @@ function CheckboxRow({
     >
       <CheckboxBox {...{ checked, disabled, testID }} invalid={Boolean(errorText)} />
       {hideLabel ? null : (
-        <CheckboxText {...{ label, description, descriptionId, disabled, isStruck }} />
+        <CheckboxText {...{ label, description, descriptionId, disabled, isStruck, isChoice }} />
       )}
     </Pressable>
   );
 }
 
 /**
- * A tick box: 26 at radius 9, deep peacock with a pearl tick when ticked, a 2.5 line when not, the
- * label beside it. An error turns the line and a message under the label the alert colour and is
+ * A tick box: gold with a dark tick when ticked (dark on ivory), a line when not, the label beside it. An error turns the line and a message under the label the alert colour and is
  * announced. The whole row is the target, at least 44 tall;
  * screen readers hear a checkbox with its state, the description and the error; the web shows the
  * ring on keyboard focus.

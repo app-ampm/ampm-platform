@@ -9,7 +9,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { ConsoleFrame } from "./console-frame";
 import { ConsoleHeader } from "./console-header";
 import { ConsoleQueue } from "./console-queue";
-import { consoleHref, type ConsoleView } from "./console.format";
+import { consoleHref, type ConsoleView } from "./console-address";
 
 /** Beside the queue at a desk until a chat is chosen. */
 function NothingOpen() {

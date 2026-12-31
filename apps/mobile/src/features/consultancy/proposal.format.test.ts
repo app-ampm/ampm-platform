@@ -25,7 +25,7 @@ describe("proposal.format (CP-10)", () => {
 
   it("says a finished offer's price is no longer held, and nothing while it stands", () => {
     expect(endedLine({ status: "shared", validUntil: "2027-01-31" }, NOW)).toBe(
-      "The hotel held its price until 31 Jan. We can ask for a new one.",
+      "The hotel held its price until 31 January. We can ask for a new one.",
     );
     expect(endedLine({ status: "shared", validUntil: "2027-02-01" }, NOW)).toBeNull();
     expect(endedLine({ status: "shared", validUntil: null }, NOW)).toBeNull();
