@@ -1,7 +1,7 @@
 import type * as screens from "./team-screens";
 
 export type TeamSection =
-  "home" | "today" | "clients" | "hotels" | "weddings" | "guests" | "office";
+  "home" | "today" | "clients" | "hotels" | "weddings" | "vendors" | "guests" | "office";
 
 /** Which of the team’s files a browser finds a screen in. A new screen has its line here, or the types say so. */
 export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSection } = {
@@ -38,12 +38,12 @@ export const TEAM_SECTIONS: { readonly [Name in keyof typeof screens]: TeamSecti
   VerificationQueueScreen: "hotels",
   SendInvitationScreen: "weddings",
   SentBatchScreen: "weddings",
-  VendorCategoriesScreen: "weddings",
-  VendorFormScreen: "weddings",
-  VendorPhotosScreen: "weddings",
-  VendorPreviewScreen: "weddings",
-  VendorScreen: "weddings",
-  VendorsListScreen: "weddings",
+  VendorCategoriesScreen: "vendors",
+  VendorFormScreen: "vendors",
+  VendorPhotosScreen: "vendors",
+  VendorPreviewScreen: "vendors",
+  VendorScreen: "vendors",
+  VendorsListScreen: "vendors",
   BudgetLineScreen: "weddings",
   ContractScreen: "weddings",
   DesignScreen: "weddings",

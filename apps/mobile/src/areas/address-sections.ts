@@ -20,7 +20,7 @@ const ADDRESSES: Readonly<Record<string, SectionAhead>> = {
   "/hotels-admin": team("hotels"),
   "/weddings": team("weddings"),
   "/guests": team("guests"),
-  "/vendors": team("weddings"),
+  "/vendors": team("vendors"),
   "/finance": team("office"),
   "/admin": team("office"),
   "/help": team("office"),
