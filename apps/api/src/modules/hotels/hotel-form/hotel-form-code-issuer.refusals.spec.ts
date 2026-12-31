@@ -74,7 +74,7 @@ describe("HotelFormCodeIssuer refusals", () => {
     expect(refused?.retryAfterSeconds).toBe(55 * 60);
     expect(built.challenges.recentBurns).toHaveBeenCalledWith(
       FORM_REQUEST_ID,
-      hashDestination(FORM_MOBILE, FORM_KEYS.hotelFormAddress),
+      [hashDestination(FORM_MOBILE, FORM_KEYS.hotelFormAddress)],
       new Date(FORM_NOW.getTime() - 2 * 60 * 60_000),
     );
     expect(built.created).toEqual([]);

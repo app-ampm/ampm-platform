@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { hashDestination } from "./destination-hash.js";
+import { destinationHashes, hashDestination } from "./destination-hash.js";
+import { KeyRing } from "./key-ring.js";
 import { signInKeysFor } from "./sign-in-keys.js";
 
 /*
@@ -38,5 +39,15 @@ describe("hashDestination", () => {
     for (const raw of ["9000000001", "+91 90000 00001", "+0123456789", "", "+91900000000123456"]) {
       expect(() => hashDestination(raw, keys.hotelFormAddress), raw).toThrow(/E\.164/);
     }
+  });
+
+  it("is looked up under the keys before today's too, and never for what is no number (D-480)", () => {
+    const before = keys.hotelFormAddress;
+    const changed = new KeyRing({ number: 2, key: Buffer.alloc(32, 9) }, before.all);
+    expect(destinationHashes(MOBILE, changed)).toEqual([
+      hashDestination(MOBILE, changed),
+      hashDestination(MOBILE, before),
+    ]);
+    expect(destinationHashes("9000000001", changed)).toEqual([]);
   });
 });

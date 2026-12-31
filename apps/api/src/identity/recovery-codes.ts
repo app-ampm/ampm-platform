@@ -1,5 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 
+import type { KeyRing } from "./key-ring.js";
+
 /**
  * Single-use recovery codes for a staff authenticator (D-142): ten codes of ten base32 characters
  * (50 random bits each), written XXXXX-XXXXX, shown once at enrolment. Only an HMAC-SHA256 of the
@@ -8,7 +10,7 @@ import { createHmac, randomBytes } from "node:crypto";
  *
  * @example
  * const codes = generateRecoveryCodes(); // ["K7Q2M-ZP4XA", …]
- * hashRecoveryCode("k7q2mzp4xa", key) === hashRecoveryCode("K7Q2M-ZP4XA", key); // true
+ * hashRecoveryCode("k7q2mzp4xa", keys) === hashRecoveryCode("K7Q2M-ZP4XA", keys); // true
  */
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 export const RECOVERY_CODE_COUNT = 10;
@@ -28,6 +30,15 @@ export function normaliseRecoveryCode(input: string): string {
   return input.toUpperCase().replace(/[^A-Z2-7]/g, "");
 }
 
-export function hashRecoveryCode(input: string, key: Buffer): string {
-  return createHmac("sha256", key).update(normaliseRecoveryCode(input)).digest("hex");
-}
+export const hashRecoveryCode = (input: string, keys: KeyRing): string =>
+  hashWith(keys.current, input);
+
+/**
+ * Every hash a typed code may be stored under: the key's in use, and those of the keys before it (D-480). A code is shown
+ * once and never kept, so its hash can't be made anew when the key changes.
+ */
+export const recoveryCodeHashes = (input: string, keys: KeyRing): readonly string[] =>
+  keys.all.map(({ key }) => hashWith(key, input));
+
+const hashWith = (key: Buffer, input: string): string =>
+  createHmac("sha256", key).update(normaliseRecoveryCode(input)).digest("hex");

@@ -83,6 +83,17 @@ describe("LocalStorageAdapter", () => {
     expect(store.verifyDownload("hotels/abc/other.jpg", exp, sig)).toBe(false); // signature is key-bound
   });
 
+  it("lets the links of the secret before it open for the time they have left (D-480)", () => {
+    const { key, exp, sig } = parse(store.signDownloadUrl("hotels/abc/photo.jpg", 900).url);
+    const changed = new LocalStorageAdapter(dir, "n".repeat(40), false, SECRET);
+    expect(changed.verifyDownload(key, exp, sig)).toBe(true);
+    expect(changed.verifyDownload("hotels/abc/other.jpg", exp, sig)).toBe(false);
+    const own = parse(changed.signDownloadUrl("hotels/abc/photo.jpg", 900).url);
+    expect(own.sig).not.toBe(sig);
+    expect(changed.verifyDownload(own.key, own.exp, own.sig)).toBe(true);
+    expect(store.verifyDownload(own.key, own.exp, own.sig)).toBe(false);
+  });
+
   it("gives a file one address for five minutes, which never lasts longer than asked for (D-467)", () => {
     vi.useFakeTimers({ now: new Date("2027-01-01T10:00:20Z"), toFake: ["Date"] });
     try {

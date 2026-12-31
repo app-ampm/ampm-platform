@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { KeyRing } from "./key-ring.js";
 import {
   generateOneTimeCode,
   hashOneTimeCode,
@@ -8,8 +9,8 @@ import {
 } from "./one-time-code.js";
 import { signInKeysFor } from "./sign-in-keys.js";
 
-const KEY = Buffer.alloc(32, 7);
-const OTHER_KEY = Buffer.alloc(32, 9);
+const KEY = KeyRing.of(Buffer.alloc(32, 7));
+const OTHER_KEY = KeyRing.of(Buffer.alloc(32, 9));
 
 describe("one-time codes (D-147)", () => {
   it("are six digits, leading zeros kept, and live five minutes", () => {
@@ -31,6 +32,16 @@ describe("one-time codes (D-147)", () => {
     expect(oneTimeCodeMatches("user-1", "654320", stored, KEY)).toBe(false);
     expect(oneTimeCodeMatches("user-2", "654321", stored, KEY)).toBe(false);
     expect(oneTimeCodeMatches("user-1", "654321", "not-a-hash", KEY)).toBe(false);
+  });
+
+  it("still match when the key was changed after they were sent, and are kept under the new one (D-480)", () => {
+    const changed = new KeyRing({ number: 2, key: OTHER_KEY.current }, KEY.all);
+    const sent = hashOneTimeCode("user-1", "654321", KEY);
+    expect(oneTimeCodeMatches("user-1", "654321", sent, changed)).toBe(true);
+    expect(oneTimeCodeMatches("user-1", "654320", sent, changed)).toBe(false);
+    expect(hashOneTimeCode("user-1", "654321", changed)).toBe(
+      hashOneTimeCode("user-1", "654321", OTHER_KEY),
+    );
   });
 });
 

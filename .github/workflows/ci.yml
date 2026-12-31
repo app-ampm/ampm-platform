@@ -14,7 +14,7 @@
 #   mobile        mobile or its deps  Expo bundle for web, iOS and Android (Metro resolves what lint/tsc cannot)
 #   matrix        policy or the doc   regenerate packages/policy/src/generated and fail on drift
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
-#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune, wedding-freeze and media-snapshot tests
+#   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune, wedding-freeze, server-secrets and media-snapshot tests
 #   dependencies  packages changed    refuse a high or critical advisory on a package that ships (weekly in dependencies.yml)
 #   secrets-scan  always              refuse any committed plaintext secret (feature 6.4)
 #   infra         infra changed       shellcheck + uptime tests + Compose/Caddy/monitoring validation + three stack smokes (heavy)
@@ -522,6 +522,8 @@ jobs:
         run: bash deploy/wedding-freeze.test.sh
       - name: the API's own database user against stubs
         run: bash deploy/app-db-user.test.sh
+      - name: the server's secrets, made, changed and forgotten, against a docker stub
+        run: bash deploy/prod-secrets.test.sh
       - name: the update helper of the Developer page against a scratch repository and stubs
         run: bash deploy/update-helper.test.sh
       - name: deploy/app-ampmverse/backup-media.sh's snapshots against a docker stub

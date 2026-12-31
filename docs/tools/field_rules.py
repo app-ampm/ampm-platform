@@ -35,7 +35,8 @@ TABLES["users"] = T(
     last_login_at=F(editor=SYS, automation="Inactive accounts reported for review"),
     # AMPM's own sign-in (D-142): credentials never leave the API.
     password_hash=F(editor=SYS, visibility="SECRET", validation="Argon2id PHC string; 12 to 128 character passwords"),
-    totp_secret_enc=F(editor=SYS, visibility="SECRET", validation="AES-256-GCM under AUTH_ENCRYPTION_KEY"),
+    totp_secret_enc=F(editor=SYS, visibility="SECRET", validation="AES-256-GCM under AUTH_ENCRYPTION_KEY",
+                      automation="Sealed again with the new key after that one is changed (D-480)"),
     totp_pending_enc=F(editor=SYS, visibility="SECRET", automation="Cleared when the authenticator is confirmed"),
     failed_codes=F(editor=SYS, automation="Twenty wrong codes in a row lock the account; only a correct code clears it"),
     welcomed_at=F(editor=SYS, automation="The welcome on a new colleague's Home goes, on every device (D-476)"),
@@ -85,6 +86,7 @@ TABLES["user_recovery_codes"] = T(
     "System", SYS, required=["user_id", "code_hash"], assumptions="A-13 (Q13), D-142",
     code_hash=F(visibility="SECRET",
                 validation="HMAC-SHA256 of the normalised code; ten issued when the authenticator is confirmed"),
+    key_number=F(editor=SYS, validation="1 or higher: the number of the encryption key the code is hashed with (D-480)"),
     used_at=F(automation="Single use; a used code is refused"),
 )
 TABLES["notifications"] = T(

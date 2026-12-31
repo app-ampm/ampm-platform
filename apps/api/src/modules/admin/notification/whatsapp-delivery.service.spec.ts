@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FakeNotificationRepository } from "../../../../test/notification-fakes.js";
 import type { AppLogger } from "../../../common/logger.service.js";
 import type { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
+import { KeyRing } from "../../../identity/key-ring.js";
 import { SecretBox } from "../../../identity/secret-box.js";
 import { InlineJobDriver } from "../../../jobs/inline.driver.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
@@ -27,7 +28,7 @@ const report = (over: Partial<WhatsappReport> = {}): WhatsappReport => ({
 const keptWords = () =>
   new KeptWords(
     { WHATSAPP_APP_SECRET: "change-me" },
-    { sentWords: new SecretBox(Buffer.alloc(32, 7)) },
+    { sentWords: new SecretBox(KeyRing.of(Buffer.alloc(32, 7))) },
   );
 
 /** A message to a client at `sent`, with its words sealed, as the sending leaves it. */

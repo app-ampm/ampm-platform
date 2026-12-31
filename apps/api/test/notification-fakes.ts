@@ -6,6 +6,7 @@ import {
 } from "@ampm/core";
 
 import type { AppLogger } from "../src/common/logger.service.js";
+import { KeyRing } from "../src/identity/key-ring.js";
 import { SecretBox } from "../src/identity/secret-box.js";
 import { InlineJobDriver } from "../src/jobs/inline.driver.js";
 import { JobQueue } from "../src/jobs/job-queue.js";
@@ -278,7 +279,7 @@ export function makeNotifications(repo: FakeNotificationRepository, options: Har
     options.followers ?? new NotificationFollowers(),
     new KeptWords(
       { WHATSAPP_APP_SECRET: options.appSecret },
-      { sentWords: new SecretBox(Buffer.alloc(32, 7)) },
+      { sentWords: new SecretBox(KeyRing.of(Buffer.alloc(32, 7))) },
     ),
   );
   sender.onModuleInit();

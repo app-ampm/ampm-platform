@@ -2,6 +2,7 @@ import { errors, HOTEL_FORM_ERRORS, HOTEL_FORM_NOTICE_VERSION } from "@ampm/core
 import { describe, expect, it } from "vitest";
 
 import { hashDestination } from "../../../identity/destination-hash.js";
+import { KeyRing } from "../../../identity/key-ring.js";
 import { oneTimeCodeMatches } from "../../../identity/one-time-code.js";
 import {
   FORM_IP,
@@ -70,12 +71,25 @@ describe("HotelFormCodeIssuer in on-screen mode", () => {
     const hash = hashDestination(FORM_MOBILE, FORM_KEYS.hotelFormAddress);
     expect(built.challenges.retireOpen).toHaveBeenCalledWith(
       FORM_REQUEST_ID,
-      hash,
+      [hash],
       FORM_NOW,
       FORM_TX,
     );
     expect(built.order).toEqual(["retireOpen", "create"]);
     expect(built.repository.transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("finds what the mobile asked for before AMPM's key was changed, and stores the new code under the new key (D-480)", async () => {
+    const before = FORM_KEYS.hotelFormAddress;
+    const hotelFormAddress = new KeyRing({ number: 2, key: Buffer.alloc(32, 9) }, before.all);
+    const built = build({ keys: { ...FORM_KEYS, hotelFormAddress } });
+    await issue(built);
+    const now = hashDestination(FORM_MOBILE, hotelFormAddress);
+    const both = [now, hashDestination(FORM_MOBILE, before)];
+    const { recentBurns, retireOpen } = built.challenges;
+    expect(recentBurns).toHaveBeenCalledExactlyOnceWith(FORM_REQUEST_ID, both, expect.any(Date));
+    expect(retireOpen).toHaveBeenCalledExactlyOnceWith(FORM_REQUEST_ID, both, FORM_NOW, FORM_TX);
+    expect(built.created).toMatchObject([{ destinationHash: now }]);
   });
 
   it("writes the code request as the claimant's: a hotel person's event and a guest_token audit of the challenge", async () => {

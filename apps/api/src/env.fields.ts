@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { keyFields } from "./env.keys.js";
+
 /**
  * Whether an address is an origin alone, exactly as the URL parser writes it: `https://site.example`,
  * never `…/hotel-form`, a query or fragment (even an empty `?` or `#`), a user name, upper case or a
@@ -29,18 +31,7 @@ export const fields = z.object({
    */
   IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default("ampm"),
   IDENTITY_LOCAL_SECRET: z.string().min(32).optional(),
-  /** Signs the access tokens the `ampm` provider mints (HS256). Rotating it signs everyone out. */
-  AUTH_TOKEN_SECRET: z.string().min(32).optional(),
-  /**
-   * Base64 of 32 random bytes: encrypts the staff authenticator secrets at rest (AES-256-GCM, `ampm`
-   * provider). Changing it makes every enrolled authenticator unreadable, so it is never rotated casually.
-   */
-  AUTH_ENCRYPTION_KEY: z
-    .string()
-    .refine((value) => Buffer.from(value, "base64").length === 32, {
-      message: "must be base64 of exactly 32 bytes (openssl rand -base64 32)",
-    })
-    .optional(),
+  ...keyFields,
   /** The job queue's Redis; absent in development and tests, where jobs run inline (D-031). */
   REDIS_URL: z.string().url().optional(),
   /** `true` in the worker process only; the API process enqueues but does not consume (D-031). */
@@ -202,7 +193,6 @@ export const fields = z.object({
    */
   STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().min(1).default(".storage"),
-  MEDIA_SIGNING_SECRET: z.string().min(32).optional(),
   /**
    * Allows `STORAGE_PROVIDER=local` in production for the single-VPS deployment where STORAGE_LOCAL_DIR is
    * a persistent, backed-up host volume (D-106; infra.md). Off by default so the local store is never

@@ -17,7 +17,7 @@ import { RateLimitStore } from "../../common/rate-limit/rate-limit.store.js";
 import { requestContext } from "../../common/request-context.js";
 import { AuthTokenService, type LiveToken } from "../../identity/auth-token.service.js";
 import { verifyAgainstDummy, verifyPassword } from "../../identity/password-hasher.js";
-import { hashRecoveryCode } from "../../identity/recovery-codes.js";
+import { recoveryCodeHashes } from "../../identity/recovery-codes.js";
 import { SIGN_IN_KEYS, type SignInKeys } from "../../identity/sign-in-keys.js";
 import { matchTotp } from "../../identity/totp.js";
 import { AuditService } from "../../policy/audit.service.js";
@@ -95,7 +95,7 @@ export class StaffSignInService {
       ? await this.acceptCode(user, request.code, now)
       : await this.credentials.spendRecoveryCode(
           user.id,
-          hashRecoveryCode(request.recoveryCode ?? "", this.keys.recoveryKey),
+          recoveryCodeHashes(request.recoveryCode ?? "", this.keys.recoveryKey),
           now,
         );
     if (!accepted) return this.refuseCode(token, user);

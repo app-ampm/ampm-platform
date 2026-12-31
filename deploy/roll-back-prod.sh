@@ -68,6 +68,17 @@ owner_for() {
   echo "the API signs in to the database as the owner again, which $1 needs: run app-db-user.sh after the next release"
 }
 
+# What is sealed once the encryption key was changed carries the key's number (D-480), and a version from before that can't
+# open it: no authenticator would work, and the providers' keys of the Developer page would be lost to it.
+keys_known_to() {
+  grep -Eq '^AUTH_ENCRYPTION_KEY_NUMBER=([2-9]|[1-9][0-9]+)$' "$SECRETS/app.env" 2>/dev/null || return 0
+  ! docker run --rm --pull never --network none --entrypoint test "$1" \
+    -d /repo/apps/api/prisma/migrations/20270320000000_recovery_code_key 2>/dev/null || return 0
+  [[ "${AMPM_WITHOUT_KEYS:-}" != yes ]] || return 0
+  die "$1 can't open what was sealed since the encryption key was changed, so nobody could sign in with an authenticator.
+Go back to a newer version, or run this again with AMPM_WITHOUT_KEYS=yes. Nothing was changed"
+}
+
 if [[ "${1:-}" == --portal ]]; then
   alone
   portal_back
@@ -88,6 +99,7 @@ grep -qxF -- "$target" <<<"$kept" || die "this server holds no $target; run it w
 [[ "$target" != "$running" ]] || die "$target is what runs already"
 
 alone
+keys_known_to "$target"
 owner_for "$target"
 if ! start "$target"; then
   [[ -n "$running" ]] || die "$target did not become healthy, and nothing else is recorded: look at it now"

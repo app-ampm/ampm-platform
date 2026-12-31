@@ -68,11 +68,15 @@ export class HotelFormChallengesRepository {
    * The latest burned challenges of a mobile on a request since `since`, newest first: their 5 tries spent
    * without the right code. Three are all the lock reads.
    */
-  recentBurns(requestId: string, destinationHash: string, since: Date): Promise<BurnedChallenge[]> {
+  recentBurns(
+    requestId: string,
+    mobileHashes: readonly string[],
+    since: Date,
+  ): Promise<BurnedChallenge[]> {
     return this.prisma.hotelInfoRequestChallenge.findMany({
       where: {
         requestId,
-        destinationHash,
+        destinationHash: { in: [...mobileHashes] },
         createdAt: { gte: since },
         attempts: CODE_TRIES,
         usedAt: null,
@@ -87,12 +91,12 @@ export class HotelFormChallengesRepository {
   /** Retires the open challenges of a mobile on a request, clearing their claims: a new code replaces them. */
   async retireOpen(
     requestId: string,
-    destinationHash: string,
+    mobileHashes: readonly string[],
     at: Date,
     tx: Prisma.TransactionClient,
   ): Promise<number> {
     const { count } = await tx.hotelInfoRequestChallenge.updateMany({
-      where: { requestId, destinationHash, ...OPEN },
+      where: { requestId, destinationHash: { in: [...mobileHashes] }, ...OPEN },
       data: { retiredAt: at, ...CLAIM_CLEARED },
     });
     return count;

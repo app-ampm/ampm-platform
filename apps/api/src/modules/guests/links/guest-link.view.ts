@@ -1,21 +1,21 @@
 import type { GuestLink } from "@ampm/core";
 
 import { isoDay } from "../../../db/stored-times.js";
-import { guestLinkSecret, guestLinkUrl, hashGuestLink } from "./guest-link-secret.js";
+import type { KeyRing } from "../../../identity/key-ring.js";
+import { guestLinkUrl, madeLinkSecret } from "./guest-link-secret.js";
 import { linkState, opensUntil } from "./guest-link-state.js";
 import type { GuestLinkRow } from "./guest-links.repository.js";
 
 /** What an address is worked out with. */
 interface AddressOf {
-  readonly key: Buffer;
+  readonly keys: KeyRing;
   readonly siteUrl: string;
 }
 
-/** The address of a link that is not stopped; null too when AMPM's key has changed since it was made. */
-function addressOf({ id, tokenHash, revokedAt }: GuestLinkRow, { key, siteUrl }: AddressOf) {
-  if (revokedAt !== null) return null;
-  const secret = guestLinkSecret(id, key);
-  return hashGuestLink(secret) === tokenHash ? guestLinkUrl(siteUrl, secret) : null;
+/** The address of a link that is not stopped; null too when the key it was made with is not at hand any more. */
+function addressOf(link: GuestLinkRow, { keys, siteUrl }: AddressOf) {
+  const secret = link.revokedAt === null ? madeLinkSecret(link, keys) : null;
+  return secret && guestLinkUrl(siteUrl, secret);
 }
 
 /** A link as the wedding's team reads it on a day in India. */

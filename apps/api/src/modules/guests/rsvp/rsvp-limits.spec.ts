@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AppLogger } from "../../../common/logger.service.js";
 import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
+import { KeyRing } from "../../../identity/key-ring.js";
 import type { SignInKeys } from "../../../identity/sign-in-keys.js";
 import { RSVP_ASK_LIMITS, RSVP_CODE_TRIES, RSVP_FIND_LIMITS, RsvpLimits } from "./rsvp-limits.js";
 
@@ -26,7 +27,7 @@ class BrokenStore extends RateLimitStore {
   }
 }
 
-const keys = { guestLinks: randomBytes(32) } as unknown as SignInKeys;
+const keys = { guestLinks: KeyRing.of(randomBytes(32)) } as unknown as SignInKeys;
 const limitsOn = (store: RateLimitStore) =>
   new RsvpLimits(store, createMemoryLogger().logger as unknown as AppLogger, keys);
 const PHONE = "+919876500001";

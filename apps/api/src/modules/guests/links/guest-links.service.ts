@@ -212,7 +212,7 @@ export class GuestLinks {
   }
 
   private view(row: GuestLinkRow, weddingEnds: Date): GuestLink {
-    const sent = { key: this.keys.guestLinks, siteUrl: this.env.PUBLIC_SITE_URL };
+    const sent = { keys: this.keys.guestLinks, siteUrl: this.env.PUBLIC_SITE_URL };
     return toGuestLink(row, weddingEnds, indiaDay(new Date()), sent);
   }
 }
