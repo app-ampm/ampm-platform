@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cn, skeletonStyles, textStyles } from "@ampm/ui/styles";
 
-import { StepHeading } from "@/components/form/step-heading";
 import { WaitButton } from "@/components/form/wait-button";
 
 import type { OpenInvitation, RsvpNotice } from "./flow";
@@ -36,18 +35,22 @@ export function Unreachable({
 }) {
   const { unreachable, errors } = useRsvpCopy();
   return (
-    <PictureSheet city={undefined} headingId="rsvp-unreachable" align="start">
-      <StepHeading id="rsvp-unreachable" title={unreachable.title} />
-      <p role="alert" className={textStyles({ tone: "body" })}>
-        {notice.message}
-      </p>
-      <WaitButton
-        onClick={onRetry}
-        retryAt={notice.retryAt}
-        words={errors.retry}
-        busyWords={errors.retry}
-        waitWords={errors.retryIn}
-      />
+    <PictureSheet
+      picture="tree"
+      headingId="rsvp-unreachable"
+      title={unreachable.title}
+      lead={notice.message}
+      isAlert
+    >
+      <div className="flex w-full max-w-full flex-col lg:w-80">
+        <WaitButton
+          onClick={onRetry}
+          retryAt={notice.retryAt}
+          words={errors.retry}
+          busyWords={errors.retry}
+          waitWords={errors.retryIn}
+        />
+      </div>
       <ReadInOther />
     </PictureSheet>
   );
@@ -57,9 +60,7 @@ export function Unreachable({
 function NoLink() {
   const { noLink } = useRsvpCopy();
   return (
-    <PictureSheet city={undefined} headingId="rsvp-no-link" align="start">
-      <StepHeading id="rsvp-no-link" title={noLink.title} />
-      <p className={textStyles({ tone: "body" })}>{noLink.body}</p>
+    <PictureSheet picture="tree" headingId="rsvp-no-link" title={noLink.title} lead={noLink.body}>
       <ReadInOther />
     </PictureSheet>
   );

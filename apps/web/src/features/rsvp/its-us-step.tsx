@@ -11,6 +11,7 @@ import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import type { KeptSession } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
+import { StepButtons } from "./step-buttons";
 import { useRefused } from "./use-refused";
 
 /**
@@ -36,7 +37,7 @@ export function useItsUs() {
   return { yes, isOpening: confirm.isPending, notice: refused.notice };
 }
 
-/** The two answers to "Is this you?". */
+/** The two answers to "Is this you?", on the card of the household. */
 export function YesOrNo({
   onYes,
   onNotUs,
@@ -48,15 +49,13 @@ export function YesOrNo({
 }) {
   const { household } = useRsvpCopy();
   return (
-    <div className="flex flex-col items-center gap-2.5 lg:max-w-lg">
+    <div className="flex flex-col gap-2.5">
       <FormButton onClick={onYes} isBusy={isOpening}>
         {isOpening ? household.confirming : household.yes}
       </FormButton>
-      <span className="flex self-center">
-        <FormButton variant="link" onClick={onNotUs}>
-          {household.notUs}
-        </FormButton>
-      </span>
+      <FormButton variant="secondary" size="lg" isWide onClick={onNotUs}>
+        {household.notUs}
+      </FormButton>
     </div>
   );
 }
@@ -74,16 +73,15 @@ export function ItsUsStep({ invitation, session, onNotUs }: ItsUsStepProps) {
   return (
     <RsvpShell
       step="household"
-      backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-its-us"
       title={household.title}
       wedding={invitation.wedding}
-      foot={<YesOrNo onYes={() => yes(session)} {...{ onNotUs, isOpening }} />}
+      foot={<StepButtons backTo={RSVP_ROUTES.welcome} />}
     >
       {notice ? <NoticeCard notice={notice} /> : null}
-      <div className="lg:max-w-lg">
-        <FoundCard household={session.household} />
-      </div>
+      <FoundCard household={session.household}>
+        <YesOrNo onYes={() => yes(session)} {...{ onNotUs, isOpening }} />
+      </FoundCard>
     </RsvpShell>
   );
 }

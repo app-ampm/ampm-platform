@@ -1,5 +1,6 @@
 import { cn, textStyles } from "@ampm/ui/styles";
 
+import { RowWords, ruledRowStyles } from "./line-list";
 import type { Person } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { listed } from "./rsvp-format";
@@ -9,7 +10,7 @@ function Count({ asked, coming }: Pick<Person, "asked" | "coming">) {
   const { coming: copy } = useRsvpCopy();
   if (coming === 0) return null;
   return (
-    <p className={cn(textStyles({ variant: "bodySmall" }), "ml-auto shrink-0")}>
+    <p className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "ml-auto shrink-0")}>
       {coming === asked ? copy.all(asked) : copy.some(coming, asked)}
     </p>
   );
@@ -31,18 +32,8 @@ function useAnswerLines({ places, coming, food, needs }: Person): readonly strin
 
 function PersonLine({ person }: { readonly person: Person }) {
   return (
-    <li className="flex items-center gap-4 border-b border-subtle py-3 last:border-b-0">
-      <div className="flex min-w-0 flex-col">
-        <p className={cn(textStyles({ variant: "subheading" }), "break-words")}>{person.name}</p>
-        {useAnswerLines(person).map((line) => (
-          <p
-            key={line}
-            className={cn(textStyles({ variant: "bodySmall", tone: "muted" }), "break-words")}
-          >
-            {line}
-          </p>
-        ))}
-      </div>
+    <li className={ruledRowStyles}>
+      <RowWords title={person.name} lines={useAnswerLines(person)} />
       <Count {...person} />
     </li>
   );
@@ -53,18 +44,16 @@ export interface ReplyCardProps {
 }
 
 /**
- * Everybody's answers on one card (Rsvp-6-Review): what they eat, and how many functions they come to.
+ * Everybody's answers in ruled rows (ARsvpReview): what they eat, and how many functions they come to.
  *
  *   <ReplyCard people={people} />
  */
 export function ReplyCard({ people }: ReplyCardProps) {
   return (
-    <div className="rounded-lg bg-surface-elevated px-4 py-1.5 text-left">
-      <ul>
-        {people.map((person) => (
-          <PersonLine key={person.id} person={person} />
-        ))}
-      </ul>
-    </div>
+    <ul>
+      {people.map((person) => (
+        <PersonLine key={person.id} person={person} />
+      ))}
+    </ul>
   );
 }

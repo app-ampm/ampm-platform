@@ -63,7 +63,7 @@ describe("the thank you", () => {
     answering(API);
     page = await open(RsvpDonePage, "");
     expect(words()).toContain("See you in Udaipur");
-    expect(words()).toContain("Sat 243 pmMehendi");
+    expect(words()).toContain("MehendiSat 24, 3 pm");
     expect(words()).toContain("RohanJain");
     expect(words()).toContain("MeeraNot coming");
     expect(words()).not.toContain("WhatsApp");
@@ -100,7 +100,8 @@ describe("the thank you", () => {
     signedIn();
     answering({ ...API, "/rsvp/household": { ...SENT, identity: identity(false) } });
     page = await open(RsvpDonePage, "");
-    expect(words()).toContain("ID for the hotelRohanStill to sendSend the ID");
+    // Drawn twice, for a phone and for a desk, and only one of them is on screen.
+    expect(words()).toContain("Still to send: RohanSend the ID");
     expect(page.host.querySelector('a[href="/rsvp/identity"]')?.textContent).toBe("Send the ID");
     page.unmount();
     answering({ ...API, "/rsvp/household": { ...SENT, identity: identity(true) } });

@@ -13,7 +13,7 @@ import { withFood, withNeeds } from "./rsvp-draft";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
-import { FootNote, StepButtons } from "./step-buttons";
+import { StepButtons } from "./step-buttons";
 import { travels } from "./travel";
 import { useSendTo } from "./use-send-to";
 
@@ -44,11 +44,9 @@ function MealsFoot({ household }: Pick<HouseholdPageProps, "household">) {
   const { travel, rooms } = household;
   const next = travel ? meals.nextTravel : rooms ? meals.nextRoom : meals.next;
   return (
-    <FootNote words={meals.private}>
-      <StepButtons backTo={RSVP_ROUTES.coming}>
-        <FormButton type="submit">{next}</FormButton>
-      </StepButtons>
-    </FootNote>
+    <StepButtons backTo={RSVP_ROUTES.coming}>
+      <FormButton type="submit">{next}</FormButton>
+    </StepButtons>
   );
 }
 
@@ -58,15 +56,15 @@ function Meals({ household }: HouseholdPageProps) {
   return (
     <RsvpShell
       step="meals"
-      backTo={RSVP_ROUTES.coming}
       headingId="rsvp-meals"
       title={meals.title}
+      lead={meals.private}
       household={household.name}
       wedding={household.wedding}
       form={form}
       foot={<MealsFoot household={household} />}
     >
-      <ul className="flex flex-col gap-2.5">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
         {people.map((person) => (
           <MealCard
             key={person.id}
@@ -81,7 +79,7 @@ function Meals({ household }: HouseholdPageProps) {
   );
 }
 
-/** GR-04, what everybody eats and needs (Rsvp-4-Meals). */
+/** GR-04, what everybody eats and needs (ARsvpMeals). */
 export function RsvpMealsPage() {
   return <HouseholdGate>{(props) => <Meals {...props} />}</HouseholdGate>;
 }

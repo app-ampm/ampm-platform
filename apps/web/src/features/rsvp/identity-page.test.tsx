@@ -49,6 +49,14 @@ const choose = (id: string, value: string) =>
     select.value = value;
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
+/** The pill of a kind of ID, as its radio. */
+const kind = (value: string): HTMLInputElement => {
+  const found = page?.host.querySelector<HTMLInputElement>(
+    `input[name="rsvp-identity-kind"][value="${value}"]`,
+  );
+  if (!found) throw new Error(`No ${value}`);
+  return found;
+};
 /** Picks a file as the browser's own picker does. */
 const pick = (file: File) =>
   act(async () => {
@@ -92,7 +100,7 @@ const opened = async (household: RsvpHousehold, answers: Parameters<typeof answe
 };
 /** A passport, filled in whole. */
 const fillIn = async () => {
-  await choose("kind", "passport");
+  await press(kind("passport"));
   await typeInto(at("reference"), "a123");
   await pick(PHOTO);
   await press(at("consent"));
@@ -133,6 +141,7 @@ describe("an ID for the hotel", () => {
     expect(words()).toContain("RohanWe have it");
     expect(page?.host.querySelector("h2")?.textContent).toBe("Meera");
     expect([at("reference").value, at("consent").checked]).toEqual(["", false]);
+    expect(kind("passport").checked).toBe(false);
     expect(words()).not.toContain("passport.jpg");
     expect(router.replace).not.toHaveBeenCalled();
   });
@@ -159,6 +168,8 @@ describe("an ID for the hotel", () => {
     await opened(asked([ROHAN, false]));
     await pressed("पहचान पत्र भेजें");
     expect(words()).toContain("चुनें कि आप क्या भेज रहे हैं");
+    // One person is left, so what they send is the first thing missing.
+    expect(document.activeElement).toBe(kind("passport"));
     expect(words()).toContain("हम इसे तभी रख सकते हैं जब वे सहमत हों");
     expect(report).not.toHaveBeenCalled();
   });
@@ -166,7 +177,7 @@ describe("an ID for the hotel", () => {
   it("GP-41: takes no Aadhaar card by another name, and none that has run out", async () => {
     await opened(asked([ROHAN, false]));
     await fillIn();
-    await choose("kind", "other");
+    await press(kind("other"));
     await pressed("Send the ID");
     expect(words()).toContain(IDENTITY_ERRORS.otherName);
     await typeInto(at("other"), "Adhar card");
@@ -175,7 +186,7 @@ describe("an ID for the hotel", () => {
     expect(words()).toContain(IDENTITY_ERRORS.aadhaar);
     expect(words()).toContain(IDENTITY_ERRORS.expired);
     // A voter ID never runs out: the day goes with the kind.
-    await choose("kind", "voter_id");
+    await press(kind("voter_id"));
     expect(page?.host.querySelector("#rsvp-identity-expires")).toBeNull();
   });
 

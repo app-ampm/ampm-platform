@@ -52,7 +52,6 @@ function Identity(props: HouseholdPageProps) {
   useSendTo(due.length === 0 ? RSVP_ROUTES.done : null);
   return (
     <RsvpShell
-      backTo={RSVP_ROUTES.done}
       headingId="rsvp-identity"
       title={identity.title}
       lead={identity.lead}
@@ -63,19 +62,25 @@ function Identity(props: HouseholdPageProps) {
     >
       {notice ? <NoticeCard notice={notice} /> : null}
       {sent && due.length > 0 ? <NoticeCard isGood notice={sent} /> : null}
-      {asked.length > 1 ? <IdentityList people={asked} /> : null}
-      <div className="flex flex-col gap-5 lg:max-w-2xl">
-        <WhoseField {...identityForm} />
-        <KindFields {...identityForm} />
-        <NumberFields {...identityForm} />
-        <PictureField {...identityForm} />
-        <ConsentField {...identityForm} />
+      <div className="flex flex-col gap-7 xl:flex-row xl:items-start xl:gap-12">
+        {asked.length > 1 ? (
+          <div className="min-w-0 xl:w-1/3">
+            <IdentityList people={asked} />
+          </div>
+        ) : null}
+        <div className="flex min-w-0 max-w-2xl flex-1 flex-col gap-5">
+          <WhoseField {...identityForm} />
+          <KindFields {...identityForm} />
+          <NumberFields {...identityForm} />
+          <PictureField {...identityForm} />
+          <ConsentField {...identityForm} />
+        </div>
       </div>
     </RsvpShell>
   );
 }
 
-/** An ID for the hotel, sent once the reply is in and only where the wedding needs one (AC-10.9, D-393). */
+/** An ID for the hotel, sent once the reply is in and only where the wedding needs one (AC-10.9, D-393, ARsvpId). */
 export function RsvpIdentityPage() {
   return <HouseholdGate reply="sent">{(props) => <Identity {...props} />}</HouseholdGate>;
 }

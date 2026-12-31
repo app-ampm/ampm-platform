@@ -1,43 +1,37 @@
-import type { RsvpKeptRoom, RsvpKnownRooms, RsvpStay } from "@ampm/core";
+import { RSVP_WISHES_MAX, type RsvpKeptRoom, type RsvpKnownRooms, type RsvpStay } from "@ampm/core";
+import { TextAreaField } from "@ampm/web-forms";
 import { cn, textStyles } from "@ampm/ui/styles";
-import { ChoiceSegments, SiteIcon, TextAreaField } from "@ampm/web-forms";
-import { RSVP_WISHES_MAX } from "@ampm/core";
 
+import { HeadedChoice } from "./headed-choice";
+import { LineList, RowWords, ruledRowStyles } from "./line-list";
 import { useRsvpCopy } from "./rsvp-copy";
 import type { TravelDraft } from "./rsvp-draft";
-import { listed, shortDates } from "./rsvp-format";
+import { listed } from "./rsvp-format";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import { TextLink } from "./text-link";
 import { roomLine } from "./travel-lines";
 
-/** The rooms that are kept for them (Rsvp-5-Travel). */
+/** The rooms that are kept for them: who sleeps in each, and where and when. */
 function KeptRooms({ rooms }: { readonly rooms: readonly RsvpKeptRoom[] }) {
   const copy = useRsvpCopy();
   return (
-    <section
-      aria-labelledby="rsvp-rooms"
-      className="flex flex-col gap-2 rounded-lg bg-surface-elevated px-4 pb-1.5 pt-3.5"
-    >
-      <h2 id="rsvp-rooms" className={textStyles({ variant: "heading" })}>
+    <section aria-labelledby="rsvp-rooms" className="flex flex-col gap-3.5">
+      <h2 id="rsvp-rooms" className={cn(textStyles({ variant: "heading" }), "text-3xl")}>
         {copy.rooms.kept(rooms.length)}
       </h2>
-      <ul className="flex flex-col gap-2">
-        {rooms.map((room) => {
-          const { key } = roomLine(room, copy);
-          const days = shortDates(room.checkIn, room.checkOut, copy.locale);
-          return (
-            <li key={key} className="flex flex-col">
-              <span className={cn(textStyles({ tone: "primary" }), "break-words")}>
-                {listed(room.people, copy.locale)}
-              </span>
-              <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-                {`${room.hotel}, ${days}`}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <TextLink before="" words={copy.rooms.changeWho} href={RSVP_ROUTES.ask} />
+      <div className="flex flex-col gap-1.5">
+        <ul>
+          {rooms.map((room) => {
+            const { key, words } = roomLine(room, copy);
+            return (
+              <li key={key} className={ruledRowStyles}>
+                <RowWords title={listed(room.people, copy.locale)} lines={[words]} />
+              </li>
+            );
+          })}
+        </ul>
+        <TextLink before="" words={copy.rooms.changeWho} href={RSVP_ROUTES.ask} />
+      </div>
     </section>
   );
 }
@@ -45,19 +39,11 @@ function KeptRooms({ rooms }: { readonly rooms: readonly RsvpKeptRoom[] }) {
 /** What was said of a room already, by them or by the team for them. */
 function SaidRoom({ needsRoom }: Pick<RsvpStay, "needsRoom">) {
   const { rooms, travel } = useRsvpCopy();
+  const more = needsRoom === "yes" ? [rooms.soon] : [];
   return (
-    <div className="rounded-xl bg-surface-elevated px-4 pb-1 pt-3.5">
-      <div className="flex items-start gap-3.5">
-        <SiteIcon name="bed" className="mt-0.5 text-accent" />
-        <div className="flex min-w-0 flex-col">
-          <p className={textStyles({ tone: "primary" })}>{rooms.said[needsRoom]}</p>
-          {needsRoom === "yes" ? (
-            <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{rooms.soon}</p>
-          ) : null}
-        </div>
-      </div>
+    <LineList lines={[{ key: "room", part: null, words: rooms.said[needsRoom], more }]}>
       <TextLink before={travel.known} words={travel.change} href={RSVP_ROUTES.ask} />
-    </div>
+    </LineList>
   );
 }
 
@@ -77,30 +63,24 @@ export function RoomPart({ rooms, said: { needsRoom, wishes }, onChange }: RoomP
   if (rooms.kept.length > 0) return <KeptRooms rooms={rooms.kept} />;
   if (rooms.needsRoom !== "unknown") return <SaidRoom needsRoom={rooms.needsRoom} />;
   return (
-    <div className="flex flex-col gap-3.5">
-      <ChoiceSegments
-        name="rsvp-room"
-        legend={copy.question}
-        look="outline"
-        options={(["yes", "no"] as const).map((value) => ({ value, label: copy.answers[value] }))}
-        value={needsRoom ?? ""}
-        onChange={({ target }) =>
-          onChange({
-            needsRoom: target.value === "yes" || target.value === "no" ? target.value : null,
-          })
-        }
-        clearLabel={travel.clear}
-      />
+    <HeadedChoice
+      name="room"
+      title={copy.question}
+      options={(["yes", "no"] as const).map((value) => ({ value, label: copy.answers[value] }))}
+      value={needsRoom}
+      onChange={(next) => onChange({ needsRoom: next })}
+      clearLabel={travel.clear}
+    >
       {needsRoom === "yes" ? (
         <TextAreaField
           id="rsvp-wishes"
           label={copy.wishes}
           help={copy.wishesHelp}
-          rows={2}
+          rows={3}
           value={wishes}
           onChange={({ target }) => onChange({ wishes: target.value.slice(0, RSVP_WISHES_MAX) })}
         />
       ) : null}
-    </div>
+    </HeadedChoice>
   );
 }

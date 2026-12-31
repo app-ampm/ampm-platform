@@ -1,4 +1,4 @@
-import { cn, textStyles } from "@ampm/ui/styles";
+import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "@/components/form/form-button";
 
@@ -20,7 +20,7 @@ function Summary({ asked, coming }: Pick<Person, "asked" | "coming">) {
   const words =
     coming === asked ? copy.all(asked) : coming === 0 ? copy.none : copy.some(coming, asked);
   return (
-    <p className={cn(textStyles({ variant: "label", tone: "accent" }), "ml-auto shrink-0")}>
+    <p className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "ml-auto shrink-0")}>
       {words}
     </p>
   );
@@ -33,7 +33,7 @@ interface PersonProps extends Omit<ComingProps, "people"> {
 /** A tile for each function they are asked to. */
 function Tiles({ person: { id, name, places }, onAnswer }: Omit<PersonProps, "onRemove">) {
   return (
-    <div className="grid max-w-sm grid-cols-4 gap-x-1 gap-y-2.5">
+    <div className="grid grid-cols-4 gap-1 md:gap-1.5">
       {places.map(({ fn, isComing }) =>
         isComing === null ? null : (
           <FunctionTile
@@ -58,7 +58,7 @@ export function TakeOff({
 }) {
   const { bring } = useRsvpCopy();
   return (
-    <span className="flex px-1">
+    <span className="flex">
       <FormButton variant="link" size="sm" label={bring.removeOf(name)} onClick={onPress}>
         {bring.remove}
       </FormButton>
@@ -71,11 +71,8 @@ function PersonCard({ person, onAnswer, onRemove }: PersonProps) {
   const { id, name, ageBand, isBrought } = person;
   const heading = `rsvp-person-${id}`;
   return (
-    <li
-      aria-labelledby={heading}
-      className="flex flex-col gap-2 rounded-lg bg-surface-elevated px-2.5 py-3"
-    >
-      <div className="flex items-baseline gap-2 px-1">
+    <li aria-labelledby={heading} className={cn(cardStyles({ padding: "none" }), "gap-2.5 p-3.5")}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
         <h2
           id={heading}
           className={cn(textStyles({ variant: "subheading" }), "min-w-0 break-words")}
@@ -92,7 +89,7 @@ function PersonCard({ person, onAnswer, onRemove }: PersonProps) {
 }
 
 /**
- * Who comes to what on a phone: a card for each person with a tile for each function (Rsvp-3-Coming).
+ * Who comes to what on a phone: a card for each person with a tile for each function (AmRsvp2).
  *
  *   <ComingCards people={people} onAnswer={answer} onRemove={takeOff} />
  */

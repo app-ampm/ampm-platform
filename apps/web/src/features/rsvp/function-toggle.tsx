@@ -1,38 +1,34 @@
-import {
-  cn,
-  functionLook,
-  functionScopeStyles,
-  focusRingStyles,
-  textStyles,
-} from "@ampm/ui/styles";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 
 import type { RsvpFunction } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 
 export interface FunctionToggleProps {
-  readonly fn: Pick<RsvpFunction, "name" | "kind">;
+  readonly fn: Pick<RsvpFunction, "name">;
   /** Whose answer it is, for a screen reader: every person has the same functions. */
   readonly person: string;
   readonly isComing: boolean;
   readonly onChange: (isComing: boolean) => void;
 }
 
-const MOVES = "transition-colors duration-base motion-reduce:transition-none";
-/** A function's own colour and the ink on it. */
-export const functionTone = ({ kind }: Pick<RsvpFunction, "kind">): string =>
-  cn(functionScopeStyles[functionLook({ key: kind }).colour], "text-primary");
-const toneOf = (fn: FunctionToggleProps["fn"], isComing: boolean): string =>
-  isComing ? cn(functionTone(fn), "bg-surface") : "";
+/** Brown inside a gold line while they come, a plain line while they don't. */
+const answerStyles = (isComing: boolean): string =>
+  cn(
+    "border transition-colors duration-base motion-reduce:transition-none",
+    focusRingStyles,
+    isComing
+      ? "border-brand bg-highlight text-highlight-ink hover:bg-highlight/90"
+      : "border-strong text-body hover:bg-surface-inset",
+  );
 
 /**
- * One function for one person, as the tile a phone shows: in the function's colour with a tick while they come, pale
- * with a plus while they don't. The mark and the pressed state say it too, never the colour alone.
+ * One function for one person, as the tile a phone shows: a gold tick while they come, a cross while they don't. The
+ * mark and the pressed state say it too, never the colour alone (AmRsvp2).
  *
  *   <FunctionTile fn={sangeet} person="Rohan" isComing onChange={…} />
  */
 export function FunctionTile({ fn, person, isComing, onChange }: FunctionToggleProps) {
-  const tone = toneOf(fn, isComing);
   return (
     <button
       type="button"
@@ -40,16 +36,17 @@ export function FunctionTile({ fn, person, isComing, onChange }: FunctionToggleP
       aria-label={`${fn.name}, ${person}`}
       onClick={() => onChange(!isComing)}
       className={cn(
-        "flex h-18 min-w-0 flex-col items-center justify-center gap-0.5 rounded px-0.5",
-        focusRingStyles,
-        MOVES,
-        tone || "bg-track text-muted",
+        "flex min-h-14.5 min-w-0 flex-col items-center justify-center gap-0.5 rounded py-1.5",
+        answerStyles(isComing),
       )}
     >
-      <SiteIcon name={isComing ? "check" : "plus"} className="size-4.5" />
+      <SiteIcon
+        name={isComing ? "check" : "x"}
+        className={isComing ? "size-4 text-accent" : "size-4"}
+      />
       <span
         className={cn(
-          textStyles({ variant: "caption", tone: "inherit", align: "center" }),
+          textStyles({ variant: "caption", tone: "inherit", weight: "semibold", align: "center" }),
           "line-clamp-2 max-w-full break-words leading-tight",
         )}
       >
@@ -60,7 +57,7 @@ export function FunctionTile({ fn, person, isComing, onChange }: FunctionToggleP
 }
 
 /**
- * The same answer as a cell of a desk's table: a pill that says Yes in the function's colour, or No in outline.
+ * The same answer as a cell of a desk's table: a pill that says Yes behind a tick, or No in outline (ARsvp2).
  *
  *   <FunctionPill fn={sangeet} person="Rohan" isComing={false} onChange={…} />
  */
@@ -74,14 +71,11 @@ export function FunctionPill({ fn, person, isComing, onChange }: FunctionToggleP
       aria-label={`${word}, ${fn.name}, ${person}`}
       onClick={() => onChange(!isComing)}
       className={cn(
-        "inline-flex h-12 w-28 items-center justify-center gap-2 rounded-full border-1.5",
-        focusRingStyles,
-        MOVES,
-        isComing ? "border-transparent" : "border-strong",
-        toneOf(fn, isComing),
+        "flex h-12 w-full items-center justify-center gap-2 rounded-full",
+        answerStyles(isComing),
       )}
     >
-      <SiteIcon name={isComing ? "check" : "plus"} className="size-4" />
+      {isComing ? <SiteIcon name="check" className="size-4 text-accent" /> : null}
       <span className={textStyles({ variant: "label", tone: "inherit" })}>{word}</span>
     </button>
   );

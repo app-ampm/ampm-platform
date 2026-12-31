@@ -195,7 +195,8 @@ async function sendId({ page, language, look }: Walk): Promise<void> {
   await expect(page.getByLabel(words.whose)).toBeFocused();
   await look("an ID, nothing said");
   await page.getByLabel(words.whose).selectOption({ label: "Rohan" });
-  await page.getByLabel(words.kind).selectOption({ label: words.passport });
+  const kind = page.getByRole("group", { name: words.kind });
+  await kind.getByRole("radio", { name: words.passport }).check();
   await page.getByLabel(words.lastFour).fill("A123");
   await page.locator('input[type="file"]').setInputFiles(await madeUpPassport(page));
   await page.getByRole("checkbox", { name: words.agrees }).check();

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * A guest's pages (D-364, D-367) on paper, without the site's navigation. One provider holds the link, the household
+ * A guest's pages (D-364, D-367) at dusk, without the site's navigation. One provider holds the link, the household
  * and the answers, so moving between the steps loses nothing.
  */
 export default function RsvpLayout({ children }: { readonly children: ReactNode }) {

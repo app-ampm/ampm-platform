@@ -109,8 +109,8 @@ describe("the reply before it is sent", () => {
     );
     const calls = await opened(travelling, api);
     for (const line of [
-      "Train 12951, arrives 23 Apr",
-      "Pick us up at the station",
+      // One row for a way, with the car under its journey.
+      "The way thereTrain 12951, arrives 23 AprPick us up at the station",
       "You don’t need a room",
     ])
       expect(words()).toContain(`${line}Edit`);
