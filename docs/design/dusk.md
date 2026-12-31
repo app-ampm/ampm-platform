@@ -2,7 +2,7 @@
 
 Obsidian, warm ivory and champagne gold. Photographs carry the mood, type carries the structure, and gold is kept for the one thing to press.
 
-**Status:** built from [BUILD-PLAN.md](../../reference_docs/design/dusk/BUILD-PLAN.md), every step but 17 (the contract and the deposit), which waits for AMPM’s answer to open question 1. What each step left off a board, and why, is in the step's commit.
+**Status:** built from [BUILD-PLAN.md](../../reference_docs/design/dusk/BUILD-PLAN.md), every step but 17 (the contract and the deposit), which waits for AMPM’s answer to open question 1. What each step left off a board, and why, is in [dusk-what-differs.md](../review/dusk-what-differs.md).
 
 **What wins when two sources disagree:** the token files, then this document, then the boards. The boards are drawn by hand, so a size can be a pixel out.
 
