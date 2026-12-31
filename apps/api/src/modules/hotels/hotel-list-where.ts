@@ -5,6 +5,7 @@ import {
   type HotelReach,
 } from "@ampm/core";
 
+import { BY_NAME, byMoment, thenBy, type Order } from "../../db/list-page.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { familyWeddingsWhere } from "../../policy/wedding-state.js";
 
@@ -121,18 +122,21 @@ export function catalogueWhere(
   return query.savedOnly ? { AND: [where, savedWhere(savedAccountId)] } : where;
 }
 
+const LAST_VERIFIED = thenBy(byMoment("lastVerifiedAt", "desc", { nulls: "last" }), BY_NAME);
+
+/** What a hotel of the catalogue is sorted by. */
+type CatalogueRow = {
+  readonly id: string;
+  readonly name: string;
+  readonly lastVerifiedAt: Date | null;
+};
+
 /**
  * The order of a page that is not ranked by relevance: by name, or the most recently verified first
  * (never-verified hotels last); each ends on the id, so the cursor pages are stable.
  */
-export function catalogueOrder(
-  sort: Exclude<HotelListSort, "relevance">,
-): Prisma.HotelOrderByWithRelationInput[] {
-  if (sort === "recently_verified") {
-    return [{ lastVerifiedAt: { sort: "desc", nulls: "last" } }, { name: "asc" }, { id: "asc" }];
-  }
-  return [{ name: "asc" }, { id: "asc" }];
-}
+export const catalogueOrder = (sort: Exclude<HotelListSort, "relevance">): Order<CatalogueRow> =>
+  sort === "recently_verified" ? LAST_VERIFIED : BY_NAME;
 
 /** A destination's About fields (CLIENT), for CP-03. */
 export const DESTINATION_ABOUT_SELECT = {

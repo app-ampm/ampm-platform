@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { ClientAccountStatus } from "@ampm/core";
 
+import { NEWEST_FIRST, readPage } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 
@@ -274,15 +275,16 @@ export class AccountsRepository {
         { coupleNames: { contains: q, mode: "insensitive" } },
       ];
     }
-    const accounts = await this.prisma.clientAccount.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: ACCOUNT_FIELDS,
-    });
-    const hasMore = accounts.length > limit;
-    const rows = (hasMore ? accounts.slice(0, limit) : accounts).map(toAccountRow);
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    const { rows, nextCursor } = await readPage(
+      NEWEST_FIRST,
+      { limit, cursor },
+      ({ after, ...page }) =>
+        this.prisma.clientAccount.findMany({
+          where: { AND: [where, after] },
+          ...page,
+          select: ACCOUNT_FIELDS,
+        }),
+    );
+    return { rows: rows.map(toAccountRow), nextCursor };
   }
 }

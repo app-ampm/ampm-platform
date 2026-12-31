@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { HotelProposalListQuery } from "@ampm/core";
 
+import { NEWEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import {
   Prisma,
@@ -232,23 +233,16 @@ export class ProposalsRepository {
     return where;
   }
 
-  private async page(
+  private page(
     where: Prisma.HotelProposalWhereInput,
     query: HotelProposalListQuery,
   ): Promise<{ rows: ProposalRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const rows = await this.prisma.hotelProposal.findMany({
-      where: { ...where, deletedAt: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: PROPOSAL_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const pageRows = hasMore ? rows.slice(0, limit) : rows;
-    return {
-      rows: pageRows,
-      nextCursor: hasMore ? (pageRows[pageRows.length - 1]?.id ?? null) : null,
-    };
+    return readPage(NEWEST_FIRST, query, ({ after, ...page }) =>
+      this.prisma.hotelProposal.findMany({
+        where: { AND: [{ ...where, deletedAt: null }, after] },
+        ...page,
+        select: PROPOSAL_SELECT,
+      }),
+    );
   }
 }

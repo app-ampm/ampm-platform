@@ -68,10 +68,9 @@ export class HotelIntakeContributorsRepository {
   /** Contributors matching a search, newest first, one more than the page to tell if another follows. */
   search(q: string, take: number, cursor: string | undefined): Promise<ContributorRow[]> {
     return this.prisma.hotelInfoRequestPerson.findMany({
-      where: contributorSearchWhere(q),
+      where: { AND: [contributorSearchWhere(q), cursor ? { id: { lt: cursor } } : {}] },
       orderBy: { id: "desc" },
       take: take + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       select: CONTRIBUTOR_SELECT,
     });
   }

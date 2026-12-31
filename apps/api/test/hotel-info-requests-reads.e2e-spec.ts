@@ -91,7 +91,7 @@ describe("Hotel information requests: reads and duplicate hints (e2e)", () => {
   it("pages the inbox by cursor", async () => {
     const first = await list("ht", { includeTests: "true", limit: "1" }).expect(200);
     expect(first.body.data.items).toHaveLength(1);
-    expect(first.body.data.nextCursor).toBe(first.body.data.items[0].id);
+    expect(first.body.data.nextCursor).toEqual(expect.any(String));
     const second = await list("ht", {
       includeTests: "true",
       limit: "1",

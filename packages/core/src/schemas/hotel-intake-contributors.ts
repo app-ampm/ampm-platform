@@ -27,12 +27,13 @@ export const HOTEL_INTAKE_SEARCH_MIN = 2;
 
 /**
  * `GET /admin/hotel-intake/contributors`: a name (any part, case ignored) or a mobile (its digits, any
- * part), newest first, paged by cursor.
+ * part), newest first; the cursor is the id of the last one shown.
  *
  * @example
  * hotelIntakeContributorQuery.parse({ q: "asha" }); // { q: "asha", limit: 50 }
  */
 export const hotelIntakeContributorQuery = cursorQuery.extend({
+  cursor: uuid.optional(),
   q: z
     .string()
     .trim()

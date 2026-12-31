@@ -5,6 +5,7 @@ import {
   type HotelStatus,
 } from "@ampm/core";
 
+import { NEWEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { HotelInfoRequestStatus, Prisma } from "../../generated/prisma/client.js";
 import type { HintCandidate, LiveProposal } from "./hotel-duplicate-hints.js";
@@ -368,20 +369,17 @@ export class HotelInfoRequestsRepository {
       : this.prisma.$transaction(work, options);
   }
 
-  private async page(
+  private page(
     where: Prisma.HotelInfoRequestWhereInput,
     limit: number,
     cursor?: string,
   ): Promise<RequestPage> {
-    const rows = await this.prisma.hotelInfoRequest.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: REQUEST_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const items = hasMore ? rows.slice(0, limit) : rows;
-    return { rows: items, nextCursor: hasMore ? (items[items.length - 1]?.id ?? null) : null };
+    return readPage(NEWEST_FIRST, { limit, cursor }, ({ after, ...page }) =>
+      this.prisma.hotelInfoRequest.findMany({
+        where: { AND: [where, after] },
+        ...page,
+        select: REQUEST_SELECT,
+      }),
+    );
   }
 }

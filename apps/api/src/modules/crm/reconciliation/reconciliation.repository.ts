@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { ReconciliationItemKind, ReconciliationItemsQuery } from "@ampm/core";
 
+import { byId, byMoment, readPage, thenBy } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import type { GatewaySettlementRow } from "../subscriptions/settlement-report.js";
@@ -47,6 +48,8 @@ const LINE_SELECT = {
   settledAt: true,
   reportDate: true,
 } as const satisfies Prisma.GatewaySettlementLineSelect;
+
+const FIRST_FOUND = thenBy(byMoment("detectedAt", "asc"), byId("asc"));
 
 const ITEM_SELECT = {
   id: true,
@@ -173,19 +176,18 @@ export class ReconciliationRepository {
     return rows.map((row) => row.id);
   }
 
-  async listItems(
+  listItems(
     query: ReconciliationItemsQuery,
   ): Promise<{ rows: ReconciliationItemRow[]; nextCursor: string | null }> {
-    const rows = await this.prisma.reconciliationItem.findMany({
-      where: { status: query.status, deletedAt: null, ...(query.kind ? { kind: query.kind } : {}) },
-      orderBy: [{ detectedAt: "asc" }, { id: "asc" }],
-      take: query.limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: ITEM_SELECT,
-    });
-    const hasMore = rows.length > query.limit;
-    const page = hasMore ? rows.slice(0, query.limit) : rows;
-    return { rows: page, nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null };
+    const { status, kind } = query;
+    const where = { status, deletedAt: null, ...(kind ? { kind } : {}) };
+    return readPage(FIRST_FOUND, query, ({ after, ...page }) =>
+      this.prisma.reconciliationItem.findMany({
+        where: { AND: [where, after] },
+        ...page,
+        select: ITEM_SELECT,
+      }),
+    );
   }
 
   findItem(id: string): Promise<ReconciliationItemRow | null> {

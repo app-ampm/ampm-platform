@@ -162,11 +162,8 @@ export const leadConvertResponse = z.object({
 });
 export type LeadConvertResponse = z.infer<typeof leadConvertResponse>;
 
-/** List/filter client accounts (cursor-paginated by account id); `q` searches the name, `status`
- *  filters. The cursor is a UUID (the previous page's last id), validated at the edge so a malformed
- *  cursor is a 400, not a Postgres uuid-cast 500. */
+/** List/filter client accounts; `q` searches the name, `status` filters. */
 export const accountListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   status: clientAccountStatus.optional(),
   q: z.string().trim().max(255).optional(),
 });

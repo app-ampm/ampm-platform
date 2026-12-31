@@ -14,13 +14,12 @@ import { subscriptionStatus } from "./subscriptions.js";
 
 /**
  * Narrow the report by status (`pending_payment` is Finance's queue, oldest first; every other status
- * and the whole report come newest first). Cursor-paginated by subscription id, validated at the edge.
+ * and the whole report come newest first). Page by page.
  *
  * @example
  * subscriptionReportQuery.parse({ status: "pending_payment", limit: "20" });
  */
 export const subscriptionReportQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
   status: subscriptionStatus.optional(),
 });
 export type SubscriptionReportQuery = z.infer<typeof subscriptionReportQuery>;

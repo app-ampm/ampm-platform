@@ -6,6 +6,7 @@ import {
 } from "@ampm/core";
 
 import { findAccountClientUserIds, findAccountIdForUser } from "../../db/account-lookup.js";
+import { NEWEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import {
   Prisma,
@@ -282,20 +283,16 @@ export class EnquiriesRepository {
     return { AND: [where, { status: { in: [...HOTEL_ENQUIRY_WAITING_ON_AMPM] } }] };
   }
 
-  private async page(
+  private page(
     where: Prisma.HotelEnquiryWhereInput,
     query: HotelEnquiryListQuery,
   ): Promise<{ rows: EnquiryRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const rows = await this.prisma.hotelEnquiry.findMany({
-      where: { ...where, deletedAt: null },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: ENQUIRY_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const page = hasMore ? rows.slice(0, limit) : rows;
-    return { rows: page, nextCursor: hasMore ? (page[page.length - 1]?.id ?? null) : null };
+    return readPage(NEWEST_FIRST, query, ({ after, ...page }) =>
+      this.prisma.hotelEnquiry.findMany({
+        where: { AND: [{ ...where, deletedAt: null }, after] },
+        ...page,
+        select: ENQUIRY_SELECT,
+      }),
+    );
   }
 }

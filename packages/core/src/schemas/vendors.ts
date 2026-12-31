@@ -136,7 +136,6 @@ function checkDays({ from, to, leaveOut }: AskedDays, ctx: z.RefinementCtx): voi
 export const vendorListQuery = cursorQuery
   .extend({
     ...filterFields,
-    cursor: uuid.optional(),
     /** What they do first, or as well. */
     categoryId: uuid.optional(),
   })

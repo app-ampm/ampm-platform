@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { HotelStaffFreshness, HotelStatus } from "@ampm/core";
 
+import { BY_NAME, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { HOTEL_CATALOGUE_SELECT } from "./hotel-catalogue.select.js";
@@ -115,7 +116,7 @@ export interface StaffHotelFilters {
 export class HotelsAdminRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(
+  list(
     filters: StaffHotelFilters,
     limit: number,
     cursor?: string,
@@ -125,16 +126,13 @@ export class HotelsAdminRepository {
     if (filters.status) where.status = filters.status;
     if (filters.q) where.name = { contains: filters.q, mode: "insensitive" };
     if (filters.freshness) where.AND = [staffFreshnessWhere(filters.freshness)];
-    const hotels = await this.prisma.hotel.findMany({
-      where,
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: STAFF_HOTEL_SELECT,
-    });
-    const hasMore = hotels.length > limit;
-    const rows = hasMore ? hotels.slice(0, limit) : hotels;
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    return readPage(BY_NAME, { limit, cursor }, ({ after, ...page }) =>
+      this.prisma.hotel.findMany({
+        where: { AND: [where, after] },
+        ...page,
+        select: STAFF_HOTEL_SELECT,
+      }),
+    );
   }
 
   /** Active hotels with a stale rate card: the dashboard's card, the list's `freshness=stale` (D-233). */

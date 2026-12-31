@@ -57,7 +57,7 @@ export type DueBillList = z.infer<typeof dueBillList>;
 export type PaymentsViews = DueMilestoneList["views"];
 
 export const paymentsListQuery = cursorQuery
-  .extend({ cursor: uuid.optional(), view: paymentsView.default("late") })
+  .extend({ view: paymentsView.default("late") })
   .strict();
 export type PaymentsListQuery = z.infer<typeof paymentsListQuery>;
 export type PaymentsListInput = z.input<typeof paymentsListQuery>;

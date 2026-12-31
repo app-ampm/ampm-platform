@@ -78,8 +78,12 @@ export function optionalText(max: number) {
     .transform((text) => (text === "" ? null : text));
 }
 
+/**
+ * What a list read in pages takes. The cursor is the `nextCursor` of the page before, sent back as it came: only the
+ * server reads what it holds, and answers a 400 for one the list never gave.
+ */
 export const cursorQuery = z.object({
-  cursor: z.string().min(1).optional(),
+  cursor: z.string().min(1).max(2000).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 export type CursorQuery = z.infer<typeof cursorQuery>;

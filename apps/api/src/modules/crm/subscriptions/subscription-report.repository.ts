@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { NEWEST_FIRST, OLDEST_FIRST, readPage } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import {
   Prisma,
@@ -56,7 +57,7 @@ export class SubscriptionReportRepository {
 
   /** How many subscriptions the report would list at this status (the staff dashboard, D-233). */
   count(status: SubscriptionStatus): Promise<number> {
-    return this.prisma.subscription.count({ where: reportQuery(status).where });
+    return this.prisma.subscription.count({ where: reportWhere(status) });
   }
 
   async list(
@@ -64,14 +65,17 @@ export class SubscriptionReportRepository {
     limit: number,
     cursor?: string,
   ): Promise<{ rows: SubscriptionReportDbRow[]; nextCursor: string | null }> {
-    const subs = await this.prisma.subscription.findMany({
-      ...reportQuery(status),
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    });
-    const hasMore = subs.length > limit;
-    const rows = await this.withLastPayments(hasMore ? subs.slice(0, limit) : subs);
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    const { rows, nextCursor } = await readPage(
+      reportOrder(status),
+      { limit, cursor },
+      ({ after, ...page }) =>
+        this.prisma.subscription.findMany({
+          where: { AND: [reportWhere(status), after] },
+          ...page,
+          select: REPORT_FIELDS,
+        }),
+    );
+    return { rows: await this.withLastPayments(rows), nextCursor };
   }
 
   /** The whole filtered report for an export, up to `max` rows; `truncated` when more were left out. */
@@ -79,7 +83,12 @@ export class SubscriptionReportRepository {
     status: SubscriptionStatus | undefined,
     max: number,
   ): Promise<{ rows: SubscriptionReportDbRow[]; truncated: boolean }> {
-    const subs = await this.prisma.subscription.findMany({ ...reportQuery(status), take: max + 1 });
+    const subs = await this.prisma.subscription.findMany({
+      where: reportWhere(status),
+      orderBy: [...reportOrder(status).orderBy],
+      take: max + 1,
+      select: REPORT_FIELDS,
+    });
     const truncated = subs.length > max;
     return { rows: await this.withLastPayments(subs.slice(0, max)), truncated };
   }
@@ -124,18 +133,14 @@ export class SubscriptionReportRepository {
  * accounts and demo accounts left out; Finance's awaiting queue oldest first, everything else newest
  * first.
  */
-function reportQuery(status: SubscriptionStatus | undefined) {
-  const direction: Prisma.SortOrder = status === "pending_payment" ? "asc" : "desc";
-  return {
-    where: {
-      deletedAt: null,
-      ...(status ? { status } : {}),
-      account: { isDemo: false, deletedAt: null },
-    },
-    orderBy: [{ createdAt: direction }, { id: direction }],
-    select: REPORT_FIELDS,
-  } satisfies Prisma.SubscriptionFindManyArgs;
-}
+const reportWhere = (status: SubscriptionStatus | undefined): Prisma.SubscriptionWhereInput => ({
+  deletedAt: null,
+  ...(status ? { status } : {}),
+  account: { isDemo: false, deletedAt: null },
+});
+
+const reportOrder = (status: SubscriptionStatus | undefined) =>
+  status === "pending_payment" ? OLDEST_FIRST : NEWEST_FIRST;
 
 function toRow(
   sub: SelectedSubscription,

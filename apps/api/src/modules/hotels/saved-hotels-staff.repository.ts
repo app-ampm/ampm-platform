@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { SavedHotelStaffListQuery } from "@ampm/core";
 
+import { NEWEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { RecordScope } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -43,9 +44,9 @@ export class SavedHotelsStaffRepository {
 
   /**
    * Newest save first, optionally one client's list (`accountId`) or one hotel's savers (`hotelId`);
-   * cursor-paginated by saved-hotel id.
+   * read page by page.
    */
-  async list(
+  list(
     scope: RecordScope,
     query: SavedHotelStaffListQuery,
   ): Promise<{ rows: SavedHotelStaffRow[]; nextCursor: string | null }> {
@@ -56,15 +57,12 @@ export class SavedHotelsStaffRepository {
       account: { deletedAt: null, isDemo: scope.isDemo ?? false },
       hotel: { deletedAt: null },
     };
-    const saved = await this.prisma.savedHotel.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: query.limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: STAFF_SAVED_SELECT,
-    });
-    const hasMore = saved.length > query.limit;
-    const rows = hasMore ? saved.slice(0, query.limit) : saved;
-    return { rows, nextCursor: hasMore ? (rows.at(-1)?.id ?? null) : null };
+    return readPage(NEWEST_FIRST, query, ({ after, ...page }) =>
+      this.prisma.savedHotel.findMany({
+        where: { AND: [where, after] },
+        ...page,
+        select: STAFF_SAVED_SELECT,
+      }),
+    );
   }
 }

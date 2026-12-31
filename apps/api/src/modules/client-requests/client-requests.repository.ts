@@ -1,7 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import type { ClientRequestCounts, ClientRequestListQuery, ClientRequestState } from "@ampm/core";
+import {
+  clientRequestStatus,
+  type ClientRequestCounts,
+  type ClientRequestListQuery,
+} from "@ampm/core";
 import type { RequestPeople } from "@ampm/policy";
 
+import { byId, byMoment, byWord, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
 import type { ClientRequestStatus, Prisma } from "../../generated/prisma/client.js";
@@ -85,11 +90,11 @@ export const peopleOf = (row: RequestRow): RequestPeople => ({
   assigneeId: row.assignedUserId,
 });
 
+const STATUSES = clientRequestStatus.options;
+/** The latest change first. */
+export const LATEST_CHANGE = thenBy(byMoment("statusSince", "desc"), byId("desc"));
 /** Open: those that wait for the family first, then what is being checked, then what was just sent. */
-function order(state: ClientRequestState): Prisma.ClientRequestOrderByWithRelationInput[] {
-  const newest = [{ statusSince: "desc" }, { id: "desc" }] as const;
-  return state === "open" ? [{ status: "desc" }, ...newest] : [...newest];
-}
+const FAMILY_FIRST = thenBy(byWord("status", STATUSES, "desc"), LATEST_CHANGE);
 
 /**
  * Queries on `client_requests`. Every read takes the scope its service worked out for the caller, and every
@@ -99,25 +104,19 @@ function order(state: ClientRequestState): Prisma.ClientRequestOrderByWithRelati
 export class ClientRequestsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(
+  list(
     scope: Prisma.ClientRequestWhereInput,
-    { state, projectId, cursor, limit }: ClientRequestListQuery,
+    { state, projectId, ...query }: ClientRequestListQuery,
   ): Promise<{ rows: RequestRow[]; nextCursor: string | null }> {
-    const found = await this.prisma.clientRequest.findMany({
-      where: {
-        AND: [
-          scope,
-          { status: state === "open" ? { in: OPEN_REQUEST } : { notIn: OPEN_REQUEST } },
-          projectId ? { projectId } : {},
-        ],
-      },
-      orderBy: order(state),
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: REQUEST_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    const order = state === "open" ? FAMILY_FIRST : LATEST_CHANGE;
+    const status = state === "open" ? { in: OPEN_REQUEST } : { notIn: OPEN_REQUEST };
+    return readPage(order, query, ({ after, ...page }) =>
+      this.prisma.clientRequest.findMany({
+        where: { AND: [scope, { status }, projectId ? { projectId } : {}, after] },
+        ...page,
+        select: REQUEST_SELECT,
+      }),
+    );
   }
 
   /** One request the caller's scope reaches; null is the 404 of one that is not there. */

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { NEWEST_FIRST, readPage } from "../../../db/list-page.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import {
   Prisma,
@@ -201,15 +202,16 @@ export class PaymentsRepository {
       where.relatedType = "subscription";
       where.relatedId = filters.subscriptionId;
     }
-    const payments = await this.prisma.payment.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: PAYMENT_FIELDS,
-    });
-    const hasMore = payments.length > limit;
-    const rows = (hasMore ? payments.slice(0, limit) : payments).map(toRow);
-    return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+    const { rows, nextCursor } = await readPage(
+      NEWEST_FIRST,
+      { limit, cursor },
+      ({ after, ...page }) =>
+        this.prisma.payment.findMany({
+          where: { AND: [where, after] },
+          ...page,
+          select: PAYMENT_FIELDS,
+        }),
+    );
+    return { rows: rows.map(toRow), nextCursor };
   }
 }

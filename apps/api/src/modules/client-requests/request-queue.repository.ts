@@ -1,9 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import type { StaffClientRequestListQuery, StaffRequestView } from "@ampm/core";
+import {
+  clientRequestStatus,
+  type StaffClientRequestListQuery,
+  type StaffRequestView,
+} from "@ampm/core";
 
+import { byId, byMoment, byWord, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { ClientRequestStatus, Prisma } from "../../generated/prisma/client.js";
-import { REQUEST_SELECT, type RequestRow } from "./client-requests.repository.js";
+import { LATEST_CHANGE, REQUEST_SELECT, type RequestRow } from "./client-requests.repository.js";
 
 type Where = Prisma.ClientRequestWhereInput;
 
@@ -36,10 +41,10 @@ function matching(search: string | undefined): Where {
 }
 
 /** What waits comes by where it stands, then the longest waiting first; what is settled, the latest first. */
-const orderOf = (view: StaffRequestView): Prisma.ClientRequestOrderByWithRelationInput[] =>
-  view === "settled"
-    ? [{ statusSince: "desc" }, { id: "desc" }]
-    : [{ status: "asc" }, { statusSince: "asc" }, { id: "asc" }];
+const LONGEST_WAITING = thenBy(
+  byWord("status", clientRequestStatus.options, "asc"),
+  thenBy(byMoment("statusSince", "asc"), byId("asc")),
+);
 
 /** How many requests of a scope stand in each status, and how many of those one person has. */
 export interface QueueCounts {
@@ -52,21 +57,20 @@ export interface QueueCounts {
 export class RequestQueueRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(
+  list(
     scope: Where,
     userId: string,
-    { view, projectId, search, cursor, limit }: StaffClientRequestListQuery,
+    { view, projectId, search, ...query }: StaffClientRequestListQuery,
   ): Promise<{ rows: RequestRow[]; nextCursor: string | null }> {
     const inWedding = projectId === undefined ? {} : { projectId };
-    const found = await this.prisma.clientRequest.findMany({
-      where: { AND: [scope, viewWhere(view, userId), inWedding, matching(search)] },
-      orderBy: orderOf(view),
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      select: REQUEST_SELECT,
-    });
-    const rows = found.slice(0, limit);
-    return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
+    const order = view === "settled" ? LATEST_CHANGE : LONGEST_WAITING;
+    return readPage(order, query, ({ after, ...page }) =>
+      this.prisma.clientRequest.findMany({
+        where: { AND: [scope, viewWhere(view, userId), inWedding, matching(search), after] },
+        ...page,
+        select: REQUEST_SELECT,
+      }),
+    );
   }
 
   async counts(scope: Where, userId: string, projectId?: string): Promise<QueueCounts> {

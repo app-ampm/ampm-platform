@@ -268,5 +268,5 @@ export const vendorWedding = z
   .strict();
 export type VendorWedding = z.infer<typeof vendorWedding>;
 
-export const vendorWeddingQuery = cursorQuery.extend({ cursor: uuid.optional() });
+export const vendorWeddingQuery = cursorQuery;
 export type VendorWeddingQuery = z.infer<typeof vendorWeddingQuery>;

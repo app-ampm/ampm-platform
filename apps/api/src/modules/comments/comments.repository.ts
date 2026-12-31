@@ -71,12 +71,13 @@ export class CommentsRepository {
       entityId: subject.entityId,
       isInternal,
       deletedAt: null,
+      // An id says how old it is, so the page goes on after it, whether the comment still stands or not.
+      ...(query.cursor ? { id: { gt: query.cursor } } : {}),
     };
     const rows = await this.prisma.comment.findMany({
       where,
       orderBy: { id: "asc" },
       take: query.limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
       select: COMMENT_SELECT,
     });
     const hasMore = rows.length > query.limit;

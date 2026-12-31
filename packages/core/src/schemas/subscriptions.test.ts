@@ -26,9 +26,9 @@ describe("subscriptionCreateRequest", () => {
 });
 
 describe("subscriptionListQuery", () => {
-  it("validates the cursor as a UUID, so a malformed cursor is a 400 at the edge, not a 500", () => {
-    expect(subscriptionListQuery.safeParse({ cursor: "not-a-uuid" }).success).toBe(false);
-    expect(subscriptionListQuery.safeParse({ cursor: ID }).success).toBe(true);
+  it("takes the cursor of the page before as it came: what it holds is the server's to read", () => {
+    expect(subscriptionListQuery.safeParse({ cursor: "" }).success).toBe(false);
+    expect(subscriptionListQuery.safeParse({ cursor: "WyJMYWtlIl0" }).success).toBe(true);
     expect(subscriptionListQuery.safeParse({}).success).toBe(true);
   });
 });

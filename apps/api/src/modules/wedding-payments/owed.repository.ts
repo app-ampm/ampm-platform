@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { DUE_SOON_DAYS, indiaDate, type PaymentsListQuery, type PaymentsView } from "@ampm/core";
 
 import type { DaySpan } from "../../calendar/calendar-ask.js";
+import { byDay, byId, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -74,18 +75,13 @@ function daysOf(view: Exclude<PaymentsView, "paid">, now: Date): Prisma.DateTime
   return view === "soon" ? { gte: today, lte: soon } : { gt: soon };
 }
 
-const SOONEST = [{ dueDate: { sort: "asc", nulls: "last" } }, { id: "asc" }] as const;
-const LATEST = [{ dueDate: { sort: "desc", nulls: "last" } }, { id: "desc" }] as const;
-
-const pageOf = <T extends { readonly id: string }>(found: T[], limit: number) => {
-  const rows = found.slice(0, limit);
-  return { rows, nextCursor: found.length > limit ? (rows.at(-1)?.id ?? null) : null };
-};
-
-const paged = ({ cursor, limit }: PaymentsListQuery) => ({
-  take: limit + 1,
-  ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-});
+/** Those without a day stand last, either way. */
+const LAST = { nulls: "last" } as const;
+const SOONEST = thenBy(byDay("dueDate", "asc", LAST), byId("asc"));
+const LATEST = thenBy(byDay("dueDate", "desc", LAST), byId("desc"));
+/** A bill always has a day. */
+const SOONEST_BILL = thenBy(byDay("dueDate", "asc"), byId("asc"));
+const LATEST_BILL = thenBy(byDay("dueDate", "desc"), byId("asc"));
 
 /** The milestones of one view; what has no day yet is due some later day. */
 function milestonesIn(view: PaymentsView, now: Date): Prisma.PaymentMilestoneWhereInput {
@@ -105,26 +101,26 @@ function billsIn(view: PaymentsView, now: Date): Prisma.InvoiceWhereInput {
 export class OwedRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async milestones(scope: Prisma.PaymentMilestoneWhereInput, query: PaymentsListQuery, now: Date) {
-    const { view, limit } = query;
-    const found = await this.prisma.paymentMilestone.findMany({
-      where: { AND: [scope, milestonesIn(view, now)] },
-      orderBy: view === "paid" ? [...LATEST] : [...SOONEST],
-      ...paged(query),
-      select: MILESTONE_SELECT,
-    });
-    return pageOf(found, limit);
+  milestones(scope: Prisma.PaymentMilestoneWhereInput, query: PaymentsListQuery, now: Date) {
+    const { view } = query;
+    return readPage(view === "paid" ? LATEST : SOONEST, query, ({ after, ...page }) =>
+      this.prisma.paymentMilestone.findMany({
+        where: { AND: [scope, milestonesIn(view, now), after] },
+        ...page,
+        select: MILESTONE_SELECT,
+      }),
+    );
   }
 
-  async bills(scope: Prisma.InvoiceWhereInput, query: PaymentsListQuery, now: Date) {
-    const { view, limit } = query;
-    const found = await this.prisma.invoice.findMany({
-      where: { AND: [scope, billsIn(view, now)] },
-      orderBy: [{ dueDate: view === "paid" ? "desc" : "asc" }, { id: "asc" }],
-      ...paged(query),
-      select: BILL_SELECT,
-    });
-    return pageOf(found, limit);
+  bills(scope: Prisma.InvoiceWhereInput, query: PaymentsListQuery, now: Date) {
+    const { view } = query;
+    return readPage(view === "paid" ? LATEST_BILL : SOONEST_BILL, query, ({ after, ...page }) =>
+      this.prisma.invoice.findMany({
+        where: { AND: [scope, billsIn(view, now), after] },
+        ...page,
+        select: BILL_SELECT,
+      }),
+    );
   }
 
   /** What the families of these weddings have not paid by its day, the longest late first. */
@@ -135,7 +131,7 @@ export class OwedRepository {
   ): Promise<LateMilestoneRow[]> {
     const rows = await this.prisma.paymentMilestone.findMany({
       where: { AND: [scope, milestonesIn("late", now), { projectId: { in: [...projectIds] } }] },
-      orderBy: [...SOONEST],
+      orderBy: [...SOONEST.orderBy],
       select: {
         id: true,
         projectId: true,
@@ -160,7 +156,7 @@ export class OwedRepository {
         status: { in: ["pending", "invoiced"] },
         dueDate: { gte: storedDay(from), lte: storedDay(to) },
       },
-      orderBy: [...SOONEST],
+      orderBy: [...SOONEST.orderBy],
       select: { id: true, projectId: true, name: true, dueDate: true },
     });
     return rows.flatMap(({ dueDate, ...row }) => (dueDate === null ? [] : [{ ...row, dueDate }]));

@@ -255,7 +255,6 @@ export type ApprovalListState = z.infer<typeof approvalListState>;
 
 export const approvalListQuery = cursorQuery
   .extend({
-    cursor: uuid.optional(),
     state: approvalListState.optional(),
     projectId: uuid.optional(),
     recordType: approvalRecordType.optional(),

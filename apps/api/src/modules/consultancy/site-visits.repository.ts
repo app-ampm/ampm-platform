@@ -1,9 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import type { SiteVisitListQuery } from "@ampm/core";
 
+import { byId, byMoment, readPage, thenBy } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma, type SiteVisitStatus } from "../../generated/prisma/client.js";
 import type { ReminderDue, ReminderWindow } from "./client-reminders.window.js";
+
+const LATEST_VISIT = thenBy(byMoment("scheduledAt", "desc"), byId("desc"));
 
 const SITE_VISIT_SELECT = {
   id: true,
@@ -192,23 +195,16 @@ export class SiteVisitsRepository {
     return where;
   }
 
-  private async page(
+  private page(
     where: Prisma.SiteVisitWhereInput,
     query: SiteVisitListQuery,
   ): Promise<{ rows: SiteVisitRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const rows = await this.prisma.siteVisit.findMany({
-      where: { ...where, deletedAt: null },
-      orderBy: [{ scheduledAt: "desc" }, { id: "desc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: SITE_VISIT_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const pageRows = hasMore ? rows.slice(0, limit) : rows;
-    return {
-      rows: pageRows,
-      nextCursor: hasMore ? (pageRows[pageRows.length - 1]?.id ?? null) : null,
-    };
+    return readPage(LATEST_VISIT, query, ({ after, ...page }) =>
+      this.prisma.siteVisit.findMany({
+        where: { AND: [{ ...where, deletedAt: null }, after] },
+        ...page,
+        select: SITE_VISIT_SELECT,
+      }),
+    );
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { CLIENT_BOOKING_STEPS, type BookingMilestoneListQuery } from "@ampm/core";
 
+import { OLDEST_FIRST, readPage } from "../../db/list-page.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import {
   Prisma,
@@ -254,23 +255,16 @@ export class BookingMilestonesRepository {
     return where;
   }
 
-  private async page(
+  private page(
     where: Prisma.BookingMilestoneWhereInput,
     query: BookingMilestoneListQuery,
   ): Promise<{ rows: BookingMilestoneRow[]; nextCursor: string | null }> {
-    const limit = query.limit;
-    const rows = await this.prisma.bookingMilestone.findMany({
-      where: { ...where, deletedAt: null },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: limit + 1,
-      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
-      select: MILESTONE_SELECT,
-    });
-    const hasMore = rows.length > limit;
-    const pageRows = hasMore ? rows.slice(0, limit) : rows;
-    return {
-      rows: pageRows,
-      nextCursor: hasMore ? (pageRows[pageRows.length - 1]?.id ?? null) : null,
-    };
+    return readPage(OLDEST_FIRST, query, ({ after, ...page }) =>
+      this.prisma.bookingMilestone.findMany({
+        where: { AND: [{ ...where, deletedAt: null }, after] },
+        ...page,
+        select: MILESTONE_SELECT,
+      }),
+    );
   }
 }
