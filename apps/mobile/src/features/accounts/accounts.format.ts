@@ -1,10 +1,16 @@
 import {
+  capitalised,
+  clientAmount,
   coupleSubtitle,
+  formatAmount,
   formatDay,
+  formatNearDay,
   type ActivationSource,
   type ClientAccountStatus,
   type ManualPaymentRequest,
+  type PlanPublicView,
   type SubscriptionStatus,
+  type SubscriptionView,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
@@ -49,6 +55,17 @@ export function accountStatusTone(status: ClientAccountStatus): StatusTone {
   return ACCOUNT_STATUS_TONE[status];
 }
 
+/** How something stands, for the end of its row (`StandingWords`). */
+export interface Standing {
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
+/** How a client stands, in the lists. */
+export function accountStanding(status: ClientAccountStatus): Standing {
+  return { label: accountStatusLabel(status), tone: accountStatusTone(status) };
+}
+
 const SUBSCRIPTION_STATUS_LABEL: Record<SubscriptionStatus, string> = {
   trial: "Trial",
   pending_payment: "Not paid yet",
@@ -82,12 +99,57 @@ export function activationSourceLabel(source: ActivationSource | null): string {
   return "Not activated yet";
 }
 
-/** The account's creation day, set as data ("3 Nov 2026"), for a list row's meta line. */
-export function accountCreatedLabel(createdAt: string): string {
-  return `Added ${accountDay(createdAt)}`;
+/** What a plan costs, from the plan the API sends; null while the plans are not there. */
+function planPriceLabel(plan: PlanPublicView | undefined): string | null {
+  return plan ? formatAmount(clientAmount(plan.price.minor)) : null;
 }
 
-/** A day set as data ("3 Nov 2026"), for a table cell or a detail row. */
+/**
+ * The line under a client's plan (AClient's "What she has with us"): its price, since when it runs or when it was
+ * ordered, and how it was paid.
+ *
+ * @example
+ * planLine(subscription, plan); // "₹50,000, from 9 December 2026, paid online"
+ */
+export function planLine(
+  subscription: Pick<SubscriptionView, "status" | "startsAt" | "createdAt" | "activationSource">,
+  plan: PlanPublicView | undefined,
+): string {
+  const { startsAt, createdAt, activationSource } = subscription;
+  // Nothing to say while nobody has paid: that an order waits stands at the end of its row.
+  const isPaid = activationSource !== null && subscription.status !== "pending_payment";
+  const parts = [
+    planPriceLabel(plan),
+    startsAt ? `from ${formatDay(startsAt)}` : `ordered ${formatDay(createdAt)}`,
+    isPaid ? lowerFirst(activationSourceLabel(activationSource)) : null,
+  ];
+  return capitalised(parts.filter((part): part is string => part !== null).join(", "));
+}
+
+/**
+ * "Ends 8 January" while a plan runs, in gold once it ends soon; else what it is: "Not paid yet", "Ended".
+ *
+ * @example
+ * planStanding({ status: "expiring", endsAt }, new Date()); // { label: "Ends 8 January", tone: "danger" }
+ */
+export function planStanding(
+  { status, endsAt }: Pick<SubscriptionView, "status" | "endsAt">,
+  now: Date,
+): Standing {
+  const isEnding = status === "expiring";
+  if (endsAt && (isEnding || status === "active" || status === "trial")) {
+    return { label: `Ends ${formatNearDay(endsAt, now)}`, tone: isEnding ? "danger" : "info" };
+  }
+  const isOpenOrder = isEnding || status === "pending_payment";
+  return {
+    label: subscriptionStatusLabel(status),
+    tone: isOpenOrder ? "danger" : subscriptionStatusTone(status),
+  };
+}
+
+const lowerFirst = (words: string): string => words.charAt(0).toLowerCase() + words.slice(1);
+
+/** A day in full ("3 November 2026"), for a table cell or a detail row. */
 export function accountDay(iso: string): string {
   return formatDay(iso);
 }
@@ -103,8 +165,8 @@ function accountTypeLabel(isDemo: boolean): string {
 }
 
 /**
- * The line under a client's name (Admin-Account): the couple when the title is not already theirs, and
- * since when they are a client, or a demo: "Priya & Arjun, client since 1 Nov 2026".
+ * The line under a client's name (AClient): the couple when the title is not already theirs, and
+ * since when they are a client, or a demo: "Priya & Arjun, client since 1 November 2026".
  */
 export function accountFactsLine(account: {
   readonly isDemo: boolean;
@@ -114,7 +176,7 @@ export function accountFactsLine(account: {
 }): string {
   const couple = coupleSubtitle(account);
   const since = `${accountTypeLabel(account.isDemo)} since ${accountDay(account.createdAt)}`;
-  return couple ? `${couple}, ${since}` : `${since.charAt(0).toUpperCase()}${since.slice(1)}`;
+  return couple ? `${couple}, ${since}` : capitalised(since);
 }
 
 /** What Convert and a granted demo record for the person themselves, when nobody named a relation. */

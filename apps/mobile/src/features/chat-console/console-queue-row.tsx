@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { ConversationView } from "@ampm/core";
-import { Avatar, Badge, Card, StatusChip, Text, type PageLink } from "@ampm/ui";
+import { Avatar, ListItem, Text, type PageLink } from "@ampm/ui";
 
 import { isOverdue, ownerLabel, rowMessage, rowTime, settledLabel } from "./console.format";
 
@@ -10,39 +10,20 @@ export interface ConsoleQueueRowProps {
   readonly now: Date;
   /** After how many minutes with nobody on it a wait is late. */
   readonly alertMinutes: number;
-  /** On paper: the open conversation at a desk, the longest wait on a phone. */
-  readonly isRaised: boolean;
-  readonly isOpen: boolean;
+  /** Whether it is the one open beside the queue; undefined where the queue is the page. */
+  readonly isOpen: boolean | undefined;
   readonly linkTo: (id: string) => PageLink;
 }
 
-/** What it is about, where it stands and who has it; only a chat nobody has taken is in gold. */
-function RowChips({ conversation }: { readonly conversation: ConversationView }) {
-  const settled = settledLabel(conversation);
-  const isFree = conversation.assignee === null && conversation.status !== "closed";
-  return (
-    <View className="flex-row flex-wrap items-center gap-1.5 pt-1">
-      <StatusChip label={conversation.subject} tone="info" size="sm" className="max-w-full" />
-      {settled ? <StatusChip label={settled} tone="info" size="sm" /> : null}
-      <StatusChip
-        label={ownerLabel(conversation)}
-        tone={isFree ? "danger" : "info"}
-        icon={null}
-        size="sm"
-      />
-      {conversation.unreadCount > 0 ? <Badge count={conversation.unreadCount} /> : null}
-    </View>
-  );
-}
+const isWaiting = ({ status }: ConversationView): boolean => status === "open";
 
 /** Everything the row shows, as one sentence for a screen reader. */
 function spoken({ conversation, now, alertMinutes, isOpen }: ConsoleQueueRowProps): string {
   const { unreadCount } = conversation;
-  const isWaiting = conversation.status === "open";
   return [
     conversation.accountName,
     conversation.subject,
-    isWaiting ? `Waiting ${rowTime(conversation, now)}` : settledLabel(conversation),
+    isWaiting(conversation) ? `Waiting ${rowTime(conversation, now)}` : settledLabel(conversation),
     isOverdue(conversation, now, alertMinutes) ? "Late" : null,
     ownerLabel(conversation),
     unreadCount > 0 ? `${unreadCount} unread` : null,
@@ -53,38 +34,57 @@ function spoken({ conversation, now, alertMinutes, isOpen }: ConsoleQueueRowProp
     .join(". ");
 }
 
-/**
- * One chat of the inbox's queue (Admin-Inbox, Team-Inbox): the client, how long they have waited, what
- * they last said, and who has taken it. A wait that is late is in the alert colour beside "No owner".
- */
-export function ConsoleQueueRow(props: ConsoleQueueRowProps) {
-  const { conversation, now, alertMinutes, isRaised, linkTo } = props;
+/** What it is about, whose turn it is once it is not AMPM's, and who has it: "Booking a visit. No owner". */
+function aboutLine(conversation: ConversationView): string {
+  const settled = settledLabel(conversation);
+  return [conversation.subject, settled, ownerLabel(conversation)].filter(Boolean).join(". ");
+}
+
+/** How long they have waited, in gold while they wait, and that it is late; else when it last moved. */
+function RowWait({ conversation, now, alertMinutes }: ConsoleQueueRowProps) {
   const isLate = isOverdue(conversation, now, alertMinutes);
   return (
-    <Card
-      tone={isRaised ? "paper" : "night"}
-      selected={props.isOpen}
-      padding="none"
-      {...linkTo(conversation.id)}
-      accessibilityLabel={spoken(props)}
-      className="flex-row gap-3 rounded-xl px-3.5 py-3 md:rounded-lg md:p-3"
-      testID={`console-row-${conversation.id}`}
-    >
-      <Avatar name={conversation.accountName} tone="highlight" />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <View className="flex-row items-baseline gap-2">
-          <Text weight="extrabold" numberOfLines={1} className="flex-1">
-            {conversation.accountName}
-          </Text>
-          <Text weight="extrabold" tone={isLate ? "alert" : "muted"} className="text-sm">
-            {rowTime(conversation, now)}
-          </Text>
-        </View>
-        <Text tone="muted" numberOfLines={2} className="text-md">
-          {rowMessage(conversation)}
+    <View className="items-end gap-2">
+      <Text tone={isWaiting(conversation) ? "accent" : "muted"} className="text-xs tabular-nums">
+        {rowTime(conversation, now)}
+      </Text>
+      {isLate ? (
+        <Text weight="semibold" tone="accent" className="text-xs">
+          Late
         </Text>
-        <RowChips conversation={conversation} />
-      </View>
-    </Card>
+      ) : null}
+      {!isLate && conversation.unreadCount > 0 ? (
+        <View className="h-2 w-2 rounded-full bg-brand" testID="unread-dot" />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * One chat of the queue (AConsole): the client, what they last said, what it is about and who has it, and at the end how
+ * long they have waited.
+ */
+export function ConsoleQueueRow(props: ConsoleQueueRowProps) {
+  const { conversation, isOpen, linkTo } = props;
+  const isBeside = isOpen !== undefined;
+  return (
+    <ListItem
+      tone="plain"
+      leading={<Avatar name={conversation.accountName} tone="line" />}
+      title={conversation.accountName}
+      subtitle={rowMessage(conversation)}
+      subtitleLines={2}
+      footer={
+        <Text tone="muted" className="text-xs">
+          {aboutLine(conversation)}
+        </Text>
+      }
+      trailing={<RowWait {...props} />}
+      {...linkTo(conversation.id)}
+      aria-current={isOpen ? "page" : undefined}
+      accessibilityLabel={spoken(props)}
+      className={isBeside ? (isOpen ? "bg-surface-inset px-3.5" : "px-3.5") : undefined}
+      testID={`console-row-${conversation.id}`}
+    />
   );
 }

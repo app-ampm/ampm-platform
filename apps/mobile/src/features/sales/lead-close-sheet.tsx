@@ -66,7 +66,7 @@ export function LeadCloseSheet({ leadId, onClose }: LeadCloseSheetProps) {
     <Sheet
       open={leadId !== null}
       onClose={onClose}
-      title="Close lead"
+      title="Close the lead"
       testID="lead-close-sheet"
       footer={
         <Button
@@ -76,7 +76,7 @@ export function LeadCloseSheet({ leadId, onClose }: LeadCloseSheetProps) {
           onPress={submit}
           testID="lead-close-submit"
         >
-          Close lead
+          Close the lead
         </Button>
       }
     >

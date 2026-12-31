@@ -2,16 +2,16 @@ import type { ReactNode } from "react";
 
 import { useLeads, useStaffAccess, type CursorListResult } from "@ampm/api-client";
 import type { LeadStatus, LeadView } from "@ampm/core";
-import { LoadMore, Screen, Stack, useLayoutAt, type PageLink } from "@ampm/ui";
+import { Button, LoadMore, Screen, Stack, useLayoutAt, type PageLink } from "@ampm/ui";
 
 import { TeamListHeader } from "@/components/team-list-header";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { LeadBulkAssignBar } from "./lead-bulk-assign-bar";
 import { activeFilterCount, leadListFilters, OWNER_ANY } from "./lead-filters";
-import { inOrderOfNeed, shownLeads } from "./lead-order";
+import { inOrderOfNeed, leadsToCallFirst, shownLeads } from "./lead-order";
 import { useMyUserId } from "./lead-pickers";
-import { pipelineSummary } from "./lead-signals";
+import { leadToStartWith, pipelineSummary } from "./lead-signals";
 import { countStages, useSetStage } from "./lead-stage";
 import { LeadsBoard } from "./leads-board";
 import { LEAD_CREATE, openLeadsTitle } from "./leads-header";
@@ -19,7 +19,13 @@ import { LeadsList, type LeadSelection } from "./leads-list";
 import { LeadsPhonePage } from "./leads-phone-page";
 import { LeadsStates, type EmptyReason } from "./leads-states";
 import { LeadsTable } from "./leads-table";
-import { LeadsFiltersButton, LeadsFilters, leadSearch, LeadsTools } from "./leads-tools";
+import {
+  BoardSwitch,
+  LeadsFiltersButton,
+  LeadsFilters,
+  leadSearch,
+  LeadsTools,
+} from "./leads-tools";
 import { NewLeadSheet } from "./new-lead-sheet";
 import { usePipelineState, type PipelineState } from "./use-pipeline-state";
 
@@ -64,32 +70,60 @@ function emptyReason(
   return every.items.length > 0 ? "all_closed" : "none";
 }
 
-function LeadsTop({
-  every,
-  state,
-}: {
+interface LeadsTopProps {
   readonly every: CursorListResult<LeadView>;
   readonly state: PipelineState;
-}) {
+  /** Whether something on the page asks to be pressed first: a lead to start with, or the bar that assigns. */
+  readonly isQuiet: boolean;
+}
+
+/** The way to a new lead, for whoever may add one: gold, unless something else on the page is. */
+function NewLeadButton({ state, isQuiet }: Omit<LeadsTopProps, "every">) {
   const isWide = useLayoutAt("md");
-  const canCreate = useStaffAccess().holds(LEAD_CREATE);
+  if (!useStaffAccess().holds(LEAD_CREATE)) return null;
+  const press = { onPress: () => state.setAdding(true), testID: "leads-new-lead" };
+  if (!isWide) {
+    return (
+      <Button
+        variant={isQuiet ? "night" : "primary"}
+        size="sm"
+        icon="plus"
+        accessibilityLabel="New lead"
+        {...press}
+      />
+    );
+  }
+  return (
+    <Button variant={isQuiet ? "secondary" : "primary"} {...press}>
+      New lead
+    </Button>
+  );
+}
+
+function LeadsTop({ every, state, isQuiet }: LeadsTopProps) {
+  const isWide = useLayoutAt("md");
   return (
     <TeamListHeader
       title={openLeadsTitle(every, isWide)}
       subtitle={every.isPending ? undefined : pipelineSummary(every.items, Date.now())}
       search={leadSearch(state)}
-      add={
-        canCreate
-          ? {
-              label: "New lead",
-              press: { onPress: () => state.setAdding(true) },
-              testID: "leads-new-lead",
-            }
-          : undefined
+      actions={
+        <>
+          {isWide ? <BoardSwitch state={state} /> : <LeadsFiltersButton state={state} isPhone />}
+          <NewLeadButton state={state} isQuiet={isQuiet} />
+        </>
       }
-      actions={isWide ? undefined : <LeadsFiltersButton state={state} isPhone />}
     />
   );
+}
+
+/** Whether the page shows a lead to start with on ivory: under the board, and first on a phone. */
+function useHasFirst({ every, leads }: StageLeads, state: PipelineState, stage?: LeadStatus) {
+  const isWide = useLayoutAt("md");
+  if (state.selecting) return false;
+  const now = Date.now();
+  if (isWide) return state.view === "board" && leadToStartWith(leads.items, now) !== null;
+  return !stage && leadsToCallFirst(every.items, now).length > 0;
 }
 
 interface LeadsShownProps {
@@ -177,7 +211,7 @@ export interface LeadsPageProps {
 
 /**
  * The leads in the team's new look (D-358): whoever needs something first. At a desk one row of tools over a table, and
- * the board of stages a press away; on a phone the few to call, how far everyone is, and the rest.
+ * the board of stages a press away; on a phone the stages as chips, the few to call, and the rest.
  *
  *   <LeadsPage tabBar={<AppTabBar />} stage={parseStage(status)} />
  */
@@ -188,8 +222,13 @@ export function LeadsPage({ tabBar, stage }: LeadsPageProps) {
   const found = useStageLeads(state, stage);
   const { every } = found;
   const isAllHere = !every.isPending && !every.isError && !every.hasMore;
+  const hasFirst = useHasFirst(found, state, stage);
   return (
-    <Screen width="wide" tabBar={tabBar} header={<LeadsTop every={every} state={state} />}>
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<LeadsTop every={every} state={state} isQuiet={hasFirst || state.selecting} />}
+    >
       <Stack gap={5}>
         {isWide ? (
           <LeadsTools

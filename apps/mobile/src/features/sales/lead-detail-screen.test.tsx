@@ -61,20 +61,32 @@ describe("LeadDetailScreen", () => {
   it("shows the loading skeleton under a header that can go back", async () => {
     await renderDetail(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("lead-loading")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText("Back"));
+    await fireEvent.press(screen.getByRole("button", { name: "Leads" }));
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it("heads the lead with who, where and when, the ways to reach them and the invitation", async () => {
+  it("heads the lead with who, how far they are, when they came and the ways to reach them", async () => {
     await renderDetail(detailFetch(leadFixture()));
     const header = within(await screen.findByTestId("lead-header"));
     expect(await header.findByText("Rohit Malhotra")).toBeOnTheScreen();
-    expect(
-      header.getByText("Udaipur or Goa, 12 to 14 December 2027, about 250 guests"),
-    ).toBeOnTheScreen();
+    expect(header.getByText("New, came in 1 November")).toBeOnTheScreen();
     expect(header.getByTestId("lead-contact-call")).toBeOnTheScreen();
     expect(header.getByTestId("lead-contact-whatsapp")).toBeOnTheScreen();
-    expect(await header.findByTestId("lead-invite-open")).toBeOnTheScreen();
+    // What to do next has a card of its own, with the invitation on it.
+    expect(header.queryByTestId("lead-invite-open")).toBeNull();
+    const next = within(await screen.findByTestId("lead-banner"));
+    expect(next.getByTestId("lead-invite-open")).toBeOnTheScreen();
+  });
+
+  it("says what they want: where, when, how many, and what brought them", async () => {
+    await renderDetail(detailFetch(leadFixture()));
+    const wishes = within(await screen.findByTestId("lead-wishes"));
+    expect(wishes.getByLabelText("Where: Udaipur or Goa")).toBeOnTheScreen();
+    expect(wishes.getByLabelText("When: 12 to 14 December 2027")).toBeOnTheScreen();
+    expect(wishes.getByLabelText("Guests: About 250")).toBeOnTheScreen();
+    expect(wishes.getByLabelText("Asked for: Lakeside venue for three functions.")).toBeTruthy();
+    expect(wishes.getByLabelText("Found us through: Instagram")).toBeOnTheScreen();
+    expect(wishes.getByLabelText("Came in: 1 November 2026")).toBeOnTheScreen();
   });
 
   it("marks the stage the lead is at", async () => {
@@ -85,16 +97,13 @@ describe("LeadDetailScreen", () => {
     expect(within(screen.getByTestId("lead-demo")).getByText("Offered")).toBeOnTheScreen();
   });
 
-  it("keeps the contact and what they asked for on their own card", async () => {
+  it("keeps who they are, and their demo, on panels of their own", async () => {
     await renderDetail(detailFetch(leadFixture()));
     const contact = within(await screen.findByTestId("lead-contact"));
     expect(contact.getByText("About Rohit")).toBeOnTheScreen();
     expect(contact.getByLabelText("Email: rohit@example.com")).toBeOnTheScreen();
     expect(contact.getByLabelText("Mobile: +91 99110 23344")).toBeOnTheScreen();
     expect(contact.getByLabelText("News from us: Said no")).toBeOnTheScreen();
-    expect(
-      contact.getByLabelText("Asked for: Lakeside venue for three functions."),
-    ).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("lead-demo")).getByText(/They asked for a demo\./),
     ).toBeTruthy();
@@ -159,11 +168,15 @@ describe("LeadDetailScreen", () => {
     );
     // The panel renders before its activities load: wait for the first one.
     const timeline = within(await screen.findByTestId("lead-activity"));
-    expect(await timeline.findByText("Call")).toBeOnTheScreen();
-    expect(timeline.getByText("2 Nov")).toBeOnTheScreen();
-    expect(timeline.getByText("Wedding in December 2027, about 250 guests.")).toBeOnTheScreen();
+    expect(
+      await timeline.findByText("Call. Wedding in December 2027, about 250 guests."),
+    ).toBeOnTheScreen();
+    expect(timeline.getByText("2 November, 11:30")).toBeOnTheScreen();
     expect(timeline.getByText("Note")).toBeOnTheScreen();
-    expect(timeline.getByText("Came to us through Instagram")).toBeOnTheScreen();
+    const last = timeline.getAllByRole("listitem").at(-1);
+    expect(last?.props.accessibilityLabel).toMatch(
+      /^3\. 1 November, .*Came to us through Instagram/,
+    );
   });
 
   it("adds a note and sends it to the server", async () => {
@@ -231,7 +244,7 @@ describe("LeadDetailScreen", () => {
   );
 
   it.each([
-    ["2026-12-19T05:00:00.000Z", "The call was due 19 Dec"],
+    ["2026-12-19T05:00:00.000Z", "The call was due 19 December"],
     ["2026-12-21T10:00:00.000Z", "Call Rohit today"],
   ])("puts a due call (%s) first, and opens the note it is answered with", async (due, title) => {
     const lead = leadFixture({
@@ -247,15 +260,17 @@ describe("LeadDetailScreen", () => {
     expect(await screen.findByTestId("lead-activity-sheet")).toBeOnTheScreen();
   });
 
-  it("shows no banner while an owned lead has nothing due", async () => {
+  it("says the call that is planned, with the invitation first", async () => {
     const lead = leadFixture({
       ownerUserId: STAFF_USER_ID,
       ownerName: "Sameer Sales",
       nextFollowUpAt: "2026-12-24T10:00:00.000Z",
     });
     await renderDetail(detailFetch(lead));
-    expect(await screen.findByTestId("lead-advance")).toBeOnTheScreen();
-    expect(screen.queryByTestId("lead-banner")).toBeNull();
+    const next = within(await screen.findByTestId("lead-banner"));
+    expect(next.getByText("Call Rohit on 24 December")).toBeOnTheScreen();
+    const [first] = next.getAllByRole("button");
+    expect(first).toHaveProp("testID", "lead-invite-open");
   });
 
   it("hides the working actions once a lead has joined", async () => {

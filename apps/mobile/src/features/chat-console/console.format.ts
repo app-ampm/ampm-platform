@@ -68,6 +68,14 @@ export function inboxTitle(waiting: number | null, isFloor = false): string {
   return isFloor ? `${waiting}+ waiting` : `${capitalised(countWord(waiting))} waiting`;
 }
 
+/** "Two are waiting for an answer", over the chats; nothing until it is known. */
+export function waitingLine(waiting: number | null, isFloor = false): string | null {
+  if (waiting === null) return null;
+  if (waiting === 0) return "Nobody’s waiting for an answer";
+  const count = isFloor ? `${waiting}+` : capitalised(countWord(waiting));
+  return `${count} ${waiting === 1 ? "is" : "are"} waiting for an answer`;
+}
+
 /** When a chat nobody has taken counts as late, from the console's settings. */
 export function lateRule(alertMinutes: number): string {
   const minutes = alertMinutes === 1 ? "a minute" : `${alertMinutes} minutes`;
@@ -78,6 +86,17 @@ export function lateRule(alertMinutes: number): string {
 export function rowTime(conversation: ConversationView, now: Date): string {
   const waited = waitingMinutes(conversation, now);
   return waited === null ? lastActivity(conversation, now) : waitLabel(waited);
+}
+
+const inFull = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
+
+/** "Waiting 12 minutes", over the open chat; nothing once the client waits for nobody. */
+export function waitingFor(conversation: ConversationView, now: Date): string | null {
+  const minutes = waitingMinutes(conversation, now);
+  if (minutes === null) return null;
+  if (minutes < 60) return `Waiting ${inFull(minutes, "minute")}`;
+  const hours = Math.floor(minutes / 60);
+  return `Waiting ${hours < 24 ? inFull(hours, "hour") : inFull(Math.floor(hours / 24), "day")}`;
 }
 
 /** What was said last; AMPM's own words say so. */

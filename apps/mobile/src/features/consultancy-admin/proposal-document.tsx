@@ -1,3 +1,5 @@
+import { View } from "react-native";
+
 import {
   useAttachProposalDocument,
   useProposalDocumentLink,
@@ -64,7 +66,7 @@ function AttachButton({ proposal }: ProposalProps) {
   const hasDocument = proposal.documentId !== null;
   return (
     <Button
-      variant={hasDocument ? "ghost" : "secondary"}
+      variant={hasDocument ? "link" : "secondary"}
       size="sm"
       icon="paperclip"
       loading={attach.pending}
@@ -110,6 +112,12 @@ export function StaffProposalThread({ proposal }: ProposalProps) {
   const canRead = useStaffAccess().holdsFor(THREAD_READ, { subjects: ["hotel"] });
   if (!canRead || proposal.status === "draft") return null;
   return (
-    <ProposalThread proposalId={proposal.id} side="staff" isOpen={isThreadOpen(proposal.status)} />
+    <View className="pt-4">
+      <ProposalThread
+        proposalId={proposal.id}
+        side="staff"
+        isOpen={isThreadOpen(proposal.status)}
+      />
+    </View>
   );
 }

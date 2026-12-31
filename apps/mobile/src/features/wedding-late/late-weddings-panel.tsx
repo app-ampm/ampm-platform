@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import { useLateWeddings } from "@ampm/api-client";
-import { Button, SectionError } from "@ampm/ui";
+import { Button, Section, SectionError } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { daysToGo, weddingHref } from "@/features/weddings/weddings.format";
 
 import { LateRow } from "./late-row";
@@ -31,8 +30,8 @@ export function LateWeddingsPanel() {
   const now = new Date();
   const shown = isShowingAll ? items : items.slice(0, SHOWN);
   return (
-    <Panel title={LATE_TITLE} className="gap-1" testID="dashboard-late">
-      <View>
+    <Section title={LATE_TITLE} testID="dashboard-late">
+      <RowList>
         {shown.map(({ wedding, ...parts }) => (
           <LateRow
             key={wedding.id}
@@ -43,7 +42,7 @@ export function LateWeddingsPanel() {
             testID={`late-wedding-${wedding.id}`}
           />
         ))}
-      </View>
+      </RowList>
       {shown.length < items.length ? (
         <Button
           variant="secondary"
@@ -54,6 +53,6 @@ export function LateWeddingsPanel() {
           {showAllWords(items)}
         </Button>
       ) : null}
-    </Panel>
+    </Section>
   );
 }

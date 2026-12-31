@@ -20,9 +20,9 @@ import { useSolePendingSubscription } from "./use-pending-subscription";
 
 function DetailLoading() {
   return (
-    <Stack gap={4.5} testID="account-detail-loading">
-      <Skeleton className="h-56 w-full rounded-3xl" />
-      <Skeleton className="h-40 w-full rounded-3xl" />
+    <Stack gap={6} testID="account-detail-loading">
+      <Skeleton className="h-56 w-full rounded-md" />
+      <Skeleton className="h-40 w-full rounded-md" />
     </Stack>
   );
 }
@@ -32,9 +32,10 @@ interface BodyProps {
   readonly account: UseQueryResult<AccountDetailView>;
   readonly permissions: AccountPermissions;
   readonly actions: AccountActions;
+  readonly isPaymentFirst: boolean;
 }
 
-function AccountDetailBody({ accountId, account, permissions, actions }: BodyProps) {
+function AccountDetailBody({ account, ...content }: BodyProps) {
   const goToSignIn = useGoToSignIn();
   if (account.isPending) return <DetailLoading />;
   if (account.isError) {
@@ -51,14 +52,7 @@ function AccountDetailBody({ accountId, account, permissions, actions }: BodyPro
       />
     );
   }
-  return (
-    <AccountDetailContent
-      accountId={accountId}
-      account={account.data}
-      permissions={permissions}
-      actions={actions}
-    />
-  );
+  return <AccountDetailContent account={account.data} {...content} />;
 }
 
 /**
@@ -139,6 +133,7 @@ export interface AccountDetailScreenProps {
 /** The hub's actions for the reader: each opens its sheet, or is undefined when the role may not. */
 function hubActions(
   sheets: HubSheets,
+  account: AccountDetailView | undefined,
   permissions: AccountPermissions,
   canRecordPayment: boolean,
 ): AccountActions {
@@ -148,12 +143,14 @@ function hubActions(
       ? (contact) => sheets.setContactTarget({ contact })
       : undefined,
     onAddContact: permissions.canAddContact ? () => sheets.setContactTarget({}) : undefined,
+    onEditDetails:
+      account && permissions.canEdit ? () => sheets.setEditingDetails(account) : undefined,
   };
 }
 
 /**
- * One client account (Admin-Account, TW-13): the header with Edit details, and Record payment while one
- * subscription waits, over everything the team keeps on the client. Sales and the Super Admin keep the
+ * One client account (AClient, TW-13): the header, with Record payment while one plan waits, over
+ * everything the team keeps on the client. Sales and the Super Admin keep the
  * details and contacts up to date (add, edit, invite, remove one without a sign-in); every reader sees
  * only what their role may, and the server decides the same way.
  *
@@ -165,8 +162,7 @@ export function AccountDetailScreen({ accountId, tabBar }: AccountDetailScreenPr
   const pendingSubscriptionId = useSolePendingSubscription(accountId);
   const permissions = useAccountPermissions();
   const sheets = useHubSheets();
-  const actions = hubActions(sheets, permissions, useCanRecordPayment());
-  const editDetails = account.data ? () => sheets.setEditingDetails(account.data) : undefined;
+  const actions = hubActions(sheets, account.data, permissions, useCanRecordPayment());
   return (
     <Screen
       width="wide"
@@ -176,7 +172,6 @@ export function AccountDetailScreen({ accountId, tabBar }: AccountDetailScreenPr
           account={account.data}
           pendingSubscriptionId={pendingSubscriptionId}
           onRecordPayment={actions.onRecordPayment}
-          onEditDetails={permissions.canEdit ? editDetails : undefined}
           onBack={back}
         />
       }
@@ -186,6 +181,7 @@ export function AccountDetailScreen({ accountId, tabBar }: AccountDetailScreenPr
         account={account}
         permissions={permissions}
         actions={actions}
+        isPaymentFirst={pendingSubscriptionId !== null && actions.onRecordPayment !== undefined}
       />
       <AccountHubSheets
         accountId={accountId}

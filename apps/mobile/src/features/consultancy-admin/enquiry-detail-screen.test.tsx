@@ -51,7 +51,7 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
   it("keeps the back button while the enquiry loads", async () => {
     await renderDetail(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("staff-enquiry-loading")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText("Back to enquiries"));
+    await fireEvent.press(screen.getByText("Hotel requests"));
     // To the queue's page, whether or not it is under this one (a desktop replaces it).
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
   });
@@ -61,7 +61,7 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
       <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} stage="proposal" />,
       () => new Promise<Response>(() => {}),
     );
-    await fireEvent.press(screen.getByLabelText("Back to enquiries"));
+    await fireEvent.press(screen.getByText("Hotel requests"));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries?stage=proposal");
   });
 
@@ -70,7 +70,7 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
       <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} assignee="me" />,
       () => new Promise<Response>(() => {}),
     );
-    await fireEvent.press(screen.getByLabelText("Back to enquiries"));
+    await fireEvent.press(screen.getByText("Hotel requests"));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries?assignee=me");
   });
 
@@ -79,17 +79,17 @@ describe("StaffEnquiryDetailScreen: heading and way back", () => {
       <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} stage="waiting" isFromInbox />,
       () => new Promise<Response>(() => {}),
     );
-    await fireEvent.press(screen.getByLabelText("Back to the inbox"));
+    await fireEvent.press(screen.getByText("Back to the inbox"));
     expect(mockDismissTo).toHaveBeenCalledWith("/inbox");
   });
 
-  it("heads the page with the hotel, who it is for and when, who holds it and where it stands", async () => {
+  it("heads the page with the client, their hotel and dates, who holds it and where it stands", async () => {
     setToday("2026-11-06T09:12:00.000Z");
     await renderDetail(enquiryFetch(detailFixture()));
     const heading = await screen.findByTestId("enquiry-heading");
-    expect(within(heading).getByRole("header")).toHaveTextContent("The Lake Pavilion");
+    expect(within(heading).getByRole("header")).toHaveTextContent("Ananya Sharma");
     expect(
-      within(heading).getByText("For Ananya Sharma, 12 to 14 February 2027, 300 guests"),
+      within(heading).getByText("The Lake Pavilion, 12 to 14 February 2027"),
     ).toBeOnTheScreen();
     expect(within(heading).getByText("Nobody on it yet")).toBeOnTheScreen();
     expect(

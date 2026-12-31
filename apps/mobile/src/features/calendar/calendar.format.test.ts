@@ -1,4 +1,6 @@
 import {
+  chipDetail,
+  chipTitle,
   daySpoken,
   dayTitle,
   entryDetail,
@@ -32,6 +34,19 @@ describe("the words of the calendar", () => {
       "Answer due, Décor",
       "Sangeet, Kapoor and Shah",
       "Kapoor and Shah",
+    ]);
+  });
+
+  it("has in a week what it is over when and whose it is", () => {
+    const chips = [...NOVEMBER, SHIFT].map((it) => [chipTitle(it), chipDetail(it, TODAY)]);
+    expect(chips).toEqual([
+      ["Count the chairs", "Late. Your task, Ananya & Kabir"],
+      ["Hotel visit, The Sharma wedding", "11:00, Raj Niwas Palace. Not confirmed yet"],
+      ["Deposit", "Payment due, Kapoor and Shah"],
+      ["Décor", "Answer due, Ananya & Kabir"],
+      ["Sangeet", "19:30, Kapoor and Shah"],
+      ["Kapoor and Shah", "A day of the wedding"],
+      ["Your shift, Sangeet", "16:00, Kapoor and Shah"],
     ]);
   });
 

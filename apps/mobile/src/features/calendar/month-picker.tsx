@@ -32,7 +32,7 @@ function Dots({ count, isChosen }: { readonly count: number; readonly isChosen: 
   );
 }
 
-/** One day: peacock once chosen, ringed when it is today. */
+/** One day: brown once chosen, ringed when it is today. */
 function PickerDay({ day, entries, today, isChosen, isOutside, onDay }: PickerDayProps) {
   const number = String(Number(day.slice(8)));
   if (isOutside) {

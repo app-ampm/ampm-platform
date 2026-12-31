@@ -208,9 +208,9 @@ describe("AppTabBar for staff", () => {
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
     // Home first, every staff member's dashboard (D-233), then who is waiting on AMPM. Hotels and
     // Finance don't fit beside them on a phone, so they are in More.
-    expect(labels).toEqual(["Home", "Inbox", "Enquiries", "Clients", "More"]);
+    expect(labels).toEqual(["Home", "Inbox", "Requests", "Clients", "More"]);
     expect(screen.getByRole("tab", { name: "Clients" })).toBeSelected();
-    await fireEvent.press(screen.getByRole("tab", { name: "Enquiries" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Requests" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
   });
 
@@ -239,7 +239,7 @@ describe("AppTabBar for staff", () => {
             }),
       );
     await renderBar("/home", me("staff", ["SM"]), counts);
-    expect(await screen.findByRole("tab", { name: "Enquiries, 7 waiting" })).toBeOnTheScreen();
+    expect(await screen.findByRole("tab", { name: "Requests, 7 waiting" })).toBeOnTheScreen();
     expect(await screen.findByRole("tab", { name: "Inbox, 3 waiting" })).toBeOnTheScreen();
   });
 

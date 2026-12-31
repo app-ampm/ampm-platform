@@ -1,69 +1,76 @@
 import { View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
-import { Photo, Avatar, Card, placePhoto, Stack, StatusChip, Text, type PageLink } from "@ampm/ui";
+import { Card, initialsOf, Row, Text, type PageLink } from "@ampm/ui";
 
+import { LeadNextLines } from "./lead-next-lines";
 import { leadCardLabel } from "./lead-signals";
-import { LeadSignalLines } from "./lead-signal-lines";
-import { leadPlan } from "./sales.format";
+import { isOpenLead, leadAge, leadCardLines } from "./sales.format";
 
 export interface LeadBoardCardProps extends PageLink {
   readonly lead: LeadView;
   /** The time due calls are measured against, in milliseconds: the board reads the clock once. */
   readonly now: number;
-  /** The lead to start with: gold, one on the board. */
+  /** The lead to start with, which stands under the board too: one step in, with a gold line. */
   readonly isFirst: boolean;
 }
 
-/** Gold for the one to start with, deep peacock for one who has joined, paper for the rest. */
-function toneOf(lead: LeadView, isFirst: boolean): "gold" | "peacock" | "paper" {
-  if (isFirst) return "gold";
-  return lead.status === "converted" ? "peacock" : "paper";
-}
-
-/** The place they have in mind, with who looks after the lead on its corner. */
-function CardPicture({ lead }: { readonly lead: LeadView }) {
+/** Who looks after the lead, by their initials; or, in gold, that an open one has nobody. */
+function Owner({ lead }: { readonly lead: LeadView }) {
+  if (lead.ownerName) {
+    return (
+      <Text weight="bold" tone="primary" className="text-xs">
+        {initialsOf(lead.ownerName)}
+      </Text>
+    );
+  }
   return (
-    <View className="h-18">
-      <Photo name={placePhoto(lead.destinationText)} className="h-full w-full" />
-      {/* Absolute: the owner sits on the picture's corner, as on the board. */}
-      <View className="absolute bottom-2 right-2">
-        {lead.ownerName ? (
-          <Avatar name={lead.ownerName} size="sm" tone="ink" />
-        ) : (
-          <StatusChip label="No owner" tone="danger" icon={null} size="sm" />
-        )}
-      </View>
-    </View>
+    <Text
+      weight="bold"
+      tone={isOpenLead(lead.status) ? "accent" : "muted"}
+      className="shrink-0 text-xs"
+    >
+      No owner
+    </Text>
   );
 }
 
 /**
- * One lead in a stage's column (Admin-Leads): the place as a picture with its owner on the corner, the
- * name, where, when and how many, and what is next or late.
+ * One lead in a stage's column (ALeads): the name, where, when and how many, what is next or late, and at the foot
+ * where they come from, how long ago, and who looks after them.
  *
  *   <LeadBoardCard lead={lead} now={Date.now()} isFirst={false} {...linkTo(lead.id)} />
  */
 export function LeadBoardCard({ lead, now, isFirst, ...link }: LeadBoardCardProps) {
   return (
     <Card
-      tone={toneOf(lead, isFirst)}
+      tone="paper"
       padding="none"
-      className="rounded-lg md:rounded-lg"
+      selected={isFirst}
+      className="gap-2 px-3 pb-3 pt-3.5"
       {...link}
       accessibilityLabel={leadCardLabel(lead, now)}
       testID={`lead-card-${lead.id}`}
     >
-      <CardPicture lead={lead} />
-      <Stack className="gap-0.5 px-3.5 pb-3 pt-2.5">
-        <Text variant="heading" accessibilityRole="none" numberOfLines={2} className="text-xl">
-          {lead.name}
+      <Text variant="heading" accessibilityRole="none" numberOfLines={2} className="text-xl">
+        {lead.name}
+      </Text>
+      <View>
+        {leadCardLines(lead).map((line) => (
+          <Text key={line} tone="primary" className="text-xs">
+            {line}
+          </Text>
+        ))}
+      </View>
+      <View className="gap-0.5">
+        <LeadNextLines lead={lead} now={now} className="text-xs" hasAge />
+      </View>
+      <Row gap={1} wrap justify="between" align="end">
+        <Text tone="muted" className="text-xs">
+          {`${lead.source.name}, ${leadAge(lead, now)}`}
         </Text>
-        <Text weight="semibold" tone="muted" className="text-sm">
-          {leadPlan(lead)}
-        </Text>
-        <LeadSignalLines lead={lead} now={now} />
-      </Stack>
+        <Owner lead={lead} />
+      </Row>
     </Card>
   );
 }

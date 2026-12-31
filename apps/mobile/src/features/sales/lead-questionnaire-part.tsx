@@ -2,10 +2,9 @@ import { useState } from "react";
 
 import { useLeadActivities, useLeadQuestionnaire } from "@ampm/api-client";
 import { formatMoment, type LeadQuestionnaireTemplate, type LeadView } from "@ampm/core";
-import { Button, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Section, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 
 import {
   answerText,
@@ -38,38 +37,50 @@ function SavedAnswers({ saved }: { readonly saved: SavedQuestionnaire }) {
           value: answerText(item.answer),
         }))}
       />
-      <Text tone="muted" className="text-md">
+      <Text tone="muted" className="text-sm">
         {answeredLine(saved)}
       </Text>
     </Stack>
   );
 }
 
-interface QuestionnairePanelProps {
+/** Opens the questions, to fill in or to update. */
+function OpenButton({
+  hasAnswers,
+  onPress,
+}: {
+  readonly hasAnswers: boolean;
+  readonly onPress: () => void;
+}) {
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      onPress={onPress}
+      accessibilityLabel={hasAnswers ? "Update the answers" : "Fill in the questionnaire"}
+      testID="questionnaire-open"
+    >
+      {hasAnswers ? "Update" : "Fill in"}
+    </Button>
+  );
+}
+
+interface QuestionnaireAnswersProps {
   readonly lead: LeadView;
   readonly template: LeadQuestionnaireTemplate;
   readonly saved: SavedQuestionnaire | null;
 }
 
-function QuestionnairePanel({ lead, template, saved }: QuestionnairePanelProps) {
+function QuestionnaireAnswers({ lead, template, saved }: QuestionnaireAnswersProps) {
   const [open, setOpen] = useState(false);
   const canEdit = useCanUpdateLead() && isOpenLead(lead.status);
   return (
     <>
-      <Panel
+      <Section
         title={TITLE}
         trailing={
           canEdit ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              icon="edit"
-              onPress={() => setOpen(true)}
-              accessibilityLabel={saved ? "Update the answers" : "Fill in the questionnaire"}
-              testID="questionnaire-open"
-            >
-              {saved ? "Update" : "Fill in"}
-            </Button>
+            <OpenButton hasAnswers={saved !== null} onPress={() => setOpen(true)} />
           ) : undefined
         }
         testID="lead-questionnaire"
@@ -77,13 +88,13 @@ function QuestionnairePanel({ lead, template, saved }: QuestionnairePanelProps) 
         {saved ? (
           <SavedAnswers saved={saved} />
         ) : (
-          <Text tone="muted" testID="questionnaire-empty">
+          <Text tone="muted" className="text-md" testID="questionnaire-empty">
             {canEdit
               ? "Nothing yet. Ask the questions on the first call and keep the answers here."
               : "Nothing yet."}
           </Text>
         )}
-      </Panel>
+      </Section>
       <LeadQuestionnaireSheet
         open={open}
         onClose={() => setOpen(false)}
@@ -99,13 +110,13 @@ function QuestionnairePanel({ lead, template, saved }: QuestionnairePanelProps) 
  * The answers to the lead questionnaire (TW-11, D-234), and for Sales on an open lead the form to fill
  * them in or update them. A closed or joined lead reads its answers only.
  *
- *   <LeadQuestionnaireCard lead={lead} />
+ *   <LeadQuestionnairePart lead={lead} />
  */
-export function LeadQuestionnaireCard({ lead }: { readonly lead: LeadView }) {
+export function LeadQuestionnairePart({ lead }: { readonly lead: LeadView }) {
   const activities = useLeadActivities(lead.id);
   const template = useLeadQuestionnaire();
   if (activities.isPending || template.isPending) {
-    return <Skeleton className="h-40 w-full rounded-3xl" testID="questionnaire-loading" />;
+    return <Skeleton className="h-40 w-full rounded-md" testID="questionnaire-loading" />;
   }
   if (activities.isError || template.isError) {
     const retry = (): void => {
@@ -117,5 +128,5 @@ export function LeadQuestionnaireCard({ lead }: { readonly lead: LeadView }) {
     );
   }
   const saved = latestQuestionnaire(activities.data.items);
-  return <QuestionnairePanel lead={lead} template={template.data} saved={saved} />;
+  return <QuestionnaireAnswers lead={lead} template={template.data} saved={saved} />;
 }

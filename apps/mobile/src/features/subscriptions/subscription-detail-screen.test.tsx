@@ -98,7 +98,9 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     );
     const history = within(await screen.findByTestId("subscription-history"));
     expect(await history.findByText("Paused")).toBeOnTheScreen();
-    expect(history.getByText("Farah Finance. Cheque bounced")).toBeOnTheScreen();
+    expect(
+      history.getByText(/^10 January.*, by Farah Finance\. Cheque bounced$/),
+    ).toBeOnTheScreen();
     expect(await screen.findByTestId("account-payments")).toBeOnTheScreen();
     // Finance resumes a paused plan; it may not cancel or extend.
     expect(await screen.findByTestId("subscription-resume")).toBeOnTheScreen();
@@ -142,7 +144,9 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
       detailFetch(["FA"], "active"),
     );
     const dates = within(await screen.findByTestId("subscription-facts"));
-    expect(dates.getByText("28 days left")).toBeOnTheScreen();
+    expect(screen.getByText("28 days left")).toBeOnTheScreen();
+    expect(dates.getByText(/^\d+ of 151 days used$/)).toBeOnTheScreen();
+    expect(await dates.findByLabelText(/^Plan: \d+ days, ₹25,000$/)).toBeOnTheScreen();
     expect(dates.getByLabelText("Starts: 1 January 2027")).toBeOnTheScreen();
     expect(dates.getByLabelText("Ends: 1 June 2027")).toBeOnTheScreen();
     expect(dates.getByLabelText("Paid: Recorded by the team")).toBeOnTheScreen();
@@ -153,7 +157,7 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
       <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
       detailFetch(["FA"], "active"),
     );
-    expect(await screen.findByText("Riya & Arjun")).toBeOnTheScreen();
+    expect(await screen.findByText("Riya & Arjun’s plan")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("account-pause"));
     expect(await screen.findByText("Pause Riya & Arjun’s account")).toBeOnTheScreen();
   });

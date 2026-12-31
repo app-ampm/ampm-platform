@@ -127,7 +127,7 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
         key={column.key}
         style={layout.style}
         className={cn(
-          "justify-center px-3 py-3 lg:px-3.5",
+          "min-h-13 justify-center px-3 py-3 lg:px-3.5",
           layout.className,
           column.align === "end" && "items-end",
         )}

@@ -13,7 +13,7 @@ import {
   type Route,
   type SentRequest,
 } from "./consultancy-admin.test-utils";
-import { EnquiryStandingPanel } from "./enquiry-standing-panel";
+import { EnquiryNextCard } from "./enquiry-next-card";
 import { SendProposalButton } from "./send-proposal-button";
 
 const mockPush = jest.fn();
@@ -100,7 +100,7 @@ describe("the family's answer on the enquiry (D-318)", () => {
     const sent: SentRequest[] = [];
     const enquiry = enquiryFixture({ projectId, status: "client_decision", latestProposal });
     await renderWithApi(
-      <EnquiryStandingPanel enquiry={enquiry} onOpenTab={jest.fn()} />,
+      <EnquiryNextCard enquiry={enquiry} callName="Ananya" onOpenBooking={jest.fn()} />,
       routedFetch({ [APPROVAL]: () => ok({ approval }) }, sent),
     );
     return sent;
@@ -120,7 +120,7 @@ describe("the family's answer on the enquiry (D-318)", () => {
 
   it("asks nothing and says nothing on an enquiry that is on no wedding", async () => {
     const sent = await renderStanding(null, PALACE);
-    expect(await screen.findByText("Where it stands")).toBeOnTheScreen();
+    expect(await screen.findByText("Waiting for the client")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiry-family-answer")).toBeNull();
     expect(sent.some(({ path }) => path.endsWith("/approval"))).toBe(false);
   });

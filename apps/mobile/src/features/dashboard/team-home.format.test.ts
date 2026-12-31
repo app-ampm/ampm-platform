@@ -1,5 +1,6 @@
-import type { StaffDashboard } from "@ampm/core";
+import type { CalendarEntry, StaffDashboard } from "@ampm/core";
 
+import { DEPOSIT, SANGEET } from "../calendar/calendar.test-utils";
 import type { InboxItem } from "../inbox/inbox.format";
 import { COUNTS } from "../tasks/tasks.test-utils";
 import { NO_VIEWS } from "../wedding-payments/wedding-payments.test-utils";
@@ -10,6 +11,7 @@ import {
   homeFigures,
   isAhead,
   isOwed,
+  nextFunction,
   nextToAnswer,
   theirDay,
   type HomeFacts,
@@ -119,7 +121,7 @@ describe("the figures", () => {
     const kinds = ["chat", "enquiry", "request"] as const;
     expect(figures({ kinds, day: EMPTY_DAY, mine: COUNTS, everyones: COUNTS })).toEqual([
       "0 Chats. Nobody waits",
-      "0 Enquiries. Nobody waits",
+      "0 Hotel requests. Nobody waits",
       "0 Requests. Nobody waits",
       "0 New leads. None this week",
       "0 Old rates. All are fresh",
@@ -133,7 +135,7 @@ describe("the figures", () => {
     const day = { ...NO_LISTS, enquiries: { waiting: 7, hotelReplied: 2 } };
     expect(figures({ kinds: ["chat", "request"], items, day })).toEqual([
       "1 Chats. One is late",
-      "7 Enquiries. Two hotels replied",
+      "7 Hotel requests. Two hotels replied",
       "1 Requests. Longest, 1 h",
     ]);
   });
@@ -185,4 +187,24 @@ it("knows whether anything is late or due soon", () => {
   expect(isOwed(FAMILIES_OWE)).toBe(true);
   expect(isOwed(NO_VIEWS)).toBe(false);
   expect(isOwed(undefined)).toBe(false);
+});
+
+describe("the next function, over the photograph", () => {
+  const at = (day: string, time: string | null): CalendarEntry => ({ ...SANGEET, day, time });
+  const over = (entry: CalendarEntry): string | undefined => nextFunction([entry], NOW)?.over;
+
+  it("says how far off it is, whose, and when", () => {
+    expect(nextFunction([DEPOSIT, SANGEET], NOW)).toMatchObject({
+      over: "Next function, in eight days",
+      title: "Kapoor and Shah, Sangeet",
+      detail: "Saturday 14 November, 19:30",
+    });
+    expect(over(at("2026-11-07", null))).toBe("Next function, tomorrow");
+    expect(over(at("2026-11-06", "19:30"))).toBe("Next function, today");
+  });
+
+  it("leaves out one that has begun, and says nothing with none ahead", () => {
+    expect(over(at("2026-11-06", "11:00"))).toBeUndefined();
+    expect(nextFunction([DEPOSIT], NOW)).toBeUndefined();
+  });
 });

@@ -2,27 +2,36 @@ import { useState } from "react";
 
 import { useAddEnquiryEvent } from "@ampm/api-client";
 import { HOTEL_ENQUIRY_EVENT_MAX, type HotelEnquiryStaffView } from "@ampm/core";
-import { InternalPanel, useToast } from "@ampm/ui";
+import { Button, FormArea, InternalPanel, useToast } from "@ampm/ui";
 
 import {
   boxesOf,
   clientBoxHelp,
   EMPTY_ENTRY,
-  ENTRY_KINDS,
+  entryKinds,
   entryRequest,
+  saveLabel,
   tellsClient,
   type EntryDraft,
   type EntryKind,
 } from "./activity-entry";
 import { errorMessage, textError } from "./consultancy-admin.form";
-import { ChoiceChips, FormCard, FormInput } from "./consultancy-admin.form-widgets";
+import { ChoiceChips, FormInput } from "./consultancy-admin.form-widgets";
 
 type Enquiry = Pick<HotelEnquiryStaffView, "id" | "status">;
 
-function useEntryForm(enquiryId: string, onDone: () => void) {
+interface EntryFormProps {
+  readonly enquiry: Enquiry;
+  /** What the client is called: "Ananya". */
+  readonly callName: string;
+}
+
+function useEntryForm(enquiryId: string) {
   const toast = useToast();
   const add = useAddEnquiryEvent(enquiryId);
   const [draft, setDraft] = useState<EntryDraft>(EMPTY_ENTRY);
+  // Counts what has been saved, so that the empty boxes after it say nothing is missing yet.
+  const [round, setRound] = useState(0);
   const request = entryRequest(draft);
   const change = (part: Partial<EntryDraft>): void => setDraft((now) => ({ ...now, ...part }));
   const submit = (): void => {
@@ -33,67 +42,62 @@ function useEntryForm(enquiryId: string, onDone: () => void) {
     add.mutate(request, {
       onSuccess: () => {
         toast.show({ title, tone: "success" });
-        onDone();
+        setDraft((now) => ({ ...EMPTY_ENTRY, kind: now.kind }));
+        setRound((now) => now + 1);
       },
       onError: (error) =>
         toast.show({ title: errorMessage(error, "Could not save this"), tone: "danger" }),
     });
   };
-  return { draft, change, submit, ready: request !== null, pending: add.isPending };
+  return { draft, change, submit, request, round, pending: add.isPending };
 }
 
 /**
- * Write into the enquiry's activity (TW-27, D-261). What the hotel said and what the client reads are
- * two boxes: the first sits in the internal panel and the server never sends it to a client; the second
- * is written for them. So a private rate in the hotel's reply cannot reach the client by a wrong choice.
+ * Write on a request (TW-27, D-261). What the hotel said and what the client reads are two boxes: the first sits in the
+ * internal panel and the server never sends it to a client; the second is written for them. So a private rate in the
+ * hotel's reply cannot reach the client by a wrong choice, and the button says who will read what it saves.
  *
- *   <ActivityEntryForm enquiry={enquiry} onDone={close} />
+ *   <ActivityEntryForm enquiry={enquiry} callName="Ananya" />
  */
-export function ActivityEntryForm({
-  enquiry,
-  onDone,
-}: {
-  readonly enquiry: Enquiry;
-  readonly onDone: () => void;
-}) {
-  const form = useEntryForm(enquiry.id, onDone);
+export function ActivityEntryForm({ enquiry, callName }: EntryFormProps) {
+  const form = useEntryForm(enquiry.id);
+  const { kind } = form.draft;
   return (
-    <FormCard
-      title="Add to activity"
-      submitLabel="Save"
-      ready={form.ready}
-      pending={form.pending}
-      onSubmit={form.submit}
-      onCancel={onDone}
-      testID="activity-entry-form"
-    >
+    <FormArea gap={4} testID="activity-entry-form">
       <ChoiceChips
-        label="What are you adding?"
-        options={ENTRY_KINDS}
-        selected={form.draft.kind}
-        onSelect={(kind) => form.change({ kind })}
+        label="Who is it for?"
+        isLabelHidden
+        options={entryKinds(callName)}
+        selected={kind}
+        onSelect={(next) => form.change({ kind: next })}
         disabled={form.pending}
       />
-      <EntryBoxes form={form} status={enquiry.status} />
-    </FormCard>
+      <EntryBoxes form={form} status={enquiry.status} callName={callName} />
+      <Button loading={form.pending} disabled={form.request === null} onPress={form.submit}>
+        {saveLabel(form.request, kind, callName)}
+      </Button>
+    </FormArea>
   );
 }
 
-/** The boxes the chosen kind has; keyed by kind, so one's error never greets the next. */
+/** The boxes the chosen kind has; keyed by kind and by round, so one's error never greets the next. */
 function EntryBoxes({
   form,
   status,
+  callName,
 }: {
   readonly form: ReturnType<typeof useEntryForm>;
   readonly status: Enquiry["status"];
+  readonly callName: string;
 }) {
   const { kind, teamWords, clientWords } = form.draft;
   const boxes = boxesOf(kind);
+  const box = `${kind}-${form.round}`;
   return (
     <>
       {boxes.team ? (
         <TeamBox
-          key={`team-${kind}`}
+          key={`team-${box}`}
           kind={kind}
           value={teamWords}
           onChange={(words) => form.change({ teamWords: words })}
@@ -101,9 +105,10 @@ function EntryBoxes({
       ) : null}
       {boxes.client ? (
         <ClientBox
-          key={`client-${kind}`}
+          key={`client-${box}`}
           kind={kind}
           status={status}
+          callName={callName}
           value={clientWords}
           onChange={(words) => form.change({ clientWords: words })}
         />
@@ -138,17 +143,17 @@ function TeamBox({ kind, value, onChange }: BoxProps) {
   );
 }
 
+interface ClientBoxProps extends BoxProps {
+  readonly status: Enquiry["status"];
+  readonly callName: string;
+}
+
 /** The client's words: optional beside a hotel's reply, the whole entry for an update. */
-function ClientBox({
-  kind,
-  status,
-  value,
-  onChange,
-}: BoxProps & { readonly status: Enquiry["status"] }) {
+function ClientBox({ kind, status, callName, value, onChange }: ClientBoxProps) {
   const isUpdate = kind === "client_update";
   return (
     <FormInput
-      label={isUpdate ? "What the client will read" : "Tell the client"}
+      label={isUpdate ? `What ${callName} will read` : `Tell ${callName}`}
       multiline
       required={isUpdate}
       maxLength={HOTEL_ENQUIRY_EVENT_MAX}
@@ -157,7 +162,7 @@ function ClientBox({
       onChangeText={onChange}
       placeholder="e.g. Your dates are free. The hotel will hold them until 31 October."
       helpText={clientBoxHelp(kind, status)}
-      error={isUpdate ? textError(value, "Write what the client will read") : undefined}
+      error={isUpdate ? textError(value, `Write what ${callName} will read`) : undefined}
     />
   );
 }

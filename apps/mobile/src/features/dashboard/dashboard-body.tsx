@@ -32,13 +32,13 @@ export function DashboardLoading() {
   return (
     <Stack gap={4.5} testID="dashboard-loading">
       <Columns ratios={[1.7, 1]}>
-        <Skeleton className="h-56 w-full rounded-xl md:rounded-3xl" />
-        <Skeleton className="h-56 w-full rounded-xl md:rounded-3xl" />
+        <Skeleton className="h-56 w-full rounded-md" />
+        <Skeleton className="h-56 w-full rounded-md" />
       </Columns>
       <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5}>
-        <Skeleton className="h-20 w-full rounded-xl md:rounded-bar" />
-        <Skeleton className="h-20 w-full rounded-xl md:rounded-bar" />
-        <Skeleton className="h-20 w-full rounded-xl md:rounded-bar" />
+        <Skeleton className="h-20 w-full rounded-md" />
+        <Skeleton className="h-20 w-full rounded-md" />
+        <Skeleton className="h-20 w-full rounded-md" />
       </Grid>
     </Stack>
   );

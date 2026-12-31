@@ -3,9 +3,13 @@ import { useState } from "react";
 import type { LeadStatus, LeadView } from "@ampm/core";
 import { Stack, Text, type PageLink } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
+
 import { LeadPhoneCard } from "./lead-phone-card";
+import { LeadPhoneRow } from "./lead-phone-row";
 import { leadsByStage, leadToStartWith } from "./lead-signals";
-import { LeadsStageTiles, type LeadStage } from "./leads-stage-tiles";
+import type { StageCount } from "./lead-stage";
+import { LeadsStageChips } from "./leads-stage-chips";
 import { PIPELINE_STATUSES, statusLabel } from "./sales.format";
 
 /** How many of the next stage's leads show under the open one's. */
@@ -17,11 +21,6 @@ export interface LeadsPhoneProps {
   readonly linkTo: (leadId: string) => PageLink;
 }
 
-/** The stage's leads with the one to start with first. */
-function startFirst(leads: readonly LeadView[], startId: string | undefined): readonly LeadView[] {
-  return [...leads].sort((a, b) => Number(b.id === startId) - Number(a.id === startId));
-}
-
 /** Who comes after the open stage: a couple of them, to read and not to act on. */
 function NextStage({
   status,
@@ -30,28 +29,23 @@ function NextStage({
   linkTo,
 }: LeadsPhoneProps & { readonly status: LeadStatus; readonly now: number }) {
   return (
-    <>
-      <Text weight="bold" tone="muted" className="pt-1 text-sm">
+    <Stack gap={2.5}>
+      <Text variant="label" accessibilityRole="header">
         {`Next stage, ${statusLabel(status).toLowerCase()}`}
       </Text>
-      {leads.slice(0, NEXT_SHOWN).map((lead) => (
-        <LeadPhoneCard
-          key={lead.id}
-          lead={lead}
-          now={now}
-          isFirst={false}
-          hasButtons={false}
-          link={linkTo(lead.id)}
-        />
-      ))}
-    </>
+      <RowList>
+        {leads.slice(0, NEXT_SHOWN).map((lead) => (
+          <LeadPhoneRow key={lead.id} lead={lead} now={now} link={linkTo(lead.id)} ends="stage" />
+        ))}
+      </RowList>
+    </Stack>
   );
 }
 
 /**
- * The leads on a phone (Team-Leads), a stage at a time: tiles pick the stage, its leads follow as cards
- * with Call and WhatsApp, and the first of the next stage close the page. It opens on the stage of the lead
- * to start with.
+ * The leads on a phone in the team's old look, a stage at a time: chips pick the stage, the lead to start with stands on
+ * ivory with Call and WhatsApp, the others follow as rows, and the first of the next stage close the page. It opens on
+ * the stage of the lead to start with.
  *
  *   <LeadsPhone leads={page.items} linkTo={linkTo} />
  */
@@ -60,7 +54,7 @@ export function LeadsPhone({ leads, linkTo }: LeadsPhoneProps) {
   const now = Date.now();
   const start = leadToStartWith(leads, now);
   const byStage = leadsByStage(leads);
-  const stages: LeadStage[] = PIPELINE_STATUSES.map((status) => ({
+  const stages: StageCount[] = PIPELINE_STATUSES.map((status) => ({
     status,
     count: byStage.get(status)?.length ?? 0,
   })).filter(({ count }) => count > 0);
@@ -68,18 +62,20 @@ export function LeadsPhone({ leads, linkTo }: LeadsPhoneProps) {
     stages.some((stage) => stage.status === status);
   const open = [picked, start?.status, stages[0]?.status].find(isThere);
   const next = stages[stages.findIndex(({ status }) => status === open) + 1]?.status;
+  const shown = byStage.get(open ?? "new") ?? [];
+  const first = shown.find(({ id }) => id === start?.id);
+  const others = shown.filter((lead) => lead !== first);
   return (
-    <Stack gap={3.5} testID="leads-phone">
-      <LeadsStageTiles stages={stages} selected={open} onSelect={setPicked} />
-      {startFirst(byStage.get(open ?? "new") ?? [], start?.id).map((lead, index) => (
-        <LeadPhoneCard
-          key={lead.id}
-          lead={lead}
-          now={now}
-          isFirst={index === 0}
-          link={linkTo(lead.id)}
-        />
-      ))}
+    <Stack gap={4.5} testID="leads-phone">
+      <LeadsStageChips stages={stages} selected={open} onSelect={setPicked} />
+      {first ? <LeadPhoneCard lead={first} now={now} link={linkTo(first.id)} /> : null}
+      {others.length > 0 ? (
+        <RowList>
+          {others.map((lead) => (
+            <LeadPhoneRow key={lead.id} lead={lead} now={now} link={linkTo(lead.id)} ends="call" />
+          ))}
+        </RowList>
+      ) : null}
       {next ? (
         <NextStage status={next} leads={byStage.get(next) ?? []} now={now} linkTo={linkTo} />
       ) : null}

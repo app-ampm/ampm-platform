@@ -72,7 +72,6 @@ function PhoneConsole({ conversationId, view, words, isFromInbox = false }: Scre
     <Screen
       width="wide"
       scroll={false}
-      footerTone="paper"
       footer={thread.conversation.isSuccess ? <ConsoleComposer thread={thread} /> : undefined}
     >
       <PageConversation

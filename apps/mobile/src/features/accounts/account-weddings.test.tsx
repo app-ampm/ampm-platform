@@ -9,7 +9,7 @@ import {
   weddingsApi,
   weddingsMe,
 } from "../weddings/weddings.test-utils";
-import { AccountWeddings } from "./account-weddings";
+import { AccountWeddings, StartWedding } from "./account-weddings";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -38,18 +38,47 @@ describe("the weddings on a client's page (TW-13, D-344)", () => {
     expect(asked?.query.get("accountId")).toBe(CLIENT_ID);
   });
 
-  it("plans one for them, for whoever makes weddings", async () => {
-    const none = { [LIST]: () => ok({ items: [], nextCursor: null }) };
+  const NONE = { [LIST]: () => ok({ items: [], nextCursor: null }) };
+
+  it("asks whoever makes weddings to start their first one, in one place", async () => {
     await renderWithApi(
-      <AccountWeddings accountId={CLIENT_ID} />,
-      weddingsApi(weddingsMe(["SM"]), none).fetch,
+      <>
+        <AccountWeddings accountId={CLIENT_ID} />
+        <StartWedding accountId={CLIENT_ID} />
+      </>,
+      weddingsApi(weddingsMe(["SM"]), NONE).fetch,
     );
-    expect(await screen.findByText(/^None yet\./)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("account-wedding-new"));
+    // `getByTestId` fails on two: the list keeps away while the card asks.
+    await fireEvent.press(await screen.findByTestId("account-wedding-new"));
+    expect(screen.queryByTestId("account-weddings")).toBeNull();
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/new",
       params: { client: CLIENT_ID },
     });
+  });
+
+  it("offers the next one beside the list, and asks no more", async () => {
+    await renderWithApi(
+      <>
+        <AccountWeddings accountId={CLIENT_ID} />
+        <StartWedding accountId={CLIENT_ID} />
+      </>,
+      weddingsApi(weddingsMe(["SM"])).fetch,
+    );
+    expect(await screen.findByRole("button", { name: "New wedding" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("account-start-wedding")).toBeNull();
+  });
+
+  it("says there is none to somebody who only reads them", async () => {
+    await renderWithApi(
+      <>
+        <AccountWeddings accountId={CLIENT_ID} />
+        <StartWedding accountId={CLIENT_ID} />
+      </>,
+      weddingsApi(weddingsMe(["FA"]), NONE).fetch,
+    );
+    expect(await screen.findByText(/^None yet\./)).toBeOnTheScreen();
+    expect(screen.queryByTestId("account-wedding-new")).toBeNull();
   });
 
   it("offers no new one to somebody who only reads them", async () => {

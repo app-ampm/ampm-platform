@@ -22,6 +22,7 @@ export const leadSearch = (state: PipelineState): ListSearch => ({
   label: "Search leads",
   words: state.words,
   onSearch: state.setWords,
+  isFolded: true,
   testID: "leads-search",
 });
 
@@ -205,24 +206,23 @@ export function LeadsFilters({ state, isPhone }: StateProps & { readonly isPhone
   );
 }
 
-/** The table, or the board of stages. */
-function BoardSwitch({ state }: StateProps) {
+/** The list, or the board of stages: beside the page's title at a desk. */
+export function BoardSwitch({ state }: StateProps) {
   const isBoard = state.view === "board";
   return (
     <Button
       variant="secondary"
-      icon={isBoard ? "menu" : "columns"}
       onPress={() => state.setView(isBoard ? "list" : "board")}
       testID="leads-view"
     >
-      {isBoard ? "Show as a list" : "Show as a board"}
+      {isBoard ? "List view" : "Board view"}
     </Button>
   );
 }
 
 /**
  * The row over the leads at a desk, in the team's new look: the search, the stage, who looks after them and the rest of
- * the filters; at the end picking several, and the board.
+ * the filters; at the end picking several.
  *
  *   <LeadsTools state={state} counts={counts} stage={stage} onStage={setStage} />
  */
@@ -230,12 +230,7 @@ export function LeadsTools({ state, ...picker }: StateProps & StagePickerProps) 
   return (
     <ListTools
       search={leadSearch(state)}
-      trailing={
-        <>
-          <PickSeveral state={state} isPhone={false} />
-          <BoardSwitch state={state} />
-        </>
-      }
+      trailing={<PickSeveral state={state} isPhone={false} />}
       testID="leads-tools"
     >
       <StagePicker {...picker} />

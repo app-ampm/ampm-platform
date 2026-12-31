@@ -80,7 +80,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     pages: [
       { label: "Everything", href: INBOX, gathersOthers: true },
       { label: "Chats", href: "/chat" },
-      { label: "Enquiries", href: "/enquiries" },
+      { label: "Hotel requests", href: "/enquiries" },
       { label: "Families’ requests", href: "/weddings/requests" },
     ],
   },
@@ -127,7 +127,7 @@ export const STAFF_PLACES: readonly StaffPlace[] = [
     icon: "hotel",
     pages: [
       { label: "All hotels", href: "/hotels-admin" },
-      { label: "Destinations", href: "/hotels-admin/destinations" },
+      { label: "Places", href: "/hotels-admin/destinations" },
       { label: "Rates to check", href: "/hotels-admin/verifications" },
       { label: "Hotel forms", href: "/hotels-admin/requests" },
       { label: "Import", href: "/hotels-admin/import" },

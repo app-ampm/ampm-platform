@@ -2,7 +2,6 @@ import type { ComponentRef, Ref } from "react";
 import { Pressable } from "react-native";
 
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import { valuePillStyles } from "./value-pill.styles";
@@ -41,7 +40,6 @@ export function ValuePill(props: ValuePillProps) {
     className,
     testID,
   } = props;
-  const ground = useGround() === "day" ? "day" : "night";
   return (
     <Pressable
       ref={props.ref}
@@ -50,16 +48,26 @@ export function ValuePill(props: ValuePillProps) {
       // aria-*, not accessibilityState, which react-native-web drops: a browser must hear it too.
       aria-expanded={expanded}
       onPress={onPress}
-      className={cn(valuePillStyles({ ground, isOn }), className)}
+      className={cn(valuePillStyles({ isOn }), className)}
       testID={testID}
     >
-      <Text weight="medium" tone="muted" numberOfLines={1} className="shrink-0">
+      <Text
+        weight="medium"
+        tone={isOn ? "onHighlight" : "muted"}
+        numberOfLines={1}
+        className="shrink-0 text-sm"
+      >
         {label}
       </Text>
-      <Text weight="bold" numberOfLines={1} className="min-w-0 shrink">
+      <Text
+        weight="semibold"
+        tone={isOn ? "onHighlight" : "primary"}
+        numberOfLines={1}
+        className="min-w-0 shrink text-sm"
+      >
         {value}
       </Text>
-      <Icon name="chevron-down" size="sm" tone="muted" />
+      <Icon name="chevron-down" size="sm" tone={isOn ? "onHighlight" : "muted"} />
     </Pressable>
   );
 }

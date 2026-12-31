@@ -56,7 +56,7 @@ async function openLead(lead = leadFixture(), items: unknown[] = []) {
   return posted;
 }
 
-describe("LeadQuestionnaireCard (D-234)", () => {
+describe("LeadQuestionnairePart (D-234)", () => {
   it("says it is not answered yet, and saves a round from the configured questions", async () => {
     const posted = await openLead();
     expect(await screen.findByTestId("questionnaire-empty")).toBeOnTheScreen();

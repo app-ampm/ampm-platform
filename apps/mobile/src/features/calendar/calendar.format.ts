@@ -8,7 +8,6 @@ import {
   type CalendarEntry,
   type CalendarKind,
 } from "@ampm/core";
-import type { IconName } from "@ampm/ui";
 
 import { taskHref } from "@/features/tasks/tasks.format";
 import {
@@ -56,16 +55,6 @@ export function isShown(entry: CalendarEntry, show: CalendarShow): boolean {
   return show === "mine" ? entry.isMine : GROUP[entry.kind] === show;
 }
 
-/** The mark beside what is not a function, which has its own colour. */
-export const ENTRY_ICONS: Readonly<Record<Exclude<CalendarKind, "function">, IconName>> = {
-  wedding: "heart",
-  shift: "users",
-  visit: "map-pin",
-  task: "clock",
-  payment: "clock",
-  answer: "clock",
-};
-
 /** Where it is looked after. */
 export function entryHref(entry: CalendarEntry): Href {
   switch (entry.kind) {
@@ -107,6 +96,36 @@ export function entryWords(entry: CalendarEntry): string {
       return `Payment due, ${title}`;
     case "answer":
       return `Answer due, ${title}`;
+  }
+}
+
+/** The first line of it in a week: what it is, and of a visit or a shift whose. */
+export function chipTitle(entry: CalendarEntry): string {
+  if (entry.kind === "visit") return `Hotel visit, ${entry.client}`;
+  return entry.kind === "shift" ? `Your shift, ${entry.title}` : entry.title;
+}
+
+/** The second line: when, and whose it is. "16:00, Khanna & Shah", "Answer due, Ananya & Kabir", "Your task, Khanna & Shah". */
+export function chipDetail(entry: CalendarEntry, today: string): string {
+  const { time } = entry;
+  const late = isLate(entry, today);
+  const said = (...words: readonly (string | null | undefined)[]): string =>
+    words.filter(Boolean).join(", ");
+  switch (entry.kind) {
+    case "function":
+      return unlessSure(said(time, entry.wedding.name), entry.isConfirmed);
+    case "wedding":
+      return "A day of the wedding";
+    case "shift":
+      return said(time, entry.wedding.name);
+    case "visit":
+      return unlessSure(said(time, entry.title), entry.isConfirmed);
+    case "task":
+      return `${late ? "Late. " : ""}${said(time, entryDetail(entry))}`;
+    case "payment":
+      return said(late ? "Payment late" : "Payment due", entry.wedding.name);
+    case "answer":
+      return said(late ? "Answer late" : "Answer due", entry.wedding.name);
   }
 }
 
@@ -159,6 +178,11 @@ export const daySpoken = (day: string, entries: readonly CalendarEntry[], today:
     day === today ? `${dayInFull(day)}, today` : dayInFull(day),
     ...(entries.length > 0 ? entries.map(entryWords) : ["Nothing on"]),
   ].join(". ");
+
+/** "This week" over its dates, as the board has it; any other week, and a month, by its own name. */
+export function periodTitle(period: CalendarPeriod, today: string): string {
+  return period.view === "week" && isWithin(today, period) ? "This week" : period.title;
+}
 
 const counted = (count: number, one: string, many: string): string[] =>
   count === 0 ? [] : [`${countWord(count)} ${count === 1 ? one : many}`];

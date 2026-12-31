@@ -76,7 +76,7 @@ function PreviewBody({ enquiry, staff, proposal }: BodyProps) {
 }
 
 /**
- * The enquiry as its client sees it, for the team to check (D-236, "See what Ananya sees"): the client's
+ * The enquiry as its client sees it, for the team to check (D-236, "See it as Ananya"): the client's
  * own view of it, built by the client serializer on the server, so the team's notes and entries never
  * show. The proposal is drawn from the client's copy of the newest version (`clientCopy`), a draft too,
  * which says that they don't have it yet.
@@ -90,9 +90,7 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
   return (
     <Screen
       width="wide"
-      header={
-        <ScreenHeader title="What the client sees" onBack={back} backLabel="Back to the enquiry" />
-      }
+      header={<ScreenHeader title="What the client sees" onBack={back} backLabel="The request" />}
     >
       {preview.isSuccess ? (
         <>

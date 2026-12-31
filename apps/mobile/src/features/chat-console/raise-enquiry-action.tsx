@@ -25,13 +25,7 @@ export function RaiseEnquiryAction({ conversation }: { readonly conversation: Co
   if (!canRaise || conversation.hotelEnquiryId !== null || options.length === 0) return null;
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        fullWidth
-        onPress={() => setOpen(true)}
-        testID="console-raise-enquiry"
-      >
+      <Button variant="link" onPress={() => setOpen(true)} testID="console-raise-enquiry">
         Make it an enquiry
       </Button>
       <RaiseEnquirySheet

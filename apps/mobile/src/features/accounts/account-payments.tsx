@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import { usePayments, useStaffAccess } from "@ampm/api-client";
 import type { PaymentFinanceView } from "@ampm/core";
-import { InternalPanel, LoadMore, Row, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import { InternalPanel, LoadMore, Row, SectionError, Skeleton, Text } from "@ampm/ui";
 
 import {
   paymentAmountLabel,
@@ -14,10 +14,11 @@ import {
   paymentStatusLabel,
   paymentStatusTone,
 } from "./payments.format";
+import { StatusMark } from "@/components/status-mark";
 
 const PAYMENTS_PERMISSION = "crm.payments.read";
 
-/** "Paid in, plan, UPI, 6 Nov 2026": which way the money went, what for, how and when. */
+/** "Paid in, subscription, UPI, 6 November 2026": which way the money went, what for, how and when. */
 function paymentLine(payment: PaymentFinanceView): string {
   return [
     paymentDirectionLabel(payment.direction),
@@ -38,24 +39,21 @@ function PaymentRow({
   const reference = paymentReferenceLabel(payment);
   return (
     <View
-      className={isFirst ? "gap-0.5 pb-2.5" : "gap-0.5 border-t border-subtle py-2.5"}
+      className={isFirst ? "gap-0.5 pb-3" : "gap-0.5 border-t border-subtle py-3"}
       testID={`payment-${payment.id}`}
     >
       <Row gap={2} justify="between">
-        <Text weight="extrabold" className="flex-1 text-lg tabular-nums">
+        <Text weight="semibold" className="flex-1 text-lg tabular-nums">
           {paymentAmountLabel(payment.amount)}
         </Text>
-        <StatusChip
+        <StatusMark
           label={paymentStatusLabel(payment.status)}
           tone={paymentStatusTone(payment.status)}
-          size="sm"
         />
       </Row>
-      <Text tone="muted" className="text-md">
-        {paymentLine(payment)}
-      </Text>
+      <Text className="text-sm">{paymentLine(payment)}</Text>
       {reference ? (
-        <Text tone="muted" numberOfLines={1} className="text-md">
+        <Text tone="muted" numberOfLines={1} className="text-sm">
           {reference}
         </Text>
       ) : null}
@@ -111,7 +109,7 @@ export function AccountPayments({ accountId, subscriptionId }: AccountPaymentsPr
   return (
     <InternalPanel label="Payments, for Finance and the Super Admin" testID="account-payments">
       {payments.isPending ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full rounded-md" />
       ) : payments.items.length === 0 ? (
         <Text tone="muted">No payments recorded yet.</Text>
       ) : (

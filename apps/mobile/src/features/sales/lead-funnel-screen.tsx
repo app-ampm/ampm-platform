@@ -2,8 +2,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { Bars } from "@/components/bars";
-import { NumbersNote } from "@/components/numbers-note";
-import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -16,9 +14,11 @@ import {
   QueryErrorState,
   Screen,
   ScreenHeader,
+  Section,
   SegmentedControl,
   Skeleton,
   Stack,
+  Text,
 } from "@ampm/ui";
 
 import {
@@ -58,15 +58,17 @@ function FunnelReport({ view }: { readonly view: LeadFunnelView }) {
     fraction,
   }));
   return (
-    <Columns ratios={[1, 1]} gap={4.5} testID="funnel-columns">
-      <Panel title={convertedFinding(view)} className="grow" testID="funnel-by-stage">
+    <Columns ratios={[1, 1]} gap={12} stackedGap={9} align="start" testID="funnel-columns">
+      <Section title={convertedFinding(view)} testID="funnel-by-stage">
         <Bars bars={stages} />
-        <NumbersNote testID="funnel-total">{leadsNote(view)}</NumbersNote>
-      </Panel>
+        <Text className="text-md" testID="funnel-total">
+          {leadsNote(view)}
+        </Text>
+      </Section>
       {sources.length > 0 ? (
-        <Panel title={sourceFinding(view)} className="grow" testID="funnel-by-source">
+        <Section title={sourceFinding(view)} testID="funnel-by-source">
           <Bars bars={sources} />
-        </Panel>
+        </Section>
       ) : null}
     </Columns>
   );
@@ -97,7 +99,7 @@ function FunnelBody({ me, canRun, funnel }: BodyProps) {
       />
     );
   }
-  if (me.isPending) return <Skeleton className="h-64 w-full" testID="funnel-loading" />;
+  if (me.isPending) return <Skeleton className="h-64 w-full rounded-md" testID="funnel-loading" />;
   if (!canRun) {
     return (
       <EmptyState
@@ -107,7 +109,7 @@ function FunnelBody({ me, canRun, funnel }: BodyProps) {
       />
     );
   }
-  if (!funnel.data) return <Skeleton className="h-64 w-full" testID="funnel-loading" />;
+  if (!funnel.data) return <Skeleton className="h-64 w-full rounded-md" testID="funnel-loading" />;
   return <FunnelReport view={funnel.data} />;
 }
 
@@ -118,7 +120,7 @@ interface WindowSwitchProps {
   readonly isPhone: boolean;
 }
 
-/** Which days the numbers cover: at the right of the title from 1024, over the cards below that. */
+/** Which days the numbers cover: at the right of the title from 1024, over the numbers below that. */
 function WindowSwitch({ value, onChange, isPhone }: WindowSwitchProps) {
   return (
     <SegmentedControl
@@ -141,7 +143,7 @@ function WindowSwitch({ value, onChange, isPhone }: WindowSwitchProps) {
 
 /**
  * Where leads come from (Admin-Reports, TW-83, AC-01.7): how far the leads of some days have got, and what
- * brought them, each card titled with what its numbers show. Only Sales and the Super Admin hold the
+ * brought them, each part titled with what its numbers show. Only Sales and the Super Admin hold the
  * report's key, so the hotel team, who may read leads, cannot open it.
  *
  *   <LeadFunnelScreen tabBar={<AppTabBar />} />
@@ -170,7 +172,7 @@ export function LeadFunnelScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         />
       }
     >
-      <Stack gap={4.5}>
+      <Stack gap={6}>
         {isDesktop ? null : windowSwitch}
         <FunnelBody me={me} canRun={canRun} funnel={funnel} />
       </Stack>

@@ -2,44 +2,38 @@ import { useState } from "react";
 
 import { useStaffEnquiry } from "@ampm/api-client";
 import type { HotelEnquiryStaffDetailView } from "@ampm/core";
-import { QueryErrorState, ScreenHeader, SegmentedControl, Stack, useLayoutAt } from "@ampm/ui";
+import {
+  QueryErrorState,
+  ScreenHeader,
+  SegmentedControl,
+  Stack,
+  Stepper,
+  useLayoutAt,
+} from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
-import { EnquiryActivity } from "./enquiry-activity";
 import { EnquiryAgreementNotice } from "./enquiry-agreement-notice";
-import { AgreementSection } from "./enquiry-agreements";
-import { EnquiryAnswer } from "./enquiry-answer";
-import { EnquiryDetails } from "./enquiry-details";
-import { EnquiryFrame, type WayBack } from "./enquiry-frame";
-import { ENQUIRY_FALLBACK_TITLE, EnquiryChip, EnquiryHeading } from "./enquiry-heading";
-import type { EnquiryTab } from "./enquiry-next-step";
+import { EnquiryBooking } from "./enquiry-booking";
+import { ENQUIRY_FALLBACK_TITLE, EnquiryHeading, type WayBack } from "./enquiry-heading";
+import { PIPELINE_STEPS, pipelineIndex, type EnquiryTab } from "./enquiry-next-step";
 import { EnquiryPaneLoading } from "./enquiry-pane-loading";
-import { EnquiryPicture } from "./enquiry-picture";
-import { MilestonesSection } from "./milestones-section";
-import { VisitsSection } from "./visits-section";
+import { EnquiryRequest } from "./enquiry-request";
 
 const TABS: ReadonlyArray<{ readonly value: EnquiryTab; readonly label: string }> = [
-  { value: "enquiry", label: "Enquiry" },
+  { value: "enquiry", label: "The request" },
   { value: "booking", label: "Booking" },
-  { value: "activity", label: "Activity" },
 ];
-
-function isTab(value: string): value is EnquiryTab {
-  return TABS.some((tab) => tab.value === value);
-}
 
 export interface EnquiryPaneProps {
   readonly enquiryId: string;
-  /** The way back to the list, below 1024; none where the list stands beside the enquiry. */
-  readonly back?: WayBack | undefined;
+  readonly back: WayBack;
 }
 
 /**
- * One enquiry: its hotel's picture, who it is for and where it stands, then three tabs. "Enquiry" has
- * what the client asked, the proposal and what to do next; "Booking" the agreements, site visits and
- * milestones; "Activity" what has happened, with the hotel's replies.
+ * One hotel request (ARequestTeam, AmRequestTeam): who asked and for what, how far it is, then its two parts. "The
+ * request" has what has been said, the proposal and what to do next; "Booking" the agreements, visits and milestones.
  */
 export function EnquiryPane({ enquiryId, back }: EnquiryPaneProps) {
   const enquiry = useStaffEnquiry(enquiryId);
@@ -47,14 +41,8 @@ export function EnquiryPane({ enquiryId, back }: EnquiryPaneProps) {
   if (enquiry.isPending) return <EnquiryPaneLoading back={back} />;
   if (enquiry.isError)
     return (
-      <Stack gap={5} className="px-5 pt-4 md:px-0 md:pt-0">
-        {back ? (
-          <ScreenHeader
-            title={ENQUIRY_FALLBACK_TITLE}
-            onBack={back.onPress}
-            backLabel={back.label}
-          />
-        ) : null}
+      <Stack gap={5}>
+        <ScreenHeader title={ENQUIRY_FALLBACK_TITLE} onBack={back.onPress} backLabel={back.label} />
         <QueryErrorState
           error={enquiry.error}
           onRetry={() => void enquiry.refetch()}
@@ -70,61 +58,45 @@ export function EnquiryPane({ enquiryId, back }: EnquiryPaneProps) {
 
 interface WorkspaceProps {
   readonly enquiry: HotelEnquiryStaffDetailView;
-  readonly back: WayBack | undefined;
+  readonly back: WayBack;
 }
 
-/** The loaded enquiry: the card with its tabs, then what the open tab stands on the page below it. */
+/** The loaded request: its head and how far it is, then the open part. */
 function EnquiryWorkspace({ enquiry, back }: WorkspaceProps) {
   const [tab, setTab] = useState<EnquiryTab>("enquiry");
+  // On a phone the steps' names have no room in the bar; they are still read.
   const isWide = useLayoutAt("md");
-  const toBooking = tab === "booking" ? undefined : () => setTab("booking");
+  const openBooking = () => setTab("booking");
   return (
-    <Stack gap={5} testID="enquiry-pane">
-      <EnquiryFrame
-        picture={<EnquiryPicture enquiry={enquiry} />}
-        back={back}
-        chip={isWide ? null : <EnquiryChip enquiry={enquiry} />}
-      >
-        <EnquiryHeading enquiry={enquiry} isBesideList={back === undefined} />
-        <EnquiryAgreementNotice enquiryId={enquiry.id} onOpenBooking={toBooking} />
+    <Stack gap={8} testID="enquiry-pane">
+      <Stack gap={5}>
+        <EnquiryHeading enquiry={enquiry} back={back} />
+        <Stepper
+          orientation="bars"
+          steps={PIPELINE_STEPS}
+          current={pipelineIndex(enquiry.status)}
+          hasLabels={isWide}
+          accessibilityLabel="Enquiry pipeline"
+          testID="enquiry-pipeline"
+        />
+        <EnquiryAgreementNotice
+          enquiryId={enquiry.id}
+          onOpenBooking={tab === "booking" ? undefined : openBooking}
+        />
         <SegmentedControl
           variant="tabs"
-          accessibilityLabel="Enquiry sections"
+          accessibilityLabel="Parts of the request"
           options={TABS}
           value={tab}
-          onChange={(value) => setTab(isTab(value) ? value : "enquiry")}
+          onChange={(value) => setTab(value === "booking" ? "booking" : "enquiry")}
           testID="enquiry-tabs"
         />
-        {tab === "enquiry" ? <EnquiryAnswer enquiry={enquiry} /> : null}
-      </EnquiryFrame>
-      <Stack gap={5} className="px-5 md:px-0">
-        <TabPanels enquiry={enquiry} tab={tab} onOpenTab={setTab} />
       </Stack>
+      {tab === "booking" ? (
+        <EnquiryBooking enquiry={enquiry} />
+      ) : (
+        <EnquiryRequest enquiry={enquiry} onOpenBooking={openBooking} />
+      )}
     </Stack>
   );
-}
-
-function TabPanels({
-  enquiry,
-  tab,
-  onOpenTab,
-}: {
-  readonly enquiry: HotelEnquiryStaffDetailView;
-  readonly tab: EnquiryTab;
-  readonly onOpenTab: (tab: EnquiryTab) => void;
-}) {
-  switch (tab) {
-    case "enquiry":
-      return <EnquiryDetails enquiry={enquiry} onOpenTab={onOpenTab} />;
-    case "booking":
-      return (
-        <>
-          <AgreementSection enquiryId={enquiry.id} accountId={enquiry.accountId} />
-          <VisitsSection enquiryId={enquiry.id} />
-          <MilestonesSection enquiryId={enquiry.id} />
-        </>
-      );
-    case "activity":
-      return <EnquiryActivity enquiry={enquiry} />;
-  }
 }

@@ -1,17 +1,15 @@
 import { useState } from "react";
 
 import type { LeadView } from "@ampm/core";
-import { Avatar, Button, ConfirmSheet, Row, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
+import { Button, ConfirmSheet, Row, Stack, Text } from "@ampm/ui";
 
 import { LeadCloseSheet } from "./lead-close-sheet";
 import { isOpenLead, nextLeadStatus } from "./sales.format";
 import { useCanUpdateLead } from "./use-can-update-lead";
-import { useLeadManage, type LeadManage } from "./use-lead-manage";
+import { useLeadManage, type LeadManage as Manage } from "./use-lead-manage";
 
 /** Take the lead on or let it go: "Hand it back" when it is yours, "Look after it" otherwise. */
-function OwnerButton({ manage }: { readonly manage: LeadManage }) {
+function OwnerButton({ manage }: { readonly manage: Manage }) {
   const { isMine, myUserId, assigning, setOwner } = manage;
   if (isMine) {
     return (
@@ -40,26 +38,13 @@ function OwnerButton({ manage }: { readonly manage: LeadManage }) {
   );
 }
 
-/** Who looks after the lead, with their initials; or that nobody does. */
-function Owner({ lead }: { readonly lead: LeadView }) {
-  if (!lead.ownerName) return <Text weight="extrabold">Nobody yet</Text>;
-  return (
-    <Row gap={3}>
-      <Avatar name={lead.ownerName} tone="highlight" />
-      <Text weight="extrabold" className="min-w-0 flex-1">
-        {lead.ownerName}
-      </Text>
-    </Row>
-  );
-}
-
 /** Asks before a duplicate is merged, since a merge cannot be undone. */
 function MergeSheet({
   manage,
   open,
   onClose,
 }: {
-  readonly manage: LeadManage;
+  readonly manage: Manage;
   readonly open: boolean;
   readonly onClose: () => void;
 }) {
@@ -113,29 +98,28 @@ function ManageButtons({ lead }: { readonly lead: LeadView }) {
 }
 
 /**
- * Who looks after an open lead, and for who may change leads (`crm.leads.update`) its way out: take it on or
+ * What may be done with an open lead beside its next step, for who may change leads (`crm.leads.update`): take it on or
  * hand it back, merge a flagged duplicate into the original, and close it with a reason (moving it a stage on
- * stands with the stages, `LeadAdvanceButton`). A role that only reads leads (the hotel team, a project
- * manager) sees who has it. Taking a lead is reversible so it does not confirm; closing and merging are not, so
- * each confirms first. A joined or closed lead is read-only, so the card hides; the server is the real gate.
- * Its sheets' open state lives here, in a card that keeps its place at every width, so an open sheet survives a
+ * stands with the stages, `LeadAdvanceButton`). A role that only reads leads (the hotel team, a project manager) sees
+ * nothing here. Taking a lead is reversible so it does not confirm; closing and merging are not, so
+ * each confirms first. A joined or closed lead is read-only, so this hides; the server is the real gate.
+ * Its sheets' open state lives here, in a part that keeps its place at every width, so an open sheet survives a
  * resize.
  *
- *   <LeadManageCard lead={lead} />
+ *   <LeadManage lead={lead} />
  */
-export function LeadManageCard({ lead }: { readonly lead: LeadView }) {
+export function LeadManage({ lead }: { readonly lead: LeadView }) {
   const canUpdate = useCanUpdateLead();
-  if (!isOpenLead(lead.status)) return null;
+  if (!canUpdate || !isOpenLead(lead.status)) return null;
   const needsOwner = nextLeadStatus(lead.status) !== null && lead.ownerUserId === null;
   return (
-    <Panel title="Looked after by" testID="lead-manage">
-      <Owner lead={lead} />
-      {canUpdate && needsOwner ? (
-        <Text tone="muted" className="text-md" testID="lead-advance-needs-owner">
+    <Stack gap={3} testID="lead-manage">
+      {needsOwner ? (
+        <Text tone="muted" className="text-sm" testID="lead-advance-needs-owner">
           Someone has to look after this lead before it can move on.
         </Text>
       ) : null}
-      {canUpdate ? <ManageButtons lead={lead} /> : null}
-    </Panel>
+      <ManageButtons lead={lead} />
+    </Stack>
   );
 }

@@ -114,7 +114,7 @@ describe("AppChrome for staff", () => {
     expect(screen.getByRole("link", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
     expect(screen.queryByRole("link", { name: "Tasks and operations" })).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Enquiries" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Hotel requests" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
     // The open area's pages are under it.
     await fireEvent.press(screen.getByRole("link", { name: "Client accounts" }));
@@ -136,7 +136,7 @@ describe("AppChrome for staff", () => {
     await renderChrome("/enquiries", SALES);
     expect(screen.getByText("A")).toBeOnTheScreen();
     expect(screen.queryByText("Sameer Sales")).toBeNull();
-    expect(screen.getByRole("link", { name: "Enquiries" })).toBeSelected();
+    expect(screen.getByRole("link", { name: "Hotel requests" })).toBeSelected();
     expect(screen.getByText("Clients")).toBeOnTheScreen();
     expect(screen.getByText("Settings")).toBeOnTheScreen();
     // Folded, the rail is 80 wide.

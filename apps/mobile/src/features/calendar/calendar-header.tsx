@@ -2,7 +2,7 @@ import { Button, Row, ScreenHeader, SegmentedControl, Stack } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { periodSummary } from "./calendar.format";
+import { periodSummary, periodTitle } from "./calendar.format";
 import { CalendarChips } from "./calendar-chips";
 import { CALENDAR_VIEWS, isCalendarView, isWithin } from "./calendar-period";
 import type { CalendarState } from "./use-calendar";
@@ -28,7 +28,7 @@ function Steps({ period, today, onStep, onToday, isShort }: StepsProps) {
     <Row gap={2}>
       {isWithin(today, period) ? null : (
         <Button
-          variant="night"
+          variant="secondary"
           size="sm"
           icon={isShort ? "calendar-check" : null}
           onPress={onToday}
@@ -39,7 +39,7 @@ function Steps({ period, today, onStep, onToday, isShort }: StepsProps) {
         </Button>
       )}
       <Button
-        variant="night"
+        variant="secondary"
         size="sm"
         icon="chevron-left"
         accessibilityLabel={`The ${what} before`}
@@ -47,7 +47,7 @@ function Steps({ period, today, onStep, onToday, isShort }: StepsProps) {
         testID="calendar-before"
       />
       <Button
-        variant="night"
+        variant="secondary"
         size="sm"
         icon="chevron-right"
         accessibilityLabel={`The ${what} after`}
@@ -73,7 +73,7 @@ function ViewSwitch({ period, onView }: CalendarState) {
 function PhoneButton({ onPhone, isShort }: { onPhone: () => void; isShort: boolean }) {
   return (
     <Button
-      variant="night"
+      variant="secondary"
       size="sm"
       icon="smartphone"
       onPress={onPhone}
@@ -87,7 +87,7 @@ function PhoneButton({ onPhone, isShort }: { onPhone: () => void; isShort: boole
 }
 
 /**
- * The calendar's header (Admin-Calendar): the month or the week it shows and what is on in it, the ways to another,
+ * The calendar's header (ACalendar): the month or the week it shows and what is on in it, the ways to another,
  * the way to have it on one's own phone, and what of it to show.
  *
  *   <CalendarHeader state={state} onPhone={() => setOnPhone(true)} />
@@ -95,10 +95,10 @@ function PhoneButton({ onPhone, isShort }: { onPhone: () => void; isShort: boole
 export function CalendarHeader({ state, onPhone }: CalendarHeaderProps) {
   const { isDesktop } = useWindowClass();
   const { period, entries, today } = state;
-  const words = {
-    title: period.title,
-    subtitle: entries ? periodSummary(entries, period, today) : undefined,
-  };
+  const title = periodTitle(period, today);
+  const summary = entries ? periodSummary(entries, period, today) : null;
+  const dates = title === period.title ? null : period.title;
+  const words = { title, subtitle: [dates, summary].filter(Boolean).join(". ") || undefined };
   return (
     <Stack gap={isDesktop ? 4.5 : 3.5}>
       {isDesktop ? (

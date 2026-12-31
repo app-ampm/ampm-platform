@@ -9,8 +9,9 @@ import {
   useSubscription,
 } from "@ampm/api-client";
 import type { SubscriptionView } from "@ampm/core";
-import { Columns, QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
+import { QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { AccountPayments } from "@/features/accounts/account-payments";
 import { RecordPaymentSheet } from "@/features/accounts/record-payment-sheet";
 import { useCanPauseAccount } from "@/features/accounts/use-can-pause-account";
@@ -20,15 +21,16 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { SubscriptionAccountAccess } from "./subscription-account-access";
 import { useSubscriptionActions, type SubscriptionActions } from "./subscription-actions";
 import { SubscriptionChangeSheet, type SubscriptionChange } from "./subscription-change-sheet";
+import { SubscriptionChanges } from "./subscription-changes";
 import { SubscriptionFacts } from "./subscription-facts";
 import { SubscriptionHeader } from "./subscription-header";
 import { SubscriptionHistory } from "./subscription-history";
 
 function DetailLoading() {
   return (
-    <Stack gap={4.5} testID="subscription-detail-loading">
-      <Skeleton className="h-72 w-full rounded-3xl" />
-      <Skeleton className="h-40 w-full rounded-3xl" />
+    <Stack gap={6} testID="subscription-detail-loading">
+      <Skeleton className="h-72 w-full rounded-md" />
+      <Skeleton className="h-40 w-full rounded-md" />
     </Stack>
   );
 }
@@ -40,8 +42,8 @@ interface ContentProps {
 }
 
 /**
- * The loaded subscription: its dates and history, beside its payments and whether the client may sign in
- * at all (Finance and the Super Admin).
+ * The loaded subscription: its days, dates and history, beside what may change it, its payments and whether the
+ * client may sign in at all (Finance and the Super Admin).
  */
 function DetailContent({ subscription, actions, onChange }: ContentProps) {
   const plans = usePlans();
@@ -49,21 +51,23 @@ function DetailContent({ subscription, actions, onChange }: ContentProps) {
   const canPause = useCanPauseAccount();
   const standing = useAccountStanding(subscription.accountId, { enabled: canPause });
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="subscription-columns">
-      <Stack key="main" gap={4.5}>
-        <SubscriptionFacts
-          subscription={subscription}
-          plan={plan}
-          actions={actions}
-          onChange={onChange}
-        />
-        <SubscriptionHistory subscriptionId={subscription.id} />
-      </Stack>
-      <Stack key="side" gap={4.5}>
-        <AccountPayments accountId={subscription.accountId} subscriptionId={subscription.id} />
-        {canPause ? <SubscriptionAccountAccess standing={standing} /> : null}
-      </Stack>
-    </Columns>
+    <PageColumns
+      look="close"
+      main={
+        <>
+          <SubscriptionFacts subscription={subscription} plan={plan} />
+          <SubscriptionHistory subscriptionId={subscription.id} />
+        </>
+      }
+      side={
+        <>
+          <SubscriptionChanges actions={actions} onChange={onChange} />
+          <AccountPayments accountId={subscription.accountId} subscriptionId={subscription.id} />
+          {canPause ? <SubscriptionAccountAccess standing={standing} /> : null}
+        </>
+      }
+      testID="subscription-columns"
+    />
   );
 }
 

@@ -105,8 +105,6 @@ describe("insideOf", () => {
   it("names a place's first pages, and nothing for a place that is one page", () => {
     expect(insideOf(pages("Reports"))).toBeUndefined();
     expect(insideOf(pages("Leads", "Client accounts"))).toBe("Leads and Client accounts");
-    expect(insideOf(pages("All hotels", "Destinations", "Import"))).toBe(
-      "All hotels, Destinations and more",
-    );
+    expect(insideOf(pages("All hotels", "Places", "Import"))).toBe("All hotels, Places and more");
   });
 });

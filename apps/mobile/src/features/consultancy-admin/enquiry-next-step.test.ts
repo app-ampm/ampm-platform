@@ -1,6 +1,6 @@
 import type { HotelEnquiryStaffView } from "@ampm/core";
 
-import { nextStep, PIPELINE_STEPS, pipelineIndex } from "./enquiry-next-step";
+import { isProposalToWrite, nextStep, PIPELINE_STEPS, pipelineIndex } from "./enquiry-next-step";
 
 type Enquiry = Pick<HotelEnquiryStaffView, "status" | "outcome" | "latestProposal">;
 
@@ -31,14 +31,15 @@ describe("nextStep", () => {
     expect(nextStep(enquiry())).toMatchObject({ title: "A new enquiry", tab: "enquiry" });
   });
 
-  it("points at Activity while the hotel's answer is awaited, unless a proposal leads", () => {
+  it("waits, quietly, while the hotel's answer is awaited, unless a proposal leads", () => {
     expect(nextStep(enquiry({ status: "awaiting_hotel" }))).toMatchObject({
       title: "Waiting for the hotel",
-      tab: "activity",
+      tab: "enquiry",
+      isOurs: false,
     });
     expect(
-      nextStep(enquiry({ status: "awaiting_hotel", latestProposal: version(1, "draft") })).tab,
-    ).toBe("enquiry");
+      nextStep(enquiry({ status: "awaiting_hotel", latestProposal: version(1, "draft") })),
+    ).toMatchObject({ title: "Version 1 is a draft", isOurs: true });
     expect(nextStep(enquiry({ status: "response_received" })).title).toBe("With the hotel");
   });
 
@@ -80,5 +81,31 @@ describe("nextStep", () => {
     expect(
       nextStep(enquiry({ status: "confirmed", latestProposal: version(1, "accepted") })),
     ).toMatchObject({ title: "Booking confirmed", tab: "booking" });
+  });
+
+  it("is AMPM's to take only while nobody else is being waited on", () => {
+    expect(nextStep(enquiry()).isOurs).toBe(true);
+    // The hotel has answered: that is there to be passed on.
+    expect(nextStep(enquiry({ status: "response_received" })).isOurs).toBe(true);
+    expect(nextStep(enquiry({ status: "negotiating" })).isOurs).toBe(false);
+    const sent = enquiry({ status: "client_decision", latestProposal: version(2, "shared") });
+    expect(nextStep(sent).isOurs).toBe(false);
+    expect(nextStep(enquiry({ status: "confirmed" })).isOurs).toBe(false);
+    expect(nextStep(enquiry({ status: "closed", outcome: "booked" })).isOurs).toBe(false);
+  });
+});
+
+describe("isProposalToWrite", () => {
+  it("is so once the hotel has quoted, and after the client said no", () => {
+    expect(isProposalToWrite(enquiry({ status: "proposal_received" }))).toBe(true);
+    const declined = enquiry({ status: "client_decision", latestProposal: version(1, "declined") });
+    expect(isProposalToWrite(declined)).toBe(true);
+  });
+
+  it("is not before that, while one stands, or once it is over", () => {
+    expect(isProposalToWrite(enquiry())).toBe(false);
+    const standing = enquiry({ status: "client_decision", latestProposal: version(1, "shared") });
+    expect(isProposalToWrite(standing)).toBe(false);
+    expect(isProposalToWrite(enquiry({ status: "closed", outcome: "declined" }))).toBe(false);
   });
 });

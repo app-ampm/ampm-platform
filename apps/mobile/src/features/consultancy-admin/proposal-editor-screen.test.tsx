@@ -200,7 +200,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     });
     await screen.findByTestId("proposal-client-total");
     expect(screen.queryByTestId("proposal-internal-total")).toBeNull();
-    expect(screen.queryByText(uiCopy.internalPanel.label)).toBeNull();
+    expect(screen.queryByText(new RegExp(uiCopy.internalPanel.label))).toBeNull();
     await type("proposal-client-total", "1900000");
     await press("Save changes");
     await waitFor(() => expect(writes(sent)).toHaveLength(1));

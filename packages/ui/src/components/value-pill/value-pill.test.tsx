@@ -1,5 +1,4 @@
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
-import { GroundProvider } from "../../theme/ground";
 import { DateRangeField } from "../date-range-field";
 import { Select } from "../select";
 import { ValuePill } from "./value-pill";
@@ -22,16 +21,14 @@ describe("ValuePill", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("has the search box's edge on day, and the ink's while it narrows the list", async () => {
+  it("looks like the filter chips beside it: a line, and brown with a gold one while it narrows the list", async () => {
     const pill = (isOn: boolean) => (
-      <GroundProvider ground="day">
-        <ValuePill label="Stage" value="New" isOn={isOn} expanded={false} onPress={jest.fn()} />
-      </GroundProvider>
+      <ValuePill label="Stage" value="New" isOn={isOn} expanded={false} onPress={jest.fn()} />
     );
     await renderWithProviders(pill(false));
-    expect(screen.getByRole("button").props.className).toContain("border-field-line");
+    expect(screen.getByRole("button").props.className).toContain("border-strong");
     await screen.rerender(pill(true));
-    expect(screen.getByRole("button").props.className).toContain("border-primary");
+    expect(screen.getByRole("button").props.className).toContain("border-brand bg-highlight");
   });
 
   it("is how a select shows over a list: its options open on a sheet", async () => {

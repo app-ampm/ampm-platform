@@ -1,28 +1,20 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import { useStaffEnquiries } from "@ampm/api-client";
 import { formatDayRange, type AccountContactView, type HotelEnquiryStaffView } from "@ampm/core";
-import {
-  Button,
-  ListItem,
-  SectionError,
-  Skeleton,
-  StatusChip,
-  Text,
-  type PageLink,
-} from "@ampm/ui";
+import { Button, ListItem, Section, SectionError, Skeleton, Text, type PageLink } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { proposalTag, staffEnquiryBadge } from "../consultancy-admin/consultancy-admin.format";
 
 import { NewEnquirySheet } from "./new-enquiry-sheet";
+import { StatusMark } from "@/components/status-mark";
 
 const TITLE = "Hotel enquiries";
 
-/** "12 to 14 Feb 2027, 250 guests": the stay they asked about and how many they are. */
+/** "12 to 14 February 2027, 250 guests": the stay they asked about and how many they are. */
 function stayLine({ dateFrom, dateTo, guestEstimate }: HotelEnquiryStaffView): string {
   return `${formatDayRange(dateFrom, dateTo)}, ${guestEstimate} guests`;
 }
@@ -48,7 +40,7 @@ function AccountEnquiryRow({
       titleLines={2}
       subtitle={stay}
       meta={proposal}
-      trailing={<StatusChip label={badge.label} tone={badge.tone} size="sm" />}
+      trailing={<StatusMark {...badge} />}
       showChevron
       {...link}
       accessibilityLabel={[title, badge.label, stay, proposal].filter(Boolean).join(", ")}
@@ -74,14 +66,16 @@ export interface EnquiryListProps {
 export function EnquiryList({ items, hasMore, linkTo, none }: EnquiryListProps) {
   if (items.length === 0) return <Text tone="muted">{none}</Text>;
   return (
-    <View>
-      {items.map((enquiry) => (
-        <AccountEnquiryRow key={enquiry.id} enquiry={enquiry} {...linkTo(enquiry.id)} />
-      ))}
+    <>
+      <RowList>
+        {items.map((enquiry) => (
+          <AccountEnquiryRow key={enquiry.id} enquiry={enquiry} {...linkTo(enquiry.id)} />
+        ))}
+      </RowList>
       {hasMore ? (
-        <Text tone="muted" className="text-md">{`Showing the newest ${items.length}.`}</Text>
+        <Text tone="muted" className="text-sm">{`Showing the newest ${items.length}.`}</Text>
       ) : null}
-    </View>
+    </>
   );
 }
 
@@ -103,13 +97,7 @@ function NewEnquiry({
   const [isCreating, setCreating] = useState(false);
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="plus"
-        onPress={() => setCreating(true)}
-        testID="enquiry-new"
-      >
+      <Button variant="link" size="sm" onPress={() => setCreating(true)} testID="enquiry-new">
         New enquiry
       </Button>
       <NewEnquirySheet
@@ -148,13 +136,13 @@ export function AccountEnquiries({
     );
   }
   return (
-    <Panel
+    <Section
       title={TITLE}
       trailing={canCreate ? <NewEnquiry accountId={accountId} contacts={contacts} /> : undefined}
       testID="account-enquiries"
     >
       {enquiries.isPending ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-17 w-full rounded-md" />
       ) : (
         <EnquiryList
           items={enquiries.data.items}
@@ -163,6 +151,6 @@ export function AccountEnquiries({
           none="None yet. One shows here when they ask us about a hotel."
         />
       )}
-    </Panel>
+    </Section>
   );
 }

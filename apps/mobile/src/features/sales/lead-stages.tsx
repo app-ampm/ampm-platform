@@ -31,7 +31,7 @@ export function LeadStages({ lead }: { readonly lead: LeadView }) {
   return (
     <Stack gap={3} testID="lead-stages">
       <Stack gap={2}>
-        {isWide ? null : <Text weight="extrabold">{statusLabel(lead.status)}</Text>}
+        {isWide ? null : <Text weight="semibold">{statusLabel(lead.status)}</Text>}
         <Stepper orientation="bars" steps={STEPS} current={current} hasLabels={isWide} />
       </Stack>
       <LeadAdvanceButton lead={lead} />

@@ -4,6 +4,9 @@ import {
   addDays,
   capitalised,
   countWord,
+  dayOfWeek,
+  daysBetween,
+  indiaClock,
   indiaDay,
   type CalendarEntry,
   type PaymentsViews,
@@ -181,7 +184,7 @@ function enquiryFigure(facts: HomeFacts): HomeFigure | null {
   return {
     key: "enquiry",
     count: String(waiting),
-    label: "Enquiries",
+    label: "Hotel requests",
     note: hotelReplied > 0 ? replied : longestOf("enquiry", facts),
     href: "/enquiries?stage=waiting",
   };
@@ -282,6 +285,42 @@ export function daysAhead(now: Date): { readonly from: string; readonly to: stri
 
 /** What is on in those days: functions, visits, payments and answers. Tasks have a place of their own on the page. */
 export const isAhead = ({ kind }: Pick<CalendarEntry, "kind">): boolean => kind !== "task";
+
+export interface NextFunctionWords {
+  /** How far off it is: "Next function, in four days". */
+  readonly over: string;
+  readonly title: string;
+  /** "Saturday 2 January, 16:00". */
+  readonly detail: string;
+  readonly entry: CalendarEntry;
+}
+
+function howFar(day: string, now: Date): string {
+  const days = daysBetween(indiaDay(now), day);
+  if (days === 0) return "Next function, today";
+  return days === 1 ? "Next function, tomorrow" : `Next function, in ${countWord(days)} days`;
+}
+
+/** The first function from today on that has not begun; none when the days read hold none. */
+export function nextFunction(
+  entries: readonly CalendarEntry[],
+  now: Date,
+): NextFunctionWords | undefined {
+  const today = indiaDay(now);
+  const clock = indiaClock(now.toISOString());
+  const entry = entries.find(
+    ({ kind, day, time }) =>
+      kind === "function" && (day > today || (day === today && (time ?? "24:00") > clock)),
+  );
+  if (entry?.kind !== "function") return undefined;
+  const { day, time, title, wedding } = entry;
+  return {
+    over: howFar(day, now),
+    title: `${wedding.name}, ${title}`,
+    detail: [dayOfWeek(day), time].filter(Boolean).join(", "),
+    entry,
+  };
+}
 
 /** Whether anything is late, or due in the next 30 days. */
 export const isOwed = (views: PaymentsViews | undefined): boolean =>

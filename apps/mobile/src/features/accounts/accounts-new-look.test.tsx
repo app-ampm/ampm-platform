@@ -5,7 +5,7 @@ import { fireEvent, screen, waitFor } from "../../test/render";
 import { AccountsListScreen } from "./accounts-list-screen";
 import { accountViewFixture, ok, renderWithApi, staffMeFixture } from "./accounts.test-utils";
 
-/* The client accounts in the team's new look (D-358): one row with the search and the status, a table on the page. */
+/* The client accounts in the team's new look (D-358): the search, the status chips, a table on the page. */
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -39,21 +39,16 @@ async function open(width: number, roles: MeResponse["roles"] = ["SM"]) {
 
 beforeEach(() => mockPush.mockClear());
 
-it("narrows the table to a status from one picker, and shows everyone again", async () => {
+it("narrows the table to a status from its chips, and shows everyone again", async () => {
   const asked = await open(1440);
-  expect(screen.queryByTestId("accounts-filters")).toBeNull();
-  await fireEvent.press(screen.getByTestId("accounts-status"));
-  await fireEvent.press(await screen.findByTestId("accounts-status-option-suspended"));
+  await fireEvent.press(screen.getByTestId("accounts-status-suspended"));
   await waitFor(() => expect(asked.at(-1)?.get("status")).toBe("suspended"));
-  await fireEvent.press(screen.getByTestId("accounts-status"));
-  await fireEvent.press(await screen.findByTestId("accounts-status-option-everyone"));
+  await fireEvent.press(screen.getByTestId("accounts-status-everyone"));
   await waitFor(() => expect(asked.at(-1)?.has("status")).toBe(false));
 });
 
-it("has the search behind a button on a phone", async () => {
+it("has the search open on a phone", async () => {
   const asked = await open(390);
-  expect(screen.queryByTestId("accounts-search")).toBeNull();
-  await fireEvent.press(screen.getByRole("button", { name: "Name, mobile or email" }));
   await fireEvent.changeText(screen.getByTestId("accounts-search"), "sharma");
   await waitFor(() => expect(asked.at(-1)?.get("q")).toBe("sharma"));
 });

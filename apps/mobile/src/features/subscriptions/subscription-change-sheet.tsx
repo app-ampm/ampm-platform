@@ -191,6 +191,8 @@ export function SubscriptionChangeSheet({
       testID="subscription-change"
       footer={
         <Button
+          // What takes something away from the client is a line, as pausing their account is.
+          variant={change === "suspend" || change === "cancel" ? "destructive" : "primary"}
           fullWidth
           loading={form.pending}
           onPress={form.submit}

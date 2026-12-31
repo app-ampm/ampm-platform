@@ -85,8 +85,8 @@ export const STAFF_AREAS: readonly StaffArea[] = [
   },
   {
     key: "enquiries",
-    label: "Enquiries",
-    tabLabel: "Enquiries",
+    label: "Hotel requests",
+    tabLabel: "Requests",
     // Not the board's bell, which every person reads as their notices.
     icon: "clipboard",
     href: "/enquiries",
@@ -123,7 +123,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     permission: "hotels.hotel_media_rights_status.update",
     pages: [
       { label: "All hotels", href: "/hotels-admin", permission: null },
-      { label: "Destinations", href: "/hotels-admin/destinations", permission: null },
+      { label: "Places", href: "/hotels-admin/destinations", permission: null },
       {
         label: "Rates to check",
         href: "/hotels-admin/verifications",

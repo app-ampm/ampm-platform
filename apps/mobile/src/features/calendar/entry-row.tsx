@@ -4,6 +4,7 @@ import { shortDayOfWeek, type CalendarEntry } from "@ampm/core";
 import {
   cn,
   focusRingStyles,
+  Icon,
   pagePress,
   pressableRowStyles,
   Stack,
@@ -18,17 +19,16 @@ export interface EntryRowProps {
   readonly today: string;
   /** Opens it. */
   readonly link: PageLink;
-  readonly isFirst: boolean;
   /** In a list of several days: the day stands over the time. */
   readonly hasDay?: boolean | undefined;
 }
 
 /**
- * One thing in the list of a day (Admin-Calendar's paper card): when, what it is, and whose.
+ * One thing in the list of a day, or of the days ahead (ADashboard's "Next two weeks"): when, what it is, and whose.
  *
- *   <EntryRow entry={entry} today={today} link={link(entryHref(entry))} isFirst={index === 0} />
+ *   <EntryRow entry={entry} today={today} link={link(entryHref(entry))} />
  */
-export function EntryRow({ entry, today, link, isFirst, hasDay = false }: EntryRowProps) {
+export function EntryRow({ entry, today, link, hasDay = false }: EntryRowProps) {
   const late = isLate(entry, today);
   const spoken = entrySpoken(entry, today);
   return (
@@ -36,8 +36,7 @@ export function EntryRow({ entry, today, link, isFirst, hasDay = false }: EntryR
       {...pagePress(link)}
       accessibilityLabel={hasDay ? `${dayTitle(entry.day, today)}. ${spoken}` : spoken}
       className={cn(
-        "min-h-touch flex-row items-start gap-3 border-t border-subtle py-3 md:gap-5",
-        isFirst && "border-t-0",
+        "min-h-17 flex-row items-center gap-3 border-t border-subtle py-3 md:gap-6",
         pressableRowStyles,
         focusRingStyles,
       )}
@@ -45,20 +44,21 @@ export function EntryRow({ entry, today, link, isFirst, hasDay = false }: EntryR
     >
       <View className={hasDay ? "w-24" : "w-14 md:w-18"}>
         {hasDay ? (
-          <Text variant="data">{entry.day === today ? "Today" : shortDayOfWeek(entry.day)}</Text>
+          <Text weight="semibold" tone="accent" className="text-md">
+            {entry.day === today ? "Today" : shortDayOfWeek(entry.day)}
+          </Text>
         ) : null}
-        <Text variant="data" tone={late ? "alert" : "muted"}>
+        <Text tone={late ? "alert" : "muted"} className="text-md">
           {late ? "Late" : whenWords(entry)}
         </Text>
       </View>
       <Stack gap={0} className="min-w-0 flex-1">
-        <Text variant="subheading" accessibilityRole="none" className="min-w-0 flex-1">
+        <Text variant="subheading" accessibilityRole="none">
           {entry.title}
         </Text>
-        <Text variant="bodySmall" tone="muted">
-          {entryDetail(entry)}
-        </Text>
+        <Text variant="bodySmall">{entryDetail(entry)}</Text>
       </Stack>
+      <Icon name="arrow-right" size="sm" tone="accent" />
     </Pressable>
   );
 }

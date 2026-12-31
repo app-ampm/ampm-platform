@@ -6,7 +6,7 @@ import {
   type LeadStatus,
   type LeadView,
 } from "@ampm/core";
-import { StatusChip, Text, type StatusTone } from "@ampm/ui";
+import { Text, useLayoutAt } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
@@ -18,23 +18,15 @@ import { isOpenLead } from "./sales.format";
 const DEMO_GRANT = "crm.accounts.create";
 const DEMO_REVOKE = "crm.accounts.update";
 
-interface DemoStage {
-  readonly label: string;
-  readonly tone: StatusTone;
-}
-
-/**
- * Where the demo stands: an open or closed demo says so; otherwise the lead's stage does, offered (the
- * lead has the next move) or used (done). Other stages do not say.
- */
-const LEAD_STAGE: Partial<Record<LeadStatus, DemoStage>> = {
-  demo_offered: { label: "Offered", tone: "warning" },
-  demo_accessed: { label: "Used", tone: "success" },
+/** Where the demo stands: an open or closed demo says so; otherwise the lead's stage does. Other stages do not say. */
+const LEAD_STAGE: Partial<Record<LeadStatus, string>> = {
+  demo_offered: "Offered",
+  demo_accessed: "Used",
 };
 
-function stageOf(lead: LeadView, demo: LeadDemoView | null): DemoStage | undefined {
-  if (demo?.status === "active") return { label: "Open", tone: "success" };
-  if (demo?.status === "revoked") return { label: "Closed", tone: "neutral" };
+function stageOf(lead: LeadView, demo: LeadDemoView | null): string | undefined {
+  if (demo?.status === "active") return "Open";
+  if (demo?.status === "revoked") return "Closed";
   return LEAD_STAGE[lead.status];
 }
 
@@ -83,13 +75,24 @@ function noDemoWords(lead: LeadView): string {
 export function LeadDemoCard({ lead }: { readonly lead: LeadView }) {
   const demo = useLeadDemo(lead.id).data?.demo ?? null;
   const stage = stageOf(lead, demo);
+  const isNarrow = useLayoutAt("lg");
   return (
     <Panel
       title="Their demo"
-      trailing={stage ? <StatusChip label={stage.label} tone={stage.tone} size="sm" /> : undefined}
+      trailing={
+        stage ? (
+          <Text weight="semibold" tone="primary" className="text-sm">
+            {stage}
+          </Text>
+        ) : undefined
+      }
       testID="lead-demo"
     >
-      {demo ? <FactRows items={demoFacts(demo)} /> : <Text tone="muted">{noDemoWords(lead)}</Text>}
+      {demo ? (
+        <FactRows isStacked={isNarrow} items={demoFacts(demo)} />
+      ) : (
+        <Text className="text-md">{noDemoWords(lead)}</Text>
+      )}
       <DemoAction lead={lead} demo={demo} />
     </Panel>
   );

@@ -1,70 +1,96 @@
-import type { HotelEnquiryStaffDetailView } from "@ampm/core";
-import { Row, Stack, StatusChip, Text, useLayoutAt } from "@ampm/ui";
+import { View } from "react-native";
 
+import { useStaffHotel } from "@ampm/api-client";
+import { formatDayRange, type HotelEnquiryStaffDetailView } from "@ampm/core";
+import { Button, Icon, Row, ScreenHeader, Stack, Text } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
+
+import { CallHotelButton, hotelPhone } from "./call-hotel-button";
 import { enquiryClientTitle, holderBadge, holderSpoken } from "./consultancy-admin.format";
-import { enquiryChip, isWaitingOnAmpm, stayLine } from "./enquiry-signal";
+import { enquiryChip, isWaitingOnAmpm } from "./enquiry-signal";
+import { clientPreviewHref } from "./queue-filter";
+import { useEnquiryClient } from "./use-enquiry-client";
 
-/** The page's title while the enquiry, or the hotel's name, is on its way. */
+/** The page's title while the request is not there, and what stands for a hotel without its name. */
 export const ENQUIRY_FALLBACK_TITLE = "Hotel enquiry";
-
-export const BACK_TO_QUEUE = "Back to enquiries";
 
 type Enquiry = HotelEnquiryStaffDetailView;
 
-/** Where the enquiry stands, gold behind a clock while it waits on AMPM: "Waiting 3 days". */
-export function EnquiryChip({ enquiry }: { readonly enquiry: Enquiry }) {
-  const { label, tone } = enquiryChip(enquiry, Date.now());
+/** The list or the page the request was opened from, and what the way back is called. */
+export interface WayBack {
+  readonly onPress: () => void;
+  readonly label: string;
+}
+
+/** Where the request stands, in gold behind a sign while it waits on AMPM: "Waiting 3 days". */
+function StandingWords({ enquiry }: { readonly enquiry: Enquiry }) {
+  const { label } = enquiryChip(enquiry, Date.now());
+  const isOurs = isWaitingOnAmpm(enquiry);
   return (
-    <StatusChip
-      label={label}
-      tone={tone}
-      icon={isWaitingOnAmpm(enquiry) ? "clock" : undefined}
-      testID="enquiry-chip"
-    />
+    <Row gap={1.5} testID="enquiry-chip">
+      {isOurs ? <Icon name="alert-circle" size="sm" tone="accent" /> : null}
+      <Text weight="semibold" tone={isOurs ? "accent" : "primary"} className="text-sm">
+        {label}
+      </Text>
+    </Row>
+  );
+}
+
+/** The client's own page of this request (D-236), as they would read it now, and the hotel a call away. */
+function HeadingActions({ enquiry }: { readonly enquiry: Enquiry }) {
+  const link = usePageLink();
+  const { callName } = useEnquiryClient(enquiry);
+  const phone = hotelPhone(useStaffHotel(enquiry.hotelId).data);
+  return (
+    <>
+      {phone ? <CallHotelButton phone={phone} /> : null}
+      <Button
+        variant="secondary"
+        {...link(clientPreviewHref(enquiry.id))}
+        testID="enquiry-preview-as-client"
+      >
+        {`See it as ${callName}`}
+      </Button>
+    </>
   );
 }
 
 export interface EnquiryHeadingProps {
   readonly enquiry: Enquiry;
-  readonly isBesideList?: boolean;
+  readonly back: WayBack;
 }
 
 /**
- * The head of an enquiry (Admin-Enquiries, Team-Enquiry): the hotel, who it is for and when, and who on
- * the team holds it. At a desk the chip stands at its right; on a phone it is over the picture. Beside the list, it heads
- * a part of the list's page.
+ * The head of a request (ARequestTeam): who asked, for which hotel and when, where it stands and who on the team holds
+ * it; at the right the client's own view of it, and a call to the hotel.
  */
-export function EnquiryHeading({ enquiry, isBesideList = false }: EnquiryHeadingProps) {
-  const isWide = useLayoutAt("md");
-  // Without the hotel's name (its record gone), what is being planned names the enquiry.
-  const title = enquiry.hotelName ?? enquiry.functionsSummary ?? ENQUIRY_FALLBACK_TITLE;
+export function EnquiryHeading({ enquiry, back }: EnquiryHeadingProps) {
+  const hotel = enquiry.hotelName ?? ENQUIRY_FALLBACK_TITLE;
   return (
-    <Row gap={4} justify="between" align="start" testID="enquiry-heading">
-      <Stack gap={0} className="min-w-0 flex-1">
-        <Text
-          variant="title"
-          accessibilityRole="header"
-          aria-level={isBesideList ? 2 : 1}
-          className="text-3xl md:text-4xl"
-        >
-          {title}
-        </Text>
-        <Text weight="semibold" tone="muted" className="text-sm md:text-base">
-          {`For ${enquiryClientTitle(enquiry)}, ${stayLine(enquiry)}`}
-        </Text>
-        <Text
-          weight="semibold"
-          tone="muted"
-          className="text-sm md:text-base"
-          accessibilityLabel={holderSpoken(enquiry)}
-          testID="enquiry-heading-holder"
-        >
-          {enquiry.assignedUserId === null
-            ? "Nobody on it yet"
-            : `With ${holderBadge(enquiry).label}`}
-        </Text>
-      </Stack>
-      {isWide ? <EnquiryChip enquiry={enquiry} /> : null}
-    </Row>
+    <Stack gap={3} testID="enquiry-heading">
+      <ScreenHeader
+        title={enquiryClientTitle(enquiry)}
+        subtitle={`${hotel}, ${formatDayRange(enquiry.dateFrom, enquiry.dateTo)}`}
+        onBack={back.onPress}
+        backLabel={back.label}
+        actions={<HeadingActions enquiry={enquiry} />}
+      />
+      <Row gap={4} wrap>
+        <StandingWords enquiry={enquiry} />
+        <View className="min-w-0 shrink">
+          <Text
+            tone="muted"
+            className="text-sm"
+            accessibilityLabel={holderSpoken(enquiry)}
+            testID="enquiry-heading-holder"
+          >
+            {enquiry.assignedUserId === null
+              ? "Nobody on it yet"
+              : `With ${holderBadge(enquiry).label}`}
+          </Text>
+        </View>
+      </Row>
+    </Stack>
   );
 }

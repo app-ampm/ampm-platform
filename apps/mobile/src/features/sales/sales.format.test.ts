@@ -9,7 +9,6 @@ import {
   leadFacts,
   leadPlan,
   statusLabel,
-  statusTone,
 } from "./sales.format";
 import { leadFixture } from "./sales.test-utils";
 
@@ -20,14 +19,9 @@ describe("the pipeline", () => {
     expect(PIPELINE_STATUSES.at(-1)).toBe("closed");
   });
 
-  it("names every stage with a word and gives it a chip treatment", () => {
-    for (const status of PIPELINE_STATUSES) {
-      expect(statusLabel(status)).toMatch(/^[A-Z]/);
-      expect(statusTone(status)).toBeTruthy();
-    }
+  it("names every stage with a word", () => {
+    for (const status of PIPELINE_STATUSES) expect(statusLabel(status)).toMatch(/^[A-Z]/);
     expect(statusLabel("follow_up")).toBe("Follow-up");
-    expect(statusTone("converted")).toBe("success");
-    expect(statusTone("new")).toBe("danger");
   });
 
   it("counts a lead as open until it is converted or closed", () => {

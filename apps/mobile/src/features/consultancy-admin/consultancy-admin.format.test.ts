@@ -13,7 +13,7 @@ import {
   newestVersion,
   pipelineLine,
   proposalTitle,
-  queueTitle,
+  queueLine,
   staffEnquiryBadge,
   statusWords,
   visitStepState,
@@ -82,12 +82,23 @@ describe("who holds an enquiry", () => {
   });
 });
 
-describe("queueTitle", () => {
-  it("counts what waits on AMPM in words, and is the plain name until that is known", () => {
-    expect(queueTitle(7)).toBe("Seven to answer");
-    expect(queueTitle(1)).toBe("One to answer");
-    expect(queueTitle(0)).toBe("Nothing to answer");
-    expect(queueTitle(undefined)).toBe("Enquiries");
+describe("queueLine", () => {
+  const pipeline = {
+    stages: { new: 1, with_hotel: 0, proposal: 0, client_decision: 1, confirmed: 5, closed: 3 },
+    unassignedOpen: 1,
+  };
+
+  it("counts what waits on AMPM in words, then how many are open", () => {
+    expect(queueLine(7, pipeline)).toBe(
+      "Seven to answer, in ivory. Two open, one with nobody on it yet.",
+    );
+    expect(queueLine(0, pipeline)).toBe("Nothing to answer. Two open, one with nobody on it yet.");
+  });
+
+  it("says only what is known", () => {
+    expect(queueLine(1, undefined)).toBe("One to answer, in ivory.");
+    expect(queueLine(undefined, pipeline)).toBe("Two open, one with nobody on it yet.");
+    expect(queueLine(undefined, undefined)).toBeUndefined();
   });
 });
 

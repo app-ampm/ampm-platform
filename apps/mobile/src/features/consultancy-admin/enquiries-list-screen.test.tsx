@@ -29,9 +29,6 @@ jest.mock("expo-router", () => ({
     push: mockPush,
     setParams: mockSetParams,
   }),
-  // A phone-sized window (jest-expo's): the page never opens an enquiry beside the queue here, so its
-  // focus effect has nothing to do; enquiries-desktop.test covers it from 1024.
-  useFocusEffect: () => undefined,
 }));
 
 const LIST = "GET /consultancy-admin/enquiries";
@@ -98,7 +95,7 @@ describe("StaffEnquiriesListScreen", () => {
   it("shows the loading cards while the queue is pending", async () => {
     await renderList(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("staff-enquiries-loading")).toBeOnTheScreen();
-    expect(screen.getByText("Enquiries")).toBeOnTheScreen();
+    expect(screen.getByText("Hotel requests")).toBeOnTheScreen();
   });
 
   it("lists the enquiries as cards: the hotel, who asked, the stay, and where it stands", async () => {
@@ -154,8 +151,9 @@ describe("StaffEnquiriesListScreen", () => {
         [DASHBOARD]: () => ok(dashboard),
       }),
     );
-    expect(await screen.findByText("Two to answer")).toBeOnTheScreen();
-    expect(await screen.findByText("Four open, one with nobody on it yet")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Two to answer, in ivory. Four open, one with nobody on it yet."),
+    ).toBeOnTheScreen();
   });
 
   it("opens the enquiry's page when its card is pressed", async () => {
@@ -197,7 +195,7 @@ describe("StaffEnquiriesListScreen", () => {
 
   it("writes a chosen stage into the address, and clears it with All", async () => {
     await renderList(routedFetch({ [LIST]: () => page(queue()) }));
-    await fireEvent.press(await screen.findByRole("button", { name: /^With hotel/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^With the hotel/ }));
     expect(mockSetParams).toHaveBeenLastCalledWith({ stage: "with_hotel" });
     await fireEvent.press(screen.getByRole("button", { name: /^All/ }));
     expect(mockSetParams).toHaveBeenLastCalledWith({ stage: undefined });
@@ -217,7 +215,7 @@ describe("StaffEnquiriesListScreen", () => {
     );
     const owner = await screen.findByTestId("enquiry-assignee-filter");
     expect(await within(owner).findByRole("button", { name: /^Mine.*2/ })).toBeOnTheScreen();
-    expect(within(owner).getByRole("button", { name: /^Unassigned.*4/ })).toBeOnTheScreen();
+    expect(within(owner).getByRole("button", { name: /^Nobody’s.*4/ })).toBeOnTheScreen();
     expect(within(owner).getByRole("button", { name: /^Everyone/ })).toBeSelected();
   });
 
@@ -240,6 +238,17 @@ describe("StaffEnquiriesListScreen", () => {
     expect(screen.getByText(/No open enquiry at this stage is assigned to you/)).toBeOnTheScreen();
     expect(asked.some((url) => url.includes("enquiries?stage=proposal&assignee=me"))).toBe(true);
     expect(screen.getByTestId("enquiry-assignee-me")).toBeSelected();
+  });
+
+  it("says so when a chosen stage holds more than the page does", async () => {
+    await renderList(
+      routedFetch({ [LIST]: () => page(queue(), SECOND_ENQUIRY_ID) }),
+      undefined,
+      "new",
+    );
+    expect(
+      await screen.findByText("These have waited longest. This stage holds more."),
+    ).toBeOnTheScreen();
   });
 
   it("says how to reach the rest while there are more than the page holds", async () => {

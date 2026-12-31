@@ -2,12 +2,13 @@ import {
   formatDay,
   formatDayRange,
   formatMoment,
+  formatNearDay,
   leadStatus,
+  relativeDay,
   type LeadActivityType,
   type LeadStatus,
   type LeadView,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
 
 /**
  * The pipeline's stages in the order of the lead status machine (`leadStatus` in @ampm/core, which the
@@ -42,22 +43,6 @@ const STATUS_LABEL: Record<LeadStatus, string> = {
   closed: "Closed",
 };
 
-/**
- * The chip per stage (docs/design/festival-night.md §4): gold where Sales must act (a first contact, a
- * due follow-up), pale gold while the lead has the next move, deep peacock once they have joined, and
- * quiet for a closed lead and the steps in between.
- */
-const STATUS_TONE: Record<LeadStatus, StatusTone> = {
-  new: "danger",
-  contacted: "info",
-  introduction_shared: "warning",
-  demo_offered: "warning",
-  demo_accessed: "info",
-  follow_up: "danger",
-  converted: "success",
-  closed: "neutral",
-};
-
 const ACTIVITY_LABEL: Record<LeadActivityType, string> = {
   call: "Call",
   email: "Email",
@@ -72,10 +57,6 @@ const ACTIVITY_LABEL: Record<LeadActivityType, string> = {
 
 export function statusLabel(status: LeadStatus): string {
   return STATUS_LABEL[status];
-}
-
-export function statusTone(status: LeadStatus): StatusTone {
-  return STATUS_TONE[status];
 }
 
 export function isOpenLead(status: LeadStatus): boolean {
@@ -132,13 +113,13 @@ export function leadFacts(lead: LeadView): string | undefined {
   return parts.length > 0 ? parts.join(", ") : undefined;
 }
 
-/** The month a lead has in mind, "Dec 2027": a card's room for its dates. Null when none is given. */
+/** The month a lead has in mind, "December 2027". Null when none is given. */
 function weddingMonth(lead: LeadView): string | null {
   const day = lead.tentativeDateFrom ?? lead.tentativeDateTo;
   return day ? formatDay(day).split(" ").slice(1).join(" ") : null;
 }
 
-/** Where, when and how many on a card: "Udaipur or Goa, Dec 2027, 250 guests". */
+/** Where, when and how many in a row: "Udaipur or Goa, December 2027, 250 guests". */
 export function leadPlan(lead: LeadView): string {
   const parts = [
     lead.destinationText,
@@ -146,4 +127,46 @@ export function leadPlan(lead: LeadView): string {
     lead.guestEstimate === null ? null : `${lead.guestEstimate} guests`,
   ].filter((part): part is string => Boolean(part));
   return parts.length > 0 ? parts.join(", ") : "No plans given yet";
+}
+
+/** The same on two short lines, for a card in a narrow column: "Udaipur or Goa, Dec 2027", "250 guests". */
+export function leadCardLines(lead: LeadView): readonly string[] {
+  const [month, year] = weddingMonth(lead)?.split(" ") ?? [];
+  const where = [lead.destinationText, month && year ? `${month.slice(0, 3)} ${year}` : null]
+    .filter(Boolean)
+    .join(", ");
+  const guests = lead.guestEstimate === null ? "" : `${lead.guestEstimate} guests`;
+  const lines = [where, guests].filter((line) => line !== "");
+  return lines.length > 0 ? lines : ["No plans given yet"];
+}
+
+const DAY_MS = 24 * 3_600_000;
+const startOfDay = (time: number): number => new Date(time).setHours(0, 0, 0, 0);
+
+const counted = (count: number, unit: string): string =>
+  count === 1 ? `1 ${unit}` : `${count} ${unit}s`;
+
+/** How long ago a lead came in, for a card's foot: "today", "5 days", "3 weeks". */
+export function leadAge(lead: LeadView, now: number): string {
+  const days = Math.round((startOfDay(now) - startOfDay(Date.parse(lead.createdAt))) / DAY_MS);
+  if (days <= 0) return "today";
+  if (days < 14) return counted(days, "day");
+  return days < 60
+    ? counted(Math.floor(days / 7), "week")
+    : counted(Math.floor(days / 30), "month");
+}
+
+/** The day a lead came in, in a sentence: "today", "yesterday", "26 December". */
+export function cameIn(lead: LeadView, now: Date): string {
+  const day = relativeDay(lead.createdAt, now);
+  if (day === "Today" || day === "Yesterday") return day.toLowerCase();
+  return formatNearDay(lead.createdAt, now);
+}
+
+/** Where the lead stands, under its name: "Demo used, came in 26 December". */
+export function leadStanding(lead: LeadView, now: Date): string {
+  if (lead.status === "converted" && lead.convertedAt) {
+    return `Joined ${formatNearDay(lead.convertedAt, now)}`;
+  }
+  return `${statusLabel(lead.status)}, came in ${cameIn(lead, now)}`;
 }

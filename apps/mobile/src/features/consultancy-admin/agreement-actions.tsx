@@ -92,7 +92,7 @@ export function AgreementActions({ agreement, enquiryId }: AgreementActionsProps
           {standing}
         </Text>
       ) : null}
-      <Row gap={2} wrap>
+      <Row gap={2.5} wrap align="center">
         {canUpdate && isOpen ? (
           <AgreementMoves agreement={agreement} enquiryId={enquiryId} />
         ) : agreement.documentId ? (
@@ -150,7 +150,7 @@ function CancelAgreement({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="ghost" size="sm" disabled={pending} onPress={() => setOpen(true)}>
+      <Button variant="link" size="sm" disabled={pending} onPress={() => setOpen(true)}>
         Cancel agreement
       </Button>
       <ConfirmSheet

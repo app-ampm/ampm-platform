@@ -20,7 +20,7 @@ export function AgreementCard({
   readonly enquiryId: string | null;
 }) {
   return (
-    <Card tone="flat" testID={`agreement-${agreement.id}`}>
+    <Card tone="night" className="p-5 md:p-6" testID={`agreement-${agreement.id}`}>
       <Stack gap={3}>
         <RecordHeader title={agreement.serviceName} badge={staffAgreementBadge[agreement.status]} />
         <Text>{agreement.scopeText}</Text>

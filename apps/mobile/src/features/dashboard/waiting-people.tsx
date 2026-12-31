@@ -1,13 +1,11 @@
-import { View } from "react-native";
 import type { Href } from "expo-router";
 
-import { Avatar, ListItem, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
-import { inboxSpoken, waitedFor, type InboxItem } from "@/features/inbox/inbox.format";
-import { usePageLink } from "@/navigation/use-page-link";
+import { Avatar, ListItem, Section, Text } from "@ampm/ui";
 
 import { PanelMore } from "@/components/panel-more";
+import { RowList } from "@/components/row-list";
+import { inboxSpoken, waitedFor, type InboxItem } from "@/features/inbox/inbox.format";
+import { usePageLink } from "@/navigation/use-page-link";
 
 /** How many it names; the inbox has the rest. */
 const PEOPLE_SHOWN = 4;
@@ -19,9 +17,13 @@ function PersonWaiting({ item, now }: { item: InboxItem; now: Date }) {
       tone="plain"
       title={item.who}
       subtitle={item.line}
-      leading={<Avatar name={item.who} tone="highlight" />}
+      leading={<Avatar name={item.who} tone="line" />}
       trailing={
-        <Text weight="bold" tone={item.isLate ? "alert" : "muted"} className="text-md">
+        <Text
+          weight={item.isLate ? "semibold" : undefined}
+          tone={item.isLate ? "alert" : "muted"}
+          className="text-md"
+        >
           {waitedFor(item, now)}
         </Text>
       }
@@ -42,24 +44,25 @@ export interface WaitingPeopleProps {
 }
 
 /**
- * Who else waits for a reply, after the one in gold, the longest wait first; everyone who does, for a reader who can
+ * Who else waits for a reply, after the one on ivory, the longest wait first; everyone who does, for a reader who can
  * answer none of them.
  *
  *   <WaitingPeople title="Also waiting for a reply" items={others} inboxHref="/inbox" now={now} />
  */
 export function WaitingPeople({ title, items, inboxHref, now }: WaitingPeopleProps) {
   return (
-    <Panel
+    <Section
       title={title}
       trailing={<PanelMore label="Inbox" href={inboxHref} testID="home-waiting-all" />}
-      className="gap-1"
+      // The board has it at 30 beside the page's larger part.
+      titleClassName="lg:text-3xl"
       testID="home-waiting"
     >
-      <View>
+      <RowList>
         {items.slice(0, PEOPLE_SHOWN).map((item) => (
           <PersonWaiting key={item.key} item={item} now={now} />
         ))}
-      </View>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

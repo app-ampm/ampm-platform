@@ -1,12 +1,12 @@
 import { coupleSubtitle, type AccountView } from "@ampm/core";
-import { Avatar, Card, ListItem, StatusChip, type PageLink } from "@ampm/ui";
+import type { PageLink } from "@ampm/ui";
+import { View } from "react-native";
 
-import {
-  accountCreatedLabel,
-  accountRowSummary,
-  accountStatusLabel,
-  accountStatusTone,
-} from "./accounts.format";
+import { LongRowList } from "@/components/row-list";
+
+import { accountDay, accountRowSummary, accountStanding } from "./accounts.format";
+import { ClientPhoneRow } from "./client-phone-row";
+import { StatusMark } from "@/components/status-mark";
 
 export interface AccountsListProps {
   /** The loaded client accounts, newest first. */
@@ -15,31 +15,34 @@ export interface AccountsListProps {
 }
 
 /**
- * The client accounts on a phone, as rows on one paper card: the client, the couple (unless the account
- * is already named after them) or when it was added, and the status. A row opens the client's page.
+ * The client accounts on a phone (AmClients): the name and the couple, unless the account is already named after them,
+ * then the places they like, since when they are a client and how they stand. A row opens the client's page.
  */
 export function AccountsList({ accounts, linkTo }: AccountsListProps) {
   return (
-    <Card tone="paper" padding="none" className="px-4.5 py-2" testID="accounts-list">
-      {accounts.map((account) => (
-        <ListItem
-          key={account.id}
-          tone="plain"
-          leading={<Avatar name={account.name} tone="highlight" />}
-          title={account.name}
-          subtitle={coupleSubtitle(account) ?? accountCreatedLabel(account.createdAt)}
-          trailing={
-            <StatusChip
-              label={accountStatusLabel(account.status)}
-              tone={accountStatusTone(account.status)}
-              size="sm"
-            />
-          }
-          {...linkTo(account.id)}
-          accessibilityLabel={accountRowSummary(account.name, account.status)}
-          testID={`account-row-${account.id}`}
-        />
-      ))}
-    </Card>
+    <View testID="accounts-list">
+      <LongRowList
+        rows={accounts}
+        keyExtractor={({ id }) => id}
+        renderRow={(account) => (
+          <ClientPhoneRow
+            title={account.name}
+            detail={coupleSubtitle(account)}
+            facts={[
+              { key: "where", label: "Where", value: account.preferredLocations ?? "Not given" },
+              { key: "since", label: "Client since", value: accountDay(account.createdAt) },
+              {
+                key: "standing",
+                label: "Standing",
+                value: <StatusMark {...accountStanding(account.status)} />,
+              },
+            ]}
+            link={linkTo(account.id)}
+            label={accountRowSummary(account.name, account.status)}
+            testID={`account-row-${account.id}`}
+          />
+        )}
+      />
+    </View>
   );
 }

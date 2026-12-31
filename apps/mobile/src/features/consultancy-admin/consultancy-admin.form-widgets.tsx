@@ -187,10 +187,12 @@ function ChoiceLabel({ label, required }: { readonly label: string; readonly req
   );
 }
 
-/**
- * One choice from a longer list as wrapping chips: the chosen one carries a check, so it never reads by
- * colour alone; screen readers hear its selected state.
- */
+interface ChoiceChipsProps<T extends string> extends ChoiceProps<T> {
+  /** The choices say what they are for by themselves, right under a heading: the label is only read out. */
+  readonly isLabelHidden?: boolean | undefined;
+}
+
+/** One choice from a longer list as wrapping chips; screen readers hear which one is selected. */
 export function ChoiceChips<T extends string>({
   label,
   options,
@@ -198,25 +200,22 @@ export function ChoiceChips<T extends string>({
   onSelect,
   disabled = false,
   required = false,
+  isLabelHidden = false,
   testID,
-}: ChoiceProps<T>) {
+}: ChoiceChipsProps<T>) {
   return (
     <Stack gap={2} testID={testID}>
-      <ChoiceLabel label={label} required={required} />
-      <Row gap={2} wrap>
-        {options.map((option) => {
-          const isSelected = option.value === selected;
-          return (
-            <FilterChip
-              key={option.value}
-              label={option.label}
-              selected={isSelected}
-              icon={isSelected ? "check" : undefined}
-              disabled={disabled}
-              onPress={() => onSelect(option.value)}
-            />
-          );
-        })}
+      {isLabelHidden ? null : <ChoiceLabel label={label} required={required} />}
+      <Row gap={2} wrap role="group" accessibilityLabel={isLabelHidden ? label : undefined}>
+        {options.map((option) => (
+          <FilterChip
+            key={option.value}
+            label={option.label}
+            selected={option.value === selected}
+            disabled={disabled}
+            onPress={() => onSelect(option.value)}
+          />
+        ))}
       </Row>
     </Stack>
   );

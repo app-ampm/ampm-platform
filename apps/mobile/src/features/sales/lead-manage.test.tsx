@@ -1,7 +1,7 @@
 import type { LeadView } from "@ampm/core";
 
 import { fireEvent, screen } from "../../test/render";
-import { LeadManageCard } from "./lead-manage-card";
+import { LeadAboutPanel } from "./lead-about-panel";
 import {
   LEAD_ID,
   STAFF_USER_ID,
@@ -21,10 +21,10 @@ function manageFetch(routes: Routes = {}): FetchFn {
 }
 
 async function renderCard(lead: LeadView, routes: Routes = {}): Promise<void> {
-  await renderWithApi(<LeadManageCard lead={lead} />, manageFetch(routes));
+  await renderWithApi(<LeadAboutPanel lead={lead} />, manageFetch(routes));
 }
 
-describe("LeadManageCard, who looks after the lead", () => {
+describe("LeadManage, who looks after the lead", () => {
   it("says nobody does yet, and gives it to me", async () => {
     const bodies: unknown[] = [];
     await renderCard(leadFixture(), {
@@ -54,7 +54,7 @@ describe("LeadManageCard, who looks after the lead", () => {
   });
 });
 
-describe("LeadManageCard, closing and merging", () => {
+describe("LeadManage, closing and merging", () => {
   it("closes a lead with a required reason", async () => {
     const bodies: unknown[] = [];
     await renderCard(leadFixture(), {

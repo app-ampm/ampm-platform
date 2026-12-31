@@ -9,7 +9,7 @@ import { useIsListed } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { pipelineSummary } from "./lead-signals";
+import { leadToStartWith, pipelineSummary } from "./lead-signals";
 import { isOpenLead } from "./sales.format";
 
 /** Creating a lead (`crm.leads.create`), which only Sales and the Super Admin hold. */
@@ -27,6 +27,8 @@ export interface LeadsHeaderProps {
   readonly leads: CursorListResult<LeadView>;
   readonly onSearch: (words: string) => void;
   readonly onNewLead: () => void;
+  /** Whether the board shows, with the lead to start with on ivory under it: New lead is then not gold. */
+  readonly isBoard: boolean;
 }
 
 /** The client accounts, where the menu does not list them: on a phone and beside a folded rail. */
@@ -49,7 +51,7 @@ function PhoneNewLead({ onPress }: { readonly onPress: () => void }) {
   if (!useStaffAccess().holds(LEAD_CREATE)) return null;
   return (
     <Button
-      variant="paper"
+      variant="night"
       size="sm"
       icon="plus"
       accessibilityLabel="New lead"
@@ -95,15 +97,16 @@ function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
 
 /**
  * The leads' header (Admin-Leads, Team-Leads): how many are open and who needs a call, the search and
- * New lead (gold at a desk, for the roles that create leads). A phone keeps the count and round buttons.
+ * New lead (for the roles that create leads). A phone keeps the count and round buttons.
  *
- *   <LeadsHeader leads={leads} onSearch={setWords} onNewLead={openSheet} />
+ *   <LeadsHeader leads={leads} onSearch={setWords} onNewLead={openSheet} isBoard />
  */
 export function LeadsHeader(props: LeadsHeaderProps) {
-  const { leads, onSearch, onNewLead } = props;
+  const { leads, onSearch, onNewLead, isBoard } = props;
   const { isWide, isRailExpanded } = useWindowClass();
   const isListed = useIsListed(isRailExpanded);
   const canCreate = useStaffAccess().holds(LEAD_CREATE);
+  const hasFocus = isBoard && leadToStartWith(leads.items, Date.now()) !== null;
   if (!isWide) return <PhoneHeader {...props} />;
   return (
     <ScreenHeader
@@ -114,12 +117,16 @@ export function LeadsHeader(props: LeadsHeaderProps) {
           <SearchField
             label="Search leads"
             onSearch={onSearch}
-            className="w-56 xl:w-80"
+            className="w-56 xl:w-72"
             testID="leads-search"
           />
           {isListed ? null : <ClientAccountsButton />}
           {canCreate ? (
-            <Button icon="plus" onPress={onNewLead} testID="leads-new-lead">
+            <Button
+              variant={hasFocus ? "secondary" : "primary"}
+              onPress={onNewLead}
+              testID="leads-new-lead"
+            >
               New lead
             </Button>
           ) : null}

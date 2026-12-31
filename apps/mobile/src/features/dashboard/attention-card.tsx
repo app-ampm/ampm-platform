@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Button, Card, Photo, Text } from "@ampm/ui";
+import { Button, Card, Text } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -12,8 +12,8 @@ export interface AttentionCardProps {
 }
 
 /**
- * The first card of the day (Admin-Home): gold with the one thing that needs someone now and the button
- * that opens it, or deep peacock when nothing is waiting.
+ * The first card of the day on the home without the team's new look: ivory with the one thing that needs someone now and the button
+ * that opens it, or a panel when nothing is waiting.
  *
  *   <AttentionCard card={cards.find(({ key }) => key === attention)} />
  */
@@ -21,17 +21,16 @@ export function AttentionCard({ card }: AttentionCardProps) {
   const link = usePageLink();
   return (
     <Card
-      tone={card ? "gold" : "peacock"}
-      className="flex-1 flex-row items-center gap-4 p-5 md:min-h-56 md:gap-5 md:px-7 md:py-6"
+      tone={card ? "ivory" : "paper"}
+      padding="none"
+      className="flex-1 flex-row items-center gap-4 p-5 md:min-h-56 md:gap-5 md:px-8 md:py-7"
       testID={card ? `dashboard-card-${card.key}` : "dashboard-all-answered"}
     >
       <View className="min-w-0 flex-1 gap-2.5">
         <Text variant="heading" accessibilityRole="header" className="text-2xl md:text-4xl">
           {card?.title ?? "Everyone has an answer"}
         </Text>
-        <Text weight="semibold" className="md:text-lg">
-          {card ? `${card.detail}.` : "No family is waiting on us right now."}
-        </Text>
+        <Text>{card ? `${card.detail}.` : "No family is waiting on us right now."}</Text>
         {card ? (
           <Button
             variant="ink"
@@ -43,7 +42,6 @@ export function AttentionCard({ card }: AttentionCardProps) {
           </Button>
         ) : null}
       </View>
-      <Photo name="tree2" className="h-28 w-24 shrink-0 rounded md:h-48 md:w-48" />
     </Card>
   );
 }

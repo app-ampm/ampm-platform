@@ -53,10 +53,13 @@ function ReopenConfirm({ account, open, onClose }: ReopenProps) {
 
 /** What the account's state means for the people on it, and since when and why it is paused. */
 function Standing({ account }: { readonly account: AccountStandingView }) {
-  if (account.status !== "suspended") return <Text>Everyone on this account can sign in.</Text>;
+  if (account.status !== "suspended")
+    return <Text className="text-md">Everyone on this account can sign in.</Text>;
   return (
     <>
-      <Text>Nobody on this account can sign in. Everything they saved is kept.</Text>
+      <Text className="text-md">
+        Nobody on this account can sign in. Everything they saved is kept.
+      </Text>
       <FactRows
         items={[
           {
@@ -94,7 +97,7 @@ export function AccountAccess({ account, canPause }: AccountAccessProps) {
       <Standing account={account} />
       {canPause ? (
         <Button
-          variant={isPaused ? "highlight" : "destructive"}
+          variant="secondary"
           fullWidth
           onPress={() => setAsking(isPaused ? "reopen" : "pause")}
           testID={isPaused ? "account-reopen" : "account-pause"}

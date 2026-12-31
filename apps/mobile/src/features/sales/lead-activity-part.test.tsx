@@ -1,20 +1,20 @@
 import { failure, ok, pendingFetch, renderWithApi, routedFetch } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen } from "../../test/render";
-import { LeadActivityCard } from "./lead-activity-card";
+import { LeadActivityPart } from "./lead-activity-part";
 import { LEAD_ID, activityFixture, leadFixture, staffMeFixture } from "./sales.test-utils";
 
 const PATH = `/crm/leads/${LEAD_ID}/activities`;
 const mockAdd = jest.fn();
 
-const card = (lead = leadFixture()) => <LeadActivityCard lead={lead} onAdd={mockAdd} />;
+const card = (lead = leadFixture()) => <LeadActivityPart lead={lead} onAdd={mockAdd} />;
 
 beforeEach(() => {
   mockAdd.mockClear();
   setToday("2026-12-21T06:30:00.000Z");
 });
 
-describe("LeadActivityCard (Admin-Lead)", () => {
+describe("LeadActivityPart (ALead)", () => {
   it("holds the list's place with a skeleton while it loads", async () => {
     await renderWithApi(card(), pendingFetch);
     expect(screen.getByText("What’s happened")).toBeOnTheScreen();
@@ -23,31 +23,23 @@ describe("LeadActivityCard (Admin-Lead)", () => {
 
   it("ends with where the lead came from and what they asked for", async () => {
     await renderWithApi(card(), routedFetch({ [PATH]: () => ok({ items: [] }) }));
-    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
-    expect(screen.getByText("Asked for a demo")).toBeOnTheScreen();
-    expect(screen.getByText("1 Nov")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Came to us through Instagram. Asked for a demo"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("1 November, 16:18")).toBeOnTheScreen();
   });
 
-  it.each([
-    ["2026-12-24T06:30:00.000Z", "24 Dec, Call Rohit, Planned next"],
-    ["2026-12-19T06:30:00.000Z", "19 Dec, Call Rohit, Due. Add a note once you’ve spoken."],
-  ])("puts the call planned for %s on top", async (nextFollowUpAt, line) => {
-    const api = routedFetch({ [PATH]: () => ok({ items: [] }) });
-    await renderWithApi(card(leadFixture({ nextFollowUpAt })), api);
-    expect(await screen.findByLabelText(line)).toBeOnTheScreen();
-  });
-
-  it("plans nothing once the lead has left the pipeline", async () => {
-    const closed = leadFixture({ status: "closed", nextFollowUpAt: "2026-12-24T06:30:00.000Z" });
-    await renderWithApi(card(closed), routedFetch({ [PATH]: () => ok({ items: [] }) }));
-    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
-    expect(screen.queryByText("Call Rohit")).toBeNull();
+  it("leaves the call that is planned to the card beside it", async () => {
+    const lead = leadFixture({ nextFollowUpAt: "2026-12-24T06:30:00.000Z" });
+    await renderWithApi(card(lead), routedFetch({ [PATH]: () => ok({ items: [] }) }));
+    expect(await screen.findByText(/^Came to us through Instagram/)).toBeOnTheScreen();
+    expect(screen.queryByText(/24 December/)).toBeNull();
   });
 
   it("points a round of answers to their own card", async () => {
     const answers = activityFixture({ activityType: "questionnaire", summary: null });
     await renderWithApi(card(), routedFetch({ [PATH]: () => ok({ items: [answers] }) }));
-    expect(await screen.findByText("The answers are kept below")).toBeOnTheScreen();
+    expect(await screen.findByText(/The answers are kept below\.$/)).toBeOnTheScreen();
   });
 
   it("says when it could not load, and tries again", async () => {
@@ -59,7 +51,7 @@ describe("LeadActivityCard (Admin-Lead)", () => {
     const retry = await screen.findByText("Try again");
     isDown = false;
     await fireEvent.press(retry);
-    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Came to us through Instagram/)).toBeOnTheScreen();
   });
 
   it("offers a note to who may edit an open lead", async () => {
@@ -76,7 +68,7 @@ describe("LeadActivityCard (Admin-Lead)", () => {
       card(leadFixture({ status: "closed" })),
       routedFetch({ [PATH]: () => ok({ items: [] }), "/me": () => ok(staffMeFixture(["SM"])) }),
     );
-    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Came to us through Instagram/)).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-activity-add")).toBeNull();
   });
 });

@@ -32,46 +32,48 @@ function useEnquiryMove(enquiryId: string): { readonly move: Move; readonly pend
   return { move, pending: transition.isPending };
 }
 
-type Enquiry = Pick<HotelEnquiryStaffView, "id" | "projectId" | "status" | "latestProposal">;
-
-/** Whether the proposal asks more of the team now: its button is then the page's gold one. */
-function isProposalNext({ latestProposal }: Pick<Enquiry, "latestProposal">): boolean {
-  return latestProposal?.status === "draft" || latestProposal?.status === "revision_requested";
+export interface EnquiryStatusActionsProps {
+  readonly enquiry: Pick<HotelEnquiryStaffView, "id" | "projectId" | "status">;
+  /** Whether moving it on is the next step itself: its first move is then the card's main button. */
+  readonly isLead: boolean;
 }
 
+/** What a row of moves is for. */
+const Label = ({ children }: { readonly children: string }) => (
+  <Text weight="semibold" tone="muted" className="text-sm">
+    {children}
+  </Text>
+);
+
 /**
- * The buttons that move an enquiry on: the moves open to the reader, the next one first, and a close that
- * asks how it ended. The next move is the page's one gold button unless there is a proposal to send or
- * revise. Nothing once the enquiry is closed, or for a role that only reads it.
+ * The buttons that move a request on: the moves open to the reader, the next one first, and a close that asks how it
+ * ended. Nothing once it is closed, or for a role that only reads it.
  */
-export function EnquiryStatusActions({ enquiry }: { readonly enquiry: Enquiry }) {
+export function EnquiryStatusActions({ enquiry, isLead }: EnquiryStatusActionsProps) {
   const { move, pending } = useEnquiryMove(enquiry.id);
   const [closing, setClosing] = useState(false);
   const nexts = useEnquiryMoves(enquiry);
   if (nexts.length === 0) return null;
   const onward = nexts.filter((to) => to !== "closed");
+  const lead = isLead ? onward[0] : undefined;
+  const others = onward.filter((to) => to !== lead);
   return (
-    <Stack gap={3} className="border-t border-subtle pt-3.5">
-      {onward.length > 0 ? (
-        <Text weight="semibold" tone="muted" className="text-sm">
-          Move the enquiry to
-        </Text>
+    <Stack gap={2.5}>
+      {onward.length > 0 ? <Label>Move the enquiry to</Label> : null}
+      {lead ? (
+        <Button size="lg" fullWidth loading={pending} onPress={() => move(lead)}>
+          {staffEnquiryBadge[lead].label}
+        </Button>
       ) : null}
-      <Row gap={2} wrap>
-        {onward.map((to, index) => (
-          <Button
-            key={to}
-            variant={index === 0 && !isProposalNext(enquiry) ? "primary" : "secondary"}
-            size="sm"
-            loading={pending}
-            onPress={() => move(to)}
-          >
+      <Row gap={2.5} wrap align="center">
+        {others.map((to) => (
+          <Button key={to} variant="secondary" size="sm" loading={pending} onPress={() => move(to)}>
             {staffEnquiryBadge[to].label}
           </Button>
         ))}
         {nexts.includes("closed") ? (
           <Button
-            variant="ghost"
+            variant="link"
             size="sm"
             aria-expanded={closing}
             onPress={() => setClosing((open) => !open)}
@@ -94,9 +96,7 @@ function CloseOutcomes({
 }) {
   return (
     <Stack gap={2}>
-      <Text weight="semibold" tone="muted" className="text-sm">
-        How did it end?
-      </Text>
+      <Label>How did it end?</Label>
       <Row gap={2} wrap>
         {OUTCOMES.map((outcome) => (
           <Button

@@ -1,46 +1,39 @@
 import { useRouter } from "expo-router";
 
 import { useChatConsole } from "@ampm/api-client";
-import { ScreenHeader, SegmentedControl, Stack } from "@ampm/ui";
-
-import { useWindowClass } from "@/navigation/use-window-class";
+import { FilterChip, ScreenHeader, ScrollRow, Stack } from "@ampm/ui";
 
 import { CONSOLE_VIEWS, type ConsoleView } from "./console-address";
-import { inboxTitle, lateRule } from "./console.format";
+import { lateRule, waitingLine } from "./console.format";
 import { useWaitingChats } from "./use-waiting-chats";
 
 /**
- * The inbox's header (Admin-Inbox, Team-Inbox): how many clients wait for AMPM, when a chat is late,
- * and whose chats to show. The title counts who waits whichever view is open.
+ * The top of the client chats (AConsole): how many clients wait for AMPM, when a chat is late, and whose chats to
+ * show. It counts who waits whichever view is open.
+ *
+ *   <ConsoleHeader view="waiting" />
  */
 export function ConsoleHeader({ view }: { readonly view: ConsoleView }) {
   const router = useRouter();
-  const { isWide, isDesktop } = useWindowClass();
   const waiting = useWaitingChats();
   const alertMinutes = useChatConsole().data?.unassignedAlertMinutes;
-  const views = (
-    <SegmentedControl
-      options={CONSOLE_VIEWS}
-      value={view}
-      onChange={(next) => router.setParams({ view: next === "waiting" ? undefined : next })}
-      scrollable={!isWide}
-      accessibilityLabel="Which chats to show"
-      testID="console-views"
-    />
-  );
-  const header = (
-    <ScreenHeader
-      title={inboxTitle(waiting.count, waiting.isFloor)}
-      subtitle={alertMinutes === undefined ? undefined : lateRule(alertMinutes)}
-      actions={isDesktop ? views : undefined}
-    />
-  );
-  // On a tablet held upright the five views have no room beside the title.
-  if (isDesktop) return header;
+  const late = alertMinutes === undefined ? null : lateRule(alertMinutes);
+  const lines = [waitingLine(waiting.count, waiting.isFloor), late].filter(Boolean);
   return (
-    <Stack gap={3.5}>
-      {header}
-      {views}
+    <Stack gap={5}>
+      <ScreenHeader title="Chats" subtitle={lines.join(". ") || undefined} />
+      <ScrollRow bleeds accessibilityLabel="Which chats to show" testID="console-views">
+        {CONSOLE_VIEWS.map(({ value, label }) => (
+          <FilterChip
+            key={value}
+            label={label}
+            count={value === "waiting" ? (waiting.count ?? undefined) : undefined}
+            selected={value === view}
+            onPress={() => router.setParams({ view: value === "waiting" ? undefined : value })}
+            testID={`console-views-${value}`}
+          />
+        ))}
+      </ScrollRow>
     </Stack>
   );
 }

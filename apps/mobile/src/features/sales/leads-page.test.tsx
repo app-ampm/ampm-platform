@@ -38,7 +38,11 @@ describe("at a desk", () => {
     expect(screen.getByRole("header", { name: "3 open leads" })).toBeOnTheScreen();
     expect(shown(table(), "link")).toEqual(["Kabir Shah", "Rohit Malhotra", "Meera Iyer"]);
     expect(table().getByText("No one yet")).toBeOnTheScreen();
-    expect(table().getByText("Not said")).toBeOnTheScreen();
+    // Every lead says its next step, late or not.
+    expect(table().getByText(/^Call was due /)).toBeOnTheScreen();
+    expect(table().getByText("Give it to someone")).toBeOnTheScreen();
+    expect(table().getByText(/^Call on /)).toBeOnTheScreen();
+    expect(table().getByText("—")).toBeOnTheScreen();
     expect(screen.queryByTestId("leads-board")).toBeNull();
   });
 
@@ -114,11 +118,26 @@ describe("at a desk", () => {
   it("shows the board on request, and the list again", async () => {
     await openLeads();
     await screen.findByTestId("leads-table");
-    await fireEvent.press(screen.getByRole("button", { name: "Show as a board" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Board view" }));
     expect(screen.getByTestId("leads-board")).toBeOnTheScreen();
     expect(screen.queryByTestId("leads-table")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Show as a list" }));
+    const card = within(screen.getByTestId(`lead-card-${id(2)}`));
+    expect(card.getByText(/^Call on /)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "List view" }));
     expect(screen.getByTestId("leads-table")).toBeOnTheScreen();
+  });
+
+  it("has the lead to start with under the board, and the way to it", async () => {
+    await openLeads();
+    await fireEvent.press(await screen.findByRole("button", { name: "Board view" }));
+    const start = within(screen.getByTestId("leads-focus"));
+    expect(start.getByText("Kabir Shah")).toBeOnTheScreen();
+    expect(start.getByText(/^Call was due /)).toBeOnTheScreen();
+    await fireEvent.press(start.getByRole("link", { name: "Open Kabir Shah" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/leads/[id]",
+      params: { id: id(3) },
+    });
   });
 
   it("picks several in the table and gives them to one person", async () => {

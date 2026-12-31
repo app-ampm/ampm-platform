@@ -59,18 +59,20 @@ describe("ProposalEditor: the totals", () => {
   it("types what it costs AMPM inside the internal panel, what the client pays outside it", async () => {
     await renderNew();
     const panel = screen.getByTestId("proposal-form-internal");
-    expect(within(panel).getByText(uiCopy.internalPanel.label)).toBeOnTheScreen();
+    expect(
+      within(panel).getByText(`Cost and margin. ${uiCopy.internalPanel.label}`),
+    ).toBeOnTheScreen();
     expect(within(panel).getByTestId("proposal-internal-total")).toBeOnTheScreen();
     expect(within(panel).queryByTestId("proposal-client-total")).toBeNull();
   });
 
   it("works out the margin as both are typed, in that panel only", async () => {
     await renderNew();
-    expect(screen.getByText("Your margin")).toBeOnTheScreen();
+    expect(screen.getByText(/^Our margin shows here once both totals/)).toBeOnTheScreen();
     await typeTotals("18,00,000", "14,70,000");
     const panel = screen.getByTestId("proposal-form-internal");
-    expect(within(panel).getByText("18.3% margin")).toBeOnTheScreen();
-    expect(within(panel).getByText("₹3,30,000 on this proposal")).toBeOnTheScreen();
+    expect(within(panel).getByText("Our margin, 18.3%")).toBeOnTheScreen();
+    expect(within(panel).getByText("₹3,30,000")).toBeOnTheScreen();
     expect(screen.getAllByText(/₹3,30,000/)).toHaveLength(1);
   });
 
@@ -137,7 +139,11 @@ describe("ProposalEditor: the lines", () => {
     await fireEvent.press(screen.getByRole("tab", { name: "Client sees it" }));
     await press("Done with line 1");
     expect(screen.queryByTestId("proposal-line-1-description")).toBeNull();
-    expect(screen.getByText("60 × ₹12,000")).toBeOnTheScreen();
+    const line = within(screen.getByTestId("proposal-line-1"));
+    expect(line.getByText("60")).toBeOnTheScreen();
+    expect(line.getByText("₹12,000")).toBeOnTheScreen();
+    expect(line.getByText("₹7,20,000")).toBeOnTheScreen();
+    expect(line.getByText("Ananya sees it")).toBeOnTheScreen();
     await press("Edit line 1");
     expect(screen.getByTestId("proposal-line-1-description")).toHaveDisplayValue("Deluxe rooms");
   });

@@ -21,9 +21,9 @@ function WaitingRow({ conversation }: { readonly conversation: ConversationView 
       tone="plain"
       title={conversation.accountName}
       subtitle={conversation.lastMessage?.body ?? conversation.subject}
-      leading={<Avatar name={conversation.accountName} tone="highlight" />}
+      leading={<Avatar name={conversation.accountName} tone="line" />}
       trailing={
-        <Text weight="bold" tone="muted" className="text-md">
+        <Text tone="muted" className="text-md">
           {waitLabel(waitingMinutes(conversation, new Date()) ?? 0)}
         </Text>
       }
@@ -35,7 +35,7 @@ function WaitingRow({ conversation }: { readonly conversation: ConversationView 
 
 /**
  * "Waiting for a reply" (Admin-Home): the clients waiting on AMPM in chat, longest wait first, each
- * opening its thread in the console, under a gold count of how many wait.
+ * opening its thread in the console, under a count of how many wait.
  *
  *   <WaitingChats chats={chatSummary(items, hasMore, alertMinutes, now)} />
  */
@@ -59,7 +59,7 @@ export function WaitingChats({ chats }: { readonly chats: ChatSummary }) {
       ))}
       <View className="flex-1" />
       <Button
-        variant="ink"
+        variant="secondary"
         fullWidth
         {...link("/chat")}
         className="mt-2"

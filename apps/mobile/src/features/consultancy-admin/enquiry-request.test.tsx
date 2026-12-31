@@ -1,17 +1,12 @@
-import { Linking } from "react-native";
-
 import type { HotelEnquiryStaffDetailView, MeResponse } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, waitFor, within } from "../../test/render";
-import { hotelStaffDetailViewFixture } from "../hotels-admin/hotels-admin.test-utils";
 import { PROPOSAL_ID, proposalFixture } from "./commercial.fixtures";
 import {
   detailFixture,
   ENQUIRY_ID,
   enquiryFixture,
-  failure,
-  HOTEL_ID,
   hotelTeamMeFixture,
   ok,
   page,
@@ -21,7 +16,7 @@ import {
   type Route,
   type SentRequest,
 } from "./consultancy-admin.test-utils";
-import { EnquiryAnswer } from "./enquiry-answer";
+import { EnquiryRequest } from "./enquiry-request";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -33,14 +28,13 @@ const UPDATE = `PATCH /consultancy-admin/enquiries/${ENQUIRY_ID}`;
 const PROPOSALS = "GET /consultancy-admin/proposals";
 const SHARE = `POST /consultancy-admin/proposals/${PROPOSAL_ID}/share`;
 const REVISE = `POST /consultancy-admin/proposals/${PROPOSAL_ID}/revise`;
-const HOTEL = `GET /hotels-admin/hotels/${HOTEL_ID}`;
 
 interface Setup {
   readonly routes?: Record<string, Route>;
   readonly me?: MeResponse;
 }
 
-async function renderAnswer(
+async function renderRequest(
   enquiry: Partial<HotelEnquiryStaffDetailView> = {},
   { routes = {}, me = hotelTeamMeFixture() }: Setup = {},
 ): Promise<SentRequest[]> {
@@ -52,7 +46,7 @@ async function renderAnswer(
     "GET /me": () => ok(me),
   };
   await renderWithApi(
-    <EnquiryAnswer enquiry={detailFixture(enquiry)} />,
+    <EnquiryRequest enquiry={detailFixture(enquiry)} onOpenBooking={jest.fn()} />,
     routedFetch(answers, sent),
   );
   return sent;
@@ -67,9 +61,9 @@ const bodies = (sent: readonly SentRequest[]) => writes(sent).map(({ body }) => 
 
 beforeEach(() => mockPush.mockClear());
 
-describe("EnquiryAnswer: the two notes", () => {
+describe("EnquiryRequest: the two notes", () => {
   it("keeps the client's note and the team's apart, the team's in its panel", async () => {
-    await renderAnswer({
+    await renderRequest({
       notesClient: "Is the lake lawn free on the 13th?",
       notesInternal: "GM away until Monday; 15% off rack rate for 60 rooms.",
     });
@@ -83,7 +77,7 @@ describe("EnquiryAnswer: the two notes", () => {
   });
 
   it("draws no panel and offers no note to a reader it is not sent to", async () => {
-    await renderAnswer({ notesClient: "Lake lawn?", notesInternal: undefined });
+    await renderRequest({ notesClient: "Lake lawn?", notesInternal: undefined });
     expect(await screen.findByTestId("enquiry-client-note")).toBeOnTheScreen();
     await screen.findByRole("link", { name: "Draft a proposal" });
     expect(screen.queryByTestId("enquiry-internal-note")).toBeNull();
@@ -91,7 +85,7 @@ describe("EnquiryAnswer: the two notes", () => {
   });
 
   it("writes the first note", async () => {
-    const sent = await renderAnswer();
+    const sent = await renderRequest();
     await press("Add a team note");
     await type(" GM away until Monday ");
     await press("Save note");
@@ -101,7 +95,7 @@ describe("EnquiryAnswer: the two notes", () => {
   });
 
   it("changes a note, and an empty box removes it", async () => {
-    const sent = await renderAnswer({ notesInternal: "GM away" });
+    const sent = await renderRequest({ notesInternal: "GM away" });
     await press("Edit the team note");
     expect(screen.getByTestId("internal-note-text")).toHaveDisplayValue("GM away");
     expect(screen.getByRole("button", { name: "Save note" })).toBeDisabled();
@@ -113,21 +107,21 @@ describe("EnquiryAnswer: the two notes", () => {
 
   it("offers no note to someone who may only read, nor on a closed enquiry", async () => {
     const reader = { ...hotelTeamMeFixture(), roles: ["FA"] } satisfies MeResponse;
-    await renderAnswer({ notesInternal: "GM away" }, { me: reader });
+    await renderRequest({ notesInternal: "GM away" }, { me: reader });
     expect(await screen.findByTestId("enquiry-internal-note")).toBeOnTheScreen();
-    await screen.findByRole("link", { name: /^See what/ });
+    await waitFor(() => expect(screen.queryByTestId("proposals-loading")).toBeNull());
     expect(screen.queryByRole("button", { name: /team note/ })).toBeNull();
     await screen.unmount();
-    await renderAnswer({ notesInternal: "GM away", status: "closed" });
+    await renderRequest({ notesInternal: "GM away", status: "closed" });
     expect(await screen.findByTestId("enquiry-internal-note")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /team note/ })).toBeNull();
   });
 });
 
-describe("EnquiryAnswer: the proposal's next step", () => {
+describe("EnquiryRequest: the proposal's next step", () => {
   it("sends a draft to the client, then offers a new version", async () => {
     let isSent = false;
-    const sent = await renderAnswer(
+    const sent = await renderRequest(
       {},
       {
         routes: {
@@ -152,7 +146,7 @@ describe("EnquiryAnswer: the proposal's next step", () => {
   it("opens the version a revision drafts on the page it is written on", async () => {
     const V2_ID = "018f0000-0000-7000-8000-0000000000f9";
     const asked = proposalFixture({ status: "revision_requested" });
-    await renderAnswer(
+    await renderRequest(
       {},
       {
         routes: {
@@ -171,44 +165,20 @@ describe("EnquiryAnswer: the proposal's next step", () => {
   });
 
   it("offers neither once the client has decided", async () => {
-    await renderAnswer(
+    await renderRequest(
       {},
       { routes: { [PROPOSALS]: () => page([proposalFixture({ status: "accepted" })]) } },
     );
     expect(await screen.findByText(/^Accepted by the client/)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^(Send|Revise)/ })).toBeNull();
   });
-});
 
-describe("EnquiryAnswer: calling the hotel", () => {
-  const contact = (name: string, phone: string | null, isPrimary: boolean) => ({
-    id: `018f0000-0000-7000-8000-0000000000${isPrimary ? "11" : "12"}`,
-    hotelId: HOTEL_ID,
-    name,
-    roleTitle: null,
-    phone,
-    email: null,
-    isPrimary,
-  });
-
-  it("rings the hotel's main contact", async () => {
-    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    const hotel = hotelStaffDetailViewFixture({
-      id: HOTEL_ID,
-      contacts: [
-        contact("Night desk", "+91 90000 00002", false),
-        contact("Rhea Nair", "+91 90000 00001", true),
-      ],
-    });
-    await renderAnswer({}, { routes: { [HOTEL]: () => ok(hotel) } });
-    await press("Call the hotel: Rhea Nair");
-    expect(open).toHaveBeenCalledWith("tel:+919000000001");
-    open.mockRestore();
-  });
-
-  it("offers no call where the hotel's contacts are not the reader's to see", async () => {
-    await renderAnswer({}, { routes: { [HOTEL]: () => failure("forbidden", 403) } });
-    await screen.findByRole("button", { name: "Add a team note" });
-    expect(screen.queryByTestId("enquiry-call-hotel")).toBeNull();
+  it("has one button to draft it with once the hotel has quoted: the next step's", async () => {
+    const quoted = { status: "proposal_received" } as const;
+    await renderRequest(quoted, { routes: { [PROPOSALS]: () => page([]) } });
+    const next = within(await screen.findByTestId("enquiry-next-step"));
+    expect(await next.findByRole("link", { name: "Draft a proposal" })).toBeOnTheScreen();
+    await screen.findByText(/^None yet\. Once the hotel has quoted/);
+    expect(screen.getAllByRole("link", { name: "Draft a proposal" })).toHaveLength(1);
   });
 });

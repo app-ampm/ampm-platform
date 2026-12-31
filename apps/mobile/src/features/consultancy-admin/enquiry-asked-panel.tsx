@@ -42,8 +42,8 @@ function askedRows(enquiry: Enquiry, services: readonly string[]): FactRow[] {
 
 /**
  * What the client asked for, to read at a glance: the dates and whether they can move, the guests and
- * rooms, what is planned, the help they ticked and when it came in. Their own words are over the
- * proposal (`EnquiryQuestion`).
+ * rooms, what is planned, the help they ticked and when it came in. Their own words are in what has been
+ * said (`EnquiryActivity`).
  */
 export function EnquiryAskedPanel({ enquiry }: { readonly enquiry: Enquiry }) {
   const catalogue = useAssistanceServices();

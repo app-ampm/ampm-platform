@@ -1,13 +1,16 @@
+import { View } from "react-native";
+
 import type { LeadView } from "@ampm/core";
-import { Avatar, Card, ListItem, LongRows, StatusChip, type PageLink } from "@ampm/ui";
+import { Avatar, ListItem, Text, type PageLink } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
+import { LongRowList } from "@/components/row-list";
 
 import { leadCardLabel, leadSignals } from "./lead-signals";
-import { leadPlan, statusLabel, statusTone } from "./sales.format";
+import { leadPlan, statusLabel } from "./sales.format";
 
 export interface LeadsListProps {
-  /** The loaded leads, newest first. */
+  /** The loaded leads, in the order to show them. */
   readonly leads: readonly LeadView[];
   readonly linkTo: (leadId: string) => PageLink;
   /** While picking leads for bulk assign: the picked ids, and a row's press picks or drops it. */
@@ -20,16 +23,16 @@ export interface LeadSelection {
 }
 
 /**
- * The leads as rows on one paper card, newest first: who, where and when, what is next, and the stage. A
- * row opens its lead or, while leads are being picked for bulk assign, picks it.
+ * The leads as ruled rows on the page: who, where and when, what is next, and the stage. A row opens its lead or, while
+ * leads are being picked for bulk assign, picks it.
  *
  *   <LeadsList leads={page.items} linkTo={linkTo} />
  */
 export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
   const now = Date.now();
   return (
-    <Card tone="paper" padding="none" className="px-4.5 py-2 md:px-7" testID="leads-list">
-      <LongRows
+    <View testID="leads-list">
+      <LongRowList
         rows={leads}
         keyExtractor={({ id }) => id}
         renderRow={(lead) => {
@@ -42,20 +45,14 @@ export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
               subtitle={leadPlan(lead)}
               meta={leadSignals(lead, now)
                 .map(({ text }) => text)
-                .join(", ")}
+                .join(". ")}
               leading={
-                selection ? (
-                  <PickMark isPicked={picked} />
-                ) : (
-                  <Avatar name={lead.name} tone="highlight" />
-                )
+                selection ? <PickMark isPicked={picked} /> : <Avatar name={lead.name} tone="line" />
               }
               trailing={
-                <StatusChip
-                  label={statusLabel(lead.status)}
-                  tone={statusTone(lead.status)}
-                  size="sm"
-                />
+                <Text tone="muted" className="text-sm">
+                  {statusLabel(lead.status)}
+                </Text>
               }
               {...(selection ? { onPress: () => selection.onToggle(lead.id) } : linkTo(lead.id))}
               accessibilityLabel={selection ? `${picked ? "Picked" : "Pick"}. ${summary}` : summary}
@@ -64,6 +61,6 @@ export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
           );
         }}
       />
-    </Card>
+    </View>
   );
 }

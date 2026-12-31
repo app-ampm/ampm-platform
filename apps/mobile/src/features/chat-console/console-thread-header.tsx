@@ -1,9 +1,7 @@
-import { View } from "react-native";
-
 import type { ConversationView } from "@ampm/core";
-import { Avatar, Button, Row, Text } from "@ampm/ui";
+import { Button, Row, ScreenHeader, Section } from "@ampm/ui";
 
-import { settledLabel } from "./console.format";
+import { settledLabel, waitingFor } from "./console.format";
 import { TakeButton } from "./take-button";
 
 export interface ConsoleThreadHeaderProps {
@@ -14,69 +12,63 @@ export interface ConsoleThreadHeaderProps {
   readonly onShowClient?: (() => void) | undefined;
 }
 
-/** "Paying for a second month, closed": what it is about, and where it stands once nobody waits. */
+/** "Booking a visit. Waiting 12 minutes", or where it stands once nobody waits: "Booking a visit. Closed". */
 function aboutLine(conversation: ConversationView): string {
-  const settled = settledLabel(conversation)?.toLowerCase();
-  return settled ? `${conversation.subject}, ${settled}` : conversation.subject;
+  const standing = waitingFor(conversation, new Date()) ?? settledLabel(conversation);
+  return [conversation.subject, standing].filter(Boolean).join(". ");
 }
 
-/** The client over what they ask about. */
-function WhoAndWhat({ conversation }: Pick<ConsoleThreadHeaderProps, "conversation">) {
+function ShowClient({
+  conversation,
+  onShowClient,
+}: Pick<ConsoleThreadHeaderProps, "conversation" | "onShowClient">) {
+  if (!onShowClient) return null;
   return (
-    <View className="min-w-0 flex-1">
-      <Text
-        weight="extrabold"
-        accessibilityRole="header"
-        numberOfLines={1}
-        className="text-lg lg:text-xl"
-      >
-        {conversation.accountName}
-      </Text>
-      <Text tone="muted" numberOfLines={2} className="text-sm lg:text-md">
-        {aboutLine(conversation)}
-      </Text>
-    </View>
+    <Button
+      variant="secondary"
+      icon="info"
+      accessibilityLabel={`About ${conversation.accountName}`}
+      onPress={onShowClient}
+      testID="console-show-client"
+    />
   );
 }
 
 /**
- * Who is writing and what about (Admin-Inbox, Team-Chat), with "I’ll take it" in gold while nobody has
- * the chat: at the right at a desk, across the page on a phone.
+ * Who is writing, what about and how long they have waited (AConsole), with "I’ll take it" in gold while nobody has the
+ * chat: beside it at a desk, across the page on a phone.
+ *
+ *   <ConsoleThreadHeader conversation={conversation} onBack={back} onShowClient={show} />
  */
-export function ConsoleThreadHeader({
-  conversation,
-  onBack,
-  onShowClient,
-}: ConsoleThreadHeaderProps) {
-  const isPage = onBack !== undefined;
+export function ConsoleThreadHeader(props: ConsoleThreadHeaderProps) {
+  const { conversation, onBack } = props;
+  const words = { title: conversation.accountName, testID: "console-thread-heading" };
+  const about = aboutLine(conversation);
+  if (!onBack) {
+    return (
+      <Section
+        {...words}
+        lead={about}
+        trailing={
+          <Row gap={2.5}>
+            <TakeButton conversation={conversation} />
+            <ShowClient {...props} />
+          </Row>
+        }
+      />
+    );
+  }
   return (
-    <View className="gap-3.5" testID="console-thread-heading">
-      <Row gap={3} align="center" className={isPage ? undefined : "border-b border-subtle pb-4"}>
-        {onBack ? (
-          <Button
-            variant="night"
-            size="sm"
-            icon="arrow-left"
-            accessibilityLabel="Back to the inbox"
-            onPress={onBack}
-            testID="console-back"
-          />
-        ) : null}
-        <Avatar name={conversation.accountName} tone="highlight" />
-        <WhoAndWhat conversation={conversation} />
-        {isPage ? null : <TakeButton conversation={conversation} />}
-        {onShowClient ? (
-          <Button
-            variant="night"
-            size="sm"
-            icon="info"
-            accessibilityLabel={`About ${conversation.accountName}`}
-            onPress={onShowClient}
-            testID="console-show-client"
-          />
-        ) : null}
-      </Row>
-      {isPage ? <TakeButton conversation={conversation} isFullWidth /> : null}
-    </View>
+    <>
+      <ScreenHeader
+        {...words}
+        titleClassName="text-3xl md:text-4xl"
+        subtitle={about}
+        onBack={onBack}
+        backLabel="Inbox"
+        trailing={<ShowClient {...props} />}
+      />
+      <TakeButton conversation={conversation} isFullWidth />
+    </>
   );
 }

@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 
 import type { useStaffEnquiries } from "@ampm/api-client";
-import type { HotelEnquiryAssigneeFilter, HotelEnquiryStaffPage } from "@ampm/core";
-import { EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import {
+  HOTEL_ENQUIRY_OPEN_STAGES,
+  type HotelEnquiryAssigneeFilter,
+  type HotelEnquiryStaffPage,
+} from "@ampm/core";
+import { Columns, EmptyState, QueryErrorState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -79,13 +83,19 @@ export function EnquiryQueueStates({
   );
 }
 
-/** Cards the height of the loaded ones, so the queue does not jump on arrival. */
+/** The columns and their cards as they will stand, so the queue does not jump on arrival. */
 function QueueLoading() {
+  const isDesk = useLayoutAt("lg");
   return (
-    <Stack gap={2.5} testID="staff-enquiries-loading">
-      <Skeleton className="h-24 w-full rounded-lg" />
-      <Skeleton className="h-24 w-full rounded-lg" />
-      <Skeleton className="h-24 w-full rounded-lg" />
-    </Stack>
+    <Columns gap={5} testID="staff-enquiries-loading">
+      {(isDesk ? HOTEL_ENQUIRY_OPEN_STAGES : [null]).map((stage) => (
+        <Stack key={stage ?? "all"} gap={2.5}>
+          <Skeleton className="mb-3 h-5 w-24" />
+          <Skeleton className="h-28 w-full rounded-md" />
+          <Skeleton className="h-28 w-full rounded-md" />
+          {isDesk ? null : <Skeleton className="h-28 w-full rounded-md" />}
+        </Stack>
+      ))}
+    </Columns>
   );
 }

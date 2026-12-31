@@ -8,10 +8,10 @@ import { statusWords } from "./consultancy-admin.format";
  * A record's status moves as a row of buttons, shared by the staff sections, each named by the status
  * it moves to ("Confirmed", "Cancelled") unless `label` says otherwise, and by its record for a screen
  * reader (`of`: "Done: Advance payment"), since every row on the page has the same words. Callers list the step forward
- * first (confirm, complete, done, send): it is deep peacock (`highlight`),
- * and the rest (cancel) are secondary, so the screen's one gold action stays free. When the set holds
+ * first (confirm, complete, done, send): it is the lined button,
+ * and the rest (cancel) are links beside it, so the screen's one gold action stays free. When the set holds
  * no step forward (`hasForward` false: a contract_signed milestone still waiting for its contract),
- * every button is secondary, so a lone "Cancelled" never looks like the way on. An empty set (a
+ * every one is a link, so a lone "Cancelled" never looks like the way on. An empty set (a
  * terminal record) renders nothing, its `children` (what else can be done with it) included. The API still enforces role and legality, so a denied move
  * surfaces as a toast.
  */
@@ -37,11 +37,11 @@ export function TransitionRow<S extends string>({
   if (nexts.length === 0) return null;
   const words = label ?? statusWords;
   return (
-    <Row gap={2} wrap>
+    <Row gap={2.5} wrap align="center">
       {nexts.map((status, index) => (
         <Button
           key={status}
-          variant={hasForward && index === 0 ? "highlight" : "secondary"}
+          variant={hasForward && index === 0 ? "secondary" : "link"}
           size="sm"
           loading={pending}
           onPress={() => onMove(status)}

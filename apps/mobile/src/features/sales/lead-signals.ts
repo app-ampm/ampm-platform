@@ -1,25 +1,22 @@
 import {
   capitalised,
   countWord,
-  formatShortDay,
+  formatNearDay,
   isUnpickedLead,
-  relativeDay,
   type LeadStatus,
   type LeadView,
 } from "@ampm/core";
-import type { IconName } from "@ampm/ui";
 
-import { isOpenLead, leadPlan, mergedInto, statusLabel } from "./sales.format";
+import { cameIn, isOpenLead, leadPlan, mergedInto, statusLabel } from "./sales.format";
 
 /*
  * What a lead needs next, worked out from its own fields: the line at the foot of its card, the leads to
  * call today, and the one to start with. Pure; the clock is passed in.
  */
 
-/** One line at the foot of a lead's card: what is next, or what is late (`isAlert`). */
+/** One line on a lead's card or row: what is next, or what is late (`isAlert`). */
 export interface LeadSignal {
   readonly key: string;
-  readonly icon: IconName;
   readonly text: string;
   readonly isAlert: boolean;
 }
@@ -34,38 +31,40 @@ export function isCallDue(lead: LeadView, now: number): boolean {
 
 function followUpSignal(lead: LeadView, followUpAt: string, now: number): LeadSignal {
   const isLate = startOfDay(Date.parse(followUpAt)) < startOfDay(now);
-  const day = formatShortDay(followUpAt, new Date(now));
-  if (isLate) {
-    return { key: "call", icon: "alert-triangle", text: `Call was due ${day}`, isAlert: true };
-  }
-  if (isCallDue(lead, now)) {
-    return { key: "call", icon: "alert-triangle", text: "Call today", isAlert: true };
-  }
-  return { key: "call", icon: "calendar-days", text: `Call ${day}`, isAlert: false };
+  const day = formatNearDay(followUpAt, new Date(now));
+  if (isLate) return { key: "call", text: `Call was due ${day}`, isAlert: true };
+  if (isCallDue(lead, now)) return { key: "call", text: "Call today", isAlert: true };
+  return { key: "call", text: `Call on ${day}`, isAlert: false };
 }
 
-/** The step a lead is on, when it has no follow-up: one nobody has picked up says when it came, any other has none. */
-function noFollowUpSignal(lead: LeadView, now: number): LeadSignal {
-  if (lead.status !== "new" && !isUnpickedLead(lead)) {
-    return { key: "none", icon: "alert-triangle", text: "No next step", isAlert: true };
+/**
+ * The step a lead is on when no call is planned: somebody has to take it on, or make the first call, and it says when
+ * it came. Any other has none.
+ */
+function noFollowUpSignals(lead: LeadView, now: number): readonly LeadSignal[] {
+  const isUnpicked = isUnpickedLead(lead);
+  if (lead.status !== "new" && !isUnpicked) {
+    return [{ key: "none", text: "No next step", isAlert: true }];
   }
-  const day = relativeDay(lead.createdAt, new Date(now));
-  const when = day === "Today" || day === "Yesterday" ? day.toLowerCase() : day;
-  return { key: "came", icon: "clock", text: `Came in ${when}`, isAlert: false };
+  const next = isUnpicked ? "Give it to someone" : "Make the first call";
+  return [
+    { key: "first", text: next, isAlert: false },
+    { key: "came", text: `Came in ${cameIn(lead, new Date(now))}`, isAlert: false },
+  ];
 }
 
 function endedSignal(lead: LeadView, now: number): LeadSignal {
   if (lead.status === "converted") {
-    const day = lead.convertedAt ? ` ${formatShortDay(lead.convertedAt, new Date(now))}` : "";
-    return { key: "joined", icon: "check", text: `Joined${day}`, isAlert: false };
+    const day = lead.convertedAt ? ` ${formatNearDay(lead.convertedAt, new Date(now))}` : "";
+    return { key: "joined", text: `Joined${day}`, isAlert: false };
   }
   const reason = mergedInto(lead) === null ? lead.closedReason : "Merged into another lead";
-  return { key: "closed", icon: "x", text: reason ?? "Closed", isAlert: false };
+  return { key: "closed", text: reason ?? "Closed", isAlert: false };
 }
 
 /**
- * What the card says under the plan: the next step or what is late, then the flags Sales acts on (they
- * asked for a demo, they may already be in the list).
+ * What a lead's card or row says under the plan: the next step or what is late, always first, then the flags Sales acts
+ * on (they asked for a demo, they may already be in the list).
  *
  *   leadSignals(lead, Date.now()) // [{ text: "Call today", isAlert: true, … }]
  */
@@ -73,16 +72,15 @@ export function leadSignals(lead: LeadView, now: number): readonly LeadSignal[] 
   if (!isOpenLead(lead.status)) return [endedSignal(lead, now)];
   const wantsDemo =
     lead.requestedDemo && !["demo_offered", "demo_accessed", "follow_up"].includes(lead.status);
-  const signals: (LeadSignal | null)[] = [
-    lead.nextFollowUpAt
-      ? followUpSignal(lead, lead.nextFollowUpAt, now)
-      : noFollowUpSignal(lead, now),
-    wantsDemo ? { key: "demo", icon: "sparkles", text: "Asked for a demo", isAlert: false } : null,
-    lead.duplicateOfLeadId
-      ? { key: "duplicate", icon: "copy", text: "Maybe a duplicate", isAlert: true }
-      : null,
+  return [
+    ...(lead.nextFollowUpAt
+      ? [followUpSignal(lead, lead.nextFollowUpAt, now)]
+      : noFollowUpSignals(lead, now)),
+    ...(wantsDemo ? [{ key: "demo", text: "Asked for a demo", isAlert: false }] : []),
+    ...(lead.duplicateOfLeadId
+      ? [{ key: "duplicate", text: "Maybe a duplicate", isAlert: true }]
+      : []),
   ];
-  return signals.filter((signal): signal is LeadSignal => signal !== null);
 }
 
 /**

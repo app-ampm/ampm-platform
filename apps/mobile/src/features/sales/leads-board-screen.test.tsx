@@ -110,9 +110,9 @@ describe("LeadsListScreen from 768 up (Admin-Leads)", () => {
   it("shares the board's width between the columns, down to a floor that scrolls", async () => {
     await renderList(leadsFetch(pipelineFixture()));
     const column = await screen.findByTestId("leads-column-new");
-    // Equal columns; the floor (160 from 1024) keeps a narrow window scrolling sideways.
+    // Equal columns; the floor (128 from 1024) keeps a narrow window scrolling sideways.
     expect(column.props.className).toEqual(expect.stringContaining("flex-1"));
-    expect(column.props.className).toEqual(expect.stringContaining("min-w-40"));
+    expect(column.props.className).toEqual(expect.stringContaining("min-w-32"));
     expect(column.props.className).not.toEqual(expect.stringContaining("w-56 "));
     await resizeTo(900);
     expect(screen.getByTestId("leads-column-new").props.className).toEqual(
@@ -167,8 +167,10 @@ describe("LeadsListScreen from 768 up (Admin-Leads)", () => {
   it("puts where, when, how many, what is next and the owner on each card", async () => {
     await renderList(leadsFetch(pipelineFixture()));
     const card = within(await screen.findByTestId(`lead-card-${LEAD_ID}`));
-    expect(card.getByText("Udaipur or Goa, December 2027, 250 guests")).toBeOnTheScreen();
-    expect(card.getByText("Came in today")).toBeOnTheScreen();
+    expect(card.getByText("Udaipur or Goa, Dec 2027")).toBeOnTheScreen();
+    expect(card.getByText("250 guests")).toBeOnTheScreen();
+    expect(card.getByText("Give it to someone")).toBeOnTheScreen();
+    expect(card.getByText("Instagram, today")).toBeOnTheScreen();
     expect(card.getByText("No owner")).toBeOnTheScreen();
     const owned = within(screen.getByTestId(`lead-card-${SECOND_LEAD_ID}`));
     expect(owned.getByText("SV")).toBeOnTheScreen();
@@ -203,7 +205,7 @@ describe("LeadsListScreen from 768 up (Admin-Leads)", () => {
     const chip = await screen.findByTestId("leads-view-call");
     expect(await screen.findByLabelText("Needs a call, 1")).toBeOnTheScreen();
     await fireEvent.press(chip);
-    expect(screen.getByText("Priya Nair")).toBeOnTheScreen();
+    expect(screen.getByTestId(`lead-card-${THIRD_LEAD_ID}`)).toBeOnTheScreen();
     expect(screen.queryByText("Rohit Malhotra")).toBeNull();
   });
 

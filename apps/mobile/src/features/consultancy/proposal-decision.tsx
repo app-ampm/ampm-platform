@@ -56,7 +56,7 @@ export function ProposalDecision({ proposal, isAtFoot = false }: ProposalDecisio
       }}
       changes={{
         description: `Tick what applies, and tell us the rest in your own words. ${seenBy}`.trim(),
-        placeholder: "e.g. Could the food come down to about ₹3,000 a plate?",
+        placeholder: "e.g. Could the food cost a little less for each plate?",
         choices: changeChoices(proposal, new Date()),
         next: afterChanges(proposal),
         isSending: pending === "revision_requested",

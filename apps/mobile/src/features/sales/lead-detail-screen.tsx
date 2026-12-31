@@ -16,8 +16,8 @@ import { LeadInviteSheet } from "./lead-invite-sheet";
 function DetailLoading() {
   return (
     <Stack gap={4.5} testID="lead-loading">
-      <Skeleton className="h-20 w-full rounded-2xl" />
-      <Skeleton className="h-72 w-full rounded-3xl" />
+      <Skeleton className="h-20 w-full rounded-md" />
+      <Skeleton className="h-72 w-full rounded-md" />
     </Stack>
   );
 }
@@ -25,9 +25,11 @@ function DetailLoading() {
 function DetailBody({
   lead,
   onAddNote,
+  onInvite,
 }: {
   readonly lead: UseQueryResult<LeadView>;
   readonly onAddNote: () => void;
+  readonly onInvite: () => void;
 }) {
   const goToSignIn = useGoToSignIn();
   if (lead.isPending) return <DetailLoading />;
@@ -42,12 +44,12 @@ function DetailBody({
       />
     );
   }
-  return <LeadDetailBody lead={lead.data} onAddNote={onAddNote} />;
+  return <LeadDetailBody lead={lead.data} onAddNote={onAddNote} onInvite={onInvite} />;
 }
 
 /**
- * One lead (Admin-Lead, TW-11): the name with the ways to reach them and the invitation, how far they
- * have come, what they need now, and everything on file. The note and invitation sheets are held here,
+ * One lead (Admin-Lead, TW-11): the name with the ways to reach them, how far they
+ * have come, what they need now with the invitation, and everything on file. The note and invitation sheets are held here,
  * above the layout, so they and their drafts survive a resize.
  *
  *   <LeadDetailScreen leadId={id} />
@@ -58,11 +60,12 @@ export function LeadDetailScreen({ leadId }: { readonly leadId: string }) {
   const [isLogging, setLogging] = useState(false);
   const [isInviting, setInviting] = useState(false);
   return (
-    <Screen
-      width="wide"
-      header={<LeadHeader lead={lead.data} onBack={back} onInvite={() => setInviting(true)} />}
-    >
-      <DetailBody lead={lead} onAddNote={() => setLogging(true)} />
+    <Screen width="wide" header={<LeadHeader lead={lead.data} onBack={back} />}>
+      <DetailBody
+        lead={lead}
+        onAddNote={() => setLogging(true)}
+        onInvite={() => setInviting(true)}
+      />
       <LeadActivitySheet leadId={isLogging ? leadId : null} onClose={() => setLogging(false)} />
       {lead.data ? (
         <LeadInviteSheet lead={lead.data} open={isInviting} onClose={() => setInviting(false)} />

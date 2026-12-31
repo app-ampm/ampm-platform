@@ -1,6 +1,7 @@
+import { View } from "react-native";
+
 import { useChatMessages } from "@ampm/api-client";
 import type { ChatMessageView } from "@ampm/core";
-import { Card } from "@ampm/ui";
 
 import { ChatRequestLink } from "@/features/chat/chat-request-link";
 import { ThreadMessages } from "@/features/chat/thread-messages";
@@ -10,6 +11,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { ConsoleComposer, type ConsoleThreadState } from "./console-composer";
 import { ConsoleThreadHeader, type ConsoleThreadHeaderProps } from "./console-thread-header";
+import { ConversationActions } from "./conversation-actions";
 import { ConversationGate } from "./conversation-gate";
 
 export interface ConsoleConversationProps extends Pick<
@@ -40,7 +42,7 @@ function Words({ conversationId, thread }: ConsoleConversationProps) {
   return <ThreadMessages messages={messages} typing={thread.typing} namesOwn under={under} />;
 }
 
-/** A phone's and a tablet's chat (Team-Chat): it has the page, and the answer sits in the footer. */
+/** A phone's and a tablet's chat (AmConsole): it has the page, and the answer sits in the footer. */
 export function PageConversation(props: ConsoleConversationProps) {
   return (
     <ConversationGate thread={props.thread}>
@@ -54,19 +56,20 @@ export function PageConversation(props: ConsoleConversationProps) {
   );
 }
 
-/** The desk's chat (Admin-Inbox): its own night card, with the answer on paper at its foot. */
+/** The desk's chat (AConsole): it stands between the queue and the client, what it may become under the field. */
 export function DeskConversation(props: ConsoleConversationProps) {
   return (
-    <Card className="min-h-0 min-w-0 flex-1 gap-3.5 rounded-3xl md:px-5.5 md:py-5">
+    <View className="min-h-0 min-w-0 flex-1 gap-5 pb-6">
       <ConversationGate thread={props.thread}>
         {(conversation) => (
           <>
             <ConsoleThreadHeader {...props} conversation={conversation} />
             <Words {...props} />
             <ConsoleComposer thread={props.thread} />
+            <ConversationActions conversation={conversation} thread={props.thread} />
           </>
         )}
       </ConversationGate>
-    </Card>
+    </View>
   );
 }

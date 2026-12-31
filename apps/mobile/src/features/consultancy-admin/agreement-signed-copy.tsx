@@ -88,7 +88,7 @@ export function ViewSignedCopyButton({ agreementId }: { readonly agreementId: st
     });
   };
   return (
-    <Button variant="ghost" size="sm" icon="file" loading={link.isPending} onPress={open}>
+    <Button variant="link" size="sm" icon="file" loading={link.isPending} onPress={open}>
       View signed copy
     </Button>
   );

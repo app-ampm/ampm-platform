@@ -1,9 +1,12 @@
-import { formatDay, formatPhone, type ContactProof, type LeadView } from "@ampm/core";
+import { formatPhone, type ContactProof, type LeadView } from "@ampm/core";
+import { useLayoutAt } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
+import { LeadManage } from "./lead-manage";
 import { firstName } from "./lead-signals";
+import { isOpenLead } from "./sales.format";
 
 const CONFIRMED = "They confirmed it with our code";
 
@@ -16,32 +19,41 @@ function confirmedLine(lead: LeadView, address: Exclude<ContactProof, "either">)
     : undefined;
 }
 
+/** Who has the lead; one that has ended may have nobody, and then says nothing of it. */
+function ownerFact(lead: LeadView) {
+  if (!lead.ownerName && !isOpenLead(lead.status)) return [];
+  return [{ key: "owner", label: "Looked after by", value: lead.ownerName ?? "Nobody yet" }];
+}
+
 /**
- * How to reach a lead, where they came from and what they asked for (Admin-Lead's "About"): the facts
- * that do not fit the line under their name.
+ * Who the lead is (ALead's "Rohit Malhotra"): how to reach them, who looks after them and whether they want news; and
+ * for Sales what can be done with the lead beside its next step.
  *
- *   <LeadContactCard lead={lead} />
+ *   <LeadAboutPanel lead={lead} />
  */
-export function LeadContactCard({ lead }: { readonly lead: LeadView }) {
+export function LeadAboutPanel({ lead }: { readonly lead: LeadView }) {
+  // Beside the page's parts the panel is too narrow for an email to stand whole after its label.
+  const isNarrow = useLayoutAt("lg");
   return (
     <Panel title={`About ${firstName(lead.name)}`} testID="lead-contact">
       <FactRows
+        isStacked={isNarrow}
         items={[
           {
             key: "phone",
             label: "Mobile",
             value: lead.phone && formatPhone(lead.phone),
             detail: confirmedLine(lead, "mobile"),
+            isCopied: true,
           },
           {
             key: "email",
             label: "Email",
             value: lead.email,
             detail: confirmedLine(lead, "email"),
+            isCopied: true,
           },
-          { key: "source", label: "Found us on", value: lead.source.name },
-          { key: "since", label: "Since", value: formatDay(lead.createdAt) },
-          { key: "wants", label: "Asked for", value: lead.requirements },
+          ...ownerFact(lead),
           {
             key: "news",
             label: "News from us",
@@ -49,6 +61,7 @@ export function LeadContactCard({ lead }: { readonly lead: LeadView }) {
           },
         ]}
       />
+      <LeadManage lead={lead} />
     </Panel>
   );
 }

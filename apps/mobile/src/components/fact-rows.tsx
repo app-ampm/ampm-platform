@@ -22,6 +22,8 @@ export interface FactRowsProps {
   readonly items: readonly FactRow[];
   /** The label over the fact, for a narrow panel (Admin-Inbox's side card). */
   readonly isStacked?: boolean | undefined;
+  /** Shorter labels, for facts on a panel at the side (AClient, ARateCard). */
+  readonly isNarrow?: boolean | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -29,9 +31,10 @@ export interface FactRowsProps {
 interface FactLineProps {
   readonly item: FactRow;
   readonly isStacked: boolean;
+  readonly isNarrow: boolean;
 }
 
-function FactLine({ item, isStacked }: FactLineProps) {
+function FactLine({ item, isStacked, isNarrow }: FactLineProps) {
   const { label, value, detail, isCopied, trailing, below } = item;
   return (
     <View role="listitem" className="gap-2 border-t border-subtle py-3" testID={`fact-${item.key}`}>
@@ -43,7 +46,14 @@ function FactLine({ item, isStacked }: FactLineProps) {
             .join(", ")}
           className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-5")}
         >
-          <Text tone="muted" className={cn("text-md", !isStacked && "w-28 shrink-0 md:w-40")}>
+          <Text
+            tone="muted"
+            className={cn(
+              "text-md",
+              !isStacked && "w-28 shrink-0",
+              !isStacked && !isNarrow && "md:w-40",
+            )}
+          >
             {label}
           </Text>
           <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
@@ -71,7 +81,13 @@ function FactLine({ item, isStacked }: FactLineProps) {
  *
  *   <FactRows items={[{ key: "email", label: "Email", value: lead.email }]} />
  */
-export function FactRows({ items, isStacked = false, className, testID }: FactRowsProps) {
+export function FactRows({
+  items,
+  isStacked = false,
+  isNarrow = false,
+  className,
+  testID,
+}: FactRowsProps) {
   return (
     <View
       accessibilityRole="list"
@@ -79,7 +95,7 @@ export function FactRows({ items, isStacked = false, className, testID }: FactRo
       testID={testID}
     >
       {items.map((item) => (
-        <FactLine key={item.key} item={item} isStacked={isStacked} />
+        <FactLine key={item.key} {...{ item, isStacked, isNarrow }} />
       ))}
     </View>
   );

@@ -32,6 +32,16 @@ const IN_WORDS: Readonly<Record<string, string>> = {
   "hotels/destinations/[id]": "All places",
 };
 
+/** The team's pages whose way back names the page it goes to (AEnquiry, ALead, AClient). */
+const NAMED: Readonly<Record<string, string>> = {
+  "enquiries/[id]/preview": "The request",
+  "leads/[id]": "Leads",
+  "leads/accounts/[accountId]": "Clients",
+  "leads/accounts/index": "Leads",
+  "leads/saved-hotels": "Clients",
+  "leads/subscriptions/[subscriptionId]": "Clients",
+};
+
 /** A page, its route, an address it opens at, and the page it belongs to. */
 const PAGES = [
   ["account/notification-preferences", NotificationPreferences, "", "/account"],
@@ -68,7 +78,7 @@ describe("the way back of a page opened by its address", () => {
     await fireEvent.press(
       words
         ? screen.getByRole("link", { name: words })
-        : screen.getByRole("button", { name: /^Back/ }),
+        : screen.getByRole("button", { name: NAMED[route] ?? /^Back/ }),
     );
     expect(app.getPathname()).toBe(home);
   });

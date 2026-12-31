@@ -44,7 +44,7 @@ export function GuestDataScreen({ tabBar }: GuestDataScreenProps) {
   const chosen = useChosenGuest();
   const search = {
     label: "Name, number or email",
-    ...{ words, onSearch: setWords, isWholePage: true, testID: "guest-data-search" },
+    ...{ words, onSearch: setWords, testID: "guest-data-search" },
   };
   return (
     <Screen

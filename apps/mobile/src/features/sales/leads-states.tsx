@@ -15,18 +15,18 @@ export function LeadsLoading({ isBoard }: { readonly isBoard: boolean }) {
   if (isBoard) {
     return (
       <Row gap={3} align="start" className="overflow-hidden" testID="leads-loading">
-        <Skeleton className="h-112 min-w-36 flex-1 rounded-2xl" />
-        <Skeleton className="h-112 min-w-36 flex-1 rounded-2xl" />
-        <Skeleton className="h-112 min-w-36 flex-1 rounded-2xl" />
-        <Skeleton className="h-112 min-w-36 flex-1 rounded-2xl" />
+        <Skeleton className="h-112 min-w-36 flex-1 rounded-md" />
+        <Skeleton className="h-112 min-w-36 flex-1 rounded-md" />
+        <Skeleton className="h-112 min-w-36 flex-1 rounded-md" />
+        <Skeleton className="h-112 min-w-36 flex-1 rounded-md" />
       </Row>
     );
   }
   return (
     <Stack gap={3.5} testID="leads-loading">
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-36 w-full rounded-xl" />
-      <Skeleton className="h-36 w-full rounded-xl" />
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-20 w-full rounded-md" />
+      <Skeleton className="h-20 w-full rounded-md" />
     </Stack>
   );
 }

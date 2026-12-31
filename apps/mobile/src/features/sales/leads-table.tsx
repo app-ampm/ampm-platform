@@ -21,13 +21,13 @@ function LeadCell({
   return (
     <Row gap={3}>
       {isPicked === undefined ? (
-        <Avatar name={lead.name} tone="highlight" />
+        <Avatar name={lead.name} tone="line" />
       ) : (
         <PickMark isPicked={isPicked} />
       )}
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold">{lead.name}</Text>
-        <Text tone="muted" className="text-md">
+        <Text weight="semibold">{lead.name}</Text>
+        <Text tone="muted" className="text-sm">
           {leadPlace(lead)}
         </Text>
       </View>
@@ -41,15 +41,12 @@ function NextStepCell({ lead, now }: { readonly lead: LeadView; readonly now: nu
   return (
     <View>
       {next ? (
-        <Text
-          weight={next.isAlert ? "bold" : "medium"}
-          className={cn(next.isAlert && "text-alert")}
-        >
+        <Text weight="semibold" className={cn(next.isAlert && "text-alert")}>
           {next.text}
         </Text>
       ) : null}
       {others.map(({ key, text, isAlert }) => (
-        <Text key={key} tone="muted" className={cn("text-md", isAlert && "text-alert")}>
+        <Text key={key} tone="muted" className={cn("text-sm", isAlert && "text-alert")}>
           {text}
         </Text>
       ))}
@@ -61,7 +58,7 @@ function OwnerCell({ lead }: { readonly lead: LeadView }) {
   if (lead.ownerName) return <Text>{lead.ownerName}</Text>;
   const isMissed = isOpenLead(lead.status);
   return (
-    <Text weight={isMissed ? "bold" : "medium"} className={cn(isMissed && "text-alert")}>
+    <Text weight={isMissed ? "semibold" : "normal"} className={cn(isMissed && "text-alert")}>
       {isMissed ? "No one yet" : "No one"}
     </Text>
   );
@@ -84,7 +81,7 @@ function columnsOf(
       key: "guests",
       header: "Guests",
       width: 78,
-      render: (lead) => <Text className="tabular-nums">{lead.guestEstimate ?? "Not said"}</Text>,
+      render: (lead) => <Text className="tabular-nums">{lead.guestEstimate ?? "—"}</Text>,
     },
     {
       key: "stage",
@@ -120,7 +117,7 @@ export interface LeadsTableProps {
 
 /**
  * The leads as a table at a desk, in the team's new look: who and where, how many guests, how far they are, who looks
- * after them and what is next, in red where something is missing or late. A row opens its lead, or picks it.
+ * after them and what is next, in gold where something is missing or late. A row opens its lead, or picks it.
  *
  *   <LeadsTable leads={inOrderOfNeed(page.items, now)} now={now} linkTo={linkTo} />
  */

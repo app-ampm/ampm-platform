@@ -10,7 +10,7 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { ConversationView, MeResponse } from "@ampm/core";
-import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
+import { Band, Button, QueryErrorState, Screen, useLayoutAt } from "@ampm/ui";
 
 import { viewQuery } from "@/features/chat-console/console.format";
 import { HomeWithoutSignal } from "@/features/day-phone/home-without-signal";
@@ -28,6 +28,8 @@ import { hasTeamLook } from "@/navigation/team-look";
 
 import { DashboardBody, DashboardLoading, DAY_SIGN_IN } from "./dashboard-body";
 import { chatSummary, greeting, today, type ChatSummary } from "./dashboard.format";
+import { HomeHero } from "./home-hero";
+import { NextFunction } from "./next-function";
 import { TeamHome } from "./team-home";
 
 const CREATE_LEAD = "crm.leads.create";
@@ -106,8 +108,8 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
 }
 
 /**
- * TW-01, the team's home (Admin-Home, D-233), where staff land after sign-in: a greeting and the day,
- * then the one thing that needs someone now in gold beside what is the person's own to do today and the
+ * TW-01, the team's home (ADashboard, D-233), where staff land after sign-in: a greeting and the day on the photograph,
+ * then the one thing that needs someone now on ivory beside what is the person's own to do today and the
  * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel
  * rates, subscriptions about to end), each opening filtered to what it counts. A role with none of these says what comes next.
  * Whoever has the team's new look has `TeamHome` under the greeting instead. A new colleague's welcome stands over it
@@ -121,18 +123,20 @@ export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const yours = useYoursToday(me.data !== undefined && hasStaffArea(me.data, "tasks"));
   const { welcome, putAway } = useWelcome(me.data);
   const [isAdding, setAdding] = useState(false);
-  const header = (
-    <ScreenHeader
-      title={greeting(now, me.data?.principal.name ?? "")}
-      subtitle={[`${today(now)}.`, yours].filter(Boolean).join(" ")}
-      trailing={<NewLeadButton onPress={() => setAdding(true)} />}
-    />
-  );
   return (
-    <Screen width="wide" tabBar={tabBar} header={header}>
-      {/* One card at a time: what AMPM can tell a new colleague waits until they know where they are. */}
-      {welcome ? <WelcomeCard welcome={welcome} onDone={putAway} /> : <PushOfferCard />}
-      <DashboardForWhoever />
+    <Screen width="bands" edges="bleed" tabBar={tabBar}>
+      <HomeHero
+        title={greeting(now, me.data?.principal.name ?? "")}
+        line={[`${today(now)}.`, yours].filter(Boolean).join(" ")}
+        action={<NewLeadButton onPress={() => setAdding(true)} />}
+      >
+        {me.data ? <NextFunction me={me.data} now={now} /> : null}
+      </HomeHero>
+      <Band columnClassName="gap-6 py-6 lg:gap-9 lg:pb-14 lg:pt-9">
+        {/* One card at a time: what AMPM can tell a new colleague waits until they know where they are. */}
+        {welcome ? <WelcomeCard welcome={welcome} onDone={putAway} /> : <PushOfferCard />}
+        <DashboardForWhoever />
+      </Band>
       <NewLeadSheet open={isAdding} onClose={() => setAdding(false)} />
     </Screen>
   );

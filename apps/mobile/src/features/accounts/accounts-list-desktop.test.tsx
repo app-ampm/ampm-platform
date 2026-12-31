@@ -66,10 +66,10 @@ beforeEach(() => {
 });
 
 describe("AccountsListScreen from 768", () => {
-  it("lists the accounts as a table: client, status, places and since when", async () => {
+  it("lists the accounts as a table: client, places, since when and standing", async () => {
     await renderWithApi(<AccountsListScreen />, paginatedAccountsFetch());
     const table = await screen.findByTestId("accounts-table");
-    for (const header of ["Client", "Status", "Where", "Client since"]) {
+    for (const header of ["Client", "Where", "Client since", "Standing"]) {
       expect(within(table).getByText(header)).toBeOnTheScreen();
     }
     expect(within(table).getByText("The Sharma wedding")).toBeOnTheScreen();

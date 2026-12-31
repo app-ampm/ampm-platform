@@ -1,6 +1,7 @@
 import { formatDayRange, type ConversationContextView } from "@ampm/core";
-import { ListItem, Stack, Text } from "@ampm/ui";
+import { ListItem, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { staffEnquiryBadge } from "@/features/consultancy-admin/consultancy-admin.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -13,7 +14,7 @@ export function ClientEnquiries({
   const link = usePageLink();
   if (enquiries.length === 0) return <Text tone="muted">No hotel enquiries yet.</Text>;
   return (
-    <Stack gap={0}>
+    <RowList>
       {enquiries.map((enquiry) => (
         <ListItem
           key={enquiry.id}
@@ -22,10 +23,9 @@ export function ClientEnquiries({
           subtitle={`${formatDayRange(enquiry.dateFrom, enquiry.dateTo)}. ${staffEnquiryBadge[enquiry.status].label}`}
           showChevron
           {...link(`/enquiries/${enquiry.id}`)}
-          className="px-0"
           testID={`console-client-enquiry-${enquiry.id}`}
         />
       ))}
-    </Stack>
+    </RowList>
   );
 }

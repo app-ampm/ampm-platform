@@ -1,33 +1,23 @@
-import { Stack, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
-
 import { sendChecks } from "./proposal-draft";
-import type { ProposalEditorProps } from "./proposal-editor";
+import type { ProposalMainActionProps } from "./proposal-main-action";
 import { ProposalMarginPanel } from "./proposal-margin-panel";
+import { ProposalPriceCard } from "./proposal-price-card";
 import { ProposalSendChecks } from "./proposal-send-checks";
-import type { ProposalEditorState } from "./use-proposal-editor";
 
-export interface ProposalEditorSideProps extends Pick<
-  ProposalEditorProps,
-  "proposal" | "callName"
-> {
-  readonly editor: ProposalEditorState;
+export interface ProposalEditorSideProps extends ProposalMainActionProps {
+  /** At a desk the send is beside the figures; on a phone it is at the foot of the page. */
+  readonly hasSend: boolean;
 }
 
-/** Beside the figures: what AMPM keeps, what is worth checking, and what sending does. */
-export function ProposalEditorSide({ editor, proposal, callName }: ProposalEditorSideProps) {
-  const version = proposal?.versionNumber ?? 1;
+/** Beside the figures (AProposalEdit): what the client pays and the send, what AMPM keeps, and what is worth checking. */
+export function ProposalEditorSide(props: ProposalEditorSideProps) {
+  const { editor, proposal } = props;
   const hasDocument = proposal !== null && proposal.documentId !== null;
   return (
-    <Stack gap={4.5}>
+    <>
+      <ProposalPriceCard {...props} />
       {editor.withInternalTotal ? <ProposalMarginPanel draft={editor.draft} /> : null}
       <ProposalSendChecks checks={sendChecks(editor.written, hasDocument)} />
-      <Panel title="Good to know" tone="night">
-        <Text>
-          {`Once it’s sent, version ${version} can’t change. If you revise it, ${callName} gets version ${version + 1} and sees what moved.`}
-        </Text>
-      </Panel>
-    </Stack>
+    </>
   );
 }

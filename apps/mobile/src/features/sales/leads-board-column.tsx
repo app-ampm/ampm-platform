@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { View } from "react-native";
 
 import type { LeadStatus, LeadView } from "@ampm/core";
-import { Button, Card, cn, Row, Stack, Text, type PageLink } from "@ampm/ui";
+import { Button, cn, Row, Stack, Text, type PageLink } from "@ampm/ui";
 
 import { LeadBoardCard } from "./lead-board-card";
 import { statusLabel } from "./sales.format";
@@ -17,24 +18,42 @@ export interface LeadsBoardColumnProps {
   readonly floor: string;
   readonly leads: readonly LeadView[];
   readonly now: number;
-  /** The lead to start with, in gold wherever it stands. */
+  /** The lead to start with: its card and its stage take the gold line. */
   readonly firstId: string | undefined;
   readonly linkTo: (leadId: string) => PageLink;
 }
 
-/** The stage's name, and how many leads it holds. */
-function ColumnHeading({ status, count }: { readonly status: LeadStatus; readonly count: number }) {
+interface ColumnHeadingProps {
+  readonly status: LeadStatus;
+  readonly count: number;
+  /** Whether the lead to start with is at this stage. */
+  readonly isFirst: boolean;
+}
+
+/** The stage's name, and how many leads it holds, over a rule. */
+function ColumnHeading({ status, count, isFirst }: ColumnHeadingProps) {
   return (
-    <Row gap={2} justify="between" align="start" className="px-1.5 pb-0.5">
+    <Row
+      gap={2}
+      justify="between"
+      align="end"
+      className={cn("border-b-2 pb-3", isFirst ? "border-brand" : "border-highlight")}
+    >
       <Text
-        weight="extrabold"
+        variant="label"
         accessibilityRole="header"
+        aria-level={2}
         numberOfLines={2}
-        className="flex-1 text-lg"
+        className="flex-1"
       >
         {statusLabel(status)}
       </Text>
-      <Text weight="bold" tone="muted" accessibilityLabel={leadCount(count)}>
+      <Text
+        weight="semibold"
+        tone="muted"
+        accessibilityLabel={leadCount(count)}
+        className="text-sm"
+      >
         {String(count)}
       </Text>
     </Row>
@@ -53,12 +72,10 @@ function MoreButton({
 }) {
   return (
     <Button
-      variant="ghost"
+      variant="link"
       size="sm"
-      fullWidth
       onPress={onPress}
       accessibilityLabel={`Show ${more} more in ${statusLabel(status)}`}
-      className="border-dashed border-field-edge"
       testID={`leads-more-${status}`}
     >
       {`${more} more`}
@@ -66,10 +83,7 @@ function MoreButton({
   );
 }
 
-/**
- * One stage of the board: a night card headed by its name and count, its first leads as cards and the
- * rest behind "3 more".
- */
+/** One stage of the board (ALeads): its name and count over a rule, its first leads as cards and the rest behind "3 more". */
 export function LeadsBoardColumn({
   status,
   floor,
@@ -81,18 +95,18 @@ export function LeadsBoardColumn({
   const [isOpen, setOpen] = useState(false);
   const shown = isOpen ? leads : leads.slice(0, SHOWN);
   const more = leads.length - shown.length;
+  const isFirst = leads.some(({ id }) => id === firstId);
   return (
-    <Card
-      padding="none"
+    <View
       // w-0: on the web a sideways scroller sizes its row by each column's widest content; a zero width
       // makes the floor a column's whole claim, so the columns share the board instead.
-      className={cn("w-0 flex-1 basis-0 gap-2.5 px-2.5 pb-3 pt-3.5", floor)}
+      className={cn("w-0 flex-1 basis-0 gap-2.5", floor)}
       testID={`leads-column-${status}`}
     >
-      <ColumnHeading status={status} count={leads.length} />
+      <ColumnHeading status={status} count={leads.length} isFirst={isFirst} />
       <Stack gap={2.5}>
         {leads.length === 0 ? (
-          <Text tone="muted" className="px-1.5 text-md">
+          <Text tone="muted" className="text-sm">
             Nobody here
           </Text>
         ) : null}
@@ -107,6 +121,6 @@ export function LeadsBoardColumn({
         ))}
         {more > 0 ? <MoreButton status={status} more={more} onPress={() => setOpen(true)} /> : null}
       </Stack>
-    </Card>
+    </View>
   );
 }

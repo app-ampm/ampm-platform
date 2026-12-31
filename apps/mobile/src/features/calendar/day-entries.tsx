@@ -26,8 +26,8 @@ export function DayEntries({ entries, today, hasDays, onOpen }: DayEntriesProps)
   const link = usePageLink();
   if (entries.length === 0) return <Text tone="muted">Nothing is on.</Text>;
   return (
-    <View>
-      {entries.map((entry, index) => {
+    <View className="border-b border-subtle">
+      {entries.map((entry) => {
         const { href, onPress } = link(entryHref(entry));
         const open = (): void => {
           onOpen?.();
@@ -39,7 +39,6 @@ export function DayEntries({ entries, today, hasDays, onOpen }: DayEntriesProps)
             entry={entry}
             today={today}
             link={{ href, onPress: open }}
-            isFirst={index === 0}
             hasDay={hasDays}
           />
         );
