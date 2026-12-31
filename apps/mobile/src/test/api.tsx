@@ -124,6 +124,25 @@ export const offlineFetch: typeof fetch = () => Promise.reject(new Error("no net
 
 export type FetchFn = typeof fetch;
 
+/**
+ * The same API with the answers of one path held back until `arrive`, for a test about a page some of whose parts come
+ * later than the others: what is open, typed or pressed by then stays as it is.
+ *
+ *   const { fetch, arrive } = heldBack(api.fetch, "/artists/fees");
+ */
+export function heldBack(answer: FetchFn, pathEnd: string) {
+  let arrive = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const fetch: FetchFn = async (input, init) => {
+    const response = await answer(input, init);
+    if (new URL(String(input)).pathname.endsWith(pathEnd)) await held;
+    return response;
+  };
+  return { fetch, arrive: () => arrive() };
+}
+
 /** One path's answer; it gets the request's `init`, so a route can branch on the method. */
 export type Route = (init: RequestInit | undefined) => Response;
 

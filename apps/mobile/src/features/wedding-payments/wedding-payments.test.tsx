@@ -1,6 +1,6 @@
 import type { MeResponse } from "@ampm/core";
 
-import { failure } from "../../test/api";
+import { failure, heldBack } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { onBothWeddings } from "../tasks/tasks.test-utils";
@@ -71,6 +71,17 @@ describe("a wedding's payments (Admin-Invoices, TW-81, TW-82, D-325)", () => {
       expect(next.getByText(`The rest for “${REST.name}”.`)).toBeOnTheScreen();
     },
   );
+
+  it("keeps a bill that is being written down when the milestones arrive after it", async () => {
+    const { fetch, arrive } = heldBack(paymentsApi(weddingsMe(["SA"])).fetch, PAYMENTS);
+    await renderWithApi(page, fetch);
+    await press("bill-add-hotel");
+    await type("invoice-number", "GP/71");
+    expect(screen.queryByTestId("milestones-table")).toBeNull();
+    arrive();
+    expect(await screen.findByTestId("milestones-table")).toBeOnTheScreen();
+    expect(screen.getByTestId("invoice-number")).toHaveDisplayValue("GP/71");
+  });
 
   it("opens a milestone from its row", async () => {
     await renderWithApi(page, paymentsApi(weddingsMe(["FA"])).fetch);

@@ -64,46 +64,44 @@ function Frame({ chips, list, beside }: FrameProps) {
   );
 }
 
-interface LoadedProps extends Pick<QueueRowsProps, "view" | "showsWedding"> {
-  readonly requests: Requests;
-  readonly chips: ReactNode;
+interface ListProps extends QueueRowsProps {
+  readonly answer: Requests;
 }
 
-/** The list, and at a desk the chosen request beside it: the first one until another is pressed. */
-function Loaded({ requests, chips, view, showsWedding }: LoadedProps) {
-  const isSplit = useLayoutAt("xl");
-  const link = usePageLink();
-  const { userId } = useTeamRequestPermissions();
-  const [chosenId, choose] = useState<string | null>(null);
-  const chosen = isSplit
-    ? (requests.items.find(({ id }) => id === chosenId) ?? requests.items[0])
-    : undefined;
-  const list = (
+/** The rows, and the way to more of them. */
+function List({ answer, ...rows }: ListProps) {
+  return (
     <Stack gap={4.5}>
-      <QueueRows
-        requests={requests.items}
-        pressOf={({ id }) => (isSplit ? { onPress: () => choose(id) } : link(teamRequestHref(id)))}
-        chosenId={chosen?.id}
-        readerId={userId}
-        {...{ view, showsWedding }}
-      />
+      <QueueRows {...rows} />
       <LoadMore
-        hasMore={requests.hasMore}
-        loading={requests.isLoadingMore}
-        failed={requests.loadMoreError}
-        onLoadMore={requests.loadMore}
+        hasMore={answer.hasMore}
+        loading={answer.isLoadingMore}
+        failed={answer.loadMoreError}
+        onLoadMore={answer.loadMore}
         testID="requests-load-more"
       />
     </Stack>
   );
-  const beside = chosen ? (
-    <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding={!showsWedding} />
-  ) : null;
-  return <Frame {...{ chips, list, beside }} />;
 }
 
-/** Why the list is empty: nothing matches what is searched for, or it holds none. */
-function NoRequests({ view, isSearched }: Pick<QueueRowsProps, "view"> & { isSearched: boolean }) {
+interface NoListProps extends Pick<QueueRowsProps, "view"> {
+  readonly answer: Requests;
+  readonly isSearched: boolean;
+}
+
+/** Why there is no list: it can't be read, nothing matches what is searched for, or it holds none. */
+function NoList({ answer, view, isSearched }: NoListProps) {
+  const goToSignIn = useGoToSignIn();
+  if (answer.isError) {
+    return (
+      <QueryErrorState
+        error={answer.error}
+        onRetry={() => void answer.refetch()}
+        onSignIn={goToSignIn}
+        signIn={{ title: "Sign in to see the requests" }}
+      />
+    );
+  }
   if (isSearched) {
     return (
       <EmptyState
@@ -131,36 +129,42 @@ export interface RequestsQueueProps {
  *   <RequestsQueue counts={counts} projectId={wedding.id} />
  */
 export function RequestsQueue({ counts, projectId, search = "" }: RequestsQueueProps) {
-  const goToSignIn = useGoToSignIn();
   const isSplit = useLayoutAt("xl");
-  const { takesThemOn } = useTeamRequestPermissions();
+  const link = usePageLink();
+  const { userId, takesThemOn } = useTeamRequestPermissions();
   const [view, onView] = useState<StaffRequestView>("to_answer");
+  const [chosenId, choose] = useState<string | null>(null);
+  const showsWedding = projectId === undefined;
   const asked = {
     view,
     ...(projectId === undefined ? {} : { projectId }),
     ...(search === "" ? {} : { search }),
   };
-  const requests = useTeamRequests(asked, { keepPreviousData: true });
-  const chips = <QueueChips {...{ counts, view, onView, takesThemOn }} wraps={isSplit} />;
-  if (requests.isPending) return <Frame chips={chips} list={<RequestsLoading />} />;
-  if (requests.isError) {
-    const failed = (
-      <QueryErrorState
-        error={requests.error}
-        onRetry={() => void requests.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to see the requests" }}
+  const answer = useTeamRequests(asked, { keepPreviousData: true });
+  const requests = answer.isError ? [] : answer.items;
+  // At a desk the first one stands beside the list until another is pressed.
+  const chosen = isSplit ? (requests.find(({ id }) => id === chosenId) ?? requests[0]) : undefined;
+  const list =
+    requests.length > 0 ? (
+      <List
+        {...{ answer, requests, view, showsWedding, readerId: userId, chosenId: chosen?.id }}
+        pressOf={({ id }) => (isSplit ? { onPress: () => choose(id) } : link(teamRequestHref(id)))}
       />
-    );
-    return <Frame chips={chips} list={null} beside={failed} />;
-  }
-  if (requests.items.length === 0) {
-    const none = <NoRequests view={view} isSearched={search !== ""} />;
-    return <Frame chips={chips} list={null} beside={none} />;
-  }
+    ) : answer.isPending ? (
+      <RequestsLoading />
+    ) : null;
+  const beside = chosen ? (
+    <RequestBeside key={chosen.id} requestId={chosen.id} isOnItsWedding={!showsWedding} />
+  ) : list ? null : (
+    <NoList {...{ answer, view }} isSearched={search !== ""} />
+  );
+  // One frame whatever the list says, so that the chips over it stay where they are pressed.
   return (
     <KeepState>
-      <Loaded showsWedding={projectId === undefined} {...{ requests, chips, view }} />
+      <Frame
+        chips={<QueueChips {...{ counts, view, onView, takesThemOn }} wraps={isSplit} />}
+        {...{ list, beside }}
+      />
     </KeepState>
   );
 }

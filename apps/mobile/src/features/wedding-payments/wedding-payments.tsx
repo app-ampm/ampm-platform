@@ -64,45 +64,47 @@ function NoParts({ onAdd }: { readonly onAdd: (() => void) | undefined }) {
   );
 }
 
-/** What the client pays AMPM at the left, over the bills, and what there is to do about it beside them. */
+/**
+ * What the client pays AMPM at the left, over the bills, and what there is to do about it beside them. One layout from the
+ * first moment on: a bill being written down stays open when the milestones arrive after it.
+ */
 function ClientHalf({ wedding, onAdd }: ClientHalfProps) {
   const { client, bills } = usePaymentPermissions(wedding);
-  const payments = useWeddingPayments(wedding.id);
-  const ours = bills.reads.length > 0 ? <BillsPanel wedding={wedding} /> : null;
-  if (!payments.data) {
-    const retry = (): void => void payments.refetch();
-    return (
-      <>
-        {payments.isError ? (
-          <SectionError title="To the family" error={payments.error} onRetry={retry} />
-        ) : (
-          <PaymentsLoading />
-        )}
-        {ours}
-      </>
-    );
-  }
-  const { milestones, cancelled, reference } = payments.data;
-  const isNone = milestones.length === 0;
-  const main = (
-    <>
-      {isNone ? (
-        <NoParts onAdd={client.canAdd ? onAdd : undefined} />
-      ) : (
-        <ToTheFamily wedding={wedding} payments={payments.data} />
-      )}
-      {ours}
-      <CancelledInvoices invoices={cancelled} />
-    </>
+  const asked = useWeddingPayments(wedding.id);
+  const payments = asked.data;
+  const hasParts = payments !== undefined && payments.milestones.length > 0;
+  const toTheFamily = hasParts ? (
+    <ToTheFamily wedding={wedding} payments={payments} />
+  ) : payments ? (
+    <NoParts onAdd={client.canAdd ? onAdd : undefined} />
+  ) : asked.isError ? (
+    <SectionError title="To the family" error={asked.error} onRetry={() => void asked.refetch()} />
+  ) : (
+    <PaymentsLoading />
   );
-  if (isNone) return main;
-  const side = (
-    <>
-      <NextInvoice wedding={wedding} payments={payments.data} />
-      <HowTheyPay reference={reference} />
-    </>
+  return (
+    <PageColumns
+      look="close"
+      ratio={2.2}
+      at="xl"
+      isWholeAlone
+      main={
+        <>
+          {toTheFamily}
+          {bills.reads.length > 0 ? <BillsPanel wedding={wedding} /> : null}
+          {payments ? <CancelledInvoices invoices={payments.cancelled} /> : null}
+        </>
+      }
+      side={
+        hasParts ? (
+          <>
+            <NextInvoice wedding={wedding} payments={payments} />
+            <HowTheyPay reference={payments.reference} />
+          </>
+        ) : null
+      }
+    />
   );
-  return <PageColumns look="close" ratio={2.2} at="xl" main={main} side={side} />;
 }
 
 /** Whether there is a way to add one more part at the top of the page: not while there is none, nor past the most. */

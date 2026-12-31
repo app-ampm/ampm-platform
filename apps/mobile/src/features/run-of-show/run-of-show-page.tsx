@@ -138,7 +138,7 @@ function OneFunction({ wedding, data, entry, may, now, asked, ask }: OneFunction
   const at = { projectId, entry, may, open: ask };
   const isOn = isGoingOn(entry.function);
   const actions = useIsActionsLow(entry) ? <HeadActions {...at} isLow /> : null;
-  const sheet = <PageSheet {...{ ...at, now, actions }} presses={isOn ? presses : null} />;
+  const isBeside = hasSide(entry, may);
   const side = (
     <>
       {isOn ? (
@@ -152,17 +152,15 @@ function OneFunction({ wedding, data, entry, may, now, asked, ask }: OneFunction
   );
   return (
     <>
-      {hasSide(entry, may) ? (
-        <PageColumns
-          {...{ look: "close", ratio: 1.3, at: "xl" }}
-          isSideFirst
-          main={sheet}
-          side={side}
-          foot={<BeforeItIsSent {...at} />}
-        />
-      ) : (
-        sheet
-      )}
+      {/* One layout with the side or without: the first change brings it, and must not fold a row shut. */}
+      <PageColumns
+        {...{ look: "close", ratio: 1.3, at: "xl" }}
+        isSideFirst
+        isWholeAlone
+        main={<PageSheet {...{ ...at, now, actions }} presses={isOn ? presses : null} />}
+        side={isBeside ? side : null}
+        foot={isBeside ? <BeforeItIsSent {...at} /> : null}
+      />
       <Sheets {...{ projectId, data, may, open: asked, presses, onClose: () => ask(null) }} />
     </>
   );

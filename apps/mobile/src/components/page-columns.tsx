@@ -18,6 +18,11 @@ export interface PageColumnsProps {
   readonly isSideFirst?: boolean | undefined;
   /** From where they stand beside each other: `xl` (1280) where the main one holds a table with many columns. */
   readonly at?: "lg" | "xl" | undefined;
+  /**
+   * With a `side` of null, and no `foot`, the main one takes the whole width, where a desk otherwise keeps the side's room. For a side
+   * that can come later: `main` stays as it is, with what is open in it.
+   */
+  readonly isWholeAlone?: boolean | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -35,6 +40,7 @@ export function PageColumns({
   look = "wide",
   isSideFirst = false,
   at = "lg",
+  isWholeAlone = false,
   testID,
 }: PageColumnsProps) {
   const isStacked = !useLayoutAt(at);
@@ -50,9 +56,9 @@ export function PageColumns({
     >
       <View className="gap-9 lg:gap-12">
         {main}
-        {isStacked && isSideFirst ? <View className="gap-6">{foot}</View> : null}
+        {foot && isStacked && isSideFirst ? <View className="gap-6">{foot}</View> : null}
       </View>
-      {side || !isStacked ? (
+      {side || !(isStacked || isWholeAlone) ? (
         <View className="gap-6">
           {side}
           {isStacked && isSideFirst ? null : foot}

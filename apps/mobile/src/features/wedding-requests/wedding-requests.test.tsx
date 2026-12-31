@@ -1,4 +1,4 @@
-import { failure, ok } from "../../test/api";
+import { failure, heldBack, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
 import { WeddingScreen } from "../weddings/wedding-screen";
@@ -97,6 +97,20 @@ describe("the Requests tab (TW-42, D-321)", () => {
     expect(await screen.findByTestId("request-answer")).toBeOnTheScreen();
     expect(sentTo(api)).toEqual([["POST", `${pathOf(PARKING)}/take`, undefined]]);
   });
+
+  it.each([1440, 390])(
+    "leaves its chips where they are when the list arrives, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      const { fetch, arrive } = heldBack(queueApi(EVERY).fetch, REQUESTS);
+      await renderWithApi(<WeddingScreen projectId={WEDDING_ID} section="requests" />, fetch);
+      const chip = await screen.findByTestId("requests-view-settled");
+      expect(screen.queryByTestId("requests-list")).toBeNull();
+      arrive();
+      expect(await screen.findByTestId("requests-list")).toBeOnTheScreen();
+      expect(chip).toBeOnTheScreen();
+    },
+  );
 
   it("asks for the finished ones when they are looked at", async () => {
     const api = await open();

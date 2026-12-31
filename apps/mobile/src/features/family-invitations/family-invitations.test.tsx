@@ -1,6 +1,6 @@
 import { setAccessToken } from "@/lib/session";
 
-import { failure, renderWithApi } from "../../test/api";
+import { failure, heldBack, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { familyInvitationHref } from "../own-weddings/own-wedding.format";
@@ -11,8 +11,10 @@ import { WeddingScreen } from "../portal/wedding-screen";
 import {
   BRIDE_WORDS,
   familyInvitationsApi,
+  invitationPath,
   INVITATIONS_PATH,
   SAVE_THE_DATE,
+  SUITE,
   type InvitationsShown,
 } from "./family-invitations.fixtures";
 
@@ -77,6 +79,16 @@ describe.each([390, 1280])("the invitations of a wedding (AInvites), at %i wide"
     await fireEvent.press(when.getByTestId(`invitation-when-${SAVE_THE_DATE.id}`));
     expect(mockPush).toHaveBeenCalledWith(familyInvitationHref(OWN_WEDDING.id, SAVE_THE_DATE.id));
   });
+});
+
+it("leaves every row where it is when the first of them arrives", async () => {
+  const { fetch, arrive } = heldBack(familyInvitationsApi().fetch, invitationPath(SUITE));
+  await renderWithApi(<WeddingScreen section="invitations" />, fetch);
+  const row = await screen.findByTestId(`invitation-when-${SAVE_THE_DATE.id}`);
+  expect(screen.queryByText(BRIDE_WORDS)).toBeNull();
+  arrive();
+  expect(await screen.findByText(BRIDE_WORDS)).toBeOnTheScreen();
+  expect(row).toBeOnTheScreen();
 });
 
 it("says what will be here before the first is shared", async () => {

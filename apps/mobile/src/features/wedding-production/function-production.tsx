@@ -200,30 +200,30 @@ export function FunctionStage(props: FunctionProductionProps) {
   const { entry, fees } = props;
   const acts = entry.artists.filter(isComing);
   const hasFees = fees !== null && acts.length > 0;
-  const lists = (
-    <>
-      <Acts {...props} />
-      <Things {...props} />
-    </>
-  );
+  const hasSide = hasFees || acts.some(({ travel }) => travel !== null);
   return (
     <View className="gap-6 lg:gap-8" testID={`production-of-${entry.function.id}`}>
       <Standing entry={entry} />
-      {hasFees || acts.some(({ travel }) => travel !== null) ? (
-        <PageColumns
-          look="close"
-          ratio={1.8}
-          main={lists}
-          side={
+      {/* One layout with the side or without: what the acts are paid comes later, and must not fold a row shut. */}
+      <PageColumns
+        look="close"
+        ratio={1.8}
+        isWholeAlone
+        main={
+          <>
+            <Acts {...props} />
+            <Things {...props} />
+          </>
+        }
+        side={
+          hasSide ? (
             <>
               {hasFees ? <FeesPanel acts={acts} fees={fees} /> : null}
               <TravelPanel acts={acts} />
             </>
-          }
-        />
-      ) : (
-        <View className="gap-9 lg:gap-12">{lists}</View>
-      )}
+          ) : null
+        }
+      />
     </View>
   );
 }
