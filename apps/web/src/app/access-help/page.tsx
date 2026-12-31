@@ -13,6 +13,7 @@ import {
   DEMO_HREF,
   FULL_HEIGHT,
   Photo,
+  PhotoFade,
   SectionHeading,
   VerseMark,
   textLinkStyles,
@@ -63,11 +64,12 @@ function Picture() {
       <Photo
         name="book"
         frame={{ left: 50, top: 50 }}
-        fade="brand"
         sizes={FULL_HEIGHT}
         lazy={false}
         className="absolute inset-0"
       />
+      <PhotoFade name="strip" className="lg:hidden" />
+      <PhotoFade name="brand" className="hidden lg:block" />
       <p className="relative px-5 py-6 md:px-10 lg:px-12 lg:py-10">
         <VerseMark className="xl:text-4xl" />
       </p>

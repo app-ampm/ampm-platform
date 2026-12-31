@@ -241,7 +241,7 @@ One line weight, 1.4 on a 20 grid, in ivory or muted; gold only for the open pla
 
 ## 7. Movement
 
-Fades of 200 ms and nothing that bounces. A button's colour changes at once: in a fade, one that has just come on has dark words on a dark ground. `motion.ts` keeps its three durations. With Reduce Motion on, everything jumps to its end.
+Fades of 200 ms and nothing that bounces. The colour of a button, a pill, a tile or a tab changes at once: in a fade, one that has just come on has dark words on a dark ground. `motion.ts` keeps its three durations. With Reduce Motion on, everything jumps to its end.
 
 ## 8. Words
 

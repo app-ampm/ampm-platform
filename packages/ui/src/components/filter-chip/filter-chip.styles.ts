@@ -8,7 +8,8 @@ import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles"
  *   filter   switch several on at once ("Lake view", "Palace"): each one that is on shows a tick
  *
  * Off is a line; on is brown with a gold line, and obsidian on an ivory card. A view is 44 tall on a phone and 48 at a
- * desk; a filter is 36 on a phone, inside its 44 target, and 44 at a desk. Disabled is the shared quiet look.
+ * desk; a filter is 36 on a phone, inside its 44 target, and 44 at a desk. Disabled is the shared quiet look. It changes
+ * at once: in a fade, one that has just come on ivory has ivory words on ivory.
  *
  * The website's chip is one element, a toggle button with its own hover, press and focus:
  *
@@ -23,7 +24,6 @@ export const filterChipStyles = variants(
   [
     "flex min-w-touch flex-row items-center justify-center gap-1.5 self-start",
     "rounded-full border-1.5 border-strong",
-    "web:transition-colors web:duration-base web:motion-reduce:transition-none",
   ],
   {
     variants: {

@@ -30,10 +30,13 @@ function DeskActions() {
   );
 }
 
-/** Below 1280: the demo in one word, and the menu with everything else. */
+/**
+ * Below 1280: the demo in one word, and the menu with everything else. With a browser's largest text on a phone there is
+ * room for the menu alone, which has the demo too: the line that does not fit lies below the row, which hides it.
+ */
 function PhoneActions() {
   return (
-    <div className="flex shrink-0 items-center gap-2 xl:hidden">
+    <div className="-m-1 box-content flex h-touch min-w-0 flex-wrap-reverse content-end items-center justify-end gap-x-2 overflow-hidden p-1 xl:hidden">
       <Link href={DEMO_HREF} className={cn(navLinkStyles(), "self-center px-2")}>
         {SITE_COPY.demo}
       </Link>
@@ -48,7 +51,7 @@ function PhoneActions() {
  */
 function CompanyName() {
   return (
-    <div className="-m-1 box-content flex h-touch min-w-0 flex-1 flex-wrap items-center gap-x-3 overflow-hidden p-1">
+    <div className="-m-1 box-content flex h-touch min-w-min flex-1 flex-wrap items-center gap-x-3 overflow-hidden p-1">
       <Wordmark />
       <span
         aria-hidden

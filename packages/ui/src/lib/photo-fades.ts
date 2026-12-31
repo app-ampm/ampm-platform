@@ -13,13 +13,13 @@ export const PHOTO_FADES = {
     [0.62, 0.05],
     [1, 0.86],
   ],
-  /** The same on a phone, where the words reach half way up. */
+  /** The same on a phone, where the words reach half way up, and further on the home page of the website. */
   phone: [
     [0.04, 1],
     [0.34, 0.9],
-    [0.54, 0.62],
-    [0.78, 0.05],
-    [1, 0.5],
+    [0.58, 0.62],
+    [0.8, 0.05],
+    [1, 0.76],
   ],
   /** A home: a title at the foot, and more of the picture. */
   home: [

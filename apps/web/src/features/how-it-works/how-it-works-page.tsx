@@ -32,11 +32,15 @@ function StageFacts({ costs, ampm }: { readonly costs: string; readonly ampm: st
   return (
     <dl>
       {facts.map(([label, value]) => (
-        <div key={label} className="flex gap-6 border-t border-subtle py-3.5">
+        <div key={label} className="flex flex-wrap gap-x-6 border-t border-subtle py-3.5">
           <dt className={cn(textStyles({ tone: "muted" }), "w-24 shrink-0 text-md lg:text-md")}>
             {label}
           </dt>
-          <dd className={cn(textStyles({ weight: "semibold" }), "text-md lg:text-md")}>{value}</dd>
+          <dd
+            className={cn(textStyles({ weight: "semibold" }), "min-w-32 flex-1 text-md lg:text-md")}
+          >
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

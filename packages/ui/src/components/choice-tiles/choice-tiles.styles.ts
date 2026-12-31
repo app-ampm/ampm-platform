@@ -8,7 +8,7 @@ import { focusRingStyles } from "../../lib/surface-styles";
 export const choiceTileStyles = variants(
   [
     "min-h-14 w-full flex-1 items-center justify-center gap-1 rounded border px-1.5 py-2.5",
-    "web:cursor-pointer web:transition-colors web:duration-fast web:motion-reduce:transition-none",
+    "web:cursor-pointer",
     focusRingStyles,
   ],
   {

@@ -33,7 +33,7 @@ export interface ButtonLinkProps extends Omit<
   readonly variant?: ButtonLinkVariant | undefined;
   readonly size?: ButtonLinkSize | undefined;
   readonly icon?: SiteIconName | undefined;
-  /** Lets words longer than a phone is wide run to a second line; one line otherwise. */
+  /** Gives up width to what stands beside it, and runs to a second line for it; otherwise only where a line has no room. */
   readonly wraps?: boolean | undefined;
   /** Stretch across a column (the phone layout's stacked actions). */
   readonly fullWidth?: boolean | undefined;
@@ -66,6 +66,8 @@ export function ButtonLink({
       href={href}
       className={cn(
         buttonStyles({ variant, size: kitSize, fullWidth }),
+        !wraps && "shrink-0",
+        "max-w-full",
         size === "xl" && "min-h-14.5 px-8",
         variant === "ivory" && ivoryPillRingStyles,
         className,
@@ -73,7 +75,7 @@ export function ButtonLink({
       {...rest}
     >
       {icon ? <SiteIcon name={icon} className={label} /> : null}
-      <span className={wraps ? label : cn(label, "whitespace-nowrap")}>{children}</span>
+      <span className={cn(label, "text-center")}>{children}</span>
     </Link>
   );
 }

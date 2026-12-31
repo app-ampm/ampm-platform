@@ -16,7 +16,10 @@ export function SampleCues({ className }: { readonly className?: string | undefi
       </figcaption>
       <ol>
         {SAMPLE_CUES.map(({ at, what }) => (
-          <li key={at} className="flex items-baseline gap-6 border-t border-subtle py-3.5">
+          <li
+            key={at}
+            className="flex flex-wrap items-baseline gap-x-6 border-t border-subtle py-3.5"
+          >
             <span
               className={cn(
                 textStyles({ variant: "title", tone: "accent" }),
@@ -25,7 +28,7 @@ export function SampleCues({ className }: { readonly className?: string | undefi
             >
               {at}
             </span>
-            <span className={textStyles()}>{what}</span>
+            <span className={cn(textStyles(), "min-w-32 flex-1")}>{what}</span>
           </li>
         ))}
       </ol>

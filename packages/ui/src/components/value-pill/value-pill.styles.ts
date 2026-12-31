@@ -8,7 +8,7 @@ import { focusRingStyles } from "../../lib/surface-styles";
 export const valuePillStyles = variants(
   [
     "min-h-touch min-w-0 max-w-full flex-row items-center gap-2 self-start rounded-full border-1.5 px-4 md:min-h-12 md:px-5",
-    "web:cursor-pointer web:transition-colors web:duration-fast web:motion-reduce:transition-none",
+    "web:cursor-pointer",
     focusRingStyles,
   ],
   {

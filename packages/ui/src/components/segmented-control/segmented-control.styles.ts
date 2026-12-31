@@ -118,10 +118,7 @@ export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounde
  * press (`nested`), and the sliding pill paints the selected segment once it is measured (`indicator`).
  */
 export const segmentStyles = variants(
-  [
-    "flex min-w-touch flex-row items-center justify-center rounded-sm bg-transparent",
-    "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
-  ],
+  "flex min-w-touch flex-row items-center justify-center rounded-sm bg-transparent",
   {
     variants: {
       size: { sm: "min-h-9 px-3 py-1", md: "min-h-touch px-4 py-2 md:px-5" },

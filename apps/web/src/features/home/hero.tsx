@@ -25,7 +25,8 @@ export function Hero() {
       isTall
       heading={
         <div className="flex flex-col gap-4 md:gap-6">
-          <p className={textStyles({ variant: "caption", tone: "accent", weight: "semibold" })}>
+          {/* Ivory, not the board's gold: small words on a photograph need the contrast. */}
+          <p className={textStyles({ variant: "caption", weight: "semibold" })}>
             {HOME_COPY.company}
           </p>
           <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-4xl">

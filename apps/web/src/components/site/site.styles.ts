@@ -67,7 +67,7 @@ export function textLinkStyles(tone: LinkTone = "accent"): string {
 
 /** A quiet way on in small capitals over a gold line ("Explore destinations"). */
 export const capsLinkStyles = cn(
-  "inline-flex min-h-12 items-center self-start whitespace-nowrap border-b border-brand font-sans-bold text-xs uppercase",
+  "inline-flex min-h-12 max-w-full shrink-0 items-center self-start border-b border-brand font-sans-bold text-xs uppercase",
   "tracking-button text-primary web:font-bold web:transition-colors web:duration-base web:hover:text-accent",
   "web:motion-reduce:transition-none",
   focusRingStyles,

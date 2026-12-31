@@ -16,7 +16,10 @@ import { destinationHref } from "@/features/destinations/destinations-content";
 import { HOME_COPY, HOME_DESTINATION_COUNT } from "./home-content";
 import { DESTINATIONS_HEADING_ID } from "./home-ids";
 
-/** One place: its photograph with its name on the dark foot. The first is wider than the rest at a desk. */
+/**
+ * One place: its photograph with its name on the dark foot. The first is wider than the rest. On a phone those stand side
+ * by side while a name fits in each, so in large text they take a line each.
+ */
 function PlaceTile({
   place,
   isFirst,
@@ -25,7 +28,12 @@ function PlaceTile({
   readonly isFirst: boolean;
 }) {
   return (
-    <li className={cn("on-night h-72 md:h-96 lg:h-120", isFirst ? "col-span-3 lg:col-span-2" : "")}>
+    <li
+      className={cn(
+        "on-night h-72 md:h-96 lg:h-120",
+        isFirst ? "basis-full lg:col-span-2" : "min-w-20 flex-1",
+      )}
+    >
       <Link
         href={destinationHref(place.slug)}
         className={cn(
@@ -75,7 +83,7 @@ export function DestinationsSection({
           {HOME_COPY.exploreDestinations}
         </Link>
       </div>
-      <ul className="grid grid-cols-3 gap-2 md:gap-3 lg:grid-cols-5">
+      <ul className="flex flex-wrap gap-2 md:gap-3 lg:grid lg:grid-cols-5">
         {shown.map((place, index) => (
           <PlaceTile key={place.slug} place={place} isFirst={index === 0} />
         ))}
