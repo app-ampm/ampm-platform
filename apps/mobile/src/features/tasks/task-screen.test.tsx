@@ -1,6 +1,4 @@
-import { ME_QUERY_KEY } from "@ampm/api-client";
-
-import { failure, ok } from "../../test/api";
+import { everyAnswer, failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -51,8 +49,7 @@ const hasNone = (...testIDs: readonly string[]) => {
 /** The page once it knows what its reader may do: before that, a missing button proves nothing. */
 async function open(task = taskDetailFixture(), me = onBothWeddings(), routes = {}) {
   const api = weddingsApi(me, taskRoutes(routes, task));
-  const client = await renderWithApi(<TaskScreen taskId={TASK_ID} />, api.fetch);
-  await waitFor(() => expect(client.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+  await everyAnswer(await renderWithApi(<TaskScreen taskId={TASK_ID} />, api.fetch));
   return api;
 }
 

@@ -1,3 +1,4 @@
+import { everyAnswer } from "../../test/api";
 import { act, fireEvent, screen, within } from "../../test/render";
 import {
   agreementFixture,
@@ -101,7 +102,9 @@ function hubFetch(sent: Sent[], roles: Roles = ["SM"]): FetchFn {
 }
 
 async function renderHub(sent: Sent[] = [], roles: Roles = ["SM"]): Promise<void> {
-  await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, hubFetch(sent, roles));
+  await everyAnswer(
+    await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, hubFetch(sent, roles)),
+  );
   expect(await screen.findByText("Anil Sharma")).toBeOnTheScreen();
 }
 

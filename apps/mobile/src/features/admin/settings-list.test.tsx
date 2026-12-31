@@ -2,6 +2,7 @@ import type { ConfigListView, MeResponse } from "@ampm/core";
 
 import { withTeamLook } from "@/navigation/team-look.fixtures";
 
+import { everyAnswer } from "../../test/api";
 import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, within } from "../../test/render";
 import type * as SizedWindow from "../../test/sized-window";
@@ -28,11 +29,13 @@ async function renderList(
   list: ConfigListView = wholeConfigurationsList(),
   me: MeResponse = ADMIN,
 ): Promise<void> {
-  await renderWithApi(
-    <InNewLook me={me}>
-      <AdminConsoleScreen />
-    </InNewLook>,
-    routedFetch({ "/admin/configurations": () => ok(list), "/me": () => ok(me) }),
+  await everyAnswer(
+    await renderWithApi(
+      <InNewLook me={me}>
+        <AdminConsoleScreen />
+      </InNewLook>,
+      routedFetch({ "/admin/configurations": () => ok(list), "/me": () => ok(me) }),
+    ),
   );
 }
 

@@ -1,4 +1,3 @@
-import { ME_QUERY_KEY } from "@ampm/api-client";
 import type { EntitlementModule, MeResponse } from "@ampm/core";
 
 import { FORT, HAVELI, PAVILION, searchApi } from "../features/hotels/hotels-screen.fixtures";
@@ -9,8 +8,8 @@ import {
   pendingFetch,
   savedFixture,
 } from "../features/hotels/hotels.test-utils";
-import { renderWithApi } from "../test/api";
-import { fireEvent, screen, waitFor } from "../test/render";
+import { everyAnswer, renderWithApi } from "../test/api";
+import { fireEvent, screen } from "../test/render";
 import { compareHref, DiscoveryTabs, type DiscoveryPage } from "./discovery-tabs";
 
 const mockDismissTo = jest.fn();
@@ -42,8 +41,7 @@ const show = (me: MeResponse, current: DiscoveryPage = "search") =>
 
 /** Nothing is drawn once the account is known: before then there would be nothing to see either way. */
 async function expectNoTabs(me: MeResponse) {
-  const queryClient = await show(me);
-  await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+  await everyAnswer(await show(me));
   expect(screen.queryByTestId("discovery-tabs")).toBeNull();
 }
 

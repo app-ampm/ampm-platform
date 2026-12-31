@@ -1,6 +1,7 @@
 import type { StaffRole } from "@ampm/policy";
 import type { DestinationListItemView } from "@ampm/core";
 
+import { everyAnswer } from "../../test/api";
 import { act, fireEvent, screen, waitFor } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { DestinationsScreen } from "./destinations-screen";
@@ -105,7 +106,7 @@ describe("DestinationsScreen: the list", () => {
         name: `Place ${index + 1}`,
       }),
     );
-    await renderWithApi(<DestinationsScreen />, destinationsFetch(items));
+    await everyAnswer(await renderWithApi(<DestinationsScreen />, destinationsFetch(items)));
     expect(await screen.findByText("Place 8")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("destinations-search"), "place 10");
     await waitFor(() => expect(screen.queryByText("Place 8")).toBeNull());

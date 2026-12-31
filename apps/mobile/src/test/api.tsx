@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { notifyManager, QueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement, type ReactNode } from "react";
 
 import { ApiProvider, phoneOf, type KeptDay } from "@ampm/api-client";
@@ -73,17 +73,25 @@ export async function renderWithApi(
 }
 
 /**
- * Waits until every answer asked for has come, for a test about what is not there: a page that reads several things
- * shows the first of them before it knows the rest.
+ * Waits until every answer asked for has come and the page is drawn with it. For a test about what is not there, and for
+ * one that holds on to a part of the page: a page that reads several things shows the first of them before it knows the
+ * rest, and a row that can only be read becomes another one once the reader is known to have the right to press it.
  *
  *   await everyAnswer(await renderWithApi(<TravelScreen />, api.fetch));
  */
 export async function everyAnswer(queryClient: QueryClient): Promise<void> {
-  do {
+  let hasNews = true;
+  const stop = queryClient.getQueryCache().subscribe(({ type }) => {
+    if (type === "added" || type === "updated") hasNews = true;
+  });
+  // An answer reaches the page a moment after the cache has it, and can make the page ask for more, which can be answered
+  // as fast: it is over once a whole round has brought nothing.
+  while (hasNews) {
+    hasNews = false;
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-    // An answer reaches the page a moment after the cache has it, and can make the page ask for more.
-    await act(() => new Promise<void>((done) => setTimeout(done, 0)));
-  } while (queryClient.isFetching() > 0);
+    await act(() => new Promise<void>((heard) => notifyManager.schedule(heard)));
+  }
+  stop();
 }
 
 /** An API that never answers, for a test about what stands round the pages and reads who is signed in. */

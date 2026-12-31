@@ -1,9 +1,9 @@
 import { Text } from "react-native";
 
-import { ME_QUERY_KEY } from "@ampm/api-client";
 import type { EntitlementModule, SavedHotelView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
+import { everyAnswer } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HAVELI, PAVILION, SUBSCRIBER } from "./hotels-screen.fixtures";
@@ -187,7 +187,7 @@ describe("picking saved hotels to compare", () => {
     await screen.unmount();
     const queryClient = await show(savedApi([ENTRY, SECOND], { modules: ["saved_hotels"] }).fetch);
     await screen.findByText("Two hotels, in Udaipur and Jaipur.");
-    await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+    await everyAnswer(queryClient);
     expect(screen.queryByRole("button", { name: /^Compare/ })).toBeNull();
   });
 
@@ -247,7 +247,7 @@ describe("SavedHotelsScreen in every other state", () => {
   it("offers no search to a plan that ended, which keeps its saved hotels only", async () => {
     const queryClient = await show(savedApi([], { modules: ["saved_hotels"] }).fetch);
     expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
-    await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+    await everyAnswer(queryClient);
     expect(screen.queryByRole("link", { name: "Look at hotels" })).toBeNull();
   });
 
