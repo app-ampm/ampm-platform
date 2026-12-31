@@ -1,5 +1,6 @@
 import type { HotelStaffListItem } from "@ampm/core";
-import { Columns, Stack } from "@ampm/ui";
+
+import { PageColumns } from "@/components/page-columns";
 
 import { HotelAccessFields } from "./hotel-access-fields";
 import { HotelBookingTermsFields } from "./hotel-booking-terms-fields";
@@ -20,29 +21,36 @@ export interface HotelProfileFieldsProps {
 }
 
 /**
- * The hotel form's cards, laid out as the hotel's own page is: what it is and where at the left, who sees
- * it, what it offers and AMPM's own terms and notes at the right. On a phone and a tablet they follow one
- * another in the same order, which `PROFILE_FIELD_ORDER` keeps.
+ * The hotel form's parts (AHotelEdit), straight on the page as the hotel's own page has them: what it is and what
+ * clients read, where it is and how guests get there, what it offers; beside them who sees it and, behind the lock,
+ * AMPM's own terms and notes. On a phone and a tablet they follow one another in the same order, which
+ * `PROFILE_FIELD_ORDER` keeps.
  *
  *   <HotelProfileFields form={form} hotel={hotel} onAddDestination={addDestination} />
  */
 export function HotelProfileFields({ form, hotel, onAddDestination }: HotelProfileFieldsProps) {
   const { fields, notesEditable } = form;
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="hotel-form">
-      <Stack key="hotel" gap={4.5}>
-        <HotelIdentityFields {...fields} onAddDestination={onAddDestination} />
-        <HotelDescriptionFields {...fields} />
-        <HotelLocationFields {...fields} />
-        <HotelAccessFields {...fields} />
-      </Stack>
-      <Stack key="handling" gap={4.5}>
-        <HotelVisibilityFields draft={fields.draft} patch={fields.patch} hotel={hotel} />
-        <HotelEventSpaceFields {...fields} />
-        <HotelFoodFields {...fields} savedCuisines={hotel?.cuisines ?? []} />
-        <HotelBookingTermsFields {...fields} />
-        {notesEditable ? <HotelInternalFields {...fields} /> : null}
-      </Stack>
-    </Columns>
+    <PageColumns
+      look="close"
+      main={
+        <>
+          <HotelIdentityFields {...fields} onAddDestination={onAddDestination} />
+          <HotelDescriptionFields {...fields} />
+          <HotelLocationFields {...fields} />
+          <HotelAccessFields {...fields} />
+          <HotelEventSpaceFields {...fields} />
+          <HotelFoodFields {...fields} savedCuisines={hotel?.cuisines ?? []} />
+        </>
+      }
+      side={
+        <>
+          <HotelVisibilityFields draft={fields.draft} patch={fields.patch} hotel={hotel} />
+          <HotelBookingTermsFields {...fields} />
+          {notesEditable ? <HotelInternalFields {...fields} /> : null}
+        </>
+      }
+      testID="hotel-form"
+    />
   );
 }

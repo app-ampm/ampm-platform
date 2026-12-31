@@ -24,7 +24,7 @@ import {
 } from "./hotels-admin.test-utils";
 import { VerificationQueueScreen } from "./verification-queue-screen";
 
-/* The other pages about hotels in the team's new look (D-362): one row of tools, and short rows on a phone. */
+/* The other pages about hotels: one row of tools at a desk, the same on one line on a phone. */
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -103,7 +103,7 @@ describe("rates to check", () => {
   it("is narrowed by pills at a desk", async () => {
     const last = await open(1440, <VerificationQueueScreen />);
     const table = within(await screen.findByTestId("queue-table"));
-    expect(table.getByText("Old")).toBeOnTheScreen();
+    expect(table.getByText("Never checked")).toBeOnTheScreen();
     await press("queue-filter-destination");
     await press(`queue-filter-destination-option-${DESTINATION_ID}`);
     await press("queue-filter-all");
@@ -111,12 +111,12 @@ describe("rates to check", () => {
     expect(last("/verification-queue")).toContain(`destinationId=${DESTINATION_ID}`);
   });
 
-  it("is a row for each thing on a phone, and a press records the check", async () => {
+  it("is a row for each hotel on a phone, and a press records the check", async () => {
     await open(390, <VerificationQueueScreen />);
-    const rows = within(await screen.findByTestId("queue-rows"));
-    expect(rows.getByText("Udaipur, rates")).toBeOnTheScreen();
-    expect(rows.getByText("Old, never checked")).toBeOnTheScreen();
-    expect(screen.queryByTestId("queue-table")).toBeNull();
+    const rows = within(await screen.findByTestId("queue-table"));
+    expect(rows.getByText("Udaipur. Rates")).toBeOnTheScreen();
+    await fireEvent.press(rows.getByText("The Lakeside Palace"));
+    expect(await screen.findByTestId("record-verifications")).toBeOnTheScreen();
   });
 });
 
@@ -143,16 +143,15 @@ describe("hotel forms", () => {
 
   it("is a row for each form on a phone, with how much is done", async () => {
     await open(390, <InfoRequestsScreen />);
-    const rows = within(await screen.findByTestId("requests-rows"));
-    expect(rows.getByText("Udaipur, first form")).toBeOnTheScreen();
-    expect(rows.getByText(/^To read, changed 20 Dec/)).toBeOnTheScreen();
-    expect(rows.getByText("7 of 7")).toBeOnTheScreen();
+    const rows = within(await screen.findByTestId("requests-table"));
+    expect(rows.getByText("Udaipur, first form. 7 of 7 sections")).toBeOnTheScreen();
+    expect(rows.getByText("To read")).toBeOnTheScreen();
     await press("requests-view-to-read");
     expect(screen.getByTestId("requests-more-filters")).toBeOnTheScreen();
   });
 });
 
-describe("destinations", () => {
+describe("places", () => {
   it("has its search under the title at a desk", async () => {
     await open(1440, <DestinationsScreen />);
     await fireEvent.changeText(await screen.findByTestId("destinations-search"), "nowhere");
@@ -160,11 +159,9 @@ describe("destinations", () => {
     expect(screen.queryByTestId("destinations-search-toggle")).toBeNull();
   });
 
-  it("keeps its search behind a round button on a phone", async () => {
+  it("has its search open under the title on a phone", async () => {
     await open(390, <DestinationsScreen />);
     expect(await screen.findByTestId("destination-new")).toBeOnTheScreen();
-    expect(screen.queryByTestId("destinations-search")).toBeNull();
-    await press("destinations-search-toggle");
     expect(await screen.findByTestId("destinations-search")).toBeOnTheScreen();
   });
 });
@@ -173,7 +170,7 @@ describe("saved by clients", () => {
   it("is a row for each save on a phone, and opens the client", async () => {
     await open(390, <ClientSavedHotelsScreen />);
     const rows = within(await screen.findByTestId("client-saved-hotels-rows"));
-    expect(rows.getByText(/, “Loved the lake-facing lawn”$/)).toBeOnTheScreen();
+    expect(rows.getByText(/^“Loved the lake-facing lawn”$/)).toBeOnTheScreen();
     await fireEvent.press(rows.getByText("The Sharma wedding"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/leads/accounts/[accountId]",

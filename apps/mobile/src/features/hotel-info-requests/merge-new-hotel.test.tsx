@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type { HotelReviewDraft } from "@ampm/core";
 import { formRound } from "@ampm/ui/testing";
 
@@ -10,10 +12,11 @@ import {
   routedFetch,
   staffMeFixture,
 } from "./info-requests.test-utils";
-import { NewHotelFields } from "./merge-new-hotel";
+import { NewHotelFields, type NewHotelFieldsProps } from "./merge-new-hotel";
 import { newPlaceBody } from "./merge-new-hotel.model";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { mergeItemFixture, mergePreviewFixture } from "./merge-review.test-utils";
+import type { MergeTyping } from "./use-merge-review";
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -44,6 +47,13 @@ interface Rendered {
   readonly created: unknown[];
 }
 
+/** The fields with what is typed held above them, as the page holds it. */
+function HeldFields(props: Omit<NewHotelFieldsProps, "typing" | "onType">) {
+  const [typing, setTyping] = useState<MergeTyping>({});
+  const type = (next: MergeTyping): void => setTyping((now) => ({ ...now, ...next }));
+  return <NewHotelFields {...props} typing={typing} onType={type} />;
+}
+
 /** Renders the fields for a role, the invite naming `proposed` (null: none), recording each draft and add. */
 async function renderFields(
   roles: ReturnType<typeof staffMeFixture>["roles"],
@@ -51,7 +61,7 @@ async function renderFields(
 ): Promise<Rendered> {
   const rendered: Rendered = { drafts: [], created: [] };
   await renderWithApi(
-    <NewHotelFields
+    <HeldFields
       preview={PREVIEW}
       proposedDestinationId={proposed}
       saving={false}

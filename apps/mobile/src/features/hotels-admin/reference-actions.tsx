@@ -100,9 +100,8 @@ function AttachConsentButton({
   const hasConsent = reference.consentDocumentId !== null;
   return (
     <Button
-      variant={hasConsent ? "ghost" : "secondary"}
+      variant={hasConsent ? "link" : "secondary"}
       size="sm"
-      icon="paperclip"
       loading={attach.pending}
       onPress={() => void attach.choose()}
       testID={`reference-${reference.id}-attach`}
@@ -123,9 +122,8 @@ function VisibilityButton({
   const visibility = useVisibility(hotelId, reference);
   return (
     <Button
-      variant={reference.clientVisible ? "ghost" : "secondary"}
+      variant={reference.clientVisible ? "link" : "secondary"}
       size="sm"
-      icon={reference.clientVisible ? "eye-off" : "eye"}
       loading={visibility.pending}
       onPress={visibility.toggle}
       testID={`reference-${reference.id}-visibility`}
@@ -156,12 +154,11 @@ function ManageActions({ hotelId, reference }: Omit<ReferenceActionsProps, "canU
           Add the couple’s written yes (PDF, JPEG or PNG) before clients can see this.
         </Text>
       ) : null}
-      <Row gap={2} wrap>
+      <Row align="center" wrap className="gap-x-5 gap-y-1">
         {hasConsent ? (
           <Button
-            variant="secondary"
+            variant="link"
             size="sm"
-            icon="file"
             loading={view.pending}
             onPress={view.open}
             testID={`reference-${reference.id}-view-consent`}

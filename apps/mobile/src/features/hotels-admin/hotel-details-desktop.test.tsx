@@ -9,11 +9,13 @@ import {
   HOTEL_ID,
   hotelContactViewFixture,
   hotelStaffDetailViewFixture,
+  mediaAssetFixture,
   ok,
   roomCategoryViewFixture,
   routedFetch,
   VENUE_ID,
   venueViewFixture,
+  verificationViewFixture,
 } from "./hotels-admin.test-utils";
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
@@ -51,10 +53,18 @@ async function renderDetails(): Promise<void> {
     rooms: [roomCategoryViewFixture()],
     venues: [venueViewFixture()],
     contacts: [hotelContactViewFixture()],
+    descriptionClient: "A palace on the lake.",
   });
+  const old = verificationViewFixture({ status: "stale", nextDueAt: "2026-11-14T09:00:00.000Z" });
   const fetchImpl = routedFetch({
     [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(detail),
     "/hotels-admin/destinations": () => ok({ items: [destinationListItemFixture()] }),
+    [`/hotels-admin/hotels/${HOTEL_ID}/verifications`]: () => ok({ items: [old] }),
+    "/media": () =>
+      ok({
+        items: [mediaAssetFixture({ rightsStatus: "licensed", visibility: "client" })],
+        nextCursor: null,
+      }),
   });
   await renderAsStaff("HT", <HotelDetailsScreen hotelId={HOTEL_ID} />, fetchImpl);
   await screen.findByTestId("details-split");
@@ -77,6 +87,23 @@ describe("HotelDetailsScreen from 1024 (Admin-Hotel)", () => {
     expect(within(contacts).getByText("Only the team sees this")).toBeOnTheScreen();
     expect(within(contacts).queryByText("Deluxe Lake View")).toBeNull();
     expect(screen.getByRole("tab", { name: "About" })).toBeSelected();
+  });
+
+  it("says how the hotel stands and what to do next, on the page's one ivory card", async () => {
+    await renderDetails();
+    const card = await screen.findByTestId("hotel-standing");
+    expect(within(card).getByRole("header", { name: "Its rates are old" })).toBeOnTheScreen();
+    expect(within(card).getByText(/^Its rates turned old on /)).toBeOnTheScreen();
+    await fireEvent.press(within(card).getByTestId("hotel-next-step"));
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/[hotelId]/rates",
+      params: { hotelId: HOTEL_ID },
+    });
+    await fireEvent.press(within(card).getByTestId("hotel-preview-as-client"));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/[hotelId]/preview",
+      params: { hotelId: HOTEL_ID },
+    });
   });
 
   it("stacks them on a phone, with every line of a contact and a venue in full", async () => {

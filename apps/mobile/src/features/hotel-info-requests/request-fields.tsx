@@ -26,7 +26,7 @@ interface FieldsProps {
 
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
-    <Stack gap={3}>
+    <Stack gap={4}>
       <Text variant="subheading" accessibilityRole="header">
         {title}
       </Text>
@@ -83,7 +83,7 @@ function RoundField({
 }: Pick<FieldsProps, "draft" | "patch"> & { readonly showKind: boolean }) {
   if (!showKind) {
     return (
-      <Text variant="bodySmall" tone="muted">
+      <Text tone="muted" className="text-md">
         This is the hotel’s first form.
       </Text>
     );

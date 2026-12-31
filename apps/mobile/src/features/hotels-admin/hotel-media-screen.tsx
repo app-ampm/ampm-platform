@@ -9,8 +9,9 @@ import {
   useUpdateMedia,
 } from "@ampm/api-client";
 import type { MediaAssetPage, MediaAssetView } from "@ampm/core";
-import { Button, Columns, EmptyState, QueryErrorState, Screen } from "@ampm/ui";
+import { Button, EmptyState, QueryErrorState, Screen, Section } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { AddMediaSheet } from "./add-media-sheet";
@@ -20,7 +21,7 @@ import { HotelRecordHeader } from "./hotel-record-header";
 import { MediaEditSheet } from "./media-edit-sheet";
 import { MediaList } from "./media-list";
 import { MediaLoading } from "./media-loading";
-import { VISIBILITY_OPTIONS } from "./media.format";
+import { mediaHeading, VISIBILITY_OPTIONS } from "./media.format";
 import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 import { useMediaManager } from "./use-media-manager";
 
@@ -58,7 +59,11 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
       />
     );
   }
-  return <MediaList items={media.data.items} onEdit={onEdit} onDelete={onDelete} />;
+  return (
+    <Section title={mediaHeading(media.data.items)}>
+      <MediaList items={media.data.items} onEdit={onEdit} onDelete={onDelete} />
+    </Section>
+  );
 }
 
 interface AddHotelMediaProps {
@@ -107,13 +112,7 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
           // The page's gold action: a file, who sees it and whether AMPM may use it, before anything is saved (#127).
           actions={
             can.canCreate ? (
-              <Button
-                variant="primary"
-                size="sm"
-                icon="plus"
-                onPress={manager.startAdd}
-                testID="media-add"
-              >
+              <Button onPress={manager.startAdd} testID="media-add">
                 Add a photo or video
               </Button>
             ) : undefined
@@ -121,15 +120,19 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
         />
       }
     >
-      <Columns ratios={[2.4, 1]} gap={4.5} align="start" testID="media-split">
-        <MediaBody
-          key="main"
-          media={media}
-          onEdit={can.canUpdate ? manager.startEdit : undefined}
-          onDelete={can.canDelete ? manager.startDelete : undefined}
-        />
-        {media.isError ? null : <HotelPhotosCard key="side" hotelId={hotelId} hotel={hotel.data} />}
-      </Columns>
+      <PageColumns
+        look="close"
+        ratio={1.9}
+        main={
+          <MediaBody
+            media={media}
+            onEdit={can.canUpdate ? manager.startEdit : undefined}
+            onDelete={can.canDelete ? manager.startDelete : undefined}
+          />
+        }
+        side={media.isError ? null : <HotelPhotosCard hotelId={hotelId} hotel={hotel.data} />}
+        testID="media-split"
+      />
       {/* At screen level, outside the rows-or-tiles switch, so an open modal survives a resize. */}
       <AddHotelMedia
         key={manager.addSession}

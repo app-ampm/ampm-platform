@@ -1,6 +1,6 @@
 import { CuisineChips } from "./hotel-cuisine-chips";
 import { TRI_STATES } from "./hotel-form-fields";
-import { HotelFormCard } from "./hotel-form-card";
+import { HotelFormSection } from "./hotel-form-section";
 import type { ProfileFieldsProps } from "./hotel-profile.bindings";
 import { triStateLabel } from "./hotels-admin.format";
 import { MediaOptionPicker } from "./media-option-picker";
@@ -43,7 +43,7 @@ export interface HotelFoodFieldsProps extends ProfileFieldsProps {
 }
 
 /**
- * The hotel form's "Food and drink" card (D-178): the hotel's cuisines as chips, then three
+ * The hotel form's "Food and drink" (D-178): the hotel's cuisines as chips, then three
  * facts as Not known / Yes / No. Not known saves null, so a hotel that has not said is never recorded
  * as a "no"; that is why these are pickers and never toggles.
  *
@@ -52,9 +52,9 @@ export interface HotelFoodFieldsProps extends ProfileFieldsProps {
 export function HotelFoodFields({ savedCuisines, ...props }: HotelFoodFieldsProps) {
   const { draft, patch, errors } = props;
   return (
-    <HotelFormCard
+    <HotelFormSection
       title="Food and drink"
-      description="“Not known” means the hotel has not said. It is never saved as a no."
+      lead="“Not known” means the hotel has not said. It is never saved as a no."
       testID="hotel-food"
     >
       <CuisineChips
@@ -64,6 +64,6 @@ export function HotelFoodFields({ savedCuisines, ...props }: HotelFoodFieldsProp
         error={errors.cuisines}
       />
       <FoodFacts draft={draft} patch={patch} />
-    </HotelFormCard>
+    </HotelFormSection>
   );
 }

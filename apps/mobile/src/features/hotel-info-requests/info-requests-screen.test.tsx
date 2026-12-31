@@ -77,6 +77,12 @@ function queueApi(
   return api;
 }
 
+/** Picks a quick view in the row over the list, at a desk. */
+async function narrowTo(view: string): Promise<void> {
+  await fireEvent.press(screen.getByTestId("requests-show"));
+  await fireEvent.press(await screen.findByTestId(`requests-show-option-${view}`));
+}
+
 beforeEach(() => {
   mockPush.mockClear();
   mockWidth = DESKTOP;
@@ -90,8 +96,10 @@ describe("InfoRequestsScreen (TW-99): on a phone", () => {
   it("lists the forms and opens a hotel's page from its row", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi().fetch);
     // Sections done out of the seven, and where the form stands.
-    expect((await screen.findAllByTestId("request-sections-done"))[0]).toHaveTextContent("0 of 7");
+    expect(await screen.findByText("Udaipur, first form. 0 of 7 sections")).toBeOnTheScreen();
     expect(screen.getAllByText("Not started").length).toBeGreaterThan(0);
+    // Nothing waits for the team, so no form stands over the list.
+    expect(screen.queryByTestId("request-first")).toBeNull();
     await fireEvent.press(
       await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, with the hotel"),
     );
@@ -110,10 +118,25 @@ describe("InfoRequestsScreen (TW-99): on a phone", () => {
     await fireEvent.press(
       await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, to read"),
     );
-    expect(mockPush).toHaveBeenCalledWith({
+    const review = {
       pathname: "/hotels-admin/requests/[requestId]",
       params: { requestId: submitted.id },
-    });
+    };
+    expect(mockPush).toHaveBeenLastCalledWith(review);
+    // The first to read stands over the list too, and opens the same page.
+    mockPush.mockClear();
+    await fireEvent.press(await screen.findByTestId("request-first-read"));
+    expect(mockPush).toHaveBeenLastCalledWith(review);
+  });
+
+  it("asks nothing over the list of a role that only reads it", async () => {
+    const submitted = requestSummaryFixture({ status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["PM"], () => ({ items: [submitted], nextCursor: null })).fetch,
+    );
+    expect(await screen.findByTestId("requests-table")).toBeOnTheScreen();
+    expect(screen.queryByTestId("request-first")).toBeNull();
   });
 
   it("shows a new hotel's proposed name and place, and opens its form on a sheet", async () => {
@@ -151,6 +174,29 @@ describe("InfoRequestsScreen (TW-99): beside the list on a desktop", () => {
     expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
+  it("starts with the form that waits, and marks its row", async () => {
+    const submitted = requestSummaryFixture({ id: SECOND_ID, status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["HT"], () => ({ items: [LIVE, submitted], nextCursor: null })).fetch,
+    );
+    expect(await screen.findByTestId("request-side-read")).toBeOnTheScreen();
+    expect(screen.getByTestId(`request-row-${SECOND_ID}`)).toBeSelected();
+    expect(screen.getByTestId(`request-row-${LIVE.id}`)).not.toBeSelected();
+  });
+
+  it("counts where the forms stand, only while it has every one of them", async () => {
+    const submitted = requestSummaryFixture({ id: SECOND_ID, status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["HT"], () => ({ items: [LIVE, NEW_HOTEL, submitted], nextCursor: null })).fetch,
+    );
+    expect(await screen.findByTestId("requests-figures-to-read")).toHaveTextContent(/1/);
+    expect(screen.getByTestId("requests-figures-with-hotel")).toHaveTextContent(/2/);
+    await narrowTo("to-read");
+    await waitFor(() => expect(screen.queryByTestId("requests-figures")).toBeNull());
+  });
+
   it("leads to the review once the hotel has sent its form back", async () => {
     const submitted = requestSummaryFixture({ status: "submitted" });
     await renderWithApi(
@@ -170,15 +216,15 @@ describe("InfoRequestsScreen (TW-99): filters and the list", () => {
     const api = queueApi();
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
     await screen.findByTestId("requests-table");
-    await fireEvent.press(screen.getByTestId("requests-view-to-read"));
+    await narrowTo("to-read");
     await waitFor(() => expect(api.inbox).toContain("?status=submitted"));
-    await fireEvent.press(screen.getByTestId("requests-view-not-opened"));
+    await narrowTo("not-opened");
     await waitFor(() => expect(api.inbox).toContain("?chase=no_code"));
-    await fireEvent.press(screen.getByTestId("requests-view-in-list"));
+    await narrowTo("in-list");
     await waitFor(() => expect(api.inbox).toContain("?status=merged"));
   });
 
-  it("asks for every other filter from the sheet, and counts them on its chip", async () => {
+  it("asks for every other filter from the sheet, and counts them on its button", async () => {
     const api = queueApi();
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
     await screen.findByTestId("requests-table");
@@ -195,7 +241,7 @@ describe("InfoRequestsScreen (TW-99): filters and the list", () => {
     await waitFor(() => expect(api.inbox).toContain("?kind=refresh&chase=expiring_soon"));
     // Each filter has applied already, so the cross closes the sheet as "Show them" does.
     await fireEvent.press(screen.getByRole("button", { name: "Close" }));
-    expect(screen.getByTestId("requests-more-filters")).toHaveTextContent("More filters2");
+    expect(screen.getByTestId("requests-more-filters")).toHaveTextContent("Filters, 2 on");
   });
 
   it("lets the Super Admin show the test forms", async () => {
@@ -227,6 +273,15 @@ describe("InfoRequestsScreen (TW-99): filters and the list", () => {
     expect(screen.queryByTestId("requests-send")).toBeNull();
   });
 
+  it("has the quick views as chips on a phone", async () => {
+    mockWidth = PHONE;
+    const api = queueApi();
+    await renderWithApi(<InfoRequestsScreen />, api.fetch);
+    await screen.findByTestId("requests-table");
+    await fireEvent.press(screen.getByTestId("requests-view-to-read"));
+    await waitFor(() => expect(api.inbox).toContain("?status=submitted"));
+  });
+
   it("loads the next page from the footer", async () => {
     const second = requestSummaryFixture({ id: SECOND_ID, reference: "HIR-2026-0003" });
     const api = queueApi(["HT"], (search) =>
@@ -245,7 +300,7 @@ describe("InfoRequestsScreen (TW-99): filters and the list", () => {
     const api = queueApi(["HT"], () => ({ items: [], nextCursor: null }));
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
     expect(await screen.findByText("No forms yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("requests-view-to-read"));
+    await narrowTo("to-read");
     expect(await screen.findByText("No forms match")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Show them all"));
     expect(await screen.findByText("No forms yet")).toBeOnTheScreen();

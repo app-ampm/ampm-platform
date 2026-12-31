@@ -32,7 +32,7 @@ const ROW_COLUMN_LABELS: Readonly<Record<string, string>> = {
 export const MERGE_REVIEW_COPY = {
   title: "Add it to our hotels",
   intro:
-    "For each one, keep ours, use the hotel’s, or write your own. Nothing changes until you save at the end.",
+    "For each one, keep ours, use the hotel’s, or write your own. Nothing changes until you save.",
   columns: {
     current: "We have",
     incoming: "The hotel says",
@@ -95,7 +95,7 @@ export const MERGE_REVIEW_COPY = {
     notShowable:
       "Only for the team. The hotel did not say yes to showing it, or took that back (question 7.5).",
     captionAction: "Write its caption",
-    noPicture: "No small picture of this one. Open it from the files above before you choose.",
+    noPicture: "No small picture of this one. Open it from the files below before you choose.",
     choose: "Choose",
   },
   contactTitle: (index: number) => `Contact ${index + 1}`,

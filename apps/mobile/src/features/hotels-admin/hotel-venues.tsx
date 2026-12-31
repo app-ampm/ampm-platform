@@ -1,13 +1,12 @@
 import { useRetireHotelRow } from "@ampm/api-client";
 import type { RateItemView, VenueView } from "@ampm/core";
-import { Button, DataTable, Text, type DataTableColumn } from "@ampm/ui";
-import { View } from "react-native";
+import { Button, DataTable, Section, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { TablePanel } from "@/components/table-panel";
 
 import { ClientPriceCell } from "./client-price-cell";
 import { clientPriceFrom } from "./client-rates";
-import { HotelNameCell } from "./hotel-name-cell";
+import { HotelPartCell, managedColumns } from "./hotel-row-cells";
 import { RowActions } from "./row-actions";
 import { countHeading, venueDetail, venueSize } from "./subresources.format";
 import {
@@ -27,8 +26,8 @@ export interface HotelVenuesProps {
 
 const SIZE: DataTableColumn<VenueView> = {
   key: "size",
-  header: "Also holds, and size",
-  width: 156,
+  header: "Holds, and size",
+  width: 180,
   render: (venue) => (
     <Text className="text-md" testID={`venue-${venue.id}-size`}>
       {venueSize(venue) || "Not given"}
@@ -40,69 +39,61 @@ const SIZE: DataTableColumn<VenueView> = {
  * The venue takes the spare width. Where there is no room for the size's own column, the size follows
  * what the venue is, under its name.
  */
+const venueLead = (hasSizeColumn: boolean): DataTableColumn<VenueView> => ({
+  key: "venue",
+  header: "Venue",
+  width: 160,
+  grow: true,
+  render: (venue) => (
+    <HotelPartCell
+      name={venue.name}
+      detail={
+        hasSizeColumn
+          ? venueDetail(venue)
+          : [venueDetail(venue), venueSize(venue)].filter(Boolean).join(", ")
+      }
+    />
+  ),
+});
+
 function venueColumns(
   { clientItems }: HotelVenuesProps,
   rows: ManagedRows<VenueView>,
   can: HotelRowPermissions,
-  hasSizeColumn: boolean,
+  { hasSizeColumn, isStacked }: { readonly hasSizeColumn: boolean; readonly isStacked: boolean },
 ): DataTableColumn<VenueView>[] {
-  return [
-    {
-      key: "venue",
-      header: "Venue",
-      width: 190,
-      grow: true,
-      render: (venue) => (
-        <HotelNameCell
-          name={venue.name}
-          detail={
-            hasSizeColumn
-              ? venueDetail(venue)
-              : [venueDetail(venue), venueSize(venue)].filter(Boolean).join(", ")
-          }
-        />
-      ),
-    },
-    ...(hasSizeColumn ? [SIZE] : []),
-    ...(clientItems
-      ? [
-          {
-            key: "price",
-            header: "From, for clients",
-            width: 136,
-            align: "end" as const,
-            render: (venue: VenueView) => (
-              <ClientPriceCell item={clientPriceFrom(clientItems, { venueId: venue.id })} />
-            ),
-          },
-        ]
-      : []),
-    ...(can.canUpdate || can.canDelete
-      ? [
-          {
-            key: "actions",
-            header: "",
-            width: 112,
-            align: "end" as const,
-            render: (venue: VenueView) => (
-              <RowActions
-                editLabel={`Edit ${venue.name}`}
-                deleteLabel={`Retire ${venue.name}`}
-                onEdit={can.canUpdate ? () => rows.edit(venue) : undefined}
-                onDelete={can.canDelete ? () => rows.remove(venue) : undefined}
-                testID={`venue-${venue.id}`}
-              />
-            ),
-          },
-        ]
-      : []),
-  ];
+  const price: DataTableColumn<VenueView> = {
+    key: "price",
+    header: "From, for clients",
+    width: 144,
+    align: isStacked ? "start" : "end",
+    render: (venue) => (
+      <ClientPriceCell item={clientPriceFrom(clientItems ?? [], { venueId: venue.id })} />
+    ),
+  };
+  return managedColumns({
+    lead: venueLead(hasSizeColumn),
+    rest: [...(hasSizeColumn ? [SIZE] : []), ...(clientItems ? [price] : [])],
+    actions:
+      can.canUpdate || can.canDelete
+        ? (venue) => (
+            <RowActions
+              editLabel={`Edit ${venue.name}`}
+              deleteLabel={`Retire ${venue.name}`}
+              onEdit={can.canUpdate ? () => rows.edit(venue) : undefined}
+              onDelete={can.canDelete ? () => rows.remove(venue) : undefined}
+              testID={`venue-${venue.id}`}
+            />
+          )
+        : null,
+    isStacked,
+  });
 }
 
 /**
  * The hotel's venues (Admin-Hotel's "Four venues"): what each is and seats, how else it is used, and the
  * lowest price clients see. A venue is retired, not deleted (D-200): past records keep it, and the server
- * refuses while a live rate card prices it.
+ * refuses while a season’s rates price it.
  *
  *   <HotelVenues hotelId={id} venues={hotel.venues} clientItems={items} />
  */
@@ -110,6 +101,7 @@ export function HotelVenues(props: HotelVenuesProps) {
   const { hotelId, venues } = props;
   const retire = useRetireHotelRow(hotelId);
   const hasSizeColumn = useRoomForAllColumns();
+  const isStacked = !useLayoutAt("md");
   const can = useHotelRecordPermissions().places;
   const rows = useManagedRows<VenueView>({
     noun: "venue",
@@ -122,24 +114,18 @@ export function HotelVenues(props: HotelVenuesProps) {
       verb: "Retire",
       done: "retired",
       description:
-        "The venue comes off the hotel’s page, and past records keep it. If a live rate card still prices it, change or retire that card first.",
+        "The venue comes off the hotel’s page, and past records keep it. If a season’s rates still price it, change or close that season first.",
     },
     renderEditor: ({ open, item, onClose }) => (
       <VenueEditSheet hotelId={hotelId} open={open} venue={item} onClose={onClose} />
     ),
   });
   return (
-    <Panel
+    <Section
       title={countHeading(venues.length, "venue", "venues")}
       trailing={
         can.canCreate ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="plus"
-            onPress={rows.add}
-            testID="venue-section-add"
-          >
+          <Button variant="link" size="sm" onPress={rows.add} testID="venue-section-add">
             Add a venue
           </Button>
         ) : undefined
@@ -151,16 +137,16 @@ export function HotelVenues(props: HotelVenuesProps) {
           {can.canCreate ? "None yet. Add the places where functions happen here." : "None yet."}
         </Text>
       ) : (
-        <View className="-mx-3">
+        <TablePanel>
           <DataTable
-            columns={venueColumns(props, rows, can, hasSizeColumn)}
+            columns={venueColumns(props, rows, can, { hasSizeColumn, isStacked })}
             rows={venues}
             keyExtractor={(venue) => venue.id}
             testID="venue-table"
           />
-        </View>
+        </TablePanel>
       )}
       {rows.sheets}
-    </Panel>
+    </Section>
   );
 }

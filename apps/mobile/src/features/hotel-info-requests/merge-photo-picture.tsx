@@ -22,7 +22,12 @@ export interface MergePhotoPictureProps {
  */
 export function MergePhotoPicture({ item, uri }: MergePhotoPictureProps) {
   if (item.kind !== "photo") return null;
-  if (uri === undefined) return <Text tone="muted">{COPY.noPicture}</Text>;
+  if (uri === undefined)
+    return (
+      <Text tone="muted" className="text-md">
+        {COPY.noPicture}
+      </Text>
+    );
   return (
     <MediaImage
       uri={uri}

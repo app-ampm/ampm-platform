@@ -1,9 +1,8 @@
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
-import { ListItem, LoadMore, SectionError, Skeleton, Text, type PageLink } from "@ampm/ui";
-import { View } from "react-native";
+import { ListItem, LoadMore, Section, SectionError, Skeleton, Text, type PageLink } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import {
@@ -22,20 +21,22 @@ function SaverList({
   readonly linkTo: ((accountId: string) => PageLink) | undefined;
 }) {
   return (
-    <View>
-      {saved.items.map((item) => (
-        <ListItem
-          key={item.id}
-          tone="plain"
-          title={item.account.name}
-          subtitle={savedHotelNote(item.note) ?? undefined}
-          meta={savedHotelDay(item.savedAt)}
-          showChevron={linkTo !== undefined}
-          {...linkTo?.(item.account.id)}
-          accessibilityLabel={savedByClientSummary(item)}
-          testID={`hotel-saver-${item.id}`}
-        />
-      ))}
+    <>
+      <RowList>
+        {saved.items.map((item) => (
+          <ListItem
+            key={item.id}
+            tone="plain"
+            title={item.account.name}
+            subtitle={savedHotelNote(item.note) ?? undefined}
+            meta={savedHotelDay(item.savedAt)}
+            showChevron={linkTo !== undefined}
+            {...linkTo?.(item.account.id)}
+            accessibilityLabel={savedByClientSummary(item)}
+            testID={`hotel-saver-${item.id}`}
+          />
+        ))}
+      </RowList>
       <LoadMore
         hasMore={saved.hasMore}
         loading={saved.isLoadingMore}
@@ -43,7 +44,7 @@ function SaverList({
         onLoadMore={saved.loadMore}
         testID="hotel-savers-load-more"
       />
-    </View>
+    </>
   );
 }
 
@@ -73,22 +74,21 @@ export function HotelSavedByClients({ hotelId, canRead, canOpenClient }: HotelSa
   const linkTo = (accountId: string): PageLink =>
     link({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
-    <Panel
+    <Section
       title={
         saved.isPending
           ? "Saved by clients"
           : savedByClientsHeading(saved.items.length, saved.hasMore)
       }
-      tone="night"
       testID="hotel-saved-by-clients"
     >
       {saved.isPending ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-17 w-full rounded-md" />
       ) : saved.items.length === 0 ? (
         <Text tone="muted">Clients who save this hotel show here, newest first.</Text>
       ) : (
         <SaverList saved={saved} linkTo={canOpenClient ? linkTo : undefined} />
       )}
-    </Panel>
+    </Section>
   );
 }

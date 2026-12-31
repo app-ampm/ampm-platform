@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useCreateDestination, useStaffDestinations } from "@ampm/api-client";
 import type { HotelMergePreview, HotelReviewDraft } from "@ampm/core";
 import { Button, FormArea, Input, Select, Stack, Text } from "@ampm/ui";
@@ -10,6 +8,7 @@ import { DraftText } from "./merge-draft-text";
 import { hotelSaysPlace, newPlaceBody, newPlaceName } from "./merge-new-hotel.model";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { withNewHotel } from "./merge-review.model";
+import type { MergeTyping } from "./use-merge-review";
 
 const COPY = MERGE_REVIEW_COPY;
 
@@ -18,20 +17,25 @@ export interface NewHotelFieldsProps {
   /** The destination the request proposed, the new hotel's until the reviewer picks another; null for none. */
   readonly proposedDestinationId: string | null;
   readonly saving: boolean;
-  readonly onDraft: (next: HotelReviewDraft) => void;
+  /** Saves the review draft; `onSaved` once the server holds it. */
+  readonly onDraft: (next: HotelReviewDraft, onSaved?: () => void) => void;
+  /** What is typed and not saved yet, held by the page. */
+  readonly typing: MergeTyping;
+  readonly onType: (next: MergeTyping) => void;
 }
 
-interface AddPlaceProps {
-  readonly preview: HotelMergePreview;
-  readonly saving: boolean;
+interface AddPlaceProps extends Pick<
+  NewHotelFieldsProps,
+  "preview" | "saving" | "typing" | "onType"
+> {
   /** The place was added: choose it for the new hotel. */
   readonly onAdded: (destinationId: string) => void;
 }
 
 /** The new place's name, starting as the hotel's city, and the button that adds it as a draft. */
-function AddPlaceForm({ preview, saving, onAdded }: AddPlaceProps) {
+function AddPlaceForm({ preview, saving, typing, onType, onAdded }: AddPlaceProps) {
   const create = useCreateDestination();
-  const [name, setName] = useState(() => newPlaceName(preview));
+  const name = typing.place ?? "";
   const add = (): void =>
     create.mutate(newPlaceBody(preview, name), { onSuccess: (added) => onAdded(added.id) });
   return (
@@ -40,12 +44,13 @@ function AddPlaceForm({ preview, saving, onAdded }: AddPlaceProps) {
         label={COPY.newPlaceLabel}
         helpText={COPY.newPlaceHelp}
         value={name}
-        onChangeText={setName}
+        onChangeText={(place) => onType({ place })}
         errorText={create.isError ? COPY.newPlaceRefused : undefined}
         autoCapitalize="words"
         testID="merge-new-place-name"
       />
       <Button
+        variant="secondary"
         size="sm"
         onPress={add}
         loading={create.isPending}
@@ -64,14 +69,14 @@ function AddPlaceForm({ preview, saving, onAdded }: AddPlaceProps) {
  * the form.
  */
 function AddPlace(props: AddPlaceProps) {
-  const [isOpen, setOpen] = useState(false);
-  if (isOpen) return <AddPlaceForm {...props} />;
+  const { preview, saving, typing, onType } = props;
+  if (typing.place !== undefined) return <AddPlaceForm {...props} />;
   return (
     <Button
-      variant="ghost"
+      variant="link"
       size="sm"
-      onPress={() => setOpen(true)}
-      disabled={props.saving}
+      onPress={() => onType({ place: newPlaceName(preview) })}
+      disabled={saving}
       testID="merge-add-place"
     >
       {COPY.addPlace}
@@ -116,13 +121,16 @@ function PlaceSelect({
  * invite named none (D-281): the hotel's own city and state are shown beneath it, and a role that may add
  * destinations can add that city as a new place.
  *
- *   <NewHotelFields preview={preview} proposedDestinationId={null} saving={false} onDraft={save} />
+ *   <NewHotelFields preview={preview} proposedDestinationId={null} saving={false} onDraft={save} typing={typing}
+ *     onType={type} />
  */
 export function NewHotelFields({
   preview,
   proposedDestinationId,
   saving,
   onDraft,
+  typing,
+  onType,
 }: NewHotelFieldsProps) {
   const { canCreate } = useDestinationPermissions();
   const chosen = preview.draft.newHotel?.destinationId ?? proposedDestinationId;
@@ -130,17 +138,25 @@ export function NewHotelFields({
     onDraft(withNewHotel(preview.draft, { destinationId }));
   return (
     <Stack gap={3} testID="merge-new-hotel">
-      <Text variant="label">{COPY.newHotelTitle}</Text>
+      <Text variant="subheading" aria-level={3}>
+        {COPY.newHotelTitle}
+      </Text>
       <PlaceSelect preview={preview} chosen={chosen} saving={saving} onChoose={choose} />
       {canCreate && chosen === null ? (
-        <AddPlace preview={preview} saving={saving} onAdded={choose} />
+        <AddPlace {...{ preview, saving, typing, onType }} onAdded={choose} />
       ) : null}
       <DraftText
         label={COPY.slugLabel}
         helpText={COPY.slugHelp}
         stored={preview.draft.newHotel?.slug ?? ""}
+        typed={typing.slug}
+        onType={(slug) => onType({ slug })}
         disabled={saving}
-        onSave={(slug) => onDraft(withNewHotel(preview.draft, { slug: slug.trim() || null }))}
+        onSave={(slug) =>
+          onDraft(withNewHotel(preview.draft, { slug: slug.trim() || null }), () =>
+            onType({ slug: undefined }),
+          )
+        }
         testID="merge-slug"
       />
     </Stack>

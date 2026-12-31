@@ -6,10 +6,10 @@ import { MediaImage } from "@/components/media-image";
 
 import { mediaName } from "./media.format";
 
-/** One big picture and two beside it, as the board lays them; a phone keeps the first. */
+/** One big picture and up to two beside it; a phone keeps the first. */
 const SHARES = [2, 1, 1] as const;
 
-const SHAPE = "h-52 overflow-hidden rounded-2xl md:h-64";
+const SHAPE = "h-52 overflow-hidden rounded-md md:h-64";
 
 interface PictureProps {
   readonly photo: MediaAssetView | undefined;
@@ -29,8 +29,8 @@ function Picture({ photo, name }: PictureProps) {
 }
 
 /**
- * The row of pictures at the top of a hotel's About page (Admin-Hotel): its first three photos, and
- * plain panels in the slots it has no photo for, with its name on the large one.
+ * The row of pictures at the top of a hotel's About page: its first three photos, or a plain panel with its name
+ * while it has none.
  *
  *   <HotelPictures hotel={hotel} />
  */
@@ -40,7 +40,8 @@ export function HotelPictures({ hotel }: { readonly hotel: HotelStaffDetail }) {
   const photos = (media.data?.items ?? []).filter(
     ({ kind, scanStatus }) => kind === "image" && scanStatus === "clean",
   );
-  const shares = isWide ? SHARES : SHARES.slice(0, 1);
+  // A hotel without photographs has one plain panel with its name, not a row of empty ones.
+  const shares = SHARES.slice(0, isWide && photos.length > 1 ? photos.length : 1);
   return (
     <Columns ratios={shares} at="md" gap={2.5} testID="hotel-pictures">
       {shares.map((_, slot) => (

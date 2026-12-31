@@ -2,6 +2,8 @@ import {
   capitalised,
   formatAmount,
   formatDay,
+  formatDayRange,
+  formatNearDay,
   formatShortDay,
   internalAmount,
   ratePercentLabel,
@@ -11,6 +13,8 @@ import {
   type VerificationView,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
+
+import type { FactRow } from "@/components/fact-rows";
 
 import {
   rateCardStatusLabel,
@@ -34,30 +38,97 @@ export function openingSeason(cards: readonly RateCardView[]): RateCardView | un
   );
 }
 
-/** The days a season covers: "1 Oct 2026 to 31 Mar 2027", "From 1 Oct 2026"; null without any. */
+/** The days a season covers: "1 October 2026 to 31 March 2027", "From 1 October 2026"; null without any. */
 export function seasonDays({
   validFrom,
   validTo,
 }: Pick<RateCardView, "validFrom" | "validTo">): string | null {
-  if (validFrom && validTo) return `${formatDay(validFrom)} to ${formatDay(validTo)}`;
+  if (validFrom && validTo) return formatDayRange(validFrom, validTo);
   if (validFrom) return `From ${formatDay(validFrom)}`;
   return validTo ? `Until ${formatDay(validTo)}` : null;
 }
 
-/** The season's chip: "Checked 2 Nov" once its check is known, else its state in a word. */
+/**
+ * The line under the hotel's name on its rates page: "Rates for 1 October 2026 to 31 March 2027", "Rates from 1
+ * October 2026"; undefined for a season without days.
+ */
+export function ratesFor(card: Pick<RateCardView, "validFrom" | "validTo">): string | undefined {
+  const days = seasonDays(card);
+  if (days === null) return undefined;
+  const isOpen = !card.validFrom || !card.validTo;
+  return isOpen ? `Rates ${days.charAt(0).toLowerCase()}${days.slice(1)}` : `Rates for ${days}`;
+}
+
+/** Where the season stands: "Checked 2 Nov" once its check is known, else its state in a word; gold while it is old. */
 export function seasonChip(
   card: Pick<RateCardView, "status" | "verificationId">,
   verifications: readonly VerificationView[],
   now: Date,
 ): { readonly label: string; readonly tone: StatusTone } {
   const label = rateCardStatusLabel(card.status);
-  const checkedAt = verifications.find(({ id }) => id === card.verificationId)?.verifiedAt;
+  const checkedAt = checkOf(card, verifications)?.verifiedAt;
   return {
     label:
       card.status === "verified" && checkedAt
         ? `${label} ${formatShortDay(checkedAt, now)}`
         : label,
-    tone: rateCardStatusTone(card.status),
+    tone: card.status === "stale" ? "danger" : rateCardStatusTone(card.status),
+  };
+}
+
+/** The check a season's prices stand on, once the checks are read. */
+function checkOf(
+  card: Pick<RateCardView, "verificationId">,
+  verifications: readonly VerificationView[],
+): VerificationView | undefined {
+  return verifications.find(({ id }) => id === card.verificationId);
+}
+
+const CHECK_TITLE: Record<RateCardView["status"], string> = {
+  draft: "Not checked yet",
+  verified: "Checked",
+  stale: "These rates are old",
+  retired: "This season is over",
+};
+
+/**
+ * How old a season's rates are, for the panel beside them (ARateCard's "Checked on 2 December"): the day they were
+ * checked and how, and the day they go old.
+ *
+ * @example
+ * seasonAge(card, checks, new Date()).title; // "Checked on 2 November"
+ */
+export function seasonAge(
+  card: Pick<RateCardView, "status" | "verificationId">,
+  verifications: readonly VerificationView[],
+  now: Date,
+): { readonly title: string; readonly facts: readonly FactRow[] } {
+  const check = checkOf(card, verifications);
+  const isChecked = card.status === "verified" && check?.verifiedAt;
+  const title = CHECK_TITLE[card.status];
+  if (!check) return { title, facts: [] };
+  const { verifiedAt, source, nextDueAt, notes } = check;
+  const facts: (FactRow | null)[] = [
+    // A season in use has the day in its title.
+    verifiedAt && !isChecked
+      ? { key: "checked", label: "Checked on", value: formatDay(verifiedAt) }
+      : null,
+    source ? { key: "how", label: "How", value: verificationSourceLabel(source) } : null,
+    nextDueAt
+      ? {
+          key: "old",
+          label: check.status === "stale" ? "Turned old on" : "Goes old on",
+          value: formatDay(nextDueAt),
+        }
+      : null,
+    notes ? { key: "notes", label: "Notes", value: notes } : null,
+  ];
+  return {
+    // The day keeps to one line: "Checked on" may stand over "2 November", never "2" over "November".
+    title: isChecked
+      ? `${title} on ${formatNearDay(isChecked, now).replaceAll(" ", "\u00a0")}`
+      : title,
+    facts: facts.filter((fact): fact is FactRow => fact !== null),
   };
 }
 
@@ -115,7 +186,7 @@ export function checkText({ source, status }: Pick<VerificationView, "source" | 
   return `Checked${how}${status === "stale" ? ", now old" : ""}`;
 }
 
-/** The dated rates checks, newest first, for the page's Checks card. */
+/** The dated rates checks, newest first, for the list under a season's own. */
 export function ratesChecks(verifications: readonly VerificationView[], now: Date) {
   return verifications
     .flatMap((check) =>

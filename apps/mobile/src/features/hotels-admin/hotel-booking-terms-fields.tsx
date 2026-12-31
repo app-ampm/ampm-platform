@@ -41,8 +41,8 @@ function StayMinimums(props: ProfileFieldsProps) {
 export function HotelBookingTermsFields(props: ProfileFieldsProps) {
   const { draft, patch } = props;
   return (
-    <InternalPanel label="Booking terms, only for the team" testID="hotel-booking-terms">
-      <Stack gap={4}>
+    <InternalPanel label="Booking terms. Only the team sees this" testID="hotel-booking-terms">
+      <Stack gap={4.5} className="pt-1">
         <MediaOptionPicker
           label="Taking the whole hotel"
           value={draft.weddingBuyoutPolicy}

@@ -1,5 +1,7 @@
+import { View } from "react-native";
+
 import type { HotelInfoRequestSubmissionView } from "@ampm/core";
-import { Icon, Row, Text, type IconName } from "@ampm/ui";
+import { Icon, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -18,21 +20,27 @@ interface CheckProps {
   readonly testID: string;
 }
 
-const ICON: Record<"good" | "look", IconName> = { good: "check-circle", look: "alert-circle" };
-
 /** One thing to know before taking an answer: settled with a tick, or worth a look. */
 function Check({ isGood, label, detail, testID }: CheckProps) {
   return (
-    <Row gap={3} align="center" className="border-t border-subtle py-2.5" testID={testID}>
-      <Icon name={isGood ? ICON.good : ICON.look} label={isGood ? "Fine" : "Look at this"} />
-      <Text weight="bold" className="min-w-0 flex-1">
-        {label}
+    <Row gap={3} align="start" className="border-t border-subtle py-3" testID={testID}>
+      <Icon
+        name={isGood ? "check" : "alert-circle"}
+        size="sm"
+        tone="accent"
+        label={isGood ? "Fine" : "Look at this"}
+        className="mt-0.5"
+      />
+      <Stack gap={0} className="min-w-0 flex-1">
+        <Text tone="primary" className="text-md">
+          {label}
+        </Text>
         {detail ? (
-          <Text tone="muted" className="text-md">
-            {`\n${detail}`}
+          <Text tone="muted" className="text-sm">
+            {detail}
           </Text>
         ) : null}
-      </Text>
+      </Stack>
     </Row>
   );
 }
@@ -48,22 +56,24 @@ export function ReviewChips({ submission, officialWebsite }: ReviewChipsProps) {
   const { mobileChecked, photoPermission } = submission;
   return (
     <Panel title="Before you use it" testID="review-chips">
-      <Check
-        isGood={mobileChecked}
-        label={mobileChecked ? "Their mobiles are checked" : "Their mobiles are not checked"}
-        testID="review-mobile-checked"
-      />
-      <Check
-        isGood={photoPermission === "yes"}
-        label={infoRequestPhotoPermissionLabel(photoPermission)}
-        testID="review-photo-permission"
-      />
-      <Check
-        isGood={officialWebsite !== null}
-        label={officialWebsite ? "We have their website" : "We don’t have their website"}
-        detail={officialWebsite ?? undefined}
-        testID="review-official-website"
-      />
+      <View className="border-b border-subtle">
+        <Check
+          isGood={mobileChecked}
+          label={mobileChecked ? "Their mobiles are checked" : "Their mobiles are not checked"}
+          testID="review-mobile-checked"
+        />
+        <Check
+          isGood={photoPermission === "yes"}
+          label={infoRequestPhotoPermissionLabel(photoPermission)}
+          testID="review-photo-permission"
+        />
+        <Check
+          isGood={officialWebsite !== null}
+          label={officialWebsite ? "We have their website" : "We don’t have their website"}
+          detail={officialWebsite ?? undefined}
+          testID="review-official-website"
+        />
+      </View>
     </Panel>
   );
 }

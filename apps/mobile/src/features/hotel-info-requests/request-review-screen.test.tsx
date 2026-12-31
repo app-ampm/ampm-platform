@@ -29,9 +29,11 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
+const DESKTOP = 1280;
+let mockWidth = DESKTOP;
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
+  default: () => ({ width: mockWidth, height: 900, scale: 2, fontScale: 1 }),
 }));
 
 type Roles = ReturnType<typeof staffMeFixture>["roles"];
@@ -87,7 +89,37 @@ async function renderReview(seen: Seen, setup: Setup = {}): Promise<void> {
   await renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, reviewFetch(seen, setup));
 }
 
+/** Which of the page's parts stand on it, from the top. */
+const orderOf = (...parts: readonly string[]): (string | undefined)[] =>
+  screen
+    .getAllByTestId(new RegExp(`^(${parts.join("|")})$`))
+    .map((part) => part.props.testID as string | undefined);
+
+beforeEach(() => {
+  mockWidth = DESKTOP;
+});
+
 describe("RequestReviewScreen (TW-100)", () => {
+  it("says how far the form is, and nothing of the kind once it was turned down", async () => {
+    await renderReview({});
+    expect(await screen.findByTestId("review-steps")).toBeOnTheScreen();
+    await screen.unmount();
+    await renderReview({}, { detail: requestFullFixture({ status: "rejected" }) });
+    expect(await screen.findByTestId("review-submission")).toBeOnTheScreen();
+    expect(screen.queryByTestId("review-steps")).toBeNull();
+  });
+
+  it("puts what to do first on a phone, before the answers and the form's own facts", async () => {
+    mockWidth = 390;
+    await renderReview({});
+    await screen.findByTestId("review-waiting");
+    expect(orderOf("review-waiting", "review-submission", "review-request")).toEqual([
+      "review-waiting",
+      "review-submission",
+      "review-request",
+    ]);
+  });
+
   it("shows the Hotel team the submission: what to check, the people and the sections", async () => {
     await renderReview({});
     expect(await screen.findByTestId("review-mobile-checked")).toBeOnTheScreen();
@@ -111,7 +143,7 @@ describe("RequestReviewScreen (TW-100)", () => {
   it("offers a submitted request Claim, Request changes and Reject, not Release or Reopen", async () => {
     await renderReview({});
     const waiting = await screen.findByTestId("review-waiting");
-    expect(within(waiting).getByText("The Lakeside Palace sent its form back")).toBeOnTheScreen();
+    expect(within(waiting).getByText("They sent it back")).toBeOnTheScreen();
     expect(within(waiting).getByTestId("review-claim")).toBeOnTheScreen();
     expect(screen.getByTestId("review-request-changes")).toBeOnTheScreen();
     expect(screen.getByTestId("review-reject")).toBeOnTheScreen();

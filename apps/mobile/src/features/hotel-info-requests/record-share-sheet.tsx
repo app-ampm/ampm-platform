@@ -22,11 +22,14 @@ export function RecordShareSheet({ open, requestId, onClose }: RecordShareSheetP
       title="How did the link reach the hotel?"
       testID="record-share"
     >
-      <Text variant="bodySmall" tone="body">
-        So the team knows who has it.
-      </Text>
+      <Text>So the team knows who has it.</Text>
       {open ? (
-        <RecordShareForm requestId={requestId} onRecorded={onClose} testID="record-share-form" />
+        <RecordShareForm
+          requestId={requestId}
+          onRecorded={onClose}
+          isAlone
+          testID="record-share-form"
+        />
       ) : null}
     </Sheet>
   );

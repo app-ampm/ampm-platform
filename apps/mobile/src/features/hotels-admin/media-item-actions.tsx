@@ -8,7 +8,7 @@ export interface MediaItemActionsProps<Item extends MediaItem = MediaItem> {
   readonly onDelete: (media: Item) => void;
 }
 
-/** Edit and remove for one photo or video, named after it for screen readers. */
+/** Edit and Remove for one photo or video, named after it for screen readers. */
 export function MediaItemActions<Item extends MediaItem>({
   media,
   onEdit,
@@ -16,23 +16,25 @@ export function MediaItemActions<Item extends MediaItem>({
 }: MediaItemActionsProps<Item>) {
   const name = mediaName(media);
   return (
-    <Row>
+    <Row className="gap-x-5">
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="edit"
         accessibilityLabel={`Edit ${name}`}
         onPress={() => onEdit(media)}
         testID={`media-edit-${media.id}`}
-      />
+      >
+        Edit
+      </Button>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="trash"
         accessibilityLabel={`Remove ${name}`}
         onPress={() => onDelete(media)}
         testID={`media-delete-${media.id}`}
-      />
+      >
+        Remove
+      </Button>
     </Row>
   );
 }

@@ -16,6 +16,7 @@ import {
   hasChanges,
   hasRejections,
   importColumnsHint,
+  importFigures,
   importedNote,
   importedTitle,
   importInputProblem,
@@ -101,11 +102,20 @@ describe("hotel-import.format", () => {
         ],
       });
       expect(hasRejections(mixed)).toBe(true);
-      expect(checkedTitle(mixed)).toBe("Two rows need a look");
+      expect(checkedTitle(mixed)).toBe("45 rows are ready");
       expect(checkedNote(mixed)).toBe(
-        "45 are ready. 3 are the same as ours. Nothing is added until you say so.",
+        "Fix the other two in your spreadsheet, then check the file again. Nothing is added until you say so.",
       );
-      expect(addLabel(mixed)).toBe("Save the 45 ready ones");
+      expect(addLabel(mixed)).toBe("Save 45 rows");
+      expect(importFigures(mixed).map(({ value, note }) => `${value} ${note}`)).toEqual([
+        "40 New hotels",
+        "5 Changed",
+        "3 The same as ours",
+        "2 With a problem",
+      ]);
+      const refused = checked({ rejected: [{ line: 5, errors: [] }] });
+      expect(checkedTitle(refused)).toBe("No row is ready yet");
+      expect(checkedNote(refused)).toBe("Fix it in your spreadsheet, then check the file again.");
     });
 
     it("says every row is ready, with the new places and photos it brings", () => {
@@ -115,20 +125,22 @@ describe("hotel-import.format", () => {
         destinationsCreated: 1,
         mediaRegistered: 2,
       });
-      expect(checkedTitle(clean)).toBe("All 2 rows are ready");
+      expect(checkedTitle(clean)).toBe("Two rows are ready");
       expect(checkedNote(clean)).toBe(
         "It also adds 1 new place and 2 photos. Nothing is added until you say so.",
       );
-      expect(addLabel(clean)).toBe("Add the 2 ready ones");
+      expect(addLabel(clean)).toBe("Add 2 rows");
       expect(dryRunDestinationsNote(clean)).toBe("It also adds 1 new place.");
       expect(dryRunDestinationsNote(checked({ created: 1 }))).toBeNull();
-      expect(checkedTitle(checked({ totalRows: 1, created: 1 }))).toBe("The row is ready");
-      expect(addLabel(checked({ updated: 1 }))).toBe("Update the ready one");
+      expect(checkedTitle(checked({ totalRows: 1, created: 1 }))).toBe("One row is ready");
+      expect(addLabel(checked({ updated: 1 }))).toBe("Update the row");
       expect(addLabel(checked({ mediaRegistered: 3 }))).toBe("Add 3 photos");
     });
 
     it("says when nothing in it is new", () => {
-      expect(checkedTitle(checked({ totalRows: 3, unchanged: 3 }))).toBe("Nothing new in 3 rows");
+      const same = checked({ totalRows: 3, unchanged: 3 });
+      expect(checkedTitle(same)).toBe("Nothing new in 3 rows");
+      expect(checkedNote(same)).toBe("Every row is the same as ours.");
     });
   });
 

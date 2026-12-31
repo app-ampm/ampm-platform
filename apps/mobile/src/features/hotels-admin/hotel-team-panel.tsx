@@ -1,5 +1,5 @@
 import type { HotelStaffDetail } from "@ampm/core";
-import { Divider, InternalPanel, Stack, Text } from "@ampm/ui";
+import { InternalPanel, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 
@@ -25,7 +25,7 @@ export interface HotelTeamPanelProps {
 }
 
 /**
- * What only the team may see of a hotel (Admin-Hotel's dashed panel): the people to ring, AMPM's rating and
+ * What only the team may see of a hotel (AHotelEdit's dashed panel): the people to ring, AMPM's rating and
  * notes, and the hotel's booking terms, each only when the response carries it for this reader (D-171).
  * Nothing at all when none does.
  *
@@ -39,13 +39,12 @@ export function HotelTeamPanel({ hotelId, hotel }: HotelTeamPanelProps) {
     <InternalPanel testID="hotel-contacts-column">
       <Stack gap={4}>
         {contacts ? <HotelContacts hotelId={hotelId} contacts={contacts} /> : null}
-        {contacts && facts.length > 0 ? <Divider /> : null}
         {facts.length > 0 ? (
           <Stack gap={2}>
             <Text variant="subheading" accessibilityRole="header">
               Terms and notes
             </Text>
-            <FactRows items={facts} testID="hotel-team-facts" />
+            <FactRows isNarrow items={facts} testID="hotel-team-facts" />
           </Stack>
         ) : null}
       </Stack>

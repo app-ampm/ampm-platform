@@ -7,114 +7,80 @@ import {
   useStaffDestinations,
   useStaffHotels,
   useVerificationQueue,
-  type CursorListResult,
 } from "@ampm/api-client";
-import type { HotelStaffFreshness, HotelStaffView, StaffDashboard } from "@ampm/core";
+import type { HotelStaffFreshness, StaffDashboard } from "@ampm/core";
 import { Button, Screen, Stack, useLayoutAt } from "@ampm/ui";
 
 import { TeamListHeader } from "@/components/team-list-header";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
-import { HotelsCheckFirst, HotelsPhoneList } from "./hotels-phone-list";
 import { HotelsBody } from "./hotels-list-body";
-import { hotelsNote, hotelsTitle, oldestRates } from "./hotels-list.format";
+import { hotelsNote, oldRatesOf, type OldRates } from "./hotels-list.format";
 import { HotelsSheets, useHotelsSheets } from "./hotels-sheets";
-import { hotelSearch, HotelsPhoneFilters, HotelsTools } from "./hotels-tools";
+import { hotelSearch, HotelsTools } from "./hotels-tools";
 import { useCatalogueFilters, type CatalogueFilterControls } from "./use-catalogue-filters";
 import { useHotelPages, type HotelPages } from "./use-hotel-pages";
 import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
-type HotelCounts = StaffDashboard["hotels"] | undefined;
-
 interface TopProps {
   readonly filters: CatalogueFilterControls;
-  readonly counts: HotelCounts;
+  readonly counts: StaffDashboard["hotels"] | undefined;
   readonly pages: HotelPages;
   readonly onMore: () => void;
 }
 
-/** What there is to do beside adding one hotel. */
-function MoreButton({ onMore, isWide }: Pick<TopProps, "onMore"> & { readonly isWide: boolean }) {
-  return (
-    <Button
-      variant="night"
-      size={isWide ? "md" : "sm"}
-      icon="more"
-      accessibilityLabel="More for hotels"
-      onPress={onMore}
-      testID="hotels-more"
-    />
-  );
-}
-
-function ImportButton() {
+/** What there is to do beside adding one hotel: a spreadsheet at once, and the rest under More. */
+function OtherActions({ onMore }: Pick<TopProps, "onMore">) {
+  const isWide = useLayoutAt("md");
   const link = usePageLink();
+  const { canImport } = useHotelRecordPermissions();
   return (
-    <Button variant="secondary" {...link("/hotels-admin/import")} testID="hotel-import-link">
-      Import
-    </Button>
+    <>
+      <Button
+        variant="night"
+        size={isWide ? "md" : "sm"}
+        icon="more"
+        accessibilityLabel="More for hotels"
+        onPress={onMore}
+        testID="hotels-more"
+      />
+      {isWide && canImport ? (
+        <Button variant="secondary" {...link("/hotels-admin/import")} testID="hotel-import-link">
+          Import
+        </Button>
+      ) : null}
+    </>
   );
 }
 
 function HotelsTop({ filters, counts, pages, onMore }: TopProps) {
-  const isWide = useLayoutAt("md");
   const destinations = useStaffDestinations().data;
   const { canRead } = useInfoRequestPermissions();
-  const { canAddHotel, canImport } = useHotelRecordPermissions();
+  const { canAddHotel } = useHotelRecordPermissions();
   const toReview = useHotelInfoRequestsToReview({ enabled: canRead }).data;
   return (
-    <Stack gap={4}>
-      <TeamListHeader
-        title={hotelsTitle(destinations)}
-        subtitle={hotelsNote(destinations, counts, toReview)}
-        search={hotelSearch(filters)}
-        add={
-          canAddHotel ? { label: "Add hotel", press: pages.create, testID: "hotel-new" } : undefined
-        }
-        actions={
-          <>
-            <MoreButton onMore={onMore} isWide={isWide} />
-            {isWide && canImport ? <ImportButton /> : null}
-          </>
-        }
-      />
-      {isWide ? null : <HotelsPhoneFilters filters={filters} oldRates={counts?.staleRates} />}
-    </Stack>
+    <TeamListHeader
+      title="Hotels"
+      subtitle={hotelsNote(destinations, counts, toReview)}
+      search={hotelSearch(filters)}
+      add={
+        canAddHotel ? { label: "Add a hotel", press: pages.create, testID: "hotel-new" } : undefined
+      }
+      actions={<OtherActions onMore={onMore} />}
+    />
   );
 }
 
-interface BodyProps {
-  readonly filters: CatalogueFilterControls;
-  readonly hotels: CursorListResult<HotelStaffView>;
-  readonly pages: HotelPages;
-}
-
-/** A phone's list: whose rates are the oldest, for whoever reads the checks, then every hotel by name. */
-function PhoneBody({ filters, hotels, pages }: BodyProps) {
+/** Whose rates are old and since when, for a reader of the checks; the list itself knows only the last check. */
+function useOldRates(freshness: HotelStaffFreshness | null): OldRates {
   const canReadChecks = useStaffAccess().can("hotels.verifications.read");
-  const isAsking = canReadChecks && !filters.filtered;
-  const queue = useVerificationQueue({ fieldGroup: "rates" }, { enabled: isAsking });
-  const oldest = isAsking ? oldestRates(queue.items) : [];
-  // They come first, so the list waits to know them rather than jump down under a finger.
-  const isWaiting = isAsking && queue.isPending;
-  return (
-    <Stack gap={5}>
-      {oldest.length > 0 && !hotels.isPending ? (
-        <HotelsCheckFirst oldest={oldest} linkTo={pages.linkTo} />
-      ) : null}
-      <HotelsBody
-        hotels={isWaiting ? { ...hotels, isPending: true } : hotels}
-        linkTo={({ id }) => pages.linkTo(id)}
-        freshness={filters.freshness}
-        filtered={filters.filtered}
-        onClear={filters.clear}
-        renderList={(list) => (
-          <HotelsPhoneList {...list} title={oldest.length > 0 ? "All hotels" : undefined} />
-        )}
-      />
-    </Stack>
-  );
+  const queue = useVerificationQueue({ fieldGroup: "rates" }, { enabled: canReadChecks });
+  return oldRatesOf({
+    items: queue.items,
+    isWhole: canReadChecks && !queue.isPending && !queue.isError && !queue.hasMore,
+    isAllOld: freshness === "stale",
+  });
 }
 
 export interface HotelsPageProps {
@@ -123,9 +89,9 @@ export interface HotelsPageProps {
 }
 
 /**
- * The hotels in the team's new look (D-362), by name: at a desk one row of tools over a table, on a phone the hotels
- * whose rates are the oldest, then every hotel. The area's other pages are in the menu, so More holds only what there is
- * to do.
+ * The hotels, by name (AHotelsTeam): the search, how well each is kept as chips, then a table that says at each hotel
+ * when it was last checked, with old rates in gold. The area's other pages are in the menu, so More holds only what
+ * there is to do.
  *
  *   <HotelsPage tabBar={<AppTabBar />} freshness={null} />
  */
@@ -135,6 +101,7 @@ export function HotelsPage({ tabBar, freshness }: HotelsPageProps) {
   const filters = useCatalogueFilters(freshness);
   const hotels = useStaffHotels(filters.query);
   const counts = useStaffDashboard().data?.hotels;
+  const oldRates = useOldRates(filters.freshness);
   const sheets = useHotelsSheets();
   const onMore = sheets.show("more");
   return (
@@ -143,20 +110,17 @@ export function HotelsPage({ tabBar, freshness }: HotelsPageProps) {
       tabBar={tabBar}
       header={<HotelsTop filters={filters} counts={counts} pages={pages} onMore={onMore} />}
     >
-      {isWide ? (
-        <Stack gap={5}>
-          <HotelsTools filters={filters} oldRates={counts?.staleRates} />
-          <HotelsBody
-            hotels={hotels}
-            linkTo={({ id }) => pages.linkTo(id)}
-            freshness={filters.freshness}
-            filtered={filters.filtered}
-            onClear={filters.clear}
-          />
-        </Stack>
-      ) : (
-        <PhoneBody filters={filters} hotels={hotels} pages={pages} />
-      )}
+      <Stack gap={5}>
+        <HotelsTools filters={filters} oldRates={counts?.staleRates} hasSearch={isWide} />
+        <HotelsBody
+          hotels={hotels}
+          oldRates={oldRates}
+          linkTo={({ id }) => pages.linkTo(id)}
+          freshness={filters.freshness}
+          filtered={filters.filtered}
+          onClear={filters.clear}
+        />
+      </Stack>
       <HotelsSheets state={sheets} hotels={hotels.items} />
     </Screen>
   );

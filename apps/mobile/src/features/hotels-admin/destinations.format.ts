@@ -7,7 +7,7 @@ import {
 
 import { hotelStatusLabel } from "./hotels-admin.format";
 
-/* The words of the Destinations page (Admin-Destinations, TW-20). No fetching, no rules. */
+/* The words of the Places page (APlacesTeam, TW-20). No fetching, no rules. */
 
 /**
  * Where a destination is, as one line: its region, state and country, skipping blanks.
@@ -21,6 +21,18 @@ export function destinationPlace(
   return [destination.region, destination.state, destination.country]
     .filter((part): part is string => part !== null && part.trim() !== "")
     .join(", ");
+}
+
+/** The same in a table of places: "Mewar, Rajasthan"; the country only for a place outside India. */
+export function destinationRegion({
+  region,
+  state,
+  country,
+}: Pick<DestinationView, "region" | "state" | "country">): string {
+  const parts = [region, state, country === "India" ? null : country];
+  return (
+    [...new Set(parts.filter((part) => part !== null && part.trim() !== ""))].join(", ") || "—"
+  );
 }
 
 /** How many hotels are filed under a destination, in words: "No hotels", "1 hotel", "12 hotels". */
@@ -41,21 +53,25 @@ export function destinationRowSummary(destination: DestinationListItemView): str
     .join(", ");
 }
 
-/** The page's title: "14 destinations", or "Destinations" until they load. */
-export function destinationsTitle(destinations: readonly unknown[] | undefined): string {
-  if (!destinations || destinations.length === 0) return "Destinations";
-  return `${destinations.length} ${destinations.length === 1 ? "destination" : "destinations"}`;
-}
-
 /** How many the website lists: "Seven are on the website", "None is on the website yet". */
-export function onWebsiteNote(
-  destinations: readonly Pick<DestinationListItemView, "publicVisible">[] | undefined,
-): string | undefined {
-  if (!destinations || destinations.length === 0) return undefined;
+function onWebsite(
+  destinations: readonly Pick<DestinationListItemView, "publicVisible">[],
+): string {
   const shown = destinations.filter(({ publicVisible }) => publicVisible).length;
   if (shown === 0) return "None is on the website yet";
   if (shown === destinations.length) return "All are on the website";
   return `${capitalised(countWord(shown))} ${shown === 1 ? "is" : "are"} on the website`;
+}
+
+/** Under the page's title: "Six places, 48 hotels. Four are on the website." */
+export function destinationsNote(
+  destinations:
+    readonly Pick<DestinationListItemView, "publicVisible" | "hotelCount">[] | undefined,
+): string | undefined {
+  if (!destinations || destinations.length === 0) return undefined;
+  const hotels = destinations.reduce((sum, { hotelCount }) => sum + hotelCount, 0);
+  const places = `${capitalised(countWord(destinations.length))} ${destinations.length === 1 ? "place" : "places"}`;
+  return `${places}, ${hotels} ${hotels === 1 ? "hotel" : "hotels"}. ${onWebsite(destinations)}.`;
 }
 
 /** The places whose name, region or state holds the words; every place while there are none. */

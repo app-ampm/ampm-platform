@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { isLiveHotelInfoRequestStatus, type HotelInfoRequestFullView } from "@ampm/core";
-import { Button, Row, type IconName } from "@ampm/ui";
+import { Button, Row, Stack } from "@ampm/ui";
 
 import { EditRequestSheet } from "./edit-request-sheet";
 import { ExtendSheet } from "./extend-sheet";
@@ -47,60 +47,66 @@ export function requestActionsFor(
   };
 }
 
-const BUTTONS: readonly {
-  readonly action: Exclude<Action, "revoke">;
-  readonly label: string;
-  readonly icon: IconName;
-}[] = [
-  { action: "reissue", label: "New link", icon: "refresh" },
-  { action: "extend", label: "More time", icon: "calendar" },
-  { action: "share", label: "Note how it went", icon: "share" },
-  { action: "edit", label: "Edit", icon: "edit" },
+const LABELS: readonly { readonly action: Action; readonly label: string }[] = [
+  { action: "extend", label: "More time" },
+  { action: "reissue", label: "New link" },
+  { action: "share", label: "Note how it went" },
+  { action: "edit", label: "Edit" },
+  { action: "revoke", label: "Stop it" },
 ];
 
-/** The buttons the form's state allows; Stop it steps back to an outline, never red. */
-function ActionButtons({
-  request,
-  allowed,
-  onOpen,
-}: {
-  readonly request: HotelInfoRequestFullView;
+interface ButtonsProps extends RequestActionsProps {
   readonly allowed: Record<Action, boolean>;
   readonly onOpen: (action: Action) => void;
-}) {
+}
+
+/**
+ * The actions the form's state allows: the one that moves it on as a button across the card (more time once the link
+ * has ended, else a reminder), the others as words under it.
+ */
+function ActionButtons({ request, isLead = false, allowed, onOpen }: ButtonsProps) {
+  const isExtendMain = request.isExpired && allowed.extend;
+  const others = LABELS.filter(
+    ({ action }) => allowed[action] && !(isExtendMain && action === "extend"),
+  );
+  // A form that is settled takes none of them.
+  if (others.length === 0 && !isExtendMain) return null;
   return (
-    <Row gap={2} wrap testID="request-actions">
-      {canRemind(request) ? <RemindButton request={request} /> : null}
-      {BUTTONS.filter(({ action }) => allowed[action]).map(({ action, label, icon }) => (
+    <Stack gap={2.5} testID="request-actions">
+      {isExtendMain ? (
         <Button
-          key={action}
-          variant="secondary"
-          size="sm"
-          icon={icon}
-          onPress={() => onOpen(action)}
-          testID={`request-${action}`}
+          variant={isLead ? "primary" : "secondary"}
+          fullWidth
+          onPress={() => onOpen("extend")}
+          testID="request-extend"
         >
-          {label}
-        </Button>
-      ))}
-      {allowed.revoke ? (
-        <Button
-          variant="destructive"
-          size="sm"
-          icon="x-circle"
-          onPress={() => onOpen("revoke")}
-          testID="request-revoke"
-        >
-          Stop it
+          Give it more time
         </Button>
       ) : null}
-    </Row>
+      {canRemind(request) ? <RemindButton request={request} /> : null}
+      <Row className="flex-wrap gap-x-5 gap-y-0">
+        {others.map(({ action, label }) => (
+          <Button
+            key={action}
+            variant="link"
+            size="sm"
+            onPress={() => onOpen(action)}
+            className="min-w-touch justify-start"
+            testID={`request-${action}`}
+          >
+            {label}
+          </Button>
+        ))}
+      </Row>
+    </Stack>
   );
 }
 
 export interface RequestActionsProps {
   /** The request in the full view: only a holder of `hotels.info_requests.update` gets it. */
   readonly request: HotelInfoRequestFullView;
+  /** They are what the page's ivory card is there for, so the first of them is its dark button. */
+  readonly isLead?: boolean | undefined;
 }
 
 /**
@@ -112,12 +118,17 @@ export interface RequestActionsProps {
  *
  *   {canUpdate && "events" in request ? <RequestActions request={request} /> : null}
  */
-export function RequestActions({ request }: RequestActionsProps) {
+export function RequestActions({ request, isLead }: RequestActionsProps) {
   const [action, setAction] = useState<Action | null>(null);
   const close = (): void => setAction(null);
   return (
     <>
-      <ActionButtons request={request} allowed={requestActionsFor(request)} onOpen={setAction} />
+      <ActionButtons
+        request={request}
+        isLead={isLead}
+        allowed={requestActionsFor(request)}
+        onOpen={setAction}
+      />
       <ReissueSheet open={action === "reissue"} request={request} onClose={close} />
       <ExtendSheet open={action === "extend"} request={request} onClose={close} />
       <RecordShareSheet open={action === "share"} requestId={request.id} onClose={close} />

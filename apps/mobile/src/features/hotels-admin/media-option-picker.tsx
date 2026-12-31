@@ -25,7 +25,7 @@ interface OptionChipProps {
   readonly testID: string | undefined;
 }
 
-/** One radio: a 44px pill, dark when chosen, the gold ring while it has keyboard focus. */
+/** One radio: a 44px pill, brown with a gold line once it is chosen, the gold ring while it has keyboard focus. */
 function OptionChip({ text, selected, onPress, testID }: OptionChipProps) {
   return (
     <Pressable
@@ -41,16 +41,17 @@ function OptionChip({ text, selected, onPress, testID }: OptionChipProps) {
     >
       <View
         className={cn(
-          "min-h-touch min-w-touch items-center justify-center rounded-full px-3 py-1.5",
-          selected ? "bg-primary" : "bg-track",
+          "min-h-touch min-w-touch items-center justify-center rounded-full border-1.5 px-4 py-1.5",
+          selected
+            ? "border-brand bg-highlight"
+            : "border-strong bg-transparent web:group-hover:bg-surface-inset",
           groupFocusRingStyles,
         )}
       >
         <Text
-          variant="bodySmall"
-          weight="bold"
-          className={selected ? "text-surface" : undefined}
+          variant="label"
           tone="primary"
+          className={selected ? "text-highlight-ink" : undefined}
         >
           {text}
         </Text>
@@ -69,7 +70,12 @@ interface PickerLabelProps {
 /** The group's label; a required group's asterisk is drawn only, never read as "star". */
 function PickerLabel({ label, name, required }: PickerLabelProps) {
   return (
-    <Text variant="label" tone="muted" {...(name === label ? {} : { accessibilityLabel: name })}>
+    <Text
+      variant="label"
+      tone="primary"
+      className="text-md"
+      {...(name === label ? {} : { accessibilityLabel: name })}
+    >
       {label}
       {required ? <Text aria-hidden>{" *"}</Text> : null}
     </Text>
@@ -78,7 +84,7 @@ function PickerLabel({ label, name, required }: PickerLabelProps) {
 
 /**
  * A small single-select of one of a short list (a photo's visibility or rights, a venue's type and
- * setting, a room's unit type): a labelled radio group of 44px chips, the chosen one dark. The
+ * setting, a room's unit type): a labelled radio group of 44px chips, the chosen one brown with a gold line. The
  * selected state is exposed with `aria-checked` so assistive tech reads it on the web workspace. An
  * error shows under the chips, as under an Input. A required group is marked as a required Input is: an
  * asterisk drawn for the eye, "…, required" on iOS and Android, `aria-required` on the web, where the

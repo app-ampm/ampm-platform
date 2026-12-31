@@ -1,14 +1,14 @@
 import type { HotelImportKind } from "@ampm/core";
-import { Button, Columns, FormArea, Row, Text, useLayoutAt } from "@ampm/ui";
+import { Button, FormArea, Row, Section, Stack, Text, useLayoutAt } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { PageColumns } from "@/components/page-columns";
 
 import { ImportColumnsHint } from "./hotel-import-columns-hint";
-import { ImportContentInput } from "./hotel-import-content-input";
+import { ImportContentInput, type ImportContentInputProps } from "./hotel-import-content-input";
 import { ImportKindPicker } from "./hotel-import-kind-picker";
 import type { HotelImportForm } from "./use-hotel-import-form";
 
-export interface ImportFormProps {
+export interface ImportFormProps extends Pick<ImportContentInputProps, "fileName" | "setFileName"> {
   readonly form: HotelImportForm;
   /** The kinds this staff member may import, in the picker's order. */
   readonly kinds: readonly HotelImportKind[];
@@ -21,12 +21,7 @@ export interface ImportFormProps {
 function ImportButtons({ form, onBackToResult }: Pick<ImportFormProps, "form" | "onBackToResult">) {
   return (
     <Row gap={2.5} align="center" wrap>
-      <Button
-        icon="list-checks"
-        loading={form.pending}
-        onPress={form.validate}
-        testID="hotel-import-validate"
-      >
+      <Button loading={form.pending} onPress={form.validate} testID="hotel-import-validate">
         Check the file
       </Button>
       {onBackToResult ? (
@@ -45,30 +40,37 @@ function ImportButtons({ form, onBackToResult }: Pick<ImportFormProps, "form" | 
  *
  *   <ImportForm form={form} kinds={kinds} kind={kind} />
  */
-export function ImportForm({ form, kinds, kind, onBackToResult }: ImportFormProps) {
+export function ImportForm({ form, kinds, kind, onBackToResult, ...file }: ImportFormProps) {
   const isDesktop = useLayoutAt("lg");
   return (
-    <Columns ratios={[1.5, 1]} gap={4.5} align="start" testID="hotel-import-split">
-      <Panel key="main" title="Your file" testID="hotel-import-main">
-        <ImportKindPicker
-          kinds={kinds}
-          value={kind}
-          onChange={form.changeKind}
-          disabled={form.pending}
-        />
-        <FormArea gap={3}>
-          <ImportContentInput
-            content={form.content}
-            setContent={form.setContent}
-            tall={isDesktop}
-          />
-          <ImportButtons form={form} onBackToResult={onBackToResult} />
-        </FormArea>
-        <Text tone="muted" className="text-md" testID="hotel-import-locked">
-          {form.notice ?? "Checking saves nothing. You see what it adds first."}
-        </Text>
-      </Panel>
-      <ImportColumnsHint key="side" kind={kind} />
-    </Columns>
+    <PageColumns
+      look="close"
+      testID="hotel-import-split"
+      main={
+        <Section title="Your file" testID="hotel-import-main">
+          <Stack gap={5}>
+            <ImportKindPicker
+              kinds={kinds}
+              value={kind}
+              onChange={form.changeKind}
+              disabled={form.pending}
+            />
+            <FormArea gap={5}>
+              <ImportContentInput
+                content={form.content}
+                setContent={form.setContent}
+                tall={isDesktop}
+                {...file}
+              />
+              <ImportButtons form={form} onBackToResult={onBackToResult} />
+            </FormArea>
+            <Text tone="muted" className="text-sm" testID="hotel-import-locked">
+              {form.notice ?? "Checking saves nothing. You see what it adds first."}
+            </Text>
+          </Stack>
+        </Section>
+      }
+      side={<ImportColumnsHint kind={kind} />}
+    />
   );
 }

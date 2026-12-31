@@ -77,7 +77,7 @@ function usePageItems(
     {
       testID: "hotel-destinations-link",
       icon: "map-pin",
-      title: "Destinations",
+      title: "Places",
       detail: "The places we have hotels in",
       ...linkTo("/hotels-admin/destinations"),
     },

@@ -1,210 +1,68 @@
-import { use, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { useHotelInfoRequests, type CursorListResult } from "@ampm/api-client";
+import { useHotelInfoRequests } from "@ampm/api-client";
 import type { HotelInfoRequestSummaryView } from "@ampm/core";
-import {
-  Button,
-  Columns,
-  DataTable,
-  EmptyState,
-  LoadMore,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Stack,
-  useLayoutAt,
-  type PressTarget,
-} from "@ampm/ui";
+import { Button, Screen, Stack, useLayoutAt, type PressTarget } from "@ampm/ui";
 
-import { useGapBesideTable } from "@/components/table-panel";
 import { TeamListHeader } from "@/components/team-list-header";
-import { useGoToSignIn } from "@/navigation/sign-in";
-import { TeamLookContext, useIsListed } from "@/navigation/team-look";
-import { usePageLink } from "@/navigation/use-page-link";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { TableCard, TableLoading } from "../hotels-admin/table-card";
 import { useDestinationPermissions } from "../hotels-admin/use-destination-permissions";
+import { RequestsBody, type Requests } from "./info-requests-body";
 import {
-  InfoRequestFilters,
   InfoRequestFilterSheet,
   isFiltered,
   NO_REQUEST_FILTERS,
+  quickViewOf,
   type InfoRequestFiltersProps,
   type RequestFilters,
 } from "./info-requests-filters";
-import { useRequestColumns } from "./info-requests-table.columns";
 import { RequestsChips, RequestsFiltersButton, RequestsTools } from "./info-requests-tools";
-import { requestRowSummary } from "./info-requests.format";
+import { infoRequestHotelName } from "./info-requests.format";
 import { InviteHotelSheet } from "./invite-hotel-sheet";
 import { RequestDetailSheet } from "./request-detail-sheet";
-import { RequestsPhoneList } from "./requests-phone-list";
-import { RequestSidePanel } from "./request-side-panel";
+import { firstToDo } from "./requests-list.format";
 import { hasSubmission } from "./review-moves";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
 
 type Request = HotelInfoRequestSummaryView;
-type Requests = CursorListResult<Request>;
-
-interface TableProps {
-  readonly requests: Requests;
-  /** The form shown beside the list, on a desktop. */
-  readonly chosen: Request | undefined;
-  /** What a row does: it opens a page, or acts here. */
-  readonly pressOf: (request: Request) => PressTarget;
-}
-
-/** The forms on the paper card, and their next-page footer. */
-function RequestsTable({ requests, chosen, pressOf }: TableProps) {
-  const columns = useRequestColumns();
-  const isNewLook = use(TeamLookContext) !== null;
-  const isWide = useLayoutAt("md");
-  return (
-    <Stack gap={4}>
-      {isNewLook && !isWide ? (
-        <RequestsPhoneList requests={requests.items} pressOf={pressOf} />
-      ) : (
-        <TableCard testID="requests-table">
-          <DataTable
-            columns={columns}
-            rows={requests.items}
-            keyExtractor={(request) => request.id}
-            rowLink={pressOf}
-            selectedKey={chosen?.id}
-            rowAccessibilityLabel={requestRowSummary}
-          />
-        </TableCard>
-      )}
-      <LoadMore
-        hasMore={requests.hasMore}
-        loading={requests.isLoadingMore}
-        failed={requests.loadMoreError}
-        onLoadMore={requests.loadMore}
-        testID="requests-load-more"
-      />
-    </Stack>
-  );
-}
-
-interface BodyProps {
-  readonly requests: Requests;
-  readonly filtered: boolean;
-  readonly pressOf: (request: Request) => PressTarget;
-  readonly onClearFilters: () => void;
-  readonly canUpdate: boolean;
-}
-
-/** The list, and on a desktop the chosen form beside it: the first one until another is pressed. */
-function LoadedRequests({
-  requests,
-  pressOf,
-  canUpdate,
-}: Omit<BodyProps, "filtered" | "onClearFilters">) {
-  const { isDesktop } = useWindowClass();
-  const gap = useGapBesideTable();
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  if (!isDesktop) return <RequestsTable requests={requests} chosen={undefined} pressOf={pressOf} />;
-  const chosen = requests.items.find(({ id }) => id === chosenId) ?? requests.items[0];
-  return (
-    <Columns ratios={[2, 1]} gap={gap} align="start" testID="requests-split">
-      <RequestsTable
-        key="list"
-        requests={requests}
-        chosen={chosen}
-        pressOf={({ id }) => ({ onPress: () => setChosenId(id) })}
-      />
-      {chosen ? <RequestSidePanel key={chosen.id} request={chosen} canUpdate={canUpdate} /> : null}
-    </Columns>
-  );
-}
-
-function RequestsBody({ requests, filtered, onClearFilters, ...loaded }: BodyProps) {
-  const goToSignIn = useGoToSignIn();
-  if (requests.isPending) return <TableLoading testID="requests-loading" />;
-  if (requests.isError) {
-    return (
-      <QueryErrorState
-        error={requests.error}
-        onRetry={requests.refetch}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to see the hotel forms" }}
-        notFound={{ title: "Your role can’t open the hotel forms", icon: "lock" }}
-      />
-    );
-  }
-  if (requests.items.length > 0) return <LoadedRequests requests={requests} {...loaded} />;
-  if (filtered) {
-    return (
-      <EmptyState
-        reason="noMatch"
-        title="No forms match"
-        action={{ label: "Show them all", onPress: onClearFilters }}
-        testID="requests-empty-filtered"
-      />
-    );
-  }
-  return (
-    <EmptyState
-      title="No forms yet"
-      description="Send one to a hotel, and it fills in its own details."
-      testID="requests-empty"
-    />
-  );
-}
-
-const TITLE = {
-  title: "Hotel forms",
-  subtitle:
-    "Hotels fill in their own details from a private link. You check before anything shows.",
-};
 
 interface HeaderProps extends InfoRequestFiltersProps {
   readonly onSend: (() => void) | undefined;
+  /** Nothing on the page waits, so sending a form is the thing to do: its button is the gold one. */
+  readonly isSendMain: boolean;
 }
 
-/** The top of the page in the team's new look; a phone has its filters there too. */
-function RequestsTop({ onSend, ...filters }: HeaderProps) {
+/** The page's name with Send a form, and what narrows the list: under the title on a phone, in a row at a desk. */
+function RequestsHeader({ onSend, isSendMain, ...filters }: HeaderProps) {
   const isWide = useLayoutAt("md");
-  return (
-    <Stack gap={4}>
-      <TeamListHeader
-        {...TITLE}
-        add={
-          onSend
-            ? {
-                label: "Send a form",
-                icon: "send",
-                press: { onPress: onSend },
-                testID: "requests-send",
-              }
-            : undefined
-        }
-        actions={isWide ? undefined : <RequestsFiltersButton {...filters} isPhone />}
-      />
-      {isWide ? null : <RequestsChips {...filters} />}
-    </Stack>
-  );
-}
-
-function RequestsHeader({ onSend }: Pick<HeaderProps, "onSend">) {
   const goBack = useBackTo("/hotels-admin");
   const isListed = useIsListed(useWindowClass().isRailExpanded);
+  const send = { label: "Send a form", testID: "requests-send" };
   return (
-    <ScreenHeader
-      {...TITLE}
-      // The full menu lists the hotels above this page, so only narrower windows need the way back.
-      onBack={isListed ? undefined : goBack}
-      backLabel="Back to hotels"
-      actions={
-        onSend ? (
-          <Button icon="send" onPress={onSend} testID="requests-send">
-            Send a form
-          </Button>
-        ) : undefined
-      }
-    />
+    <Stack gap={isWide ? 6 : 4}>
+      <TeamListHeader
+        title="Hotel forms"
+        subtitle="Hotels fill in their own details from a private link. You check before anything shows."
+        onBack={isListed ? undefined : goBack}
+        add={onSend && isSendMain ? { ...send, press: { onPress: onSend } } : undefined}
+        actions={
+          <>
+            {onSend && !isSendMain ? (
+              <Button variant="secondary" onPress={onSend} testID={send.testID}>
+                {send.label}
+              </Button>
+            ) : null}
+            {isWide ? null : <RequestsFiltersButton {...filters} isPhone />}
+          </>
+        }
+      />
+      {isWide ? <RequestsTools {...filters} /> : <RequestsChips {...filters} />}
+    </Stack>
   );
 }
 
@@ -216,6 +74,13 @@ function listQuery(filters: RequestFilters, canMakeTests: boolean) {
     ...(filters.chase ? { chase: filters.chase } : {}),
     ...(canMakeTests && filters.includeTests ? { includeTests: true } : {}),
   };
+}
+
+/** What the list holds: the quick view's own words, or that Filters picked it. */
+function listTitle(filters: RequestFilters): string {
+  if (!isFiltered(filters)) return "Every form";
+  const view = quickViewOf(filters);
+  return view === undefined || view.key === "all" ? "The forms you picked" : view.label;
 }
 
 /**
@@ -253,12 +118,16 @@ function SendForm({ open, onClose }: { readonly open: boolean; readonly onClose:
   );
 }
 
+/** Whether nothing in a list that is there waits for a reader who may act on it. */
+const isQuiet = (requests: Requests, canUpdate: boolean): boolean =>
+  !requests.isPending && !(canUpdate && firstToDo(requests.items));
+
 export interface InfoRequestsScreenProps {
   readonly tabBar?: ReactNode;
 }
 
 /**
- * Hotel forms (Admin-Forms, TW-99, D-188 §7): every form sent to a hotel, newest first, 50 a page, by quick
+ * Hotel forms (AChecks, TW-99, D-188 §7): every form sent to a hotel, newest first, 50 a page, by quick
  * view or by every filter in a sheet; the Super Admin may show the tests, left out by default. On a desktop
  * the chosen form stands beside the list with its actions; below that a row opens it. Send a form asks a
  * hotel that is not in the list yet. Readers of `hotels.info_requests.read`; gated server-side.
@@ -275,33 +144,28 @@ export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
   });
   const pressOf = useRequestPress(setOpened);
   const closeSheet = (): void => setSheet(null);
-  const isNewLook = use(TeamLookContext) !== null;
-  const isWide = useLayoutAt("md");
-  const onSend = canCreate ? () => setSheet("send") : undefined;
-  const narrowing = { filters, onChange: setFilters, onMore: () => setSheet("filters") };
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        isNewLook ? (
-          <RequestsTop onSend={onSend} {...narrowing} />
-        ) : (
-          <RequestsHeader onSend={onSend} />
-        )
+        <RequestsHeader
+          filters={filters}
+          onChange={setFilters}
+          onMore={() => setSheet("filters")}
+          onSend={canCreate ? () => setSheet("send") : undefined}
+          isSendMain={isQuiet(requests, canUpdate)}
+        />
       }
     >
-      <Stack gap={5}>
-        {isNewLook ? null : <InfoRequestFilters {...narrowing} />}
-        {isNewLook && isWide ? <RequestsTools {...narrowing} /> : null}
-        <RequestsBody
-          requests={requests}
-          filtered={isFiltered(filters)}
-          pressOf={pressOf}
-          onClearFilters={() => setFilters(NO_REQUEST_FILTERS)}
-          canUpdate={canUpdate}
-        />
-      </Stack>
+      <RequestsBody
+        requests={requests}
+        title={listTitle(filters)}
+        isFiltered={isFiltered(filters)}
+        pressOf={pressOf}
+        onClearFilters={() => setFilters(NO_REQUEST_FILTERS)}
+        canUpdate={canUpdate}
+      />
       <InfoRequestFilterSheet
         open={sheet === "filters"}
         filters={filters}
@@ -312,7 +176,7 @@ export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
       {canCreate ? <SendForm open={sheet === "send"} onClose={closeSheet} /> : null}
       <RequestDetailSheet
         requestId={opened?.id ?? null}
-        reference={opened?.reference ?? ""}
+        title={opened ? infoRequestHotelName(opened) : ""}
         canUpdate={canUpdate}
         onClose={() => setOpened(null)}
       />

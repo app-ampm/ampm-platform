@@ -17,7 +17,7 @@ export function FilePickerRow({ picked, label, onChoose, testID }: FilePickerRow
   const choose = useUnsavedField(picked, onChoose);
   return (
     <Stack gap={2}>
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="primary" className="text-md">
         File
       </Text>
       <Row gap={3} align="center" justify="between">
@@ -33,7 +33,6 @@ export function FilePickerRow({ picked, label, onChoose, testID }: FilePickerRow
         <Button
           variant="secondary"
           size="sm"
-          icon="upload"
           accessibilityLabel={picked ? "Change the chosen file" : "Choose a file"}
           onPress={choose}
           testID={`${testID}-choose`}

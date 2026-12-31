@@ -1,6 +1,6 @@
 import type * as ReactModule from "react";
 
-import type { VerificationView } from "@ampm/core";
+import type { RateCardView, VerificationView } from "@ampm/core";
 
 import { renderAsStaff } from "../../test/as-staff";
 import { act, fireEvent, screen, within } from "../../test/render";
@@ -47,14 +47,15 @@ async function resizeTo(width: number): Promise<void> {
 }
 
 interface Data {
+  readonly cards?: RateCardView[];
   readonly verifications?: VerificationView[];
 }
 
-async function renderRates({ verifications = [] }: Data = {}) {
+async function renderRates({ cards = [rateCardViewFixture()], verifications = [] }: Data = {}) {
   const fetchImpl = routedFetch({
     [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(hotelStaffDetailViewFixture()),
     "/hotels-admin/destinations": () => ok({ items: [destinationListItemFixture()] }),
-    [`/hotels-admin/hotels/${HOTEL_ID}/rate-cards`]: () => ok({ items: [rateCardViewFixture()] }),
+    [`/hotels-admin/hotels/${HOTEL_ID}/rate-cards`]: () => ok({ items: cards }),
     [`/hotels-admin/hotels/${HOTEL_ID}/verifications`]: () => ok({ items: verifications }),
     "/media": () => ok({ items: [], nextCursor: null }),
   });
@@ -73,29 +74,44 @@ describe("HotelRatesScreen from 1024 (Admin-Rates)", () => {
     const split = await screen.findByTestId("rates-split");
     expect(split.props.className).toContain("flex-row");
     expect(await within(split).findByTestId("rates-terms")).toBeOnTheScreen();
-    expect(within(split).getByText("Only the team sees these")).toBeOnTheScreen();
+    expect(within(split).getByText("Booking terms. Only the team sees this")).toBeOnTheScreen();
     expect(within(split).getByTestId("rates-verification")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
     await resizeTo(390);
     expect(screen.getByTestId("rates-split").props.className).toContain("flex-col");
   });
 
-  it("lists when and how the rates were checked, leaving out one with no date", async () => {
+  it("says when and how the season was checked, and when it goes old", async () => {
+    const check = verificationViewFixture({ nextDueAt: "2027-01-30T09:00:00.000Z" });
     await renderRates({
+      cards: [rateCardViewFixture({ status: "verified", verificationId: check.id })],
       verifications: [
         verificationViewFixture({ id: "018f0000-0000-7000-8000-0000000c1202", verifiedAt: null }),
-        verificationViewFixture(),
+        check,
       ],
     });
     const panel = await screen.findByTestId("rates-verification");
+    expect(await within(panel).findByText(/^Checked on 1 November/)).toBeOnTheScreen();
+    expect(within(panel).getByText("Phone")).toBeOnTheScreen();
+    expect(within(panel).getByText("30 January 2027")).toBeOnTheScreen();
+    // The only dated check is the season's own, so there are no others to list.
+    expect(within(panel).queryByText("Other checks")).toBeNull();
+    expect(screen.queryByTestId("rates-check-now")).toBeNull();
+  });
+
+  it("lists the other checks under the season's own", async () => {
+    await renderRates({ verifications: [verificationViewFixture()] });
+    const panel = await screen.findByTestId("rates-verification");
     expect(await within(panel).findByText("Checked by phone")).toBeOnTheScreen();
     expect(within(panel).getByText(/^1 Nov/)).toBeOnTheScreen();
-    expect(within(panel).getAllByText(/^Checked/)).toHaveLength(1);
   });
 
   it("says the rates are not checked yet when no check covers them", async () => {
     await renderRates({ verifications: [verificationViewFixture({ fieldGroup: "rooms" })] });
-    expect(await screen.findByText("These rates have not been checked yet.")).toBeOnTheScreen();
+    const panel = await screen.findByTestId("rates-verification");
+    expect(await within(panel).findByText("Not checked yet")).toBeOnTheScreen();
+    expect(within(panel).queryByText("Checks so far")).toBeNull();
+    expect(screen.getByTestId("rates-check-now")).toBeOnTheScreen();
   });
 
   it("keeps a season being written when the window crosses 1024, both ways", async () => {

@@ -1,7 +1,7 @@
 import type { StaffRole } from "@ampm/policy";
 import type { DestinationListItemView } from "@ampm/core";
 
-import { act, fireEvent, screen } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { DestinationsScreen } from "./destinations-screen";
 import {
@@ -87,20 +87,18 @@ describe("DestinationsScreen: the list", () => {
       <DestinationsScreen />,
       destinationsFetch([destinationListItemFixture({ region: "Mewar", hotelCount: 12 })]),
     );
-    // It opens the editor, and answers the pointer.
     expect(
       await screen.findByLabelText("Edit Udaipur, Mewar, Rajasthan, India, active, 12 hotels"),
-    ).toHaveProp("className", expect.stringContaining("web:hover:bg-primary/5"));
-    expect(screen.getByText("Mewar, Rajasthan, India")).toBeOnTheScreen();
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Mewar, Rajasthan")).toBeOnTheScreen();
     expect(screen.getByText("12 hotels")).toBeOnTheScreen();
     expect(screen.getByText("On the website")).toBeOnTheScreen();
-    expect(screen.getByText("1 destination")).toBeOnTheScreen();
-    expect(screen.getByText("All are on the website")).toBeOnTheScreen();
+    expect(screen.getByText("One place, 12 hotels. All are on the website.")).toBeOnTheScreen();
     // Only a place that is not active says its status.
     expect(screen.queryByText("Active")).toBeNull();
   });
 
-  it("shows eight places, then the rest when asked, and searches them all", async () => {
+  it("searches the places by their names", async () => {
     const items = Array.from({ length: 10 }, (_, index) =>
       destinationListItemFixture({
         id: `018f0000-0000-7000-8000-0000000d${1000 + index}`,
@@ -109,15 +107,13 @@ describe("DestinationsScreen: the list", () => {
     );
     await renderWithApi(<DestinationsScreen />, destinationsFetch(items));
     expect(await screen.findByText("Place 8")).toBeOnTheScreen();
-    expect(screen.queryByText("Place 9")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("destinations-search"), "place 10");
-    expect(await screen.findByText("Place 10")).toBeOnTheScreen();
-    expect(screen.queryByText("Place 8")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("Place 8")).toBeNull());
+    expect(screen.getByText("Place 10")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("destinations-search"), "nowhere");
     expect(await screen.findByTestId("destinations-none-match")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("destinations-search"), "");
-    await fireEvent.press(await screen.findByText("Show 2 more"));
-    expect(screen.getByText("Place 9")).toBeOnTheScreen();
+    expect(await screen.findByText("Place 9")).toBeOnTheScreen();
   });
 
   it("shows the error with a retry when the list fails to load", async () => {
@@ -132,7 +128,7 @@ describe("DestinationsScreen: the list", () => {
   it("goes back to where the person came from on a narrower window", async () => {
     mockWidth = 1000;
     await renderWithApi(<DestinationsScreen />, destinationsFetch([destinationListItemFixture()]));
-    await fireEvent.press(await screen.findByLabelText("Back to hotels"));
+    await fireEvent.press(await screen.findByLabelText("Back"));
     expect(mockBack).toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
@@ -141,7 +137,7 @@ describe("DestinationsScreen: the list", () => {
     mockCanGoBack = false;
     mockWidth = 1000;
     await renderWithApi(<DestinationsScreen />, destinationsFetch([destinationListItemFixture()]));
-    await fireEvent.press(await screen.findByLabelText("Back to hotels"));
+    await fireEvent.press(await screen.findByLabelText("Back"));
     expect(mockReplace).toHaveBeenCalledWith("/hotels-admin");
     expect(mockBack).not.toHaveBeenCalled();
   });
@@ -151,7 +147,7 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
   it("adds the first destination: a draft in India, with no web address when none is typed", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<DestinationsScreen />, destinationsFetch([], { sent }));
-    expect(await screen.findByText("No destinations yet")).toBeOnTheScreen();
+    expect(await screen.findByText("No places yet")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByText("Add a place"));
     await fireEvent.changeText(await screen.findByTestId("destination-name"), "Udaipur");
     await fireEvent.changeText(screen.getByTestId("destination-state"), "Rajasthan");
@@ -176,7 +172,7 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
     ]);
   });
 
-  it("edits a place from its card, never sending the web address", async () => {
+  it("edits a place from its row, never sending the web address", async () => {
     const sent: Sent[] = [];
     await renderWithApi(
       <DestinationsScreen />,
@@ -207,7 +203,7 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
     ]);
   });
 
-  it("puts a place on the website, or takes it off, from its card's switch", async () => {
+  it("puts a place on the website, or takes it off, from its row's switch", async () => {
     const sent: Sent[] = [];
     await renderWithApi(
       <DestinationsScreen />,
@@ -267,7 +263,7 @@ describe("DestinationsScreen: a role that only reads", () => {
 
   it("offers no first destination to a Sales Manager when there is none", async () => {
     await renderWithApi(<DestinationsScreen />, destinationsFetch([], { roles: ["SM"] }));
-    expect(await screen.findByText("No destinations yet")).toBeOnTheScreen();
+    expect(await screen.findByText("No places yet")).toBeOnTheScreen();
     await settle();
     expect(screen.queryByText("Add a place")).toBeNull();
   });

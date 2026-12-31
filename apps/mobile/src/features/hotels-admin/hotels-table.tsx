@@ -1,131 +1,98 @@
-import { use } from "react";
+import type { ReactNode } from "react";
 
-import { formatDay, type HotelStaffView } from "@ampm/core";
-import {
-  Card,
-  DataTable,
-  Icon,
-  ListItem,
-  Row,
-  Stack,
-  StatusChip,
-  Text,
-  useLayoutAt,
-  type DataTableColumn,
-  type PageLink,
-} from "@ampm/ui";
+import type { HotelStaffView } from "@ampm/core";
+import { DataTable, Stack, Text, useLayoutAt, type DataTableColumn, type PageLink } from "@ampm/ui";
 
-import { TeamLookContext } from "@/navigation/team-look";
+import { StatusMark } from "@/components/status-mark";
+import { TablePanel } from "@/components/table-panel";
 
-import { HotelNameCell, HotelThumb } from "./hotel-name-cell";
-import { hotelRowSummary, hotelStatusLabel, hotelStatusTone } from "./hotels-admin.format";
-import { checkedAgo, hotelUnderName } from "./hotels-list.format";
-import { TableCard } from "./table-card";
+import { hotelRowSummary, hotelStatusLabel } from "./hotels-admin.format";
+import { hotelChecked, hotelUnderName, type RatesStanding } from "./hotels-list.format";
 
 /** A hotel of the list with where it is, which the list itself names only by id. */
 export interface HotelRow {
   readonly hotel: HotelStaffView;
   readonly place: string | null;
+  readonly rates: RatesStanding;
 }
 
-/** Plain words in the team's new look, a chip before it. */
-function StatusCell({ hotel }: { readonly hotel: HotelStaffView }) {
-  const isPlain = use(TeamLookContext) !== null;
-  if (isPlain) return <Text>{hotelStatusLabel(hotel.status)}</Text>;
-  return (
-    <StatusChip
-      label={hotelStatusLabel(hotel.status)}
-      tone={hotelStatusTone(hotel.status)}
-      size="sm"
-    />
-  );
-}
-
-/** When anything about the hotel was last checked: how long ago, and the day. */
-function CheckedCell({ hotel }: { readonly hotel: HotelStaffView }) {
-  if (!hotel.lastVerifiedAt) return <Text tone="muted">Never</Text>;
+function Name({ name, under }: { readonly name: string; readonly under?: string | undefined }) {
   return (
     <Stack>
-      <Text weight="semibold">{checkedAgo(hotel.lastVerifiedAt, new Date())}</Text>
-      <Text tone="muted" className="text-sm tabular-nums">
-        {formatDay(hotel.lastVerifiedAt)}
+      <Text weight="semibold" tone="primary" className="text-md">
+        {name}
       </Text>
-    </Stack>
-  );
-}
-
-/** Whether the website shows the hotel, and whether a demo does; its Photos page has the switch. */
-function WebsiteCell({ hotel }: { readonly hotel: HotelStaffView }) {
-  return (
-    <Stack>
-      <Row gap={1.5}>
-        {hotel.publicShowcase ? <Icon name="check" size="sm" /> : null}
-        <Text weight={hotel.publicShowcase ? "bold" : "medium"}>
-          {hotel.publicShowcase ? "Shown" : "Not shown"}
-        </Text>
-      </Row>
-      {hotel.demoVisible ? (
+      {under ? (
         <Text tone="muted" className="text-sm">
-          In demos too
+          {under}
         </Text>
       ) : null}
     </Stack>
   );
 }
 
-// From 1024 every column has its own; the Hotel column takes the spare width.
+const cell = (words: ReactNode) => <Text className="text-md">{words}</Text>;
+
+/** Whether the website shows the hotel, and whether a demo does; its Photos page has the switch. */
+function websiteWords({ publicShowcase, demoVisible }: HotelStaffView): string {
+  if (publicShowcase) return demoVisible ? "Yes, and in demos" : "Yes";
+  return demoVisible ? "In demos only" : "No";
+}
+
+// The Hotel column takes the spare width.
 const COLUMNS: DataTableColumn<HotelRow>[] = [
   {
     key: "name",
     header: "Hotel",
-    width: 205,
+    width: 220,
     grow: true,
-    render: ({ hotel, place }) => <HotelNameCell name={hotel.name} place={place} />,
+    render: ({ hotel }) => <Name name={hotel.name} />,
   },
+  { key: "place", header: "Place", width: 140, render: ({ place }) => cell(place ?? "—") },
   {
     key: "rooms",
     header: "Rooms",
-    width: 100,
-    render: ({ hotel }) => <Text className="tabular-nums">{hotel.totalRooms ?? "—"}</Text>,
+    width: 90,
+    render: ({ hotel }) => cell(hotel.totalRooms ?? "—"),
   },
   {
     key: "lastVerified",
     header: "Last checked",
-    width: 165,
-    render: ({ hotel }) => <CheckedCell hotel={hotel} />,
+    width: 190,
+    render: ({ hotel, rates }) => <StatusMark {...hotelChecked(hotel, rates, new Date())} />,
   },
   {
     key: "public",
-    header: "On website",
-    width: 150,
-    render: ({ hotel }) => <WebsiteCell hotel={hotel} />,
+    header: "On the website",
+    width: 165,
+    render: ({ hotel }) => cell(websiteWords(hotel)),
   },
   {
     key: "status",
     header: "Status",
-    width: 130,
-    render: ({ hotel }) => <StatusCell hotel={hotel} />,
+    width: 120,
+    render: ({ hotel }) => (
+      <StatusMark
+        label={hotelStatusLabel(hotel.status)}
+        tone={hotel.status === "active" ? "success" : "neutral"}
+      />
+    ),
   },
 ];
 
-const TABLET_WIDTH: Readonly<Record<string, number>> = {
-  lastVerified: 120,
-  public: 115,
-  status: 105,
-};
-
-/** A tablet has room for four columns: the rooms join the place under the hotel's name, as on a phone. */
+/** A tablet has room for four columns: the place and the rooms stand under the hotel's name. */
 const TABLET_COLUMNS: DataTableColumn<HotelRow>[] = COLUMNS.filter(
-  ({ key }) => key !== "rooms",
+  ({ key }) => key !== "rooms" && key !== "place",
 ).map((column) =>
   column.key === "name"
     ? {
         ...column,
+        width: 180,
         render: ({ hotel, place }) => (
-          <HotelNameCell name={hotel.name} place={place} detail={hotelUnderName(hotel, place)} />
+          <Name name={hotel.name} under={hotelUnderName(hotel, place)} />
         ),
       }
-    : { ...column, width: TABLET_WIDTH[column.key] ?? column.width },
+    : column,
 );
 
 export interface HotelsTableProps {
@@ -133,52 +100,25 @@ export interface HotelsTableProps {
   readonly linkTo: (hotel: HotelStaffView) => PageLink;
 }
 
-/** The hotels on a phone: the picture, the name, where it is with its rooms, and the status. */
-function HotelRows({ rows, linkTo }: HotelsTableProps) {
-  return (
-    <Card tone="paper" padding="none" className="px-4.5 py-2" testID="hotels-table">
-      {rows.map(({ hotel, place }) => (
-        <ListItem
-          key={hotel.id}
-          tone="plain"
-          leading={<HotelThumb name={hotel.name} />}
-          title={hotel.name}
-          subtitle={hotelUnderName(hotel, place)}
-          meta={
-            hotel.lastVerifiedAt
-              ? `Checked ${checkedAgo(hotel.lastVerifiedAt, new Date()).toLowerCase()}`
-              : "Never checked"
-          }
-          trailing={hotel.status === "active" ? undefined : <StatusCell hotel={hotel} />}
-          {...linkTo(hotel)}
-          accessibilityLabel={hotelRowSummary(hotel)}
-          testID={`hotel-row-${hotel.id}`}
-        />
-      ))}
-    </Card>
-  );
-}
-
 /**
- * The hotels as a table on one paper card from 768 (Admin-Hotels), or rows on a phone: the hotel with its
- * place, its rooms, when it was last checked, whether the website shows it and its status. A row opens the
- * hotel's page.
+ * The hotels (AHotelsTeam): the name, the place, the rooms, when it was last checked with old rates in gold, whether the
+ * website shows it and its status. On a phone each is a block with the same facts under its name (AmHotelsTeam). A row
+ * opens the hotel's page.
  *
  *   <HotelsTable rows={rows} linkTo={linkTo} />
  */
 export function HotelsTable({ rows, linkTo }: HotelsTableProps) {
-  const isTable = useLayoutAt("md");
+  const isTablet = useLayoutAt("md");
   const isDesktop = useLayoutAt("lg");
-  if (!isTable) return <HotelRows rows={rows} linkTo={linkTo} />;
   return (
-    <TableCard testID="hotels-table">
+    <TablePanel testID="hotels-table">
       <DataTable
-        columns={isDesktop ? COLUMNS : TABLET_COLUMNS}
+        columns={isTablet && !isDesktop ? TABLET_COLUMNS : COLUMNS}
         rows={rows}
         keyExtractor={({ hotel }) => hotel.id}
         rowLink={({ hotel }) => linkTo(hotel)}
         rowAccessibilityLabel={({ hotel }) => hotelRowSummary(hotel)}
       />
-    </TableCard>
+    </TablePanel>
   );
 }

@@ -53,8 +53,7 @@ export function RequestsChips({ filters, onChange }: Omit<InfoRequestFiltersProp
 }
 
 /**
- * The row over the hotel forms at a desk, in the team's new look: which of them to show, and the sheet with every
- * filter.
+ * The row over the hotel forms at a desk: which of them to show, and the sheet with every filter.
  *
  *   <RequestsTools filters={filters} onChange={setFilters} onMore={() => setSheet("filters")} />
  */

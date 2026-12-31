@@ -68,3 +68,27 @@ export function hasSubmission(status: HotelInfoRequestStatus): boolean {
     status === "rejected"
   );
 }
+
+/**
+ * How far a form is on its way into the hotels: with the hotel, to read, being read, in the list, and past the last of
+ * them once it is there. Null for one that was turned down or stopped.
+ *
+ * @example
+ * reviewStep("in_review"); // 2
+ */
+export function reviewStep(status: HotelInfoRequestStatus): number | null {
+  switch (status) {
+    case "open":
+    case "changes_requested":
+      return 0;
+    case "submitted":
+      return 1;
+    case "in_review":
+      return 2;
+    case "merged":
+      return 4;
+    case "rejected":
+    case "revoked":
+      return null;
+  }
+}

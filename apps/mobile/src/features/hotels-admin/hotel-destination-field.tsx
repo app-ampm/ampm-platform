@@ -10,7 +10,7 @@ import { destinationOption } from "./hotels-admin.format";
 function DestinationSlot({ children }: { readonly children: ReactNode }) {
   return (
     <Stack gap={2}>
-      <Text variant="eyebrow" tone="muted">
+      <Text variant="label" tone="primary" className="text-md">
         Place
       </Text>
       {children}

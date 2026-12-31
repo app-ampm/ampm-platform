@@ -1,28 +1,42 @@
+import { View } from "react-native";
+
 import { useHotelInfoRequestFileLink } from "@ampm/api-client";
 import { HOTEL_FORM_FILE_COPY, type HotelInfoRequestSubmissionView } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Section, Stack, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 
-import { OpenLinkButton, type LinkMint } from "../hotels-admin/open-link-button";
+import { OpenLinkButton } from "../hotels-admin/open-link-button";
 import { fileFacts, fileGroupsOf, opensFileInBrowser } from "./review-files.format";
 
 type SubmissionFile = HotelInfoRequestSubmissionView["files"][number];
 
-/** One file: its name, caption and facts, whether it has left the form since, and Open or Download. */
-function FileRow({ file, link }: { readonly file: SubmissionFile; readonly link: LinkMint }) {
+interface FileRowProps {
+  readonly requestId: string;
+  readonly file: SubmissionFile;
+}
+
+/**
+ * One file: its name, caption and facts, whether it has left the form since, and Open or Download. It holds its own
+ * link, so only the pressed one shows it is busy.
+ */
+function FileRow({ requestId, file }: FileRowProps) {
+  const link = useHotelInfoRequestFileLink(requestId);
   return (
-    <Row gap={3} justify="between" align="center" wrap testID="review-file">
-      <Stack gap={1} className="min-w-0 flex-1">
-        <Text weight="extrabold">{file.name}</Text>
-        {file.caption ? <Text>{file.caption}</Text> : null}
-        <Text tone="muted" className="text-md">
+    <View
+      className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-subtle py-3"
+      testID="review-file"
+    >
+      <View className="min-w-36 flex-1 gap-0.5">
+        <Text weight="semibold" tone="primary">
+          {file.name}
+        </Text>
+        {file.caption ? <Text className="text-md">{file.caption}</Text> : null}
+        <Text tone="muted" className="text-sm">
           {fileFacts(file)}
         </Text>
-        {file.isRemoved ? (
-          <StatusChip label="They took this out later" tone="neutral" size="sm" />
-        ) : null}
-      </Stack>
+        {file.isRemoved ? <Text className="text-sm">They took this out later</Text> : null}
+      </View>
       <OpenLinkButton
         link={link}
         id={file.id}
@@ -30,20 +44,8 @@ function FileRow({ file, link }: { readonly file: SubmissionFile; readonly link:
         name={file.name}
         testID={`review-file-open-${file.id}`}
       />
-    </Row>
+    </View>
   );
-}
-
-/** A file's row holding its own link, so only the pressed one shows it is busy. */
-function FileRowWithLink({
-  requestId,
-  file,
-}: {
-  readonly requestId: string;
-  readonly file: SubmissionFile;
-}) {
-  const link = useHotelInfoRequestFileLink(requestId);
-  return <FileRow file={file} link={link} />;
 }
 
 export interface ReviewFilesProps {
@@ -63,17 +65,21 @@ export function ReviewFiles({ requestId, submission }: ReviewFilesProps) {
   const groups = fileGroupsOf(submission.files, submission.answers);
   if (groups.length === 0) return null;
   return (
-    <Panel title={HOTEL_FORM_FILE_COPY.filesHeading} testID="review-files">
-      <Stack gap={4}>
+    <Section title={HOTEL_FORM_FILE_COPY.filesHeading} testID="review-files">
+      <Stack gap={5}>
         {groups.map((group) => (
-          <Stack key={group.key} gap={3}>
-            <Text variant="subheading">{group.heading}</Text>
-            {group.files.map((file) => (
-              <FileRowWithLink key={file.id} requestId={requestId} file={file} />
-            ))}
+          <Stack key={group.key} gap={2.5}>
+            <Text variant="subheading" aria-level={3}>
+              {group.heading}
+            </Text>
+            <RowList>
+              {group.files.map((file) => (
+                <FileRow key={file.id} requestId={requestId} file={file} />
+              ))}
+            </RowList>
           </Stack>
         ))}
       </Stack>
-    </Panel>
+    </Section>
   );
 }

@@ -35,6 +35,8 @@ const IN_WORDS: Readonly<Record<string, string>> = {
 /** The team's pages whose way back names the page it goes to (AEnquiry, ALead, AClient). */
 const NAMED: Readonly<Record<string, string>> = {
   "enquiries/[id]/preview": "The request",
+  "hotels-admin/[hotelId]/preview": "The hotel",
+  "hotels-admin/requests/[requestId]": "Hotel forms",
   "leads/[id]": "Leads",
   "leads/accounts/[accountId]": "Clients",
   "leads/accounts/index": "Leads",

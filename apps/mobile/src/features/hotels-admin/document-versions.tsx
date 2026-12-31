@@ -28,7 +28,7 @@ function VersionRow({
           versionId={version.id}
           mimeType={version.mimeType}
           name={`version ${version.versionNumber} of ${documentTitle}`}
-          variant="ghost"
+          variant="link"
           testID={`document-version-${version.id}-open`}
         />
       }
@@ -55,9 +55,8 @@ export function DocumentVersions({ hotelId, document }: DocumentVersionsProps) {
     <Stack gap={2}>
       <Row justify="start">
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon={open ? "chevron-up" : "chevron-down"}
           aria-expanded={open}
           onPress={() => setOpen((shown) => !shown)}
           testID={`document-${document.id}-versions`}

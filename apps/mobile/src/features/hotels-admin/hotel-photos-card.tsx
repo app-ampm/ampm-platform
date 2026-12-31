@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useHotelMedia, useHotelReferences } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
-import { cn, Divider, Icon, Row, Skeleton, Text, Toggle } from "@ampm/ui";
+import { Icon, Row, Skeleton, Text, Toggle } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -14,30 +14,29 @@ import { useWebsiteSwitch } from "./use-website-switch";
 interface CheckLineProps {
   readonly text: string;
   readonly isDone: boolean;
-  readonly isFirst: boolean;
   readonly testID: string;
 }
 
-/** One thing on the list: a deep peacock tick once settled, a gold clock while it waits. */
-function CheckLine({ text, isDone, isFirst, testID }: CheckLineProps) {
+/** One thing on the list: behind a gold tick once settled, in gold behind the waiting mark while it is not. */
+function CheckLine({ text, isDone, testID }: CheckLineProps) {
   return (
-    <Row
-      gap={3}
-      className={cn("min-h-12.5 py-2", !isFirst && "border-t border-subtle")}
-      testID={testID}
-    >
-      <View
-        className={cn(
-          "h-7 w-7 shrink-0 items-center justify-center rounded-full",
-          isDone ? "on-peacock bg-surface" : "on-gold bg-surface",
-        )}
+    <View role="listitem">
+      <Row
+        gap={2.5}
+        align="center"
+        className="min-h-12 border-t border-subtle py-2.5"
+        testID={testID}
       >
-        <Icon name={isDone ? "check" : "clock"} size="xs" />
-      </View>
-      <Text weight="bold" className="flex-1">
-        {text}
-      </Text>
-    </Row>
+        <Icon name={isDone ? "check" : "alert-circle"} size="sm" tone="accent" />
+        <Text
+          weight={isDone ? "medium" : "semibold"}
+          tone={isDone ? "primary" : "accent"}
+          className="min-w-0 flex-1 text-md"
+        >
+          {text}
+        </Text>
+      </Row>
+    </View>
   );
 }
 
@@ -69,7 +68,7 @@ export interface HotelPhotosCardProps {
 }
 
 /**
- * What stands between a hotel's pictures and its clients (Admin-Hotel's "Photos and film"): its photos and
+ * What stands between a hotel's pictures and its clients ("Photos and film"): its photos and
  * videos, and its past weddings, each settled or still waiting for a yes (GP-20), then the switch that puts
  * the hotel on the website. The counts wait for the whole list, so they are never those of a first page.
  *
@@ -95,24 +94,18 @@ export function HotelPhotosCard({ hotelId, hotel, action }: HotelPhotosCardProps
         </Text>
       ) : null}
       {checks.length > 0 ? (
-        <View>
-          {checks.map((check, index) => (
+        <View role="list" className="border-b border-subtle">
+          {checks.map((check) => (
             <CheckLine
               key={check.key}
               text={check.text}
               isDone={check.isDone}
-              isFirst={index === 0}
               testID={`media-rights-${check.key}`}
             />
           ))}
         </View>
       ) : null}
-      {hotel ? (
-        <>
-          <Divider />
-          <WebsiteSwitch hotel={hotel} />
-        </>
-      ) : null}
+      {hotel ? <WebsiteSwitch hotel={hotel} /> : null}
       {action}
     </Panel>
   );

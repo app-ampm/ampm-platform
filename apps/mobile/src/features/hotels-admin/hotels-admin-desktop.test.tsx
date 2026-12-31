@@ -94,15 +94,15 @@ beforeEach(() => {
 });
 
 describe("HotelsListScreen across widths (Admin-Hotels)", () => {
-  it("shows the table's columns from 768, and rows on a phone", async () => {
+  it("shows the table's columns from 768, and a block for each hotel on a phone", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch);
     expect(await screen.findByText("Last checked")).toBeOnTheScreen();
-    expect(screen.getByText("2 November 2026")).toBeOnTheScreen();
-    expect(screen.getByText("On website")).toBeOnTheScreen();
-    expect(screen.getByText("Shown")).toBeOnTheScreen();
+    expect(screen.getByText(/^2 November/)).toBeOnTheScreen();
+    expect(screen.getByText("On the website")).toBeOnTheScreen();
+    expect(screen.getByText("Yes")).toBeOnTheScreen();
+    expect(screen.queryByTestId("data-table-stacked")).toBeNull();
     await resizeTo(390);
-    expect(screen.queryByText("Last checked")).toBeNull();
-    expect(screen.queryByText("On website")).toBeNull();
+    expect(screen.getByTestId("data-table-stacked")).toBeOnTheScreen();
     expect(screen.getByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
   });
 

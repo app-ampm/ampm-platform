@@ -41,9 +41,14 @@ describe("HotelImportScreen: checking a file", () => {
     await renderImport(importFetch(requests));
     await check();
     const summary = await screen.findByTestId("hotel-import-summary");
-    expect(within(summary).getByText("One row needs a look")).toBeOnTheScreen();
+    expect(within(summary).getByText("Two rows are ready")).toBeOnTheScreen();
     expect(
-      within(summary).getByText("2 are ready. Nothing is added until you say so."),
+      within(summary).getByText(
+        "Fix the other one in your spreadsheet, then check the file again. Nothing is added until you say so.",
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("hotel-import-figures")).getByText("With a problem"),
     ).toBeOnTheScreen();
     // The file goes up as it is, raw bytes on the kind's preview address, never wrapped in JSON.
     expect(requests).toEqual([
@@ -58,7 +63,6 @@ describe("HotelImportScreen: checking a file", () => {
     expect(screen.getByTestId("hotel-import-row-4")).toHaveTextContent(
       "New hoteldestinationSlug, name",
     );
-    expect(screen.getByText("Fix these")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-import-rejected-3")).toHaveTextContent(
       "destinationSlug: required",
     );
@@ -79,7 +83,7 @@ describe("HotelImportScreen: checking a file", () => {
     await check();
     expect(await screen.findByText("It also adds 1 new place.")).toBeOnTheScreen();
     expect(
-      screen.getByText("2 are ready. It also adds 1 new place. Nothing is added until you say so."),
+      screen.getByText(/It also adds 1 new place\. Nothing is added until you say so\.$/),
     ).toBeOnTheScreen();
   });
 
@@ -114,8 +118,10 @@ describe("HotelImportScreen: adding what was checked", () => {
     await screen.findByTestId("hotel-import-content");
     expect(screen.queryByTestId("hotel-import-run")).toBeNull();
     await check();
-    expect(await screen.findByText("Save the 2 ready ones")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-import-ttl")).toHaveTextContent("A check keeps for 24 hours.");
+    expect(await screen.findByText("Save 2 rows")).toBeOnTheScreen();
+    expect(screen.getByTestId("hotel-import-ttl")).toHaveTextContent(
+      "This check is good for 24 hours.",
+    );
     await fireEvent.press(screen.getByTestId("hotel-import-run"));
     expect(await screen.findByText("Hotels added")).toBeOnTheScreen();
     expect(screen.getByText("1 hotel added, 1 updated")).toBeOnTheScreen();

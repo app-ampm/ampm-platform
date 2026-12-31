@@ -24,7 +24,8 @@ export interface OpenLinkButtonProps {
   readonly inBrowser: boolean;
   /** What it opens, for a screen reader: "Banquet menu", "fact-sheet.pdf". */
   readonly name: string;
-  readonly variant?: "secondary" | "ghost" | undefined;
+  /** `link` for a row on the page, where it is one of several quiet ways on. */
+  readonly variant?: "secondary" | "ghost" | "link" | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -49,7 +50,7 @@ export function OpenLinkButton({
     <Button
       variant={variant}
       size="sm"
-      icon={inBrowser ? "external-link" : "download"}
+      icon={variant === "link" ? undefined : inBrowser ? "external-link" : "download"}
       loading={link.isPending}
       accessibilityLabel={`${label} ${name}`}
       onPress={open}

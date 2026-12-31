@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import type { HotelDocumentType, HotelDocumentView } from "@ampm/core";
-import { Button, Icon, Row, Text, type IconName } from "@ampm/ui";
+import { documentTypeLabel, type HotelDocumentView } from "@ampm/core";
+import { Button, Row, Text } from "@ampm/ui";
 
 import { DocumentVersions } from "./document-versions";
 import { documentMeta, isMenuType } from "./hotel-documents.format";
@@ -17,23 +17,6 @@ export interface DocumentRowProps {
   readonly onStartCard: (document: HotelDocumentView) => void;
 }
 
-const TYPE_ICON: Record<HotelDocumentType, IconName> = {
-  fact_sheet: "file",
-  menu: "utensils",
-  beverage_menu: "utensils",
-  floor_plan: "map",
-  other: "paperclip",
-};
-
-/** The document's kind as a small drawing at the row's start. */
-function TypeIcon({ type }: { readonly type: HotelDocumentType }) {
-  return (
-    <View className="h-11 w-11 shrink-0 items-center justify-center rounded bg-surface-inset">
-      <Icon name={TYPE_ICON[type]} />
-    </View>
-  );
-}
-
 /**
  * The document's actions: Open (or Download) for everyone who reads the files, Replace with the create and
  * update grants, on a menu "Start its rates" with the rate-card create grant, and Delete (every version
@@ -44,19 +27,19 @@ function DocumentActions(props: DocumentRowProps) {
   const { id, title } = document;
   const canStart = permissions.canStartFbCard && isMenuType(document.documentType);
   return (
-    <Row gap={1.5} wrap>
+    <Row align="center" wrap className="gap-x-5">
       <OpenDocumentButton
         hotelId={hotelId}
         versionId={id}
         mimeType={document.mimeType}
         name={title}
+        variant="link"
         testID={`document-${id}-open`}
       />
       {canStart ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="receipt"
           accessibilityLabel={`Start the rates from ${title}`}
           onPress={() => onStartCard(document)}
           testID={`document-${id}-start-card`}
@@ -66,9 +49,8 @@ function DocumentActions(props: DocumentRowProps) {
       ) : null}
       {permissions.canReplace ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="upload"
           accessibilityLabel={`Replace ${title}`}
           onPress={() => onReplace(document)}
           testID={`document-${id}-replace`}
@@ -78,48 +60,43 @@ function DocumentActions(props: DocumentRowProps) {
       ) : null}
       {permissions.canDelete ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="trash"
           accessibilityLabel={`Delete ${title}`}
           onPress={() => onDelete(document)}
           testID={`document-${id}-delete`}
-        />
+        >
+          Delete
+        </Button>
       ) : null}
     </Row>
   );
 }
 
 /**
- * One file of a hotel (Admin-Files): what kind it is, its title, its latest version's number, format, size
- * and day, its actions, and its earlier versions behind a toggle.
+ * One file of a hotel (Admin-Files), a ruled row on the page: what kind it is, its title, its latest version's number,
+ * format, size and day, its actions, and its earlier versions behind a toggle.
  *
  *   <DocumentRow hotelId={id} document={document} permissions={permissions} onReplace={replace} … />
  */
 export function DocumentRow(props: DocumentRowProps) {
   const { hotelId, document } = props;
   return (
-    <Row
-      gap={3.5}
-      align="start"
-      className="border-t border-subtle py-3.5"
+    <View
+      className="gap-1 border-t border-subtle py-4 md:flex-row md:gap-5"
       testID={`document-${document.id}`}
     >
-      <TypeIcon type={document.documentType} />
-      <View className="min-w-0 flex-1 gap-2">
-        <View className="gap-2 md:flex-row md:flex-wrap md:items-start md:gap-4">
-          <View className="min-w-0 md:min-w-56 md:flex-1">
-            <Text weight="extrabold" className="text-lg">
-              {document.title}
-            </Text>
-            <Text tone="muted" className="text-md">
-              {documentMeta(document)}
-            </Text>
-          </View>
-          <DocumentActions {...props} />
-        </View>
+      <Text tone="muted" className="text-sm md:w-32 md:shrink-0 md:pt-0.5">
+        {documentTypeLabel(document.documentType)}
+      </Text>
+      <View className="min-w-0 gap-1 md:flex-1">
+        <Text weight="semibold" tone="primary">
+          {document.title}
+        </Text>
+        <Text className="text-sm">{documentMeta(document)}</Text>
+        <DocumentActions {...props} />
         <DocumentVersions hotelId={hotelId} document={document} />
       </View>
-    </Row>
+    </View>
   );
 }

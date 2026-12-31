@@ -7,6 +7,12 @@ import { MoneyText, Text } from "@ampm/ui";
  *   <ClientPriceCell item={clientPriceFrom(items, { venueId: venue.id })} />
  */
 export function ClientPriceCell({ item }: { readonly item: RateItemView | null }) {
-  if (!item) return <Text tone="muted">On request</Text>;
-  return <MoneyText amount={clientAmount(item.amount.minor)} variant="body" weight="bold" />;
+  if (!item) {
+    return (
+      <Text tone="muted" className="text-md">
+        On request
+      </Text>
+    );
+  }
+  return <MoneyText amount={clientAmount(item.amount.minor)} className="text-md" />;
 }

@@ -2,7 +2,7 @@ import { Input } from "@ampm/ui";
 
 import { FieldPair } from "./field-pair";
 import { DestinationField } from "./hotel-destination-field";
-import { HotelFormCard } from "./hotel-form-card";
+import { HotelFormSection } from "./hotel-form-section";
 import { checkedField, textField, type ProfileFieldsProps } from "./hotel-profile.bindings";
 
 /** The longest name, brand, group or category the contract takes. */
@@ -58,7 +58,7 @@ export interface HotelIdentityFieldsProps extends ProfileFieldsProps {
 }
 
 /**
- * The hotel form's first card: its name and its place, the only two a new hotel needs, then its stars
+ * The hotel form's first part: its name and its place, the only two a new hotel needs, then its stars
  * and rooms, its brand and group, its own website, and the other names it goes by (INTERNAL: duplicate
  * hints and imports match on them; never shown to clients).
  *
@@ -67,7 +67,7 @@ export interface HotelIdentityFieldsProps extends ProfileFieldsProps {
 export function HotelIdentityFields({ onAddDestination, ...props }: HotelIdentityFieldsProps) {
   const { draft, patch, errors } = props;
   return (
-    <HotelFormCard title="The hotel" testID="hotel-identity">
+    <HotelFormSection title="The hotel" testID="hotel-identity">
       <Input
         label="Hotel name"
         required
@@ -99,6 +99,6 @@ export function HotelIdentityFields({ onAddDestination, ...props }: HotelIdentit
         multiline
         testID="hotel-name-variants"
       />
-    </HotelFormCard>
+    </HotelFormSection>
   );
 }

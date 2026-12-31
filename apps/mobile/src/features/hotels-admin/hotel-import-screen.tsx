@@ -2,18 +2,16 @@ import { useState, type ReactNode } from "react";
 
 import type { HotelImportKind, HotelImportResult } from "@ampm/core";
 import {
-  Button,
   EmptyState,
   QueryErrorState,
-  Row,
   Screen,
   ScreenHeader,
   Skeleton,
   Stack,
   Stepper,
-  Text,
 } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -21,8 +19,8 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ImportForm } from "./hotel-import-form";
 import { ImportResult } from "./hotel-import-result";
+import { ImportSide } from "./hotel-import-side";
 import { importStep, IMPORT_STEPS, importTitle } from "./hotel-import.format";
-import { PREVIEW_TTL_TEXT } from "./hotel-import.rules";
 import { useHotelImportForm, type HotelImportForm } from "./use-hotel-import-form";
 import { useImportKinds, type ImportKinds } from "./use-import-kinds";
 
@@ -32,8 +30,8 @@ function ImportUnavailable({ access }: { readonly access: ImportKinds }) {
   if (access.isPending) {
     return (
       <Stack gap={4.5} testID="hotel-import-loading">
-        <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-12 w-full rounded-md" />
+        <Skeleton className="h-80 w-full rounded-md" />
       </Stack>
     );
   }
@@ -62,43 +60,6 @@ function ImportUnavailable({ access }: { readonly access: ImportKinds }) {
   );
 }
 
-interface ResultViewProps {
-  readonly form: HotelImportForm;
-  readonly result: HotelImportResult;
-  readonly onChangeFile: () => void;
-}
-
-/** The last step: what the check found or the import saved, then the way back to the file. */
-function ResultView({ form, result, onChangeFile }: ResultViewProps) {
-  return (
-    <>
-      <ImportResult
-        result={result}
-        isStale={form.isStale}
-        pending={form.pending}
-        onImport={form.canImport ? form.runImport : undefined}
-      />
-      <Row gap={4} align="center" justify="between" wrap>
-        <Row gap={2.5} wrap>
-          <Button variant="secondary" onPress={form.startAgain} testID="hotel-import-restart">
-            Start again
-          </Button>
-          {result.dryRun ? (
-            <Button variant="night" onPress={onChangeFile} testID="hotel-import-change">
-              Change the file
-            </Button>
-          ) : null}
-        </Row>
-        {result.dryRun ? (
-          <Text tone="muted" className="text-md" testID="hotel-import-ttl">
-            {`${PREVIEW_TTL_TEXT}.`}
-          </Text>
-        ) : null}
-      </Row>
-    </>
-  );
-}
-
 /** The file while it is chosen or changed, with the last check under it; the result once there is one. */
 function ImportSteps({
   form,
@@ -111,30 +72,41 @@ function ImportSteps({
 }) {
   // The result the person went back to the file from; a new one opens again by itself.
   const [leftResult, setLeftResult] = useState<HotelImportResult | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const { result, isStale } = form;
-  const isEditing = result === null || result === leftResult;
-  return (
-    <Stack gap={5}>
-      <Stepper
-        orientation="inline"
-        steps={IMPORT_STEPS}
-        current={importStep({ hasFile: form.content.trim() !== "", result, isStale })}
-      />
-      {isEditing ? (
-        <>
-          <ImportForm
-            form={form}
-            kinds={kinds}
-            kind={kind}
-            onBackToResult={result && !isStale ? () => setLeftResult(null) : undefined}
+  const startAgain = (): void => {
+    setFileName(null);
+    form.startAgain();
+  };
+  if (result !== null && result !== leftResult) {
+    return (
+      <PageColumns
+        look="close"
+        main={<ImportResult result={result} isStale={isStale} />}
+        side={
+          <ImportSide
+            result={result}
+            fileName={fileName}
+            pending={form.pending}
+            onImport={form.canImport ? form.runImport : undefined}
+            onChangeFile={() => setLeftResult(result)}
+            onStartAgain={startAgain}
           />
-          {result && isStale ? (
-            <ImportResult result={result} isStale={isStale} pending={form.pending} />
-          ) : null}
-        </>
-      ) : (
-        <ResultView form={form} result={result} onChangeFile={() => setLeftResult(result)} />
-      )}
+        }
+      />
+    );
+  }
+  return (
+    <Stack gap={9}>
+      <ImportForm
+        form={form}
+        kinds={kinds}
+        kind={kind}
+        fileName={fileName}
+        setFileName={setFileName}
+        onBackToResult={result && !isStale ? () => setLeftResult(null) : undefined}
+      />
+      {result && isStale ? <ImportResult result={result} isStale /> : null}
     </Stack>
   );
 }
@@ -144,7 +116,7 @@ export interface HotelImportScreenProps {
 }
 
 /**
- * Bring in many hotels at once from a CSV (Admin-Import, TW-25, D-181; Hotel team and Super Admin): hotels,
+ * Bring in many hotels at once from a CSV (AImport, TW-25, D-181; Hotel team and Super Admin): hotels,
  * their rooms, their venues or their rates (into draft seasons, as hidden lines; D-184), whichever kinds
  * the staff member's grants allow. Choose a file or paste its rows, then **Check** it: that saves nothing
  * and says which rows are ready and which need a look, by row and column, as a list to download. **Add**
@@ -166,7 +138,7 @@ export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
       header={
         <ScreenHeader
           title={importTitle(form.kind)}
-          subtitle="Many at once, from a spreadsheet saved as CSV"
+          subtitle="Many at once, from a spreadsheet saved as CSV. You check it before anything is saved."
           // The full menu lists the hotels above this page, so only narrower windows need the way back.
           onBack={isListed ? undefined : back}
           backLabel="Back to hotels"
@@ -176,7 +148,18 @@ export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
       {form.kind === null ? (
         <ImportUnavailable access={access} />
       ) : (
-        <ImportSteps form={form} kinds={access.kinds} kind={form.kind} />
+        <Stack gap={6}>
+          <Stepper
+            orientation="inline"
+            steps={IMPORT_STEPS}
+            current={importStep({
+              hasFile: form.content.trim() !== "",
+              result: form.result,
+              isStale: form.isStale,
+            })}
+          />
+          <ImportSteps form={form} kinds={access.kinds} kind={form.kind} />
+        </Stack>
       )}
     </Screen>
   );

@@ -4,10 +4,10 @@ import { useDeleteHotelReference, useHotelReferences, useStaffHotel } from "@amp
 import type { WeddingReferenceView } from "@ampm/core";
 import {
   Button,
-  Columns,
   ConfirmSheet,
   QueryErrorState,
   Screen,
+  Section,
   Skeleton,
   Stack,
   Text,
@@ -15,7 +15,9 @@ import {
 } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { HotelRecordHeader } from "./hotel-record-header";
@@ -32,8 +34,8 @@ import { useReferencePermissions, type ReferencePermissions } from "./use-refere
 function ReferencesLoading() {
   return (
     <Stack gap={4.5} testID="references-loading">
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <Skeleton className="h-24 w-full rounded-2xl" />
+      <Skeleton className="h-40 w-full rounded-md" />
+      <Skeleton className="h-24 w-full rounded-md" />
     </Stack>
   );
 }
@@ -55,11 +57,11 @@ function ReferencesClientViewPanel({
     },
   ].flatMap(({ count, ...fact }) => (count > 0 ? [fact] : []));
   return (
-    <Panel title="What clients see" tone="night" testID="references-client-view">
-      <Text weight="bold" testID="references-shown">
+    <Panel title="What clients see" testID="references-client-view">
+      <Text weight="semibold" tone="primary" testID="references-shown">
         {shownSummary(view)}
       </Text>
-      {facts.length > 0 ? <FactRows items={facts} /> : null}
+      {facts.length > 0 ? <FactRows isNarrow items={facts} /> : null}
       <Text tone="muted" className="text-md">
         A past wedding shows on the hotel’s page only once the couple’s yes is on file and you
         choose to show it.
@@ -123,7 +125,7 @@ interface ReferencesListProps {
   readonly permissions: ReferencePermissions;
 }
 
-/** The weddings one under another, each its own part of the card. */
+/** The weddings one under another, ruled, straight on the page. */
 function ReferenceRows({
   hotelId,
   references,
@@ -143,7 +145,7 @@ function ReferenceRows({
       </Text>
     );
   }
-  return references.map((reference) => (
+  const rows = references.map((reference) => (
     <ReferenceRow
       key={reference.id}
       hotelId={hotelId}
@@ -154,20 +156,20 @@ function ReferenceRows({
       onDelete={() => onDelete(reference)}
     />
   ));
+  return <RowList>{rows}</RowList>;
 }
 
 /** The weddings the hotel has held, newest first, with their add, edit and remove. */
 function ReferencesList({ hotelId, references, permissions }: ReferencesListProps) {
   const m = useReferenceEditing(hotelId);
   return (
-    <Panel
+    <Section
       title={pastWeddingsHeading(references.length)}
       trailing={
         permissions.canCreate ? (
           <Button
-            variant="secondary"
+            variant="link"
             size="sm"
-            icon="plus"
             onPress={() => m.setEditing({ item: null })}
             testID="reference-section-add"
           >
@@ -196,7 +198,7 @@ function ReferencesList({ hotelId, references, permissions }: ReferencesListProp
         onClose={() => m.setDeleting(null)}
         onConfirm={m.confirmDelete}
       />
-    </Panel>
+    </Section>
   );
 }
 
@@ -219,15 +221,15 @@ function ReferencesBody({ hotelId }: { readonly hotelId: string }) {
     );
   }
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="references-split">
-      <ReferencesList
-        key="main"
-        hotelId={hotelId}
-        references={references.data}
-        permissions={permissions}
-      />
-      <ReferencesClientViewPanel key="side" references={references.data} />
-    </Columns>
+    <PageColumns
+      look="close"
+      ratio={1.9}
+      main={
+        <ReferencesList hotelId={hotelId} references={references.data} permissions={permissions} />
+      }
+      side={<ReferencesClientViewPanel references={references.data} />}
+      testID="references-split"
+    />
   );
 }
 

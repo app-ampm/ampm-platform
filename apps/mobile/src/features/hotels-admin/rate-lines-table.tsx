@@ -1,8 +1,9 @@
-import { View } from "react-native";
-
 import { clientAmount, ratePercentLabel, type RateItemView } from "@ampm/core";
-import { DataTable, MoneyText, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, MoneyText, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
 
+import { TablePanel } from "@/components/table-panel";
+
+import { HotelPartCell, managedColumns } from "./hotel-row-cells";
 import type { RateItemPlaces } from "./hotels-admin.format";
 import { internalRateText, rateLine, ratePer } from "./rate-lines.format";
 import { RowActions } from "./row-actions";
@@ -21,102 +22,94 @@ export interface RateLinesTableProps {
 
 /** What a client reads: the amount or the range in rupees, or the percentage. */
 function ClientPrice({ item }: { readonly item: RateItemView }) {
-  if (item.unit === "percent") return <Text weight="bold">{ratePercentLabel(item)}</Text>;
+  if (item.unit === "percent") {
+    return (
+      <Text weight="semibold" tone="primary" className="text-md">
+        {ratePercentLabel(item)}
+      </Text>
+    );
+  }
   return (
     <MoneyText
       amount={clientAmount(item.amount.minor)}
       amountMax={item.amountMax ? clientAmount(item.amountMax.minor) : null}
-      variant="body"
-      weight="bold"
+      className="text-md"
     />
   );
 }
 
-function WhatCell({
-  item,
-  places,
-}: { readonly item: RateItemView } & Pick<RateLinesTableProps, "places">) {
-  const { title, detail } = rateLine(item, places);
-  return (
-    <View testID={`rate-item-${item.id}`}>
-      <Text weight="bold" className="text-lg">
-        {title}
-      </Text>
-      {detail ? (
-        <Text tone="muted" className="text-md">
-          {detail}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
+const PER: DataTableColumn<RateItemView> = {
+  key: "per",
+  header: "For",
+  width: 88,
+  render: (item) => <Text className="text-md">{ratePer(item)}</Text>,
+};
 
-function rateColumns(props: RateLinesTableProps): DataTableColumn<RateItemView>[] {
+function rateColumns(
+  props: RateLinesTableProps,
+  isStacked: boolean,
+): DataTableColumn<RateItemView>[] {
   const { places, isInternal = false, onEdit, onDelete } = props;
-  const columns: DataTableColumn<RateItemView>[] = [
-    {
-      key: "what",
-      header: "What",
-      width: 160,
-      grow: true,
-      render: (item) => <WhatCell item={item} places={places} />,
+  const lead: DataTableColumn<RateItemView> = {
+    key: "what",
+    header: "Rate",
+    width: 160,
+    grow: true,
+    render: (item) => {
+      const { title, detail } = rateLine(item, places);
+      return <HotelPartCell name={title} detail={detail} testID={`rate-item-${item.id}`} />;
     },
-    { key: "per", header: "For", width: 108, render: (item) => <Text>{ratePer(item)}</Text> },
-    {
-      key: "price",
-      header: isInternal ? "Amount" : "Clients see",
-      width: isInternal ? 180 : 208,
-      align: "end",
-      render: (item) =>
-        isInternal ? (
-          <Text weight="bold" className="tabular-nums">
-            {internalRateText(item)}
-          </Text>
-        ) : (
-          <ClientPrice item={item} />
-        ),
-    },
-  ];
-  if (!onEdit && !onDelete) return columns;
-  return [
-    ...columns,
-    {
-      key: "actions",
-      header: "",
-      width: 112,
-      align: "end",
-      render: (item) => {
-        const { spoken } = rateLine(item, places);
-        return (
-          <RowActions
-            editLabel={`Edit ${spoken}`}
-            deleteLabel={`Remove ${spoken}`}
-            onEdit={onEdit ? () => onEdit(item) : undefined}
-            onDelete={onDelete ? () => onDelete(item) : undefined}
-            testID={`rate-item-${item.id}`}
-          />
-        );
-      },
-    },
-  ];
+  };
+  const price: DataTableColumn<RateItemView> = {
+    key: "price",
+    header: isInternal ? "Amount" : "Clients see",
+    width: isInternal ? 180 : 204,
+    align: isStacked ? "start" : "end",
+    render: (item) =>
+      isInternal ? (
+        <Text weight="semibold" tone="primary" className="text-md tabular-nums">
+          {internalRateText(item)}
+        </Text>
+      ) : (
+        <ClientPrice item={item} />
+      ),
+  };
+  const actions = (item: RateItemView) => {
+    const { spoken } = rateLine(item, places);
+    return (
+      <RowActions
+        editLabel={`Edit ${spoken}`}
+        deleteLabel={`Remove ${spoken}`}
+        onEdit={onEdit ? () => onEdit(item) : undefined}
+        onDelete={onDelete ? () => onDelete(item) : undefined}
+        testID={`rate-item-${item.id}`}
+      />
+    );
+  };
+  return managedColumns({
+    lead,
+    rest: [PER, price],
+    actions: onEdit || onDelete ? actions : null,
+    isStacked,
+  });
 }
 
 /**
- * The lines of one season (Admin-Rates): what each prices, what the price is for, what clients see, and
+ * The lines of one season (ARateCard): what each prices and includes, what the price is for, what clients see, and
  * Edit and Remove. The hotel's own published rates; AMPM's cost and margin are not recorded here.
  *
  *   <RateLinesTable items={shown} places={hotel} onEdit={edit} onDelete={remove} />
  */
 export function RateLinesTable(props: RateLinesTableProps) {
+  const isStacked = !useLayoutAt("md");
   return (
-    // The rows' own inset lines them up with the card's heading.
-    <View className="-mx-3">
+    <TablePanel>
       <DataTable
-        columns={rateColumns(props)}
+        columns={rateColumns(props, isStacked)}
         rows={props.items}
         keyExtractor={(item) => item.id}
         testID={props.testID}
       />
-    </View>
+    </TablePanel>
   );
 }

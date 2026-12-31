@@ -17,7 +17,7 @@ import {
 } from "./hotels-admin.test-utils";
 import { HotelsListScreen } from "./hotels-list-screen";
 
-/* The hotels in the team's new look (D-362): one row of tools at a desk, the oldest rates first on a phone. */
+/* The hotels (AHotelsTeam): the search, chips for how well each is kept, and one table at every width. */
 
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
@@ -124,10 +124,11 @@ describe("at a desk", () => {
   it("is a table with plain words for where each stands, and opens a hotel", async () => {
     await open(1440);
     const table = within(await screen.findByTestId("hotels-table"));
-    for (const words of ["Shown", "Not shown", "Active", "Draft"]) {
+    for (const words of ["Yes", "No", "Active", "Draft"]) {
       expect(table.getByText(words)).toBeOnTheScreen();
     }
-    expect(screen.queryByTestId("hotels-freshness")).toBeNull();
+    // The first has old rates; the second is a draft, whose rates nobody checks.
+    expect(await table.findByText(/^Old rates, 14 June/)).toBeOnTheScreen();
     await fireEvent.press(table.getByLabelText(/^The Desert Fort, draft/));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/details",
@@ -149,18 +150,17 @@ describe("at a desk", () => {
 
   it("keeps how well they are kept in the address, as Home's link does", async () => {
     await open(1440);
-    await press("hotels-filter-checks");
-    expect(
-      await screen.findByText(/Active hotels with a rate card past the age/),
-    ).toBeOnTheScreen();
-    await press("hotels-filter-checks-option-stale");
+    await press("hotels-freshness-stale");
     expect(mockSetParams).toHaveBeenCalledWith({ freshness: "stale" });
   });
 
-  it("asks nothing about the oldest rates, which the menu's own page has", async () => {
+  it("asks the checks for the rates alone, to say whose are old", async () => {
     const { asked } = await open(1440);
     await screen.findByTestId("hotels-table");
-    expect(asked.some(({ pathname }) => pathname.endsWith("/verification-queue"))).toBe(false);
+    const checks = asked.filter(({ pathname }) => pathname.endsWith("/verification-queue"));
+    expect(checks.map(({ search }) => search)).toEqual([
+      expect.stringContaining("fieldGroup=rates"),
+    ]);
   });
 
   it("offers Add hotel and Import to who may add hotels, and to no reader of them", async () => {
@@ -186,32 +186,25 @@ describe("at a desk", () => {
 });
 
 describe("on a phone", () => {
-  it("puts those whose rates turned old first, then every hotel", async () => {
+  it("is one block for each hotel, with old rates in words", async () => {
     await open(390);
-    const first = within(await screen.findByTestId("hotels-old-rates"));
-    expect(first.getByText("Rates from 14 June 2026")).toBeOnTheScreen();
-    // Its rates are still good for a while.
-    expect(first.queryByText("The Desert Fort")).toBeNull();
-    const all = within(screen.getByTestId("hotels-rows"));
-    expect(all.getByLabelText("The Lakeside Palace, active, on the website")).toBeOnTheScreen();
-    expect(all.getByText("Draft, never checked")).toBeOnTheScreen();
-    await press("hotels-old-rates-open");
-    expect(mockPush).toHaveBeenCalledWith("/hotels-admin/verifications");
+    const table = within(await screen.findByTestId("hotels-table"));
+    expect(table.getByTestId("data-table-stacked")).toBeOnTheScreen();
+    expect(await table.findByText(/^Old rates, 14 June/)).toBeOnTheScreen();
+    expect(table.getAllByText("Last checked")).toHaveLength(2);
   });
 
-  it("is one list while it is narrowed", async () => {
+  it("is narrowed by the same chips, on one line", async () => {
     await open(390);
-    await screen.findByTestId("hotels-old-rates");
-    await press("hotels-filter-status");
-    await press("hotels-filter-status-option-draft");
-    await waitFor(() => expect(screen.queryByTestId("hotels-old-rates")).toBeNull());
-    expect(await screen.findByTestId("hotels-rows")).toBeOnTheScreen();
+    await press("hotels-freshness-any_stale");
+    expect(mockSetParams).toHaveBeenCalledWith({ freshness: "any_stale" });
   });
 
-  it("still lists the hotels when the oldest rates cannot be read", async () => {
+  it("still lists the hotels when the old rates cannot be read", async () => {
     await open(390, undefined, () => failure("internal", 500));
-    expect(await screen.findByTestId("hotels-rows")).toBeOnTheScreen();
-    expect(screen.queryByTestId("hotels-old-rates")).toBeNull();
+    const table = within(await screen.findByTestId("hotels-table"));
+    expect(table.getByText("The Lakeside Palace")).toBeOnTheScreen();
+    expect(table.queryByText(/^Old rates/)).toBeNull();
   });
 
   it("has the spreadsheet under More, where a desk has a button", async () => {
@@ -223,7 +216,6 @@ describe("on a phone", () => {
 
   it("keeps the search when the window grows", async () => {
     const api = await open(390);
-    await press("hotels-search-toggle");
     await fireEvent.changeText(await screen.findByTestId("hotels-search"), "lake");
     await waitFor(() => expect(lastList(api)).toContain("q=lake"));
     await resizeTo(1440);

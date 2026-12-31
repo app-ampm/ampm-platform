@@ -9,7 +9,7 @@ import { importRules } from "./hotel-import.rules";
 import { useCsvDownload } from "./use-csv-download";
 
 /**
- * How a kind's file must read (TW-25), on the night card beside the form: its template to download (the
+ * How a kind's file must read (TW-25), on a panel beside the form: its template to download (the
  * header row alone, marked as UTF-8), its columns, and the rules of its cells one per line.
  *
  *   <ImportColumnsHint kind="venues" />
@@ -17,10 +17,9 @@ import { useCsvDownload } from "./use-csv-download";
 export function ImportColumnsHint({ kind }: { readonly kind: HotelImportKind }) {
   const download = useCsvDownload();
   return (
-    <Panel title="How the file must read" tone="night" testID="hotel-import-columns">
+    <Panel title="How the file must read" testID="hotel-import-columns">
       <Button
         variant="secondary"
-        size="sm"
         icon="download"
         onPress={() => download(importTemplateFile(kind), importTemplateCsv(kind))}
         className="self-start"
@@ -32,13 +31,13 @@ export function ImportColumnsHint({ kind }: { readonly kind: HotelImportKind }) 
         <Text variant="label" tone="muted">
           Its columns
         </Text>
-        <Text className="text-md" testID="hotel-import-columns-list">
+        <Text className="text-sm" testID="hotel-import-columns-list">
           {importColumnsHint(kind)}
         </Text>
       </Stack>
       <Stack gap={2} testID="hotel-import-rules">
         {importRules(kind).map((rule) => (
-          <Text key={rule} tone="muted" className="text-md">
+          <Text key={rule} tone="muted" className="text-sm">
             {rule}
           </Text>
         ))}

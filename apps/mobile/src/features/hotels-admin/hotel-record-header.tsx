@@ -3,9 +3,7 @@ import { useRouter } from "expo-router";
 
 import { useStaffAccess } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
-import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip, type PageLink } from "@ampm/ui";
-
-import { usePageLink } from "@/navigation/use-page-link";
+import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip } from "@ampm/ui";
 
 import {
   HOTEL_RECORD_PATHNAME,
@@ -15,6 +13,7 @@ import {
   type HotelRecordSection,
 } from "./hotel-record.format";
 import { hotelStatusLabel, hotelStatusTone } from "./hotels-admin.format";
+import { useHotelLinks } from "./use-hotel-links";
 import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 export interface HotelRecordHeaderProps {
@@ -23,26 +22,22 @@ export interface HotelRecordHeaderProps {
   readonly section: HotelRecordSection;
   /** The hotel once it has loaded; until then the header names no hotel and offers no edit. */
   readonly hotel: HotelStaffDetail | undefined;
-  /** The page's own gold action (the photos' Add a photo); Edit then steps back to an outline. */
+  /** A line of the page's own in place of where the hotel is and what it holds: the days its rates are for. */
+  readonly line?: string | undefined;
+  /** The page's own gold action (the photos' Add a photo). */
   readonly actions?: ReactNode;
 }
 
 /** Moves between the hotel's sections in place (replace, not push) and back to the hotels. */
 function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
   const router = useRouter();
-  const link = usePageLink();
-  const form = { pathname: "/hotels-admin/[hotelId]/edit", params: { hotelId } } as const;
+  const links = useHotelLinks(hotelId);
   return {
     openSection: (value: string): void => {
       const next = hotelRecordSection(value);
-      if (next && next !== section) {
-        router.replace({ pathname: HOTEL_RECORD_PATHNAME[next], params: { hotelId } });
-      }
+      if (next && next !== section) links.section(next).onPress();
     },
     back: (): void => router.dismissTo("/hotels-admin"),
-    preview: link({ pathname: "/hotels-admin/[hotelId]/preview", params: { hotelId } }),
-    // One form for each hotel: in a browser, one left half filled under other pages comes back with its words.
-    edit: { href: form, onPress: () => router.navigate(form, { dangerouslySingular: true }) },
   };
 }
 
@@ -54,35 +49,22 @@ function useRecordTabs(hotelId: string, section: HotelRecordSection) {
   }));
 }
 
-interface RecordActionsProps {
-  readonly edit: PageLink;
-  readonly preview: PageLink;
-  /** Whether the page has a gold action of its own. */
-  readonly isEditQuiet: boolean;
-}
-
-/** What a loaded hotel offers on every tab: the client's view of it (D-236), and Edit for who may save it. */
-function RecordActions({ edit, preview, isEditQuiet }: RecordActionsProps) {
+/**
+ * What a loaded hotel offers on every tab: the client's view of it (D-236), which its own page has on the ivory card
+ * instead, and Edit for who may save it.
+ */
+function RecordActions({ hotelId, section }: Pick<HotelRecordHeaderProps, "hotelId" | "section">) {
   const { canEditHotel } = useHotelRecordPermissions();
+  const { edit, preview } = useHotelLinks(hotelId);
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="eye"
-        {...preview}
-        testID="hotel-preview-as-client"
-      >
-        See what clients see
-      </Button>
+      {section === "details" ? null : (
+        <Button variant="link" size="sm" {...preview} testID="hotel-preview-as-client">
+          See what clients see
+        </Button>
+      )}
       {canEditHotel ? (
-        <Button
-          variant={isEditQuiet ? "secondary" : "primary"}
-          size="sm"
-          icon="edit"
-          {...edit}
-          testID="hotel-edit-profile"
-        >
+        <Button variant="secondary" {...edit} testID="hotel-edit-profile">
           Edit
         </Button>
       ) : null}
@@ -103,35 +85,30 @@ function StatusBadge({ hotel }: { readonly hotel: HotelStaffDetail }) {
 }
 
 /**
- * The top of a staff hotel page (Admin-Hotel), shared by its tabs: back to the hotels, the name with
+ * The top of a staff hotel page (AHotelEdit), shared by its tabs: back to the hotels, the name with
  * where it is and what it holds, See what clients see and Edit, then the tabs the person's grants open
  * (D-164: Photos only for a reader of photos; none at all for who reads only About). A tab replaces the page rather than stacking it, so back
  * always returns to the hotels. Edit opens the hotel's form on a page of its own.
  *
  *   <Screen header={<HotelRecordHeader hotelId={id} section="rates" hotel={hotel.data} />}>…</Screen>
  */
-export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRecordHeaderProps) {
+export function HotelRecordHeader(props: HotelRecordHeaderProps) {
+  const { hotelId, section, hotel, line, actions } = props;
   const navigation = useRecordNavigation(hotelId, section);
   const tabs = useRecordTabs(hotelId, section);
-  const recordActions = hotel ? (
-    <RecordActions
-      edit={navigation.edit}
-      preview={navigation.preview}
-      isEditQuiet={Boolean(actions)}
-    />
-  ) : null;
   return (
     <Stack gap={4}>
       <ScreenHeader
         title={hotel?.name ?? "Hotel"}
         badge={hotel && hotel.status !== "active" ? <StatusBadge hotel={hotel} /> : undefined}
-        subtitle={hotel ? hotelRecordFacts(hotel) : undefined}
+        subtitle={hotel ? (line ?? hotelRecordFacts(hotel)) : undefined}
         onBack={navigation.back}
-        backLabel="Back to hotels"
+        backLabel="Hotels"
         actions={
-          recordActions || actions ? (
+          // The page's own action keeps its place while the hotel loads, so a press on it is never lost.
+          hotel || actions ? (
             <>
-              {recordActions}
+              {hotel ? <RecordActions hotelId={hotelId} section={section} /> : null}
               {actions}
             </>
           ) : undefined

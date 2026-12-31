@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import type { HotelFormMode } from "@ampm/core";
-import { Callout, Skeleton } from "@ampm/ui";
+import { Callout, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { formModeNotice } from "./info-requests.format";
 
@@ -14,13 +14,14 @@ export interface FormModeNoticeProps {
 
 /**
  * What the hotel form's mode means for this request's link and its email, beside "Email it" (D-188 §6
- * and §7): off and test mode in gold, on in peacock. A mode that cannot be read says so, and the create
+ * and §7), as a quiet line: the sheet's one ivory card is for the link. A mode that cannot be read says so, and the create
  * answer still tells what became of the email.
  *
  *   <FormModeNotice mode={useHotelFormMode({ enabled: open })} isTest={draft.isTest} />
  */
 export function FormModeNotice({ mode, isTest }: FormModeNoticeProps) {
-  if (mode.isPending) return <Skeleton className="h-16 w-full" testID="form-mode-loading" />;
+  if (mode.isPending)
+    return <Skeleton className="h-16 w-full rounded-md" testID="form-mode-loading" />;
   if (mode.isError) {
     return (
       <Callout
@@ -35,8 +36,19 @@ export function FormModeNotice({ mode, isTest }: FormModeNoticeProps) {
   }
   const notice = formModeNotice(mode.data, isTest);
   return (
-    <Callout kind={notice.kind} title={notice.title} testID="form-mode">
-      {notice.description}
-    </Callout>
+    <Row gap={2.5} align="start" testID="form-mode">
+      <Icon
+        name={notice.kind === "success" ? "check" : "alert-circle"}
+        size="sm"
+        tone="accent"
+        className="mt-0.5"
+      />
+      <Stack gap={1} className="min-w-0 flex-1">
+        <Text weight="semibold" tone="primary">
+          {notice.title}
+        </Text>
+        <Text className="text-md">{notice.description}</Text>
+      </Stack>
+    </Row>
   );
 }

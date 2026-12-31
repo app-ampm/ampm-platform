@@ -48,8 +48,8 @@ function CopyFeedback({ copy }: { readonly copy: CopyOutcome }) {
   if (copy === "copied") {
     return (
       <Row gap={2} align="center">
-        <Icon name="check-circle" tone="primary" size="sm" />
-        <Text variant="bodySmall" accessibilityLiveRegion="polite" testID="issued-link-copied">
+        <Icon name="check" tone="accent" size="sm" />
+        <Text accessibilityLiveRegion="polite" className="text-md" testID="issued-link-copied">
           Link copied.
         </Text>
       </Row>
@@ -71,7 +71,7 @@ function CopyFeedback({ copy }: { readonly copy: CopyOutcome }) {
   return null;
 }
 
-/** Copy (the gold action where the browser can copy) and Share (where it has a share sheet). */
+/** Copy (the sheet's gold button where the browser can copy) and Share (where it has a share sheet). */
 function LinkActions({ handover }: { readonly handover: ReturnType<typeof useLinkHandover> }) {
   if (!copyText && !shareText) {
     return (
@@ -84,14 +84,13 @@ function LinkActions({ handover }: { readonly handover: ReturnType<typeof useLin
     <Stack gap={2}>
       <Row gap={2} wrap>
         {copyText ? (
-          <Button icon="copy" onPress={() => void handover.onCopy()} testID="issued-link-copy">
+          <Button onPress={() => void handover.onCopy()} testID="issued-link-copy">
             Copy link
           </Button>
         ) : null}
         {shareText ? (
           <Button
             variant={copyText ? "secondary" : "primary"}
-            icon="share"
             onPress={() => void handover.onShare()}
             testID="issued-link-share"
           >
@@ -109,7 +108,7 @@ function LinkFacts({ issued }: { readonly issued: HotelInfoRequestLinkIssued }) 
   const { request, link, email } = issued;
   return (
     <Stack gap={2}>
-      <Text variant="label">
+      <Text weight="semibold" tone="primary">
         {infoRequestHotelName(request)}, {request.reference}
       </Text>
       <View className="rounded bg-surface-inset px-3.5 py-3">
@@ -117,12 +116,12 @@ function LinkFacts({ issued }: { readonly issued: HotelInfoRequestLinkIssued }) 
           {link.url}
         </Text>
       </View>
-      <Text variant="bodySmall" tone="muted">
+      <Text tone="muted" className="text-md">
         It works until {formatDay(link.expiresAt)}
       </Text>
       <Text
-        variant="bodySmall"
         tone={email === "failed" ? "alert" : "body"}
+        className="text-md"
         testID="issued-link-email"
       >
         {emailOutcomeText(email, request)}
@@ -153,7 +152,7 @@ export function IssuedLink({ issued, canRecordShare }: IssuedLinkProps) {
   // region); the link itself is never read out.
   useAnnounce(announcementText(WARNING_TITLE, WARNING_TEXT), true, { web: true });
   return (
-    <Stack gap={4} testID="issued-link">
+    <Stack gap={5} testID="issued-link">
       <Callout
         kind="warning"
         title={WARNING_TITLE}

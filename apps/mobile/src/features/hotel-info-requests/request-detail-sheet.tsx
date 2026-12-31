@@ -19,14 +19,14 @@ function DetailBody({
   if (detail.isError) {
     return <QueryErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
   }
-  return <Skeleton className="h-40 w-full" testID="request-detail-loading" />;
+  return <Skeleton className="h-40 w-full rounded-md" testID="request-detail-loading" />;
 }
 
 export interface RequestDetailSheetProps {
   /** The request to show, or null while the sheet is shut. */
   readonly requestId: string | null;
-  /** The reference to title the sheet with while the request loads. */
-  readonly reference: string;
+  /** The hotel the form is for, which titles the sheet. */
+  readonly title: string;
   readonly canUpdate: boolean;
   readonly onClose: () => void;
 }
@@ -35,11 +35,11 @@ export interface RequestDetailSheetProps {
  * One request on a sheet, from TW-99 (D-188 §7): a new hotel's request has no hotel record to hold its
  * panel yet, so its facts, history and actions open here, in the reader's model.
  *
- *   <RequestDetailSheet requestId={opened?.id ?? null} reference={opened?.reference ?? ""} … />
+ *   <RequestDetailSheet requestId={opened?.id ?? null} title={hotelName} … />
  */
 export function RequestDetailSheet({
   requestId,
-  reference,
+  title,
   canUpdate,
   onClose,
 }: RequestDetailSheetProps) {
@@ -48,7 +48,7 @@ export function RequestDetailSheet({
     <Sheet
       open={requestId !== null}
       onClose={onClose}
-      title={reference || "Hotel form"}
+      title={title || "Hotel form"}
       size="full"
       testID="request-detail"
     >

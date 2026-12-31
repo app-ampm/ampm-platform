@@ -74,12 +74,12 @@ describe("HotelProfileScreen: what follows it", () => {
     const app = await open(HOTEL_PAGE);
     await press("Edit");
     await type("hotel-brand", "Example Collection");
-    await fireEvent.press(screen.getByLabelText("Back to the hotel"));
+    await fireEvent.press(screen.getByLabelText("The hotel"));
     expect(screen.getByText("Leave without saving?")).toBeOnTheScreen();
     await press("Stay here");
     expect(app.getPathname()).toBe(EDIT_PAGE);
     expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Example Collection");
-    await fireEvent.press(screen.getByLabelText("Back to the hotel"));
+    await fireEvent.press(screen.getByLabelText("The hotel"));
     await press("Leave it");
     expect(app.getPathname()).toBe(HOTEL_PAGE);
   });
@@ -88,7 +88,7 @@ describe("HotelProfileScreen: what follows it", () => {
     const app = await open(HOTEL_PAGE);
     await press("Edit");
     await screen.findByTestId("hotel-brand");
-    await fireEvent.press(screen.getByLabelText("Back to the hotel"));
+    await fireEvent.press(screen.getByLabelText("The hotel"));
     expect(app.getPathname()).toBe(HOTEL_PAGE);
   });
 });

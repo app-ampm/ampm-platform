@@ -1,43 +1,32 @@
-import { cn, Row, Stack, Text } from "@ampm/ui";
+import { View } from "react-native";
 
-import { MediaChips } from "./media-chips";
-import { MediaItemActions } from "./media-item-actions";
+import { Row } from "@ampm/ui";
+
 import { MediaThumb } from "./media-thumb";
-import { mediaName, type MediaItem } from "./media.format";
+import { MediaWords } from "./media-words";
+import type { MediaItem } from "./media.format";
 
 export interface MediaRowProps<Item extends MediaItem = MediaItem> {
   readonly media: Item;
   /** Both left out for someone who may only look. */
   readonly onEdit?: ((media: Item) => void) | undefined;
   readonly onDelete?: ((media: Item) => void) | undefined;
-  /** The first row of the card has no line above it. */
-  readonly isFirst?: boolean | undefined;
 }
 
-/** One photo or video on a phone: the picture, its name and chips, then edit and remove under them. */
-export function MediaRow<Item extends MediaItem>({
-  media,
-  onEdit,
-  onDelete,
-  isFirst = false,
-}: MediaRowProps<Item>) {
+/** One photo or video on a phone: the picture, and its words beside it. */
+export function MediaRow<Item extends MediaItem>(props: MediaRowProps<Item>) {
+  const { media } = props;
   return (
     <Row
-      gap={3}
+      gap={3.5}
       align="start"
-      className={cn("py-3", !isFirst && "border-t border-subtle")}
+      className="border-t border-subtle pb-1 pt-3.5"
       testID={`media-row-${media.id}`}
     >
       <MediaThumb media={media} size="row" />
-      <Stack gap={1.5} className="flex-1">
-        <Text weight="extrabold" className="text-lg" numberOfLines={2}>
-          {mediaName(media)}
-        </Text>
-        <MediaChips media={media} />
-        {onEdit && onDelete ? (
-          <MediaItemActions media={media} onEdit={onEdit} onDelete={onDelete} />
-        ) : null}
-      </Stack>
+      <View className="min-w-0 flex-1">
+        <MediaWords {...props} />
+      </View>
     </Row>
   );
 }

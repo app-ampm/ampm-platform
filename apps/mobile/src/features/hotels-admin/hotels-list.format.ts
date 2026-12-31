@@ -1,20 +1,16 @@
 import type { HotelInfoRequestsToReview } from "@ampm/api-client";
 import {
-  formatDay,
+  formatNearDay,
   type DestinationListItemView,
   type HotelStaffView,
   type StaffDashboard,
   type VerificationQueueItem,
 } from "@ampm/core";
 
-import { STATUS_LABELS } from "./hotel-catalogue-filters";
-
 /*
  * The hotels page's lines (Admin-Hotels). The catalogue's list says no total, so the title counts the
  * hotels filed under each destination. No fetching, no rules.
  */
-
-const MS_PER_DAY = 86_400_000;
 
 function counted(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
@@ -59,13 +55,6 @@ export function oldRatesTitle(count: number, maxAgeDays: number): string {
   return `${count} ${count === 1 ? "hotel has" : "hotels have"} rates older than ${maxAgeDays} days`;
 }
 
-/** How long ago something was checked, in days: "Today", "Yesterday", "145 days ago". */
-export function checkedAgo(iso: string, now: Date): string {
-  const days = Math.floor((now.getTime() - Date.parse(iso)) / MS_PER_DAY);
-  if (days <= 0) return "Today";
-  return days === 1 ? "Yesterday" : `${days} days ago`;
-}
-
 /** A hotel's rooms: "80 rooms", or null when the hotel has not given them. */
 export function roomsLabel(hotel: Pick<HotelStaffView, "totalRooms">): string | null {
   return hotel.totalRooms === null ? null : counted(hotel.totalRooms, "room", "rooms");
@@ -84,52 +73,69 @@ export function hotelUnderName(
   return [place, roomsLabel(hotel)].filter(Boolean).join(", ") || undefined;
 }
 
-/** How a hotel stands, on a phone: "Checked 3 days ago", or "Draft, never checked". */
-export function hotelStanding(
-  { status, lastVerifiedAt }: Pick<HotelStaffView, "status" | "lastVerifiedAt">,
-  now: Date,
-): string {
-  const checked = lastVerifiedAt
-    ? `Checked ${checkedAgo(lastVerifiedAt, now).toLowerCase()}`
-    : "Never checked";
-  if (status === "active") return checked;
-  return `${STATUS_LABELS[status]}, ${checked.toLowerCase()}`;
+/** How a hotel's rates stand: old since a day, good, or not known to this reader. */
+export type RatesStanding =
+  | { readonly kind: "old"; readonly verifiedAt: string | null | undefined }
+  | { readonly kind: "good" }
+  | { readonly kind: "unknown" };
+
+export type OldRates = (hotelId: string) => RatesStanding;
+
+/**
+ * How each hotel's rates stand, by the queue of checks. A hotel the queue does not name is good only once the whole
+ * queue is here, so a tick is never a guess.
+ *
+ *   oldRatesOf({ items: queue.items, isWhole: !queue.hasMore, isAllOld: false })(hotel.id);
+ */
+export function oldRatesOf(queue: {
+  readonly items: readonly VerificationQueueItem[];
+  readonly isWhole: boolean;
+  /** The list shows only hotels with old rates. */
+  readonly isAllOld: boolean;
+}): OldRates {
+  const old = new Map(
+    queue.items
+      .filter(({ fieldGroup, status }) => fieldGroup === "rates" && status === "stale")
+      .map(({ hotelId, verifiedAt }) => [hotelId, verifiedAt]),
+  );
+  return (hotelId) => {
+    if (old.has(hotelId) || queue.isAllOld) return { kind: "old", verifiedAt: old.get(hotelId) };
+    return { kind: queue.isWhole ? "good" : "unknown" };
+  };
 }
 
 /**
- * The line under the title in the team's new look: "In 14 destinations. 27 have rates older than 120 days. 3 hotel forms
- * to read."
+ * When a hotel was last checked, in its row (AHotelsTeam): "2 December" with a tick, "Old rates, 14 June" in gold once
+ * its rates are too old, "Not yet" in gold for one that was never checked.
  */
+export function hotelChecked(
+  { lastVerifiedAt }: Pick<HotelStaffView, "lastVerifiedAt">,
+  rates: RatesStanding,
+  now: Date,
+): { readonly label: string; readonly tone: "success" | "danger" | "neutral" } {
+  if (rates.kind === "old") {
+    if (rates.verifiedAt === undefined) return { label: "Old rates", tone: "danger" };
+    const day = rates.verifiedAt ? formatNearDay(rates.verifiedAt, now) : "never checked";
+    return { label: `Old rates, ${day}`, tone: "danger" };
+  }
+  if (!lastVerifiedAt) return { label: "Not yet", tone: "danger" };
+  return {
+    label: formatNearDay(lastVerifiedAt, now),
+    tone: rates.kind === "good" ? "success" : "neutral",
+  };
+}
+
+/** The line under the title: "48 hotels. 27 need fresh rates. 3 hotel forms to read." */
 export function hotelsNote(
   destinations: readonly DestinationListItemView[] | undefined,
   counts: StaffDashboard["hotels"] | undefined,
   toReview: HotelInfoRequestsToReview | undefined,
 ): string | undefined {
-  const places = (destinations ?? []).filter(({ hotelCount }) => hotelCount > 0).length;
   const old = counts?.staleRates ?? 0;
   const parts = [
-    places > 0 ? `In ${counted(places, "destination", "destinations")}` : null,
-    counts && old > 0
-      ? `${old} ${old === 1 ? "has" : "have"} rates older than ${counts.maxAgeDays} days`
-      : null,
+    destinations ? hotelsTitle(destinations) : null,
+    old > 0 ? `${old} ${old === 1 ? "needs" : "need"} fresh rates` : null,
     formsToRead(toReview),
   ].filter((part) => part !== null);
   return parts.length === 0 ? undefined : `${parts.join(". ")}.`;
-}
-
-/** How many hotels a phone's page puts first. */
-const OLDEST = 3;
-
-/** The hotels whose rates have turned old, the oldest first, as the queue lists them: the ones to start with. */
-export function oldestRates(
-  queue: readonly VerificationQueueItem[],
-): readonly VerificationQueueItem[] {
-  return queue
-    .filter(({ fieldGroup, status }) => fieldGroup === "rates" && status === "stale")
-    .slice(0, OLDEST);
-}
-
-/** "Rates from 14 Jun 2026", or that they were never checked. */
-export function oldRatesWords({ verifiedAt }: Pick<VerificationQueueItem, "verifiedAt">): string {
-  return verifiedAt ? `Rates from ${formatDay(verifiedAt)}` : "Rates never checked";
 }

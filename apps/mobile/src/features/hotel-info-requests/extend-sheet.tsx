@@ -73,7 +73,7 @@ export function ExtendSheet({ open, request, onClose }: ExtendSheetProps) {
       testID="extend"
     >
       <Stack gap={4}>
-        <Text variant="bodySmall" tone="body">
+        <Text>
           The link works until {formatDay(request.expiresAt)}
           {limit ? `, and can run to ${limit} at the latest.` : "."}
         </Text>
@@ -87,7 +87,7 @@ export function ExtendSheet({ open, request, onClose }: ExtendSheetProps) {
           testID="extend-days"
         />
         {state.preview.expiresAt ? (
-          <Text variant="bodySmall" testID="extend-preview">
+          <Text tone="primary" weight="semibold" testID="extend-preview">
             It will work until {formatDay(state.preview.expiresAt)}
           </Text>
         ) : null}

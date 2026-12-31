@@ -1,16 +1,14 @@
-import { useStaffHotel } from "@ampm/api-client";
-import {
-  listInWords,
-  type HotelContactView,
-  type HotelStaffDetail,
-  type VerificationQueueItem,
-} from "@ampm/core";
-import { Button, Card, Row, Text } from "@ampm/ui";
+import { useHotelRateCards, useStaffAccess, useStaffHotel } from "@ampm/api-client";
+import type { HotelContactView, HotelStaffDetail } from "@ampm/core";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
 import { ContactButtons } from "@/components/contact-buttons";
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
-import { checkedAgo } from "./hotels-list.format";
-import { waitingAtHotel } from "./verification-queue.format";
+import { askedRates } from "./queue-first-rates";
+import type { HotelToCheck } from "./verification-queue.format";
 
 /** Who to ring: the hotel's main contact, else the first with a phone; none for a role that sees none. */
 function personToRing(hotel: HotelStaffDetail | undefined): HotelContactView | undefined {
@@ -19,63 +17,66 @@ function personToRing(hotel: HotelStaffDetail | undefined): HotelContactView | u
   return reachable.find(({ isPrimary }) => isPrimary) ?? reachable[0];
 }
 
+function RingFirst({ person }: { readonly person: HotelContactView }) {
+  return (
+    <Stack gap={2.5}>
+      <Text weight="semibold">
+        {person.roleTitle ? `Ask ${person.name}, ${person.roleTitle}.` : `Ask ${person.name}.`}
+      </Text>
+      <Row gap={2} wrap>
+        <ContactButtons name={person.name} phone={person.phone} email={null} testID="queue-first" />
+      </Row>
+    </Stack>
+  );
+}
+
+/** What clients are shown today, to read out to the hotel. */
+function RatesNow({ hotelId }: { readonly hotelId: string }) {
+  const rates = askedRates(useHotelRateCards(hotelId).data ?? []);
+  return rates.length === 0 ? null : <FactRows isNarrow items={rates} testID="queue-first-rates" />;
+}
+
 export interface QueueFirstCardProps {
-  /** The row at the top of the queue. */
-  readonly first: VerificationQueueItem;
-  readonly items: readonly VerificationQueueItem[];
+  /** The hotel at the top of the list. */
+  readonly first: HotelToCheck;
   /** Opens the record sheet for that hotel. */
   readonly onCheck: () => void;
 }
 
 /**
- * The hotel to start with, on the page's one gold card (Admin-Checks' "Call Aravalli first"): what waits
- * there, when it was last checked, who to ring, and Mark as checked. For the roles that record checks.
+ * The hotel to start with, on the page's one ivory card (AChecks): who to ring, what clients are told of its rates
+ * today, and the two answers: still the same, or changed. For the roles that record checks.
  *
- *   <QueueFirstCard first={items[0]} items={items} onCheck={open} />
+ *   <QueueFirstCard first={hotels[0]} onCheck={open} />
  */
-export function QueueFirstCard({ first, items, onCheck }: QueueFirstCardProps) {
-  const hotel = useStaffHotel(first.hotelId);
-  const person = personToRing(hotel.data);
-  const waiting = listInWords(
-    waitingAtHotel(items, first.hotelId).map((name) => name.toLowerCase()),
-  );
+export function QueueFirstCard({ first, onCheck }: QueueFirstCardProps) {
+  const link = usePageLink();
+  const canReadRates = useStaffAccess().can("hotels.rate_cards_rate_items.read");
+  const person = personToRing(useStaffHotel(first.hotelId).data);
+  const isRates = first.groups.includes("rates") && canReadRates;
+  const params = { hotelId: first.hotelId };
   return (
-    <Card tone="gold" className="gap-3 rounded-3xl p-6" testID="queue-first">
-      <Text variant="heading" accessibilityRole="header">
-        {hotel.isSuccess && !person
-          ? `Start with ${first.hotelName}`
-          : `Call ${first.hotelName} first`}
-      </Text>
-      <Text>
-        {first.verifiedAt
-          ? `To check: ${waiting}. Last checked ${checkedAgo(first.verifiedAt, new Date()).toLowerCase()}.`
-          : `To check: ${waiting}.`}
-      </Text>
-      {person ? (
-        <>
-          <Text weight="bold">
-            {person.roleTitle ? `Ask ${person.name}, ${person.roleTitle}.` : `Ask ${person.name}.`}
-          </Text>
-          <Row gap={2} wrap>
-            <ContactButtons
-              name={person.name}
-              phone={person.phone}
-              email={null}
-              variants={["ink", "secondary"]}
-              testID="queue-first"
-            />
-          </Row>
-        </>
-      ) : null}
-      <Button
-        variant={person ? "secondary" : "ink"}
-        icon="check"
-        fullWidth
-        onPress={onCheck}
-        testID="queue-first-check"
-      >
-        Mark as checked
-      </Button>
-    </Card>
+    <Panel title={first.hotelName} tone="ivory" className="gap-4.5" testID="queue-first">
+      <Text>{first.waiting}</Text>
+      {isRates ? <RatesNow hotelId={first.hotelId} /> : null}
+      {person ? <RingFirst person={person} /> : null}
+      <Stack gap={2.5}>
+        <Button variant="ink" fullWidth onPress={onCheck} testID="queue-first-check">
+          Still the same, checked today
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
+          {...link(
+            isRates
+              ? { pathname: "/hotels-admin/[hotelId]/rates", params }
+              : { pathname: "/hotels-admin/[hotelId]", params },
+          )}
+          testID="queue-first-changed"
+        >
+          {isRates ? "The rates changed" : "Something changed"}
+        </Button>
+      </Stack>
+    </Panel>
   );
 }

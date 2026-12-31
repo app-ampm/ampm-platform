@@ -27,7 +27,8 @@ interface BodyProps {
 
 /** The hotel's request: loading, a failed load (offline included), none yet, or its card. */
 function PanelBody({ history, current, detail, canUpdate }: BodyProps) {
-  if (history.isPending) return <Skeleton className="h-24 w-full" testID="request-panel-loading" />;
+  if (history.isPending)
+    return <Skeleton className="h-24 w-full rounded-md" testID="request-panel-loading" />;
   if (history.isError) {
     return <QueryErrorState error={history.error} onRetry={history.refetch} />;
   }
@@ -76,13 +77,7 @@ export function HotelRequestPanel({ hotelId, hotel }: HotelRequestPanelProps) {
       title="Hotel form"
       trailing={
         canSend ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="send"
-            onPress={() => setSending(true)}
-            testID="request-send"
-          >
+          <Button variant="link" size="sm" onPress={() => setSending(true)} testID="request-send">
             Send a form
           </Button>
         ) : undefined
