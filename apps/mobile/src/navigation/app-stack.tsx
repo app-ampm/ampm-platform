@@ -1,10 +1,11 @@
 import { Stack, ThemeProvider, useIsFocused, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, type ReactNode } from "react";
+import { useWindowDimensions } from "react-native";
 
 import { useReadPagesAgain } from "@ampm/api-client";
 import { colors, surfaceScopes } from "@ampm/tokens";
-import { PageRefreshContext, useTheme } from "@ampm/ui";
+import { isPhoneWindow, PageRefreshContext, useTheme } from "@ampm/ui";
 
 import { AppChrome } from "./app-chrome";
 import { AppTabBar } from "./app-tab-bar";
@@ -51,6 +52,9 @@ function StackPage({ routeKey, path, children }: StackPageProps) {
  * page and moves with it (`PagesFrame`), and so do its sheets (`PageSheets`). A screen that throws while drawing shows `ScreenCrash` in its place, inside the stack,
  * so the navigator and the chrome survive it (expo-router 58's per-screen boundary, D-160). The team's light pages
  * have a light container, and the phone's clock in midnight while one is in front.
+ *
+ * On a phone the pages stand upright however it is held, and a tablet turns them (D-475). That is said here and not in
+ * `app.json`, so a film that fills the screen may still turn: the system asks whichever is in front.
  */
 export function AppStack() {
   const { resolved } = useTheme();
@@ -60,6 +64,7 @@ export function AppStack() {
   const surface = surfaceOf[windowGround];
   const theme = useMemo(() => navigationTheme(resolved, surface), [resolved, surface]);
   const motionOf = usePageMotion();
+  const orientation = isPhoneWindow(useWindowDimensions()) ? "portrait_up" : "default";
   return (
     <ThemeProvider value={theme}>
       <StatusBar style={windowGround === "day" ? "dark" : "light"} />
@@ -68,6 +73,7 @@ export function AppStack() {
           <Stack
             screenOptions={({ route }) => ({
               headerShown: false,
+              orientation,
               contentStyle: { backgroundColor: surfaceOf[groundAt(routePath(route.name))] },
               ...motionOf(route.key),
             })}

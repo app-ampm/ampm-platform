@@ -2,6 +2,8 @@ import { useWindowDimensions } from "react-native";
 
 import { breakpoints } from "@ampm/tokens";
 
+import { isPhoneWindow } from "./is-phone";
+
 /** `base` below 768 (phone), `md` and `lg` tablets and narrow windows, `xl` desktop (wireframes W-3). */
 export type Breakpoint = "base" | "md" | "lg" | "xl";
 
@@ -26,11 +28,13 @@ export function breakpointFor(width: number): Breakpoint {
 
 /**
  * The layout step for the current window, from the tokens' breakpoints. Native layouts branch on
- * this; the web adds `md:` and `lg:` classes on top (styling.md).
+ * this; the web adds `md:` and `lg:` classes on top (styling.md). A phone keeps its own layout in the apps,
+ * though turned sideways it is as wide as a tablet (D-475).
  */
 export function useBreakpoint(): BreakpointInfo {
-  const { width } = useWindowDimensions();
-  const breakpoint = breakpointFor(width);
+  const window = useWindowDimensions();
+  const { width } = window;
+  const breakpoint = isPhoneWindow(window) ? "base" : breakpointFor(width);
   return {
     breakpoint,
     width,
