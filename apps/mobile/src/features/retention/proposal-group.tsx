@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 import { useApproveRetention } from "@ampm/api-client";
-import type { RetentionPolicy, RetentionProposal } from "@ampm/core";
-import { Button, Checkbox, ConfirmSheet, Row, Stack, Text } from "@ampm/ui";
+import type { RetentionKind, RetentionPolicy, RetentionProposal } from "@ampm/core";
+import { Button, ConfirmSheet, Row, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
+import { CleanUpPart, TickRows, type TickRow } from "./clean-up-part";
 import { KeepLongerSheet } from "./keep-longer-sheet";
 import {
   BACKUP_WORDS,
@@ -17,7 +17,7 @@ import {
   proposalTitle,
   type ProposalGroupItems,
 } from "./proposals.format";
-import { useChoice, type Choice } from "./use-choice";
+import { useChoice } from "./use-choice";
 
 /** What is ticked, and which of the two questions about it is open. */
 function useAnswering({ items }: ProposalGroupItems) {
@@ -44,28 +44,12 @@ function useAnswering({ items }: ProposalGroupItems) {
 
 type Answering = ReturnType<typeof useAnswering>;
 
-function ProposalList({
-  open,
-  choice,
-}: {
-  readonly open: readonly RetentionProposal[];
-  readonly choice: Choice;
-}) {
-  return (
-    <Stack gap={2}>
-      {open.map((proposal) => (
-        <Checkbox
-          key={proposal.id}
-          checked={choice.has(proposal.id)}
-          onCheckedChange={(on) => choice.toggle(proposal.id, on)}
-          label={proposal.subject}
-          description={proposalLine(proposal)}
-          testID={`retention-proposal-${proposal.id}`}
-        />
-      ))}
-    </Stack>
-  );
-}
+const rowOf = (proposal: RetentionProposal): TickRow => ({
+  id: proposal.id,
+  label: proposal.subject,
+  line: proposalLine(proposal),
+  testID: `retention-proposal-${proposal.id}`,
+});
 
 function AnswerButtons({ kind, it }: { readonly kind: string; readonly it: Answering }) {
   const { length: count } = it.choice.live;
@@ -91,7 +75,7 @@ function AnswerButtons({ kind, it }: { readonly kind: string; readonly it: Answe
         Keep longer
       </Button>
       <Button
-        variant="ink"
+        variant="destructive"
         size="sm"
         disabled={count === 0}
         onPress={() => it.setAsks("clear")}
@@ -114,6 +98,24 @@ function Going({ items }: Pick<ProposalGroupItems, "items">) {
     ));
 }
 
+/** The second question: what goes, where it is still held, and that it can't be undone. */
+function ClearConfirm({ kind, it }: { readonly kind: RetentionKind; readonly it: Answering }) {
+  const { length: count } = it.choice.live;
+  return (
+    <ConfirmSheet
+      open={it.asks === "clear"}
+      onClose={it.close}
+      title={count === 1 ? "Delete this for good?" : `Delete these ${count} for good?`}
+      description={`${proposalEffect(kind)} ${BACKUP_WORDS} This can’t be undone. The history says who agreed.`}
+      confirmLabel="Delete for good"
+      destructive
+      loading={it.isClearing}
+      onConfirm={it.confirm}
+      testID={`retention-confirm-${kind}`}
+    />
+  );
+}
+
 export interface ProposalGroupProps {
   readonly group: ProposalGroupItems;
   readonly periods: RetentionPolicy;
@@ -121,37 +123,31 @@ export interface ProposalGroupProps {
 
 /**
  * One kind of what AMPM kept long enough (AC-15.8, AC-27.3, D-395): what a yes takes away, a box to tick for each wedding
- * or lead, and the two answers: they go for good, behind a second question, or they stay longer for a reason.
+ * or lead, and the two answers: they go for good, behind a second question, or they stay longer for a reason. Nothing
+ * here is the gold button: what waits is gold, not the way to delete it.
  *
  *   <ProposalGroup group={group} periods={periods} />
  */
 export function ProposalGroup({ group, periods }: ProposalGroupProps) {
   const it = useAnswering(group);
   const { kind } = group;
-  const { length: count } = it.choice.live;
   return (
     <>
-      <Panel title={proposalTitle(kind)} testID={`retention-group-${kind}`}>
-        <Text tone="muted">{proposalIntro(kind, periods)}</Text>
+      <CleanUpPart
+        title={proposalTitle(kind)}
+        intro={proposalIntro(kind, periods)}
+        toDecide={it.open.filter(({ kept }) => kept === null).length}
+        testID={`retention-group-${kind}`}
+      >
         <Going items={group.items} />
         {it.open.length > 0 ? (
           <>
-            <ProposalList open={it.open} choice={it.choice} />
+            <TickRows rows={it.open.map(rowOf)} choice={it.choice} />
             <AnswerButtons kind={kind} it={it} />
           </>
         ) : null}
-      </Panel>
-      <ConfirmSheet
-        open={it.asks === "clear"}
-        onClose={it.close}
-        title={count === 1 ? "Delete this for good?" : `Delete these ${count} for good?`}
-        description={`${proposalEffect(kind)} ${BACKUP_WORDS} This can’t be undone. The history says who agreed.`}
-        confirmLabel="Delete for good"
-        destructive
-        loading={it.isClearing}
-        onConfirm={it.confirm}
-        testID={`retention-confirm-${kind}`}
-      />
+      </CleanUpPart>
+      <ClearConfirm kind={kind} it={it} />
       <KeepLongerSheet
         kind={kind}
         ids={it.choice.live}

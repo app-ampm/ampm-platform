@@ -9,16 +9,12 @@ import {
  * The words the legal texts screen (D-242) puts on the privacy notice, the terms and the refund page.
  */
 
-/** The screen's three tabs, one per text, in the footer's order. */
-export const LEGAL_TABS = [
+/** The three texts, in the footer's order. */
+export const LEGAL_TEXTS = [
   { value: "privacy", label: "Privacy notice" },
   { value: "terms", label: "Terms" },
   { value: "refunds", label: "Refunds" },
 ] as const;
-
-export function isLegalTab(value: string): value is LegalDocumentKind {
-  return LEGAL_TABS.some((tab) => tab.value === value);
-}
 
 /** Each text's name inside a sentence: "Publish the privacy notice?". */
 export const LEGAL_KIND_NAME: Record<LegalDocumentKind, string> = {
@@ -67,6 +63,17 @@ export function unpublishedLine(kind: LegalDocumentKind): string {
   return kind === "refunds"
     ? "Nothing here yet. The website says that a plan can’t be refunded."
     : "Nothing here yet. The website says AMPM publishes this text before launch.";
+}
+
+/** The mark after a text's name in the list: that a draft of it waits, or that it is not on the website at all. */
+export function legalMark({ inForce, draft }: LegalTextVersions): {
+  readonly tone: "success" | "danger" | "neutral";
+  readonly label: string;
+} {
+  if (draft) return { tone: "neutral", label: "A draft waits" };
+  return inForce
+    ? { tone: "success", label: "On the website" }
+    : { tone: "danger", label: "Not written yet" };
 }
 
 /** What publishing does, said before the Super Admin confirms it. */

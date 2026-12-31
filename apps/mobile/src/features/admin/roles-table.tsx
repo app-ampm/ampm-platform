@@ -1,36 +1,30 @@
-import { use } from "react";
 import { View } from "react-native";
 
 import type { RoleView } from "@ampm/core";
 import {
   DataTable,
-  Icon,
   ListItem,
-  Row,
   Stack,
   Text,
-  useBreakpoint,
-  useIsClient,
+  useLayoutAt,
   type DataTableColumn,
+  type PageLink,
 } from "@ampm/ui";
 
-import { PhoneRow } from "@/components/phone-row";
 import { RowList } from "@/components/row-list";
-import { TeamLookContext } from "@/navigation/team-look";
+import { TablePanel } from "@/components/table-panel";
 
-import { RoleReachChip } from "./role-reach-chip";
 import { roleSummary, roleTypeLabel } from "./roles.format";
-import { REACH_LEGEND, ROLE_AREAS, reachInto, reachInWords } from "./roles.matrix";
-import { TableCard } from "./table-card";
+import { ROLE_AREAS, reachInto, reachInWords, reachWord, type RoleArea } from "./roles.matrix";
 
 function RoleCell({ role }: { readonly role: RoleView }) {
   return (
     <View>
-      <Text weight="bold" numberOfLines={2}>
+      <Text weight="semibold" tone="primary" className="text-md" numberOfLines={2}>
         {role.name}
       </Text>
       {role.isSystem ? null : (
-        <Text tone="muted" className="text-md">
+        <Text variant="bodySmall" tone="muted">
           {roleTypeLabel(role.isSystem)}
         </Text>
       )}
@@ -38,8 +32,31 @@ function RoleCell({ role }: { readonly role: RoleView }) {
   );
 }
 
-// One column for the role and eight for what people ask about: they need the width the open menu leaves
-// from 1280, so a narrower window reads each role in words instead.
+/** How far the role reaches, in a word: all of it stands out, and a dash is nothing at all. */
+function ReachCell({ role, area }: { readonly role: RoleView; readonly area: RoleArea }) {
+  const reach = reachInto(role.capabilities, area);
+  const word = reachWord(reach, area.isCost);
+  if (reach === "none") {
+    return (
+      <Text tone="muted" accessibilityLabel={word} className="text-md">
+        –
+      </Text>
+    );
+  }
+  const isWhole = reach === "all" || (area.isCost && reach === "read");
+  return (
+    <Text
+      weight={isWhole ? "semibold" : "medium"}
+      tone={isWhole ? "primary" : "body"}
+      className="text-md"
+    >
+      {word}
+    </Text>
+  );
+}
+
+// One column for the role and eight for what people ask about: they need the width the open menu leaves from 1280, so
+// a narrower window reads each role in words instead.
 const COLUMNS: DataTableColumn<RoleView>[] = [
   {
     key: "role",
@@ -51,51 +68,32 @@ const COLUMNS: DataTableColumn<RoleView>[] = [
   ...ROLE_AREAS.map((area) => ({
     key: area.key,
     header: area.label,
-    width: area.isCost ? 116 : 100,
-    render: (role: RoleView) => (
-      <RoleReachChip reach={reachInto(role.capabilities, area)} isCost={area.isCost} />
-    ),
+    width: area.isCost ? 104 : 96,
+    render: (role: RoleView) => <ReachCell role={role} area={area} />,
   })),
 ];
 
-/** What the chips mean, under the table. */
-function Legend() {
-  return (
-    <Row gap={5} wrap testID="roles-legend">
-      {REACH_LEGEND.map(({ reach, isCost, meaning }) => (
-        <Row key={meaning} gap={2}>
-          {/* The chip is the table's own, so it keeps the paper card's colours on the night page. */}
-          <View className="on-night">
-            <RoleReachChip reach={reach} isCost={isCost} />
-          </View>
-          <Text tone="muted" weight="semibold" className="text-md">
-            {meaning}
-          </Text>
-        </Row>
-      ))}
-    </Row>
-  );
-}
-
 export interface RolesTableProps {
   readonly roles: readonly RoleView[];
-  readonly onOpen: (role: RoleView) => void;
+  /** The page of one role. */
+  readonly linkTo: (role: RoleView) => PageLink;
 }
 
-/** The roles in words on the page, in the team's new look. */
-function RoleRows({ roles, onOpen }: RolesTableProps) {
+function RoleRows({ roles, linkTo }: RolesTableProps) {
   return (
     <View testID="roles-table">
       <RowList>
-        {roles.map((role, index) => (
-          <PhoneRow
+        {roles.map((role) => (
+          <ListItem
             key={role.id}
+            tone="plain"
             title={role.name}
-            detail={reachInWords(role)}
-            trailing={<Icon name="chevron-right" size="sm" tone="muted" />}
-            press={{ onPress: () => onOpen(role) }}
-            label={roleSummary(role)}
-            isFirst={index === 0}
+            titleLines={2}
+            subtitle={reachInWords(role)}
+            subtitleLines={4}
+            showChevron
+            {...linkTo(role)}
+            accessibilityLabel={roleSummary(role)}
             testID={`role-row-${role.roleKey}`}
           />
         ))}
@@ -105,47 +103,29 @@ function RoleRows({ roles, onOpen }: RolesTableProps) {
 }
 
 /**
- * Every role against the eight things people ask about, from 1280 (Admin-Roles); below it a row for each
- * role with the same answer in words. A row opens everything the role can do.
+ * Every role against the eight things people ask about, from 1280 (ASettings), read from the rights each role holds;
+ * below it a row for each role with the same answer in words. A row opens the role's page.
  *
- *   <RolesTable roles={roles} onOpen={openRole} />
+ *   <RolesTable roles={roles} linkTo={linkTo} />
  */
-export function RolesTable({ roles, onOpen }: RolesTableProps) {
-  const { atLeast } = useBreakpoint();
-  const isClient = useIsClient();
-  const isTable = isClient && atLeast("xl");
-  const isNewLook = use(TeamLookContext) !== null;
-  if (!isTable && isNewLook) return <RoleRows roles={roles} onOpen={onOpen} />;
-  if (!isTable) {
-    return (
-      <TableCard testID="roles-table">
-        {roles.map((role) => (
-          <ListItem
-            key={role.id}
-            tone="plain"
-            title={role.name}
-            subtitle={reachInWords(role)}
-            showChevron
-            onPress={() => onOpen(role)}
-            accessibilityLabel={roleSummary(role)}
-            className="px-2"
-          />
-        ))}
-      </TableCard>
-    );
-  }
+export function RolesTable({ roles, linkTo }: RolesTableProps) {
+  const isTable = useLayoutAt("xl");
+  if (!isTable) return <RoleRows roles={roles} linkTo={linkTo} />;
   return (
     <Stack gap={4.5}>
-      <TableCard testID="roles-table">
+      <TablePanel testID="roles-table">
         <DataTable
           columns={COLUMNS}
           rows={roles}
           keyExtractor={(role) => role.id}
-          onRowPress={onOpen}
+          rowLink={linkTo}
           rowAccessibilityLabel={roleSummary}
         />
-      </TableCard>
-      <Legend />
+      </TablePanel>
+      <Text tone="muted" className="text-md" testID="roles-legend">
+        “Theirs” means only the weddings a person is on. “Read” means they see it and can’t change
+        it.
+      </Text>
     </Stack>
   );
 }

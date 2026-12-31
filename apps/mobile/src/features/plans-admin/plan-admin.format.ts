@@ -15,12 +15,12 @@ import type { StatusTone } from "@ampm/ui";
 export const PLAN_MODULES: readonly EntitlementModule[] = entitlementModule.options;
 
 const STATUS: Record<PlanStatus, { label: string; tone: StatusTone }> = {
-  draft: { label: "Draft", tone: "info" },
+  draft: { label: "Draft", tone: "neutral" },
   active: { label: "On sale", tone: "success" },
   retired: { label: "Not sold now", tone: "neutral" },
 };
 
-/** The plan's status as its chip reads it: a word, never a colour alone. */
+/** The plan's status as its mark reads it: a word, never a colour alone. */
 export function planStatusChip(status: PlanStatus): { label: string; tone: StatusTone } {
   return STATUS[status];
 }
@@ -34,6 +34,22 @@ export function planPriceText(plan: Pick<PlanAdminView, "price">): string {
 export function planTermText(plan: Pick<PlanAdminView, "termDays">): string | null {
   if (plan.termDays === null) return null;
   return plan.termDays === 1 ? "1 day" : `${plan.termDays} days`;
+}
+
+/** The line under its name in the list: "₹50,000 for 30 days. 3 clients have it now". */
+export function planLine(
+  plan: Pick<PlanAdminView, "price" | "termDays" | "runningSubscriptions">,
+): string {
+  const term = planTermText(plan);
+  const count = plan.runningSubscriptions;
+  const holders =
+    count === 0 ? "" : `. ${planClientsText(count)} ${count === 1 ? "has" : "have"} it now`;
+  return `${planPriceText(plan)}${term ? ` for ${term}` : ""}${holders}`;
+}
+
+/** Who a new price is for, beside a plan that clients have now. */
+export function newPriceText(count: number): string {
+  return `${count === 1 ? "The 1 client who has it now keeps" : `The ${count} clients who have it now keep`} what they paid. Whoever renews pays the new price.`;
 }
 
 /** What happens at the end of it, in one line. */
@@ -68,10 +84,10 @@ export function planHoldersText(count: number): string {
     : `The ${count} clients on it keep it until it ends.`;
 }
 
-/** How many hotels a demo may hold ("Up to 3 places, with 1 hotel in each."). */
+/** How many hotels a demo may hold ("Up to 3 places, with 1 hotel in each"). */
 export function demoLimitsText(limits: HotelDemoSetView["limits"]): string {
   const places = limits.maxDestinations === 1 ? "1 place" : `${limits.maxDestinations} places`;
   const hotels =
     limits.maxHotelsPerDestination === 1 ? "1 hotel" : `${limits.maxHotelsPerDestination} hotels`;
-  return `Up to ${places}, with ${hotels} in each.`;
+  return `Up to ${places}, with ${hotels} in each`;
 }

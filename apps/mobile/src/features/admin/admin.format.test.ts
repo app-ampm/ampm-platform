@@ -4,7 +4,7 @@ import {
   inviteToast,
   lastHereLabel,
   peopleMatching,
-  peopleTitle,
+  peopleLine,
   refusalReason,
   roleName,
   roleSummary,
@@ -13,7 +13,6 @@ import {
   staffUserSummary,
   userStatusLabel,
   userStatusTone,
-  waitingTitle,
 } from "./admin.format";
 import { staffUserFixture } from "./admin.test-utils";
 
@@ -82,17 +81,19 @@ describe("admin.format", () => {
     const on = { mfaEnabled: true, status: "active" } as const;
     const missing = { mfaEnabled: false, status: "active" } as const;
     const off = { mfaEnabled: false, status: "disabled" } as const;
-    expect([on, missing, off].map(signInCodeLabel)).toEqual(["Yes", "Not set up", "No"]);
+    expect([on, missing, off].map(signInCodeLabel)).toEqual(["On", "Not set up", "Off"]);
     expect([on, missing, off].map(signInCodeTone)).toEqual(["success", "danger", "neutral"]);
   });
 
-  it("counts the people in the title only once they are all loaded", () => {
+  it("counts who can sign in only once they are all loaded", () => {
     const one = staffUserFixture();
-    expect(peopleTitle(undefined)).toBe("People");
-    expect(peopleTitle({ items: [], nextCursor: null })).toBe("People");
-    expect(peopleTitle({ items: [one], nextCursor: null })).toBe("One person");
-    expect(peopleTitle({ items: [one, one], nextCursor: null })).toBe("2 people");
-    expect(peopleTitle({ items: [one, one], nextCursor: one.id })).toBe("People");
+    const everyone = "Your team, and what each of them can open";
+    const off = staffUserFixture({ status: "disabled" });
+    expect(peopleLine(undefined)).toBe(everyone);
+    expect(peopleLine({ items: [], nextCursor: null })).toBe("Nobody can sign in yet");
+    expect(peopleLine({ items: [one, off], nextCursor: null })).toBe("One person can sign in");
+    expect(peopleLine({ items: [one, one], nextCursor: null })).toBe("2 people can sign in");
+    expect(peopleLine({ items: [one, one], nextCursor: one.id })).toBe(everyone);
   });
 
   it("finds people by part of a name or an email", () => {
@@ -101,11 +102,6 @@ describe("admin.format", () => {
     expect(peopleMatching([eva, imran], "  QURE ")).toEqual([imran]);
     expect(peopleMatching([eva, imran], "eva@")).toEqual([eva]);
     expect(peopleMatching([eva, imran], " ")).toEqual([eva, imran]);
-  });
-
-  it("titles whoever has not taken up their invite", () => {
-    expect(waitingTitle(1)).toBe("Waiting for one person");
-    expect(waitingTitle(3)).toBe("Waiting for three people");
   });
 
   it("summarises a user's roles and status for a screen reader", () => {

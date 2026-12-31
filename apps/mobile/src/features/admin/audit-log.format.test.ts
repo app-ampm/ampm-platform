@@ -63,6 +63,12 @@ describe("auditChanged", () => {
     ).toBe("Wedding date, city and 2 more");
   });
 
+  it("reads the names where a record kept no values", () => {
+    expect(auditChanged({ before: null, after: { changedFields: ["checkIn", "note"] } })).toBe(
+      "Check in and note",
+    );
+  });
+
   it("has nothing to say without both sides, or when they are the same", () => {
     expect(auditChanged({ before: null, after: { status: "b" } })).toBeNull();
     expect(auditChanged({ before: { a: 1 }, after: { a: 1 } })).toBeNull();

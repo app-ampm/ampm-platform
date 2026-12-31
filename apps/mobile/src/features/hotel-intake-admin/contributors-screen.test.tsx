@@ -149,8 +149,8 @@ describe("somebody whose session is over", () => {
   });
 });
 
-describe("the contributors on a phone in the team's new look (D-366)", () => {
-  it("has the search open from the start, and a short row for each person", async () => {
+describe("the contributors on a phone", () => {
+  it("have the search open from the start, and the same of each person, one under another", async () => {
     const me = withTeamLook({ roles: ["SA"] });
     await renderWithApi(
       <InNewLook me={me} window="phone">
@@ -160,9 +160,10 @@ describe("the contributors on a phone in the team's new look (D-366)", () => {
     );
     expect(screen.queryByTestId("contributors-search-toggle")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("contributors-search"), "As");
-    const row = await screen.findByTestId(`contributor-row-${CONTRIBUTOR_ID}`);
-    expect(within(row).getByText("On the form")).toBeOnTheScreen();
-    await fireEvent.press(row);
+    const table = within(await screen.findByTestId("contributors-table"));
+    expect(table.getByText("On the form")).toBeOnTheScreen();
+    expect(table.getByText("+919876543210")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`contributor-row-${CONTRIBUTOR_ID}`));
     expect(await screen.findByTestId("contributor-detail-content")).toBeOnTheScreen();
   });
 });

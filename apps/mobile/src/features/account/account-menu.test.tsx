@@ -4,10 +4,10 @@ import { setAccessToken } from "@/lib/session";
 import { withTeamLook } from "@/navigation/team-look.fixtures";
 
 import { ok, renderWithApi, routedFetch } from "../../test/api";
-import { fireEvent, screen, within } from "../../test/render";
+import { fireEvent, screen } from "../../test/render";
 import { COUNTS } from "../wedding-requests/wedding-requests.test-utils";
 import { AccountScreen } from "./account-screen";
-import { insideOf } from "./place-tiles";
+import { insideOf } from "./place-rows";
 import type * as RouterStub from "../portal/portal.test-router";
 
 // Variables named mock* may be read inside jest.mock.
@@ -38,10 +38,12 @@ async function renderMenu(me: MeResponse) {
   await screen.findByTestId("person");
 }
 
-const tiles = () =>
-  within(screen.getByTestId("menu-places"))
+/** The places among the Menu's rows, which the person's own pages follow. */
+const places = () =>
+  screen
     .getAllByRole("link")
-    .map((tile) => String(tile.props.accessibilityLabel).split(",")[0]);
+    .filter(({ props }) => String(props.testID).startsWith("menu-"))
+    .map((row) => String(row.props.accessibilityLabel).split(",")[0]);
 
 beforeEach(() => {
   setAccessToken("signed-in-token");
@@ -51,7 +53,7 @@ beforeEach(() => {
 describe("the phone's Menu", () => {
   it("has the places the tabs have no room for, and the platform's settings", async () => {
     await renderMenu(withTeamLook({ roles: ["SA"] }));
-    expect(tiles()).toEqual(["Hotels", "Vendors", "Money", "Settings"]);
+    expect(places()).toEqual(["Hotels", "Vendors", "Money", "Settings"]);
     await fireEvent.press(screen.getByTestId("menu-hotels"));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/hotels-admin");
     await fireEvent.press(screen.getByTestId("menu-settings"));
@@ -60,7 +62,7 @@ describe("the phone's Menu", () => {
 
   it("says what waits in a place", async () => {
     await renderMenu(withTeamLook({ roles: ["VC"] }));
-    expect(tiles()).toEqual(["Inbox", "Reports"]);
+    expect(places()).toEqual(["Inbox", "Reports"]);
     expect(
       await screen.findByLabelText(`Inbox, Chats and Families’ requests, ${COUNTS.forYou} waiting`),
     ).toBeOnTheScreen();
@@ -90,9 +92,9 @@ describe("the phone's Menu", () => {
     expect(screen.queryByTestId("weddings")).toBeNull();
   });
 
-  it("has no tiles for someone whose tabs hold every place", async () => {
+  it("has no places for someone whose tabs hold every place", async () => {
     await renderMenu(withTeamLook({ roles: ["CD"] }, { hasWeddings: false }));
-    expect(screen.queryByTestId("menu-places")).toBeNull();
+    expect(places()).toEqual([]);
     expect(screen.getByRole("link", { name: /^Notifications/ })).toBeOnTheScreen();
   });
 });

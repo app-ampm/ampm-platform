@@ -1,10 +1,4 @@
-import {
-  countWord,
-  isAppError,
-  type StaffUserPage,
-  type StaffUserView,
-  type UserStatus,
-} from "@ampm/core";
+import { isAppError, type StaffUserPage, type StaffUserView, type UserStatus } from "@ampm/core";
 import { STAFF_ROLES } from "@ampm/policy";
 import type { StatusTone } from "@ampm/ui";
 
@@ -96,8 +90,8 @@ export function lastHereLabel(lastLoginAt: string | null, now: Date): string {
 
 /** Whether they sign in with a code from their authenticator app, after the password. */
 export function signInCodeLabel(user: Pick<StaffUserView, "mfaEnabled" | "status">): string {
-  if (user.mfaEnabled) return "Yes";
-  return user.status === "disabled" ? "No" : "Not set up";
+  if (user.mfaEnabled) return "On";
+  return user.status === "disabled" ? "Off" : "Not set up";
 }
 
 /** Gold when it still has to be set up, and quiet for an account nobody can use. */
@@ -111,10 +105,12 @@ export function staffUserSummary(user: StaffUserView): string {
   return `${roleSummary(user)}, ${userStatusLabel(user)}`;
 }
 
-/** The page's title: "14 people" once every one of them is loaded, and "People" before that. */
-export function peopleTitle(page: StaffUserPage | undefined): string {
-  if (!page || page.nextCursor || page.items.length === 0) return "People";
-  return page.items.length === 1 ? "One person" : `${page.items.length} people`;
+/** The line under the page's name: "14 people can sign in" once all of them are loaded. */
+export function peopleLine(page: StaffUserPage | undefined): string {
+  if (!page || page.nextCursor) return "Your team, and what each of them can open";
+  const count = page.items.filter(({ status }) => status === "active").length;
+  if (count === 0) return "Nobody can sign in yet";
+  return count === 1 ? "One person can sign in" : `${count} people can sign in`;
 }
 
 /** The people whose name or email has these words in it; everyone for no words. */
@@ -125,9 +121,4 @@ export function peopleMatching(
   const wanted = words.trim().toLowerCase();
   if (!wanted) return users;
   return users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(wanted));
-}
-
-/** The heading over whoever still has to accept: "Waiting for one person", "Waiting for 12 people". */
-export function waitingTitle(count: number): string {
-  return `Waiting for ${countWord(count)} ${count === 1 ? "person" : "people"}`;
 }

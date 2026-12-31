@@ -155,6 +155,10 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Correction to a hotel form",
     when: "When a hotel asks to correct its form",
   },
+  "system.hotel_form_withdrawal": {
+    name: "Taken off a hotel form",
+    when: "When someone asks us to remove their details from a hotel form",
+  },
   "system.hotel_form_sms_cap": {
     name: "Hotel form text limit",
     when: "When the day’s limit of text messages is reached",

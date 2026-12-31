@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 
 import { useHotelIntakeRetentionCandidates, useRetentionProposals } from "@ampm/api-client";
 import type { HotelIntakeRetentionCandidates, RetentionProposals } from "@ampm/core";
-import { Callout, EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
 
+import { NotePanel } from "@/components/note-panel";
+import { PageColumns } from "@/components/page-columns";
 import { RowsLoading } from "@/features/admin/rows-loading";
 import { SettingsHeader } from "@/features/admin/settings-header";
-import { RetentionGroupCard } from "@/features/hotel-intake-admin/retention-group";
+import { RetentionGroupPart } from "@/features/hotel-intake-admin/retention-group";
 import { retentionGroups } from "@/features/hotel-intake-admin/retention.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -32,7 +34,7 @@ function CleanUps({ proposals: { items, periods, isMore }, forms }: CleanUpsProp
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={12}>
       {kept.map((group) => (
         <ProposalGroup key={group.kind} group={group} periods={periods} />
       ))}
@@ -40,7 +42,7 @@ function CleanUps({ proposals: { items, periods, isMore }, forms }: CleanUpsProp
         <Text tone="muted">There are more. They come up here once you have answered these.</Text>
       ) : null}
       {formGroups.map((group) => (
-        <RetentionGroupCard key={group.category} group={group} />
+        <RetentionGroupPart key={group.category} group={group} />
       ))}
     </Stack>
   );
@@ -75,7 +77,8 @@ export interface CleanUpsScreenProps {
 /**
  * The clean-ups, for a Super Admin (AC-15.8, AC-27.3, D-395; the hotel form's since D-201): what AMPM kept as long as it
  * said it would, by kind, with what would go. Nothing is deleted until someone says so here; the server looks at each
- * again and keeps what it did in the history.
+ * again and keeps what it did in the history. What waits stands on the page, each kind under its name; what is true of
+ * all of it is beside it, and first on a narrower page, since it is read before anything is answered.
  *
  *   <CleanUpsScreen tabBar={<AppTabBar />} />
  */
@@ -91,13 +94,20 @@ export function CleanUpsScreen({ tabBar }: CleanUpsScreenProps) {
         />
       }
     >
-      <Stack gap={4.5}>
-        <Callout kind="info" title="Nothing goes on its own">
-          Each one waits here for your yes. Before the first, a lawyer confirms how long the law
-          asks us to keep records.
-        </Callout>
-        <CleanUpsBody />
-      </Stack>
+      <PageColumns
+        look="close"
+        at="xl"
+        ratio={1.7}
+        isSideFirst
+        main={<CleanUpsBody />}
+        side={
+          <NotePanel
+            icon="shield-check"
+            title="Nothing goes on its own"
+            text="Each one waits here for your yes. Before the first, a lawyer confirms how long the law asks us to keep records."
+          />
+        }
+      />
     </Screen>
   );
 }

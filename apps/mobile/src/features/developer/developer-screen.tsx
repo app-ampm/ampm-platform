@@ -43,7 +43,7 @@ export function DeveloperScreen({ tabBar }: DeveloperScreenProps) {
         />
       }
     >
-      <Stack gap={4.5}>
+      <Stack gap={6}>
         <Row>
           <SegmentedControl
             accessibilityLabel="Updates, keys or failures"

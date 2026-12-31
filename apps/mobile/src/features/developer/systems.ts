@@ -51,9 +51,9 @@ export interface Standing {
   readonly icon?: null;
 }
 
-const NOT_KNOWN: Standing = { label: "Not known yet", tone: "neutral", icon: null };
+const NOT_KNOWN: Standing = { label: "Not known yet", tone: "neutral" };
 /** It was known once: the server told, and then went silent. */
-const NOT_KNOWN_NOW: Standing = { label: "Not known now", tone: "neutral", icon: null };
+const NOT_KNOWN_NOW: Standing = { label: "Not known now", tone: "neutral" };
 
 const unknownOf = ({ report }: UpdatesBoard): Standing => (report ? NOT_KNOWN_NOW : NOT_KNOWN);
 
@@ -77,7 +77,7 @@ function liveStanding(board: UpdatesBoard): Standing {
 const PHONES_SAY: Readonly<Record<Exclude<PhoneApps["state"], "known">, Standing>> = {
   no_key: { label: "Needs a key", tone: "danger" },
   key_refused: { label: "Needs a new key", tone: "danger" },
-  no_answer: { label: "No answer", tone: "neutral", icon: null },
+  no_answer: { label: "No answer", tone: "neutral" },
 };
 
 function phonesStanding({ board, phones }: Known): Standing {
@@ -86,7 +86,7 @@ function phonesStanding({ board, phones }: Known): Standing {
   const isMaking = phones.apps.some(({ making }) => making === "yes");
   if (isMaking) return { label: "Being made", tone: "warning" };
   const made = phones.apps.filter(({ build }) => build !== null);
-  if (made.length === 0) return { label: "No app yet", tone: "neutral", icon: null };
+  if (made.length === 0) return { label: "No app yet", tone: "neutral" };
   const behind = made.map((app) => isPhoneBehind(app, reportNow(board)));
   if (behind.includes(true)) return { label: "Update waiting", tone: "warning" };
   return behind.includes(null) ? unknownOf(board) : { label: "Up to date", tone: "success" };
@@ -96,7 +96,7 @@ const TESTS_SAY = {
   passed: { label: "Tests passed", tone: "success" },
   failed: { label: "Tests failed", tone: "danger" },
   running: { label: "Tests running", tone: "warning" },
-  unknown: { label: "No answer", tone: "neutral", icon: null },
+  unknown: { label: "No answer", tone: "neutral" },
 } as const satisfies Record<string, Standing>;
 
 function gitHubStanding(board: UpdatesBoard, now: Date): Standing {

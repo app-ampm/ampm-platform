@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Button, cn, Row, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
 
 /** What a row can do; a move that is not there is dimmed. */
 export interface OrderedRowActions {
@@ -63,17 +63,14 @@ export function OrderedRow(props: OrderedRowProps) {
   return (
     <View
       role="listitem"
-      className={cn(
-        "gap-1 py-3 md:flex-row md:items-center md:gap-4",
-        position > 1 && "border-t border-subtle",
-      )}
+      className="gap-1 border-t border-subtle py-3 md:flex-row md:items-center md:gap-4"
       testID={testID}
     >
       <View className="min-w-0 gap-0.5 md:flex-1">
-        <Text weight="bold">{`${position}. ${title}`}</Text>
-        <Text tone="muted" className="text-md">
-          {detail}
+        <Text weight="semibold" tone="primary" className="text-md">
+          {`${position}. ${title}`}
         </Text>
+        <Text variant="bodySmall">{detail}</Text>
       </View>
       {actions ? <RowActions actions={actions} title={title} buttonsID={buttonsID} /> : null}
     </View>

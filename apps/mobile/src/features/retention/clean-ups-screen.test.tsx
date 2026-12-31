@@ -140,6 +140,7 @@ describe("CleanUpsScreen", () => {
       proposal({ id: GOING, subject: "Bose & Sen", isGoing: true }),
     ];
     await showProposals(items);
+    expect(screen.getByText("1 to decide")).toBeOnTheScreen();
     const line = "240 guests. Kept until 26 March 2027 by Asha Rao: The bill is open";
     expect(screen.getByText(line)).toBeOnTheScreen();
     expect(screen.getByTestId(`retention-going-${GOING}`)).toHaveTextContent(/Bose & Sen: agreed/);

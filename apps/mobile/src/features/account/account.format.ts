@@ -6,7 +6,8 @@ import {
   type MeResponse,
   type PortalPlan,
 } from "@ampm/core";
-import type { FactListItem } from "@ampm/ui";
+
+import type { FactRow } from "@/components/fact-rows";
 
 /** The side a client speaks for, from their wedding. */
 const SIDE = { bride: "For the bride’s side", groom: "For the groom’s side" } as const;
@@ -28,11 +29,11 @@ export function personLine(me: MeResponse): string | null {
 }
 
 /** How AMPM reaches the person: what is on their account, and what is missing said plainly. */
-export function contactFacts(me: MeResponse): readonly FactListItem[] {
+export function contactFacts(me: MeResponse): readonly FactRow[] {
   const { email, phone } = me.principal;
   return [
-    { key: "mobile", label: "Mobile", title: phone ?? "Not on your account yet" },
-    { key: "email", label: "Email", title: email ?? "Not on your account yet" },
+    { key: "mobile", label: "Mobile", value: phone ?? "Not on your account yet" },
+    { key: "email", label: "Email", value: email ?? "Not on your account yet" },
   ];
 }
 
@@ -48,22 +49,22 @@ function searchState(plan: PortalPlan): string {
 }
 
 /** The plan at a glance: how long the hotels are open, and what else it opens. */
-export function planFacts(plan: PortalPlan, me: MeResponse): readonly FactListItem[] {
+export function planFacts(plan: PortalPlan, me: MeResponse): readonly FactRow[] {
   const { modules, readOnlyModules } = me.entitlements;
   const open = modules.filter((module) => !readOnlyModules.includes(module));
-  const facts: FactListItem[] = [{ key: "search", label: "Hotels", title: searchState(plan) }];
+  const facts: FactRow[] = [{ key: "search", label: "Hotels", value: searchState(plan) }];
   if (open.length > 0) {
     facts.push({
       key: "open",
       label: "Open",
-      title: open.map(entitlementModuleLabel).join(", "),
+      value: open.map(entitlementModuleLabel).join(", "),
     });
   }
   if (readOnlyModules.length > 0) {
     facts.push({
       key: "read",
       label: "To read",
-      title: readOnlyModules.map(entitlementModuleLabel).join(", "),
+      value: readOnlyModules.map(entitlementModuleLabel).join(", "),
     });
   }
   return facts;

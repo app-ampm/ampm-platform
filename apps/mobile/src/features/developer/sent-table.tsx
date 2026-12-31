@@ -19,7 +19,7 @@ export function SentTable({ sent, links, now }: SentTableProps) {
   const columns: DataTableColumn<SentUpdate>[] = [
     {
       ...{ key: "message", header: "What changed", width: 220, grow: true },
-      render: ({ message }) => <Text weight="bold">{message || "Nothing was written"}</Text>,
+      render: ({ message }) => <Text weight="semibold">{message || "Nothing was written"}</Text>,
     },
     {
       ...{ key: "platforms", header: "For", width: 160 },

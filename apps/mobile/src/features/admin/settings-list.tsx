@@ -2,19 +2,18 @@ import { View } from "react-native";
 
 import { useConfigurations } from "@ampm/api-client";
 import { capitalised, countWord } from "@ampm/core";
-import { Badge, Card, Grid, Icon, ListItem, Row, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Icon, ListItem, Section } from "@ampm/ui";
 
-import { ListPart } from "@/components/list-part";
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { ADMIN_SECTIONS } from "./admin-sections";
-import { ApartFrame } from "./apart-frame";
 import { toConfigEntries } from "./configuration.format";
 import { ruleGroups } from "./rules";
 import { isUnset, unsetRules } from "./rules.find";
-import { settingsPageIcon } from "./settings-icons";
 import type { SettingsGroup, SettingsPage } from "./settings-groups";
+import { settingsPageIcon } from "./settings-icons";
 import { useCanChangeRule } from "./use-can-change-rule";
 
 const RULES = ADMIN_SECTIONS.find(({ key }) => key === "configuration")?.href;
@@ -29,73 +28,37 @@ function useUnsetRules(): number {
   return unset?.lines.length ?? 0;
 }
 
-interface PageProps {
+interface PageRowProps {
   readonly page: SettingsPage;
   /** How many things on it wait for the reader. */
   readonly waiting: number;
 }
 
-/** What the page is for, or what it waits for: "One has no value yet". */
-function lineOf({ page, waiting }: PageProps): string {
-  if (waiting === 0) return page.subtitle;
-  return `${capitalised(countWord(waiting))} ${waiting === 1 ? "has" : "have"} no value yet`;
+/** What it waits for: "One has no value yet". */
+const waitingWords = (waiting: number): string =>
+  `${capitalised(countWord(waiting))} ${waiting === 1 ? "has" : "have"} no value yet`;
+
+function labelOf({ page, waiting }: PageRowProps): string {
+  const line = waiting === 0 ? page.subtitle : waitingWords(waiting);
+  return `${page.label}: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
 }
 
-function labelOf(props: PageProps): string {
-  const line = lineOf(props);
-  return `${props.page.label}: ${line.charAt(0).toLowerCase()}${line.slice(1)}`;
-}
-
-function PageIcon({ page }: Pick<PageProps, "page">) {
-  return (
-    <View className="h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface">
-      <Icon name={settingsPageIcon(page.key)} size="md" />
-    </View>
-  );
-}
-
-function PageRow({ ...props }: PageProps) {
+/** One page: its drawing, its name and what it is for, and what waits there. */
+function PageRow(props: PageRowProps) {
   const link = usePageLink();
   const { page, waiting } = props;
   return (
     <ListItem
       tone="plain"
-      leading={<PageIcon page={page} />}
+      leading={<Icon name={settingsPageIcon(page.key)} tone="accent" />}
       title={page.label}
-      subtitle={lineOf(props)}
-      trailing={waiting > 0 ? <Badge count={waiting} size="md" /> : undefined}
-      showChevron={waiting === 0}
+      subtitle={page.subtitle}
+      footer={waiting > 0 ? <StatusMark label={waitingWords(waiting)} tone="danger" /> : undefined}
+      showChevron
       {...link(page.href)}
       accessibilityLabel={labelOf(props)}
       testID={`admin-section-${page.key}`}
     />
-  );
-}
-
-function PageCard(props: PageProps) {
-  const link = usePageLink();
-  const { page, waiting } = props;
-  return (
-    <Card
-      padding="none"
-      className="flex-1 flex-row items-center gap-3.5 rounded-xl p-4"
-      {...link(page.href)}
-      accessibilityLabel={labelOf(props)}
-      testID={`admin-section-${page.key}`}
-    >
-      <PageIcon page={page} />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Row gap={2}>
-          <Text weight="extrabold" className="text-lg">
-            {page.label}
-          </Text>
-          <Badge count={waiting} size="md" />
-        </Row>
-        <Text tone="muted" className="text-md">
-          {lineOf(props)}
-        </Text>
-      </View>
-    </Card>
   );
 }
 
@@ -104,38 +67,27 @@ export interface SettingsListProps {
 }
 
 /**
- * The settings pages in the menu's groups, in the team's new look: rows on a phone, small cards from 768, each with
- * its icon, and with what waits there for whoever can answer it.
+ * The settings pages in the menu's groups, each a row with its drawing and what waits there for whoever can answer it.
+ * The developer's stands further off, so that nobody opens it by mistake.
  *
  *   <SettingsList groups={settingsGroups(me, isTablet)} />
  */
 export function SettingsList({ groups }: SettingsListProps) {
-  const isWide = useLayoutAt("md");
   const unset = useUnsetRules();
   const waitingOn = ({ href }: SettingsPage): number => (href === RULES ? unset : 0);
-  return (
-    <Stack gap={5}>
-      {groups.map(({ label = "Settings", pages, isApart }) => (
-        <ApartFrame key={label} isApart={isApart}>
-          <ListPart title={label} testID={`admin-group-${label}`}>
-            {isWide ? (
-              <Grid columns={{ md: 2, lg: 3 }} gap={3}>
-                {pages.map((page) => (
-                  <PageCard key={page.key} page={page} waiting={waitingOn(page)} />
-                ))}
-              </Grid>
-            ) : (
-              <Card padding="none" className="px-4 py-1">
-                <RowList>
-                  {pages.map((page) => (
-                    <PageRow key={page.key} page={page} waiting={waitingOn(page)} />
-                  ))}
-                </RowList>
-              </Card>
-            )}
-          </ListPart>
-        </ApartFrame>
-      ))}
-    </Stack>
-  );
+  return groups.map(({ label = "Pages", pages, isApart }) => (
+    <View
+      key={label}
+      className={isApart ? "pt-9 lg:pt-12" : undefined}
+      testID={isApart ? "admin-apart" : undefined}
+    >
+      <Section title={label} testID={`admin-group-${label}`}>
+        <RowList>
+          {pages.map((page) => (
+            <PageRow key={page.key} page={page} waiting={waitingOn(page)} />
+          ))}
+        </RowList>
+      </Section>
+    </View>
+  ));
 }

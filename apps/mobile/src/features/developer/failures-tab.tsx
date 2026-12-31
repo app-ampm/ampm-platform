@@ -1,15 +1,8 @@
 import { useFailures } from "@ampm/api-client";
 import type { FailedJob, FailedMessage } from "@ampm/core";
-import {
-  Callout,
-  DataTable,
-  QueryErrorState,
-  Stack,
-  StatusChip,
-  Text,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { Callout, DataTable, QueryErrorState, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { messageName } from "@/features/admin/message-names";
 import { notificationChannelLabel } from "@/features/admin/notifications.format";
 import { RowsLoading } from "@/features/admin/rows-loading";
@@ -22,7 +15,7 @@ import { howItFailed, jobName, jobStanding, messageFor, timesFailed } from "./fa
 function JobCell({ job }: { readonly job: FailedJob }) {
   return (
     <Stack gap={1}>
-      <Text weight="bold">{jobName(job.name)}</Text>
+      <Text weight="semibold">{jobName(job.name)}</Text>
       {job.problem ? (
         <Text tone="muted" className="text-md">
           {job.problem}
@@ -34,7 +27,7 @@ function JobCell({ job }: { readonly job: FailedJob }) {
 
 function StandingCell({ job }: { readonly job: FailedJob }) {
   const standing = jobStanding(job);
-  return standing ? <StatusChip {...standing} size="sm" /> : <Text tone="muted">Not known</Text>;
+  return standing ? <StatusMark {...standing} /> : <Text tone="muted">Not known</Text>;
 }
 
 const jobColumns = (now: Date): DataTableColumn<FailedJob>[] => [
@@ -59,7 +52,7 @@ const jobColumns = (now: Date): DataTableColumn<FailedJob>[] => [
 const messageColumns = (now: Date): DataTableColumn<FailedMessage>[] => [
   {
     ...{ key: "what", header: "Message", width: 200, grow: true },
-    render: ({ templateKey }) => <Text weight="bold">{messageName(templateKey)}</Text>,
+    render: ({ templateKey }) => <Text weight="semibold">{messageName(templateKey)}</Text>,
   },
   {
     ...{ key: "who", header: "For", width: 170 },
@@ -135,7 +128,7 @@ export function FailuresTab() {
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={6}>
       {data.isQueueHeard ? null : (
         <Callout kind="warning" title="The list may not be complete">
           The part of the server that hands out its work does not answer right now.

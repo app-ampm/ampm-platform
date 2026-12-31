@@ -83,8 +83,7 @@ describe("StaffUsersScreen from 768", () => {
   it("sets the team as a table: the person, their role, when they were last here, their code", async () => {
     await renderDirectory();
     const table = await screen.findByTestId("staff-users-table");
-    expect(screen.queryByTestId("staff-users-list")).toBeNull();
-    for (const header of ["Person", "Role", "Last here", "Sign-in code"]) {
+    for (const header of ["Name", "Role", "Last here", "Sign-in code"]) {
       expect(within(table).getByText(header)).toBeOnTheScreen();
     }
     const imran = within(table).getByLabelText(
@@ -92,17 +91,16 @@ describe("StaffUsersScreen from 768", () => {
     );
     expect(within(imran).getByText("imran@example.com")).toBeOnTheScreen();
     expect(within(imran).getByText("Turned off")).toBeOnTheScreen();
-    expect(within(imran).getByText("No")).toBeOnTheScreen();
     const eva = within(table).getByLabelText("Eva Menon: Super Admin, Active");
     expect(within(eva).getByText("2 Nov, 14:00")).toBeOnTheScreen();
-    expect(within(eva).getByText("Yes")).toBeOnTheScreen();
+    expect(within(eva).getByText("On")).toBeOnTheScreen();
   });
 
   it("gives a colleague how to ring them instead of how they sign in", async () => {
     const { mfaEnabled: _code, lastLoginAt: _last, ...colleague } = staffUserFixture();
     await renderDirectory([colleague]);
     const table = await screen.findByTestId("staff-users-table");
-    for (const header of ["Person", "Role", "Phone", "Account"]) {
+    for (const header of ["Name", "Role", "Phone", "Account"]) {
       expect(within(table).getByText(header)).toBeOnTheScreen();
     }
     expect(within(table).getByText("+919900000000")).toBeOnTheScreen();
@@ -118,27 +116,26 @@ describe("StaffUsersScreen from 768", () => {
     });
   });
 
-  it("puts the search and the one invite button in the header, and no way back while the menu is open", async () => {
+  it("puts the search and the one invite button under the title, and no way back while the menu is open", async () => {
     await renderDirectory();
     await screen.findByTestId("staff-users-table");
     const header = within(screen.getByTestId("staff-users-header"));
     expect(header.getByTestId("invite-staff-open")).toBeOnTheScreen();
     expect(header.getByTestId("staff-users-search")).toBeOnTheScreen();
     expect(screen.getAllByTestId("invite-staff-open")).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: "All settings" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Settings" })).toBeNull();
   });
 
   it("offers the way back to the settings where the menu is folded to icons", async () => {
     mockWindow.width = 1024;
     await renderDirectory();
-    expect(await screen.findByRole("button", { name: "All settings" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Settings" })).toBeOnTheScreen();
   });
 
-  it("keeps the phone's rows below 768", async () => {
+  it("is the same table below 768, one thing under another", async () => {
     mockWindow.width = 390;
     await renderDirectory();
-    expect(await screen.findByTestId("staff-users-list")).toBeOnTheScreen();
-    expect(screen.queryByTestId("staff-users-table")).toBeNull();
+    expect(await screen.findByTestId("staff-users-table")).toBeOnTheScreen();
     expect(screen.getAllByTestId("invite-staff-open")).toHaveLength(1);
   });
 });
@@ -153,7 +150,7 @@ describe("StaffUsersScreen across breakpoints", () => {
     expect(screen.getByTestId("staff-users-table")).toBeOnTheScreen();
     expect(screen.getByDisplayValue("Noor Khan")).toBeOnTheScreen();
     await resizeTo(390);
-    expect(screen.getByTestId("staff-users-list")).toBeOnTheScreen();
+    expect(screen.getByTestId("staff-users-table")).toBeOnTheScreen();
     expect(screen.getByDisplayValue("Noor Khan")).toBeOnTheScreen();
   });
 });

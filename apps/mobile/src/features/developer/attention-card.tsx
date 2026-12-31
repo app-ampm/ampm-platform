@@ -1,9 +1,9 @@
 import { View } from "react-native";
 
 import { useLookForUpdates } from "@ampm/api-client";
-import { Button, Icon, Row, StatusChip, Text, type StatusChipProps } from "@ampm/ui";
+import { Button, Icon, Row, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { StatusMark, type StatusMarkProps } from "@/components/status-mark";
 
 import { attentionItems } from "./attention";
 import type { AttentionItem } from "./attention-item";
@@ -23,32 +23,29 @@ interface LineProps extends Pick<AttentionCardProps, "onGo"> {
 
 function Line({ item, onGo }: LineProps) {
   const { key, icon, title, detail, to } = item;
+  const label = to === "keys" ? "Open keys" : "See details";
   return (
     <View
       role="listitem"
-      className="gap-3 border-t border-subtle py-3 md:flex-row md:items-center"
+      className="gap-3.5 border-t border-subtle py-4 md:flex-row md:items-center md:gap-6"
       testID={`developer-attention-${key}`}
     >
-      <View className="min-w-0 flex-row gap-3 md:flex-1">
-        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-inset">
-          <Icon name={icon} size="md" />
-        </View>
+      <View className="min-w-0 flex-row gap-4 md:flex-1">
+        <Icon name={icon} size="md" tone="accent" />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text weight="bold">{title}</Text>
-          <Text tone="muted" className="text-md">
-            {detail}
-          </Text>
+          <Text weight="semibold">{title}</Text>
+          <Text className="text-md">{detail}</Text>
         </View>
       </View>
       <Button
         variant="secondary"
         size="sm"
         onPress={() => onGo(to)}
-        accessibilityLabel={`${to === "keys" ? "Open Keys" : "See details"}: ${title}`}
+        accessibilityLabel={`${label}: ${title}`}
         className="self-start md:self-center"
         testID={`developer-go-${key}`}
       >
-        {to === "keys" ? "Open Keys" : "See details"}
+        {label}
       </Button>
     </View>
   );
@@ -62,7 +59,7 @@ function LookAgain({ known: { board }, now, isRestInOrder }: LookAgainProps) {
     ? `Checked ${whenIn(reportedAt, now)}.${isHelperHere ? " The server looks by itself every minute." : ""}`
     : "The server hasn’t looked yet.";
   return (
-    <Row gap={3} justify="between" align="center" wrap className="border-t border-subtle pt-3">
+    <Row gap={3} justify="between" align="center" wrap className="border-t border-subtle pt-4">
       <Text tone="muted" className="min-w-36 flex-1 text-md" testID="developer-looked">
         {isRestInOrder ? `Everything else is in order. ${checked}` : checked}
       </Text>
@@ -89,7 +86,7 @@ interface LookAgainProps extends Pick<AttentionCardProps, "known" | "now"> {
 interface Heading {
   readonly title: string;
   readonly about: string;
-  readonly chip: StatusChipProps;
+  readonly mark: StatusMarkProps;
 }
 
 /** All is called well only where everything has answered. */
@@ -99,27 +96,27 @@ function headingOf(items: readonly AttentionItem[], isKnown: boolean): Heading {
     return {
       title: "What needs your attention",
       about: "The most urgent first.",
-      chip: { label: `${toDo} to do`, tone: "danger" },
+      mark: { label: `${toDo} to do`, tone: "danger" },
     };
   }
   if (!isKnown) {
     return {
       title: "Not everything is known yet",
       about: "Something hasn’t answered, so this page can’t say that all is in order.",
-      chip: { label: "Not known yet", tone: "neutral", icon: null },
+      mark: { label: "Not known yet", tone: "neutral" },
     };
   }
   if (items.length > 0) {
     return {
       title: "Nothing needs you now",
       about: "This is going on. You don’t have to do anything about it.",
-      chip: { label: "Nothing to do", tone: "neutral", icon: null },
+      mark: { label: "Nothing to do", tone: "neutral" },
     };
   }
   return {
     title: "Nothing needs you",
     about: "The newest version is live, and everything AMPM works with answers.",
-    chip: { label: "All in order", tone: "success" },
+    mark: { label: "All in order", tone: "success" },
   };
 }
 
@@ -127,16 +124,20 @@ function headingOf(items: readonly AttentionItem[], isKnown: boolean): Heading {
 export function AttentionCard({ known, now, onGo }: AttentionCardProps) {
   const items = attentionItems(known, now);
   const isKnown = isAllKnown(known, now);
-  const { title, about, chip } = headingOf(items, isKnown);
+  const { title, about, mark } = headingOf(items, isKnown);
   return (
-    <Panel title={title} trailing={<StatusChip {...chip} />} testID="developer-attention">
-      <Text tone="muted">{about}</Text>
+    <Section
+      title={title}
+      trailing={<StatusMark {...mark} />}
+      lead={about}
+      testID="developer-attention"
+    >
       <View accessibilityRole="list">
         {items.map((item) => (
           <Line key={item.key} item={item} onGo={onGo} />
         ))}
       </View>
       <LookAgain known={known} now={now} isRestInOrder={isKnown && items.length > 0} />
-    </Panel>
+    </Section>
   );
 }

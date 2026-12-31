@@ -17,11 +17,15 @@ import { QuestionSheet, type QuestionSheetTarget } from "./question-sheet";
 import { QuestionnaireQuestionRow } from "./questionnaire-question-row";
 import { nextTemplate, sameQuestions, upsertQuestion } from "./questionnaire.edit";
 import { RowsLoading } from "./rows-loading";
+import { useTellUnsaved, type WorkingListProps } from "./use-tell-unsaved";
 
 const QUESTIONNAIRE_KEY = "crm.lead_questionnaire";
 
 /** The saved template, read with the rest of the settings (Finance reads it too). */
-function useSavedTemplate(): { template: LeadQuestionnaireTemplate | null; loading: boolean } {
+export function useSavedTemplate(): {
+  template: LeadQuestionnaireTemplate | null;
+  loading: boolean;
+} {
   const entries = useConfigurations();
   const template = useMemo(() => {
     const entry = entries.data?.find((each) => each.key === QUESTIONNAIRE_KEY);
@@ -53,24 +57,25 @@ function useWorkingCopy(template: LeadQuestionnaireTemplate | null) {
 }
 
 /**
- * What Sales asks a new lead (Admin-Lists, TW-93, D-237): the Super Admin adds, rewords, moves and
+ * What Sales asks a new lead (ALists, TW-93, D-237): the Super Admin adds, rewords, moves and
  * removes questions in a working copy, then saves them all together as the next version. Answers already
  * given keep the questions they were asked.
  *
  *   <QuestionnairePanel canEdit={canEdit} />
  */
-export function QuestionnairePanel({ canEdit }: { readonly canEdit: boolean }) {
+export function QuestionnairePanel({ canEdit, onUnsaved }: WorkingListProps) {
   const { template, loading } = useSavedTemplate();
   const copy = useWorkingCopy(template);
+  useTellUnsaved(copy.dirty, onUnsaved);
   const [target, setTarget] = useState<QuestionSheetTarget | null>(null);
   if (loading) return <RowsLoading testID="questionnaire-loading" />;
   if (!template) return <Text tone="muted">We couldn’t read the questions for a new lead.</Text>;
   return (
     <Panel title="What we ask a new lead" testID="questionnaire-panel">
-      <Text tone="muted">
+      <Text className="text-md">
         In the first conversation, in this order. Answers already given keep their question.
       </Text>
-      <View accessibilityRole="list">
+      <View accessibilityRole="list" className="border-b border-subtle">
         {copy.questions.map((question, index) => (
           <QuestionnaireQuestionRow
             key={question.key}

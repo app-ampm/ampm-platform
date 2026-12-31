@@ -14,7 +14,7 @@ export interface PanelPartProps {
 export function PanelPart({ title, note, children, testID }: PanelPartProps) {
   return (
     <Stack gap={2} className="pt-3" testID={testID}>
-      <Text variant="subheading" weight="extrabold" accessibilityRole="header">
+      <Text variant="subheading" accessibilityRole="header">
         {title}
       </Text>
       {note ? (

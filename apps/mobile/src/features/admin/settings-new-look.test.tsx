@@ -4,13 +4,14 @@ import type { DocumentAdminView } from "@ampm/core";
 
 import { withTeamLook } from "@/navigation/team-look.fixtures";
 
+import type * as Address from "../../test/address";
+import { startAt } from "../../test/address";
 import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import type * as SizedWindow from "../../test/sized-window";
 import { openAt } from "../../test/sized-window";
 import {
   SECOND_STAFF_USER_ID,
-  STAFF_USER_ID,
   auditEventFixture,
   notificationFixture,
   notificationTemplatesConfig,
@@ -31,9 +32,17 @@ import { StaffUsersScreen } from "./staff-users-screen";
 /* People, Roles, History, Sent messages, All files and Message texts in the team's new look (D-366). Synthetic data. */
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: mockPush, back: jest.fn() }),
-}));
+jest.mock("expo-router", () => {
+  const { goTo, useAddressParams } = jest.requireActual<typeof Address>("../../test/address");
+  const push = (href: Parameters<typeof goTo>[0]) => {
+    mockPush(href);
+    goTo(href);
+  };
+  return {
+    useLocalSearchParams: useAddressParams,
+    useRouter: () => ({ dismissTo: goTo, replace: jest.fn(), push, back: jest.fn() }),
+  };
+});
 jest.mock("./download-csv", () => ({ downloadCsv: jest.fn(() => true) }));
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -98,7 +107,8 @@ const choose = async (name: string): Promise<void> => {
   await fireEvent.press(await screen.findByRole("radio", { name: new RegExp(`^${name}`) }));
 };
 
-beforeEach(() => {
+beforeEach(async () => {
+  await startAt();
   openAt(390);
   mockPush.mockClear();
   jest.mocked(downloadCsv).mockClear();
@@ -107,18 +117,18 @@ beforeEach(() => {
 describe("the team on a phone", () => {
   it("says of each when they were here, or what is wrong with their account", async () => {
     await renderPage(<StaffUsersScreen />);
-    const row = async (id: string) => within(await screen.findByTestId(`staff-user-row-${id}`));
-    expect((await row(STAFF_USER_ID)).getByText(/^Last here: /)).toBeOnTheScreen();
-    expect((await row(SECOND_STAFF_USER_ID)).getByText("Turned off")).toBeOnTheScreen();
-    expect(screen.getByText("Sign-in code: not set up")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId(`staff-user-row-${STAFF_USER_ID}`));
+    const row = async (name: string) =>
+      within(await screen.findByLabelText(new RegExp(`^${name}: `)));
+    expect((await row("Eva Menon")).getByText("On")).toBeOnTheScreen();
+    expect((await row("Imran Qureshi")).getByText("Turned off")).toBeOnTheScreen();
+    expect((await row("Neha New")).getByText("Not set up")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(/^Eva Menon: /));
     expect(mockPush).toHaveBeenCalled();
   });
 
-  it("finds someone from the round button, and keeps the way to invite", async () => {
+  it("finds someone by their name, and keeps the way to invite", async () => {
     await renderPage(<StaffUsersScreen />);
     expect(await screen.findByLabelText("Invite someone")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("staff-users-search-toggle"));
     await fireEvent.changeText(screen.getByTestId("staff-users-search"), "neha");
     await waitFor(() => expect(screen.queryByText("Imran Qureshi")).toBeNull());
     expect(screen.getByText("Neha New")).toBeOnTheScreen();
@@ -131,17 +141,17 @@ describe("the roles", () => {
     expect(screen.getByRole("header", { name: "Roles" })).toBeOnTheScreen();
     const [first] = rolesCatalogue();
     await fireEvent.press(await screen.findByTestId(`role-row-${first?.roleKey}`));
-    expect(await screen.findByTestId("role-detail")).toBeOnTheScreen();
+    expect(await screen.findByTestId("role-page")).toBeOnTheScreen();
   });
 });
 
 describe("the history", () => {
-  it("is one short row for each thing on a phone, and opens the whole record", async () => {
+  it("is the same table on a phone, one thing under another, and opens the whole record", async () => {
     await renderPage(<AuditLogScreen />);
-    const row = await screen.findByTestId(`audit-row-${auditEventFixture().id}`);
-    expect(within(row).getByText("Changed a colleague’s account")).toBeOnTheScreen();
-    expect(within(row).getByText("Status")).toBeOnTheScreen();
-    await fireEvent.press(row);
+    const table = within(await screen.findByTestId("audit-table"));
+    expect(table.getByText("Changed a colleague’s account")).toBeOnTheScreen();
+    expect(table.getByText("Status")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`audit-row-${auditEventFixture().id}`));
     expect(await screen.findByTestId("audit-event-detail")).toBeOnTheScreen();
   });
 
@@ -159,7 +169,7 @@ describe("the history", () => {
     expect(screen.getByTestId("audit-range")).toBeOnTheScreen();
   });
 
-  it("can be downloaded from a phone's round button", async () => {
+  it("can be downloaded from a phone", async () => {
     await renderPage(<AuditLogScreen />);
     expect(await screen.findByRole("button", { name: "Download" })).toBeOnTheScreen();
   });
@@ -168,23 +178,24 @@ describe("the history", () => {
 describe("the sent messages on a phone", () => {
   it("say how each went, when, and whether it arrived", async () => {
     await renderPage(<NotificationsLogScreen />);
-    const row = await screen.findByTestId(`notification-row-${notificationFixture().id}`);
-    expect(within(row).getByText("Invite to a client")).toBeOnTheScreen();
-    expect(within(row).getByText(/^Email\. /)).toBeOnTheScreen();
-    expect(within(row).getByText("Arrived")).toBeOnTheScreen();
-    expect(screen.getByText("Not sent")).toBeOnTheScreen();
-    await fireEvent.press(row);
+    const table = within(await screen.findByTestId("notifications-table"));
+    expect(table.getAllByText("Invite to a client")).toHaveLength(2);
+    expect(table.getAllByText("Email")).toHaveLength(2);
+    expect(table.getByText("Arrived")).toBeOnTheScreen();
+    expect(table.getByText("Not sent")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`notification-row-${notificationFixture().id}`));
     expect(await screen.findByTestId("notification-detail")).toBeOnTheScreen();
   });
 });
 
 describe("all the files", () => {
-  it("are short rows on a phone, with who can open each", async () => {
+  it("are the same table on a phone, with who can open each", async () => {
     await renderPage(<DocumentsAdminScreen />);
     expect(screen.getByRole("header", { name: "All files" })).toBeOnTheScreen();
-    const row = within(await screen.findByTestId(`document-row-${FILE.id}`));
-    expect(row.getByText("Lake Palace fact sheet")).toBeOnTheScreen();
-    expect(row.getByText(/open to: only the team, links: 1 open$/)).toBeOnTheScreen();
+    const table = within(await screen.findByTestId("documents-table"));
+    expect(table.getByText("Lake Palace fact sheet")).toBeOnTheScreen();
+    expect(table.getByText("Only the team")).toBeOnTheScreen();
+    expect(table.getByText("1 open")).toBeOnTheScreen();
   });
 
   it("are narrowed by picks beside the search", async () => {

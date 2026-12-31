@@ -1,6 +1,6 @@
 import type { LegalDocumentAdminList, LegalDocumentAdminView } from "@ampm/core";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { meFixture, ok, renderWithApi, routedFetch, type FetchFn } from "./admin.test-utils";
 import { LegalTextsScreen } from "./legal-texts-screen";
 
@@ -94,8 +94,9 @@ function legalFetch(sent: Sent[], roles: ("SA" | "FA")[] = ["SA"]): FetchFn {
 describe("LegalTextsScreen (D-242)", () => {
   it("shows the privacy notice on the website, the next version and the earlier ones", async () => {
     await renderWithApi(<LegalTextsScreen />, legalFetch([]));
+    const panel = within(await screen.findByTestId("legal-text-in-force"));
     expect(
-      await screen.findByText("Version 2027-01, published on 2 January 2027 by Asha Rao"),
+      panel.getByText("Version 2027-01, published on 2 January 2027 by Asha Rao"),
     ).toBeOnTheScreen();
     expect(screen.getByText("Version 2027-02, last changed on 5 January 2027")).toBeOnTheScreen();
     expect(
@@ -109,11 +110,10 @@ describe("LegalTextsScreen (D-242)", () => {
   it("says what the website shows while a text is unpublished, and starts its first draft", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<LegalTextsScreen />, legalFetch(sent));
-    await fireEvent.press(await screen.findByText("Terms"));
+    await fireEvent.press(await screen.findByTestId("legal-text-row-terms"));
+    const panel = within(screen.getByTestId("legal-text-panel-terms"));
     expect(
-      screen.getByText(
-        "Nothing here yet. The website says AMPM publishes this text before launch.",
-      ),
+      panel.getByText("Nothing here yet. The website says AMPM publishes this text before launch."),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-new"));
     await fireEvent.press(screen.getByTestId("legal-text-save"));

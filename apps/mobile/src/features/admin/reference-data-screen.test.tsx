@@ -96,7 +96,7 @@ describe("ReferenceDataScreen (TW-93, D-237)", () => {
     await renderWithApi(<ReferenceDataScreen />, referenceFetch([]));
     expect(await screen.findByLabelText("Website, 12 leads")).toBeOnTheScreen();
     expect(screen.getByLabelText("Fair, 1 lead, no longer offered")).toBeOnTheScreen();
-    expect(screen.getByText(/^A dashed one is no longer offered/)).toBeOnTheScreen();
+    expect(screen.getByText("1 lead. No longer offered")).toBeOnTheScreen();
   });
 
   it("adds a way leads find us, once it has a name", async () => {
@@ -122,13 +122,10 @@ describe("ReferenceDataScreen (TW-93, D-237)", () => {
     expect(screen.getByTestId("lead-source-active")).toBeDisabled();
   });
 
-  it("groups the services by whether the client pays for them, and sends only what changed", async () => {
+  it("says whether the client pays for each service, and sends only what changed", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<ReferenceDataScreen />, referenceFetch(sent));
     const services = within(await screen.findByTestId("service-types-panel"));
-    expect(services.getByText("Paid for on top of it")).toBeOnTheScreen();
-    // Nothing here comes with the plan, so that group has no heading.
-    expect(services.queryByText("In the plan")).toBeNull();
     expect(services.getByLabelText("Site visit, Paid for on top of the plan")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("service-type-site_visit"));
     await fireEvent(screen.getByTestId("service-type-chargeable"), "press");

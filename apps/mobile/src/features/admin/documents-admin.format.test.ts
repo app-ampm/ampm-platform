@@ -2,10 +2,9 @@ import {
   documentSummary,
   downloadsLabel,
   fileFacts,
-  linkChip,
+  linkState,
   openLinksLabel,
   visibilityLabel,
-  visibilityTone,
 } from "./documents-admin.format";
 
 describe("documents admin words (D-238)", () => {
@@ -15,14 +14,13 @@ describe("documents admin words (D-238)", () => {
     expect(downloadsLabel({ downloadCount: 0, maxDownloads: 1 })).toBe("Opened 0 of 1 time");
   });
 
-  it("describes a file, and marks one that goes past the team", () => {
+  it("describes a file, who can open it, and where a link to it stands", () => {
     expect(fileFacts({ mimeType: "image/png", sizeBytes: null, versionNumber: 1 })).toBe(
       "PNG, version 1",
     );
-    expect(visibilityTone("internal")).toBe("info");
-    expect(visibilityTone("client")).toBe("success");
     expect(visibilityLabel("public")).toBe("Everyone");
-    expect(linkChip("revoked")).toEqual({ label: "Closed", tone: "danger" });
+    expect(linkState("active")).toEqual({ label: "Open", tone: "success" });
+    expect(linkState("revoked")).toEqual({ label: "Closed", tone: "neutral" });
   });
 
   it("reads a row aloud as one phrase", () => {

@@ -1,61 +1,38 @@
 import { View } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
-import { Avatar, Card, Row, Text } from "@ampm/ui";
+import { Avatar, Row, Text } from "@ampm/ui";
 
 import { personLine } from "./account.format";
 
-/** AmMore: the client on the raised card, with gold initials. */
-function ClientHeading({ me }: { readonly me: MeResponse }) {
-  const { name, phone, email } = me.principal;
-  const line = personLine(me);
-  return (
-    <Card tone="peacock" className="rounded-bar p-4.5" testID="person">
-      <Row gap={3.5} align="center" className="min-h-18">
-        <Avatar name={name} size="2xl" />
-        <View className="min-w-0 flex-1 gap-0.5">
-          <Text variant="heading" accessibilityRole="header" aria-level={1} className="text-xl">
-            {name}
-          </Text>
-          {line ? (
-            <Text weight="semibold" className="text-md">
-              {line}
-            </Text>
-          ) : null}
-          <Text variant="bodySmall" tone="muted">
-            {phone ?? email ?? "No mobile or email yet"}
-          </Text>
-        </View>
-      </Row>
-    </Card>
-  );
-}
-
-/** Team-More: the team member on the night itself, with their roles under their name. */
-function StaffHeading({ me }: { readonly me: MeResponse }) {
-  return (
-    <Row gap={3.5} align="center" testID="person">
-      <Avatar name={me.principal.name} size="2xl" tone="highlight" />
-      <View className="min-w-0 flex-1">
-        <Text variant="heading" accessibilityRole="header" aria-level={1} className="text-3xl">
-          {me.principal.name}
-        </Text>
-        <Text tone="muted" className="text-md">
-          {personLine(me)}
-        </Text>
-        <Text variant="bodySmall" tone="muted">
-          {me.principal.email ?? me.principal.phone ?? ""}
-        </Text>
-      </View>
-    </Row>
-  );
+/** How AMPM reaches the person: a client by phone first, a colleague by email. */
+function reachedBy({ type, phone, email }: MeResponse["principal"]): string | null {
+  return type === "staff" ? (email ?? phone ?? null) : (phone ?? email ?? "No mobile or email yet");
 }
 
 /**
- * Who is signed in, at the top of More on a phone.
+ * Who is signed in, at the top of More on a phone (AmMore): their initials in gold, their name, and what they are here.
  *
  *   <PersonHeading me={me} />
  */
 export function PersonHeading({ me }: { readonly me: MeResponse }) {
-  return me.principal.type === "staff" ? <StaffHeading me={me} /> : <ClientHeading me={me} />;
+  const { principal } = me;
+  const line = personLine(me);
+  const reach = reachedBy(principal);
+  return (
+    <Row gap={4} align="center" testID="person">
+      <Avatar name={principal.name} size="2xl" />
+      <View className="min-w-0 flex-1">
+        <Text variant="heading" accessibilityRole="header" aria-level={1} className="text-4xl">
+          {principal.name}
+        </Text>
+        {line ? <Text className="text-md">{line}</Text> : null}
+        {reach ? (
+          <Text variant="bodySmall" tone="muted">
+            {reach}
+          </Text>
+        ) : null}
+      </View>
+    </Row>
+  );
 }

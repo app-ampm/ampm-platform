@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import type { GitHubReport, ServerReport } from "@ampm/core";
-import { Button, Row, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { ChangesTable } from "./changes-table";
 import type { GitHubLinks } from "./github-links";
 import { PanelPart } from "./panel-part";
@@ -25,9 +26,9 @@ export function MainChanges({ report, github, links, now }: MainChangesProps) {
   const stateOf = (change: MainChange) => {
     const at = changes.indexOf(change);
     if (live === -1) return <Text tone="muted">Not known</Text>;
-    if (at < live) return <StatusChip label="Not live yet" tone="warning" size="sm" />;
+    if (at < live) return <StatusMark label="Not live yet" tone="warning" />;
     return at === live ? (
-      <StatusChip label="Live now" tone="success" size="sm" />
+      <StatusMark label="Live now" tone="success" />
     ) : (
       <Text tone="muted">Live</Text>
     );

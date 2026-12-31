@@ -1,3 +1,5 @@
+import type * as Address from "../../test/address";
+import { startAt } from "../../test/address";
 import { fireEvent, screen } from "../../test/render";
 import { RolesScreen } from "./roles-screen";
 import {
@@ -9,9 +11,13 @@ import {
   type FetchFn,
 } from "./admin.test-utils";
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
-}));
+jest.mock("expo-router", () => {
+  const { goTo, useAddressParams } = jest.requireActual<typeof Address>("../../test/address");
+  return {
+    useLocalSearchParams: useAddressParams,
+    useRouter: () => ({ dismissTo: goTo, replace: jest.fn(), push: goTo }),
+  };
+});
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -87,6 +93,8 @@ async function renderEditor(captured: Captured): Promise<void> {
   await renderWithApi(<RolesScreen />, editorFetch(captured));
 }
 
+beforeEach(async () => startAt());
+
 describe("RolesScreen, a role of the team's own", () => {
   it("adds a role from a name and what it can open", async () => {
     const captured: Captured = { deleted: false };
@@ -117,9 +125,26 @@ describe("RolesScreen, a role of the team's own", () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
     await fireEvent.press(await screen.findByLabelText(/Super Admin, built in/));
-    expect(await screen.findByText("Settings and history")).toBeOnTheScreen();
+    expect(await screen.findByTestId("role-page")).toBeOnTheScreen();
     expect(screen.queryByTestId("role-manage-edit")).toBeNull();
     expect(screen.queryByTestId("role-manage-delete")).toBeNull();
+    // What a Super Admin can do isn't handed on by copying it.
+    expect(screen.queryByTestId("role-copy")).toBeNull();
+  });
+
+  it("starts a new role from one that is nearly right, which stays as it is", async () => {
+    const captured: Captured = { deleted: false };
+    await renderEditor(captured);
+    await fireEvent.press(await screen.findByLabelText(/Config editor, made by your team/));
+    await fireEvent.press(await screen.findByTestId("role-copy"));
+    await fireEvent.changeText(await screen.findByTestId("role-name"), "Config reader");
+    await fireEvent.press(screen.getByTestId("role-edit-submit"));
+    expect(await screen.findByText("Role added")).toBeOnTheScreen();
+    expect(captured.post).toEqual({
+      name: "Config reader",
+      capabilityIds: ["admin.configurations.update:all"],
+    });
+    expect(captured.patch).toBeUndefined();
   });
 
   it("changes a role and keeps what it could already open", async () => {

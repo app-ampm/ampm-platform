@@ -42,7 +42,7 @@ function Systems({ known, failed }: SystemsProps) {
   ) : null;
   if (!isWide && shown) {
     return (
-      <Stack gap={3}>
+      <Stack gap={5}>
         <BackLink label="Overview" onPress={() => openSystem(null)} testID="developer-overview" />
         {shown}
       </Stack>
@@ -83,7 +83,7 @@ export function UpdatesTab() {
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={9}>
       {board.current ? <JobRunning job={board.current} isAway={query.isError} /> : null}
       <Systems
         known={{ board, phones: phones.data, keys: keys.data }}

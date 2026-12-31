@@ -28,20 +28,25 @@ interface StatusActionProps {
 function StatusAction({ user, onDisable, onEnable, onResend, pending }: StatusActionProps) {
   if (user.status === "disabled") {
     return (
-      <Button variant="highlight" fullWidth onPress={onEnable} testID="enable-account">
+      <Button variant="secondary" fullWidth onPress={onEnable} testID="enable-account">
         Turn the account back on
       </Button>
     );
   }
   if (user.status === "locked") {
     return (
-      <Text tone="muted">
+      <Text>
         Locked after too many wrong tries. Reset their sign-in if they have lost their phone.
       </Text>
     );
   }
   return (
     <Stack gap={2}>
+      {user.inviteFailed ? (
+        <Text>
+          {`The invite to ${user.email} didn’t arrive. Check the address, then send it again.`}
+        </Text>
+      ) : null}
       {user.status === "invited" ? (
         <Button
           variant="secondary"

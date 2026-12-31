@@ -1,6 +1,7 @@
 import type { ServerRelease, UpdatesBoard } from "@ampm/core";
-import { DataTable, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { whenLabel } from "@/features/admin/when.format";
 
 import type { GitHubLinks } from "./github-links";
@@ -43,7 +44,7 @@ interface CellProps {
 function WhatCell({ row: { release } }: Pick<CellProps, "row">) {
   return (
     <Stack gap={1}>
-      <Text weight="bold">{release.version.subject}</Text>
+      <Text weight="semibold">{release.version.subject}</Text>
       {release.kind === "back" ? (
         <Text tone="muted" className="text-md">
           Gone back to
@@ -56,7 +57,7 @@ function WhatCell({ row: { release } }: Pick<CellProps, "row">) {
 /** Whether it is live, and the way back to the one before. */
 function NowCell({ row: { isLive, isWayBack }, board }: CellProps) {
   const previous = board.report?.previous;
-  if (isLive) return <StatusChip label="Live" tone="success" size="sm" />;
+  if (isLive) return <StatusMark label="Live" tone="success" />;
   if (isWayBack && previous) return <GoBackButton board={board} previous={previous} />;
   return <Text tone="muted">Replaced</Text>;
 }

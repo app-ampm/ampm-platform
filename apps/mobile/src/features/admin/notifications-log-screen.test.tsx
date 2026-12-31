@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Platform } from "react-native";
 
 import { uiCopy } from "@ampm/ui";
 
@@ -33,8 +34,12 @@ async function renderLog(fetchImpl: FetchFn, tabBar?: ReactNode): Promise<void> 
   await renderWithApi(<NotificationsLogScreen tabBar={tabBar} />, fetchImpl);
 }
 
+const { OS } = Platform;
 beforeEach(() => {
   mockReplace.mockClear();
+});
+afterEach(() => {
+  Platform.OS = OS;
 });
 
 describe("NotificationsLogScreen", () => {
@@ -62,11 +67,27 @@ describe("NotificationsLogScreen", () => {
     await fireEvent.press(await screen.findByLabelText(/^Invite to a client, Email/));
     const sheet = within(await screen.findByTestId("notification-detail-content"));
     expect(sheet.getByText("When you invite a client to the app")).toBeOnTheScreen();
-    expect(sheet.getByText("client_account")).toBeOnTheScreen();
+    expect(sheet.getByText("Client account")).toBeOnTheScreen();
     expect(sheet.getByText("Written")).toBeOnTheScreen();
     expect(sheet.getByText("Sent")).toBeOnTheScreen();
     // Written, sent and arrived within the same minute.
     expect(sheet.getAllByText("5 November 2026, 18:00")).toHaveLength(3);
+  });
+
+  it("opens a message beside the list where a browser has room, the newest until then", async () => {
+    Platform.OS = "web";
+    const failed = notificationFixture({
+      id: "018f0000-0000-7000-8000-0000000008a2",
+      templateKey: "staff.invite",
+      status: "failed",
+    });
+    await renderLog(notificationsFetch([notificationFixture(), failed]));
+    await screen.findByTestId("notifications-table");
+    const panel = () => within(screen.getByTestId("notification-panel"));
+    expect(panel().getByText("Invite to a client")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`notification-row-${failed.id}`));
+    expect(panel().getByText("Not sent")).toBeOnTheScreen();
+    expect(screen.queryByTestId("notification-detail-content")).toBeNull();
   });
 
   it("says when nothing has been sent", async () => {

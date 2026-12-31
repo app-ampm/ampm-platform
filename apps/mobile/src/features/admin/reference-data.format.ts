@@ -1,7 +1,7 @@
 import type { ReferenceServiceType, ServiceCategory } from "@ampm/core";
 
 /*
- * The words of the lists people pick from (Admin-Lists, TW-93, D-237): how leads find AMPM, and the
+ * The words of the lists people pick from (ALists, TW-93, D-237): how leads find AMPM, and the
  * services it offers.
  */
 
@@ -13,8 +13,12 @@ export const SERVICE_CATEGORY_LABEL: Record<ServiceCategory, string> = {
   other: "Something else",
 };
 
-/** Said under a list that has a dashed choice in it. */
-export const RETIRED_NOTE = "A dashed one is no longer offered. What already has it keeps it.";
+/** Said under the lists. */
+export const STAYS_NOTE =
+  "A choice that’s been used can stop being offered, never removed, so what has it still reads right.";
+
+/** The line under a list's name: its first few choices. */
+export const firstNames = (names: readonly string[]): string => names.slice(0, 4).join(", ");
 
 /** Whether the client pays for a service on top of their plan. */
 export function chargeLabel(type: Pick<ReferenceServiceType, "chargeable">): string {

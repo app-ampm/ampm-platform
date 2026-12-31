@@ -1,5 +1,7 @@
 import type * as ReactModule from "react";
 
+import type * as Address from "../../test/address";
+import { startAt } from "../../test/address";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { RolesScreen } from "./roles-screen";
 import {
@@ -10,9 +12,13 @@ import {
   routedFetch,
 } from "./admin.test-utils";
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
-}));
+jest.mock("expo-router", () => {
+  const { goTo, useAddressParams } = jest.requireActual<typeof Address>("../../test/address");
+  return {
+    useLocalSearchParams: useAddressParams,
+    useRouter: () => ({ dismissTo: goTo, replace: jest.fn(), push: goTo }),
+  };
+});
 
 /**
  * The window, as a store its readers subscribe to: a resize re-renders exactly the components that read
@@ -86,10 +92,11 @@ async function pickConfigEditor(): Promise<void> {
   await fireEvent.press(await screen.findByLabelText(/Config editor, made by your team/));
 }
 
-/** The role's sheet is open: its content is on screen. */
-const sheetOpen = (): boolean => screen.queryByTestId("role-detail-content") !== null;
+/** The role's own page is open. */
+const isRoleOpen = (): boolean => screen.queryByTestId("role-page") !== null;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await startAt();
   mockWindow.width = 1440;
 });
 
@@ -112,20 +119,20 @@ describe("RolesScreen from 1280", () => {
     }
     const row = within(within(table).getByLabelText(/^Wedding Project Manager,/));
     expect(row.getByText("Theirs")).toBeOnTheScreen();
-    // What we pay is a plain yes, marked in gold.
+    // What we pay is a plain yes, and a dash is read as no.
     expect(row.getByText("Yes")).toBeOnTheScreen();
-    expect(row.getAllByText("No")).toHaveLength(6);
-    const legend = within(screen.getByTestId("roles-legend"));
-    expect(legend.getByText("Sees what we pay")).toBeOnTheScreen();
+    expect(row.getAllByLabelText("No")).toHaveLength(6);
+    expect(screen.getByTestId("roles-legend")).toBeOnTheScreen();
   });
 
-  it("opens a role from its row, and closes it again", async () => {
+  it("opens a role on its own page from its row, and goes back to all of them", async () => {
     await renderRoles();
     await pickConfigEditor();
-    expect(sheetOpen()).toBe(true);
+    expect(isRoleOpen()).toBe(true);
     expect(screen.getByTestId("role-manage-edit")).toBeOnTheScreen();
-    await fireEvent.press(screen.getAllByRole("button", { name: "Close" })[0]!);
-    expect(sheetOpen()).toBe(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Roles" }));
+    expect(isRoleOpen()).toBe(false);
+    expect(screen.getByTestId("roles-table")).toBeOnTheScreen();
   });
 
   it("keeps the one Add a role in the header", async () => {
@@ -148,10 +155,8 @@ describe("RolesScreen below 1280", () => {
     await renderRoles();
     await pickConfigEditor();
     await resizeTo(390);
-    expect(sheetOpen()).toBe(true);
+    expect(isRoleOpen()).toBe(true);
     await resizeTo(1440);
-    expect(
-      within(screen.getByTestId("role-detail-content")).getByText("Settings and history"),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Config editor" })).toBeOnTheScreen();
   });
 });

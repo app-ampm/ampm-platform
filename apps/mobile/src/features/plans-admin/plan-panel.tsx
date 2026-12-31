@@ -1,11 +1,14 @@
 import { useState } from "react";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { NotePanel } from "@/components/note-panel";
 import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 import { planPublishGaps, planTypeLabel, type PlanAdminView } from "@ampm/core";
-import { Button, Callout, ConfirmSheet, Row, Stack, StatusChip } from "@ampm/ui";
+import { Button, Callout, ConfirmSheet, Row } from "@ampm/ui";
 
 import {
+  newPriceText,
   planClientsText,
   planHoldersText,
   planModulesText,
@@ -69,10 +72,10 @@ interface ActionsProps {
 function PlanActions({ plan, onEdit, onRetire, onPublish, pending }: ActionsProps) {
   const isOnSale = plan.status === "active";
   return (
-    <Row gap={2.5} wrap className="mt-auto pt-2">
+    <Row gap={2.5} wrap className="pt-3">
       {isOnSale ? null : (
         <Button
-          variant="ink"
+          variant="secondary"
           size="sm"
           onPress={onPublish}
           loading={pending}
@@ -85,7 +88,6 @@ function PlanActions({ plan, onEdit, onRetire, onPublish, pending }: ActionsProp
       <Button
         variant="secondary"
         size="sm"
-        icon="edit"
         accessibilityLabel={`Change ${plan.name}`}
         onPress={onEdit}
         testID="plan-edit"
@@ -108,9 +110,9 @@ export interface PlanPanelProps {
 }
 
 /**
- * One plan on its own card (Admin-Plans, TW-92): what it costs, how long it runs, what it opens and how
- * many clients are on it. A Super Admin changes it, puts it on sale once nothing is missing, or stops
- * selling it after a second press; Sales and Finance read it. The server is the gate either way.
+ * The plan that stands open beside the list (APlansAdm, TW-92): what it costs, how long it runs, what it opens and how
+ * many clients are on it. A Super Admin changes it, puts it on sale once nothing is missing, or stops selling it after a
+ * second press; Sales and Finance read it. The server is the gate either way.
  *
  *   <PlanPanel plan={plan} onEdit={canWrite ? edit : undefined} />
  */
@@ -122,24 +124,28 @@ export function PlanPanel({ plan, onEdit }: PlanPanelProps) {
     <>
       <Panel
         title={plan.name}
-        trailing={<StatusChip size="sm" {...planStatusChip(plan.status)} />}
-        className="grow"
+        trailing={<StatusMark {...planStatusChip(plan.status)} />}
         testID={`plan-${plan.planKey}`}
       >
-        <Stack gap={3} className="flex-1">
-          {onEdit ? <PublishGaps gaps={gaps} /> : null}
-          <FactRows items={factsOf(plan)} />
-          {onEdit ? (
-            <PlanActions
-              plan={plan}
-              onEdit={() => onEdit(plan)}
-              onRetire={() => setAsking(true)}
-              onPublish={() => status.run("publish")}
-              pending={status.pending}
-            />
-          ) : null}
-        </Stack>
+        {onEdit ? <PublishGaps gaps={gaps} /> : null}
+        <FactRows isNarrow items={factsOf(plan)} />
+        {onEdit ? (
+          <PlanActions
+            plan={plan}
+            onEdit={() => onEdit(plan)}
+            onRetire={() => setAsking(true)}
+            onPublish={() => status.run("publish")}
+            pending={status.pending}
+          />
+        ) : null}
       </Panel>
+      {onEdit && plan.runningSubscriptions > 0 ? (
+        <NotePanel
+          icon="alert-circle"
+          title="A new price is for new buyers"
+          text={newPriceText(plan.runningSubscriptions)}
+        />
+      ) : null}
       <ConfirmSheet
         open={isAsking}
         onClose={() => setAsking(false)}

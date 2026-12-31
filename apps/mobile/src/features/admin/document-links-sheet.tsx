@@ -1,8 +1,10 @@
+import { View } from "react-native";
+
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useDocumentAdmin, useRevokeDocumentLink } from "@ampm/api-client";
 import type { DocumentAdminDetail, DocumentAdminView } from "@ampm/core";
-import { QueryErrorState, Sheet, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+import { QueryErrorState, Section, Sheet, Skeleton, Stack, Text, useToast } from "@ampm/ui";
 
 import { DocumentLinkRow } from "./document-link-row";
 import {
@@ -56,23 +58,22 @@ function useRevoke(documentId: string) {
 function LinksList({ detail }: { readonly detail: DocumentAdminDetail }) {
   const revoke = useRevoke(detail.document.id);
   return (
-    <Stack gap={2.5} testID="document-links">
-      <Text variant="heading" accessibilityRole="header">
-        Links to it
-      </Text>
+    <Section title="Links to it" testID="document-links">
       {detail.links.length === 0 ? (
         <Text tone="muted">None yet. A link is made each time someone opens the file.</Text>
       ) : (
-        detail.links.map((link) => (
-          <DocumentLinkRow
-            key={link.id}
-            link={link}
-            revoking={revoke.pendingId === link.id}
-            onRevoke={revoke.run}
-          />
-        ))
+        <View className="border-b border-subtle">
+          {detail.links.map((link) => (
+            <DocumentLinkRow
+              key={link.id}
+              link={link}
+              revoking={revoke.pendingId === link.id}
+              onRevoke={revoke.run}
+            />
+          ))}
+        </View>
       )}
-    </Stack>
+    </Section>
   );
 }
 
@@ -90,7 +91,7 @@ function SheetBody({ documentId }: { readonly documentId: string }) {
     );
   }
   return (
-    <Stack gap={5}>
+    <Stack gap={8}>
       <FactRows items={factsOf(detail.data.document)} />
       <LinksList detail={detail.data} />
     </Stack>

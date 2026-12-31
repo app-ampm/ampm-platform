@@ -26,7 +26,7 @@ export function KeysTab() {
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={6}>
       <Callout kind="info" title="Keys go in and never come out">
         AMPM keeps them locked away and shows only how each one ends. New keys are tried first, and
         work at once, without a new version.

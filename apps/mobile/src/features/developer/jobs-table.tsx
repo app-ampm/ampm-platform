@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import type { UpdateJob } from "@ampm/core";
-import { Button, DataTable, Sheet, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Button, DataTable, Sheet, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { whenLabel } from "@/features/admin/when.format";
 
 import type { GitHubLinks } from "./github-links";
@@ -27,7 +28,7 @@ function LogSheet({ job, onClose }: LogSheetProps) {
       testID="developer-log"
     >
       <Stack gap={3}>
-        {job?.problem ? <Text weight="bold">{job.problem}</Text> : null}
+        {job?.problem ? <Text weight="semibold">{job.problem}</Text> : null}
         <Text selectable tone="muted" className="text-md">
           {job?.log}
         </Text>
@@ -39,7 +40,7 @@ function LogSheet({ job, onClose }: LogSheetProps) {
 function WhatCell({ job }: { readonly job: UpdateJob }) {
   return (
     <Stack gap={1}>
-      <Text weight="bold">{jobDone(job)}</Text>
+      <Text weight="semibold">{jobDone(job)}</Text>
       {job.problem ? (
         <Text tone="muted" className="text-md">
           {job.problem}
@@ -80,9 +81,9 @@ const columnsFor = ({ links, now, onOpen }: ColumnOptions): DataTableColumn<Upda
     ...{ key: "result", header: "Result", width: 110 },
     render: ({ status }) =>
       status === "failed" ? (
-        <StatusChip label="Failed" tone="danger" size="sm" />
+        <StatusMark label="Failed" tone="danger" />
       ) : (
-        <StatusChip label="Done" tone="success" size="sm" />
+        <StatusMark label="Done" tone="success" />
       ),
   },
   {

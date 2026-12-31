@@ -20,7 +20,12 @@ export interface RuleKindsProps {
  */
 export function RuleKindList({ kinds, value, onChange }: RuleKindsProps) {
   return (
-    <View role="group" accessibilityLabel={LABEL} testID="rule-kinds">
+    <View
+      role="group"
+      accessibilityLabel={LABEL}
+      className="border-b border-subtle"
+      testID="rule-kinds"
+    >
       {kinds.map((kind) => {
         const isOn = kind.value === value;
         return (
@@ -32,17 +37,23 @@ export function RuleKindList({ kinds, value, onChange }: RuleKindsProps) {
             aria-pressed={isOn}
             onPress={() => onChange(kind.value)}
             className={cn(
-              "min-h-touch flex-row items-center justify-between gap-3 rounded-lg px-3.5",
+              "min-h-12 flex-row items-center justify-between gap-3 border-t border-subtle",
               pressableRowStyles,
               focusRingStyles,
-              isOn && "bg-surface-inset",
             )}
             testID={`rule-kind-${kind.value}`}
           >
-            <Text weight={isOn ? "extrabold" : "medium"} className="min-w-0 shrink">
+            {isOn ? (
+              <View className="absolute inset-y-2 -left-3 w-1 rounded-full bg-brand" />
+            ) : null}
+            <Text
+              weight={isOn ? "semibold" : "medium"}
+              tone={isOn ? "primary" : "body"}
+              className="min-w-0 shrink text-md"
+            >
               {kind.label}
             </Text>
-            <Text tone="muted" className="text-md">
+            <Text tone="muted" className="text-md tabular-nums">
               {kind.count}
             </Text>
           </Pressable>

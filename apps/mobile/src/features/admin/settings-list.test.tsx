@@ -48,16 +48,16 @@ describe("the settings list in the team's new look", () => {
     const apart = within(screen.getByTestId("admin-apart"));
     expect(apart.getAllByRole("link")).toEqual([apart.getByLabelText(/^Developer: /)]);
     // The person's own pages are in the phone's Menu.
-    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length);
+    expect(screen.getAllByTestId(/^admin-section-/)).toHaveLength(ALWAYS.length);
     await fireEvent.press(works.getByLabelText("Rules: the limits AMPM works by"));
     expect(mockPush).toHaveBeenLastCalledWith("/admin/configuration");
   });
 
-  it("has the same pages as cards from 768, with the person's own first", async () => {
+  it("has the same pages from 768, with the person's own first", async () => {
     openAt(820);
     await renderList();
     expect(await screen.findByTestId("admin-group-You")).toBeOnTheScreen();
-    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length + 3);
+    expect(screen.getAllByTestId(/^admin-section-/)).toHaveLength(ALWAYS.length + 3);
     await fireEvent.press(screen.getByLabelText(/^Message texts: /));
     expect(mockPush).toHaveBeenLastCalledWith("/admin/notification-templates");
   });
@@ -66,6 +66,18 @@ describe("the settings list in the team's new look", () => {
     openAt(390);
     await renderList(wholeConfigurationsList({ replyTo: null }));
     expect(await screen.findByLabelText("Rules: one has no value yet")).toBeOnTheScreen();
+  });
+
+  it("shows the rules people ask about beside the list, and opens the form of one", async () => {
+    openAt(1440);
+    await renderList();
+    const rules = within(await screen.findByTestId("key-rules"));
+    expect(await rules.findByText("Rates count as old after")).toBeOnTheScreen();
+    expect(rules.getByText("90 days")).toBeOnTheScreen();
+    await fireEvent.press(rules.getByRole("button", { name: "Change: Rates count as old after" }));
+    expect(await screen.findByTestId("configuration-edit")).toBeOnTheScreen();
+    await fireEvent.press(rules.getByTestId("key-rules-all"));
+    expect(mockPush).toHaveBeenLastCalledWith("/admin/configuration");
   });
 
   it("has a drawing for every page", () => {

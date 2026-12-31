@@ -19,7 +19,7 @@ export function OpenPulls({ pulls, links, now }: OpenPullsProps) {
   const columns: DataTableColumn<OpenPull>[] = [
     {
       ...{ key: "title", header: "What it is", width: 220, grow: true },
-      render: ({ title }) => <Text weight="bold">{title}</Text>,
+      render: ({ title }) => <Text weight="semibold">{title}</Text>,
     },
     {
       ...{ key: "number", header: "Pull request", width: 120 },

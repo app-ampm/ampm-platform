@@ -2,9 +2,11 @@ import { useState } from "react";
 
 import { usePublishLegalDocument } from "@ampm/api-client";
 import { parseLegalBody, type LegalDocumentAdminView, type LegalDocumentKind } from "@ampm/core";
-import { Button, ConfirmSheet, ListItem, Row, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, ListItem, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 
 import { LegalBlocks } from "./legal-blocks";
 import { LegalTextSheet, type LegalTextSheetMode } from "./legal-text-sheet";
@@ -31,7 +33,7 @@ function InForce({
   readonly document: LegalDocumentAdminView | null;
 }) {
   const [isOpen, setOpen] = useState(false);
-  if (!document) return <Text tone="muted">{unpublishedLine(kind)}</Text>;
+  if (!document) return <Text>{unpublishedLine(kind)}</Text>;
   return (
     <Stack gap={3.5} align="start" testID="legal-text-in-force">
       <Text>{publishedLine(document)}</Text>
@@ -75,7 +77,7 @@ function Draft({ draft, canEdit, onEdit }: DraftProps) {
   return (
     <Panel
       title="The next version"
-      trailing={<StatusChip label="Draft" tone="warning" size="sm" />}
+      trailing={<StatusMark label="Draft" tone="neutral" />}
       testID="legal-text-draft"
     >
       <Text>{draftLine(draft)}</Text>
@@ -106,17 +108,18 @@ function Draft({ draft, canEdit, onEdit }: DraftProps) {
 function Earlier({ history }: { readonly history: readonly LegalDocumentAdminView[] }) {
   if (history.length === 0) return null;
   return (
-    <Panel title="Earlier versions" tone="night">
-      {history.map((document) => (
-        <ListItem
-          key={document.id}
-          tone="plain"
-          title={document.version}
-          subtitle={publishedLine(document)}
-          className="px-0"
-          testID={`legal-text-${document.version}`}
-        />
-      ))}
+    <Panel title="Earlier versions">
+      <RowList>
+        {history.map((document) => (
+          <ListItem
+            key={document.id}
+            tone="plain"
+            title={document.version}
+            subtitle={publishedLine(document)}
+            testID={`legal-text-${document.version}`}
+          />
+        ))}
+      </RowList>
     </Panel>
   );
 }
@@ -131,7 +134,7 @@ export function LegalTextPanel({ kind, versions, canEdit }: LegalTextPanelProps)
   const [mode, setMode] = useState<LegalTextSheetMode>(null);
   const { inForce, draft, history } = versions;
   return (
-    <Stack gap={4.5} testID={`legal-text-panel-${kind}`}>
+    <Stack gap={6} testID={`legal-text-panel-${kind}`}>
       <Panel
         title="On the website now"
         trailing={
@@ -139,7 +142,6 @@ export function LegalTextPanel({ kind, versions, canEdit }: LegalTextPanelProps)
             <Button
               variant="secondary"
               size="sm"
-              icon="edit"
               onPress={() => setMode({ kind: "new", text: kind, from: inForce?.body ?? "" })}
               testID="legal-text-new"
             >

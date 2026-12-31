@@ -1,9 +1,11 @@
 import { useState } from "react";
 
 import type { DocumentAccessLinkView } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
-import { downloadsLabel, formatMoment, linkChip } from "./documents-admin.format";
+import { StatusMark } from "@/components/status-mark";
+
+import { downloadsLabel, formatMoment, linkState } from "./documents-admin.format";
 
 export interface DocumentLinkRowProps {
   readonly link: DocumentAccessLinkView;
@@ -45,26 +47,27 @@ function RevokeActions({ link, revoking, onRevoke }: DocumentLinkRowProps) {
 }
 
 /**
- * One link to a file: where it stands, when it was made and runs out, and how often it was opened. One
+ * One link to a file, ruled above: where it stands, when it was made and runs out, and how often it was opened. One
  * still open can be closed, after a second press; the next try through it is then refused.
  *
  *   <DocumentLinkRow link={link} revoking={false} onRevoke={close} />
  */
 export function DocumentLinkRow(props: DocumentLinkRowProps) {
   const { link } = props;
-  const chip = linkChip(link.status);
   return (
     <Stack
-      gap={2}
+      gap={2.5}
       align="start"
-      className="rounded-lg bg-surface-inset p-4"
+      className="border-t border-subtle py-4"
       testID={`link-${link.id}`}
     >
-      <Row gap={2} align="center" wrap>
-        <StatusChip label={chip.label} tone={chip.tone} size="sm" />
-        <Text tone="muted">{downloadsLabel(link)}</Text>
+      <Row gap={3} align="center" wrap>
+        <StatusMark {...linkState(link.status)} />
+        <Text tone="muted" className="text-sm">
+          {downloadsLabel(link)}
+        </Text>
       </Row>
-      <Text>
+      <Text className="text-md">
         {`Made on ${formatMoment(link.createdAt)}. ${
           link.revokedAt
             ? `Closed on ${formatMoment(link.revokedAt)}.`

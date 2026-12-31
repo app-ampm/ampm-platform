@@ -41,32 +41,66 @@ export const ROLE_AREAS: readonly RoleArea[] = [
   },
 ];
 
-export interface ReachMeaning {
-  readonly reach: RoleReach;
-  readonly isCost: boolean;
-  readonly meaning: string;
-}
-
-/** The key under the table, in the order the table uses them. */
-export const REACH_LEGEND: readonly ReachMeaning[] = [
-  { reach: "all", isCost: false, meaning: "Sees and changes everything" },
-  { reach: "read", isCost: false, meaning: "Sees, can’t change" },
-  { reach: "theirs", isCost: false, meaning: "Only the weddings they’re on" },
-  { reach: "read", isCost: true, meaning: "Sees what we pay" },
+/** What else people ask of one role, which the table has no room for. */
+const MORE_AREAS: readonly RoleArea[] = [
+  { key: "identity", label: "Guests’ ID", resource: "guests.identity_documents" },
+  { key: "settings", label: "Settings", resource: "admin.configurations" },
 ];
 
+type Capability = Pick<CapabilityView, "module" | "resource" | "action" | "scope">;
+
+const heldIn = (capabilities: readonly Capability[], { resource }: RoleArea) =>
+  capabilities.filter((capability) => `${capability.module}.${capability.resource}` === resource);
+
 /** How far these permissions reach into an area. */
-export function reachInto(
-  capabilities: readonly Pick<CapabilityView, "module" | "resource" | "action" | "scope">[],
-  area: RoleArea,
-): RoleReach {
-  const held = capabilities.filter(
-    (capability) => `${capability.module}.${capability.resource}` === area.resource,
-  );
+export function reachInto(capabilities: readonly Capability[], area: RoleArea): RoleReach {
+  const held = heldIn(capabilities, area);
   if (held.length === 0) return "none";
   const everywhere = held.filter((capability) => capability.scope === "all");
   if (everywhere.length === 0) return "theirs";
   return everywhere.some((capability) => capability.action === "update") ? "all" : "read";
+}
+
+const REACH_WORD: Readonly<Record<RoleReach, string>> = {
+  all: "All",
+  read: "Read",
+  theirs: "Theirs",
+  none: "No",
+};
+
+/** A cell of the table: "All", "Theirs", "No"; "Yes" for whoever sees what AMPM pays. */
+export function reachWord(reach: RoleReach, isCost = false): string {
+  return isCost && (reach === "all" || reach === "read") ? "Yes" : REACH_WORD[reach];
+}
+
+/** What a role may do with one thing, for the role's own page: "Change", "Read", "No". */
+export interface RoleRight {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+  /** How far, where it is not everywhere: "Only the weddings they’re on". */
+  readonly note: string | undefined;
+  readonly tone: "success" | "info" | "neutral";
+}
+
+const CHANGES: readonly string[] = ["create", "update", "delete", "approve"];
+
+/** A role in the ten things people ask about, in the table's order. */
+export function roleRights(capabilities: readonly Capability[]): readonly RoleRight[] {
+  return [...ROLE_AREAS, ...MORE_AREAS].map((area) => {
+    const held = heldIn(capabilities, area);
+    const { key, label } = area;
+    if (held.length === 0) return { key, label, value: "No", note: undefined, tone: "neutral" };
+    const isEverywhere = held.some(({ scope }) => scope === "all");
+    const canChange = held.some(({ action }) => CHANGES.includes(action));
+    return {
+      key,
+      label,
+      value: canChange ? "Change" : "Read",
+      note: isEverywhere ? undefined : "Only the weddings they’re on",
+      tone: canChange ? "success" : "info",
+    };
+  });
 }
 
 const LEAD_IN: readonly { readonly reach: RoleReach; readonly text: string }[] = [

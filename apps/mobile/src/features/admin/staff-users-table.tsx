@@ -1,20 +1,23 @@
 import { View } from "react-native";
 
-import type { StaffUserView } from "@ampm/core";
+import { useReinviteStaffUser } from "@ampm/api-client";
+import { formatShortDay, type StaffUserView } from "@ampm/core";
 import {
-  Avatar,
+  Button,
   DataTable,
-  Row,
   Text,
   useLayoutAt,
+  useToast,
   type DataTableColumn,
   type PageLink,
 } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
+import { TablePanel } from "@/components/table-panel";
 
 import {
   hasSignIn,
+  inviteToast,
   lastHereLabel,
   roleSummary,
   signInCodeLabel,
@@ -23,123 +26,162 @@ import {
   userStatusLabel,
   userStatusTone,
 } from "./admin.format";
-import { TableCard } from "./table-card";
 
-function PersonCell({ user }: { readonly user: StaffUserView }) {
+interface CellProps {
+  readonly user: StaffUserView;
+}
+
+function PersonCell({ user }: CellProps) {
   return (
-    <Row gap={3}>
-      <Avatar name={user.name} tone="highlight" />
-      <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={1}>
-          {user.name}
-        </Text>
-        <Text tone="muted" numberOfLines={1} className="text-md">
-          {user.email}
-        </Text>
-      </View>
-    </Row>
+    <View className="min-w-0">
+      <Text weight="semibold" tone="primary" numberOfLines={2} className="text-md">
+        {user.name}
+      </Text>
+      <Text variant="bodySmall" tone="muted" numberOfLines={1}>
+        {user.email}
+      </Text>
+    </View>
   );
 }
 
-/** The state of the account: an invite not taken up, an account turned off. */
-function AccountMark({ user }: { readonly user: StaffUserView }) {
-  return <StatusMark label={userStatusLabel(user)} tone={userStatusTone(user)} />;
+/** The state of the account: since when an invite waits, that it never arrived, that it is turned off. */
+function AccountMark({ user, now }: CellProps & { readonly now: Date }) {
+  const isWaiting = user.status === "invited" && !user.inviteFailed;
+  const label = isWaiting
+    ? `Invited ${formatShortDay(user.createdAt, now)}`
+    : userStatusLabel(user);
+  return <StatusMark label={label} tone={isWaiting ? "neutral" : userStatusTone(user)} />;
 }
 
-/** When they were last here, or why they can't be. */
-function LastHereCell({ user, now }: { readonly user: StaffUserView; readonly now: Date }) {
-  if (user.status !== "active" || !hasSignIn(user)) return <AccountMark user={user} />;
-  return <Text>{lastHereLabel(user.lastLoginAt, now)}</Text>;
-}
-
-function CodeCell({ user }: { readonly user: StaffUserView }) {
-  if (!hasSignIn(user)) return null;
+/** Whether they sign in with a code, or why they can't sign in at all. */
+function CodeCell({ user, now }: CellProps & { readonly now: Date }) {
+  if (user.status !== "active" || !hasSignIn(user)) return <AccountMark user={user} now={now} />;
   return <StatusMark label={signInCodeLabel(user)} tone={signInCodeTone(user)} />;
 }
 
-/** The last two columns: how they sign in for whoever looks after that, how to ring them for a colleague. */
-function standingColumns(
-  now: Date,
-  isDesktop: boolean,
-  isWithSignIn: boolean,
-): DataTableColumn<StaffUserView>[] {
-  const first = isDesktop ? 180 : 122;
-  const second = isDesktop ? 180 : 118;
-  if (!isWithSignIn) {
-    return [
-      { key: "phone", header: "Phone", width: first, render: (user) => <Text>{user.phone}</Text> },
-      {
-        key: "account",
-        header: "Account",
-        width: second,
-        render: (user) => <AccountMark user={user} />,
-      },
-    ];
-  }
+/** For whoever has not taken up the invite: it goes to the same address once more. */
+function SendAgain({ user }: CellProps) {
+  const toast = useToast();
+  const reinvite = useReinviteStaffUser(user.id);
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      loading={reinvite.isPending}
+      onPress={() =>
+        reinvite.mutate(undefined, {
+          onSuccess: (sent) => toast.show(inviteToast(sent)),
+          onError: () => toast.show({ title: "We couldn’t send the invite", tone: "danger" }),
+        })
+      }
+      accessibilityLabel={`Send again: the invite to ${user.name}`}
+      testID={`invited-resend-${user.id}`}
+    >
+      Send again
+    </Button>
+  );
+}
+
+type Column = DataTableColumn<StaffUserView>;
+
+interface TableLook {
+  readonly now: Date;
+  readonly isDesktop: boolean;
+}
+
+/** How they sign in and when they were last here, for whoever looks after that. */
+function signInColumns({ now, isDesktop }: TableLook): Column[] {
   return [
-    {
-      key: "last-here",
-      header: "Last here",
-      width: first,
-      render: (user) => <LastHereCell user={user} now={now} />,
-    },
     {
       key: "code",
       header: "Sign-in code",
-      width: second,
-      render: (user) => <CodeCell user={user} />,
+      width: isDesktop ? 180 : 138,
+      render: (user) => <CodeCell user={user} now={now} />,
+    },
+    {
+      key: "last-here",
+      header: "Last here",
+      width: isDesktop ? 150 : 124,
+      render: (user) => (
+        <Text className="text-md">
+          {hasSignIn(user) ? lastHereLabel(user.lastLoginAt, now) : "—"}
+        </Text>
+      ),
     },
   ];
 }
 
-// The widths add up to 600, inside the card at 768 beside the folded menu; from 1024 the columns share
-// the spare width as the board does, instead of leaving it all to the person's.
-function columnsAt(
-  now: Date,
-  isDesktop: boolean,
-  isWithSignIn: boolean,
-): DataTableColumn<StaffUserView>[] {
+/** How to ring them, for a colleague. */
+function colleagueColumns({ now, isDesktop }: TableLook): Column[] {
   return [
     {
+      key: "phone",
+      header: "Phone",
+      width: isDesktop ? 180 : 138,
+      render: (user) => <Text className="text-md">{user.phone ?? "—"}</Text>,
+    },
+    {
+      key: "account",
+      header: "Account",
+      width: isDesktop ? 150 : 124,
+      render: (user) => <AccountMark user={user} now={now} />,
+    },
+  ];
+}
+
+const isInvited = ({ status }: StaffUserView): boolean => status === "invited";
+
+const SEND_AGAIN: Column = {
+  key: "again",
+  header: "Invite",
+  width: 112,
+  holdsControl: isInvited,
+  render: (user) => (isInvited(user) ? <SendAgain user={user} /> : null),
+};
+
+export interface StaffUsersTableProps {
+  /** The people to show, newest first. */
+  readonly users: readonly StaffUserView[];
+  /** Whether the reader may send an invite again. */
+  readonly canInvite: boolean;
+  readonly linkTo: (userId: string) => PageLink;
+}
+
+/**
+ * The team (APeople): the person, their role, whether they sign in with a code and when they were last here; a
+ * colleague sees their phone and account instead. A row opens their page, and an invite nobody has taken up can go
+ * again from there.
+ *
+ *   <StaffUsersTable users={people} canInvite linkTo={linkTo} />
+ */
+export function StaffUsersTable({ users, canInvite, linkTo }: StaffUsersTableProps) {
+  const look = { now: new Date(), isDesktop: useLayoutAt("lg") };
+  const columns: Column[] = [
+    {
       key: "person",
-      header: "Person",
-      width: 190,
+      header: "Name",
+      width: 176,
       grow: true,
       render: (user) => <PersonCell user={user} />,
     },
     {
       key: "role",
       header: "Role",
-      width: isDesktop ? 240 : 170,
-      render: (user) => <Text numberOfLines={3}>{roleSummary(user)}</Text>,
+      width: look.isDesktop ? 230 : 160,
+      render: (user) => <Text className="text-md">{roleSummary(user)}</Text>,
     },
-    ...standingColumns(now, isDesktop, isWithSignIn),
+    ...(users.every(hasSignIn) ? signInColumns(look) : colleagueColumns(look)),
+    ...(canInvite && users.some(isInvited) ? [SEND_AGAIN] : []),
   ];
-}
-
-export interface StaffUsersTableProps {
-  /** The people to show, newest first. */
-  readonly users: readonly StaffUserView[];
-  readonly linkTo: (userId: string) => PageLink;
-}
-
-/**
- * The team as a table from 768 (Admin-People): the person, their role, when they were last here and
- * whether they sign in with a code; a colleague sees their phone and account instead. A row opens their page. A phone has `StaffUsersList`.
- *
- *   <StaffUsersTable users={people} linkTo={linkTo} />
- */
-export function StaffUsersTable({ users, linkTo }: StaffUsersTableProps) {
-  const isDesktop = useLayoutAt("lg");
   return (
-    <TableCard testID="staff-users-table">
+    <TablePanel testID="staff-users-table">
       <DataTable
-        columns={columnsAt(new Date(), isDesktop, users.every(hasSignIn))}
+        columns={columns}
         rows={users}
         keyExtractor={(user) => user.id}
         rowLink={(user) => linkTo(user.id)}
         rowAccessibilityLabel={(user) => `${user.name}: ${staffUserSummary(user)}`}
       />
-    </TableCard>
+    </TablePanel>
   );
 }

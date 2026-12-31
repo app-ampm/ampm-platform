@@ -21,11 +21,11 @@ export function ListSaveBar(props: ListSaveBarProps) {
   const { saveLabel, isChanged, isSaving, onAdd, onSave, onReset, addID, testID } = props;
   return (
     <Row gap={2.5} wrap className="pt-1">
-      <Button variant="secondary" size="sm" icon="plus" onPress={onAdd} testID={addID}>
-        Add
+      <Button variant="secondary" size="sm" onPress={onAdd} testID={addID}>
+        Add one
       </Button>
       <Button
-        variant="ink"
+        variant="primary"
         size="sm"
         disabled={!isChanged}
         loading={isSaving}
