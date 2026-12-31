@@ -18,7 +18,7 @@ export interface TablePanelProps {
 
 /**
  * What a team list's table stands on: in the team's new look the page itself, its words in line with the title over
- * them and a row's light reaching a little past them; a paper card before it.
+ * them and a row's light reaching a little past them; a card of its own before it.
  *
  *   <TablePanel testID="accounts-table"><DataTable columns={COLUMNS} rows={accounts} … /></TablePanel>
  */
