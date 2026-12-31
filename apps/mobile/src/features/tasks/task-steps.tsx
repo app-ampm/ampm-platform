@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAddTaskStep, useUpdateTaskStep } from "@ampm/api-client";
 import { shortDayOfWeek, TASK_STEPS_MAX, type TaskDetail, type TaskStep } from "@ampm/core";
-import { Button, Checkbox, cn, Input, Row, Stack, Text } from "@ampm/ui";
+import { Button, Checkbox, Input, Row, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { useKeptText } from "@/lib/kept-state";
 
@@ -14,24 +14,21 @@ import { stepsDone } from "./task-page.format";
 export interface TaskStepsProps {
   readonly task: TaskDetail;
   readonly canEdit: boolean;
+  /** What the task is about, over its steps; null where nobody wrote anything. */
+  readonly about: ReactNode;
 }
 
 interface StepRowProps {
   readonly step: TaskStep;
-  readonly isFirst: boolean;
   readonly canEdit: boolean;
   readonly onTick: (isDone: boolean) => void;
   readonly onChange: () => void;
 }
 
-function StepRow({ step, isFirst, canEdit, onTick, onChange }: StepRowProps) {
+function StepRow({ step, canEdit, onTick, onChange }: StepRowProps) {
   const { id, title, dueDate, isDone } = step;
   return (
-    <Row
-      gap={3}
-      className={cn("py-0.5", isFirst ? "" : "border-t border-subtle")}
-      testID={`step-${id}`}
-    >
+    <Row gap={3.5} className="min-h-15 border-t border-subtle" testID={`step-${id}`}>
       <Checkbox
         label={title}
         strikesWhenTicked
@@ -42,19 +39,21 @@ function StepRow({ step, isFirst, canEdit, onTick, onChange }: StepRowProps) {
         testID={`step-${id}-tick`}
       />
       {dueDate && !isDone ? (
-        <Text weight="semibold" tone="muted" className="shrink-0 text-md tabular-nums">
+        <Text tone="muted" className="shrink-0 text-sm tabular-nums">
           {shortDayOfWeek(dueDate)}
         </Text>
       ) : null}
       {canEdit ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="edit"
           onPress={onChange}
           accessibilityLabel={`Change ${title}`}
+          className="self-center"
           testID={`step-${id}-change`}
-        />
+        >
+          Change
+        </Button>
       ) : null}
     </Row>
   );
@@ -103,15 +102,16 @@ function AddStep({ taskId }: { readonly taskId: string }) {
         testID="step-new"
       />
       <Button
-        variant="ink"
-        icon="plus"
+        variant="secondary"
         disabled={title.trim() === ""}
         loading={isPending}
         onPress={() => submit(title)}
         accessibilityLabel="Add the step"
-        className="self-end"
+        className="h-13 self-end"
         testID="step-add"
-      />
+      >
+        Add
+      </Button>
     </Row>
   );
 }
@@ -132,45 +132,47 @@ function useSteps({ id, steps }: TaskDetail) {
 }
 
 /**
- * The steps of a task (Admin-Task): each ticked in place, with the day it is due while it is not, and the next
- * one written underneath. Nothing for a reader who can't add one to a task that has none.
+ * What a task needs (ATaskOne): the words whoever gave it out wrote, then its steps, each ticked in place with the day it
+ * is due while it is not, and the next one written underneath. Nothing for a reader who can't add a step to a task that
+ * says nothing.
  *
- *   <TaskSteps task={task} canEdit={rights.canEdit} />
+ *   <TaskSteps task={task} canEdit={rights.canEdit} about={<Text>{task.description}</Text>} />
  */
-export function TaskSteps({ task, canEdit }: TaskStepsProps) {
+export function TaskSteps({ task, canEdit, about }: TaskStepsProps) {
   const { shown, tick } = useSteps(task);
   const [editing, setEditing] = useState<TaskStep | null>(null);
-  if (shown.length === 0 && !canEdit) return null;
+  const hasSteps = shown.length > 0 || canEdit;
+  if (!hasSteps && about === null) return null;
   const done = stepsDone(shown);
   return (
     <>
-      <Panel
-        title="Steps"
+      <Section
+        title="What it needs"
         trailing={
           done ? (
-            <Text weight="semibold" tone="muted" className="tabular-nums">
+            <Text tone="muted" className="text-md tabular-nums">
               {done}
             </Text>
           ) : undefined
         }
-        testID="task-steps"
+        testID={hasSteps ? "task-steps" : "task-about"}
       >
+        {about}
         {shown.length > 0 ? (
-          <Stack gap={0}>
-            {shown.map((step, index) => (
+          <RowList>
+            {shown.map((step) => (
               <StepRow
                 key={step.id}
                 step={step}
-                isFirst={index === 0}
                 canEdit={canEdit}
                 onTick={(isDone) => tick(step.id, isDone)}
                 onChange={() => setEditing(step)}
               />
             ))}
-          </Stack>
+          </RowList>
         ) : null}
         {canEdit && shown.length < TASK_STEPS_MAX ? <AddStep taskId={task.id} /> : null}
-      </Panel>
+      </Section>
       <StepSheet taskId={task.id} step={editing} onClose={() => setEditing(null)} />
     </>
   );

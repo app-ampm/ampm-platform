@@ -1,4 +1,6 @@
-import { Button, Row, type IconName } from "@ampm/ui";
+import { Row, type IconName } from "@ampm/ui";
+
+import { DayButton } from "./day-button";
 
 /** One thing that can be done about a line of the day; left out where it is not the reader's. */
 export interface Door {
@@ -17,7 +19,7 @@ export interface DoorButtonsProps {
 }
 
 /**
- * What can be done about a line that was unfolded, as a row of small buttons.
+ * What can be done about a line that was unfolded, as a row of small buttons, large enough for a thumb on a phone.
  *
  *   <DoorButtons doors={[{ key: "change", label: "Change", onPress: change }]} testID={`act-${id}`} />
  */
@@ -27,9 +29,9 @@ export function DoorButtons({ doors, testID, className }: DoorButtonsProps) {
   return (
     <Row gap={2} wrap className={className} testID={`${testID}-doors`}>
       {theirs.map(({ key, label, icon, isBusy, onPress }) => (
-        <Button
+        <DayButton
           key={key}
-          size="sm"
+          atDesk="sm"
           variant="secondary"
           icon={icon}
           loading={isBusy}
@@ -37,7 +39,7 @@ export function DoorButtons({ doors, testID, className }: DoorButtonsProps) {
           testID={`${testID}-${key}`}
         >
           {label}
-        </Button>
+        </DayButton>
       ))}
     </Row>
   );

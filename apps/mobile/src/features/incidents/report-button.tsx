@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { useIncidents } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button } from "@ampm/ui";
+
+import { DayButton } from "@/features/wedding-day/day-button";
 
 import { ReportSheet } from "./report-sheet";
 import { useIncidentPermissions } from "./use-incident-permissions";
@@ -12,7 +13,7 @@ export interface ReportButtonProps {
 }
 
 /**
- * Report an incident from another page of the wedding, without leaving it (Team-Live). Nothing for somebody who may not.
+ * Report an incident from another page of the wedding, without leaving it (ALive). Nothing for somebody who may not.
  *
  *   <ReportButton wedding={wedding} />
  */
@@ -27,15 +28,9 @@ function OpenReportButton({ projectId }: { readonly projectId: string }) {
   if (!data) return null;
   return (
     <>
-      <Button
-        variant="ink"
-        fullWidth
-        icon="alert-circle"
-        onPress={() => setOpen(true)}
-        testID="live-report"
-      >
+      <DayButton variant="secondary" fullWidth onPress={() => setOpen(true)} testID="live-report">
         Report an incident
-      </Button>
+      </DayButton>
       <ReportSheet
         projectId={projectId}
         all={data}

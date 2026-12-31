@@ -1,9 +1,10 @@
 import { useChangeIncident, useGiveIncident } from "@ampm/api-client";
 import type { Incident, WeddingIncidents } from "@ampm/core";
-import { Button, Callout, Select, Sheet, Stack, Text } from "@ampm/ui";
+import { Callout, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { holderOptions, NOBODY } from "@/features/wedding-day/holder-draft";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -81,9 +82,9 @@ export function GiveSheet(props: GiveSheetProps) {
       onClose={onClose}
       title={canGive ? "Who sees to it?" : "When do you look again?"}
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="incident-give-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="incident-give-save">
           {canGive ? "Give it to them" : "Save"}
-        </Button>
+        </DayButton>
       }
       testID="incident-give-sheet"
     >

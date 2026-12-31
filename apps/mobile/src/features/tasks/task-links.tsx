@@ -2,9 +2,11 @@ import { useState } from "react";
 
 import { useRemoveTaskLink } from "@ampm/api-client";
 import type { LinkedTask, TaskDetail } from "@ampm/core";
-import { Button, cn, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, ListItem, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -15,22 +17,23 @@ import type { TaskRights } from "./use-task-permissions";
 
 interface LinkRowProps {
   readonly other: LinkedTask;
-  readonly isFirst: boolean;
   /** Stops this task waiting for it; left out where that is not for this reader. */
   readonly onRemove?: (() => void) | undefined;
 }
 
-function LinkRow({ other, isFirst, onRemove }: LinkRowProps) {
+function LinkRow({ other, onRemove }: LinkRowProps) {
   const link = usePageLink();
   const { id, title, status } = other;
   return (
-    <Row gap={1} className={cn(isFirst ? "" : "border-t border-subtle")}>
+    <Row gap={1} className="border-t border-subtle">
       <ListItem
         tone="plain"
         title={title}
-        titleLines={2}
+        titleLines={3}
         subtitle={linkedLine(other)}
-        trailing={<StatusChip size="sm" {...taskStatusLook(status)} />}
+        // Under the words: the panel at the side is narrow.
+        footer={<StatusMark {...taskStatusLook(status)} />}
+        showChevron={onRemove === undefined}
         className="min-w-0 flex-1 border-t-0"
         testID={`link-${id}`}
         {...link(taskHref(id))}
@@ -42,6 +45,7 @@ function LinkRow({ other, isFirst, onRemove }: LinkRowProps) {
           icon="x"
           onPress={onRemove}
           accessibilityLabel={`Stop waiting for ${title}`}
+          className="self-center"
           testID={`link-${id}-remove`}
         />
       ) : null}
@@ -58,18 +62,19 @@ interface LinkListProps {
 function LinkList({ title, tasks, onRemove }: LinkListProps) {
   if (tasks.length === 0) return null;
   return (
-    <Stack gap={0}>
-      <Text variant="label" tone="muted">
+    <Stack gap={2}>
+      <Text weight="semibold" className="text-sm">
         {title}
       </Text>
-      {tasks.map((other, index) => (
-        <LinkRow
-          key={other.id}
-          other={other}
-          isFirst={index === 0}
-          onRemove={onRemove ? () => onRemove(other.id) : undefined}
-        />
-      ))}
+      <RowList>
+        {tasks.map((other) => (
+          <LinkRow
+            key={other.id}
+            other={other}
+            onRemove={onRemove ? () => onRemove(other.id) : undefined}
+          />
+        ))}
+      </RowList>
     </Stack>
   );
 }
@@ -77,9 +82,8 @@ function LinkList({ title, tasks, onRemove }: LinkListProps) {
 function AddLink({ onPress }: { readonly onPress: () => void }) {
   return (
     <Button
-      variant="secondary"
+      variant="link"
       size="sm"
-      icon="plus"
       onPress={onPress}
       accessibilityLabel="Make it wait for another task"
       testID="link-add"

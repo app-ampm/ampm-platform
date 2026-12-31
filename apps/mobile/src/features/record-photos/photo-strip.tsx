@@ -9,6 +9,28 @@ interface SmallPhoto {
   readonly thumbnailUrl: string;
 }
 
+export interface PhotoPressProps {
+  readonly uri: string;
+  readonly label: string;
+  readonly onPress: () => void;
+  /** Its size: "h-56 w-full". */
+  readonly className: string;
+  readonly testID: string;
+}
+
+/** A photo that opens over the whole window. */
+export const PhotoPress = ({ uri, label, onPress, className, testID }: PhotoPressProps) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    className={cn("overflow-hidden rounded", className, focusRingStyles)}
+    testID={testID}
+  >
+    <MediaImage uri={uri} alt="" radius="none" cachePolicy="memory" className="h-full w-full" />
+  </Pressable>
+);
+
 export interface PhotoStripProps<Photo extends SmallPhoto> {
   readonly photos: readonly Photo[];
   /** What a screen reader says of one: "Photo by Hanna Roy, 17:42". */
@@ -26,22 +48,14 @@ export function PhotoStrip<Photo extends SmallPhoto>(props: PhotoStripProps<Phot
   return (
     <View className="flex-row flex-wrap gap-2.5">
       {photos.map((photo) => (
-        <Pressable
+        <PhotoPress
           key={photo.id}
-          accessibilityRole="button"
-          accessibilityLabel={labelOf(photo)}
+          uri={photo.thumbnailUrl}
+          label={labelOf(photo)}
           onPress={() => onOpen(photo.id)}
-          className={cn("h-20 w-20 overflow-hidden rounded-lg", focusRingStyles)}
+          className="h-20 w-20"
           testID={`photo-${photo.id}`}
-        >
-          <MediaImage
-            uri={photo.thumbnailUrl}
-            alt=""
-            radius="none"
-            cachePolicy="memory"
-            className="h-full w-full"
-          />
-        </Pressable>
+        />
       ))}
     </View>
   );

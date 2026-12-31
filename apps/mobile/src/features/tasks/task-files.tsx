@@ -3,9 +3,10 @@ import { View } from "react-native";
 
 import { useAddTaskFile, useRemoveTaskFile, useTaskFileLink } from "@ampm/api-client";
 import { DOCUMENT_UPLOAD_TYPES, TASK_FILES_MAX, type TaskDetail, type TaskFile } from "@ampm/core";
-import { Button, cn, ConfirmSheet, pickFile, Row, Stack, Text, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, pickFile, Row, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { opensInBrowser } from "@/features/hotels-admin/hotel-documents.format";
 import { OpenLinkButton } from "@/features/hotels-admin/open-link-button";
 import { useLast } from "@/features/weddings/use-last";
@@ -24,24 +25,19 @@ export interface TaskFilesProps {
 interface FileRowProps {
   readonly taskId: string;
   readonly file: TaskFile;
-  readonly isFirst: boolean;
   readonly onRemove: (() => void) | undefined;
 }
 
-function FileRow({ taskId, file, isFirst, onRemove }: FileRowProps) {
+function FileRow({ taskId, file, onRemove }: FileRowProps) {
   const { id, title, mimeType } = file;
   const link = useTaskFileLink(taskId);
   return (
-    <Row
-      gap={2}
-      className={cn("py-2.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
-      testID={`file-${id}`}
-    >
+    <Row gap={3} className="border-t border-subtle py-2.5" testID={`file-${id}`}>
       <View className="min-w-0 flex-1">
-        <Text weight="bold" numberOfLines={2}>
+        <Text weight="semibold" tone="primary" numberOfLines={2} className="text-md">
           {title}
         </Text>
-        <Text tone="muted" className="text-md">
+        <Text tone="muted" className="text-sm">
           {fileFacts(file)}
         </Text>
       </View>
@@ -50,6 +46,7 @@ function FileRow({ taskId, file, isFirst, onRemove }: FileRowProps) {
         id={id}
         inBrowser={opensInBrowser(mimeType)}
         name={title}
+        variant="link"
         testID={`file-${id}-open`}
       />
       {onRemove ? (
@@ -118,7 +115,7 @@ function RemoveFile({ taskId, file, onClose }: RemoveFileProps) {
 }
 
 /**
- * The files kept with a task (Admin-Task): a PDF or a picture, each opened through a 15-minute link. Nothing
+ * The files kept with a task: a PDF or a picture, each opened through a 15-minute link. Nothing
  * for a reader who can't add one to a task that has none.
  *
  *   <TaskFiles task={task} rights={rights} userId={userId} />
@@ -134,17 +131,16 @@ export function TaskFiles({ task, rights, userId }: TaskFilesProps) {
     <>
       <Panel title="Files" testID="task-files">
         {files.length > 0 ? (
-          <Stack gap={0}>
-            {files.map((file, index) => (
+          <RowList>
+            {files.map((file) => (
               <FileRow
                 key={file.id}
                 taskId={id}
                 file={file}
-                isFirst={index === 0}
                 onRemove={mayRemove(file) ? () => setRemoving(file) : undefined}
               />
             ))}
-          </Stack>
+          </RowList>
         ) : null}
         {rights.canAddFile && files.length < TASK_FILES_MAX ? (
           <Button

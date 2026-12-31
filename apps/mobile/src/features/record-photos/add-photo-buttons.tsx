@@ -2,7 +2,9 @@ import { uuid } from "expo";
 
 import type { TakenPicture } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, Row, useToast } from "@ampm/ui";
+import { Row, useToast } from "@ampm/ui";
+
+import { DayButton } from "@/features/wedding-day/day-button";
 
 import { PHOTO_WAYS, takePhoto } from "./take-photo";
 import type { PhotoSource } from "./take-photo.types";
@@ -35,18 +37,18 @@ export function AddPhotoButtons({ onAdd, isPending }: AddPhotoButtonsProps) {
   };
   return (
     <Row gap={2.5} wrap>
-      {PHOTO_WAYS.map(({ source, label, icon }, index) => (
-        <Button
+      {PHOTO_WAYS.map(({ source, label, icon }) => (
+        <DayButton
           key={source}
-          variant={index === 0 ? "secondary" : "ghost"}
-          size="sm"
+          variant="link"
+          atDesk="sm"
           icon={icon}
           loading={isPending}
           onPress={() => take(source)}
           testID={`photo-from-${source}`}
         >
           {label}
-        </Button>
+        </DayButton>
       ))}
     </Row>
   );

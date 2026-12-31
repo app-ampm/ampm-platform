@@ -1,4 +1,4 @@
-import { Text } from "@ampm/ui";
+import { Icon, Row, Text } from "@ampm/ui";
 
 import { useIsCutOff } from "./use-is-cut-off";
 
@@ -10,8 +10,11 @@ import { useIsCutOff } from "./use-is-cut-off";
 export function NeedsSignal({ children }: { readonly children: string }) {
   if (!useIsCutOff()) return null;
   return (
-    <Text tone="muted" testID="needs-signal">
-      {children}
-    </Text>
+    <Row gap={3} align="start" testID="needs-signal">
+      <Icon name="lock" size="sm" tone="accent" className="mt-0.5" />
+      <Text tone="muted" className="min-w-0 flex-1 text-md">
+        {children}
+      </Text>
+    </Row>
   );
 }

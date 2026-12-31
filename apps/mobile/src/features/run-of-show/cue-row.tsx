@@ -1,50 +1,12 @@
 import { Pressable, View } from "react-native";
 
 import { indiaClock, type Cue, type DayFunction, type SentCue } from "@ampm/core";
-import { cn, focusRingStyles, pressableRowStyles, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { cn, focusRingStyles, Icon, pressableRowStyles, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { DoorButtons, type Door } from "@/features/wedding-day/door-buttons";
 
-import { cueLook, strangeDay, whoseCue } from "./run-of-show.format";
-
-/** The four columns of the board on a wide page; on a phone they stand under each other. */
-const COLUMNS = {
-  when: "w-16 md:w-20",
-  words: "min-w-0 flex-1 gap-0.5 md:flex-row md:items-center md:gap-4",
-  what: "min-w-0 md:w-2/5",
-  who: "md:w-1/5",
-  notes: "md:flex-1",
-  // On the night every row keeps the room, so that the columns stay under each other.
-  standing: "md:w-28 md:items-end",
-} as const;
-
-export interface CueHeaderProps {
-  /** Whether the rows say where each moment is. */
-  readonly isOnTheNight: boolean;
-}
-
-/** The names of the columns, over a wide list; a phone's rows say it themselves. */
-export function CueHeader({ isOnTheNight }: CueHeaderProps) {
-  return (
-    <Row gap={4} className="hidden pb-2 md:flex" aria-hidden>
-      <Text tone="muted" weight="bold" className={cn("text-sm", COLUMNS.when)}>
-        When
-      </Text>
-      <View className={COLUMNS.words}>
-        <Text tone="muted" weight="bold" className={cn("text-sm", COLUMNS.what)}>
-          What happens
-        </Text>
-        <Text tone="muted" weight="bold" className={cn("text-sm", COLUMNS.who)}>
-          Who calls it
-        </Text>
-        <Text tone="muted" weight="bold" className={cn("text-sm", COLUMNS.notes)}>
-          Notes
-        </Text>
-      </View>
-      {isOnTheNight ? <View className={COLUMNS.standing} /> : null}
-    </Row>
-  );
-}
+import { cueLook, strangeDay, underCue, whoseCue } from "./run-of-show.format";
 
 export interface CueRowProps {
   /** As it stands on the sheet, or as it was sent. */
@@ -53,8 +15,6 @@ export interface CueRowProps {
   readonly now: Date;
   /** Whether the reader is the one who calls it. */
   readonly isTheirs: boolean;
-  /** Whether its function has begun, so that its rows say where each moment is. */
-  readonly isOnTheNight?: boolean | undefined;
   /** What can be done with it; undefined for a row that is only read. */
   readonly doors?:
     | {
@@ -65,60 +25,96 @@ export interface CueRowProps {
     | undefined;
 }
 
-function Words({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
-  const until = cue.endsAt ? `Until ${indiaClock(cue.endsAt)}` : null;
-  const { notes, skipReason } = cue;
-  const whose = isTheirs ? cue.vendor?.name : whoseCue(cue);
+/** Over or left out: it steps back behind what is still to come. */
+const isBehind = ({ status }: CueRowProps["cue"]): boolean =>
+  status === "done" || status === "skipped";
+
+const lookOf = ({ status = "pending", endedAt = null }: CueRowProps["cue"]) =>
+  cueLook({ status, endedAt });
+
+/** Who calls it: the reader first, and the vendor it stands for. */
+const whoWords = ({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">): string =>
+  isTheirs ? ["You call it", cue.vendor?.name].filter(Boolean).join(", ") : whoseCue(cue);
+
+const Small = ({ children }: { readonly children: string | null }) =>
+  children ? (
+    <Text tone="muted" className="text-sm">
+      {children}
+    </Text>
+  ) : null;
+
+function Who({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
+  const said = whoWords({ cue, isTheirs });
+  if (!said) return null;
   return (
-    <View className={COLUMNS.words}>
-      <View className={COLUMNS.what}>
-        <Text weight="extrabold">{cue.title}</Text>
-        {until ? (
-          <Text tone="muted" className="text-sm">
-            {until}
-          </Text>
-        ) : null}
+    <Text
+      weight={isTheirs ? "semibold" : undefined}
+      tone={isTheirs ? "accent" : undefined}
+      className="text-sm md:text-right"
+    >
+      {said}
+    </Text>
+  );
+}
+
+/** What happens and who calls it: beside each other from 768 (ATasks), on a phone one under the other (AmTasks). */
+function Words({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
+  const { title, notes, skipReason } = cue;
+  const look = lookOf(cue);
+  return (
+    <View className="min-w-0 flex-1 gap-0.5 md:flex-row md:items-center md:gap-4">
+      <View className="min-w-0 gap-0.5 md:flex-1">
+        <Text weight="semibold" tone={isBehind(cue) ? "muted" : "primary"} className="text-md">
+          {title}
+        </Text>
+        <Small>{[underCue(cue), notes].filter(Boolean).join(". ")}</Small>
+        {skipReason ? <Text className="text-sm">{`Skipped: ${skipReason}`}</Text> : null}
       </View>
-      <View className={COLUMNS.who}>
-        {isTheirs ? <Text weight="bold">You call it</Text> : null}
-        {whose ? <Text>{whose}</Text> : null}
-      </View>
-      <View className={COLUMNS.notes}>
-        {notes ? <Text tone="muted">{notes}</Text> : null}
-        {skipReason ? <Text weight="bold">{`Skipped: ${skipReason}`}</Text> : null}
+      <View className="gap-0.5 md:w-2/5 md:items-end">
+        <Who cue={cue} isTheirs={isTheirs} />
+        {look ? <StatusMark label={look.label} tone={look.tone} /> : null}
       </View>
     </View>
   );
 }
 
-function Moment(props: CueRowProps) {
-  const { cue, now } = props;
-  const day = strangeDay(cue, props.function, now);
-  const look = cueLook({ status: cue.status ?? "pending", endedAt: cue.endedAt ?? null });
+function Moment({ cue, now, function: fn, isTheirs }: CueRowProps) {
   return (
     <>
-      <View className={COLUMNS.when}>
-        <Text variant="heading" className="text-xl tabular-nums">
+      <View className="w-16 shrink-0 md:w-20">
+        <Text
+          variant="heading"
+          accessibilityRole="none"
+          tone={isBehind(cue) ? "muted" : "accent"}
+          className="text-2xl tabular-nums md:text-3xl"
+        >
           {indiaClock(cue.startsAt)}
         </Text>
-        {day ? <Text className="text-sm text-alert">{day}</Text> : null}
+        <Small>{strangeDay(cue, fn, now)}</Small>
       </View>
-      <Words cue={cue} isTheirs={props.isTheirs} />
-      {look || props.isOnTheNight ? (
-        <View className={COLUMNS.standing}>{look ? <StatusChip size="sm" {...look} /> : null}</View>
-      ) : null}
+      <Words cue={cue} isTheirs={isTheirs} />
     </>
   );
 }
 
-/** What a screen reader hears of it: "19:40, The couple arrive by boat, Zoya". */
-const labelOf = (cue: SentCue): string =>
-  [indiaClock(cue.startsAt), cue.title, whoseCue(cue), cue.notes].filter(Boolean).join(", ");
+/** What a screen reader hears of it: "19:40, The couple arrive by boat, until 20:00, Zoya, Done 19:58". */
+const labelOf = ({ cue, isTheirs }: CueRowProps): string =>
+  [
+    indiaClock(cue.startsAt),
+    cue.title,
+    underCue(cue)?.toLowerCase(),
+    whoWords({ cue, isTheirs }),
+    cue.notes,
+    lookOf(cue)?.label,
+    cue.skipReason,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
-const BOX = "min-h-12 flex-row items-center gap-4 border-t border-subtle py-2.5";
+const BOX = "min-h-15.5 flex-row items-center gap-4 border-t border-subtle py-2.5";
 
 /**
- * One moment of a run of show: when, what happens, who calls it and the notes; pressed, it shows what can be done with it.
+ * One moment of a run of show (ATasks): when, what happens and who calls it; pressed, it shows what can be done with it.
  *
  *   <CueRow cue={cue} function={fn} now={now} isTheirs={false} doors={{ isOpen, onToggle, buttons }} />
  */
@@ -127,27 +123,28 @@ export function CueRow(props: CueRowProps) {
   const testID = `cue-${cue.id}`;
   if (!doors) {
     return (
-      <View accessible accessibilityLabel={labelOf(cue)} className={BOX} testID={testID}>
+      <View accessible accessibilityLabel={labelOf(props)} className={BOX} testID={testID}>
         <Moment {...props} />
       </View>
     );
   }
   const { isOpen, onToggle, buttons } = doors;
   return (
-    <Stack testID={testID}>
+    <View testID={testID}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={labelOf(cue)}
+        role="button"
+        accessibilityLabel={labelOf(props)}
         aria-expanded={isOpen}
         onPress={onToggle}
         className={cn(BOX, pressableRowStyles, focusRingStyles)}
         testID={`${testID}-open`}
       >
         <Moment {...props} />
+        <Icon name={isOpen ? "chevron-up" : "chevron-down"} size="sm" tone="accent" />
       </Pressable>
       {isOpen ? (
-        <DoorButtons doors={buttons} testID={testID} className="pb-3 pl-20 md:pl-24" />
+        <DoorButtons doors={buttons} testID={testID} className="pb-4 pl-20 md:pl-24" />
       ) : null}
-    </Stack>
+    </View>
   );
 }

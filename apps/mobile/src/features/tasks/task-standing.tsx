@@ -116,10 +116,10 @@ function EndSheet({ task: { id }, verb, onClose }: EndSheetProps) {
 
 /** What each button here says; the page's heading has "Mark as done" and "Open it again". */
 const BUTTONS = [
-  { verb: "start", label: "Start it", variant: "ink" },
+  { verb: "start", label: "Start it", variant: "secondary" },
   { verb: "stick", label: "It’s stuck", variant: "secondary" },
-  { verb: "cancel", label: "Cancel it", variant: "secondary" },
-  { verb: "remove", label: "Take it off", variant: "ghost" },
+  { verb: "cancel", label: "Cancel it", variant: "link" },
+  { verb: "remove", label: "Take it off", variant: "link" },
 ] as const;
 
 /** What is said of where a task stands, before what can be done about it. */
@@ -157,8 +157,8 @@ export function TaskStanding({ task, moves }: TaskStandingProps) {
     <>
       {buttons.length > 0 ? (
         <Panel title="How is it going?" testID="task-standing">
-          <Text>{STANDING[task.status]}</Text>
-          <Row gap={2} wrap>
+          <Text className="text-md">{STANDING[task.status]}</Text>
+          <Row gap={4.5} wrap className="gap-y-2">
             {buttons.map(({ verb, label, variant }) => (
               <Button
                 key={verb}

@@ -2,10 +2,11 @@ import { View } from "react-native";
 
 import { useLookedAtClash, usePhoneClashes } from "@ampm/api-client";
 import type { PhoneClash, WeddingProjectStaffView } from "@ampm/core";
-import { Button, Row, Section, Stack, Text, useToast } from "@ampm/ui";
+import { Row, Section, Stack, Text, useToast } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
 import { PartError } from "@/features/day-phone/part-error";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { clashesTitle, clashLine, fullWords, type ClashLine } from "./clashes.format";
@@ -21,28 +22,28 @@ interface ClashButtonsProps {
 function ClashButtons({ line: { title, href }, isLetGo, onLooked }: ClashButtonsProps) {
   const link = usePageLink();
   return (
-    <Row gap={2.5} wrap>
+    <Row gap={5} align="center" wrap>
       {href ? (
-        <Button
-          size="sm"
+        <DayButton
+          atDesk="sm"
           variant="secondary"
           {...link(href)}
           accessibilityLabel={`Open ${title}`}
           testID="clash-open"
         >
           Open
-        </Button>
+        </DayButton>
       ) : null}
-      <Button
-        size="sm"
-        variant="ghost"
+      <DayButton
+        atDesk="sm"
+        variant="link"
         loading={isLetGo}
         onPress={onLooked}
         accessibilityLabel={`I’ve seen it: ${title}`}
         testID="clash-looked"
       >
         I’ve seen it
-      </Button>
+      </DayButton>
     </Row>
   );
 }
@@ -59,10 +60,12 @@ function ClashRow({ clash, ...buttons }: ClashRowProps) {
       testID={`clash-${clash.id}`}
     >
       <Stack className="min-w-0 md:flex-1">
-        <Text weight="semibold">{line.title}</Text>
-        <Text>{line.what}</Text>
-        {line.words ? <Text>{line.words}</Text> : null}
-        <Text tone="muted" className="text-md">
+        <Text weight="semibold" tone="primary" className="text-md">
+          {line.title}
+        </Text>
+        <Text className="text-md">{line.what}</Text>
+        {line.words ? <Text className="text-md">{line.words}</Text> : null}
+        <Text tone="muted" className="text-sm">
           {line.why}
         </Text>
       </Stack>

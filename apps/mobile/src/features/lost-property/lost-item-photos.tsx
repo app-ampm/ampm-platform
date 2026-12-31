@@ -5,7 +5,7 @@ import { MAX_LOST_ITEM_PHOTOS, type LostItem } from "@ampm/core";
 import { Stack } from "@ampm/ui";
 
 import { AddPhotoButtons } from "@/features/record-photos/add-photo-buttons";
-import { PhotoStrip } from "@/features/record-photos/photo-strip";
+import { PhotoPress, PhotoStrip } from "@/features/record-photos/photo-strip";
 import { PhotoWindow } from "@/features/record-photos/photo-window";
 import { useSteadyPhotos } from "@/features/record-photos/use-steady-photos";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -14,12 +14,12 @@ export interface LostItemPhotosProps {
   readonly projectId: string;
   readonly item: LostItem;
   readonly canChange: boolean;
-  /** One is looked at over the whole window; undefined once it is closed. */
-  readonly onLook: (photoId: string | null) => void;
+  /** One is looked at over the whole window. */
+  readonly onLook: (photoId: string) => void;
 }
 
 /**
- * What something that was found looks like: each photo in small, and the way to add one while there is room for more.
+ * What something that was found looks like: its first photo large, the others in small, and the way to add one while there is room for more.
  * Nothing where there is none and none may be added.
  *
  *   <LostItemPhotos projectId={projectId} item={item} canChange onLook={setLooked} />
@@ -27,15 +27,27 @@ export interface LostItemPhotosProps {
 export function LostItemPhotos({ projectId, item, canChange, onLook }: LostItemPhotosProps) {
   const add = useAddLostItemPhoto(projectId);
   const photos = useSteadyPhotos(item.photos);
+  const [first, ...others] = photos;
   const canAdd = canChange && photos.length < MAX_LOST_ITEM_PHOTOS;
   if (photos.length === 0 && !canAdd) return null;
   return (
     <Stack gap={3} testID="lost-item-photos">
-      <PhotoStrip
-        photos={photos}
-        labelOf={({ id }) => `Photo ${photos.findIndex((photo) => photo.id === id) + 1} of it`}
-        onOpen={onLook}
-      />
+      {first ? (
+        <PhotoPress
+          uri={first.webUrl}
+          label="Photo 1 of it"
+          onPress={() => onLook(first.id)}
+          className="h-52 w-full"
+          testID={`photo-${first.id}`}
+        />
+      ) : null}
+      {others.length > 0 ? (
+        <PhotoStrip
+          photos={others}
+          labelOf={(photo) => `Photo ${photos.indexOf(photo) + 1} of it`}
+          onOpen={onLook}
+        />
+      ) : null}
       {canAdd ? (
         <AddPhotoButtons
           onAdd={(photo) => add.mutateAsync({ itemId: item.id, ...photo })}

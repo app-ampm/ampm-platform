@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 import { useMediaUrl } from "@ampm/api-client";
-import { Button, PictureViewer, Row, Stack, Text } from "@ampm/ui";
+import { PictureViewer, Row, Stack, Text } from "@ampm/ui";
+
+import { DayButton } from "@/features/wedding-day/day-button";
 
 export interface PhotoWindowProps {
   /** Null while none is looked at. */
@@ -24,32 +26,32 @@ function TakeOff({ isPending, onTakeOff }: TakeOffProps) {
   const [isAsked, setAsked] = useState(false);
   if (!isAsked) {
     return (
-      <Button
-        variant="paper"
-        size="sm"
+      <DayButton
+        variant="secondary"
+        atDesk="sm"
         icon="trash"
         onPress={() => setAsked(true)}
         testID="photo-off"
       >
         Take it off
-      </Button>
+      </DayButton>
     );
   }
   return (
     <Stack gap={3} align="center">
       <Text>Take this photo off? It can’t be put back.</Text>
       <Row gap={2.5}>
-        <Button
+        <DayButton
           variant="destructive"
           loading={isPending}
           onPress={onTakeOff}
           testID="photo-off-yes"
         >
           Take it off
-        </Button>
-        <Button variant="paper" onPress={() => setAsked(false)} testID="photo-off-no">
+        </DayButton>
+        <DayButton variant="secondary" onPress={() => setAsked(false)} testID="photo-off-no">
           Keep it
-        </Button>
+        </DayButton>
       </Row>
     </Stack>
   );

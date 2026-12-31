@@ -1,20 +1,12 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import type { FunctionCheckIns } from "@ampm/core";
 import { Button } from "@ampm/ui";
 
-import { togetherAt, togetherWords, type DoorGuest } from "./check-ins.format";
-import { InButton } from "./in-button";
-import { TakeBackSheet } from "./take-back-sheet";
-import { useCheckIn } from "./use-check-in";
+import { togetherWords, type DoorGuest } from "./check-ins.format";
+import { useHomeDoor, type HomeDoorOptions } from "./use-home-door";
 
-export interface HomeDoorProps {
-  readonly projectId: string;
-  readonly entry: FunctionCheckIns;
+export interface HomeDoorProps extends HomeDoorOptions {
   readonly home: { readonly id: string; readonly name: string };
-  readonly guests: readonly DoorGuest[];
-  /** Whether guests are let in here: by somebody who may, and from the function's own day on. */
-  readonly canMark: boolean;
   /** Letting all of them in is what the page is for just now, so its button is the gold one. */
   readonly isMain: boolean;
   /** The household's people, each with the button that is theirs. */
@@ -22,34 +14,23 @@ export interface HomeDoorProps {
 }
 
 /**
- * A household at a function's door: a button for each of them, and one for all who are still to come (D-422). On the page
- * that checks guests in, and on the household that somebody looked for.
+ * A household at a function's door: a button for each of them, and under them one for all who are still to come (D-422). On
+ * the household that somebody looked for, and on the only one of the page that checks guests in.
  *
  *   <HomeDoor {...{ projectId, entry, home, guests }} canMark isMain>
  *     {(buttonOf) => guests.map((guest) => <Row key={guest.id}>{buttonOf(guest)}</Row>)}
  *   </HomeDoor>
  */
-export function HomeDoor(props: HomeDoorProps) {
-  const { projectId, entry, home, guests, canMark, isMain, children } = props;
-  const presses = useCheckIn(projectId, entry);
-  const [asked, setAsked] = useState<DoorGuest | null>(null);
-  const [wasAsked, setWasAsked] = useState(false);
-  const press = canMark ? presses : null;
-  const together = togetherAt(guests, entry);
+export function HomeDoor({ home, isMain, children, ...options }: HomeDoorProps) {
+  const { buttonOf, press, together, sheet } = useHomeDoor(options);
   const words = togetherWords(together.length);
-  const onTakeBack = (guest: DoorGuest): void => {
-    setWasAsked(true);
-    setAsked(guest);
-  };
   return (
     <>
-      {children((guest) => (
-        <InButton {...{ guest, entry, press, onTakeBack }} />
-      ))}
+      {children((guest) => buttonOf(guest))}
       {press && together.length > 1 ? (
         <Button
           fullWidth
-          icon="check"
+          size="lg"
           variant={isMain ? "primary" : "secondary"}
           loading={press.pending.length > 1}
           onPress={() => press.letIn(together)}
@@ -59,10 +40,7 @@ export function HomeDoor(props: HomeDoorProps) {
           {words}
         </Button>
       ) : null}
-      {/* Pages of households stand at a door at once, so the sheet waits until it is wanted. */}
-      {wasAsked ? (
-        <TakeBackSheet {...{ projectId, entry }} target={asked} onClose={() => setAsked(null)} />
-      ) : null}
+      {sheet}
     </>
   );
 }

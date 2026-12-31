@@ -5,11 +5,10 @@ import {
   foundWords,
   inTwo,
   itemSummary,
-  lookOf,
   lostPropertyHref,
-  openLine,
   openTitle,
   settledWords,
+  whoseWords,
 } from "./lost-property.format";
 import { CHARGER, lostItem, MEERA, SHAWL } from "./lost-property.test-utils";
 
@@ -18,29 +17,27 @@ const BACK = lostItem({ status: "returned", owner: MEERA, settledAt: "2027-02-15
 const FUNCTIONS = [sangeet(null).function];
 
 describe("what was found, in words (D-425)", () => {
-  it("counts what waits, and says what of it nobody knows", () => {
+  beforeEach(() => setToday("2027-02-14T11:00:00+05:30"));
+
+  it("counts what waits", () => {
     const { open, settled } = inTwo([EARRING, SHAWL, CHARGER, BACK]);
     expect([open.length, settled.length]).toEqual([2, 2]);
     expect([0, 1, 2].map(openTitle)).toEqual([
       "Everything is settled",
-      "1 thing to give back",
-      "2 things to give back",
+      "One thing to give back",
+      "Two things to give back",
     ]);
-    expect(openLine(open)).toBe("Nobody knows whose 1 of them is. 1 is kept for somebody.");
-    expect(openLine([EARRING])).toBe("Nobody knows whose it is.");
-    expect(openLine([SHAWL])).toBe("It is kept for somebody.");
-    expect(openLine([])).toBeUndefined();
   });
 
   it("says where and when, where it stands and what became of it", () => {
-    expect(foundWords(EARRING, FUNCTIONS)).toBe("By the stage, Sangeet, Sat 13 Feb");
-    expect(foundWords(CHARGER, FUNCTIONS)).toBe("By the stage, Sat 13 Feb");
-    expect(lookOf(EARRING).label).toBe("Nobody knows whose");
-    expect(lookOf(SHAWL).label).toBe("Kept for Meera Kapoor");
+    expect(foundWords(EARRING, FUNCTIONS)).toBe("By the stage, Sangeet, 13 February");
+    expect(foundWords(CHARGER, FUNCTIONS)).toBe("By the stage, 13 February");
+    expect(whoseWords(EARRING)).toBe("Nobody knows whose");
+    expect(whoseWords(SHAWL)).toBe("Kept for Meera Kapoor");
     expect(settledWords(CHARGER)).toBe("Left with the front desk");
     expect(settledWords(BACK)).toBe("Given back to Meera Kapoor, Kapoor family");
     expect(itemSummary(SHAWL, FUNCTIONS)).toBe(
-      "Red shawl. By the stage, Sangeet, Sat 13 Feb. Kept for Meera Kapoor",
+      "Red shawl. By the stage, Sangeet, 13 February. Kept for Meera Kapoor",
     );
     expect(lostPropertyHref("w1")).toMatchObject({ params: { projectId: "w1" } });
   });

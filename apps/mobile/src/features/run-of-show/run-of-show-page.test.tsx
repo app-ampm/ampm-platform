@@ -55,10 +55,12 @@ describe("the run of show for those who write it (TW-73, D-407, D-408)", () => {
     expect(await screen.findByText(/Start with the programme/)).toBeOnTheScreen();
     expect(screen.queryByTestId("run-of-show-to-crew")).toBeNull();
     expect(screen.queryByTestId("run-of-show-print")).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: "Sangeet" }));
+    await press(`run-of-show-functions-${SANGEET_ID}`);
     const sheet = within(await screen.findByTestId("run-of-show-sheet"));
     for (const text of [
-      "The crew has version 3, sent 5 Feb, 10:12.",
+      "Sangeet, Lakeside Lawn",
+      "Saturday 13 February, 19:30",
+      "The crew has version 3, sent 5 February, 10:12.",
       "18:30",
       "Doors open",
       "Kabir Hospitality",
@@ -68,9 +70,7 @@ describe("the run of show for those who write it (TW-73, D-407, D-408)", () => {
     ]) {
       expect(sheet.getByText(text)).toBeOnTheScreen();
     }
-    expect(
-      screen.getByText("Sangeet, Saturday 13 February, 19:30. Lakeside Lawn"),
-    ).toBeOnTheScreen();
+    expect(sheet.getByTestId("run-of-show-today")).toBeOnTheScreen();
     const news = within(screen.getByTestId("run-of-show-news"));
     expect(news.getByText("New in version 4")).toBeOnTheScreen();
     expect(news.getByText("Doors open now 18:30, was 18:45")).toBeOnTheScreen();
@@ -167,8 +167,12 @@ describe("the run of show for those who write it (TW-73, D-407, D-408)", () => {
     const moved = sheetOf({ function: { ...fn, functionDate: "2027-02-14" } });
     const api = runOfShowApi(dayMe("PM"), runOfShowFixture({ functions: [moved] }));
     await renderWithApi(page, api.fetch);
-    expect(await screen.findByText("These moments are on 13 Feb")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Move them to 14 Feb"));
+    expect(
+      await screen.findByText(
+        "They are on Saturday 13 February, and the Sangeet is on Sunday 14 February now.",
+      ),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Move them to 14 February" }));
     await waitFor(() => expect(written(api)).toHaveLength(1));
     expect(written(api)[0]).toMatchObject({ body: { minutes: 24 * 60 } });
   });
@@ -195,7 +199,7 @@ describe("the run of show for the rest of the crew", () => {
     });
     await renderWithApi(page, runOfShowApi(dayMe("CD"), data).fetch);
     expect(
-      await screen.findByText("Version 3, sent 5 Feb, 10:12 by Priya Manager."),
+      await screen.findByText("Version 3, sent 5 February, 10:12 by Priya Manager."),
     ).toBeOnTheScreen();
     const own = within(screen.getByTestId(`cue-${DOORS.id}`));
     expect(own.getByText("You call it")).toBeOnTheScreen();

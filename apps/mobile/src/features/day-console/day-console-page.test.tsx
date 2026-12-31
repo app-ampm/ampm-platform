@@ -98,7 +98,7 @@ beforeEach(() => {
 describe("the console before a function begins (TW-76, D-421)", () => {
   it("names what is next, how long there is, and how ready it is", async () => {
     await open(dayMe("PM"));
-    expect(screen.getByText("The Sangeet is next")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "The Sangeet is next" })).toBeOnTheScreen();
     const next = within(screen.getByTestId("console-next"));
     expect(next.getByTestId("console-until")).toHaveTextContent("In 3 h 10 min");
     await fireEvent.press(next.getByTestId("console-to-checks"));
@@ -117,7 +117,7 @@ describe("the console before a function begins (TW-76, D-421)", () => {
     expect(mine.getByText("You’re on from 16:00 to 01:00")).toBeOnTheScreen();
     await fireEvent.press(mine.getByRole("button", { name: "I’m here" }));
     const duty = within(screen.getByTestId("console-duty"));
-    expect(duty.getByText("On duty: 2 missing")).toBeOnTheScreen();
+    expect(duty.getByText("2 missing")).toBeOnTheScreen();
     const kabir = within(duty.getByTestId(`on-duty-${KABIRS.id}`));
     expect(kabir.getByText("Should be here since 16:00")).toBeOnTheScreen();
     await fireEvent.press(kabir.getByRole("button", { name: `${KABIR.name}: Here` }));
@@ -143,12 +143,13 @@ describe("the console while a function goes on (Team-Console)", () => {
 
   it("has the moment to see to, and what is open with how long it is", async () => {
     await open(dayMe("PM"), { [RUN_OF_SHOW]: () => ok(LIVE) });
-    expect(screen.getByText("The Sangeet is going on")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Sangeet, tonight" })).toBeOnTheScreen();
     const live = within(screen.getByTestId("live-panel"));
     expect(live.getByTestId("live-clock")).toHaveTextContent("21:12");
     const incidents = within(await screen.findByTestId("console-incidents"));
-    expect(incidents.getByText("Incidents: 2 open")).toBeOnTheScreen();
-    expect(incidents.getByText(/^With .*Reported 3 hours ago$/)).toBeOnTheScreen();
+    expect(incidents.getByText("Incidents, 2 open")).toBeOnTheScreen();
+    const van = within(incidents.getByTestId(`incident-row-${VAN.id}`));
+    expect(van.getByText("3 hours")).toBeOnTheScreen();
     const rows = incidents.getAllByTestId(/^incident-row-/).map(({ props }) => props.testID);
     expect(rows).toEqual([WATER.id, VAN.id].map((id) => `incident-row-${id}`));
   });
@@ -168,7 +169,7 @@ describe("the console while a function goes on (Team-Console)", () => {
     await fireEvent.press(screen.getByRole("radio", { name: /^Medium/ }));
     await fireEvent.press(screen.getByTestId("incident-report-save"));
     await waitFor(() => expect(written(api)).toHaveLength(1));
-    expect(await panel.findByText(/Reported just now$/)).toBeOnTheScreen();
+    expect(await panel.findByText("Just now")).toBeOnTheScreen();
   });
 
   it("says which part could not be read, and keeps the others", async () => {
@@ -204,8 +205,14 @@ describe("who is in the room, on the console (D-422)", () => {
 
   it("is counted on the function’s day, with the way to check guests in", async () => {
     await open(doorMe("PM"), inside);
-    const door = within(await screen.findByTestId("door-card"));
-    expect(door.getByText("1 of 2 is in")).toBeOnTheScreen();
+    const door = within(await screen.findByTestId("console-door"));
+    const [isIn, toCome] = ["in", "to-come"].map((key) =>
+      door.getByTestId(`console-door-figures-${key}`),
+    );
+    expect(isIn).toHaveTextContent("1In, of 2");
+    expect(toCome).toHaveTextContent("1Still to come");
+    // Nobody came without a yes, so nothing is said of it.
+    expect(door.queryByText("Came without a yes")).toBeNull();
     await fireEvent.press(door.getByTestId("console-check-in"));
     expect(mockPush).toHaveBeenCalledWith(
       expect.objectContaining({ pathname: "/weddings/[projectId]/check-in" }),
@@ -215,7 +222,7 @@ describe("who is in the room, on the console (D-422)", () => {
   it("is not there while the guests are switched off", async () => {
     await open(dayMe("PM"), inside);
     expect(await screen.findByTestId("console-functions")).toBeOnTheScreen();
-    expect(screen.queryByTestId("door-card")).toBeNull();
+    expect(screen.queryByTestId("console-door")).toBeNull();
   });
 });
 

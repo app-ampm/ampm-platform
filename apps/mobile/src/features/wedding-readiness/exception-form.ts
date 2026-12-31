@@ -36,7 +36,6 @@ export const ASK_LABELS = {
   time: "Time",
 } as const;
 export type AskField = keyof typeof ASK_LABELS;
-export const ASK_ORDER = Object.keys(ASK_LABELS) as readonly AskField[];
 export type AskErrors = Readonly<Record<AskField, string | undefined>>;
 
 export interface AnswerDraft extends Pick<AskDraft, "day" | "time"> {
@@ -88,6 +87,40 @@ export const askErrors = (draft: AskDraft, now: Date): AskErrors => ({
   reason: isBlank(draft.reason) ? "Say why it can’t be done in time" : undefined,
   cover: isBlank(draft.cover) ? "Say what covers for it meanwhile" : undefined,
   ...momentErrors(draft, now),
+});
+
+/** What is asked for, and for which of the checks it could be. */
+export interface AskOfDraft extends AskDraft {
+  /** Null until one is chosen, where there are several. */
+  readonly checkId: string | null;
+}
+
+export const ASK_OF_LABELS = { checkId: "Which check", ...ASK_LABELS } as const;
+export type AskOfField = keyof typeof ASK_OF_LABELS;
+export const ASK_OF_ORDER = Object.keys(ASK_OF_LABELS) as readonly AskOfField[];
+export type AskOfErrors = Readonly<Record<AskOfField, string | undefined>>;
+
+/** One check is asked for at once; of several, all of one function, one is chosen first. */
+export function askOfDraft(among: readonly CheckOfFunction[] | null): AskOfDraft {
+  const [first = null, ...others] = among ?? [];
+  const draft = askDraft(first);
+  if (others.length === 0) return { ...draft, checkId: first?.check.id ?? null };
+  return { ...draft, reason: "", cover: "", checkId: null };
+}
+
+/** Choosing one: what was said of it the last time fills what is still empty. */
+export function askOfPicked(draft: AskOfDraft, target: CheckOfFunction): Partial<AskOfDraft> {
+  const { reason, cover } = askDraft(target);
+  return {
+    checkId: target.check.id,
+    reason: isBlank(draft.reason) ? reason : draft.reason,
+    cover: isBlank(draft.cover) ? cover : draft.cover,
+  };
+}
+
+export const askOfErrors = (draft: AskOfDraft, now: Date): AskOfErrors => ({
+  checkId: draft.checkId === null ? "Choose the check" : undefined,
+  ...askErrors(draft, now),
 });
 
 /** A no needs its reason alone; a yes says until when. */

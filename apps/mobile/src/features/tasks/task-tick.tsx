@@ -6,6 +6,8 @@ export interface TaskTickProps {
   readonly taskId: string;
   readonly title: string;
   readonly tick: TaskTickState;
+  /** Its square stands in line with the list's own edge; its 44 reach past it. */
+  readonly isAtEdge?: boolean | undefined;
 }
 
 /**
@@ -14,7 +16,8 @@ export interface TaskTickProps {
  *
  *   <TaskTick taskId={task.id} title={task.title} tick={tickOf(task)} />
  */
-export function TaskTick({ taskId, title, tick: { isTicked, onTick, why } }: TaskTickProps) {
+export function TaskTick({ taskId, title, tick, isAtEdge = false }: TaskTickProps) {
+  const { isTicked, onTick, why } = tick;
   return (
     <Checkbox
       hideLabel
@@ -23,6 +26,7 @@ export function TaskTick({ taskId, title, tick: { isTicked, onTick, why } }: Tas
       checked={isTicked}
       disabled={!onTick && !isTicked}
       onCheckedChange={() => onTick?.()}
+      {...(isAtEdge ? { className: "-ml-2.5 shrink-0" } : {})}
       testID={`task-${taskId}-tick`}
     />
   );

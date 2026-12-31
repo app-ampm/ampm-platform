@@ -10,6 +10,8 @@ export interface MyDutyProps {
   readonly shifts: readonly Shift[];
   readonly functions: readonly DayFunction[];
   readonly now: Date;
+  /** Saying so is what the page is for: its one gold button. */
+  readonly isMain?: boolean | undefined;
 }
 
 /**
@@ -18,20 +20,20 @@ export interface MyDutyProps {
  *
  *   <MyDuty projectId={wedding.id} shifts={own} functions={functions} now={now} />
  */
-export function MyDuty({ projectId, shifts, functions, now }: MyDutyProps) {
+export function MyDuty({ projectId, shifts, functions, now, isMain = false }: MyDutyProps) {
   const shift = shiftNow(shifts, now);
   if (!shift) return null;
   return (
-    <Card tone="paper" className="gap-3 rounded-2xl p-4.5" testID="my-duty">
+    <Card padding="none" className="p-5 md:px-8 md:py-7" testID="my-duty">
       <Row gap={4} justify="between" align="center" wrap>
         <Stack gap={1} className="min-w-48 flex-1">
-          <Text variant="heading" accessibilityRole="header" className="text-xl md:text-2xl">
+          <Text variant="heading" accessibilityRole="header">
             {dutyTitle(shift)}
           </Text>
-          <Text tone="muted">{dutyDetail(shift, functions, now)}</Text>
+          <Text>{dutyDetail(shift, functions, now)}</Text>
           {shift.notes ? <Text>{shift.notes}</Text> : null}
         </Stack>
-        <DutyButtons {...{ projectId, shift, now }} isMine />
+        <DutyButtons {...{ projectId, shift, now, isMain }} isMine />
       </Row>
     </Card>
   );

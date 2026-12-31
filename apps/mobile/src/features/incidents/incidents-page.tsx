@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { View } from "react-native";
 
 import { useIncidents, useMe } from "@ampm/api-client";
 import {
@@ -9,15 +10,18 @@ import {
 } from "@ampm/core";
 import { EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
-import { PartHeading } from "@/features/shown-versions/part-heading";
+import { PageColumns } from "@/components/page-columns";
+import { useMinute } from "@/features/inbox/use-minute";
+import { DayButton } from "@/features/wedding-day/day-button";
+import { useChosen } from "@/features/wedding-day/use-chosen";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 
-import { FixedIncidents } from "./fixed-incidents";
 import { FixedSheet } from "./fixed-sheet";
 import { GiveSheet } from "./give-sheet";
 import type { IncidentAsk } from "./incident-actions";
-import { openLine, openTitle } from "./incidents.format";
+import { FixedIncidents, OpenIncidents } from "./incident-lists";
+import { openCount, openLine } from "./incidents.format";
 import { OpenIncident } from "./open-incident";
-import { OtherIncidents } from "./other-incidents";
 import { ReportSheet } from "./report-sheet";
 import { SaidSheet } from "./said-sheet";
 import { useIncidentPermissions, type IncidentPermissions } from "./use-incident-permissions";
@@ -29,16 +33,15 @@ export interface IncidentsPageProps {
 
 const IncidentsLoading = () => (
   <Stack gap={4.5} testID="incidents-loading">
-    <Skeleton className="h-16 w-3/5 rounded-xl" />
-    <Skeleton className="h-80 w-full rounded-3xl" />
+    <Skeleton className="h-36 w-full" />
+    <Skeleton className="h-96 w-full" />
   </Stack>
 );
 
 type OpenSheet =
   { readonly ask: "report" } | { readonly ask: IncidentAsk | "done"; readonly incident: Incident };
 
-interface AllProps {
-  readonly projectId: string;
+interface AllProps extends IncidentsPageProps {
   readonly all: WeddingIncidents;
   readonly may: IncidentPermissions;
 }
@@ -49,12 +52,12 @@ interface SheetsProps extends AllProps {
 }
 
 /** One sheet at a time, each for what its button asks. */
-function IncidentSheets({ projectId, all, may, open, onClose }: SheetsProps) {
+function IncidentSheets({ wedding, all, may, open, onClose }: SheetsProps) {
   const { functions } = all;
   const about = (...asks: readonly OpenSheet["ask"][]): Incident | null =>
     open && open.ask !== "report" && asks.includes(open.ask) ? open.incident : null;
-  const words = open && (open.ask === "fixed" || open.ask === "note" || open.ask === "up");
-  const shared = { projectId, onClose };
+  const words = open && (open.ask === "fixed" || open.ask === "up");
+  const shared = { projectId: wedding.id, onClose };
   return (
     <>
       <ReportSheet {...shared} all={all} isOpen={open?.ask === "report"} />
@@ -66,97 +69,145 @@ function IncidentSheets({ projectId, all, may, open, onClose }: SheetsProps) {
   );
 }
 
-const NothingYet = ({ onReport }: { readonly onReport: (() => void) | undefined }) => (
+const NothingYet = () => (
   <EmptyState
     icon="shield-check"
     title="Nothing has gone wrong"
     description="Whoever sees something that needs fixing reports it here, and whoever runs the wedding hears of it."
-    action={onReport && { label: "Report an incident", onPress: onReport }}
     testID="incidents-none"
   />
 );
+
+interface ReportHeadProps extends IncidentsPageProps {
+  readonly line?: string | undefined;
+  /** Left out for whoever may not. */
+  readonly onReport?: (() => void) | undefined;
+  /** Something on the page is still to fix, which goes before another report. */
+  readonly isQuiet?: boolean | undefined;
+}
+
+function ReportHead({ wedding, line, onReport, isQuiet = false }: ReportHeadProps) {
+  return (
+    <WeddingHead
+      wedding={wedding}
+      section="incidents"
+      line={line}
+      actions={
+        onReport ? (
+          <DayButton
+            variant={isQuiet ? "secondary" : "primary"}
+            onPress={onReport}
+            testID="incident-report"
+          >
+            Report an incident
+          </DayButton>
+        ) : undefined
+      }
+    />
+  );
+}
 
 interface ListProps extends AllProps {
   readonly onOpen: (sheet: OpenSheet) => void;
 }
 
-/** The worst that is open, or the one chosen, over the others and what was fixed. */
-function IncidentList({ projectId, all, may, onOpen }: ListProps) {
-  const [chosenId, setChosen] = useState<string | null>(null);
+/** What is open and what was fixed, beside the worst that is open, or the one chosen. */
+function IncidentList({ wedding, all, may, onOpen }: ListProps) {
+  const { chosenId, choose, panel, isBeside } = useChosen();
+  const now = useMinute();
   const { incidents, functions, seniors } = all;
   const { open, fixed } = incidentsInOrder(incidents);
   const chosen = open.find(({ id }) => id === chosenId) ?? open[0];
-  const report = () => onOpen({ ask: "report" });
-  const add = { label: "Report an incident", onPress: report, testID: "incident-report" };
+  const shown = { functions, now };
+  const fixedOnes = (
+    <FixedIncidents
+      {...shown}
+      incidents={fixed}
+      onOpen={(incident) => onOpen({ ask: "done", incident })}
+    />
+  );
   return (
-    <>
-      <PartHeading
-        title={openTitle(open.length)}
-        standing={openLine(open)}
-        add={may.canReport ? add : undefined}
-      />
-      {chosen ? (
-        <OpenIncident
-          {...{ projectId, functions, seniors, may }}
-          incident={chosen}
-          onAsk={(ask) => onOpen({ ask, incident: chosen })}
-        />
-      ) : null}
-      <OtherIncidents
-        functions={functions}
-        incidents={open.filter(({ id }) => id !== chosen?.id)}
-        onOpen={setChosen}
-      />
-      <FixedIncidents
-        functions={functions}
-        incidents={fixed}
-        onOpen={(incident) => onOpen({ ask: "done", incident })}
-      />
-    </>
+    <PageColumns
+      look="close"
+      ratio={1.25}
+      main={
+        <>
+          <OpenIncidents {...shown} incidents={open} onOpen={({ id }) => choose(id)} />
+          {isBeside || !chosen ? fixedOnes : null}
+        </>
+      }
+      side={
+        chosen ? (
+          <View ref={panel}>
+            <OpenIncident
+              {...{ projectId: wedding.id, seniors, may }}
+              {...shown}
+              incident={chosen}
+              onAsk={(ask) => onOpen({ ask, incident: chosen })}
+            />
+          </View>
+        ) : null
+      }
+      // What is still to fix goes before what was fixed.
+      foot={isBeside || !chosen ? null : fixedOnes}
+    />
   );
 }
 
 function AllIncidents(props: AllProps) {
+  const { wedding, all, may } = props;
   const [open, setOpen] = useState<OpenSheet | null>(null);
-  const report = props.may.canReport ? () => setOpen({ ask: "report" }) : undefined;
+  const report = may.canReport ? () => setOpen({ ask: "report" }) : undefined;
+  const waiting = incidentsInOrder(all.incidents).open;
+  const line = [openCount(waiting.length), openLine(waiting)].filter(Boolean).join(". ");
+  const isAny = all.incidents.length > 0;
   return (
     <>
-      {props.all.incidents.length > 0 ? (
-        <IncidentList {...props} onOpen={setOpen} />
-      ) : (
-        <>
-          <PartHeading title="Incidents" />
-          <NothingYet onReport={report} />
-        </>
-      )}
+      <ReportHead
+        wedding={wedding}
+        line={isAny ? line : undefined}
+        onReport={report}
+        isQuiet={waiting.length > 0}
+      />
+      {isAny ? <IncidentList {...props} onOpen={setOpen} /> : <NothingYet />}
       <IncidentSheets {...props} open={open} onClose={() => setOpen(null)} />
     </>
   );
 }
 
+function ReadIncidents({ wedding, may }: Omit<AllProps, "all">) {
+  const { data, isError, error, refetch } = useIncidents(wedding.id);
+  if (data) return <AllIncidents {...{ wedding, may }} all={data} />;
+  return (
+    <>
+      <ReportHead wedding={wedding} />
+      {isError ? (
+        <SectionError title="What went wrong" error={error} onRetry={() => void refetch()} />
+      ) : (
+        <IncidentsLoading />
+      )}
+    </>
+  );
+}
+
 /**
- * TW-75, what goes wrong at a wedding (Admin-Incidents, Team-Incident, D-411): the worst one that is open with who has it
- * and what was done so far, the others, and what was fixed. Whoever is on the wedding reports one in a few presses.
+ * TW-75, what goes wrong at a wedding (AProblems, D-411): what is open and what was fixed, and beside them the worst one
+ * that is open with who has it and what was done so far. Whoever is on the wedding reports one in a few presses.
  *
  *   <IncidentsPage wedding={wedding} />
  */
 export function IncidentsPage({ wedding }: IncidentsPageProps) {
   const may = useIncidentPermissions(wedding);
   const isKnown = useMe().data !== undefined;
-  if (!isKnown) return <IncidentsLoading />;
-  if (!may.canOpen) return <EmptyState icon="lock" title="Incidents aren’t part of your role" />;
-  return <OpenIncidents projectId={wedding.id} may={may} />;
-}
-
-function OpenIncidents({ projectId, may }: Omit<AllProps, "all">) {
-  const { data, isError, error, refetch } = useIncidents(projectId);
-  if (!data) {
-    if (!isError) return <IncidentsLoading />;
-    return <SectionError title="Incidents" error={error} onRetry={() => void refetch()} />;
-  }
+  if (may.canOpen) return <ReadIncidents wedding={wedding} may={may} />;
   return (
-    <Stack gap={4.5} testID="wedding-incidents">
-      <AllIncidents {...{ projectId, may }} all={data} />
-    </Stack>
+    <>
+      <ReportHead wedding={wedding} />
+      {isKnown ? (
+        <EmptyState icon="lock" title="Incidents aren’t part of your role" />
+      ) : (
+        <IncidentsLoading />
+      )}
+    </>
   );
 }

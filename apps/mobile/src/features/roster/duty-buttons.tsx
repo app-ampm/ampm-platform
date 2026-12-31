@@ -1,6 +1,6 @@
 import { useMarkDuty, type DutyMark } from "@ampm/api-client";
 import { dutyPress, type Shift } from "@ampm/core";
-import { Button, Row } from "@ampm/ui";
+import { Button, Row, useLayoutAt } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -12,6 +12,8 @@ export interface DutyButtonsProps {
   readonly now: Date;
   /** The reader's own shift, and not somebody else's whose roster they write. */
   readonly isMine: boolean;
+  /** Saying that somebody is there is what the page is for: its one gold button. */
+  readonly isMain?: boolean | undefined;
 }
 
 /**
@@ -20,7 +22,9 @@ export interface DutyButtonsProps {
  *
  *   <DutyButtons projectId={projectId} shift={shift} now={now} isMine />
  */
-export function DutyButtons({ projectId, shift, now, isMine }: DutyButtonsProps) {
+export function DutyButtons(props: DutyButtonsProps) {
+  const { projectId, shift, now, isMine, isMain = false } = props;
+  const isDesk = useLayoutAt("md");
   const mark = useMarkDuty(projectId);
   const change = useSheetChange(() => undefined);
   const press = dutyPress(shift, now);
@@ -30,12 +34,13 @@ export function DutyButtons({ projectId, shift, now, isMine }: DutyButtonsProps)
   const say = (status: DutyMark["status"]): void => {
     if (!mark.isPending) change(mark, { shift, status }, () => null);
   };
-  const size = isMine ? "md" : "sm";
+  // On a phone it is pressed on the way, with one hand.
+  const size = !isDesk ? "lg" : isMine ? "md" : "sm";
   return (
     <Row gap={2.5} wrap align="center">
       <Button
         size={size}
-        variant={press === "here" ? "highlight" : "secondary"}
+        variant={press === "here" && isMain ? "primary" : "secondary"}
         loading={mark.isPending}
         onPress={() => say(DUTY_TO[press])}
         accessibilityLabel={`${of}${label}`}
@@ -46,7 +51,7 @@ export function DutyButtons({ projectId, shift, now, isMine }: DutyButtonsProps)
       {press === "gone" && isMine ? (
         <Button
           size={size}
-          variant="ghost"
+          variant="link"
           disabled={mark.isPending}
           onPress={() => say("confirmed")}
           testID={`duty-not-yet-${shift.id}`}

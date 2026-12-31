@@ -14,7 +14,9 @@ import {
   doorOf,
   KAPOORS_ID,
   LATA,
+  KAPOORS,
   MEERA,
+  RAOS,
   RAOS_ID,
   ROHAN,
   ROHAN_IN,
@@ -26,6 +28,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const SANGEET = `${CHECK_INS}/${doorOf().function.id}`;
+const YES = [{ functionId: doorOf().function.id, status: "attending" as const }];
 const bothIn = doorOf({ inside: [ROHAN_IN, { ...ROHAN_IN, guestId: MEERA }] });
 
 async function open(
@@ -47,8 +50,9 @@ beforeEach(() => setToday("2027-02-13T13:20:00.000Z"));
 describe("checking guests in at a function (TW-50, D-422)", () => {
   it("opens on tonight’s, with how many are in and who is still to come", async () => {
     await open({ door: doorOf({ inside: [ROHAN_IN] }) });
-    expect(await screen.findByText("Sangeet, 13 February 2027, 19:30")).toBeOnTheScreen();
-    expect(screen.getByText("1 of 2 is in")).toBeOnTheScreen();
+    expect(await screen.findByText(/, Sangeet, 13 February 2027, 19:30$/)).toBeOnTheScreen();
+    expect(screen.getByText("of 2 is in")).toBeOnTheScreen();
+    expect(screen.getByText("Still to come, 1")).toBeOnTheScreen();
     const home = await kapoors();
     expect(home.getByText("In, 19:12")).toBeOnTheScreen();
     expect(home.getByText("Said they can’t come")).toBeOnTheScreen();
@@ -65,7 +69,7 @@ describe("checking guests in at a function (TW-50, D-422)", () => {
       ]),
     );
     expect((await screen.findAllByText("Two of them are in")).length).toBeGreaterThan(0);
-    expect(await screen.findByText("2 of 2 are in")).toBeOnTheScreen();
+    expect(await screen.findByText("of 2 are in")).toBeOnTheScreen();
     expect(screen.getByText("Nobody is left to come")).toBeOnTheScreen();
   });
 
@@ -83,9 +87,26 @@ describe("checking guests in at a function (TW-50, D-422)", () => {
     expect(await screen.findByText("Nobody like that is on the list")).toBeOnTheScreen();
   });
 
+  it("opens a household of many to let one of them in, and has who came last under the list", async () => {
+    const raos = { ...RAOS, guests: RAOS.guests.map((guest) => ({ ...guest, replies: YES })) };
+    const door = doorOf({ expected: [ROHAN, MEERA, LATA], inside: [ROHAN_IN] });
+    const api = await open({ door, homes: [KAPOORS, raos] });
+    const home = await kapoors();
+    expect(home.getByRole("button", { name: "Kapoor family: Check in Meera" })).toBeOnTheScreen();
+    expect(home.queryByTestId(`check-in-${SAVITRI}`)).toBeNull();
+    await fireEvent.press(home.getByTestId(`home-row-${KAPOORS_ID}-open`));
+    await fireEvent.press((await kapoors()).getByTestId(`check-in-${SAVITRI}`));
+    await waitFor(() =>
+      expect(written(api)).toMatchObject([{ body: { guestIds: [SAVITRI], isIn: true } }]),
+    );
+    const came = within(screen.getByTestId("just-came-in"));
+    await fireEvent.press(came.getByRole("button", { name: /^Rohan Kapoor. In, 19:12/ }));
+    expect(await screen.findByText("Is Rohan Kapoor not in after all?")).toBeOnTheScreen();
+  });
+
   it("asks before it takes one back", async () => {
     const api = await open({ door: bothIn, after: doorOf({ inside: [ROHAN_IN] }) });
-    await fireEvent.press(await screen.findByText("In"));
+    await fireEvent.press(await screen.findByTestId("check-in-list-in"));
     await fireEvent.press((await kapoors()).getByTestId(`in-${MEERA}`));
     expect(await screen.findByText("Is Meera Kapoor not in after all?")).toBeOnTheScreen();
     expect(written(api)).toEqual([]);
@@ -108,7 +129,7 @@ describe("checking guests in at a function (TW-50, D-422)", () => {
 
   it("only shows them once the wedding is closed", async () => {
     await open({ door: bothIn }, doorMe("PM"), "closed");
-    await fireEvent.press(await screen.findByText("In"));
+    await fireEvent.press(await screen.findByTestId("check-in-list-in"));
     const home = await kapoors();
     expect(home.getAllByText("In, 19:12")).toHaveLength(2);
     expect(home.queryByTestId(`check-in-${SAVITRI}`)).toBeNull();

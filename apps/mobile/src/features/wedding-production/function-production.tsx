@@ -1,18 +1,21 @@
 import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 
 import type { ArtistBooking, FunctionProduction, Money, ProductionItem } from "@ampm/core";
-import { Button, Stack, Text } from "@ampm/ui";
+import { Button, Section, Text } from "@ampm/ui";
 
-import { Fold } from "@/components/fold";
-import { Panel } from "@/components/panel";
+import { PageColumns } from "@/components/page-columns";
+import { MoreRows } from "@/features/wedding-readiness/more-rows";
 import { functionWhen } from "@/features/wedding-readiness/readiness.format";
 
 import type { ActTarget } from "./act-form";
-import { ActRow } from "./act-row";
+import { FeesPanel, TravelPanel } from "./act-panels";
+import { ACT_COLUMNS, ActRow } from "./act-row";
 import type { FeeTarget } from "./fee-sheet";
 import { functionStanding } from "./production.format";
+import { ProductionHeads, type ProductionColumn } from "./production-row";
 import type { RemoveTarget } from "./remove-sheet";
-import { ThingRow } from "./thing-row";
+import { THING_COLUMNS, ThingRow } from "./thing-row";
 import type { ProductionPermissions } from "./use-production-permissions";
 import type { ThingTarget } from "./use-thing-form";
 
@@ -35,34 +38,47 @@ export interface FunctionProductionProps {
 
 interface PartProps {
   readonly title: string;
+  readonly name: string;
+  readonly columns: readonly ProductionColumn[];
+  readonly rows: readonly ReactNode[];
+  /** What no longer counts, a press away: called off, taken down again. */
+  readonly over: readonly ReactNode[];
+  readonly overWords: string;
   readonly empty: string;
-  readonly isEmpty: boolean;
-  /** One more of them, for whoever may add one. */
-  readonly add: { readonly label: string; readonly onPress: () => void } | null;
-  readonly children: ReactNode;
+  readonly trailing?: ReactNode;
   readonly testID: string;
+  readonly overTestID: string;
 }
 
-function Part({ title, empty, isEmpty, add, children, testID }: PartProps) {
+/** One table of the page: its columns' names, its rows, and those that are over behind a link. */
+function Part({ title, name, columns, rows, over, overWords, empty, ...rest }: PartProps) {
+  const { trailing, testID, overTestID } = rest;
   return (
-    <Stack gap={2} testID={testID}>
-      <Text weight="bold" accessibilityRole="header">
-        {title}
-      </Text>
-      {isEmpty ? <Text tone="muted">{empty}</Text> : <Stack>{children}</Stack>}
-      {add ? (
-        <Button
-          variant="link"
-          size="sm"
-          icon="plus"
-          className="self-start"
-          onPress={add.onPress}
-          testID={`${testID}-add`}
-        >
-          {add.label}
-        </Button>
-      ) : null}
-    </Stack>
+    <Section title={title} trailing={trailing} testID={testID}>
+      {rows.length > 0 ? (
+        <View>
+          <ProductionHeads title={name} columns={columns} />
+          <MoreRows
+            rows={rows}
+            rest={over}
+            show={`Show ${overWords}`}
+            hide="Hide them"
+            testID={overTestID}
+          />
+        </View>
+      ) : (
+        <>
+          <Text>{empty}</Text>
+          <MoreRows
+            rows={[]}
+            rest={over}
+            show={`Show ${overWords}`}
+            hide="Hide them"
+            testID={overTestID}
+          />
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -74,6 +90,8 @@ function useOneOpen() {
     onToggle: () => setOpenId(openId === id ? null : id),
   });
 }
+
+const isComing = ({ status }: ArtistBooking): boolean => status !== "cancelled";
 
 function Acts({ projectId, entry, fees, may, now, open }: FunctionProductionProps) {
   const { function: fn, artists } = entry;
@@ -92,24 +110,28 @@ function Acts({ projectId, entry, fees, may, now, open }: FunctionProductionProp
       />
     );
   };
-  const coming = artists.filter(({ status }) => status !== "cancelled");
-  const calledOff = artists.filter(({ status }) => status === "cancelled");
-  const add = () => open({ sheet: "act", target: { function: fn, act: "new" } });
+  const off = artists.filter((act) => !isComing(act));
   return (
     <Part
-      title="Who’s performing"
-      empty="Nobody yet."
-      isEmpty={artists.length === 0}
-      add={may.canWriteActs ? { label: "Add an artist", onPress: add } : null}
+      title="Artists"
+      name="Name"
+      columns={ACT_COLUMNS}
+      rows={artists.filter(isComing).map(rowOf)}
+      over={off.map(rowOf)}
+      overWords={`${String(off.length)} called off`}
+      empty="Nobody performs yet."
       testID={`acts-of-${fn.id}`}
-    >
-      {coming.map(rowOf)}
-      {calledOff.length > 0 ? (
-        <Fold label={`${calledOff.length} called off`} testID={`acts-off-${fn.id}`}>
-          <Stack>{calledOff.map(rowOf)}</Stack>
-        </Fold>
-      ) : null}
-    </Part>
+      overTestID={`acts-off-${fn.id}`}
+    />
+  );
+}
+
+/** One more thing the stage needs, for whoever may write it down. */
+function AddThing({ onPress, testID }: { readonly onPress: () => void; readonly testID: string }) {
+  return (
+    <Button variant="link" size="sm" onPress={onPress} testID={testID}>
+      Add what is needed
+    </Button>
   );
 }
 
@@ -127,45 +149,81 @@ function Things({ projectId, entry, may, now, open }: FunctionProductionProps) {
       onRemove={() => open({ sheet: "remove", target: { kind: "thing", item } })}
     />
   );
-  const needed = items.filter(({ status }) => status !== "struck");
   const down = items.filter(({ status }) => status === "struck");
-  const add = () => open({ sheet: "thing", target: { ...at, item: "new" } });
   return (
     <Part
       title="Stage needs"
+      name="What"
+      columns={THING_COLUMNS}
+      rows={items.filter(({ status }) => status !== "struck").map(rowOf)}
+      over={down.map(rowOf)}
+      overWords={`${String(down.length)} taken down`}
       empty="Nothing is written down yet."
-      isEmpty={items.length === 0}
-      add={may.canWriteThings ? { label: "Add what is needed", onPress: add } : null}
+      trailing={
+        may.canWriteThings ? (
+          <AddThing
+            onPress={() => open({ sheet: "thing", target: { ...at, item: "new" } })}
+            testID={`things-of-${fn.id}-add`}
+          />
+        ) : undefined
+      }
       testID={`things-of-${fn.id}`}
-    >
-      {needed.map(rowOf)}
-      {down.length > 0 ? (
-        <Fold label={`${down.length} taken down`} testID={`things-down-${fn.id}`}>
-          <Stack>{down.map(rowOf)}</Stack>
-        </Fold>
+      overTestID={`things-down-${fn.id}`}
+    />
+  );
+}
+
+/** When and where it is, and how far its artists and its stage are. */
+function Standing({ entry }: Pick<FunctionProductionProps, "entry">) {
+  const standing = functionStanding(entry);
+  return (
+    <View className="gap-0.5">
+      <Text className="text-md">
+        {[functionWhen(entry), entry.function.venue].filter(Boolean).join(". ")}
+      </Text>
+      {standing ? (
+        <Text weight="semibold" tone="primary" className="text-md">
+          {standing}
+        </Text>
       ) : null}
-    </Part>
+    </View>
   );
 }
 
 /**
- * One function's artists and stage (Admin-Production, TW-64): who performs and when, then what has to be there and
- * working, by the time it is needed.
+ * One function's artists and stage (AProduction, TW-64): who performs and when, what has to be there and working by the
+ * time it is needed, and beside them what AMPM pays and how the acts travel.
  *
- *   <FunctionProductionPanel projectId={projectId} entry={entry} fees={fees} may={may} now={now} open={setSheet} />
+ *   <FunctionStage projectId={projectId} entry={entry} fees={fees} may={may} now={now} open={setSheet} />
  */
-export function FunctionProductionPanel(props: FunctionProductionProps) {
-  const { entry } = props;
-  const { function: fn } = entry;
-  const standing = functionStanding(entry);
-  return (
-    <Panel title={fn.name} testID={`production-of-${fn.id}`}>
-      <Stack gap={1}>
-        <Text tone="muted">{[functionWhen(entry), fn.venue].filter(Boolean).join(". ")}</Text>
-        {standing ? <Text weight="bold">{standing}</Text> : null}
-      </Stack>
+export function FunctionStage(props: FunctionProductionProps) {
+  const { entry, fees } = props;
+  const acts = entry.artists.filter(isComing);
+  const hasFees = fees !== null && acts.length > 0;
+  const lists = (
+    <>
       <Acts {...props} />
       <Things {...props} />
-    </Panel>
+    </>
+  );
+  return (
+    <View className="gap-6 lg:gap-8" testID={`production-of-${entry.function.id}`}>
+      <Standing entry={entry} />
+      {hasFees || acts.some(({ travel }) => travel !== null) ? (
+        <PageColumns
+          look="close"
+          ratio={1.8}
+          main={lists}
+          side={
+            <>
+              {hasFees ? <FeesPanel acts={acts} fees={fees} /> : null}
+              <TravelPanel acts={acts} />
+            </>
+          }
+        />
+      ) : (
+        <View className="gap-9 lg:gap-12">{lists}</View>
+      )}
+    </View>
   );
 }

@@ -1,8 +1,9 @@
 import { useGuests } from "@ampm/api-client";
-import { Button, Input, ListItem, Row, Stack, Text } from "@ampm/ui";
+import { Input, ListItem, Row, Stack, Text } from "@ampm/ui";
 
 import { guestName, householdLine } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
+import { DayButton } from "@/features/wedding-day/day-button";
 
 import type { ChosenGuest, OwnerDraft } from "./lost-item-form";
 
@@ -51,12 +52,12 @@ const Chosen = ({ label, guest: { name, household }, onOther }: ChosenProps) => 
   <Stack gap={2}>
     <Text weight="semibold">{label}</Text>
     <Row gap={3} align="center" justify="between">
-      <Text weight="bold" className="shrink" testID="owner-chosen">
+      <Text weight="semibold" tone="primary" className="shrink" testID="owner-chosen">
         {[name, household].filter(Boolean).join(", ")}
       </Text>
-      <Button variant="link" size="sm" onPress={onOther} testID="owner-other">
+      <DayButton variant="link" atDesk="sm" onPress={onOther} testID="owner-other">
         Somebody else
-      </Button>
+      </DayButton>
     </Row>
   </Stack>
 );

@@ -27,13 +27,12 @@ function StageColumn({ stage, asked, showsOwner }: TasksByProgressProps & { stag
     <TaskGroup
       title={title}
       count={tasks.isPending || hasMore ? undefined : items.length}
-      isPressing={state === "blocked"}
       tasks={items}
       showsOwner={showsOwner}
       isColumn
       testID={`tasks-${state}`}
     >
-      {tasks.isPending ? <Skeleton className="h-16 w-full" /> : null}
+      {tasks.isPending ? <Skeleton className="h-16 w-full rounded-md" /> : null}
       {!tasks.isPending && items.length === 0 ? <Text tone="muted">{none}</Text> : null}
       <LoadMore
         hasMore={hasMore}
@@ -52,7 +51,7 @@ function StageColumn({ stage, asked, showsOwner }: TasksByProgressProps & { stag
  */
 export function TasksByProgress(props: TasksByProgressProps) {
   return (
-    <Columns ratios={[1, 1, 1]} gap={4.5} align="start" at="lg">
+    <Columns ratios={[1, 1, 1]} gap={9} stackedGap={9} align="start" at="lg">
       {STAGES.map((stage) => (
         <StageColumn key={stage.state} stage={stage} {...props} />
       ))}

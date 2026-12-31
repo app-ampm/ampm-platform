@@ -69,7 +69,7 @@ async function phone(outcome: "applied" | "clashed" = "applied") {
   await (await keeper.open("/me"))?.answered(ME);
   await keeper.learn(ME.principal.userId, NAMED);
   await renderWithApi(<IncidentsPage wedding={weddingFixture()} />, fetchImpl, { kept: keeper });
-  await screen.findByText("The lights went out");
+  await screen.findByTestId("incident-on-it");
   const signal = (isOn: boolean) =>
     act(async () => {
       isThere = isOn;
@@ -80,9 +80,8 @@ async function phone(outcome: "applied" | "clashed" = "applied") {
 
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const write = async (text: string) => {
-  await press("incident-note");
-  await fireEvent.changeText(await screen.findByTestId("incident-words"), text);
-  await press("incident-words-save");
+  await fireEvent.changeText(await screen.findByTestId("incident-note"), text);
+  await press("incident-note-send");
 };
 
 beforeEach(() => setToday(NOW));

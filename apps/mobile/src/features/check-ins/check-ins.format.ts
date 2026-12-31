@@ -8,6 +8,7 @@ import {
   indiaDay,
   insideCounts,
   isOnItsDay,
+  listInWords,
   type CheckInGuest,
   type CheckInHome,
   type DayFunction,
@@ -16,7 +17,7 @@ import {
 } from "@ampm/core";
 import type { Href } from "expo-router";
 
-import { guestName, peopleWords, SIDE_WORDS } from "@/features/guests/guests.format";
+import { FOOD_WORDS, guestName, peopleWords, SIDE_WORDS } from "@/features/guests/guests.format";
 import { isGoingOn } from "@/features/run-of-show/live.format";
 
 /* What stands at the door of a function (TW-50, D-422). Times are India's. No fetching. */
@@ -58,20 +59,22 @@ export const openingDoor = (
   functions.find(({ function: fn }) => fn.functionDate >= indiaDay(now)) ??
   functions.at(-1);
 
+/** "of 236 are in", under how many those are (ADoorCheck). */
+export function ofWords(entry: FunctionCheckIns): string {
+  const { expected, inside } = insideCounts(entry);
+  return `of ${expected} ${inside === 1 ? "is" : "are"} in`;
+}
+
 /** "181 of 236 are in". */
 export function insideWords(entry: FunctionCheckIns): string {
   const { expected, inside } = insideCounts(entry);
-  if (expected === 0) return "Nobody has said yes yet";
-  return `${inside} of ${expected} ${inside === 1 ? "is" : "are"} in`;
+  return expected === 0 ? "Nobody has said yes yet" : `${inside} ${ofWords(entry)}`;
 }
 
-/** "And four more who hadn’t said yes"; nothing while there are none. */
+/** "Three came who hadn’t said yes"; nothing while there are none. */
 export function othersWords(entry: FunctionCheckIns): string | null {
   const { others } = insideCounts(entry);
-  if (others === 0) return null;
-  return others === 1
-    ? "One more is in who hadn’t said yes"
-    : `${capitalised(countWord(others))} more are in who hadn’t said yes`;
+  return others === 0 ? null : `${capitalised(countWord(others))} came who hadn’t said yes`;
 }
 
 /** How much of the room has come, from 0 to 1. */
@@ -117,6 +120,89 @@ export const togetherAt = (
 /** "Check in both", "Check in all 4". */
 export const togetherWords = (count: number): string =>
   count === 2 ? "Check in both" : `Check in all ${count}`;
+
+/** The same in a household's one row, which names whoever is the only one left: "Check in Meera". */
+export function homePressWords(together: readonly DoorGuest[], isAlone: boolean): string {
+  const [only] = together;
+  if (only && together.length === 1) return isAlone ? "Check in" : `Check in ${only.firstName}`;
+  return togetherWords(together.length);
+}
+
+/** "All veg", "Two veg, one Jain"; nothing while nobody has said what they eat. */
+function foodOfAll(guests: readonly CheckInGuest[]): string | null {
+  const foods = guests
+    .map(({ dietaryPreference: food }) => (food ? FOOD_WORDS[food] : null))
+    .filter((food) => food !== null);
+  const [first] = foods;
+  if (first === undefined) return null;
+  if (guests.length === 1) return first;
+  if (foods.length === guests.length && foods.every((food) => food === first)) {
+    return `All ${first.toLowerCase()}`;
+  }
+  const kinds = [...new Set(foods)].map((kind) => {
+    const count = foods.filter((food) => food === kind).length;
+    return `${countWord(count)} ${kind.toLowerCase()}`;
+  });
+  return capitalised(kinds.join(", "));
+}
+
+/** Who a household is at the door, by their first names, and what they eat: "Nisha, Varun and Kiara. All veg". */
+export const peopleLine = (guests: readonly CheckInGuest[]): string =>
+  [listInWords(guests.map(({ firstName }) => firstName)), foodOfAll(guests)]
+    .filter(Boolean)
+    .join(". ");
+
+/** How those of a household stand who aren’t simply expected: "Savitri: said they can’t come"; nothing when all are. */
+export function standingLine(home: CheckInHome, functionId: string): string | null {
+  const [only] = home.guests;
+  if (only && home.guests.length === 1) return replyNote(only, functionId);
+  const notes = home.guests.map((guest) => ({
+    ...{ name: guest.firstName, note: replyNote(guest, functionId) },
+  }));
+  const kinds = [...new Set(notes.map(({ note }) => note))].filter((note) => note !== null);
+  return (
+    kinds
+      .map((kind) => {
+        const names = notes.filter(({ note }) => note === kind).map(({ name }) => name);
+        return `${listInWords(names)}: ${kind.charAt(0).toLowerCase()}${kind.slice(1)}`;
+      })
+      .join(". ") || null
+  );
+}
+
+/** How many of a household are in: "Both in", "All 4 in", "2 of 3 in"; null while nobody is. */
+export function homeInWords({ guests }: CheckInHome, entry: FunctionCheckIns): string | null {
+  const count = guests.filter(({ id }) => insideOf(entry, id)).length;
+  if (count === 0) return null;
+  if (count < guests.length) return `${count} of ${guests.length} in`;
+  return count === 2 ? "Both in" : `All ${count} in`;
+}
+
+/** Somebody who is in, with whose household they are. */
+export interface CameIn {
+  readonly guest: CheckInGuest;
+  readonly home: CheckInHome;
+}
+
+/** Those who came in last, the last of them first. */
+export function justCame(
+  homes: readonly CheckInHome[],
+  { inside }: Pick<FunctionCheckIns, "inside">,
+  count: number,
+): readonly CameIn[] {
+  const last = [...inside].sort((a, b) => b.at.localeCompare(a.at)).slice(0, count);
+  return last.flatMap(({ guestId }) => {
+    const home = homes.find(({ guests }) => guests.some(({ id }) => id === guestId));
+    const guest = home?.guests.find(({ id }) => id === guestId);
+    return home && guest ? [{ guest, home }] : [];
+  });
+}
+
+/** How many are still to come, of those who said yes. */
+export function toComeCount(entry: FunctionCheckIns): number {
+  const { expected, inside } = insideCounts(entry);
+  return expected - inside;
+}
 
 /** "Groom’s side, 3 people". */
 export const homeLine = ({ side, guests }: CheckInHome): string =>

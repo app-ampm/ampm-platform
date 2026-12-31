@@ -52,16 +52,19 @@ beforeEach(() => setToday("2027-02-14T11:00:00+05:30"));
 describe("what was found at a wedding (TW-45, D-425)", () => {
   it("has what waits first, and then what became of the rest", async () => {
     await show("HL");
-    expect(await screen.findByText("2 things to give back")).toBeOnTheScreen();
+    expect(await screen.findByText("Two things to give back")).toBeOnTheScreen();
     const open = within(screen.getByTestId("lost-open"));
-    expect(open.getByText("Kept for Meera Kapoor")).toBeOnTheScreen();
+    expect(open.getByText("For Meera Kapoor")).toBeOnTheScreen();
     expect(open.queryByText("Phone charger")).toBeNull();
     expect(
       within(screen.getByTestId("lost-settled")).getByText("Left with the front desk"),
     ).toBeOnTheScreen();
+    // The first that waits stands beside the list.
+    const first = within(screen.getByTestId("lost-item"));
+    expect(first.getByLabelText("Kept: Hospitality desk")).toBeOnTheScreen();
   });
 
-  it("writes one down, and opens it for its photos", async () => {
+  it("writes one down, and has it beside the list for its photos", async () => {
     const api = await show("HL");
     await press("lost-add");
     await press("lost-save");
@@ -69,9 +72,11 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
     await type("lost-what", "Silver anklet ");
     await type("lost-place", "Under table 12");
     await press("lost-save");
-    const sheet = within(await screen.findByTestId("lost-item-sheet"));
-    expect(sheet.getByText("Silver anklet")).toBeOnTheScreen();
-    expect(sheet.getByTestId("photo-from-camera")).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(within(screen.getByTestId("lost-item")).getByText("Silver anklet")).toBeOnTheScreen(),
+    );
+    expect(screen.getByTestId("photo-from-camera")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lost-write-sheet")).toBeNull();
     expect(written(api)).toMatchObject([
       {
         ...{ method: "POST", path: LOST },
@@ -104,7 +109,7 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
         },
       ]),
     );
-    expect(await screen.findByText("2 are kept for somebody.")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("Nobody knows whose")).toBeNull());
   });
 
   it("gives one back to whoever it was kept for, and takes that back", async () => {
@@ -115,7 +120,7 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
       "Meera Kapoor, Kapoor family",
     );
     await press("lost-owner-save");
-    expect(await screen.findByText("1 thing to give back")).toBeOnTheScreen();
+    expect(await screen.findByText("One thing to give back")).toBeOnTheScreen();
     expect(written(api)[0]?.body).toEqual({
       ...{ version: 2, status: "returned" },
       owner: { guestId: MEERA.guestId },
@@ -133,7 +138,7 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
     expect(await screen.findByText("Say what became of it")).toBeOnTheScreen();
     await type("lost-outcome", "Given to the temple");
     await press("lost-elsewhere-save");
-    expect(await screen.findByText("Given to the temple")).toBeOnTheScreen();
+    expect((await screen.findAllByText("Given to the temple")).length).toBeGreaterThan(0);
     expect(written(api)[0]?.body).toEqual({
       ...{ version: 1, status: "disposed", outcome: "Given to the temple" },
     });
@@ -175,7 +180,7 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
     await press("photo-off");
     await press("photo-off-yes");
     await waitFor(() => expect(sent).toHaveBeenCalledTimes(2));
-    expect(await screen.findByTestId("lost-item-sheet")).toBeOnTheScreen();
+    expect(await screen.findByTestId("lost-item")).toBeOnTheScreen();
   });
 
   it("offers no fourth photo", async () => {
@@ -190,7 +195,7 @@ describe("what was found at a wedding (TW-45, D-425)", () => {
     expect(await screen.findByText("Red shawl")).toBeOnTheScreen();
     expect(screen.queryByTestId("lost-add")).toBeNull();
     await fireEvent.press(screen.getByLabelText(/^Phone charger/));
-    await screen.findByTestId("lost-item-sheet");
+    await screen.findByTestId("lost-item");
     expect(screen.queryByTestId("lost-back")).toBeNull();
     expect(screen.queryByTestId("lost-change")).toBeNull();
   });

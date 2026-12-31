@@ -1,7 +1,9 @@
 import {
   capitalised,
   countWord,
+  dayOfWeek,
   formatDay,
+  formatNearDay,
   hasDayPassed,
   indiaDay,
   shortDayOfWeek,
@@ -13,7 +15,7 @@ import {
   type TaskSummary,
   type TaskWhen,
 } from "@ampm/core";
-import type { IconName, StatusTone } from "@ampm/ui";
+import type { StatusTone } from "@ampm/ui";
 
 /*
  * The words of the team's tasks (TW-70, TW-71): when one is due, how pressing it is and where it stands. Days
@@ -47,15 +49,14 @@ export const PRIORITY_WORDS: Readonly<Record<TaskPriority, string>> = {
 interface StatusLook {
   readonly label: string;
   readonly tone: StatusTone;
-  readonly icon: IconName;
 }
 
 const STATUS: Readonly<Record<TaskStatus, StatusLook>> = {
-  not_started: { label: "Not started", tone: "info", icon: "clock" },
-  in_progress: { label: "Under way", tone: "info", icon: "activity" },
-  blocked: { label: "Stuck", tone: "danger", icon: "alert-triangle" },
-  completed: { label: "Done", tone: "success", icon: "check-circle" },
-  cancelled: { label: "Cancelled", tone: "neutral", icon: "x-circle" },
+  not_started: { label: "Not started", tone: "info" },
+  in_progress: { label: "Under way", tone: "info" },
+  blocked: { label: "Stuck", tone: "danger" },
+  completed: { label: "Done", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export const taskStatusLook = (status: TaskStatus): StatusLook => STATUS[status];
@@ -100,6 +101,25 @@ export function lateWords(dueDate: string | null, now: Date): string | undefined
 export const taskFor = ({ wedding, function: fn }: Pick<TaskSummary, "wedding" | "function">) =>
   wedding === null ? "AMPM" : [wedding.name, fn?.name].filter(Boolean).join(", ");
 
+type LineOf = Due & Pick<TaskSummary, "wedding" | "function" | "closedAt" | "status">;
+
+/** When it has to be done, or was, within a line: "two days late", "by 14:00", "by Monday", "by 14 February". */
+function byWhen({ dueDate, dueTime, closedAt, status }: LineOf, now: Date): string | undefined {
+  if (closedAt !== null) {
+    return `${status === "cancelled" ? "cancelled" : "done"} ${formatNearDay(closedAt, now)}`;
+  }
+  if (dueDate === null) return undefined;
+  const when = taskWhen(dueDate, now);
+  if (when === "late") return lateWords(dueDate, now)?.toLowerCase();
+  if (when === "today") return dueTime === null ? "today" : `by ${dueTime}`;
+  if (when === "week") return `by ${dayOfWeek(dueDate).split(" ")[0] ?? ""}`;
+  return `by ${formatNearDay(dueDate, now)}`;
+}
+
+/** Under a task of a list: "Ananya & Kabir, Sangeet, two days late". */
+export const taskLine = (task: LineOf, now: Date): string =>
+  [taskFor(task), byWhen(task, now)].filter(Boolean).join(", ");
+
 /** What still needs doing by the end of the week: late, today and the next seven days. */
 export const dueThisWeek = ({ late, today, week }: TaskCounts): number => late + today + week;
 
@@ -132,7 +152,6 @@ export interface TaskMarker {
   readonly key: string;
   readonly label: string;
   readonly tone: StatusTone;
-  readonly icon: IconName | null;
 }
 
 type Marked = Pick<TaskSummary, "status" | "priority" | "waitingFor" | "isUnattended" | "closedAt">;
@@ -142,26 +161,25 @@ export function taskMarkers(task: Marked): readonly TaskMarker[] {
   const { status, priority, waitingFor, isUnattended, closedAt } = task;
   if (closedAt !== null) {
     if (status !== "cancelled") return [];
-    return [{ key: "status", label: "Cancelled", tone: "neutral", icon: "x-circle" }];
+    return [{ key: "status", label: "Cancelled", tone: "neutral" }];
   }
   const markers: TaskMarker[] = [];
   if (isUnattended) {
-    markers.push({ key: "nobody", label: "Nobody is on it", tone: "danger", icon: "user" });
+    markers.push({ key: "nobody", label: "Nobody is on it", tone: "danger" });
   }
   if (status === "blocked") markers.push({ key: "status", ...STATUS.blocked });
   if (status === "in_progress") markers.push({ key: "status", ...STATUS.in_progress });
   if (waitingFor > 0) {
-    markers.push({ key: "waits", label: "Waits for another", tone: "warning", icon: "clock" });
+    markers.push({ key: "waits", label: "Waits for another", tone: "warning" });
   }
   if (priority === "urgent") {
-    markers.push({ key: "urgent", label: "Urgent", tone: "danger", icon: null });
+    markers.push({ key: "urgent", label: "Urgent", tone: "danger" });
   }
   return markers;
 }
 
 /** What a screen reader hears for a task of a list, its markers and who does it included. */
 export function taskSpoken(task: TaskSummary, now: Date): string {
-  const due = dueWords(task, now);
   const markers = taskMarkers(task).map(({ label }) => label);
-  return [task.title, taskFor(task), due, ...markers, task.owner.name].filter(Boolean).join(", ");
+  return [task.title, taskLine(task, now), ...markers, task.owner.name].join(", ");
 }

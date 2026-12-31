@@ -40,21 +40,25 @@ const choose = async (testID: string, name: string) => {
 beforeEach(() => setToday(NOW));
 
 describe("what goes wrong at a wedding (TW-75, D-411)", () => {
-  it("has the worst one first with who has it, the others under it, and what was fixed", async () => {
+  it("has the worst one chosen with who has it, all that is open, and what was fixed", async () => {
     await renderWithApi(page, incidentsApi(dayMe("PM")).fetch);
-    expect(await screen.findByText("Two open incidents")).toBeOnTheScreen();
-    expect(screen.getByText("Nobody has one of them yet")).toBeOnTheScreen();
+    expect(
+      await screen.findByText(/two open incidents\. Nobody has one of them yet$/),
+    ).toBeOnTheScreen();
     const first = within(screen.getByTestId(`incident-${WATER.id}`));
-    expect(first.getByText("High, reported 12 minutes ago by Kabir Hospitality")).toBeOnTheScreen();
+    expect(
+      first.getByText("Kabir Hospitality reported it at 17:30. High, can’t wait."),
+    ).toBeOnTheScreen();
     expect(first.getByLabelText("With, Mr Solanki, hotel engineering")).toBeOnTheScreen();
     expect(first.getByLabelText("Look again, 17:45")).toBeOnTheScreen();
     expect(
-      first.getByLabelText("17:30, Power is off at the stage, Kabir Hospitality"),
+      first.getByLabelText("3. 17:30. Kabir Hospitality: Power is off at the stage"),
     ).toBeOnTheScreen();
-    const others = within(screen.getByTestId("incidents-others"));
-    expect(others.getByText("Nobody has it yet")).toBeOnTheScreen();
+    const open = within(screen.getByTestId("incidents-open"));
+    expect(open.getAllByText("12 minutes").length).toBeGreaterThan(0);
+    expect(open.getByText("Nobody has it yet")).toBeOnTheScreen();
     const fixed = within(screen.getByTestId("incidents-fixed"));
-    expect(fixed.getByText("Fixed in 9 min")).toBeOnTheScreen();
+    expect(fixed.getByText("High. Haldi. Fixed in 9 min")).toBeOnTheScreen();
     await press(`incident-row-${VAN.id}`);
     expect(await screen.findByTestId(`incident-${VAN.id}`)).toBeOnTheScreen();
     expect(screen.getByTestId(`incident-row-${WATER.id}`)).toBeOnTheScreen();
@@ -136,7 +140,7 @@ describe("what goes wrong at a wedding (TW-75, D-411)", () => {
     const critical = incidentFixture({ severity: "critical", status: "escalated" });
     const api = incidentsApi(dayMe("PM"), incidentsFixture({ incidents: [critical] }));
     await renderWithApi(page, api.fetch);
-    expect(await screen.findByText("One open incident")).toBeOnTheScreen();
+    expect(await screen.findByText(/one open incident\. Somebody sees to it$/)).toBeOnTheScreen();
     expect(screen.queryByTestId("incident-up")).toBeNull();
     await press("incident-fixed");
     await press("incident-words-save");
@@ -180,9 +184,11 @@ describe("what goes wrong at a wedding (TW-75, D-411)", () => {
     for (const testID of ["incident-fixed", "incident-give", "incident-up", "incident-on-it"]) {
       expect(screen.queryByTestId(testID)).toBeNull();
     }
-    await press("incident-note");
-    await type("incident-words", "The hotel is here");
-    await press("incident-words-save");
+    expect(screen.queryByTestId("incident-family")).toBeNull();
+    await press("incident-note-send");
+    expect(await screen.findByText("Write something first")).toBeOnTheScreen();
+    await type("incident-note", "The hotel is here");
+    await press("incident-note-send");
     await waitFor(() => expect(written(api)).toHaveLength(1));
     expect(written(api)[0]).toMatchObject({
       method: "POST",
@@ -194,9 +200,8 @@ describe("what goes wrong at a wedding (TW-75, D-411)", () => {
   it("is shown to the family by whoever runs the wedding, and sends only what changed (AC-14.4)", async () => {
     const api = incidentsApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
-    await press("incident-said");
+    expect(await screen.findByTestId("incident-family")).not.toBeChecked();
     await press("incident-family");
-    await press("incident-said-save");
     await waitFor(() => expect(written(api)).toHaveLength(1));
     expect(written(api)[0]).toMatchObject({
       method: "PATCH",
@@ -210,9 +215,7 @@ describe("what goes wrong at a wedding (TW-75, D-411)", () => {
     const api = incidentsApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
     await screen.findByTestId("incidents-fixed");
-    await fireEvent.press(
-      screen.getByLabelText("A guest felt faint, Haldi, High, Priya Manager, Fixed in 9 min"),
-    );
+    await fireEvent.press(screen.getByTestId(`fixed-row-${FAINT.id}`));
     const sheet = within(await screen.findByTestId("incident-fixed-sheet"));
     expect(sheet.getByText("Priya Manager: Water and shade")).toBeOnTheScreen();
     expect(sheet.getByTestId("incident-close")).toBeOnTheScreen();

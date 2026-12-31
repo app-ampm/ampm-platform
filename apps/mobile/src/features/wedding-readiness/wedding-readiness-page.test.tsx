@@ -43,23 +43,40 @@ beforeEach(() => {
 });
 
 describe("the checks before a wedding's functions (TW-74, D-401)", () => {
-  it.each([390, 1440])("stand by function, the open ones first, at %i wide", async (width) => {
+  it.each([390, 1440])("stand by what they mean for the function, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, readinessApi(dayMe("PM")).fetch);
-    const panel = within(await screen.findByTestId(`checks-of-${SANGEET_ID}`));
-    for (const text of [
-      "Saturday 13 February, 19:30. Lakeside Lawn",
-      "1 of 3 ready",
-      "Sound check and Fire permit are still open, so it can’t go live yet.",
-      "Priya Manager, by 13 Feb, 17:30",
-      "Stuck: The officer comes on Monday",
-      "Not a must",
-    ]) {
-      expect(panel.getByText(text)).toBeOnTheScreen();
-    }
-    expect(panel.queryByText("Headcount sent")).toBeNull();
-    await press(`checks-done-${SANGEET_ID}`);
-    expect(await panel.findByText("Headcount sent")).toBeOnTheScreen();
+    // It opens on the function with something in its way, not on the first of them.
+    const tile = await screen.findByTestId(`checks-of-${SANGEET_ID}-tab`);
+    expect(tile).toBeSelected();
+    expect(tile).toHaveProp(
+      "accessibilityLabel",
+      "Sangeet, 1 of 3 ready, Stuck, Saturday 13 February, 19:30, Lakeside Lawn",
+    );
+    const stops = within(screen.getByTestId(`checks-of-${SANGEET_ID}`));
+    expect(stops.getByText("Stops the Sangeet going ahead")).toBeOnTheScreen();
+    expect(stops.getByText("Priya Manager, by 13 February, 17:30")).toBeOnTheScreen();
+    expect(stops.getByText("Stuck: The officer comes on Monday")).toBeOnTheScreen();
+    expect(stops.queryByText("Flowers at the gate")).toBeNull();
+    const canWait = within(screen.getByTestId(`checks-can-wait-${SANGEET_ID}`));
+    expect(canWait.getByText("Not a must")).toBeOnTheScreen();
+    const ready = within(screen.getByTestId(`checks-ready-${SANGEET_ID}`));
+    expect(ready.getByText("Headcount sent")).toBeOnTheScreen();
+    expect(screen.getByText("The Sangeet can’t go live yet")).toBeOnTheScreen();
+  });
+
+  it("show of what is ready only the first few", async () => {
+    const done = Array.from({ length: 6 }, (_, at) => ({
+      ...HEADCOUNT,
+      id: `${HEADCOUNT.id.slice(0, -1)}${String(at)}`,
+      title: `Ready thing ${String(at + 1)}`,
+    }));
+    const data = readinessFixture({ functions: [sangeet(done)] });
+    await renderWithApi(page, readinessApi(dayMe("PM"), data).fetch);
+    expect(await screen.findByText("Ready thing 3")).toBeOnTheScreen();
+    expect(screen.queryByText("Ready thing 4")).toBeNull();
+    await fireEvent.press(screen.getByText("Show 3 more"));
+    expect(await screen.findByText("Ready thing 6")).toBeOnTheScreen();
   });
 
   it("are ticked in place, with the version that was seen", async () => {
@@ -77,6 +94,7 @@ describe("the checks before a wedding's functions (TW-74, D-401)", () => {
   it("are given to a function from AMPM's list", async () => {
     const api = readinessApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
+    await press(`checks-of-${HALDI_ID}-tab`);
     await press(`checks-start-${HALDI_ID}`);
     await waitFor(() => expect(written(api)).toHaveLength(1));
     expect(written(api)[0]).toMatchObject({
@@ -140,11 +158,12 @@ describe("who may do what with them (note 39)", () => {
       `check-${SOUND.id}-change`,
       `check-${SOUND.id}-remove`,
       `checks-add-${SANGEET_ID}`,
-      `checks-start-${HALDI_ID}`,
     ]) {
       expect(screen.queryByTestId(testID)).toBeNull();
     }
-    expect(screen.getByText("It has no checks yet.")).toBeOnTheScreen();
+    await press(`checks-of-${HALDI_ID}-tab`);
+    expect(await screen.findByText("It has no checks yet.")).toBeOnTheScreen();
+    expect(screen.queryByTestId(`checks-start-${HALDI_ID}`)).toBeNull();
   });
 
   it("lets a manager drop a check that is not a must, and a Super Admin any", async () => {
@@ -191,6 +210,25 @@ describe("going live without one of them (AC-13.2, D-402)", () => {
         until: "2027-02-13T16:00:00.000Z",
         version: 3,
       },
+    });
+  });
+
+  it("is asked for from the page itself, for one of the checks that stop it", async () => {
+    const api = readinessApi(dayMe("PM"));
+    await renderWithApi(page, api.fetch);
+    await press("exception-ask-open");
+    await type("exception-reason", "The van broke down");
+    await type("exception-cover", "The hotel’s own desk");
+    await press("exception-ask");
+    expect(await screen.findByText("Choose the check")).toBeOnTheScreen();
+    expect(written(api)).toEqual([]);
+    await press("exception-check");
+    await fireEvent.press(await screen.findByRole("radio", { name: "Sound check" }));
+    await press("exception-ask");
+    await waitFor(() => expect(written(api)).toHaveLength(1));
+    expect(written(api)[0]).toMatchObject({
+      path: `${READINESS}/checks/${SOUND.id}/exception`,
+      body: { reason: "The van broke down", cover: "The hotel’s own desk" },
     });
   });
 
@@ -255,7 +293,7 @@ describe("the page before and after", () => {
   it("says who did a check that is done", async () => {
     const done = readinessFixture({ functions: [sangeet([HEADCOUNT])] });
     await renderWithApi(page, readinessApi(dayMe("PM"), done).fetch);
-    await press(`checks-done-${SANGEET_ID}`);
-    expect(await screen.findByText("Done 5 Feb, 14:00 by Kabir Hospitality")).toBeOnTheScreen();
+    const words = "Done 5 February, 14:00 by Kabir Hospitality";
+    expect(await screen.findByText(words)).toBeOnTheScreen();
   });
 });

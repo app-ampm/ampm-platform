@@ -1,3 +1,5 @@
+import { View } from "react-native";
+
 import {
   indiaClock,
   liveSheet,
@@ -5,19 +7,18 @@ import {
   type FunctionRunOfShow,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import { Button, Card, functionLook, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, Text } from "@ampm/ui";
 
+import { WaitingWords } from "@/components/waiting-words";
 import { ReportButton } from "@/features/incidents/report-button";
+import { DayButton } from "@/features/wedding-day/day-button";
+import { NowCard } from "@/features/wedding-day/now-card";
 
-import { lateWords } from "./live.format";
+import { lateWords, nowWord, whenWords } from "./live.format";
 import { LiveNow } from "./live-now";
-import { whoseCue } from "./run-of-show.format";
 import { useIsTheirs } from "./use-is-theirs";
 import type { LivePresses } from "./use-live-presses";
 import type { RunOfShowPermissions } from "./use-run-of-show-permissions";
-
-/** How many of what is to come stand under the moment that is seen to; the sheet has them all. */
-const NEXT_SHOWN = 3;
 
 export interface LivePanelProps {
   readonly wedding: WeddingProjectStaffView;
@@ -26,40 +27,36 @@ export interface LivePanelProps {
   readonly now: Date;
   readonly presses: LivePresses;
   readonly onSkip: (cue: Cue) => void;
+  /** The day's own page has it at its top, or at its foot on a phone. */
+  readonly hasReport?: boolean | undefined;
+  /** More than one function goes on, so the card says which this is. */
+  readonly isNamed?: boolean | undefined;
 }
 
-interface ClockProps extends Pick<LivePanelProps, "entry" | "now"> {
-  readonly minutesLate: number;
-}
-
-/** The function's name and place, the time and how the evening keeps to its plan. */
-function Clock({ entry, now, minutesLate }: ClockProps) {
-  const { name, venue } = entry.function;
+/** How the evening keeps to its plan, and what the time is there, for whoever reads it from another country. */
+function Standing({ now, minutesLate }: { readonly now: Date; readonly minutesLate: number }) {
+  const said = lateWords(minutesLate);
   return (
-    <>
-      <Row gap={3} justify="between" align="start">
-        <Stack className="flex-1">
-          <Text variant="heading" accessibilityRole="header">
-            {name}
+    <View className="shrink-0 items-end gap-x-2 md:flex-row md:items-center">
+      <View testID="live-standing">
+        {minutesLate > 0 ? (
+          <WaitingWords>{said}</WaitingWords>
+        ) : (
+          <Text weight="semibold" tone="primary" className="text-sm">
+            {said}
           </Text>
-          {venue ? <Text weight="bold">{venue}</Text> : null}
-        </Stack>
-        <StatusChip label="Live" tone="danger" icon="activity" />
-      </Row>
-      <Row gap={3.5} align="center">
-        <Text variant="stat" className="text-6xl" testID="live-clock">
+        )}
+      </View>
+      <Row gap={1}>
+        <Text className="text-sm tabular-nums" testID="live-clock">
           {indiaClock(now)}
         </Text>
-        <Stack>
-          <Text weight="extrabold" testID="live-standing">
-            {lateWords(minutesLate)}
-          </Text>
-          <Text>India time</Text>
-        </Stack>
+        <Text className="text-sm">in India</Text>
       </Row>
-    </>
+    </View>
   );
 }
+
 interface AlsoOnProps {
   readonly cues: readonly Cue[];
   readonly mayMove: (cue: Cue) => boolean;
@@ -68,68 +65,68 @@ interface AlsoOnProps {
 
 /** What goes on beside the moment that is seen to, each to be ended where it stands. */
 function AlsoOn({ cues, mayMove, presses }: AlsoOnProps) {
-  return cues.map((cue) => (
-    <Row key={cue.id} gap={3} align="center" className="min-h-12" testID={`live-on-${cue.id}`}>
-      <Text variant="heading" className="w-16 text-xl tabular-nums">
-        {indiaClock(cue.startsAt)}
-      </Text>
-      <Stack className="min-w-0 flex-1">
-        <Text weight="extrabold">{cue.title}</Text>
-        <Text>Still on</Text>
-      </Stack>
-      {mayMove(cue) ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={presses.isBusy}
-          onPress={() => presses.move(cue, "done")}
-          accessibilityLabel={`${cue.title}, mark done`}
-          testID={`live-on-${cue.id}-done`}
+  if (cues.length === 0) return null;
+  return (
+    <View className="border-b border-subtle">
+      {cues.map((cue) => (
+        <Row
+          key={cue.id}
+          gap={4.5}
+          align="center"
+          className="min-h-15.5 border-t border-subtle py-2"
+          testID={`live-on-${cue.id}`}
         >
-          Done
-        </Button>
-      ) : null}
-    </Row>
-  ));
+          <Text weight="semibold" tone="primary" className="w-12 text-md tabular-nums">
+            {indiaClock(cue.startedAt ?? cue.startsAt)}
+          </Text>
+          <Stack className="min-w-0 flex-1">
+            <Text weight="semibold" tone="primary" className="text-md">
+              {cue.title}
+            </Text>
+            <Text className="text-sm">Still on</Text>
+          </Stack>
+          {mayMove(cue) ? (
+            <DayButton
+              atDesk="sm"
+              variant="secondary"
+              disabled={presses.isBusy}
+              onPress={() => presses.move(cue, "done")}
+              accessibilityLabel={`${cue.title}, mark done`}
+              testID={`live-on-${cue.id}-done`}
+            >
+              Done
+            </DayButton>
+          ) : null}
+        </Row>
+      ))}
+    </View>
+  );
 }
 
-const Coming = ({ cues }: { readonly cues: readonly Cue[] }) =>
-  cues.slice(0, NEXT_SHOWN).map((cue) => {
-    const who = whoseCue(cue);
-    return (
-      <Row key={cue.id} gap={3} align="center" className="min-h-12" testID={`live-next-${cue.id}`}>
-        <Text variant="heading" className="w-16 text-xl tabular-nums">
-          {indiaClock(cue.startsAt)}
-        </Text>
-        <Stack className="min-w-0 flex-1">
-          <Text weight="extrabold">{cue.title}</Text>
-          {who ? <Text>{who}</Text> : null}
-        </Stack>
-      </Row>
-    );
-  });
-
 /**
- * A function while it goes on, in its own colour (Team-Live, TW-73, D-420): the time, what is now with one large press,
- * and what comes next. Everything it says and does works without a signal on a phone that keeps the wedding.
+ * A function while it goes on, on the page's one ivory card (ALive, TW-73, D-420): what is now with one large press, how
+ * the evening keeps to its plan, and what follows. Everything it says and does works without a signal on a phone that
+ * keeps the wedding.
  *
  *   <LivePanel wedding={wedding} entry={entry} may={may} now={now} presses={presses} onSkip={askWhy} />
  */
-export function LivePanel({ wedding, entry, may, now, presses, onSkip }: LivePanelProps) {
+export function LivePanel(props: LivePanelProps) {
+  const { wedding, entry, may, now, presses, onSkip, hasReport = true, isNamed = false } = props;
   const live = liveSheet(entry.cues ?? [], now);
+  const { current } = live;
   const isTheirs = useIsTheirs();
   const mayMove = (cue: Cue): boolean => may.canMove(isTheirs(cue));
+  const word = current ? nowWord(live) : "Done";
   return (
-    <Card
-      tone={functionLook({ key: entry.function.typeKey }).tone}
-      className="gap-4 rounded-2xl p-4.5 md:rounded-3xl md:p-6 lg:w-96"
+    <NowCard
+      word={isNamed ? `${entry.function.name}: ${word.toLowerCase()}` : word}
+      when={current ? whenWords(current) : undefined}
+      standing={<Standing now={now} minutesLate={live.minutesLate} />}
       testID="live-panel"
     >
-      <Clock entry={entry} now={now} minutesLate={live.minutesLate} />
-      <LiveNow {...{ live, presses, mayMove, isTheirs, onSkip }} canShift={may.canWrite} />
+      <LiveNow {...{ live, now, presses, mayMove, isTheirs, onSkip }} canShift={may.canWrite} />
       <AlsoOn cues={live.alsoOn} mayMove={mayMove} presses={presses} />
-      <Coming cues={live.coming} />
-      <ReportButton wedding={wedding} />
-    </Card>
+      {hasReport ? <ReportButton wedding={wedding} /> : null}
+    </NowCard>
   );
 }

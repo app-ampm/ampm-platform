@@ -66,21 +66,22 @@ describe("the tasks (TW-70, D-319)", () => {
     expect(screen.getByText("One is late, for Ananya & Kabir")).toBeOnTheScreen();
     const late = within(await screen.findByTestId("tasks-late"));
     expect(late.getByText(CHAIRS.title)).toBeOnTheScreen();
-    expect(late.getByText("Due 4 Nov")).toBeOnTheScreen();
+    expect(late.getByText(/, two days late$/)).toBeOnTheScreen();
     expect(late.getByText("Under way")).toBeOnTheScreen();
     const today = within(screen.getByTestId("tasks-today"));
-    expect(today.getByText("14:00")).toBeOnTheScreen();
+    expect(today.getByText(/, by 14:00$/)).toBeOnTheScreen();
     expect(today.getByText("Urgent")).toBeOnTheScreen();
     const week = within(screen.getByTestId("tasks-week"));
-    expect(week.getByText("Ananya & Kabir, Mehendi")).toBeOnTheScreen();
-    expect(week.getByText("Mon 9 Nov")).toBeOnTheScreen();
+    expect(week.getByText("Ananya & Kabir, Mehendi, by Monday")).toBeOnTheScreen();
+    // The reader's own say so; somebody else's have a name.
+    expect(week.getByText("You")).toBeOnTheScreen();
     expect(within(screen.getByTestId("tasks-undated")).getByText("AMPM")).toBeOnTheScreen();
     expect(screen.queryByTestId("tasks-later")).toBeNull();
   });
 
   it("says a row in one breath, and opens its page", async () => {
     await open();
-    const name = "Confirm the henna artist, Ananya & Kabir, Mehendi, Mon 9 Nov, Priya Manager";
+    const name = "Confirm the henna artist, Ananya & Kabir, Mehendi, by Monday, Priya Manager";
     await fireEvent.press(await screen.findByLabelText(name));
     const href = { pathname: "/tasks/[taskId]", params: { taskId: HENNA.id } };
     expect(mockPush).toHaveBeenCalledWith(href);
@@ -97,7 +98,7 @@ describe("the tasks (TW-70, D-319)", () => {
     await screen.findByTestId("tasks-late");
     expect(lists(api)).toEqual(["who=mine&limit=100&state=open"]);
     // Whose they are goes without saying.
-    expect(screen.queryByText("PM")).toBeNull();
+    expect(screen.queryByText("Priya Manager")).toBeNull();
   });
 
   it("opens on everyone's from a wedding's page, whoever comes from there", async () => {
@@ -152,12 +153,15 @@ describe("the tasks (TW-70, D-319)", () => {
     expect(await screen.findByText("No tasks match")).toBeOnTheScreen();
   });
 
-  it("shows the tasks as cards on a phone, with the way to a new one", async () => {
+  it("shows the tasks on a phone, with the way to a new one, and the search once asked for", async () => {
     mockWindow.width = 390;
     await open();
     expect(await screen.findByTestId(`task-${PERMIT.id}-tick`)).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Tasks" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "New task" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("tasks-search")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Search tasks" }));
+    expect(await screen.findByTestId("tasks-search")).toBeOnTheScreen();
   });
 
   it("chooses whose and which wedding's in one row on a phone", async () => {
