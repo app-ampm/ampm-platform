@@ -45,7 +45,7 @@ const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
  *   <StatusChip label="Holds 420" tone="success" />
  *   <StatusChip label="Asked hotel" tone="warning" />
  *   <StatusChip label="5-star" tone="brand" icon="star" />
- *   <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="clock" wraps />
+ *   <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="alert-circle" wraps />
  */
 export function StatusChip({
   label,

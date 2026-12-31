@@ -1,6 +1,6 @@
 import {
   entitlementModuleLabel,
-  formatShortDay,
+  formatNearDay,
   type EntitlementModule,
   type MeResponse,
 } from "@ampm/core";
@@ -59,15 +59,15 @@ export function termWords(days: number): string {
 const DAY_MS = 86_400_000;
 
 /**
- * When a plan bought now would run: "Open from today, 6 Nov, to 5 Dec.", or, bought before the running
- * one ends, "Starts 6 Dec, when this one ends, and runs to 5 Jan."
+ * When a plan bought now would run: "Open from today, 6 November, to 5 December.", or, bought before the running
+ * one ends, "Starts 6 December, when this one ends, and runs to 5 January."
  */
 export function termSpan(days: number, now: Date, startsAfter?: string | null): string {
   const waits = startsAfter ? Date.parse(startsAfter) > now.getTime() : false;
   const start = waits && startsAfter ? new Date(startsAfter) : now;
   const end = new Date(start.getTime() + days * DAY_MS).toISOString();
-  const from = formatShortDay(start.toISOString(), now);
-  const to = formatShortDay(end, now);
+  const from = formatNearDay(start.toISOString(), now);
+  const to = formatNearDay(end, now);
   return waits
     ? `Starts ${from}, when this one ends, and runs to ${to}.`
     : `Open from today, ${from}, to ${to}.`;

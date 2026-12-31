@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   type HotelRoomingList,
   type RoomingListChanges,
   type TakenRoomingList,
@@ -52,12 +52,12 @@ export function listStanding({ given: [last], since }: HotelRoomingList): ListSt
     : { tone: "danger", label: "Out of date", detail: `${changes} since.` };
 }
 
-/** "40 rooms, 97 guests on 12 Feb, to Reservations"; null while the hotel has none. */
+/** "40 rooms, 97 guests on 12 February, to Reservations"; null while the hotel has none. */
 export const givenListWords = (
   { given: [last] }: Pick<HotelRoomingList, "given">,
   now: Date,
 ): string | null =>
-  last ? `${sizeWords(last)} on ${formatShortDay(last.givenAt, now)}, to ${last.givenTo}` : null;
+  last ? `${sizeWords(last)} on ${formatNearDay(last.givenAt, now)}, to ${last.givenTo}` : null;
 
 /** What of the rooms is not on the list, and what the hotel has to be told beside it. */
 export function listNotes({ now, leftOut }: Pick<HotelRoomingList, "now" | "leftOut">): string[] {
@@ -82,8 +82,8 @@ export function listNotes({ now, leftOut }: Pick<HotelRoomingList, "now" | "left
   ].filter((note) => note !== false);
 }
 
-/** "Asha Nair downloaded the list on 14 Feb." */
+/** "Asha Nair downloaded the list on 14 February." */
 export const takenWords = (
   { takenBy, takenAt }: Pick<TakenRoomingList, "takenBy" | "takenAt">,
   now: Date,
-): string => `${takenBy.name} downloaded the list on ${formatShortDay(takenAt, now)}.`;
+): string => `${takenBy.name} downloaded the list on ${formatNearDay(takenAt, now)}.`;

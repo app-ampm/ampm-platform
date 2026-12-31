@@ -103,7 +103,9 @@ describe("what is late, on the wedding's own page (TW-32, D-340)", () => {
     await open(LATE);
     expect(await screen.findByText("Four tasks are late")).toBeOnTheScreen();
     expect(screen.getByText("Two vendors aren’t confirmed")).toBeOnTheScreen();
-    expect(screen.getByLabelText("₹12,50,000 was due 1 Nov. The second part")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("₹12,50,000 was due 1 November. The second part"),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("late-payments"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]/payments/[milestoneId]",

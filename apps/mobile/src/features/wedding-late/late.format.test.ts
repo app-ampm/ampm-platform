@@ -53,12 +53,12 @@ describe("checks that are late (D-401)", () => {
     expect(line({ checks: { count: 1, oldest } })).toEqual({
       key: "checks",
       title: "Fire permit",
-      detail: "Before the Sangeet, was due 5 Nov, 18:00",
+      detail: "Before the Sangeet, was due 5 November, 18:00",
       href,
     });
     expect(line({ checks: { count: 2, oldest } })).toMatchObject({
       title: "Two checks are late",
-      detail: "Fire permit (Sangeet) was due 5 Nov, 18:00",
+      detail: "Fire permit (Sangeet) was due 5 November, 18:00",
       href,
     });
   });
@@ -86,12 +86,12 @@ describe("what is late on a wedding's own page", () => {
 
   it("says how much was due and when, and that the family says it is paid", () => {
     expect(line({ payments: owed(125_000_000, 1, true) })).toMatchObject({
-      title: "₹12,50,000 was due 1 Nov",
+      title: "₹12,50,000 was due 1 November",
       detail: "The second part. The family says it is paid",
       href: { params: { projectId: WEDDING_ID, milestoneId: MILESTONE_ID } },
     });
     expect(line({ payments: owed(0, 1) })).toMatchObject({
-      title: "The second part was due 1 Nov",
+      title: "The second part was due 1 November",
       detail: "It has no amount yet",
     });
   });
@@ -99,7 +99,7 @@ describe("what is late on a wedding's own page", () => {
   it("adds several payments up, and names the one that has waited longest", () => {
     expect(line({ payments: owed(125_000_000, 3, true) })).toMatchObject({
       title: "₹12,50,000 is late, over three payments",
-      detail: "The second part was due 1 Nov. The family says it is paid",
+      detail: "The second part was due 1 November. The family says it is paid",
       href: { pathname: "/weddings/[projectId]/payments" },
     });
     expect(line({ payments: owed(0, 2) })?.title).toBe("Two payments are late");

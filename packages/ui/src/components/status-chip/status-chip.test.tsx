@@ -71,7 +71,7 @@ describe("StatusChip", () => {
     expect(tree()).toContain("RNSVGSvgView");
     expect(tree()).toContain(chipIconInk.success);
     expect(chipIconInk.danger).toBe(chipInk.danger);
-    await renderWithProviders(<StatusChip label="26 h late" tone="danger" icon="clock" />);
+    await renderWithProviders(<StatusChip label="26 h late" tone="danger" icon="alert-circle" />);
     expect(tree()).toContain("RNSVGSvgView");
     await renderWithProviders(<StatusChip label="Asked hotel" tone="warning" icon={null} />);
     expect(tree()).not.toContain("RNSVGSvgView");

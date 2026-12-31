@@ -33,9 +33,9 @@ export interface CalloutKindSpec {
 
 export const calloutKinds: Record<CalloutKind, CalloutKindSpec> = {
   indicative: { look: "note", icon: "info", live: false },
-  requested: { look: "waiting", icon: "clock", live: false },
+  requested: { look: "waiting", icon: "alert-circle", live: false },
   verified: { look: "good", icon: "check-circle", live: false },
-  "awaiting-confirmation": { look: "waiting", icon: "clock", live: false },
+  "awaiting-confirmation": { look: "waiting", icon: "alert-circle", live: false },
   offline: { look: "good", icon: "wifi-off", live: true },
   "pending-sync": { look: "good", icon: "refresh", live: true },
   info: { look: "note", icon: "info", live: false },

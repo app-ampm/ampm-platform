@@ -2,7 +2,9 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import type { NotificationTemplate } from "@ampm/core";
-import { Button, FilterChip, Row, Stack, Text } from "@ampm/ui";
+import { Button, Stack, Text } from "@ampm/ui";
+
+import { ChoiceChips } from "@/features/shown-versions/choice-chips";
 
 import {
   definedChannels,
@@ -110,24 +112,17 @@ function Ways({ channels, chosen, onChoose }: WaysProps) {
     );
   }
   return (
-    <Row
-      gap={2}
-      wrap
-      role="radiogroup"
-      accessibilityLabel="How it goes out"
+    <ChoiceChips
+      label="How it goes out"
+      options={channels.map((channel) => ({
+        value: channel,
+        label: templateChannelLabel(channel),
+        testID: `template-channel-${channel}`,
+      }))}
+      value={chosen}
+      onChange={onChoose}
       testID="template-channels"
-    >
-      {channels.map((channel) => (
-        <FilterChip
-          key={channel}
-          accessibilityRole="radio"
-          label={templateChannelLabel(channel)}
-          selected={channel === chosen}
-          onPress={() => onChoose(channel)}
-          testID={`template-channel-${channel}`}
-        />
-      ))}
-    </Row>
+    />
   );
 }
 

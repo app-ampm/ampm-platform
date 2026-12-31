@@ -1,6 +1,7 @@
 import {
   capitalised,
   countWord,
+  formatNearDay,
   formatShortDay,
   listInWords,
   type LateChecks,
@@ -14,7 +15,7 @@ import type { Href } from "expo-router";
 
 import { lateWords, taskHref, tasksHref } from "@/features/tasks/tasks.format";
 import { priceText } from "@/features/wedding-budget/budget.format";
-import { dueMoment } from "@/features/wedding-readiness/readiness.format";
+import { momentWords } from "@/features/wedding-readiness/readiness.format";
 import {
   weddingMilestoneHref,
   weddingPaymentsHref,
@@ -76,7 +77,7 @@ function tasksLine(projectId: string, { count, oldest }: LateTasks, now: Date): 
 
 function paymentsLine(projectId: string, late: LatePayments, now: Date): LateLine {
   const { count, owed, oldest } = late;
-  const due = `was due ${formatShortDay(oldest.dueDate, now)}`;
+  const due = `was due ${formatNearDay(oldest.dueDate, now)}`;
   const said = oldest.saysPaid ? ". The family says it is paid" : "";
   if (count === 1) {
     const what = owed.minor > 0 ? priceText(owed) : oldest.name;
@@ -141,7 +142,7 @@ function vendorsLine(projectId: string, works: readonly UnconfirmedWork[], now: 
 }
 
 function checksLine(projectId: string, { count, oldest }: LateChecks, now: Date): LateLine {
-  const due = `was due ${dueMoment(oldest.dueAt, now)}`;
+  const due = `was due ${momentWords(oldest.dueAt, now)}`;
   return {
     key: "checks",
     title: count === 1 ? oldest.title : capitalised(`${countWord(count)} checks are late`),

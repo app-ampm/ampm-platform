@@ -63,7 +63,7 @@ describe("plan status for the client (D-217)", () => {
     };
     const now = new Date("2026-11-21T09:00:00.000Z");
     expect(daysLeftLabel(month, now)).toBe("15 days left");
-    expect(untilLabel(month, now)).toBe("until 6 Dec");
+    expect(untilLabel(month, now)).toBe("until 6 December");
     expect(planShareLeft(month, now)).toBeCloseTo(0.5);
     expect(daysLeftLabel(month, new Date("2026-12-05T08:00:00.000Z"))).toBe("1 day left");
     expect(daysLeftLabel(month, new Date("2026-12-06T08:00:00.000Z"))).toBe("ends today");

@@ -1,7 +1,6 @@
 import {
   formatDay,
   formatNearDay,
-  formatShortDay,
   type PaymentMethod,
   type PaymentPurpose,
   type PortalPlan,
@@ -49,9 +48,9 @@ export function daysLeftLabel(term: PlanTerm, now: Date): string | null {
   return days === 1 ? "1 day left" : `${days} days left`;
 }
 
-/** "until 5 Dec": the day the plan runs to. */
+/** "until 5 December": the day the plan runs to. */
 export function untilLabel(term: SubscriptionClientView, now: Date): string {
-  return term.endsAt ? `until ${formatShortDay(term.endsAt, now)}` : "";
+  return term.endsAt ? `until ${formatNearDay(term.endsAt, now)}` : "";
 }
 
 export interface DaysUsed {

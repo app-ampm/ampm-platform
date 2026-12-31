@@ -70,7 +70,7 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
     return (
       <FactsOnly
         request={request}
-        icon="clock"
+        icon="alert-circle"
         title="Not sent back yet"
         text="The answers show here once the hotel sends its form back."
         testID="review-no-submission"
