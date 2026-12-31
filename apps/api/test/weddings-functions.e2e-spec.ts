@@ -216,14 +216,14 @@ describe("A wedding's functions (e2e)", () => {
       const early = await add(id, { name: "Mata ki chowki", functionDate: `${YEAR}-11-12` });
       const settled = await setDays(id, { datesTentative: false });
       expect(faultsOf(settled)).toEqual({
-        dateFrom: `Mata ki chowki is on 12 Nov ${YEAR}. Move it first, or keep the dates tentative.`,
+        dateFrom: `Mata ki chowki is on 12 November ${YEAR}. Move it first, or keep the dates tentative.`,
       });
       await at("local:pm", "patch", id, `/${early.id}`, { functionDate: `${YEAR}-11-20` });
       expect((await setDays(id, { datesTentative: false })).status).toBe(200);
 
       const late = sangeet({ functionDate: `${YEAR}-11-23` });
       expect(faultsOf(await at("local:pm", "post", id, "", late)).functionDate).toContain(
-        `20 to 22 Nov ${YEAR}`,
+        `20 to 22 November ${YEAR}`,
       );
       expect(faultsOf(await setDays(id, { dateFrom: `${YEAR}-11-21` }))).toHaveProperty("dateFrom");
       const before = await suite.prisma.weddingProject.findUniqueOrThrow({ where: { id } });

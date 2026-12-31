@@ -72,6 +72,6 @@ describe("Seeded demo account (e2e)", () => {
       where: { leadId: DEMO_LEAD.id, activityType: "demo" },
       orderBy: { createdAt: "desc" },
     });
-    expect(activity.summary).toMatch(/Feb 2099\. 120 guests\.$/);
+    expect(activity.summary).toMatch(/February 2099\. 120 guests\.$/);
   });
 });
