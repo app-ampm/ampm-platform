@@ -6,22 +6,17 @@ import { Card, Row, Stack, Text, cn } from "@ampm/ui";
 import { CompareAction } from "./compare-action";
 import type { ComparePageProps } from "./compare-screen";
 import { cellSpoken, type CompareCell, type CompareLine } from "./hotel-compare.format";
-import { HotelArch } from "./hotel-photo";
+import { HotelPhoto } from "./hotel-photo";
 
-/** The arches' size by how many stand side by side, so each leaves its neighbours room on a phone. */
-const ARCH_WIDTH: Readonly<Record<number, number>> = { 2: 132, 3: 96, 4: 72 };
-
-function ArchRow({ items, covers }: Pick<ComparePageProps, "items" | "covers">) {
-  const width = ARCH_WIDTH[items.length] ?? 72;
+function PhotoRow({ items, covers }: Pick<ComparePageProps, "items" | "covers">) {
   return (
     <Row gap={2} align="start">
       {items.map((item) => (
         <Stack key={item.id} gap={1.5} align="center" className="flex-1">
-          <HotelArch
+          <HotelPhoto
             hotel={{ ...item, coverUrl: item.coverUrl ?? covers.get(item.id) ?? null }}
-            width={width}
-            height={Math.round(width * 1.08)}
-            edge="gold"
+            className="aspect-square w-full rounded"
+            isSmall
           />
           <Text weight="bold" className="text-center text-sm">
             {item.name}
@@ -48,7 +43,7 @@ function PhoneCell({
       className={cn(
         "min-h-9 flex-1 items-center justify-center rounded-full px-1",
         // The card is paper already. Named here too, or NativeWind makes the cell again once it is best.
-        cell.isBest ? "on-peacock bg-surface" : "on-paper",
+        cell.isBest ? "on-peacock bg-surface" : "on-night",
       )}
     >
       <Text weight="extrabold" className="text-center text-md tabular-nums">
@@ -88,14 +83,14 @@ function PhoneLine({
 }
 
 /**
- * Two to four hotels side by side on a phone (App-Compare): their arches, one paper card with a line for
+ * Two to four hotels side by side on a phone (App-Compare): their photographs, one paper card with a line for
  * each thing worth weighing and the best of them on deep peacock, and the next step for each.
  */
 export function ComparePhone({ items, covers, lines, enquiries, canAsk }: ComparePageProps) {
   const names = new Map(items.map((item) => [item.id, item.name]));
   return (
     <Stack gap={3.5} testID="compare-phone">
-      <ArchRow items={items} covers={covers} />
+      <PhotoRow items={items} covers={covers} />
       <Card tone="paper" padding="none" className="px-2.5 pb-2.5 pt-1.5" testID="compare-card">
         {lines.map((line, index) => (
           <PhoneLine key={line.key} line={line} names={names} isFirst={index === 0} />

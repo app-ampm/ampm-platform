@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ArchImage } from "./arch-image";
 import { Band } from "./band";
 import { ButtonLink } from "./button-link";
 import { Chip } from "./chip";
 import { ClosingBand } from "./closing-band";
-import { PhotoPlaceholder } from "./photo-placeholder";
+import { Photo } from "./photo";
+import { PhotoOpening } from "./photo-opening";
+import { ProgressSteps } from "./progress-steps";
 import { SectionHeading } from "./section-heading";
 import { SectionIntro } from "./section-intro";
 
@@ -20,7 +21,7 @@ describe("site building blocks", () => {
     );
     expect(html).toMatch(/^<a [^>]*href="\/contact\?type=demo"/);
     expect(html).toContain("bg-brand");
-    expect(html).toContain("rounded-full");
+    expect(html).toContain("rounded-xs");
     expect(html).toContain("text-brand-ink");
     expect(html).toContain(">Request a demo</span>");
   });
@@ -84,43 +85,54 @@ describe("site building blocks", () => {
   });
 
   it("ClosingBand asks for the demo or an enquiry, and promises no WhatsApp without a number", () => {
-    const html = renderToStaticMarkup(<ClosingBand headingId="closing" />);
+    const html = renderToStaticMarkup(<ClosingBand headingId="closing" photo="mandap" />);
     expect(html).toMatch(/<h2 id="closing"[^>]*>Tell us about your wedding<\/h2>/);
     expect(html).toMatch(/href="\/contact\?type=demo"[^>]*><span[^>]*>Request a demo<\/span>/);
     expect(html).toMatch(/href="\/contact"[^>]*><span[^>]*>Send an enquiry<\/span>/);
     expect(html).not.toContain("WhatsApp");
-    expect(
-      renderToStaticMarkup(<ClosingBand headingId="closing" title="Not sure?" ground="paper" />),
-    ).toMatch(/^<section[^>]*class="[^"]*on-paper bg-surface/);
+    expect(html).toContain("mandap.jpg");
   });
 
-  it("PhotoPlaceholder draws the place and names it, or is decoration", () => {
-    const named = renderToStaticMarkup(<PhotoPlaceholder scene="lake" place="Udaipur" />);
-    expect(named).toContain('alt="Illustration of Udaipur"');
-    expect(named).toContain('src="/art/lake.svg"');
-    expect(renderToStaticMarkup(<PhotoPlaceholder scene="sangeet" />)).toContain('alt=""');
+  it("Photo names what it shows only when asked, and keeps the part it is about", () => {
+    const named = renderToStaticMarkup(<Photo name="lake" label="Udaipur across the lake" />);
+    expect(named).toContain('alt="Udaipur across the lake"');
+    expect(named).toContain("lake.jpg");
+    const framed = renderToStaticMarkup(<Photo name="lake" frame={{ left: 80, top: 40 }} />);
+    expect(framed).toContain('alt=""');
+    expect(framed).toContain("object-position:80% 40%");
   });
 
-  it("ArchImage cuts the drawing to the arch, with the edge outside it", () => {
+  it("Photo waits for the scroll, and darkens where words stand on it", () => {
+    const later = renderToStaticMarkup(<Photo name="tree" fade="band" />);
+    expect(later).toContain('loading="lazy"');
+    expect(later).toMatch(/<linearGradient id="([^"]+)".*fill="url\(#\1\)"/);
+    const first = renderToStaticMarkup(<Photo name="tree" lazy={false} />);
+    expect(first).not.toContain('loading="lazy"');
+    expect(first).not.toContain("<svg");
+  });
+
+  it("PhotoOpening is the part of the page its heading names", () => {
     const html = renderToStaticMarkup(
-      <ArchImage name="mehendi" width={236} height={280} edge="pearl" label="Mehendi" />,
+      <PhotoOpening photo="lake" headingId="place" heading={<h1 id="place">Udaipur</h1>}>
+        <p>Lakes and palaces</p>
+      </PhotoOpening>,
     );
-    expect(html).toContain('role="img" aria-label="Mehendi"');
-    expect(html).toContain('viewBox="0 0 236 280"');
-    // The edge runs up both sides and over the point: 3 in from each side, and down to the floor.
-    expect(html).toMatch(/<image href="\/art\/mehendi.svg" width="230" height="277"/);
-    const clip = /<clipPath id="([^"]+)"/.exec(html)?.[1];
-    expect(html).toContain(`clip-path="url(#${clip})"`);
-    expect(renderToStaticMarkup(<ArchImage name="lake" width={58} height={66} />)).toContain(
-      'aria-hidden="true"',
-    );
+    expect(html).toMatch(/<section aria-labelledby="place"/);
+    expect(html.indexOf("Udaipur</h1>")).toBeLessThan(html.indexOf("Lakes and palaces"));
+  });
+
+  it("ProgressSteps counts the steps, the done ones in gold", () => {
+    const html = renderToStaticMarkup(<ProgressSteps steps={6} done={2} label="Step 2 of 6" />);
+    expect(html).toContain('role="img" aria-label="Step 2 of 6"');
+    expect(html.match(/bg-brand/g)).toHaveLength(2);
+    expect(html.match(/bg-track/g)).toHaveLength(4);
   });
 
   it("Chip always carries its word, with an optional icon", () => {
     const html = renderToStaticMarkup(<Chip tone="success">Verified 2 Nov</Chip>);
     expect(html).toContain("Verified 2 Nov");
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("bg-highlight-deep");
+    expect(html).toContain("border-strong");
     const large = renderToStaticMarkup(
       <Chip tone="neutral" size="lg" icon={null}>
         Not started

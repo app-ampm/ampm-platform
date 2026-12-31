@@ -1,22 +1,22 @@
 import type { VendorListItem } from "@ampm/core";
-import { PhotoPlaceholder } from "@ampm/ui";
+import { PhotoPanel } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
-
-import { vendorScene } from "./vendors.format";
 
 export interface VendorCoverProps {
   readonly vendor: Pick<VendorListItem, "name" | "primaryCategory" | "coverUrl">;
   /** Size and corners: `h-11.5 w-14 rounded-lg`. */
   readonly className: string;
+  /** Too small for their name: without a picture it shows the first letter. */
+  readonly isSmall?: boolean | undefined;
 }
 
 /**
- * A vendor's first picture a family may see, or the drawing for what it does until there is one.
+ * A vendor's first picture a family may see, or a plain panel with their name until there is one.
  *
  *   <VendorCover vendor={vendor} className="h-11.5 w-14 rounded-lg" />
  */
-export function VendorCover({ vendor, className }: VendorCoverProps) {
+export function VendorCover({ vendor, className, isSmall = false }: VendorCoverProps) {
   return vendor.coverUrl ? (
     <MediaImage
       uri={vendor.coverUrl}
@@ -25,6 +25,6 @@ export function VendorCover({ vendor, className }: VendorCoverProps) {
       className={className}
     />
   ) : (
-    <PhotoPlaceholder scene={vendorScene(vendor.primaryCategory.name)} className={className} />
+    <PhotoPanel name={vendor.name} isSmall={isSmall} className={className} />
   );
 }

@@ -8,8 +8,8 @@ const nextImages = {
   name: "next-images",
   enforce: "pre" as const,
   load: (id: string) =>
-    id.endsWith(".svg")
-      ? `export default ${JSON.stringify({ src: `/art/${path.basename(id)}`, width: 1, height: 1 })}`
+    id.endsWith(".jpg")
+      ? `export default ${JSON.stringify({ src: `/photos/${path.basename(id)}`, width: 1, height: 1 })}`
       : undefined,
 };
 

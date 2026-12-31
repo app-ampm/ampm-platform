@@ -1,8 +1,8 @@
 import { useLayoutAt } from "../layout/use-layout-at";
 
 /**
- * How `SignInLayout` arranges the page: `phone` below 768 (a picture, and the form on a sheet that rises
- * over it), `band` from 768 to 1023 (the picture across the top, the form in a column under it; half of
+ * How `SignInLayout` arranges the page: `phone` below 768 (a photograph, and the form from its
+ * foot down), `band` from 768 to 1023 (the picture across the top, the form in a column under it; half of
  * 768 is too narrow for a form) and `split` from 1024 (the picture beside the form).
  */
 export type SignInLayoutMode = "phone" | "band" | "split";

@@ -8,7 +8,7 @@ import { Panel } from "@/components/panel";
 import { useLast } from "@/features/weddings/use-last";
 
 import { GuestFunctionChips } from "./guest-function-chips";
-import { GuestFunctionsMarks } from "./guest-functions-marks";
+import { GuestFunctions } from "./guest-functions";
 import { GuestSheet } from "./guest-sheet";
 import { FOOD_WORDS, guestName, guestRoleWords } from "./guests.format";
 import { answersWords } from "./replies.format";
@@ -36,7 +36,7 @@ function AskedTo({ household, guest, functions }: Omit<PersonProps, "isFirst" | 
       <GuestFunctionChips projectId={household.projectId} guest={guest} functions={functions} />
     );
   }
-  return guest.invitedTo ? <GuestFunctionsMarks invitedTo={guest.invitedTo} /> : null;
+  return guest.invitedTo ? <GuestFunctions invitedTo={guest.invitedTo} /> : null;
 }
 
 /** What they said, once they have said anything. */

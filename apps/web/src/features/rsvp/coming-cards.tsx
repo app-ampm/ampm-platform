@@ -2,7 +2,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "@/components/form/form-button";
 
-import { FunctionArch } from "./function-toggle";
+import { FunctionTile } from "./function-toggle";
 import type { Person } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import type { ComingAnswer } from "./rsvp-draft";
@@ -30,13 +30,13 @@ interface PersonProps extends Omit<ComingProps, "people"> {
   readonly person: Person;
 }
 
-/** An arch for each function they are asked to. */
-function Arches({ person: { id, name, places }, onAnswer }: Omit<PersonProps, "onRemove">) {
+/** A tile for each function they are asked to. */
+function Tiles({ person: { id, name, places }, onAnswer }: Omit<PersonProps, "onRemove">) {
   return (
     <div className="grid max-w-sm grid-cols-4 gap-x-1 gap-y-2.5">
       {places.map(({ fn, isComing }) =>
         isComing === null ? null : (
-          <FunctionArch
+          <FunctionTile
             key={fn.id}
             {...{ fn, isComing }}
             person={name}
@@ -85,14 +85,14 @@ function PersonCard({ person, onAnswer, onRemove }: PersonProps) {
         <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{copy.ages[ageBand]}</p>
         <Summary {...person} />
       </div>
-      <Arches {...{ person, onAnswer }} />
+      <Tiles {...{ person, onAnswer }} />
       {isBrought ? <TakeOff name={name} onPress={() => onRemove(id)} /> : null}
     </li>
   );
 }
 
 /**
- * Who comes to what on a phone: a card for each person with an arch for each function (Rsvp-3-Coming).
+ * Who comes to what on a phone: a card for each person with a tile for each function (Rsvp-3-Coming).
  *
  *   <ComingCards people={people} onAnswer={answer} onRemove={takeOff} />
  */

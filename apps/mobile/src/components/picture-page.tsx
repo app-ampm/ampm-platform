@@ -11,12 +11,13 @@ const PICTURE_HEIGHT = { md: "h-72", lg: "h-80" } as const;
 type PictureHeight = keyof typeof PICTURE_HEIGHT | "own";
 
 /** What the words stand on: paper, the night itself, or a function's own colour (App-Function). */
-export type PictureSheet = Exclude<CardTone, "gold" | "flat" | "internal">;
+export type PictureSheet = Exclude<CardTone, "gold" | "figure" | "flat" | "internal">;
 
 /** The scope that brings each sheet's fill, and makes the words on it readable. */
 const SHEET_SCOPE: Readonly<Record<PictureSheet, string>> = {
   night: "",
-  paper: "on-paper",
+  paper: "",
+  ivory: "on-paper",
   peacock: "on-peacock",
   mehendi: "on-mehendi",
   haldi: "on-haldi",
@@ -101,7 +102,7 @@ function PictureWords({ sheet, children, footer, tabBar }: PictureWordsProps) {
  * A phone page that opens on a picture: it runs up under the status bar, and the words stand on a sheet
  * with rounded shoulders that laps over its foot (App-Place, App-Hotel, App-Ended).
  *
- *   <PicturePage sheet="paper" picture={<Artwork name="lake" className="absolute inset-0" />}>…</PicturePage>
+ *   <PicturePage sheet="paper" picture={<Photo name="lake" className="absolute inset-0" />}>…</PicturePage>
  */
 export function PicturePage({
   picture,

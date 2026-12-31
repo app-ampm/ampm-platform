@@ -94,15 +94,13 @@ describe("SavedHotelsScreen (CP-06)", () => {
     });
   });
 
-  it("shows the hotel's cover when it has one, in place of its place's drawing", async () => {
+  it("shows the hotel's cover when it has one, in place of the plain panel", async () => {
     const entry = savedFixture(hotelFixture({ coverUrl: COVER_URL }), ENTRY.id);
     await show(savedApi([entry]).fetch);
     expect(
       await screen.findByLabelText("Photo of The Lake Pavilion", { includeHiddenElements: true }),
     ).toBeTruthy();
-    expect(
-      screen.queryByRole("image", { name: "Illustration of Udaipur", includeHiddenElements: true }),
-    ).toBeNull();
+    expect(screen.queryByTestId("photo-panel", { includeHiddenElements: true })).toBeNull();
   });
 
   it("removes a hotel, and says so when it could not", async () => {

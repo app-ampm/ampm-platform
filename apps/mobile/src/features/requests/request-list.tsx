@@ -19,7 +19,6 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { RequestPicture } from "./request-picture";
 import { requestChip, requestHref, requestLine, shortAskedLine } from "./requests.format";
 
 type Requests = ReturnType<typeof useClientRequests>;
@@ -40,7 +39,6 @@ function RequestCard({ request, hasMany }: RowProps) {
       tone="night"
       title={request.title}
       titleLines={2}
-      leading={<RequestPicture request={request} className="h-14.5 w-14.5 rounded" />}
       footer={
         <>
           <StatusChip {...requestChip(request)} />
@@ -65,7 +63,6 @@ function RequestRow({ request, hasMany, isFirst }: RowProps) {
       title={request.title}
       titleLines={2}
       subtitle={hasMany ? `${request.wedding.name}. ${line}` : line}
-      leading={<RequestPicture request={request} className="h-14 w-16 rounded" />}
       trailing={<StatusChip {...requestChip(request)} />}
       {...link(requestHref(request.id))}
       className={isFirst ? "border-t-0" : undefined}

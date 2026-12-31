@@ -38,7 +38,7 @@ export interface RequestReceivedProps {
   readonly action: Action;
   /** "Message us now" and where it opens; absent while AMPM has no channel to open. */
   readonly chat?: Action | undefined;
-  /** The peacock, drawn by the server so the form's bundle carries no drawings. */
+  /** The photograph, rendered by the server. */
   readonly art: ReactNode;
 }
 
@@ -91,7 +91,7 @@ function NextSteps({ steps }: { readonly steps: readonly NextStep[] }) {
 
 /**
  * PUB-09, the request received (Web-Thanks): the thanks in the page's largest type, the line naming how
- * AMPM will reach them, the next steps and the way on, beside the peacock, which on a phone comes first.
+ * AMPM will reach them, the next steps and the way on, beside a photograph, which on a phone comes first.
  * It replaces the form in place, so it takes focus: screen readers read it, and it scrolls into view.
  */
 export function RequestReceived({

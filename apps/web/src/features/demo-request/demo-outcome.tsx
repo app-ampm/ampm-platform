@@ -11,7 +11,7 @@ import { demoEntryUrl } from "./use-demo-request";
 
 export interface DemoOutcomeProps {
   readonly state: Extract<DemoState, { readonly step: "done" }>;
-  /** The drawing beside the words, rendered on the server. */
+  /** The photograph beside the words, rendered on the server. */
   readonly art: ReactNode;
 }
 

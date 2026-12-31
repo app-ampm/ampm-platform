@@ -53,12 +53,12 @@ describe("Callout", () => {
     );
   });
 
-  it("sets the scope beside each solid colour, so its text stays readable", () => {
+  it("sets the scope beside each solid colour, so its text stays readable, and only a line for a wait", () => {
     expect(classes(calloutStyles({ look: "waiting" }))).toEqual(
-      expect.arrayContaining(["on-gold", "bg-waiting"]),
+      expect.arrayContaining(["border", "border-brand"]),
     );
     expect(classes(calloutStyles({ look: "needs" }))).toEqual(
-      expect.arrayContaining(["on-gold", "bg-surface"]),
+      expect.arrayContaining(["on-paper", "bg-surface"]),
     );
     expect(classes(calloutStyles({ look: "good" }))).toEqual(
       expect.arrayContaining(["on-peacock", "bg-surface"]),

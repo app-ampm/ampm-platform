@@ -63,7 +63,7 @@ function useLeaveQuestion(open: boolean, onClose: () => void, hasChanges: () => 
 
 /**
  * A modal panel on paper: a bottom sheet below 768, a centred dialog from there, both on a midnight 70%
- * scrim, with a Rozha One title and a close button.
+ * scrim, with a Cormorant Garamond title and a close button.
  * Focus stays inside (React Native Web traps it, native treats it as a modal view), the scrim and the
  * close button both dismiss (the browser's Escape too), the motion respects reduced motion.
  *

@@ -41,7 +41,6 @@ function Lines({ asked, none, isOnItsWedding = false, title }: NextTasksProps) {
           now={now}
           showsOwner={isOnItsWedding}
           isOnItsWedding={isOnItsWedding}
-          isCompact
         />
       ))}
     </Stack>

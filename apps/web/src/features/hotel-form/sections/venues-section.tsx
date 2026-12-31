@@ -7,7 +7,6 @@ import { FieldCard } from "./field-card";
 import { COMMON_FIELDS_COPY as COMMON, VENUE_FIELDS_COPY as COPY } from "./section-fields-copy";
 import { AREA_UNITS, areaUnitOf } from "./units";
 import type { SectionEditor } from "./use-section-editor";
-import { VenueMark } from "./venue-mark";
 import { VenueRow } from "./venue-row";
 import { emptyVenue, venuesId, type VenuesFields } from "./venues.form";
 
@@ -66,7 +65,6 @@ function VenueRows({ editor, caps, site, draft }: RowsProps) {
           <RowPhotos site={site} draft={draft} slot="photo_venue" row={row} />
         </>
       )}
-      renderMark={(row) => <VenueMark setting={row.setting} />}
       onAdd={add}
       onRemove={remove}
       addLabel={COPY.add}

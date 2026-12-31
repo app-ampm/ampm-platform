@@ -51,10 +51,10 @@ describe("OtpInput", () => {
     expect(onChangeText).not.toHaveBeenCalled();
   });
 
-  it("fills the cells in order: filled in the text colour, empty as a field", async () => {
+  it("fills the cells in order, each a field with its line", async () => {
     await renderWithProviders(<Harness initial="482" />);
     expect(screen.getByTestId("otp")).toHaveDisplayValue("482");
-    expect(cell(0)).toEqual(expect.arrayContaining(["bg-primary", "border-primary"]));
+    expect(cell(0)).toEqual(expect.arrayContaining(["bg-field", "border-field-line"]));
     expect(screen.getByText("8", HIDDEN)).toBeOnTheScreen();
     expect(screen.queryByText("8")).toBeNull();
     expect(cell(3)).toEqual(expect.arrayContaining(["border-field-edge", "bg-transparent"]));
@@ -164,7 +164,7 @@ describe("OtpInput", () => {
 
   it("draws each cell state from the tokens", () => {
     expect(classes(otpCellStyles({ state: "filled" }))).toEqual(
-      expect.arrayContaining(["bg-primary", "border-primary", "rounded", "h-14.5", "flex-1"]),
+      expect.arrayContaining(["bg-field", "border-field-line", "rounded", "h-14.5", "flex-1"]),
     );
     expect(classes(otpCellStyles({ state: "active" }))).toEqual(
       expect.arrayContaining(["border-focus", "bg-surface-elevated"]),

@@ -222,7 +222,7 @@ function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
  *   </Screen>
  *   <Screen footer={<Row justify="between">…<Button>Check availability</Button></Row>}>…</Screen>
  *   <Screen scroll={false} width="content">…</Screen>
- *   <Screen edges="bleed" contentClassName="gap-0 p-0"><Artwork name="fort" … />…</Screen>
+ *   <Screen edges="bleed" contentClassName="gap-0 p-0"><Photo name="lake" … />…</Screen>
  *   <Screen width="wide" header={<ScreenHeader size="display" title="Side by side" />}>…</Screen>
  */
 export function Screen({

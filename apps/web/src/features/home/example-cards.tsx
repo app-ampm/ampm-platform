@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 
 import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
 
-import { Artwork, Chip } from "@/components/site";
+import { Chip, Photo } from "@/components/site";
 
 /*
  * What a client sees inside AMPM, drawn on the home page. Pictures, not controls: each is one image to a
  * screen reader, named by what it shows, and nothing in it is a real hotel, rate or wedding.
  */
+
+const SIZES = "(min-width: 768px) 28rem, 100vw";
 
 interface ExampleProps {
   /** The picture's spoken name. */
@@ -35,7 +37,7 @@ export function ExampleHotel() {
       tone="paper"
       label="An example hotel in AMPM: a palace on a lake that holds 420, with the date its rate was checked"
     >
-      <Artwork name="lake" className="h-52 w-full" />
+      <Photo name="lake" sizes={SIZES} className="h-52 w-full" />
       <div className="flex flex-col gap-2.5 px-6 pb-6.5 pt-5">
         <p className={cn(textStyles({ variant: "heading" }), "text-3xl")}>A palace on the lake</p>
         <p className={cn(textStyles({ tone: "muted" }), "text-lg")}>
@@ -63,7 +65,7 @@ export function ExampleDesign() {
       label="An example design in AMPM: sangeet décor with a comment pinned on the canopy, version 3 ready to approve"
     >
       <div className="relative">
-        <Artwork name="sangeet" className="h-64 w-full" />
+        <Photo name="mandap2" sizes={SIZES} className="h-64 w-full" />
         {/* Absolute: the pin marks a spot on the picture. */}
         <span className={cn(PIN, "absolute left-1/3 top-1/3 size-10 text-lg")}>1</span>
       </div>
@@ -75,8 +77,15 @@ export function ExampleDesign() {
             Can the canopy be ivory, not gold?
           </span>
         </p>
-        <span className="flex min-h-13 items-center justify-center rounded-full bg-brand">
-          <span className={textStyles({ tone: "onBrand", weight: "bold" })}>Approve version 3</span>
+        <span className="flex min-h-13 items-center justify-center rounded-xs bg-brand">
+          <span
+            className={cn(
+              textStyles({ tone: "onBrand", weight: "bold" }),
+              "text-sm uppercase tracking-button",
+            )}
+          >
+            Approve version 3
+          </span>
         </span>
       </div>
     </Example>

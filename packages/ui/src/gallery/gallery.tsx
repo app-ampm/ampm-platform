@@ -23,7 +23,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 /** The card every story is drawn on, and the page that stands on: a part has to read on all, with the same classes. */
 const SURFACES = [
   { value: "night", label: "On night", tone: "night", ground: "night" },
-  { value: "paper", label: "On paper", tone: "paper", ground: "night" },
+  { value: "ivory", label: "On ivory", tone: "ivory", ground: "night" },
   { value: "day", label: "On day", tone: "night", ground: "day" },
 ] as const satisfies readonly {
   readonly value: string;
@@ -91,8 +91,8 @@ export interface GalleryProps {
 
 /**
  * Every component in every variant and state, on phone, tablet and web (standards §2.7 step 4), on
- * the Festival Night canvas: a section per component, a cell per story, and a switch that draws them all
- * on night, on paper or on the light ground of the team's pages. One column on a phone, two on a tablet,
+ * the Dusk canvas: a section per component, a cell per story, and a switch that draws them all
+ * on night, on ivory or on the light ground of the team's pages. One column on a phone, two on a tablet,
  * three on a desktop window; the chip
  * shows the breakpoint.
  *
@@ -113,7 +113,7 @@ export function Gallery({ footer }: GalleryProps = {}) {
         footer={footer}
         header={
           <ScreenHeader
-            eyebrow="Festival Night"
+            eyebrow="Dusk"
             title="AMPM UI"
             subtitle="Every component of the kit, in each variant and state."
             trailing={<StatusChip label={sizeLabel} tone="info" size="sm" />}

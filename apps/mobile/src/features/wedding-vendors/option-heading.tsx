@@ -78,6 +78,7 @@ function Who({ option }: Pick<OptionHeadingProps, "option">) {
       <VendorCover
         vendor={{ ...vendor, primaryCategory: category }}
         className="h-20 w-24 rounded-xl md:h-24 md:w-32"
+        isSmall
       />
       <View className="min-w-0 flex-1 gap-1.5">
         <Text variant="title" accessibilityRole="header">

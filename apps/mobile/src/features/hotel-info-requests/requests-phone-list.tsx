@@ -47,8 +47,6 @@ export function RequestsPhoneList({ requests, pressOf }: RequestsPhoneListProps)
         {requests.map((request, index) => (
           <HotelPhoneRow
             key={request.id}
-            hotelId={request.hotelId ?? request.id}
-            place={request.destinationName}
             name={infoRequestHotelName(request)}
             detail={requestUnderName(request)}
             standing={requestStanding(request, new Date())}

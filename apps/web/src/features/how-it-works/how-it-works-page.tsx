@@ -21,7 +21,13 @@ export function HowItWorksPage({ plans }: PlansSectionProps) {
         <PlansSection plans={plans} />
         <FaqSection />
       </Band>
-      <ClosingBand headingId={DEMO_HEADING_ID} title={DEMO_COPY.title} body={DEMO_COPY.body} />
+      <ClosingBand
+        photo="hero"
+        frame={{ left: 40, top: 50 }}
+        headingId={DEMO_HEADING_ID}
+        title={DEMO_COPY.title}
+        body={DEMO_COPY.body}
+      />
     </>
   );
 }

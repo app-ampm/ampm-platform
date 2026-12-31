@@ -1,9 +1,8 @@
 import type { ClientBudget } from "@ampm/core";
-import { Artwork, Icon, ProgressBar, Row, Text } from "@ampm/ui";
+import { Icon, ProgressBar, Row, Text } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { categoryDrawing } from "./budget-art";
 import { priceOf } from "./family-budget.format";
 import { shortOr, type CategoryShare } from "./family-money";
 
@@ -18,12 +17,11 @@ const Chevron = ({ isOpen }: Pick<BudgetCategoryHeadProps, "isOpen">) => (
   <Icon name={isOpen ? "chevron-up" : "chevron-down"} size="sm" />
 );
 
-/** One line at a desk (Portal-Budget): a drawing, the name, the bar with a line at what is planned, "₹14.2 L of ₹24 L". */
+/** One line at a desk (Portal-Budget): the name, the bar with a line at what is planned, "₹14.2 L of ₹24 L". */
 function DeskHead({ sum, share, showsPlanned, isOpen }: BudgetCategoryHeadProps) {
   const { category, approved, planned } = sum;
   return (
     <Row gap={4.5} align="center">
-      <Artwork name={categoryDrawing(category.name)} className="h-12 w-14 rounded" />
       <Text weight="bold" className="w-52">
         {category.name}
       </Text>

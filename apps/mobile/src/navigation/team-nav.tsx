@@ -106,7 +106,7 @@ export function TeamNav({ look, menu }: TeamNavProps) {
       </View>
       {menu.shape === "list" ? (
         // As wide as the list, which a browser may still be fetching with the wedding's page.
-        <View className="on-paper w-pages bg-surface" style={clear}>
+        <View className="on-night w-pages bg-surface" style={clear}>
           <Pages look={look} menu={menu} waiting={waiting} />
         </View>
       ) : null}

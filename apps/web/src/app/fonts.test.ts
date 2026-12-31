@@ -14,10 +14,10 @@ describe("site fonts", () => {
       expect(source).toContain(`variable: "${variable}"`);
   });
 
-  it("loads the Festival Night typefaces", () => {
-    expect(source).toMatch(
-      /import \{ Gilda_Display, Manrope, Noto_Sans_Devanagari, Rozha_One \} from "next\/font\/google"/,
-    );
+  it("loads the Dusk typefaces, with the letters the rupee sign is in", () => {
+    for (const face of ["Cormorant_Garamond", "Manrope", "Tiro_Devanagari_Hindi"])
+      expect(source).toContain(`${face}({`);
+    expect(source.match(/"latin-ext"/g)).toHaveLength(2);
   });
 
   it("has a page fetch the Hindi faces only once it shows some Hindi", () => {

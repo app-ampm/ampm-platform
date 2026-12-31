@@ -11,7 +11,7 @@ import {
   leadOf,
   requestChip,
   requestLine,
-  requestLook,
+  requestTone,
   requestNews,
   requestNumber,
   requestSteps,
@@ -96,9 +96,8 @@ describe("what it is about", () => {
     expect(requestNumber(REQUEST)).toBe("Request 31, Sangeet");
     expect(requestNumber(NEEDS_REPLY)).toBe("Request 29, The hotel");
     expect(requestNumber({ ...REQUEST, function: null })).toBe("Request 31");
-    expect(requestLook(REQUEST).tone).toBe("sangeet");
-    expect(requestLook(NEEDS_REPLY)).toEqual({ tone: "peacock", scene: "haveli" });
-    expect(requestLook({ topic: null, function: null }).scene).toBe("invite");
+    expect(requestTone(REQUEST)).toBe("sangeet");
+    expect(requestTone(NEEDS_REPLY)).toBe("peacock");
   });
 
   it("offers the standing functions, then the hotel, the guests and the money", () => {

@@ -1,8 +1,7 @@
 import { useClientFunction } from "@ampm/api-client";
 import type { ClientFunction } from "@ampm/core";
-import { Card, FunctionMark, Icon, Stack, Text } from "@ampm/ui";
+import { Card, Icon, Stack, Text } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { familyFunctionHref, functionSpoken, functionWhen } from "./family-function.format";
@@ -31,7 +30,6 @@ export function KeptFunctionCard({ projectId, fn }: KeptFunctionCardProps) {
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
       testID={`kept-function-${fn.id}`}
     >
-      <FunctionMark of={functionLook(fn.type).colour} size="lg" />
       <Stack gap={1} className="min-w-0 flex-1">
         <Text variant="heading" accessibilityRole="none">
           {fn.name}

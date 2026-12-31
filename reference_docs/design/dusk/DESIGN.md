@@ -1,0 +1,207 @@
+# Dusk: the AMPM design system
+
+Obsidian, warm ivory and champagne gold. Photographs carry the mood, type carries the structure, and gold is kept for the one thing to press.
+
+**What wins when two sources disagree:** the token files, then this document, then the boards. The boards are drawn by hand, so a size can be a pixel out.
+
+**What stays from Festival Night:** everything about how the product behaves. Sections 7 and 8 of `docs/design/festival-night.md` (movement, behaviour, navigation, who is offered what) and "The team's Home" still hold. Its colours, type, shapes, arches, garlands, moon and drawings do not.
+
+## 1. Colour
+
+### The seven brand colours
+
+| Name | Hex | Class | Used for |
+|---|---|---|---|
+| Obsidian | `#151515` | `bg-surface` | The page. Text on ivory and gold |
+| Warm Ivory | `#F5F0E7` | `text-primary`; the fill of the ivory card | Headings and values. As a card, the one thing to act on |
+| Champagne Gold | `#B79A68` | `bg-brand` | The one main button of a screen, progress |
+| Graphite | `#333333` | `border-subtle`, `bg-highlight-deep` | Dividers, quiet solid buttons |
+| Soft Grey | `#AAA69F` | `text-muted` | Labels, dates, helper text |
+| Deep Bronze | `#806B4D` | `border-strong` on ivory | Lines that must be seen on ivory |
+| Ivory Mist | `#E8E1D5` | `bg-surface-inset` on ivory | Quiet fills on ivory |
+
+### Their steps
+
+| Hex | Class | Used for |
+|---|---|---|
+| `#1E1D1C` | `bg-surface-elevated` | Panels and cards |
+| `#2C2A27` | `bg-surface-inset` | One step in: the open menu row, an empty picture, a disabled button |
+| `#4A443A` | `bg-highlight`, `bg-waiting`, `bg-track-active` | What is chosen, what waits on someone else, counts |
+| `#D8D2C7` | `text-body` | Paragraphs |
+| `#CDB283` | `text-accent`, `text-alert`, `border-focus` | Small gold text, links, problems, the focus ring |
+| `#7A7367` | `border-strong`, `border-field-line` | Outline buttons, chips, fields |
+| `#6E5B40` | `text-accent` on ivory | Small gold text on ivory |
+| `#5C564D` | `text-muted` on ivory | Labels on ivory |
+| `#D3C8B4` | `border-subtle` on ivory | Dividers on ivory |
+| `#8F8370` | `border-field-line` on ivory | Fields on ivory |
+
+### Measured contrast
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| Headings on the page | 16.1 | 4.5 |
+| Paragraphs on a panel | 11.2 | 4.5 |
+| Labels on the page, a panel, one step in | 7.5, 6.9, 5.9 | 4.5 |
+| Small gold text on a panel, one step in | 8.2, 7.0 | 4.5 |
+| A gold button's label | 6.8 | 4.5 |
+| Text on ivory: headings, paragraphs, labels, small gold | 16.1, 11.1, 6.4, 5.7 | 4.5 |
+| Outline buttons and fields: on the page, a panel, one step in | 3.9, 3.6, 3.0 | 3 |
+| Fields on ivory | 3.3 | 3 |
+
+`pnpm tokens:build` measures every pair on every card and refuses to write one that falls short. Two pairs to know by heart: **Champagne Gold on ivory is only 2.4**, so small gold text on ivory is `text-accent`, never `text-brand`; and **Soft Grey on the brown is 4.0**, so nothing muted stands on `bg-highlight`.
+
+### Rules
+
+- **Gold means act.** One gold button on each app screen, or in each website section. Never a gold heading, a gold border for decoration or a gold chip that isn't waiting on the reader.
+- **One ivory card.** The eye goes to ivory first. Use it once on a screen, for the thing that needs somebody now. Its button is dark.
+- **Chosen is brown with a gold line.** Chips, segments, tiles, the chosen card.
+- **Done is ivory with a gold tick. Waiting is gold words.** Never green, never red.
+- **There is no red.** A problem is gold, has the problem icon and says what to do. On ivory it is obsidian and bold.
+- **A wedding function has no colour.** Its name says which it is. The four `function-*` tokens hold the same brown until step 18 takes them out.
+- **The food mark keeps its own two colours** (`food-veg`, `food-non-veg` on `food-ground`). It is the mark Indian law asks for, not decoration.
+
+### Cards and scopes
+
+A coloured card carries its scope beside its fill, and the classes inside stay the same:
+
+```tsx
+<View className="on-paper bg-surface rounded-3xl p-6">
+  <Text variant="heading">27 hotels need fresh rates</Text>  {/* obsidian, by itself */}
+  <Button>Review rates</Button>                              {/* dark, by itself */}
+</View>
+```
+
+| `Card tone` | Looks like | When |
+|---|---|---|
+| `night` (default) | A panel | Nearly everything |
+| `paper` | The same panel | An old name. Files that say it need no change |
+| `ivory` | Ivory, dark button | The one thing to act on |
+| `gold` | The same ivory card | An old name for "needs you" |
+| `figure` | Gold | The one main number of a screen, such as what was received |
+| `peacock` | Graphite | What is settled |
+| `mehendi`, `haldi`, `sangeet`, `wedding` | One quiet look | A function |
+| `flat` | One step in | A row or a card inside a panel |
+| `internal` | Dashed gold line, a lock | What only the team sees |
+
+The team's pages are dark like everybody's. `on-day` holds the same values as `on-night`, and `useGroundAt()` answers "night" everywhere.
+
+## 2. Type
+
+| Typeface | Class | Used for |
+|---|---|---|
+| **Cormorant Garamond 500** | `font-display` | Headings, names of people and places |
+| **Cormorant Garamond 600** | `font-display-semibold` | Large figures |
+| **Manrope** | `font-sans-*` | Everything read or pressed |
+| **Tiro Devanagari Hindi** | `font-devanagari` | Hindi headings and greetings. A Hindi word inside a Latin heading takes it by itself |
+| **Noto Sans Devanagari** | follows Manrope on the website | Hindi to read, on the guest pages |
+
+**Always with `lining-nums`.** Cormorant's own digits hang below the line, so "12 February" would look uneven. `Text` adds it to every display variant; never write `font-display` by hand.
+
+| Text variant | Phone | Desk | |
+|---|---|---|---|
+| `hero` | 50 | 76, then 96 from 1280 | Website openings, sign-in, a couple's names |
+| `display`, `title` | 42 | 60 | A screen's title |
+| `heading` | 30 | 30, or 36 for a page's section | Card titles, sections |
+| `stat` | 42 | 42 to 76 | Large figures, weight 600 |
+| `quote` | 26 | 26 | A person's own words |
+| `subheading` | 16, weight 600 | 16 | Row titles |
+| `body` | 16, weight 400 | 16 | Paragraphs |
+| `bodySmall` | 14 | 15 | Second lines |
+| `label`, `eyebrow` | 14, weight 600 | 14 | Labels, menus |
+| `caption` | 13, weight 500 | 14 | Small text |
+
+The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 76, 96, 144 in Cormorant Garamond. 144 is for the homepage's one brand line. Nothing a person reads is under 13; tab labels, counts and a small button's capitals are 12.
+
+**Capitals only on buttons.** Headings, labels, menus and dates use sentence case. `text-transform` does it, so a screen reader hears the words as written.
+
+## 3. Shape and space
+
+- **Corners:** 2 on a button and a status label, 3 on a field and a picture, 4 on a card and a sheet. Round only where a thing is round: chips, avatars, switches, counts, a button with nothing but an icon.
+- **No shadow, no blur, no glow.** Depth is the panel's colour and the photograph.
+- **Lines:** 1px. Rows in a list are ruled in `border-subtle`, 48 to 68 tall.
+- **Padding:** cards 20 on a phone, 28 to 32 at a desk. Page edges 20 on a phone, 40 in the app, 72 on the website. Website sections 104 above and below, 56 on a phone.
+- **Breakpoints:** 768, 1024 and 1280, as today.
+- **Above 1440** the page stays 1440 wide (`max-w-frame`). Full-width photographs run to the edges.
+
+## 4. Parts (`packages/ui`)
+
+Open `screens/pictures/AGuide2.jpg` beside this table. Step 1 has already restyled every part marked ●.
+
+| Component | In Dusk |
+|---|---|
+| `Button` ● | 48 tall (`sm` 44, `lg` 56), 22 at the sides, capitals in Manrope 700 at 13 with 0.1em between the letters. `primary` gold, or dark on ivory. `secondary` a line. `highlight` graphite. `gold` stays gold on the website's ivory bands. `ghost` and `link` in sentence case. Under the pointer gold turns pale, a line turns gold |
+| Disabled button ● | A quiet fill and muted words **that say what would open it** |
+| `Input`, `Select`, `DateInput`, `PhoneInput` ● | Obsidian with a line, 50 tall (`lg` 56), radius 3. The label stays above it. Focus: the line turns gold and the ring shows |
+| Field error ● | The line turns gold, and under it the problem icon and one line that says how to fix it. What was typed stays |
+| `OtpInput` ● | Six boxes with a line, the next one gold |
+| `FilterChip` ● | 44 tall, round, a line. On: brown, gold line, a tick where several can be on |
+| `Checkbox`, `Toggle` ● | Gold when on, with a dark tick or knob. On ivory, dark |
+| `SegmentedControl` ● | `pill`: brown for the one that is on. `tabs` and `nav`: words, with a gold line under the open one |
+| `StatusChip` ● | A small label, radius 2. `danger` gold: someone must act now. `warning` brown: someone else has it. `success` a line and a gold tick. `info` a faint line. `neutral` grey: old or closed |
+| `Badge` ● | Brown with ivory figures. It counts what waits for the reader, never a total |
+| `Card`, `ListItem` ● | Section 1 |
+| `NavRail`, `PageList`, `TabBar` ● | On the page's own ground with a line at the edge. The open place: one step in at a desk, gold icon and word on a phone |
+| `Sheet`, `ConfirmSheet` ● | A panel for a form, ivory where it asks for a yes. The button repeats the action: "Approve version 3", never "Yes" or "OK" |
+| `Toast` ● | Ivory, with Undo where it can be undone |
+| `OfflineBanner` ● | A line round it. Says what is safe first |
+| `DataTable` | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick |
+| `InternalPanel` | A dashed gold line and a lock: "Only the team sees this". Use the `lock` icon in place of the closed eye |
+| `Stepper` | Done brown with a tick, now gold, to come a line. Each step says whose it is |
+| `ProgressBar` ● | Gold on a brown or graphite track |
+| `EmptyState`, `ErrorState`, `Skeleton` | `AGuide4.jpg`. What happened, what is safe, what to do next. Skeletons only after 300 ms |
+| `PhotoPlaceholder`, `Artwork`, `ArchImage`, `Garland`, `FunctionArch`, `FunctionMark` | Go. Step 2 puts photographs and plain lists in their place |
+
+### New parts
+
+| Part | What it is | Board |
+|---|---|---|
+| `PhotoHero` | A photograph with the fade under the words: 100% obsidian at the foot, 72% a quarter up, 5% above the middle, 86% behind the menu. On a phone the 72% stands at half the height | AGuide3, APortal, Main |
+| `VenuePlan` | The hotel's plan as line work: solid walls indoors, a dashed line for open air, the chosen function gold | AGuide3, APortal |
+| `VenueScale` | Every venue of a hotel at one scale, from its length and width. One circle is a table of ten | AHotel |
+| `BudgetRooms` | The budget as rooms. Area is the planned amount, hatching is approved, gold is paid. The table always stands under it | ABudget, AFinance |
+| `BookingSteps` | Steps with a day and whose each one is | ABooking |
+| `PriceBar` | A price and its parts, in the same order as the lines | AProposal |
+| `DateFit` | The nights asked for (solid) and the ones that would also work (dashed) | AEnquiries |
+
+## 5. Pictures
+
+- Photographs only. Dusk and lantern light, real venues, real people with their permission.
+- A heading on a photograph always stands on the dark end of the fade, never on leaves or faces.
+- Radius 3, no frame, no arch. A caption says what it is; empty `alt` only when the caption already says it.
+- **The photographs in this package are stand-ins.** See OPEN-QUESTIONS.md.
+
+| Where | Smallest size | Framing |
+|---|---|---|
+| Website hero | 2880 × 1400 | Quiet at the left or in the lower third |
+| Full-width band | 2880 × 1100 | The subject in the upper half |
+| Half page | 1600 × 1400 | Works as a square too |
+| Card | 1200 × 800 | One clear subject |
+| Phone hero | 1200 × 1400 | The subject above the middle |
+
+## 6. Icons
+
+One line weight, 1.4 on a 20 grid, in ivory or muted; gold only for the open place in the menu and beside gold words. An icon stands beside a word, except for search, back, menu, save and alerts, which carry a spoken name.
+
+## 7. Movement
+
+Fades of 200 ms and nothing that bounces. A button's colour changes at once: in a fade, one that has just come on has dark words on a dark ground. `motion.ts` keeps its three durations. With Reduce Motion on, everything jumps to its end.
+
+## 8. Words
+
+- Plain and short. A button says what happens: "Send to the family", "Record payment".
+- Sentence case everywhere but on buttons, and buttons are written in sentence case in the code.
+- Dates as "12 February 2027", ranges as "12 to 14 February 2027". Money as ₹15,00,000. Times on the 24-hour clock for the team.
+- A rate always has the day it was checked beside it.
+- Keep the copy that is in the code where a board says the same thing in other words. The boards' names, prices and dates are invented.
+
+## 9. Accessibility
+
+- WCAG 2.1 AA. Text 4.5 to 1, lines and shapes 3 to 1. Words that are off are `text-primary/70`, never fainter.
+- 44 by 44 to press, everywhere.
+- The focus ring is 2 wide and 2 away: gold on dark, obsidian on ivory.
+- One title on each page (`hero`, `display` or `title`, level 1), then `heading` (2) and `subheading` (3). `Text` sets the level. A part drawn as large as a title takes `aria-level={2}`, and a figure in one of these sizes `accessibilityRole="text"`.
+- Everything works with the keyboard. A group of tabs or choices is one stop of the Tab key, and the arrows go through it: put `{...useArrowKeys("radio")}` round a new group.
+- Colour is never the only sign: a word or an icon says it too.
+- Nothing by drag alone. Whatever can be dragged can also be tapped and chosen from a list.
+- A drawing of money or rooms has the same facts in a table under it.
+- Text at 200% never overlaps and never scrolls sideways.

@@ -1,7 +1,7 @@
 import { use, type ReactNode } from "react";
 
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { PhotoPlaceholder, Row, sceneFor, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
+import { Photo, Row, placePhoto, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
 
 import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 
@@ -37,7 +37,7 @@ export interface WideWeddingFrameProps {
 
 type HeadProps = Omit<WideWeddingFrameProps, "children" | "tabBar" | "testID">;
 
-/** The wedding's name with what goes with it; the drawing of its place where no arrow back stands before the name. */
+/** The wedding's name with what goes with it; the photograph of its place where no arrow back stands before the name. */
 function WeddingHead({ wedding, onBack, backLabel, actions }: HeadProps) {
   const isListed = useIsListed(false);
   const header = (
@@ -54,8 +54,8 @@ function WeddingHead({ wedding, onBack, backLabel, actions }: HeadProps) {
   if (!isListed) return header;
   return (
     <Row gap={5} align="center">
-      <PhotoPlaceholder
-        scene={sceneFor(wedding.destination?.name)}
+      <Photo
+        name={placePhoto(wedding.destination?.name)}
         className="h-20 w-28 shrink-0 rounded-xl"
       />
       {header}

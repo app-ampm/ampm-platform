@@ -8,8 +8,8 @@ export interface PriceProps {
 }
 
 /**
- * A price at headline size: Rozha One, with the currency's symbol in Manrope and a step smaller, because
- * Rozha One has no rupee sign of its own.
+ * A price at headline size: Cormorant Garamond, with the currency's symbol in Manrope and a step
+ * smaller.
  *
  *   <Price amount={planPriceText(plan)} term="for one month" />
  */

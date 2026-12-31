@@ -24,26 +24,21 @@ export const listItemStyles = variants("flex flex-row items-center gap-3", {
       flat: cn("rounded px-3.5 py-3", flatTintStyles),
       plain: "border-t border-subtle py-3",
       night: "rounded-lg bg-surface-elevated py-3 pl-3 pr-3.5",
-      paper: "on-paper rounded-lg bg-surface py-3 pl-3 pr-3.5",
+      paper: "rounded-lg bg-surface-elevated py-3 pl-3 pr-3.5",
     },
     pressable: { true: PRESSABLE, false: "" },
     /** What the page around the row stands on (`useGround`). */
     ground: { night: "", day: "" } satisfies Record<Ground, string>,
   },
   compoundVariants: [
-    { tone: "night", ground: "night", class: "on-night" },
-    { tone: "night", ground: "day", class: "on-day" },
+    { tone: ["night", "paper"], ground: "night", class: "on-night" },
+    { tone: ["night", "paper"], ground: "day", class: "on-day" },
     { tone: "flat", pressable: true, class: "active:opacity-80 web:hover:bg-surface-inset/80" },
     { tone: "plain", pressable: true, class: pressableRowStyles },
     {
-      tone: "night",
+      tone: ["night", "paper"],
       pressable: true,
       class: "active:opacity-80 web:hover:bg-surface-inset",
-    },
-    {
-      tone: "paper",
-      pressable: true,
-      class: "active:opacity-80 web:hover:bg-surface-elevated",
     },
     // A card of its own: its ring falls on the page around it.
     {

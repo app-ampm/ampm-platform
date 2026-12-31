@@ -1,4 +1,4 @@
-import { Artwork, Card, Row, Screen, ScreenHeader, Stack, Text } from "@ampm/ui";
+import { Card, Row, Screen, ScreenHeader, Stack, Text } from "@ampm/ui";
 
 import { CourseDishes } from "@/features/menus/course-dishes";
 import { dishCount, dishesWords, functionWords } from "@/features/menus/menu-look";
@@ -14,18 +14,15 @@ function PhoneIntro({ menu, version, compared }: MenuVersionProps) {
   const [first = dishesWords(dishCount(version.courses)), ...rest] = changeLines(compared);
   const about = [functionWords(menu.function), comingWords(menu.coming)].filter(Boolean).join(". ");
   return (
-    <Row gap={3.5} align="start">
-      <Artwork name="thali" className="h-28 w-28 shrink-0 rounded-xl" />
-      <Stack gap={1} className="min-w-0 flex-1">
-        <Text weight="bold" testID="menu-change-0">
-          {first}
-        </Text>
-        {rest.map((line) => (
-          <Text key={line}>{line}</Text>
-        ))}
-        <Text tone="muted">{`${about}.`}</Text>
-      </Stack>
-    </Row>
+    <Stack gap={1}>
+      <Text weight="bold" testID="menu-change-0">
+        {first}
+      </Text>
+      {rest.map((line) => (
+        <Text key={line}>{line}</Text>
+      ))}
+      <Text tone="muted">{`${about}.`}</Text>
+    </Stack>
   );
 }
 

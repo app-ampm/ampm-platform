@@ -16,7 +16,7 @@ describe("Panel", () => {
     expect(panel.getByText("Priya Sharma")).toBeOnTheScreen();
   });
 
-  it("is paper to read on, or the tone asked for", async () => {
+  it("is a panel, or the tone asked for", async () => {
     await renderWithProviders(
       <>
         <Panel title="Paper" testID="paper">
@@ -27,7 +27,7 @@ describe("Panel", () => {
         </Panel>
       </>,
     );
-    expect(screen.getByTestId("paper").props.className).toContain("on-paper");
+    expect(screen.getByTestId("paper").props.className).toContain("bg-surface-elevated");
     expect(screen.getByTestId("settled").props.className).toContain("on-peacock");
   });
 });

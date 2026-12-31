@@ -28,7 +28,7 @@ export function TrackerRows({ approvals, onOpen }: TrackerTableProps) {
           titleLines={3}
           subtitle={versionLine(approval)}
           meta={waitingLine(approval, now)}
-          leading={<RecordPicture record={approval} className="h-12 w-16 rounded" />}
+          leading={<RecordPicture record={approval} className="h-12 w-16 rounded" isSmall />}
           footer={<StatusChip {...answerChip(approval, now)} size="sm" wraps />}
           showChevron
           onPress={() => onOpen(approval)}

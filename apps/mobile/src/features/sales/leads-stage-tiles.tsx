@@ -75,7 +75,7 @@ function StageTile({
 }
 
 /**
- * A phone's way through the stages (Team-Leads): a tile for each that holds leads, its count in Rozha and
+ * A phone's way through the stages (Team-Leads): a tile for each that holds leads, its count in Cormorant Garamond and
  * its name under it. More than fit scroll sideways, with an arrow where some are hidden.
  *
  *   <LeadsStageTiles stages={stages} selected="demo_offered" onSelect={setStage} />

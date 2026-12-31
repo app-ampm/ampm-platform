@@ -1,22 +1,10 @@
 import { View } from "react-native";
 
 import type { WeddingProjectSummary } from "@ampm/core";
-import {
-  Card,
-  cn,
-  PhotoPlaceholder,
-  sceneFor,
-  Stack,
-  StatusChip,
-  Text,
-  type PageLink,
-} from "@ampm/ui";
+import { Card, cn, Photo, placePhoto, Stack, StatusChip, Text, type PageLink } from "@ampm/ui";
 
 import { areDatesOpen } from "./dates-open";
 import { changesMark, isNow, startsIn, weddingRowSummary, whenAndWhere } from "./weddings.format";
-
-/** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
-const EYE_LINE = { left: "50%", top: "42%" } as const;
 
 /** How far off it is, in gold from its first day to its last. */
 function Countdown({ wedding }: Pick<WeddingCardProps, "wedding">) {
@@ -58,7 +46,7 @@ interface WeddingCardProps {
   readonly link: PageLink;
 }
 
-/** One wedding with the drawing of its place along the top. */
+/** One wedding with the photograph of its place along the top. */
 export function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
   const now = new Date();
   return (
@@ -70,9 +58,8 @@ export function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
       className="overflow-hidden rounded-2xl"
       testID={`wedding-card-${wedding.id}`}
     >
-      <PhotoPlaceholder
-        scene={sceneFor(wedding.destination?.name)}
-        position={EYE_LINE}
+      <Photo
+        name={placePhoto(wedding.destination?.name)}
         className={cn("w-full", isFirst ? "h-36" : "h-24")}
       />
       <View className="flex-row items-start gap-3 px-4 pb-4 pt-3">

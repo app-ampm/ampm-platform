@@ -1,4 +1,3 @@
-import { categoryDrawing } from "./budget-art";
 import { ASKED, BUDGET, budgetOf, PALACE_LINE } from "./family-budget.fixtures";
 import { LATER, PAID_PART, PAYMENTS, TO_PAY } from "./family-payment.fixtures";
 import {
@@ -122,9 +121,4 @@ describe("a category's bar", () => {
     expect(palace).toEqual({ value: 1, ofOwn: 1, mark: undefined, words: "₹38,50,000 approved" });
     expect(decor).toMatchObject({ value: 0, mark: undefined, words: "nothing approved yet" });
   });
-});
-
-it("draws a category by the words in its name", () => {
-  const names = ["Venue and rooms", "Food and drink", "Décor", "Photography", "Other"];
-  expect(names.map(categoryDrawing)).toEqual(["lake", "thali", "wedding", "photo", "garden"]);
 });

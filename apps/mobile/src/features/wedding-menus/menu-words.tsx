@@ -1,5 +1,5 @@
 import type { MenuVersion } from "@ampm/core";
-import { Artwork, Card, cn, Stack, StatusChip, Text } from "@ampm/ui";
+import { Card, cn, Stack, StatusChip, Text } from "@ampm/ui";
 
 import type { ComparedVersion } from "@/features/menus/compared-version";
 import { dishCount, dishesWords, functionWords } from "@/features/menus/menu-look";
@@ -70,7 +70,6 @@ export function MenuWords(props: MenuWordsProps) {
   const { menu, version, compared, rights, onChoose, className } = props;
   return (
     <Card padding="none" className={cn("md:rounded-3xl", className)} testID="menu">
-      <Artwork name="thali" className="h-36 w-full" />
       <Stack gap={3.5} className="p-4.5 md:p-7">
         <MenuTitle menu={menu} version={version} />
         {version ? (

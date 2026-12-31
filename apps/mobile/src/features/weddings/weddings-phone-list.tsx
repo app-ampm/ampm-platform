@@ -2,12 +2,12 @@ import { Pressable, View } from "react-native";
 
 import type { WeddingProjectSummary } from "@ampm/core";
 import {
-  ArchImage,
+  Photo,
   cn,
   focusRingStyles,
   pagePress,
   pressableRowStyles,
-  sceneFor,
+  placePhoto,
   Stack,
   Text,
   type PageLink,
@@ -39,11 +39,9 @@ function WeddingRow({ wedding, isFirst, link }: RowProps) {
       )}
       testID={`wedding-row-${wedding.id}`}
     >
-      <ArchImage
-        scene={sceneFor(wedding.destination?.name)}
-        width={46}
-        height={52}
-        behind="surface"
+      <Photo
+        name={placePhoto(wedding.destination?.name)}
+        className="h-13 w-11.5 shrink-0 rounded"
       />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text weight="extrabold">{wedding.name}</Text>
@@ -68,7 +66,7 @@ export interface WeddingsPhoneListProps {
 }
 
 /**
- * The weddings on a phone, in the team's new look: the next one with the drawing of its place, then a row each.
+ * The weddings on a phone, in the team's new look: the next one with the photograph of its place, then a row each.
  *
  *   <WeddingsPhoneList weddings={weddings.items} linkTo={linkTo} hasNext />
  */

@@ -1,10 +1,7 @@
-import { View } from "react-native";
-
 import { formatShortDay, type TaskSummary } from "@ampm/core";
 import {
   Avatar,
   Card,
-  FunctionMark,
   ListItem,
   Row,
   StatusChip,
@@ -65,12 +62,6 @@ function Markers({ task }: Pick<TaskLineProps, "task">) {
   );
 }
 
-/** Which function it is for, with its name in the line beside it; the space is kept where there is none. */
-function Mark({ task: { function: fn } }: Pick<TaskLineProps, "task">) {
-  if (!fn) return <View className="w-6" />;
-  return <FunctionMark of={functionLook({ key: fn.typeKey }).colour} />;
-}
-
 /** The line of a column: the tick, the words the whole width has room for, and the rest under them. */
 function ColumnRow({ task, tick, link, now, showsOwner }: TaskLineProps) {
   const markers = taskMarkers(task).filter(({ key }) => key !== "status");
@@ -101,19 +92,17 @@ function ColumnRow({ task, tick, link, now, showsOwner }: TaskLineProps) {
 }
 
 export interface TaskRowProps extends TaskLineProps {
-  /** Leaves the function's arch out, on a small card where the words need the room. */
-  readonly isCompact?: boolean | undefined;
   /** On the wedding's own page, where only its function need be said. */
   readonly isOnItsWedding?: boolean | undefined;
 }
 
 /**
- * A task on a paper card: the tick, the function's arch, the words, the day and who does it.
+ * A task on a paper card: the tick, the words, the day and who does it.
  *
  *   <TaskRow task={task} tick={tickOf(task)} link={link(taskHref(task.id))} now={now} showsOwner={false} isCompact />
  */
 export function TaskRow(props: TaskRowProps) {
-  const { task, tick, link, now, showsOwner, isCompact = false, isOnItsWedding = false } = props;
+  const { task, tick, link, now, showsOwner, isOnItsWedding = false } = props;
   return (
     <Row gap={1} className="border-t border-subtle" testID={`task-${task.id}`}>
       <TaskTick taskId={task.id} title={task.title} tick={tick} />
@@ -122,7 +111,6 @@ export function TaskRow(props: TaskRowProps) {
         title={task.title}
         titleLines={3}
         subtitle={isOnItsWedding ? task.function?.name : taskFor(task)}
-        leading={isCompact ? undefined : <Mark task={task} />}
         trailing={
           <Row gap={3.5}>
             <Due task={task} now={now} />

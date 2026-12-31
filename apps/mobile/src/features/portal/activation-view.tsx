@@ -7,7 +7,7 @@ import { Screen, ScreenHeader } from "@ampm/ui";
 import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { ActivationGarland } from "./activation-garland";
+import { ActivationSteps } from "./activation-steps";
 import { AppointedView } from "./appointed-view";
 import { EndedView } from "./ended-view";
 import { OwnEnquiries } from "./home-links";
@@ -66,7 +66,7 @@ function PlanOffer({ me, tabBar }: ActivationViewProps) {
   const offered = agreement ? <StepCard {...agreement} /> : null;
   if (!isWide) {
     return (
-      <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
+      <Screen width="wide" tabBar={tabBar} header={<ActivationSteps weddingDone={isConfirmed} />}>
         <PastWeddingsCard />
         {offered}
         <ScreenHeader title={title} />

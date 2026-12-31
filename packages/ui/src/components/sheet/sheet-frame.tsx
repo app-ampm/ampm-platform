@@ -12,7 +12,7 @@ import { useLayoutAt } from "../layout/use-layout-at";
 import { keyboardAvoidance } from "../screen/screen";
 import { ToastLayer } from "../toast";
 import { dialogName } from "./dialog-name";
-import { SheetPanel, sheetMargin, sheetPlace } from "./sheet-panel";
+import { SheetPanel, sheetMargin, sheetPlace, type SheetTone } from "./sheet-panel";
 import { SheetScrim } from "./sheet-scrim";
 
 export interface SheetFrameProps {
@@ -24,6 +24,8 @@ export interface SheetFrameProps {
   readonly footer?: ReactNode | undefined;
   /** `auto` grows with the content, `half` and `full` are fixed heights. Ignored by the dialog. */
   readonly size?: "auto" | "half" | "full" | undefined;
+  /** `panel` (default) for a form, `ivory` where the sheet asks for a yes. */
+  readonly tone?: SheetTone | undefined;
   readonly closeLabel?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -126,6 +128,7 @@ export function SheetFrame({
   open,
   onClose,
   size = "auto",
+  tone = "panel",
   closeLabel = uiCopy.close,
   testID,
   question,
@@ -137,7 +140,7 @@ export function SheetFrame({
   const isDialog = useLayoutAt("md");
   const dialog = useRef(null);
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
-  const panel = { isDialog, size, closeLabel, onClose, testID, isCovered: isAsking };
+  const panel = { isDialog, size, tone, closeLabel, onClose, testID, isCovered: isAsking };
   return (
     <Modal
       ref={dialog}

@@ -1,5 +1,5 @@
 import type { PublicDestinationView } from "@ampm/core";
-import { cn, sceneFor, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { Band } from "@/components/site";
 
@@ -38,15 +38,13 @@ function Facts({ facts }: { readonly facts: readonly Fact[] }) {
 
 interface HotelsProps {
   readonly hotels: PublicDestinationView["hotels"];
-  /** The destination, whose drawings stand in for the covers AMPM has not cleared. */
-  readonly place: string;
 }
 
 /**
  * The hotels AMPM shows here, once one of them has a photograph cleared for the public. Names and photos
  * only: no rate, room or contact, and no hotel page on the public site.
  */
-function Hotels({ hotels, place }: HotelsProps) {
+function Hotels({ hotels }: HotelsProps) {
   return (
     <div className="flex flex-col gap-5">
       <h3 id={DESTINATION_HOTELS_ID} className={HEADING}>
@@ -64,7 +62,6 @@ function Hotels({ hotels, place }: HotelsProps) {
             <HotelPhoto
               url={hotel.coverUrl}
               label={DESTINATION_COPY.hotelPhoto(hotel.name)}
-              scene={sceneFor(place, hotel.name)}
               className="h-52 w-full"
             />
             <p className={cn(textStyles({ variant: "heading" }), "px-5 py-4")}>{hotel.name}</p>
@@ -97,7 +94,7 @@ export function DestinationDetails({
         {DESTINATION_COPY.detailsLabel}
       </h2>
       {facts.length > 0 ? <Facts facts={facts} /> : null}
-      {hasPhotos ? <Hotels hotels={destination.hotels} place={destination.name} /> : null}
+      {hasPhotos ? <Hotels hotels={destination.hotels} /> : null}
     </Band>
   );
 }

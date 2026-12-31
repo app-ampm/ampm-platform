@@ -1,5 +1,5 @@
 /**
- * The website's frame and DOM building blocks (Festival Night, docs/design/festival-night.md; the
+ * The website's frame and DOM building blocks (Dusk, docs/design/dusk.md; the
  * boards are `Web-*` and `WebM-*`). Plain Next.js DOM styled with the kit's class recipes from
  * `@ampm/ui/styles`; never `@ampm/ui` itself, which is React Native. A page is a stack of bands:
  *
@@ -26,10 +26,6 @@ export { MAIN_ID, SkipLink } from "./skip-link";
 export { Wordmark } from "./wordmark";
 
 // Building blocks for every page.
-export { ArchImage } from "./arch-image";
-export type { ArchImageProps } from "./arch-image";
-export { Artwork } from "./artwork";
-export type { ArtworkProps } from "./artwork";
 export { Band } from "./band";
 export type { BandProps } from "./band";
 export { ButtonLink } from "./button-link";
@@ -38,8 +34,13 @@ export { Chip } from "./chip";
 export type { ChipProps } from "./chip";
 export { ClosingBand } from "./closing-band";
 export type { ClosingBandProps } from "./closing-band";
-export { PhotoPlaceholder } from "./photo-placeholder";
-export type { PhotoPlaceholderProps } from "./photo-placeholder";
+export { Photo } from "./photo";
+export type { PhotoProps } from "./photo";
+export { PhotoFade } from "./photo-fade";
+export { placePhoto } from "./photo-files";
+export { PhotoOpening } from "./photo-opening";
+export type { PhotoOpeningProps } from "./photo-opening";
+export { ProgressSteps } from "./progress-steps";
 export { SectionHeading } from "./section-heading";
 export type { SectionHeadingProps } from "./section-heading";
 export { SectionIntro } from "./section-intro";

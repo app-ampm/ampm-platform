@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 import type { PublicDestinationCard } from "@ampm/core";
-import { cn, focusRingStyles, sceneFor, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
-import { PhotoPlaceholder } from "@/components/site";
+import { Photo, placePhoto } from "@/components/site";
 
 import { destinationHref } from "./destinations-content";
 
@@ -40,7 +40,7 @@ function CardWords({ name, description }: Pick<PublicDestinationCard, "name" | "
 }
 
 /**
- * A destination: its drawing, its name and a line on what the place gives a wedding. The whole card
+ * A destination: its photograph, its name and a line on what the place gives a wedding. The whole card
  * opens the destination's page. It stands on a paper band, so the focus ring is the band's midnight one.
  */
 export function DestinationCard({ destination, isChosen = false }: DestinationCardProps) {
@@ -56,8 +56,9 @@ export function DestinationCard({ destination, isChosen = false }: DestinationCa
           "flex h-full flex-col overflow-hidden rounded-xl md:rounded-2xl",
         )}
       >
-        <PhotoPlaceholder
-          scene={sceneFor(destination.name)}
+        <Photo
+          name={placePhoto(destination.name)}
+          sizes="(min-width: 768px) 33vw, 50vw"
           className="h-32 w-full md:h-56 xl:h-72"
         />
         <CardWords name={destination.name} description={destination.description} />

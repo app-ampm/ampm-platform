@@ -58,6 +58,7 @@ export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
               <VendorCover
                 vendor={{ ...option.vendor, primaryCategory: option.category }}
                 className="h-13 w-16 rounded-lg"
+                isSmall
               />
             }
             title={option.vendor.name}

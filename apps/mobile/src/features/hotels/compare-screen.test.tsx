@@ -136,7 +136,7 @@ describe.each([
     await show(IDS, compareApi([LAKE, AMBER], { "/hotels/saved": ok(pageOf([entry])) }).fetch);
     expect(await screen.findByLabelText("Photo of The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Photo of Amber Haveli")).toBeNull();
-    expect(screen.getByLabelText("Illustration of Jaipur")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("photo-panel", { includeHiddenElements: true })).toHaveLength(1);
   });
 });
 

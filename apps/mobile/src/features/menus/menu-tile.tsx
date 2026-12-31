@@ -1,15 +1,6 @@
 import type { Href } from "expo-router";
 
-import {
-  Card,
-  FunctionMark,
-  functionLook,
-  Row,
-  Stack,
-  StatusChip,
-  Text,
-  useLargeText,
-} from "@ampm/ui";
+import { Card, Row, Stack, StatusChip, Text, useLargeText } from "@ampm/ui";
 
 import type { Chip } from "@/features/shown-versions/version.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -50,15 +41,12 @@ export function MenuTile(props: MenuTileProps) {
       className="grow gap-3 rounded-2xl p-5"
       testID={testID}
     >
-      <Row gap={3.5} align="start">
-        <FunctionMark of={functionLook({ key: servedAt.typeKey }).colour} size="lg" />
-        <Stack gap={1} className="min-w-0 flex-1">
-          <Text variant="heading" className="text-xl md:text-2xl">
-            {title}
-          </Text>
-          <Text tone="muted">{functionWords(servedAt)}</Text>
-        </Stack>
-      </Row>
+      <Stack gap={1}>
+        <Text variant="heading" className="text-xl md:text-2xl">
+          {title}
+        </Text>
+        <Text tone="muted">{functionWords(servedAt)}</Text>
+      </Stack>
       <Row>
         <StatusChip {...chip} wraps />
       </Row>

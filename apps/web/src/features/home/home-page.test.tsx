@@ -31,12 +31,18 @@ describe("home page", () => {
     expect(html).toContain('href="/how-it-works"');
   });
 
-  it("shows the four functions, each named beside its colour", () => {
+  it("shows the four functions, each named on its photograph", () => {
     const panels = [
-      ...html.matchAll(/<li class="[^"]*on-(\w+) bg-surface[^"]*">.*?<h3[^>]*>([^<]+)<\/h3>/g),
-    ].filter((match) => ["mehendi", "haldi", "sangeet"].includes(match[1] ?? ""));
-    expect(panels.map((match) => match[2])).toEqual(["Mehendi", "Haldi", "Sangeet"]);
-    expect(html).toMatch(/<h3[^>]*>Wedding<\/h3>/);
+      ...html.matchAll(
+        /<li class="on-night[^"]*">.*?photos%2F(\w+)\.jpg.*?<h3[^>]*>([^<]+)<\/h3>/g,
+      ),
+    ];
+    expect(panels.map(([, photo, name]) => [name, photo])).toEqual([
+      ["Mehendi", "arches"],
+      ["Haldi", "tree2"],
+      ["Sangeet", "mandap2"],
+      ["Wedding", "pavilion"],
+    ]);
   });
 
   it("shows what AMPM promises with pictures of the product, each one image to a screen reader", () => {

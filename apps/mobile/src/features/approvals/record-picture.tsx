@@ -1,8 +1,7 @@
 import type { ClientApproval } from "@ampm/core";
-import { Artwork, PhotoPlaceholder, sceneFor } from "@ampm/ui";
+import { Photo, PhotoPanel } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
-import { vendorScene } from "@/features/vendors/vendors.format";
 
 /** What a record's picture needs, as the family and the team both read it. */
 export type PicturedRecord = Pick<
@@ -14,37 +13,22 @@ export interface RecordPictureProps {
   readonly record: PicturedRecord;
   /** Size and corners: `h-16 w-16 rounded`. */
   readonly className: string;
+  /** Too small for a name: without a picture it shows the first letter. */
+  readonly isSmall?: boolean | undefined;
 }
 
 /**
- * What is being decided, seen: the hotel's own photo for its proposal, or a drawing until AMPM has one,
- * the one its hotel has everywhere else, the cards of an invitation, or the one for what a vendor does. An amount of the
- * budget, and a menu, have the thali: a wedding’s own things.
+ * What is being decided, seen: the hotel's, the vendor's or the design's own picture, else a plain panel with its name.
+ * A menu has none of its own, so it shows a table at dusk, and an invitation without one shows the book.
  */
-export function RecordPicture({ record, className }: RecordPictureProps) {
-  const { recordType, recordId, pictureUrl, title, hotel } = record;
-  if (recordType === "budget_line" || recordType === "menu_version") {
-    return <Artwork name="thali" className={className} />;
-  }
+export function RecordPicture({ record, className, isSmall = false }: RecordPictureProps) {
+  const { recordType, pictureUrl, title } = record;
+  if (recordType === "menu_version") return <Photo name="lounge" className={className} />;
   if (pictureUrl) {
     return (
       <MediaImage uri={pictureUrl} alt={`Photo of ${title}`} radius="none" className={className} />
     );
   }
-  if (recordType === "vendor_proposal") {
-    return <PhotoPlaceholder scene={vendorScene(title)} className={className} />;
-  }
-  if (recordType === "design_version") {
-    return <PhotoPlaceholder scene="wedding" className={className} />;
-  }
-  if (recordType === "invitation_version") {
-    return <PhotoPlaceholder scene="invite" className={className} />;
-  }
-  return (
-    <PhotoPlaceholder
-      scene={sceneFor(hotel?.place, hotel?.id ?? recordId)}
-      place={hotel?.place}
-      className={className}
-    />
-  );
+  if (recordType === "invitation_version") return <Photo name="book" className={className} />;
+  return <PhotoPanel name={title} isSmall={isSmall} className={className} />;
 }

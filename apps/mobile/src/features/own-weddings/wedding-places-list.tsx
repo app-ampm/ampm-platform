@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { ClientWeddingDetail } from "@ampm/core";
-import { Icon, ListItem, PhotoPlaceholder, sceneFor, Text } from "@ampm/ui";
+import { Icon, ListItem, PhotoPanel, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { hotelRoleLabel } from "@/features/weddings/wedding-places.format";
@@ -20,9 +20,7 @@ function HotelRow({ hotel, isFirst }: { readonly hotel: HotelOf; readonly isFirs
       title={name}
       titleLines={2}
       subtitle={`${hotelRoleLabel(role)}, ${destinationName}`}
-      leading={
-        <PhotoPlaceholder scene={sceneFor(destinationName, id)} className="h-14 w-16 rounded" />
-      }
+      leading={<PhotoPanel name={name} isSmall className="h-14 w-16 rounded" />}
       showChevron
       {...link({ pathname: "/hotels/[id]", params: { id } })}
       className={isFirst ? "border-t-0" : undefined}

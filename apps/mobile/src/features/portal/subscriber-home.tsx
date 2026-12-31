@@ -21,7 +21,7 @@ import { useVenueSearch } from "./use-venue-search";
 import { useYourHotels } from "./use-your-hotels";
 import { VenueHero } from "./venue-hero";
 import { VenueSearchCard } from "./venue-search-card";
-import { YourHotelsArches } from "./your-hotels-arches";
+import { YourHotelsPhotos } from "./your-hotels-photos";
 import { YourHotelsCard } from "./your-hotels-card";
 
 export interface SubscriberHomeProps {
@@ -74,7 +74,7 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
       <VenueSearchCard search={search} />
       <PlanLine />
       <HomePlanNotice />
-      <YourHotelsArches yours={yours} />
+      <YourHotelsPhotos yours={yours} />
       {isFirst || agreement ? null : proposal}
       <PastWeddingsCard />
       <PushOfferCard />

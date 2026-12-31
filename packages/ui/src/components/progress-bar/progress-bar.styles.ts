@@ -25,7 +25,7 @@ export type ProgressBarSize = NonNullable<ProgressTrackStyleProps["size"]>;
 /** The filled part of a continuous bar; its width is the value as a percentage (an inline style). */
 export const progressFillStyles = variants("h-full rounded-full", {
   variants: {
-    tone: { highlight: "bg-highlight", brand: "bg-brand", quiet: "bg-field-edge" },
+    tone: { highlight: "bg-brand", brand: "bg-brand", quiet: "bg-field-edge" },
   },
   defaultVariants: { tone: "highlight" },
 });
@@ -47,7 +47,7 @@ export const progressSegmentStyles = variants("flex-1 rounded-full", {
     filled: { true: "", false: "bg-surface-inset" },
   },
   compoundVariants: [
-    { filled: true, tone: "highlight", class: "bg-highlight" },
+    { filled: true, tone: "highlight", class: "bg-brand" },
     { filled: true, tone: "brand", class: "bg-brand" },
     { filled: true, tone: "quiet", class: "bg-field-edge" },
   ],

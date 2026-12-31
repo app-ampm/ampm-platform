@@ -28,7 +28,7 @@ const TONE_CLASS: Record<IconTone, string> = {
   muted: "text-muted",
   accent: "text-accent",
   alert: "text-alert",
-  highlight: "text-highlight",
+  highlight: "text-accent",
   onBrand: "text-brand-ink",
   onHighlight: "text-highlight-ink",
   onHighlightDeep: "text-highlight-deep-ink",

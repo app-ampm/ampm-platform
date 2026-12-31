@@ -1,8 +1,6 @@
 import { View } from "react-native";
 
-import { Card, Row, Text } from "@ampm/ui";
-
-import { HomeGarden } from "./home-garden";
+import { Card, Row, Text, Photo } from "@ampm/ui";
 
 /**
  * What opens the team's home when nobody waits and no list holds anything.
@@ -19,7 +17,7 @@ export function EveryoneAnswered() {
           </Text>
           <Text weight="semibold">Nobody is waiting on us right now.</Text>
         </View>
-        <HomeGarden edge="pearl" />
+        <Photo name="tree2" className="h-24 w-20 shrink-0 rounded md:h-36 md:w-32" />
       </Row>
     </Card>
   );

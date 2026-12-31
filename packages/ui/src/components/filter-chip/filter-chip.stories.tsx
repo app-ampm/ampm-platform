@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { defineStories } from "../../stories/define";
-import type { FunctionColour } from "../function-mark";
+import type { FunctionColour } from "../function-bar";
 import { Row } from "../layout";
 import { FilterChip } from "./filter-chip";
 

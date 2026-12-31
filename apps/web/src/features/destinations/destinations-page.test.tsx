@@ -23,8 +23,8 @@ describe("destinations page (D-241)", () => {
     expect(html).toMatch(/<a [^>]*href="\/destinations\/udaipur"/);
     expect(html).not.toContain("aria-current");
     expect(html).toContain("Forts and painted courtyards");
-    // The drawing is decoration: the card's own words name the place.
-    expect(html).toMatch(/<img[^>]*src="\/art\/lake.svg"[^>]*alt=""|<img[^>]*alt=""[^>]*lake.svg"/);
+    // The photograph is decoration: the card's own words name the place.
+    expect(html).toMatch(/<img[^>]*alt=""[^>]*lake\.jpg/);
   });
 
   it("offers the regions the team entered, with All pressed until one is chosen", () => {

@@ -30,7 +30,7 @@ export interface CardProps extends ViewProps {
 }
 
 /**
- * Festival Night's card: a solid colour that carries its own text colours. With `onPress` it becomes a
+ * Dusk's card: a solid colour that carries its own text colours. With `onPress` it becomes a
  * button with a hover tint on the web, a wash while pressed and the 3px focus ring; with `href` too, a
  * link, for a card that opens a page.
  *

@@ -4,16 +4,12 @@ import { shortDayOfWeek, type CalendarEntry } from "@ampm/core";
 import {
   cn,
   focusRingStyles,
-  FunctionMark,
   pagePress,
   pressableRowStyles,
-  Row,
   Stack,
   Text,
   type PageLink,
 } from "@ampm/ui";
-
-import { functionLook } from "@/features/wedding-functions/function-look";
 
 import { dayTitle, entryDetail, entrySpoken, isLate, whenWords } from "./calendar.format";
 
@@ -56,14 +52,9 @@ export function EntryRow({ entry, today, link, isFirst, hasDay = false }: EntryR
         </Text>
       </View>
       <Stack gap={0} className="min-w-0 flex-1">
-        <Row gap={2} align="center">
-          {entry.kind === "function" ? (
-            <FunctionMark of={functionLook({ key: entry.typeKey }).colour} size="sm" />
-          ) : null}
-          <Text variant="subheading" accessibilityRole="none" className="min-w-0 flex-1">
-            {entry.title}
-          </Text>
-        </Row>
+        <Text variant="subheading" accessibilityRole="none" className="min-w-0 flex-1">
+          {entry.title}
+        </Text>
         <Text variant="bodySmall" tone="muted">
           {entryDetail(entry)}
         </Text>

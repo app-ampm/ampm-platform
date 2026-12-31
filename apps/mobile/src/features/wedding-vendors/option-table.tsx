@@ -34,6 +34,7 @@ function VendorCell({ option }: { readonly option: VendorOptionItem }) {
       <VendorCover
         vendor={{ ...option.vendor, primaryCategory: option.category }}
         className="h-13 w-16 shrink-0 rounded-lg"
+        isSmall
       />
       <View className="min-w-0 flex-1 gap-1">
         <Text weight="extrabold" numberOfLines={2}>

@@ -1,6 +1,6 @@
 import { useWeddingDetails } from "@ampm/api-client";
 import { formatDayRange, type WeddingDetailsView } from "@ampm/core";
-import { Card, Link, PhotoPlaceholder, Row, Stack, Text, sceneFor } from "@ampm/ui";
+import { Card, Link, Photo, Row, Stack, Text, placePhoto } from "@ampm/ui";
 
 const REACH: Record<NonNullable<WeddingDetailsView["contactPreference"]>, string> = {
   whatsapp: "WhatsApp",
@@ -41,8 +41,8 @@ export function WeddingSummary({ title, className }: WeddingSummaryProps) {
       <Stack gap={4}>
         {title ? <Text variant="heading">{title}</Text> : null}
         <Row gap={3.5}>
-          <PhotoPlaceholder
-            scene={sceneFor(details.preferredLocations ?? "")}
+          <Photo
+            name={placePhoto(details.preferredLocations ?? "")}
             className="h-16 w-14 rounded md:h-18 md:w-20"
           />
           <Stack gap={1} className="flex-1">

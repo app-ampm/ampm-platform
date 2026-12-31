@@ -5,7 +5,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { StaffDashboard } from "@ampm/core";
 import { Columns, EmptyState, Grid, QueryErrorState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
-import { ArchLinkCard } from "@/components/arch-link-card";
+import { PhotoLinkCard } from "@/components/photo-link-card";
 import { CalendarDoor } from "@/features/calendar/calendar-door";
 import { YoursToday } from "@/features/tasks/yours-today";
 import { LateWeddingsPanel } from "@/features/wedding-late/late-weddings-panel";
@@ -55,7 +55,7 @@ function NothingYet() {
   );
 }
 
-/** The other lists the person looks after, each a way in (Admin-Home's row of arches). */
+/** The other lists the person looks after, each a way in (Admin-Home). */
 function OtherLists({
   cards,
   isNarrow = false,
@@ -69,10 +69,10 @@ function OtherLists({
   const lg = isNarrow || cards.length === 4 ? 2 : 3;
   return (
     <Grid columns={{ base: 1, md: 2, lg }} gap={3.5} testID="dashboard-cards">
-      {cards.map(({ key, scene, title, detail, href }) => (
-        <ArchLinkCard
+      {cards.map(({ key, photo, title, detail, href }) => (
+        <PhotoLinkCard
           key={key}
-          scene={scene}
+          photo={photo}
           title={title}
           detail={detail}
           href={href}

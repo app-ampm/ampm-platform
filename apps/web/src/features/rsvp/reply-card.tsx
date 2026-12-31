@@ -1,38 +1,21 @@
 import { cn, textStyles } from "@ampm/ui/styles";
 
-import { ArchShape } from "./arch-shape";
-import { functionTone } from "./function-toggle";
-import type { Person, Place, RsvpFunction } from "./people";
+import type { Person } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { listed } from "./rsvp-format";
 
-/** A small arch in the function's colour, pale for somebody who doesn't come to it. */
-function MiniArch({ fn, isComing }: { readonly fn: RsvpFunction; readonly isComing: boolean }) {
+/** How many of their functions they come to: "All four", "3 of 4". */
+function Count({ asked, coming }: Pick<Person, "asked" | "coming">) {
+  const { coming: copy } = useRsvpCopy();
+  if (coming === 0) return null;
   return (
-    <ArchShape
-      width={27}
-      height={34}
-      className={cn("h-9 w-7", isComing ? cn(functionTone(fn), "fill-surface") : "fill-track")}
-    />
+    <p className={cn(textStyles({ variant: "bodySmall" }), "ml-auto shrink-0")}>
+      {coming === asked ? copy.all(asked) : copy.some(coming, asked)}
+    </p>
   );
 }
 
-/** An arch for each function, in their order; an empty place where they are not asked. */
-function Arches({ places }: { readonly places: readonly Place[] }) {
-  return (
-    <div aria-hidden className="ml-auto flex shrink-0 gap-1.5">
-      {places.map(({ fn, isComing }) =>
-        isComing === null ? (
-          <span key={fn.id} className="w-7" />
-        ) : (
-          <MiniArch key={fn.id} {...{ fn, isComing }} />
-        ),
-      )}
-    </div>
-  );
-}
-
-/** What somebody answered in words: the arches say it by colour alone. */
+/** What somebody answered, in words. */
 function useAnswerLines({ places, coming, food, needs }: Person): readonly string[] {
   const { check, meals, locale } = useRsvpCopy();
   if (coming === 0) return [check.notComing];
@@ -48,7 +31,7 @@ function useAnswerLines({ places, coming, food, needs }: Person): readonly strin
 
 function PersonLine({ person }: { readonly person: Person }) {
   return (
-    <li className="flex items-center gap-4 border-b border-subtle py-3">
+    <li className="flex items-center gap-4 border-b border-subtle py-3 last:border-b-0">
       <div className="flex min-w-0 flex-col">
         <p className={cn(textStyles({ variant: "subheading" }), "break-words")}>{person.name}</p>
         {useAnswerLines(person).map((line) => (
@@ -60,40 +43,26 @@ function PersonLine({ person }: { readonly person: Person }) {
           </p>
         ))}
       </div>
-      <Arches places={person.places} />
+      <Count {...person} />
     </li>
   );
 }
 
 export interface ReplyCardProps {
   readonly people: readonly Person[];
-  readonly functions: readonly RsvpFunction[];
 }
 
 /**
- * Everybody's answers on one card (Rsvp-6-Review): what they eat, and an arch for each function with its name under
- * them.
+ * Everybody's answers on one card (Rsvp-6-Review): what they eat, and how many functions they come to.
  *
- *   <ReplyCard people={people} functions={household.functions} />
+ *   <ReplyCard people={people} />
  */
-export function ReplyCard({ people, functions }: ReplyCardProps) {
+export function ReplyCard({ people }: ReplyCardProps) {
   return (
-    <div className="rounded-xl bg-surface-elevated px-4 pb-4 pt-1.5 text-left">
+    <div className="rounded-lg bg-surface-elevated px-4 py-1.5 text-left">
       <ul>
         {people.map((person) => (
           <PersonLine key={person.id} person={person} />
-        ))}
-      </ul>
-      <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-2 pt-3">
-        {functions.map((fn) => (
-          <li key={fn.id} className="flex items-center gap-1.5">
-            <ArchShape
-              width={27}
-              height={34}
-              className={cn("h-4 w-3.5 fill-surface", functionTone(fn))}
-            />
-            <span className={textStyles({ variant: "caption", tone: "muted" })}>{fn.name}</span>
-          </li>
         ))}
       </ul>
     </div>

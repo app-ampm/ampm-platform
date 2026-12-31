@@ -111,12 +111,12 @@ describe("pill choices", () => {
 });
 
 describe("checkbox", () => {
-  it("keeps a native checkbox and draws the deep peacock box with a pearl tick when checked", () => {
+  it("keeps a native checkbox and draws the gold box with its tick when checked", () => {
     const html = markupOf(
       <CheckboxField id="consent" label="Send me news" checked onChange={noop} />,
     );
     expect(tagsWith(html, "input", 'type="checkbox"')[0]).toContain('checked=""');
-    expect(html).toContain("bg-highlight-deep");
+    expect(html).toContain("bg-brand");
     expect(html).toContain("<svg");
   });
 

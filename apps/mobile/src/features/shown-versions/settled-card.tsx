@@ -33,7 +33,7 @@ function NextToDecide({ approval }: { readonly approval: ClientApproval | undefi
       className="flex-row items-center gap-3.5 rounded-xl p-3 pr-4"
       testID="settled-next"
     >
-      <RecordPicture record={approval} className="h-16 w-16 shrink-0 rounded-lg" />
+      <RecordPicture record={approval} className="h-16 w-16 shrink-0 rounded-lg" isSmall />
       <View className="min-w-0 flex-1">
         <Text tone="muted" className="text-md">
           Next to decide

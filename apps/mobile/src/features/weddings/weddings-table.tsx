@@ -3,9 +3,9 @@ import { View } from "react-native";
 import type { WeddingProjectSummary } from "@ampm/core";
 import {
   DataTable,
-  PhotoPlaceholder,
+  Photo,
   Row,
-  sceneFor,
+  placePhoto,
   Stack,
   Text,
   type DataTableColumn,
@@ -28,12 +28,12 @@ interface CellProps {
   readonly wedding: WeddingProjectSummary;
 }
 
-/** The place's drawing, whose wedding it is, and when and where. */
+/** The place's photograph, whose wedding it is, and when and where. */
 function WeddingCell({ wedding }: CellProps) {
   return (
     <Row gap={3.5}>
-      <PhotoPlaceholder
-        scene={sceneFor(wedding.destination?.name)}
+      <Photo
+        name={placePhoto(wedding.destination?.name)}
         className="h-11.5 w-14 shrink-0 rounded-lg"
       />
       <View className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export interface WeddingsTableProps {
 }
 
 /**
- * The weddings as a table, from 768 (Admin-Weddings): the place's drawing with whose
+ * The weddings as a table, from 768 (Admin-Weddings): the place's photograph with whose
  * wedding it is, how far off it is, where it stands with any large change still to look at, and who runs it. A
  * row opens the wedding.
  */

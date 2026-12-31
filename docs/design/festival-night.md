@@ -1,4 +1,6 @@
-# Festival Night: the AMPM design system
+# Festival Night: the AMPM design system before Dusk
+
+> **Replaced by [Dusk](dusk.md)** for colour, type, shape, parts and pictures (sections 1 to 6 and 9). What stays in force until step 18 of the rebrand moves it: section 7 (movement), section 8 (behaviour and navigation) and "The team's Home" in section 1. Where those name a colour, an arch, a garland or the moon, read dusk.md instead.
 
 Festival Night is Peacock Night turned up. The four approved colours stay. They now fill whole cards instead of tinting glass, four wedding colours join them, and headlines move to a typeface with some weight.
 

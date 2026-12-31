@@ -89,11 +89,11 @@ describe("the functions of a wedding", () => {
 });
 
 describe("how a function looks", () => {
-  it("has its own colour and drawing, or the one every other kind shares", () => {
+  it("has its own colour and photograph, or the one every other kind shares", () => {
     expect(functionLook(KINDS.ceremony)).toEqual({
       colour: "wedding",
       tone: "wedding",
-      scene: "wedding",
+      photo: "pavilion",
     });
     expect(functionLook(KINDS.brunch)).toMatchObject({ colour: "other", tone: "peacock" });
     expect(functionLook({ key: "cocktails-by-the-pool" })).toEqual(functionLook(KINDS.brunch));

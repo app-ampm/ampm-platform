@@ -6,7 +6,7 @@
  *   tailwind.preset.d.cts     the type of both presets
  *   tokens.css                the CSS variables, for contexts without Tailwind
  *
- * Colours become CSS variables holding RGB channels (`--color-brand: 221 184 97`) and the presets map
+ * Colours become CSS variables holding RGB channels (`--color-brand: 183 154 104`) and the presets map
  * them as `rgb(var(--color-brand) / <alpha-value>)`, so `bg-brand/14` works with any step in
  * opacity.ts. The system's scheme changes nothing: `:root` and `.dark:root` (the selector NativeWind's compiler
  * recognises for class dark mode) hold the same values.
@@ -90,6 +90,9 @@ function webFontFamily(): Record<FamilyName, string[]> {
 
 /** On the site a weight family also sets its weight, since next/font serves one family for all weights. */
 const WEB_WEIGHT_UTILITIES = {
+  ".font-display": { fontWeight: fontWeight.medium },
+  ".font-display-semibold": { fontWeight: fontWeight.semibold },
+  ".font-quote": { fontWeight: fontWeight.medium },
   ".font-sans-medium": { fontWeight: fontWeight.medium },
   ".font-sans-semibold": { fontWeight: fontWeight.semibold },
   ".font-sans-bold": { fontWeight: fontWeight.bold },
@@ -178,7 +181,7 @@ function presetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
     "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
@@ -203,7 +206,7 @@ function webPresetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
     "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",

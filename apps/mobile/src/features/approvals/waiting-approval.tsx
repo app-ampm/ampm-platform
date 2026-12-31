@@ -97,7 +97,7 @@ export function WaitingRow(props: WaitingApprovalProps) {
       className="min-h-20 flex-row items-center gap-3.5 rounded-xl p-3 pr-4"
       testID={`approval-${approval.id}`}
     >
-      <RecordPicture record={approval} className="h-20 w-20 shrink-0 rounded-lg" />
+      <RecordPicture record={approval} className="h-20 w-20 shrink-0 rounded-lg" isSmall />
       <View className="min-w-0 flex-1 gap-1">
         <Text variant="heading" numberOfLines={lines} className="text-xl">
           {approval.title}

@@ -4,20 +4,17 @@ import { Panel } from "@/components/panel";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useHotelDemoSet } from "@ampm/api-client";
 import type { HotelDemoSetHotel } from "@ampm/core";
-import { Artwork, Button, Row, sceneFor, SectionError, Skeleton, Text } from "@ampm/ui";
+import { Photo, Button, Row, placePhoto, SectionError, Skeleton, Text } from "@ampm/ui";
 
 import { demoLimitsText } from "./plan-admin.format";
 
 const TITLE = "What a demo shows";
 
-/** One hotel of the demo: a drawing of its place, the place, the hotel. */
+/** One hotel of the demo: its place's photograph, the place, the hotel. */
 function DemoPlace({ hotel }: { readonly hotel: HotelDemoSetHotel }) {
   return (
     <View role="listitem" className="min-w-28 flex-1">
-      <Artwork
-        name={sceneFor(hotel.destinationName, hotel.hotelId)}
-        className="h-24 w-full rounded"
-      />
+      <Photo name={placePhoto(hotel.destinationName)} className="h-24 w-full rounded" />
       <Text weight="extrabold" className="mt-2">
         {hotel.destinationName}
       </Text>

@@ -1,14 +1,11 @@
 import type { ClientFunction } from "@ampm/core";
-import { ArchImage, Card, Icon, Row, Stack, Text } from "@ampm/ui";
+import { Photo, Card, Icon, Row, Stack, Text } from "@ampm/ui";
 
 import { functionLook } from "@/features/wedding-functions/function-look";
 import { functionStatus, guestWords } from "@/features/wedding-functions/functions.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { familyFunctionHref, functionSpoken, functionWhen } from "./family-function.format";
-
-/** The board's arch (Portal-Home), and the size that keeps four beside each other from 1024. */
-const ARCH = { width: 172, height: 182 } as const;
 
 export interface FamilyFunctionCardProps {
   readonly projectId: string;
@@ -23,7 +20,7 @@ export interface FamilyFunctionCardProps {
  */
 export function FamilyFunctionCard({ projectId, fn }: FamilyFunctionCardProps) {
   const link = usePageLink();
-  const { tone, scene } = functionLook(fn.type);
+  const { tone, photo } = functionLook(fn.type);
   const { label, icon } = functionStatus(fn);
   const guests = fn.guestEstimate === null ? null : guestWords(fn.guestEstimate);
   return (
@@ -34,7 +31,7 @@ export function FamilyFunctionCard({ projectId, fn }: FamilyFunctionCardProps) {
       accessibilityLabel={[functionSpoken(fn), guests].filter(Boolean).join(", ")}
       testID={`family-function-${fn.id}`}
     >
-      <ArchImage scene={scene} edge="pearl" className="self-center" {...ARCH} />
+      <Photo name={photo} className="h-48 w-full rounded" />
       <Stack gap={1}>
         <Text variant="heading" className="text-3xl">
           {fn.name}

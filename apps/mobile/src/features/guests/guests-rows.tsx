@@ -3,7 +3,7 @@ import { Card, ListItem, LongRows, Row, StatusChip } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
 
-import { GuestFunctionsMarks } from "./guest-functions-marks";
+import { GuestFunctions } from "./guest-functions";
 import { guestRowLabel, isPicked, type GuestsListProps } from "./guest-picking";
 import { foodWords, guestName, householdLine, SIDE_WORDS } from "./guests.format";
 import { replyLook } from "./replies.format";
@@ -38,7 +38,7 @@ export function GuestsRows({ guests, linkTo, picking, functions, weddingOf }: Gu
             footer={
               guest.invitedTo ? (
                 <Row gap={2} wrap>
-                  <GuestFunctionsMarks invitedTo={guest.invitedTo} functions={functions} isSmall />
+                  <GuestFunctions invitedTo={guest.invitedTo} functions={functions} isSmall />
                   <StatusChip size="sm" {...replyLook(guest.invitedTo)} />
                 </Row>
               ) : undefined

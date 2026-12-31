@@ -31,12 +31,12 @@ describe("PicturePage", () => {
     expect(screen.getByText("Picture").parent?.props.style).toMatchObject({ paddingTop: 59 });
   });
 
-  it("gives the words a paper sheet, or leaves them on the night", async () => {
+  it("leaves the words on the page, or gives them the ivory sheet", async () => {
     await show();
-    expect(classOf(screen.getByText("Words").parent)).toContain("on-paper");
-    await screen.unmount();
-    await show({ sheet: "night" });
     expect(classOf(screen.getByText("Words").parent)).not.toContain("on-paper");
+    await screen.unmount();
+    await show({ sheet: "ivory" });
+    expect(classOf(screen.getByText("Words").parent)).toContain("on-paper");
   });
 
   it("gives the words the colour of a function (App-Function)", async () => {

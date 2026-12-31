@@ -56,7 +56,7 @@ function CheckboxBox({ checked, invalid, disabled, testID }: BoxProps) {
       className={checkboxBoxStyles({ checked, invalid, disabled })}
       testID={testID ? `${testID}-box` : undefined}
     >
-      {checked ? <Icon name="check" size="sm" tone="onHighlightDeep" /> : null}
+      {checked ? <Icon name="check" size="sm" tone="onBrand" /> : null}
     </View>
   );
 }
@@ -118,7 +118,7 @@ interface ErrorProps {
 function CheckboxError({ id, text, isHidden }: ErrorProps) {
   return (
     <View className="flex-row gap-3">
-      <View className="w-6.5" />
+      <View className="w-5.5" />
       <View className="flex-1">
         <FieldMessage id={id} text={text} isError isHidden={isHidden} />
       </View>

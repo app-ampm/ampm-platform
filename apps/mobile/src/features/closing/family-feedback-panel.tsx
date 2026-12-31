@@ -27,7 +27,7 @@ function Said({ item, isFirst }: SaidProps) {
             {formatDay(sentAt)}
           </Text>
         </Stack>
-        <Rating value={rating} on="paper" />
+        <Rating value={rating} />
       </Row>
       {keepDoing ? <Text>{`“${keepDoing}”`}</Text> : null}
       <Row>

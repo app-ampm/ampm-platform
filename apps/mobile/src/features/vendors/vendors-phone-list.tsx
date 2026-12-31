@@ -74,7 +74,7 @@ function VendorRow({ vendor, work, linkTo, picking, isAboutPapers, isFirst }: Ro
       {picking ? (
         <PickMark isPicked={picking.picked.includes(vendor.id)} />
       ) : (
-        <VendorCover vendor={vendor} className="h-13 w-13 rounded-lg" />
+        <VendorCover vendor={vendor} className="h-13 w-13 rounded-lg" isSmall />
       )}
       <VendorWords vendor={vendor} work={work} isAboutPapers={isAboutPapers} />
     </Pressable>

@@ -24,7 +24,7 @@ export interface SectionHeadingProps {
 }
 
 /**
- * A Rozha One heading, balanced across its lines.
+ * A Cormorant Garamond heading, balanced across its lines.
  *
  *   <SectionHeading as="h1" id="services-heading">What we take off your hands</SectionHeading>
  */

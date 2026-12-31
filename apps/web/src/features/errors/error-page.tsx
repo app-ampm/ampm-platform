@@ -35,7 +35,6 @@ export function ErrorPage(props: ErrorPageProps) {
     <>
       <title>{words.metaTitle}</title>
       <StatusPage
-        scene="hills"
         title={words.title}
         body={words.body}
         actions={

@@ -3,7 +3,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 import {
   ButtonLink,
   ENQUIRY_HREF,
-  PhotoPlaceholder,
+  Photo,
   SectionHeading,
   bandGroundStyles,
 } from "@/components/site";
@@ -50,8 +50,8 @@ export interface ServiceBandProps {
 }
 
 /**
- * One service from edge to edge: its drawing fills one half and its words the other, sides alternating
- * down the page. Below 1024 the drawing leads and the words follow.
+ * One service from edge to edge: its photograph fills one half and its words the other, sides alternating
+ * down the page. Below 1024 the photograph leads and the words follow.
  */
 export function ServiceBand({ service, isPictureLast }: ServiceBandProps) {
   return (
@@ -63,10 +63,11 @@ export function ServiceBand({ service, isPictureLast }: ServiceBandProps) {
       )}
     >
       <div className="relative h-64 md:h-96 lg:h-auto lg:min-h-112 lg:w-1/2">
-        <PhotoPlaceholder
-          scene={service.scene}
+        <Photo
+          name={service.photo}
+          sizes="(min-width: 1024px) 50vw, 100vw"
           // Absolute: the picture fills its half however tall the words beside it grow.
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0"
         />
       </div>
       <ServiceText service={service} />

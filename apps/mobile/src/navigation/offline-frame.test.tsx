@@ -93,19 +93,17 @@ describe("OfflineFrame", () => {
     expect(screen.getByTestId("offline-strip").props.className).toContain("bg-surface");
   });
 
-  // Their menu is paper, as the pill is: with no night below it the two ran together.
-  it.each([
-    { path: "/home", below: ["py-2"] },
-    { path: "/portal", below: ["pt-2", "md:pt-0"] },
-  ])("keeps night round the pill over the team's light pages: $path", async ({ path, below }) => {
+  it.each(["/home", "/portal"])("stands the line on the page's own ground: %s", async (path) => {
     mockPathname = path;
     setAccessToken("signed-in-token");
     queryClient.setQueryData(ME_QUERY_KEY, withTeamLook({ roles: ["SA"] }));
     await open(offlineFetch);
     await setOnline(false);
-    const pill = screen.getByTestId("offline-strip").children.at(-1);
-    if (!pill || typeof pill === "string") throw new Error("The strip holds no pill.");
-    expect(String(pill.props.className).split(" ")).toEqual(expect.arrayContaining(below));
+    const line = screen.getByTestId("offline-strip").children.at(-1);
+    if (!line || typeof line === "string") throw new Error("The strip holds no line.");
+    expect(String(line.props.className).split(" ")).toEqual(
+      expect.arrayContaining(["on-night", "pt-2", "md:pt-0"]),
+    );
     setAccessToken(null);
   });
 

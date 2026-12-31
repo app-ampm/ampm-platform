@@ -4,7 +4,6 @@ import { Stack, Text, type PageLink } from "@ampm/ui";
 import { EnquiryQueueCard } from "./enquiry-queue-card";
 import { EnquiryQueueStates } from "./enquiry-queue-states";
 import type { QueueFilter } from "./queue-filter";
-import { useHotelPlaces } from "./use-hotel-places";
 
 export interface EnquiryQueueListProps extends QueueFilter {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
@@ -27,7 +26,6 @@ export function EnquiryQueueList({
   linkTo,
   testID,
 }: EnquiryQueueListProps) {
-  const placeOf = useHotelPlaces();
   return (
     <Stack gap={2.5} testID={testID}>
       <EnquiryQueueStates enquiries={enquiries} stage={stage} assignee={assignee}>
@@ -37,7 +35,6 @@ export function EnquiryQueueList({
               <EnquiryQueueCard
                 key={enquiry.id}
                 enquiry={enquiry}
-                place={placeOf(enquiry.hotelId)}
                 now={Date.now()}
                 selected={enquiry.id === openId}
                 {...linkTo(enquiry.id)}

@@ -111,7 +111,7 @@ describe("what the family said", () => {
     expect(first).toHaveTextContent(/Rhea Kapoor.*“Showing us every version first”/);
     expect(first).toHaveTextContent(/Not to be quoted/);
     expect(screen.getByTestId(`feedback-${other.id}`)).toHaveTextContent(/May be quoted/);
-    expect(screen.getAllByLabelText("4 out of 5")).toHaveLength(2);
+    expect(screen.getAllByText("4 out of 5")).toHaveLength(2);
   });
 
   it("says where the form is while nobody has told", async () => {

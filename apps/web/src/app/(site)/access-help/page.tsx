@@ -8,9 +8,9 @@ import { ContactChannelList } from "@/components/contact/contact-channel-list";
 import { reachableChannels } from "@/components/contact/contact-channels";
 import { CONTACT_HEADING_ID } from "@/components/contact/contact-ids";
 import {
-  Artwork,
   CLIENT_SIGN_IN_URL,
   DEMO_HREF,
+  Photo,
   SectionHeading,
   textLinkStyles,
 } from "@/components/site";
@@ -55,17 +55,18 @@ function AccessHelpFooter() {
   );
 }
 
-/**
- * The other half of the page at a desk: the palace under its stars, as the sign-in screens have it. The
- * form beside it can be taller than the window, so the palace keeps to the window's foot until the page's
- * own end comes up; else it would open on an empty sky.
- */
-function PalacePicture() {
+/** The other half of the page at a desk: the lake at dusk, as the sign-in screens have it. */
+function LakePicture() {
   return (
-    <div className="on-night relative hidden w-1/2 flex-col justify-end overflow-clip bg-surface-elevated lg:flex">
-      {/* Absolute: the stars lie behind, from the top of the picture. */}
-      <Artwork name="sky-wide" className="absolute inset-x-0 top-0 h-auto w-full" />
-      <Artwork name="wide-front" className="sticky bottom-0 h-auto w-full" />
+    <div className="on-night relative hidden w-1/2 overflow-clip bg-surface lg:block">
+      {/* Absolute: the photograph fills the half, however long the form beside it is. */}
+      <Photo
+        name="lake"
+        frame={{ left: 70, top: 46 }}
+        fade="brand"
+        sizes="50vw"
+        className="absolute inset-0"
+      />
     </div>
   );
 }
@@ -80,8 +81,10 @@ export default function AccessHelpPage() {
     <AccessHelpForm
       intro={<AccessHelpIntro />}
       footer={<AccessHelpFooter />}
-      picture={<PalacePicture />}
-      receivedArt={<Artwork name="peacock" lazy={false} className="h-auto w-full" />}
+      picture={<LakePicture />}
+      receivedArt={
+        <Photo name="pavilion2" lazy={false} className="h-64 w-full rounded md:h-96 lg:h-112" />
+      }
     />
   );
 }

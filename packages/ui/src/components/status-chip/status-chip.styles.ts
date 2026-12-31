@@ -1,16 +1,15 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * StatusChip's treatments (docs/design/festival-night.md §6): solid pills that read the same on night,
- * on paper and on a colour. The word carries the meaning and an icon stands beside it, so a chip is
- * never colour alone.
+ * StatusChip's treatments (docs/design/dusk.md §5): small, nearly square labels that read the same on obsidian and
+ * on ivory. The word carries the meaning and an icon stands beside it, so a label is never colour alone.
  *
- *   success  deep peacock, pearl text   settled, verified, done     Holds 420, Checked 2 Nov
- *   warning  pale gold, midnight text   waiting on someone else     Asked hotel
- *   danger   gold, midnight text        needs you, late, blocked    26 h late, 2 blocked
- *   neutral  pearl shade, midnight      old, closed                 Old rate, 14 Jun
- *   info     one step in, plain text    a plain fact                Saved
- *   brand    the same, for a highlight  5-star
+ *   danger   gold, obsidian text      someone must act now          Needs approval, 2 blocked
+ *   warning  brown, ivory text        waiting on someone else       Waiting on hotel
+ *   success  a line, a gold tick      finished or confirmed         Verified 28 Nov
+ *   neutral  a quiet fill, grey text  old, closed                   Old rate, 14 Jun
+ *   info     a faint line             a plain fact                  Indicative
+ *   brand    the same                 5-star
  *
  * The website (plain DOM) reuses the recipes, which is why the base carries `flex`:
  *
@@ -19,21 +18,24 @@ import { variants, type VariantProps } from "../../lib/variants";
  *     <span className={chipTextStyles({ tone: "success" })}>Checked 2 Nov</span>
  *   </span>
  */
-export const chipStyles = variants("flex flex-row items-center gap-1.5 self-start rounded-full", {
-  variants: {
-    tone: {
-      success: "bg-highlight-deep",
-      warning: "bg-waiting",
-      danger: "bg-brand",
-      neutral: "bg-quiet",
-      info: "bg-surface-inset",
-      brand: "bg-surface-inset",
+export const chipStyles = variants(
+  "flex flex-row items-center gap-1.5 self-start rounded-xs border border-transparent",
+  {
+    variants: {
+      tone: {
+        success: "border-strong bg-surface-elevated",
+        warning: "bg-waiting",
+        danger: "bg-brand",
+        neutral: "bg-quiet",
+        info: "border-subtle bg-surface-elevated",
+        brand: "border-subtle bg-surface-elevated",
+      },
+      // 28 tall (32 in a card at a desk); `sm` is 24, for a dense table row.
+      size: { sm: "min-h-6 px-2.5 py-0.5", md: "min-h-7 px-2.5 py-1" },
     },
-    // 28 tall (32 in a card at a desk); `sm` is 24, for a dense table row.
-    size: { sm: "min-h-6 px-2.5 py-0.5", md: "min-h-7 px-3 py-1" },
+    defaultVariants: { tone: "neutral", size: "md" },
   },
-  defaultVariants: { tone: "neutral", size: "md" },
-});
+);
 
 export type ChipStyleProps = VariantProps<typeof chipStyles>;
 export type StatusTone = NonNullable<ChipStyleProps["tone"]>;
@@ -41,16 +43,22 @@ export type ChipSize = NonNullable<ChipStyleProps["size"]>;
 
 /** Each treatment's ink, for the label and the icon beside it. */
 export const chipInk = {
-  success: "text-highlight-deep-ink",
+  success: "text-primary",
   warning: "text-waiting-ink",
   danger: "text-brand-ink",
   neutral: "text-quiet-ink",
-  info: "text-primary",
-  brand: "text-primary",
+  info: "text-muted",
+  brand: "text-muted",
 } as const satisfies Record<StatusTone, string>;
 
-/** The label: Manrope 700 at 13 in the treatment's ink. */
-export const chipTextStyles = variants("font-sans-bold text-xs web:font-bold lg:text-xs", {
+/** The icon beside the label: a tick is gold, any other is the label's ink. */
+export const chipIconInk = { ...chipInk, success: "text-accent" } as const satisfies Record<
+  StatusTone,
+  string
+>;
+
+/** The label: Manrope 600 at 13 in the treatment's ink. */
+export const chipTextStyles = variants("font-sans-semibold text-xs web:font-semibold lg:text-xs", {
   variants: { tone: chipInk },
   defaultVariants: { tone: "neutral" },
 });

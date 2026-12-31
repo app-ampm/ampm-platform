@@ -80,7 +80,7 @@ const MORNING = 4;
 const NOON = 12;
 const EVENING = 16;
 const NIGHT = 20;
-/** Keeps "बजे" on the line of its number: a phone's arches break a time in two. */
+/** Keeps "बजे" on the line of its number: a phone's tiles break a time in two. */
 const NBSP = "\u00a0";
 
 /** The part of the day an hour falls in, which Hindi says in place of am and pm. */

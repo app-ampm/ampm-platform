@@ -4,7 +4,6 @@ import {
   vendorDaysAnswer,
   vendorLine,
   vendorRowSummary,
-  vendorScene,
   vendorsTitle,
 } from "./vendors.format";
 import { copperListed, framesListed, framesUnrated } from "./vendors.test-utils";
@@ -45,16 +44,5 @@ describe("the vendors' words", () => {
     expect(heardLine({ verifiedAt: HEARD, verifiedBy: { name: "Asha Verma" } })).toBe(
       "Heard 2 Nov 2026, by Asha Verma",
     );
-  });
-
-  it.each([
-    ["Photography", "photo"],
-    ["Catering", "thali"],
-    ["Sound and light", "sangeet"],
-    ["Décor", "wedding"],
-    ["Transport", "hills"],
-    ["Other", "haveli"],
-  ])("draws %s until there is a picture", (category, scene) => {
-    expect(vendorScene(category)).toBe(scene);
   });
 });

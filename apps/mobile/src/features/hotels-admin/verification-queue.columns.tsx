@@ -19,9 +19,7 @@ const HOTEL: Column = {
   header: "Hotel",
   width: 215,
   grow: true,
-  render: (item) => (
-    <HotelNameCell hotelId={item.hotelId} name={item.hotelName} place={item.destinationName} />
-  ),
+  render: (item) => <HotelNameCell name={item.hotelName} place={item.destinationName} />,
 };
 
 const GROUP: Column = {

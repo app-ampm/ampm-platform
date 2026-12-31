@@ -13,7 +13,7 @@ export interface VendorPhotoProps {
   readonly className: string;
 }
 
-/** A vendor's first picture, or the drawing for what it does, with AMPM's pick marked on it (Portal-Vendor). */
+/** A vendor's first picture, or a panel with its name, with AMPM's pick marked on it (Portal-Vendor). */
 export function VendorPhoto({ option, showsPick = false, className }: VendorPhotoProps) {
   const { vendor, category, isPick } = option;
   return (

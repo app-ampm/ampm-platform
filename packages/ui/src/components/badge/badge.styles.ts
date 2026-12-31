@@ -17,7 +17,7 @@ export const badgeStyles = variants(
   {
     variants: {
       size: { sm: "min-h-5 min-w-5 px-1.5", md: "min-h-6 min-w-6.5 px-2" },
-      tone: { brand: "bg-brand", active: "bg-surface", highlight: "bg-highlight" },
+      tone: { brand: "bg-highlight", active: "bg-highlight", highlight: "bg-highlight" },
     },
     defaultVariants: { tone: "brand", size: "sm" },
   },
@@ -27,13 +27,17 @@ export type BadgeStyleProps = VariantProps<typeof badgeStyles>;
 export type BadgeSize = NonNullable<BadgeStyleProps["size"]>;
 export type BadgeTone = NonNullable<BadgeStyleProps["tone"]>;
 
-/** The figures: Manrope 800, 12 on a tab and 14 in the menu, tabular. */
+/** The figures: Manrope 600, 12 on a tab and 14 in the menu, tabular. */
 export const badgeLabelStyles = variants(
-  "text-center font-sans-extrabold tabular-nums web:font-extrabold",
+  "text-center font-sans-semibold tabular-nums web:font-semibold",
   {
     variants: {
-      size: { sm: "text-2xs lg:text-2xs", md: "text-sm lg:text-sm" },
-      tone: { brand: "text-brand-ink", active: "text-accent", highlight: "text-highlight-ink" },
+      size: { sm: "text-2xs lg:text-2xs", md: "text-xs lg:text-xs" },
+      tone: {
+        brand: "text-highlight-ink",
+        active: "text-highlight-ink",
+        highlight: "text-highlight-ink",
+      },
     },
     defaultVariants: { tone: "brand", size: "sm" },
   },

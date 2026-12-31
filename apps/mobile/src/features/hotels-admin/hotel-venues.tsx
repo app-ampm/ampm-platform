@@ -20,8 +20,6 @@ import { VenueEditSheet } from "./venue-edit-sheet";
 
 export interface HotelVenuesProps {
   readonly hotelId: string;
-  /** Where the hotel is, which picks each venue's drawing. */
-  readonly place: string;
   readonly venues: readonly VenueView[];
   /** The rate lines clients see, for the lowest price of each venue; undefined while they load. */
   readonly clientItems: readonly RateItemView[] | undefined;
@@ -43,7 +41,7 @@ const SIZE: DataTableColumn<VenueView> = {
  * what the venue is, under its name.
  */
 function venueColumns(
-  { place, clientItems }: HotelVenuesProps,
+  { clientItems }: HotelVenuesProps,
   rows: ManagedRows<VenueView>,
   can: HotelRowPermissions,
   hasSizeColumn: boolean,
@@ -56,9 +54,7 @@ function venueColumns(
       grow: true,
       render: (venue) => (
         <HotelNameCell
-          hotelId={venue.id}
           name={venue.name}
-          place={place}
           detail={
             hasSizeColumn
               ? venueDetail(venue)
@@ -108,7 +104,7 @@ function venueColumns(
  * lowest price clients see. A venue is retired, not deleted (D-200): past records keep it, and the server
  * refuses while a live rate card prices it.
  *
- *   <HotelVenues hotelId={id} place="Udaipur" venues={hotel.venues} clientItems={items} />
+ *   <HotelVenues hotelId={id} venues={hotel.venues} clientItems={items} />
  */
 export function HotelVenues(props: HotelVenuesProps) {
   const { hotelId, venues } = props;

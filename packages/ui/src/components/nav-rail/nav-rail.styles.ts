@@ -2,7 +2,7 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
 
 /** `card` beside night pages; `surface`, midnight itself, beside the team's light ones. */
-const RAIL_TONE = { card: "bg-surface-elevated", surface: "bg-surface" } as const;
+const RAIL_TONE = { card: "border-r border-subtle bg-surface", surface: "bg-surface" } as const;
 
 /**
  * The admin workspace's menu (docs/design/festival-night.md §5): a night card 268 wide from the top of
@@ -45,7 +45,7 @@ export const navRailDividerStyles = variants("my-3 h-px bg-surface-inset", {
 
 const PRESSED = "web:transition-colors web:duration-base web:motion-reduce:transition-none";
 const ROW = [
-  "flex flex-row items-center rounded-full border border-transparent",
+  "flex flex-row items-center rounded border border-transparent",
   PRESSED,
   focusRingStyles,
 ].join(" ");
@@ -64,7 +64,7 @@ export const navRailItemStyles = variants(ROW, {
     },
   },
   compoundVariants: [
-    { collapsed: false, active: true, className: "bg-highlight" },
+    { collapsed: false, active: true, className: "bg-surface-inset" },
     {
       collapsed: false,
       active: false,
@@ -74,13 +74,13 @@ export const navRailItemStyles = variants(ROW, {
   defaultVariants: { active: false, collapsed: false },
 });
 
-/** The 52 by 32 pill behind a folded area's icon: peacock on the open one, as on a phone's tab. */
+/** The 52 by 32 pill behind a folded area's icon: one step in on the open one, as on a phone's tab. */
 export const navRailCollapsedPillStyles = variants(
-  ["relative flex h-8 w-13 items-center justify-center rounded-full", PRESSED],
+  ["relative flex h-8 w-13 items-center justify-center rounded", PRESSED],
   {
     variants: {
       active: {
-        true: "bg-highlight",
+        true: "bg-surface-inset",
         false: "group-active:bg-surface-inset web:group-hover:bg-surface-inset",
       },
     },

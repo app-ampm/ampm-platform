@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import type { FunctionColour } from "../function-mark/function-mark.styles";
+import type { FunctionColour } from "../function-bar/function-bar.styles";
 import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
@@ -26,7 +26,7 @@ import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles"
 export const filterChipStyles = variants(
   [
     "flex min-w-touch flex-row items-center justify-center gap-1.5 self-start",
-    "rounded-full border-1.5 border-transparent",
+    "rounded-full border-1.5 border-strong",
     "web:transition-colors web:duration-base web:motion-reduce:transition-none",
   ],
   {
@@ -35,13 +35,11 @@ export const filterChipStyles = variants(
         view: "min-h-touch gap-2 px-4 py-2 md:min-h-12 md:px-5",
         filter: "min-h-9 px-3 py-1 md:min-h-touch md:px-4.5",
       },
-      selected: { true: "", false: "bg-track" },
-      disabled: { true: "border-2 border-dashed border-field-edge bg-transparent", false: "" },
+      selected: { true: "border-brand bg-highlight", false: "bg-transparent" },
+      disabled: { true: "border-subtle bg-transparent", false: "" },
       nested: { true: groupFocusRingStyles, false: focusRingStyles },
     },
     compoundVariants: [
-      { kind: "view", selected: true, disabled: false, className: "bg-primary" },
-      { kind: "filter", selected: true, disabled: false, className: "bg-highlight" },
       {
         selected: false,
         disabled: false,
@@ -75,19 +73,16 @@ export const filterChipTargetStyles = variants("group flex self-start web:outlin
 });
 
 /** The label: Manrope 700 in the ink of the fill it sits on; muted when disabled. */
-export const filterChipLabelStyles = variants("font-sans-bold web:font-bold", {
+export const filterChipLabelStyles = variants("font-sans-semibold web:font-semibold", {
   variants: {
     kind: {
-      view: "text-md md:text-base lg:text-base",
-      filter: "text-sm md:text-base lg:text-base",
+      view: "text-sm lg:text-sm",
+      filter: "text-sm lg:text-sm",
     },
     selected: { true: "", false: "text-primary" },
     disabled: { true: "text-muted", false: "" },
   },
-  compoundVariants: [
-    { kind: "view", selected: true, disabled: false, className: "text-surface" },
-    { kind: "filter", selected: true, disabled: false, className: "text-highlight-ink" },
-  ],
+  compoundVariants: [{ selected: true, disabled: false, className: "text-highlight-ink" }],
   defaultVariants: { kind: "view", selected: false, disabled: false },
 });
 
@@ -95,15 +90,12 @@ export const filterChipLabelStyles = variants("font-sans-bold web:font-bold", {
 export const filterChipCountStyles = variants("font-sans-semibold tabular-nums web:font-semibold", {
   variants: {
     kind: {
-      view: "text-md md:text-base lg:text-base",
-      filter: "text-sm md:text-base lg:text-base",
+      view: "text-sm lg:text-sm",
+      filter: "text-sm lg:text-sm",
     },
     selected: { true: "", false: "text-muted" },
   },
-  compoundVariants: [
-    { kind: "view", selected: true, className: "text-surface/75" },
-    { kind: "filter", selected: true, className: "text-highlight-ink" },
-  ],
+  compoundVariants: [{ selected: true, className: "text-highlight-ink" }],
   defaultVariants: { kind: "view", selected: false },
 });
 
@@ -124,7 +116,7 @@ export const functionChipStyles = variants("min-h-touch px-4 md:min-h-12.5 md:px
     { of: "haldi", selected: true, className: "bg-function-haldi" },
     { of: "sangeet", selected: true, className: "bg-function-sangeet" },
     { of: "wedding", selected: true, className: "bg-function-wedding" },
-    { of: "other", selected: true, className: "bg-highlight-deep" },
+    { of: "other", selected: true, className: "bg-highlight" },
   ],
 });
 
@@ -134,5 +126,5 @@ export const functionChipInk = {
   haldi: "text-function-haldi-ink",
   sangeet: "text-function-sangeet-ink",
   wedding: "text-function-wedding-ink",
-  other: "text-highlight-deep-ink",
+  other: "text-highlight-ink",
 } as const satisfies Record<FunctionColour, string>;

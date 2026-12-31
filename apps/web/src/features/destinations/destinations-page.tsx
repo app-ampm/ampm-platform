@@ -32,7 +32,8 @@ export function DestinationsPage({ destinations }: DestinationsPageProps) {
         headingId={DESTINATIONS_HEADING_ID}
         title={DESTINATIONS_COPY.title}
         lead={leadOf(destinations)}
-        scene="lake"
+        photo="tree"
+        frame={{ left: 50, top: 55 }}
       >
         <ButtonLink href={ENQUIRY_HREF} size="xl" className="self-stretch md:self-start">
           {DESTINATIONS_COPY.enquire}
@@ -44,7 +45,11 @@ export function DestinationsPage({ destinations }: DestinationsPageProps) {
           regions={regionsOf(destinations)}
         />
       ) : null}
-      <ClosingBand headingId={DESTINATIONS_CTA_HEADING_ID} />
+      <ClosingBand
+        headingId={DESTINATIONS_CTA_HEADING_ID}
+        photo="hero"
+        frame={{ left: 40, top: 50 }}
+      />
     </>
   );
 }

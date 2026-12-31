@@ -1,7 +1,7 @@
 /*
  * @ampm/ui: universal components and UI-only hooks on React Native primitives, react-native-web
  * and NativeWind, styled with @ampm/tokens classes only (.claude/rules/ui.md). The components are the
- * Festival Night kit (docs/design/festival-night.md §5); the website takes the same class recipes,
+ * Dusk kit (docs/design/dusk.md §4); the website takes the same class recipes,
  * without React Native, from `@ampm/ui/styles`.
  */
 
@@ -22,11 +22,11 @@ export { AnimatedView } from "./lib/animated-view";
 export { CAN_PICK_FILES, pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
-export { archPath, garland } from "./lib/shapes";
 export { functionLook } from "./lib/function-look";
 export type { FunctionLook } from "./lib/function-look";
-export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
-export type { PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
+export { PHOTO_FRAMES, PHOTO_NAMES, placePhoto } from "./lib/photos";
+export type { PhotoFrame, PhotoName } from "./lib/photos";
+export type { PhotoFadeName } from "./lib/photo-fades";
 export { shareText } from "./lib/share-text";
 
 export { ThemeProvider, useTheme } from "./theme/theme-provider";
@@ -80,7 +80,6 @@ export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
 export * from "./components/rating";
-export * from "./components/garland";
 export * from "./components/stepper";
 
 // Surfaces and content.
@@ -93,12 +92,10 @@ export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";
 export * from "./components/money-text";
-export * from "./components/artwork";
-export * from "./components/photo-placeholder";
-export * from "./components/arch-image";
+export * from "./components/photo";
 export * from "./components/fact-list";
 export * from "./components/food-mark";
-export * from "./components/function-mark";
+export * from "./components/function-bar";
 export * from "./components/image";
 export * from "./components/pinned-picture";
 export * from "./components/picture-viewer";

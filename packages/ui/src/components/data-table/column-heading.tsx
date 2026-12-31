@@ -6,7 +6,7 @@ import { Text } from "../text";
 
 export interface ColumnHeadingProps {
   readonly header: string;
-  /** AMPM's own figures: the closed eye stands before the name, and is said with it. */
+  /** AMPM's own figures: a lock stands before the name, and is said with it. */
   readonly internal?: boolean | undefined;
   readonly className?: string | undefined;
 }
@@ -22,7 +22,7 @@ export function ColumnHeading({ header, internal = false, className }: ColumnHea
   }
   return (
     <Row gap={1.5} className={cn(className)}>
-      <Icon name="eye-off" tone="inherit" size="sm" className="text-internal-ink" />
+      <Icon name="lock" tone="inherit" size="sm" className="text-internal-ink" />
       <Text
         variant="eyebrow"
         tone="inherit"

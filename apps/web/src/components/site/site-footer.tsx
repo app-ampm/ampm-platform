@@ -4,7 +4,6 @@ import { cn, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
 
 import { reachableChannels } from "@/components/contact/contact-channels";
 
-import { Artwork } from "./artwork";
 import { SITE_COPY } from "./site-copy";
 import {
   CLIENT_SIGN_IN_URL,
@@ -123,14 +122,12 @@ function PhoneFooter() {
 }
 
 /**
- * The site's footer, the same on every page: a marigold garland from edge to edge, then AMPM, the pages,
- * the ways to reach AMPM, client sign-in and the small print, all on the page's own midnight.
+ * The site's footer, the same on every page: AMPM, the pages, the ways to reach
+ * AMPM, client sign-in and the small print, on the page's own ground under a hairline.
  */
 export function SiteFooter() {
   return (
-    <footer>
-      <Artwork name="toran" className="h-16.5 w-full md:hidden" />
-      <Artwork name="toran-wide" className="hidden h-18 w-full md:block" />
+    <footer className="border-t border-subtle">
       <div className={siteGutterStyles}>
         <div className={cn(siteColumnStyles, "gap-6 pb-11 pt-6.5 md:gap-12 md:pb-12 md:pt-10")}>
           <DeskFooter />

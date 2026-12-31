@@ -10,7 +10,7 @@ import { StepHeading } from "@/components/form/step-heading";
 import { ButtonLink } from "@/components/site/button-link";
 import { leaveTo } from "@/lib/leave-to";
 
-import { DayArches } from "./day-arches";
+import { DayTiles } from "./day-tiles";
 import { HouseholdGate, type HouseholdPageProps } from "./household-gate";
 import { IdentityPart } from "./identity-part";
 import { LineList } from "./line-list";
@@ -99,7 +99,7 @@ function Sent({ household, sessionToken }: HouseholdPageProps) {
   const going = new Set(functionsOf(comers).map(({ id }) => id));
   const { city } = household.wedding;
   return (
-    <PictureSheet city={city} picture={isComing ? "peacock" : undefined} headingId="rsvp-done">
+    <PictureSheet city={city} picture={isComing ? "pavilion2" : undefined} headingId="rsvp-done">
       <StepHeading id="rsvp-done" title={isComing ? done.title(city) : done.nobodyTitle} />
       <p className={cn(textStyles({ tone: "body", align: "center" }))}>
         {isComing ? done.onTheList(comers.length, people.length) : done.nobody}
@@ -107,7 +107,7 @@ function Sent({ household, sessionToken }: HouseholdPageProps) {
       {hasAnswers(draft) ? <NoticeCard notice={{ message: done.notSent }} /> : null}
       {isComing ? (
         <>
-          <DayArches functions={household.functions.filter(({ id }) => going.has(id))} />
+          <DayTiles functions={household.functions.filter(({ id }) => going.has(id))} />
           <DayFiles sessionToken={sessionToken} />
         </>
       ) : null}
@@ -118,7 +118,7 @@ function Sent({ household, sessionToken }: HouseholdPageProps) {
         <h2 id="rsvp-sent-reply" className={textStyles({ variant: "subheading" })}>
           {done.reply}
         </h2>
-        <ReplyCard people={people} functions={household.functions} />
+        <ReplyCard people={people} />
       </section>
     </PictureSheet>
   );

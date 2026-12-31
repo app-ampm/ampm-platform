@@ -30,7 +30,7 @@ function regionAround(text: string, { prop, value }: Region) {
 }
 
 describe("state views", () => {
-  it("draws the state on a paper card, from the left, under a large icon", async () => {
+  it("draws the state on a panel, from the left, under a large icon", async () => {
     await renderWithProviders(
       <StateView
         icon="lock"
@@ -41,7 +41,7 @@ describe("state views", () => {
     );
     const panel = classes(screen.getByTestId("state").props.className);
     expect(panel).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface", "p-6", "items-start", "gap-3"]),
+      expect.arrayContaining(["on-night", "bg-surface-elevated", "p-6", "items-start", "gap-3"]),
     );
     expect(
       screen.getByRole("header", { name: "Finance isn't part of your role" }),
@@ -49,13 +49,14 @@ describe("state views", () => {
     expect(screen.getByText("Ask a Super Admin.")).toBeOnTheScreen();
   });
 
-  it("pictures an empty list in the arch: one for nothing yet, one for no match", async () => {
-    await renderWithProviders(<EmptyState title="No requests yet" />);
-    expect(screen.getByTestId("artwork-invite", HIDDEN)).toBeOnTheScreen();
-    await renderWithProviders(<EmptyState reason="noMatch" title="No hotels like that" />);
-    expect(screen.getByTestId("artwork-dunes", HIDDEN)).toBeOnTheScreen();
-    await renderWithProviders(<EmptyState icon="lock" title="Not part of your role" />);
-    expect(screen.queryByTestId(/^artwork-/, HIDDEN)).toBeNull();
+  it("marks an empty list with a small gold icon: one for nothing yet, one for no match", async () => {
+    const { rerender } = await renderWithProviders(<EmptyState title="No requests yet" />);
+    expect(screen.getByTestId("state-icon-inbox", HIDDEN)).toBeOnTheScreen();
+    await rerender(<EmptyState reason="noMatch" title="No hotels like that" />);
+    expect(screen.getByTestId("state-icon-filter", HIDDEN)).toBeOnTheScreen();
+    await rerender(<EmptyState icon="lock" title="Finance isn't part of your role" />);
+    expect(screen.getByTestId("state-icon-lock", HIDDEN)).toBeOnTheScreen();
+    expect(screen.queryByTestId("state-icon-inbox", HIDDEN)).toBeNull();
   });
 
   it("offers a second, quieter way forward beside the first", async () => {
@@ -74,10 +75,10 @@ describe("state views", () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it("takes the card it is told: paper by default, flat inside another card, or night", async () => {
+  it("takes the card it is told: a panel by default, flat inside another card", async () => {
     const card = () => classes(screen.getByTestId("state").props.className);
     await renderWithProviders(<StateView icon="inbox" title="Nothing yet" testID="state" />);
-    expect(card()).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    expect(card()).toEqual(expect.arrayContaining(["on-night", "bg-surface-elevated"]));
     await renderWithProviders(
       <StateView icon="inbox" title="Nothing yet" tone="flat" testID="state" />,
     );

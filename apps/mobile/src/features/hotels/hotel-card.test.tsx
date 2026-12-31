@@ -31,6 +31,9 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+/** The panel only repeats the name beside it, so a screen reader skips it. */
+const HIDDEN = { includeHiddenElements: true } as const;
+
 describe("HotelCardBody: a hotel's picture and words (B11)", () => {
   it("says where and how big it is, what it costs, how many it holds and when that was checked", async () => {
     await renderWithProviders(<HotelCardBody hotel={hotelFixture()} guests={null} />);
@@ -65,15 +68,15 @@ describe("HotelCardBody: a hotel's picture and words (B11)", () => {
     expect(screen.getByText("Holds 900, too small for 1,000")).toBeOnTheScreen();
   });
 
-  it("shows the hotel's cover when it has one, else its place's drawing", async () => {
+  it("shows the hotel's cover when it has one, else a plain panel with its name", async () => {
     await renderWithProviders(<HotelCardBody hotel={hotelFixture()} guests={null} />);
-    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByTestId("photo-panel", HIDDEN)).toHaveTextContent("The Lake Pavilion");
     await screen.unmount();
     // The cover is a signed link the API minted, so it resolves against the API's address.
     const withCover = hotelFixture({ coverUrl: COVER_URL });
     await renderWithApi(<HotelCardBody hotel={withCover} guests={null} />, pendingFetch);
     expect(screen.getByLabelText("Photo of The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
+    expect(screen.queryByTestId("photo-panel", HIDDEN)).toBeNull();
   });
 });
 

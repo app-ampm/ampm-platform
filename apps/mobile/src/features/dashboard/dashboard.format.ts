@@ -1,7 +1,7 @@
 import type { Href } from "expo-router";
 
 import { capitalised, countWord, type ConversationView, type StaffDashboard } from "@ampm/core";
-import type { SceneName } from "@ampm/ui";
+import type { PhotoName } from "@ampm/ui";
 
 import { isOverdue, waitingMinutes } from "../chat-console/console.format";
 
@@ -75,7 +75,7 @@ export interface DashboardCard {
   /** The button's words when this is the card that needs someone now. */
   readonly action: string;
   readonly href: Href;
-  readonly scene: SceneName;
+  readonly photo: PhotoName;
 }
 
 /** "Four enquiries", "One enquiry", "No enquiries". */
@@ -94,7 +94,7 @@ function leadsCard(leads: NonNullable<StaffDashboard["leads"]>): DashboardCard {
         : `${capitalised(countWord(leads.newThisWeek))} came in this week`,
     action: "Read them",
     href: "/leads",
-    scene: "haveli",
+    photo: "arches2",
   };
 }
 
@@ -112,7 +112,7 @@ function enquiriesCard(enquiries: NonNullable<StaffDashboard["enquiries"]>): Das
         : "No hotel’s reply to read",
     action: waiting === 1 ? "Answer it" : "Answer them",
     href: "/enquiries?stage=waiting",
-    scene: "garden",
+    photo: "tree2",
   };
 }
 
@@ -127,7 +127,7 @@ function chatCard(chats: ChatSummary): DashboardCard {
     detail: late === 1 ? "Nobody has taken it yet" : "Nobody has taken them yet",
     action: late === 1 ? "Answer it" : "Answer them",
     href: "/chat",
-    scene: "garden",
+    photo: "tree2",
   };
 }
 
@@ -141,7 +141,7 @@ function requestsCard(count: number): DashboardCard {
       : "Families asked these about their weddings",
     action: isOne ? "Read it" : "Read them",
     href: "/weddings/requests",
-    scene: "wedding",
+    photo: "pavilion",
   };
 }
 
@@ -158,7 +158,7 @@ function subscriptionsCard(
     detail: `Within ${countWord(noticeDays)} ${noticeDays === 1 ? "day" : "days"}`,
     action: "See them",
     href: "/finance?tab=expiring",
-    scene: "wedding",
+    photo: "pavilion",
   };
 }
 
@@ -171,7 +171,7 @@ function hotelsCard(hotels: NonNullable<StaffDashboard["hotels"]>): DashboardCar
       detail: `All checked in the last ${maxAgeDays} days`,
       action: "See the hotels",
       href: "/hotels-admin",
-      scene: "aravalli",
+      photo: "lake",
     };
   }
   return {
@@ -180,7 +180,7 @@ function hotelsCard(hotels: NonNullable<StaffDashboard["hotels"]>): DashboardCar
     detail: `Last checked more than ${maxAgeDays} days ago`,
     action: "Check them",
     href: "/hotels-admin?freshness=stale",
-    scene: "aravalli",
+    photo: "lake",
   };
 }
 

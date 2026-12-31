@@ -1,6 +1,6 @@
 import type { RsvpWedding } from "@ampm/core";
 
-/* The guest pages' addresses and their places on the garland (GR-01 to GR-07). */
+/* The guest pages' addresses and their places among the steps (GR-01 to GR-07). */
 
 export const RSVP_ROUTES = {
   welcome: "/rsvp",
@@ -23,7 +23,7 @@ export const hasTravelStep = (wedding: Pick<RsvpWedding, "asksTravel" | "asksRoo
   wedding.asksTravel || wedding.asksRooms;
 
 /**
- * A page's place on the garland, from the welcome to the thank you.
+ * A page's place among the steps, from the welcome to the thank you.
  *
  * @example
  * stepPlace("check", wedding); // { step: 6, of: 7 }, or { step: 5, of: 6 } where it asks nothing of the journey

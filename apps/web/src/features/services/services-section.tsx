@@ -1,4 +1,4 @@
-import { Band, SectionHeading } from "@/components/site";
+import { PhotoOpening, SectionHeading } from "@/components/site";
 
 import { ServiceBand } from "./service-band";
 import { SERVICES } from "./services-content";
@@ -11,11 +11,16 @@ import { SERVICES_HEADING_ID } from "./services-ids";
 export function ServicesSection() {
   return (
     <>
-      <Band labelledBy={SERVICES_HEADING_ID} className="pt-5 md:pt-12 xl:pb-20 xl:pt-12">
-        <SectionHeading as="h1" id={SERVICES_HEADING_ID} className="max-w-5xl">
-          What we take off your hands
-        </SectionHeading>
-      </Band>
+      <PhotoOpening
+        photo="hero"
+        frame={{ left: 60, top: 50 }}
+        headingId={SERVICES_HEADING_ID}
+        heading={
+          <SectionHeading as="h1" id={SERVICES_HEADING_ID} className="max-w-3xl">
+            What we take off your hands
+          </SectionHeading>
+        }
+      />
       <ul aria-labelledby={SERVICES_HEADING_ID} className="flex flex-col">
         {SERVICES.map((service, index) => (
           <ServiceBand key={service.title} service={service} isPictureLast={index % 2 === 1} />

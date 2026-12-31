@@ -17,7 +17,7 @@ export function AboutPage() {
         <PrinciplesList />
         <TeamSection />
       </Band>
-      <ClosingBand headingId={ABOUT_CTA_HEADING_ID} />
+      <ClosingBand headingId={ABOUT_CTA_HEADING_ID} photo="lake" frame={{ left: 80, top: 50 }} />
     </>
   );
 }

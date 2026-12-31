@@ -86,7 +86,7 @@ function ToggleTrack({ value, disabled, testID }: ToggleTrackProps) {
         style={{ transform: [{ translateX }] }}
         testID={testID ? `${testID}-knob` : undefined}
       >
-        <View className={toggleKnobStyles} />
+        <View className={toggleKnobStyles({ on: value })} />
       </Animated.View>
     </View>
   );

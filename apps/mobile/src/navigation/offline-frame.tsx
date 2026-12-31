@@ -39,7 +39,7 @@ function Strip({ title, icon, press, ground }: StripProps) {
       <StatusBar style="light" />
       <View
         className={cn(
-          "on-paper px-4.5",
+          "on-night px-4.5",
           ground === "day" ? "py-2" : "pt-2 md:bg-surface md:px-0 md:pt-0",
         )}
       >

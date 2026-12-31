@@ -19,8 +19,10 @@ describe("Card as a phone draws it", () => {
 
   it.each([
     ["flat", "night", NIGHT_CARD],
-    ["flat", "paper", PEARL],
-    ["internal", "gold", GOLD],
+    ["flat", "paper", NIGHT_CARD],
+    ["flat", "ivory", PEARL],
+    ["internal", "gold", PEARL],
+    ["internal", "figure", GOLD],
     ["internal", "peacock", DEEP_PEACOCK],
   ] as const)("stays the same card when it turns from %s to %s", async (from, to, fill) => {
     const view = await renderWithProviders(card(from));

@@ -15,7 +15,7 @@ export interface InternalFigureProps {
 /**
  * One of AMPM's own figures where there is no room for a whole `InternalPanel`: in a table or a list, a cost
  * or a margin in its own small dashed box. Staff screens only, as with the panel; a column of them carries
- * the closed eye in its heading (`internal` on the `DataTable` column).
+ * the lock in its heading (`internal` on the `DataTable` column).
  *
  *   <InternalFigure>{formatAmount(internalAmount(line.cost.minor))}</InternalFigure>
  */

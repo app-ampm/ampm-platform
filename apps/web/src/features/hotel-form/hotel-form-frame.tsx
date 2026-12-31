@@ -20,7 +20,7 @@ export function HotelFormFrame({ children }: { readonly children: ReactNode }) {
   return (
     <>
       <SkipLink />
-      <div className="on-paper flex min-h-screen flex-col bg-surface text-primary">
+      <div className="on-night flex min-h-screen flex-col bg-surface text-primary">
         <header className={cn("on-night bg-surface py-4 text-primary", siteGutterStyles)}>
           <div
             className={cn(

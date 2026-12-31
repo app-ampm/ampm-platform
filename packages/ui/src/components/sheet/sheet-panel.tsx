@@ -8,26 +8,27 @@ import { Button } from "../button";
 import { ScrollMovesProvider, useScrollMoves } from "../long-rows";
 import { Text } from "../text";
 
-// A sheet below 768 and a centred dialog from there, on every platform (docs/design/festival-night.md
-// §5): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
+// A sheet below 768 and a centred dialog from there, on every platform (docs/design/dusk.md
+// §4): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
 // desktop has no edge to reach for, so an edit or a confirm is a panel in the middle of the scrim. The
 // width decides, not the platform, so a narrow window gets the phone's sheet. Only the layout differs —
-// same paper, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
+// same panel, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
 // when the window crosses 768.
 
 const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" } as const;
 
-/** A sheet is paper: what it holds is read or decided on. */
-const PAPER = "on-paper bg-surface";
+/** A sheet to fill in is a panel; one that asks for a yes is the ivory card. */
+const FILL = { panel: "on-night bg-surface-elevated", ivory: "on-paper bg-surface" } as const;
+export type SheetTone = keyof typeof FILL;
 
 /** It gives way to a toast above it (`SheetWindow`), its body scrolling in what is left. */
 const GIVES_WAY = "shrink";
 
-/** The bottom-sheet panel (a phone): radius 32 on the top corners, 20 inside. */
+/** The bottom-sheet panel (a phone): 20 inside. */
 const PANEL = "rounded-t-3xl px-5 pt-3";
 
 /**
- * The centred-dialog panel (768 and up): radius 32 all round, a comfortable form width with 28 inside,
+ * The centred-dialog panel (768 and up): a comfortable form width with 28 inside,
  * and a height capped to the viewport (the container's padding) so long forms scroll inside.
  */
 const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt-6";
@@ -114,15 +115,17 @@ export interface SheetPanelProps {
   readonly testID: string | undefined;
   readonly isDialog: boolean;
   readonly size: keyof typeof SIZE;
+  readonly tone: SheetTone;
   readonly closeLabel: string;
   /** A question stands over it, so a screen reader reads that alone. */
   readonly isCovered?: boolean | undefined;
 }
 
-/** The paper panel: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
+/** The panel itself: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
 export function SheetPanel({
   isDialog,
   size,
+  tone,
   title,
   closeLabel,
   onClose,
@@ -136,7 +139,7 @@ export function SheetPanel({
     <View
       accessibilityElementsHidden={isCovered}
       importantForAccessibility={isCovered ? "no-hide-descendants" : "auto"}
-      className={cn(PAPER, GIVES_WAY, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
+      className={cn(FILL[tone], GIVES_WAY, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
       // The home indicator's inset is a run-time number; the 16 above it is the class below.
       style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
       testID={testID ? `${testID}-panel` : undefined}

@@ -33,7 +33,7 @@ export interface StatProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A KPI or a countdown: a label, a big Rozha One number and a caption. Screen readers meet
+ * A KPI or a countdown: a label, a big Cormorant Garamond number and a caption. Screen readers meet
  * it as one phrase ("Live weddings: 18 3 with functions this week"), not as a heading. It draws no
  * surface of its own: put it in a Card, whose tone inks it.
  *

@@ -31,7 +31,7 @@ function HouseholdRow({ household: { id, name, detail }, isChosen, onPress }: Ho
       onPress={onPress}
       className={cn(
         "min-h-12.5 flex-row items-center gap-3 rounded px-4 py-3",
-        isChosen ? "on-peacock bg-surface" : "on-paper bg-surface-inset",
+        isChosen ? "on-peacock bg-surface" : "on-night bg-surface-inset",
         focusRingStyles,
       )}
       testID={`help-household-${id}`}

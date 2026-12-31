@@ -43,7 +43,7 @@ function DeskCard({ entry, status, href }: RowProps) {
       tone="night"
       title={entry.hotel.name}
       subtitle={status.line}
-      leading={<HotelPhoto hotel={entry.hotel} className="h-20 w-24 rounded" />}
+      leading={<HotelPhoto hotel={entry.hotel} className="h-20 w-24 rounded" isSmall />}
       showChevron
       {...link(href)}
       className="rounded-2xl p-3.5 pr-5"

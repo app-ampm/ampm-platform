@@ -1,13 +1,13 @@
 import { useVendorClientView, useVendorPortfolio } from "@ampm/api-client";
 import type { VendorClientView, VendorProfile } from "@ampm/core";
-import { Button, Grid, PhotoPlaceholder, Row, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Grid, PhotoPanel, Row, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 import { rightsClearedForClients } from "@/features/hotels-admin/media.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import type { PartPermission } from "./use-vendor-permissions";
-import { vendorPhotosHref, vendorScene } from "./vendors.format";
+import { vendorPhotosHref } from "./vendors.format";
 
 const SHOWN = 4;
 const FRAME = "h-28 w-full rounded-2xl md:h-36";
@@ -55,7 +55,7 @@ function PhotosLine({ vendor, photos, shown }: VendorWorkProps & { readonly show
 function Pictures({ vendor, view }: Pick<VendorWorkProps, "vendor"> & { view: VendorClientView }) {
   const pictures = view.gallery.slice(0, SHOWN);
   if (pictures.length === 0) {
-    return <PhotoPlaceholder scene={vendorScene(vendor.primaryCategory.name)} className={FRAME} />;
+    return <PhotoPanel name={vendor.name} className={FRAME} />;
   }
   return (
     <Grid columns={{ base: 2, md: SHOWN }} gap={2.5}>
@@ -73,7 +73,7 @@ function Pictures({ vendor, view }: Pick<VendorWorkProps, "vendor"> & { view: Ve
 }
 
 /**
- * The first pictures of a vendor's work that a family may see (Admin-Vendor), or the drawing of what it does; and the
+ * The first pictures of a vendor's work that a family may see (Admin-Vendor), or a panel with its name; and the
  * way to all of them for whoever keeps or reads them. A failure to read them leaves the rest of the page alone.
  *
  *   <VendorWork vendor={vendor} photos={photos} />

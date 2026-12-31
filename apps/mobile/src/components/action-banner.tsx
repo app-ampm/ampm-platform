@@ -14,7 +14,7 @@ export interface ActionBannerProps {
 }
 
 /**
- * The gold band over a team page's content (Admin-Lead, Admin-Enquiries): the one thing that needs
+ * The ivory band over a team page's content (Admin-Lead, Admin-Enquiries): the one thing that needs
  * someone now, and the button that answers it. One a page; nothing to do, no band.
  *
  *   <ActionBanner icon="phone" title="Call Rohit today" action={<Button variant="ink">Call</Button>}>

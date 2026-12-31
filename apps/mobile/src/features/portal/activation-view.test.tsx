@@ -48,7 +48,11 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     expect(await screen.findByText("Open every hotel for a month")).toBeOnTheScreen();
     expect(screen.getByTestId("activation-steps")).toBeOnTheScreen();
     // The count comes from its own wedding-details query, which can answer after the title.
-    expect(await screen.findByLabelText("Opening your hotels, 1 of 3 done")).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
+        text: "1 of 3 done",
+      }),
+    );
     expect(await screen.findByText("₹50,000")).toBeOnTheScreen();
     expect(screen.getByText("One time")).toBeOnTheScreen();
     expect(screen.getByText("We check your dates with the hotel")).toBeOnTheScreen();

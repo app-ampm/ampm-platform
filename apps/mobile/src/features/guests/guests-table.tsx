@@ -7,7 +7,7 @@ import { DataTable, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui
 import { PickMark } from "@/components/pick-mark";
 import { TableCard } from "@/features/hotels-admin/table-card";
 
-import { GuestFunctionsMarks } from "./guest-functions-marks";
+import { GuestFunctions } from "./guest-functions";
 import { guestRowLabel, isPicked, type GuestsListProps } from "./guest-picking";
 import { foodWords, guestName, householdLine, SIDE_WORDS } from "./guests.format";
 import { replyLook } from "./replies.format";
@@ -67,9 +67,7 @@ const functionsColumn = (functions: GuestsListProps["functions"]): Column => ({
   key: "functions",
   header: "Functions",
   width: 180,
-  render: ({ invitedTo = [] }) => (
-    <GuestFunctionsMarks invitedTo={invitedTo} functions={functions} />
-  ),
+  render: ({ invitedTo = [] }) => <GuestFunctions invitedTo={invitedTo} functions={functions} />,
 });
 
 const weddingColumn = (weddingOf: NonNullable<GuestsListProps["weddingOf"]>): Column => ({

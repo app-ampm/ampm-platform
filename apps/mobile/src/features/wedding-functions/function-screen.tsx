@@ -3,8 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useWedding, useWeddingFunction } from "@ampm/api-client";
 import type { WeddingFunction, WeddingProjectStaffView } from "@ampm/core";
 import {
-  ArchImage,
-  Artwork,
+  Photo,
   Button,
   Callout,
   Card,
@@ -43,8 +42,6 @@ import {
 import { useFunctionPermissions } from "./use-function-permissions";
 
 const BACK_LABEL = "Back to the functions";
-/** Admin-Function's arch. */
-const ARCH = { width: 110, height: 120 } as const;
 
 interface FunctionPageProps {
   readonly wedding: WeddingProjectStaffView;
@@ -139,16 +136,16 @@ function FunctionBody({ wedding, fn }: Pick<FunctionPageProps, "wedding" | "fn">
   );
 }
 
-/** The function on a card of its own colour, with its drawing in the arch (Admin-Function). */
+/** The function on a card of its own colour, with its photograph (Admin-Function). */
 function HeadingCard({ fn, onEdit }: Pick<FunctionPageProps, "fn" | "onEdit">) {
-  const { tone, scene } = functionLook(fn.type);
+  const { tone, photo } = functionLook(fn.type);
   return (
     <Card
       tone={fn.status === "cancelled" ? "night" : tone}
       className="flex-row items-center gap-6 rounded-3xl p-5 pl-6"
       testID="function-heading"
     >
-      <ArchImage scene={scene} edge="pearl" {...ARCH} />
+      <Photo name={photo} className="h-30 w-28 shrink-0 rounded" />
       <Stack gap={2} className="min-w-0 flex-1">
         <Text variant="title" accessibilityRole="header">
           {fn.name}
@@ -196,7 +193,7 @@ interface PhoneControlsProps extends Pick<FunctionPageProps, "onEdit"> {
   readonly onBack: () => void;
 }
 
-/** Over the drawing: back to the list, and the way into the form. */
+/** Over the photograph: back to the list, and the way into the form. */
 function PhoneControls({ name, onBack, onEdit }: PhoneControlsProps) {
   return (
     <Row justify="between">
@@ -221,14 +218,14 @@ function PhoneControls({ name, onBack, onEdit }: PhoneControlsProps) {
   );
 }
 
-/** A phone opens on the function's drawing, with its words on a sheet over its foot (App-Function). */
+/** A phone opens on the function's photograph, with its words on a sheet over its foot (App-Function). */
 function PhoneFunction({ wedding, fn, tabBar, onEdit }: FunctionPageProps) {
   const back = useBackTo(weddingFunctionsHref(wedding.id));
   return (
     <PicturePage
       sheet="night"
       tabBar={tabBar}
-      picture={<Artwork name={functionLook(fn.type).scene} className="absolute inset-0" />}
+      picture={<Photo name={functionLook(fn.type).photo} className="absolute inset-0" />}
       controls={<PhoneControls name={fn.name} onBack={back} onEdit={onEdit} />}
       testID="function"
     >

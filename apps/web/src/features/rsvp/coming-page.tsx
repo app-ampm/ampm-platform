@@ -18,7 +18,7 @@ import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
 import { StepButtons } from "./step-buttons";
 
-/** When each function is, which a phone's arches have no room for. */
+/** When each function is, which a phone's tiles have no room for. */
 function WhenLine({ functions }: Pick<RsvpHousehold, "functions">) {
   const copy = useRsvpCopy();
   return (

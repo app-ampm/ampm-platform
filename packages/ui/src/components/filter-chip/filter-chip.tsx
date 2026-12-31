@@ -9,7 +9,7 @@ import { Pressable, View, type PressableProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
-import { FunctionMark, type FunctionColour } from "../function-mark";
+import type { FunctionColour } from "../function-bar";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
@@ -26,13 +26,12 @@ export interface FilterChipProps extends Omit<PressableProps, "children" | "disa
   /** The choice's name: "Needs you", "Lake view", "300+". */
   readonly label: string;
   /**
-   * `view` (default) is one way to look at a list, of several: on, it turns pearl. `filter` is one of
-   * several that can be on at once: on, it turns peacock and shows a tick.
+   * `view` (default) is one way to look at a list, of several. `filter` is one of several that
+   * can be on at once, and shows a tick. On, both are brown with a gold line.
    */
   readonly kind?: FilterChipKind | undefined;
   /**
-   * The wedding function the chip stands for: on, it turns that function's own colour. A view that is off
-   * shows the function's mark.
+   * The wedding function the chip stands for. It is chosen as any other: its name says which it is.
    */
   readonly of?: FunctionColour | undefined;
   readonly selected?: boolean | undefined;
@@ -55,11 +54,11 @@ interface PillProps {
 }
 
 /** The ink of the label and the icon on the pill's fill. */
-function chipInk({ kind, of, selected, disabled }: PillProps): string {
+function chipInk({ of, selected, disabled }: PillProps): string {
   if (disabled) return "text-muted";
   if (!selected) return "text-primary";
   if (of) return functionChipInk[of];
-  return kind === "view" ? "text-surface" : "text-highlight-ink";
+  return "text-highlight-ink";
 }
 
 /** The visible pill; the pressable around it takes focus, hover and press. */
@@ -76,7 +75,6 @@ function ChipPill(pill: PillProps) {
       testID={testID ? `${testID}-pill` : undefined}
     >
       {icon ? <Icon name={icon} size="sm" tone="inherit" className={chipInk(pill)} /> : null}
-      {of && kind === "view" && !selected ? <FunctionMark of={of} size="sm" /> : null}
       <Text
         variant="label"
         tone="inherit"

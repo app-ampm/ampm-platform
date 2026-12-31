@@ -10,13 +10,13 @@ export const otpRowStyles = "flex flex-row gap-2";
  * error turns every line the alert colour and keeps the digits.
  */
 export const otpCellStyles = variants(
-  "min-w-0 flex-1 items-center justify-center rounded border-2",
+  "min-w-0 flex-1 items-center justify-center rounded border-1.5",
   {
     variants: {
       look: { boxes: "h-14.5", field: "h-16.5 rounded-md" },
       state: {
         empty: "border-field-edge bg-transparent",
-        filled: "border-primary bg-primary",
+        filled: "border-field-line bg-field",
         active: "border-focus bg-surface-elevated web:shadow-halo",
         error: "border-alert bg-surface-elevated",
         disabled: "border-dashed border-field-edge bg-transparent",
@@ -30,13 +30,13 @@ export const otpCellStyles = variants(
   },
 );
 
-/** The digit in a cell: Rozha One at 30 in a box, Manrope 800 in a field, in the ink of the cell's fill. */
+/** The digit in a cell: Cormorant Garamond at 30 in a box, Manrope 800 in a field, in the ink of the cell's fill. */
 export const otpDigitStyles = variants("text-3xl", {
   variants: {
-    look: { boxes: "", field: "font-sans-extrabold tabular-nums web:font-extrabold" },
+    look: { boxes: "", field: "font-sans-semibold tabular-nums web:font-semibold" },
     state: {
       empty: "text-primary",
-      filled: "text-surface",
+      filled: "text-primary",
       active: "text-primary",
       error: "text-primary",
       disabled: "text-muted",

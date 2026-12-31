@@ -56,7 +56,7 @@ export function VendorsRows({ vendors, linkTo, picking, work }: VendorsListProps
             picking ? (
               <PickMark isPicked={picking.picked.includes(vendor.id)} />
             ) : (
-              <VendorCover vendor={vendor} className="h-13 w-16 rounded-lg" />
+              <VendorCover vendor={vendor} className="h-13 w-16 rounded-lg" isSmall />
             )
           }
           footer={<RowChips vendor={vendor} work={work?.get(vendor.id)} />}

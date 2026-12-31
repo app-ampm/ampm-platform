@@ -66,7 +66,7 @@ export type StepperOrientation = NonNullable<StepperStyleProps["orientation"]>;
 /** One step of the `bars`: settled in deep peacock, where it stands now in gold, the rest in the track. */
 export const stepBarStyles = variants("h-2.5 w-full rounded-full", {
   variants: {
-    state: { done: "bg-highlight-deep", current: "bg-brand", upcoming: "bg-surface-inset" },
+    state: { done: "bg-highlight", current: "bg-brand", upcoming: "bg-surface-inset" },
   },
 });
 

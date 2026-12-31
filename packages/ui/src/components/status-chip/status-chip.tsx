@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
-  chipInk,
+  chipIconInk,
   chipStyles,
   chipTextStyles,
   type ChipSize,
@@ -68,7 +68,7 @@ export function StatusChip({
       testID={testID}
       {...rest}
     >
-      {glyph ? <Icon name={glyph} size="xs" tone="inherit" className={chipInk[tone]} /> : null}
+      {glyph ? <Icon name={glyph} size="xs" tone="inherit" className={chipIconInk[tone]} /> : null}
       <Text
         variant="caption"
         tone="inherit"

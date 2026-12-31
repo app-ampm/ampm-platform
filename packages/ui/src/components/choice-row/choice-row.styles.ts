@@ -20,7 +20,7 @@ export const choiceRowStyles = variants(
     variants: {
       look: {
         row: "min-h-12 rounded",
-        bar: "min-h-16.5 flex-1 rounded-full px-4.5",
+        bar: "min-h-16.5 flex-1 rounded px-4.5",
       },
     },
     defaultVariants: { look: "row" },

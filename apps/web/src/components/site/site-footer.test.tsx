@@ -27,10 +27,9 @@ const SIGN_IN = ["http://localhost:8082/sign-in", "Client sign-in"];
 describe("site footer (Web-Home, WebM-Home)", () => {
   const html = renderToStaticMarkup(<SiteFooter />);
 
-  it("hangs under the garland, which is decoration", () => {
-    expect(html).toMatch(/<img[^>]*src="\/art\/toran.svg"/);
-    expect(html).toMatch(/<img[^>]*src="\/art\/toran-wide.svg"/);
-    expect(html.match(/<img[^>]*alt=""/g)).toHaveLength(2);
+  it("stands under a hairline, with no picture over it", () => {
+    expect(html).toMatch(/^<footer class="[^"]*border-t[^"]*"/);
+    expect(html).not.toContain("<img");
   });
 
   it("gives AMPM's line, the pages, and signing in with the small print from a tablet", () => {

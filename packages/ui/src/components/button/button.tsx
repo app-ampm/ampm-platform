@@ -120,7 +120,7 @@ const pressOf = (onPress: (() => void) | undefined, href: PageHref | undefined) 
   onPress ? pagePress({ href, onPress }) : { accessibilityRole: "button" as const };
 
 /**
- * The one button: a Festival Night pill, 52 tall (`sm` 44). States: default, hover (web), pressed,
+ * The one button: square corners and capitals, 48 tall (`sm` 44, `lg` 56). States: default, hover (web), pressed,
  * focus-visible (web, the 3px ring), disabled (dashed, with a label that says what would open it),
  * loading (keeps its size, announces busy). An icon without a label is a circle and needs
  * `accessibilityLabel`.

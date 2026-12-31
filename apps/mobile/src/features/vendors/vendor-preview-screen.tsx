@@ -44,7 +44,7 @@ function Preview({ vendor }: { readonly vendor: VendorClientView }) {
       <Callout kind="info" title="This is all a family sees of them" testID="vendor-preview-notice">
         {hasWork
           ? "Never a phone number, a price, your notes or your rating. A family sees them once you offer them for its wedding."
-          : "There are no pictures it may see yet, so it gets a drawing of what they do. Never a phone number, a price, your notes or your rating."}
+          : "There are no pictures it may see yet, so it sees their name on a plain panel. Never a phone number, a price, your notes or your rating."}
       </Callout>
       <Columns ratios={[1, 1.4]} gap={4.5} align="start">
         <VendorClientCard key="card" vendor={vendor} />

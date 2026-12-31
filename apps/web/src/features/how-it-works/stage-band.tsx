@@ -3,7 +3,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 
 import {
-  ArchImage,
+  Photo,
   SectionHeading,
   bandGroundStyles,
   siteColumnStyles,
@@ -48,30 +48,28 @@ export interface StageBandProps {
   readonly stage: StagePlan;
   /** The plan on sale for this stage, when it has one and the API could say. */
   readonly plan: PlanPublicView | null;
-  /** The arch stands to the right of the words from a tablet; above them on a phone either way. */
-  readonly isArchLast: boolean;
+  /** The photograph stands to the right of the words from a tablet; above them on a phone either way. */
+  readonly isPhotoLast: boolean;
 }
 
 /**
- * One stage from edge to edge in its own colour: its arch, its number and name, the price where it is
+ * One stage from edge to edge on its ground: its photograph, its number and name, the price where it is
  * sold on its own, how it is paid for, and what each side does. A phone keeps to what the client gets.
  */
-export function StageBand({ stage, plan, isArchLast }: StageBandProps) {
+export function StageBand({ stage, plan, isPhotoLast }: StageBandProps) {
   return (
     <li className={cn(bandGroundStyles({ ground: stage.ground }), siteGutterStyles)}>
       <div
         className={cn(
           siteColumnStyles,
           "gap-6 py-11 md:items-center md:gap-10 md:py-18 xl:gap-18",
-          isArchLast ? "md:flex-row-reverse" : "md:flex-row",
+          isPhotoLast ? "md:flex-row-reverse" : "md:flex-row",
         )}
       >
-        <ArchImage
-          name={stage.scene}
-          width={360}
-          height={400}
-          edge={stage.ground === "wedding" ? "pearl" : "gold"}
-          className="h-auto w-56 max-w-full self-center md:w-64 lg:w-80 xl:w-auto"
+        <Photo
+          name={stage.photo}
+          sizes="(min-width: 768px) 45vw, 100vw"
+          className="h-64 w-full rounded md:h-96 md:w-2/5 md:shrink-0 lg:h-112"
         />
         <div className="flex min-w-0 flex-col gap-3.5 md:flex-1 md:gap-4.5">
           <SectionHeading>{`${stage.number}. ${stage.title}`}</SectionHeading>

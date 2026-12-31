@@ -26,11 +26,11 @@ export const toggleTrackStyles = variants(
   ],
   {
     variants: {
-      on: { true: "bg-highlight-deep", false: "bg-field-edge" },
+      on: { true: "bg-brand", false: "bg-field-edge" },
       disabled: { true: "opacity-45", false: "" },
     },
     compoundVariants: [
-      { on: true, disabled: false, className: "web:group-hover:bg-highlight-deep/90" },
+      { on: true, disabled: false, className: "web:group-hover:bg-brand/90" },
       { on: false, disabled: false, className: "web:group-hover:bg-field-edge/85" },
     ],
     defaultVariants: { on: false, disabled: false },
@@ -38,7 +38,10 @@ export const toggleTrackStyles = variants(
 );
 
 /** The 24 knob, 4 in from every edge: pearl, on or off. */
-export const toggleKnobStyles = "h-6 w-6 rounded-full bg-highlight-deep-ink";
+export const toggleKnobStyles = variants("h-6 w-6 rounded-full", {
+  variants: { on: { true: "bg-brand-ink", false: "bg-highlight-deep-ink" } },
+  defaultVariants: { on: false },
+});
 
 /**
  * How far the centred knob slides either way: half of the track's width less its height (w-13, h-8),

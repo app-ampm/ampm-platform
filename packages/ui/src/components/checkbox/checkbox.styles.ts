@@ -23,14 +23,14 @@ export const checkboxRowStyles = variants(
  */
 export const checkboxBoxStyles = variants(
   [
-    "flex h-6.5 w-6.5 items-center justify-center rounded-sm border-2.5",
+    "flex h-5.5 w-5.5 items-center justify-center rounded-xs border-1.5",
     "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
     groupFocusRingStyles,
   ],
   {
     variants: {
       checked: {
-        true: "border-highlight-deep bg-highlight-deep",
+        true: "border-brand bg-brand",
         false: "border-strong bg-transparent",
       },
       invalid: { true: "border-alert", false: "" },
@@ -38,7 +38,7 @@ export const checkboxBoxStyles = variants(
     },
     compoundVariants: [
       { checked: false, disabled: false, className: "web:group-hover:bg-primary/8" },
-      { checked: true, disabled: false, className: "web:group-hover:bg-highlight-deep/90" },
+      { checked: true, disabled: false, className: "web:group-hover:bg-brand/90" },
     ],
     defaultVariants: { checked: false, invalid: false, disabled: false },
   },

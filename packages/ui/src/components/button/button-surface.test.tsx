@@ -69,10 +69,10 @@ describe("Button as a phone draws it", () => {
   });
 
   // The card's colours reach a button that has none of its own: named "on night", the main button would be
-  // gold on a gold card, and an outline's words pearl on paper.
+  // gold on a gold card, and an outline's words ivory on ivory.
   it.each([
     ["on-night", GOLD, PEARL],
-    ["on-paper", GOLD, MIDNIGHT],
+    ["on-paper", MIDNIGHT, MIDNIGHT],
     ["on-gold", MIDNIGHT, MIDNIGHT],
     ["on-peacock", GOLD, PEARL],
   ])("takes the colours of the card it stands on: %s", async (card, fill, ink) => {

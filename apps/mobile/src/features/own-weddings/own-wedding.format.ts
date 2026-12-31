@@ -129,7 +129,7 @@ export const mainWedding = (
 ): ClientWeddingView | undefined =>
   weddings.find(({ status }) => status !== "closed") ?? weddings[0];
 
-/** What the moon over the palace says. */
+/** What the countdown on a client's home says. */
 export interface Countdown {
   /** "98", or "Today" while it is on. */
   readonly big: string;

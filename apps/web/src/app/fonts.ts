@@ -1,36 +1,35 @@
-import { Gilda_Display, Manrope, Noto_Sans_Devanagari, Rozha_One } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Manrope,
+  Noto_Sans_Devanagari,
+  Tiro_Devanagari_Hindi,
+} from "next/font/google";
 
 /*
- * Festival Night's three typefaces (packages/tokens/src/typography.ts), and one to read Hindi in, self-hosted by
+ * Dusk's typefaces (packages/tokens/src/typography.ts), and one to read Hindi in, self-hosted by
  * next/font at build time, so the site makes no request to Google and the CSP's `font-src 'self'` holds. Each loader
  * declares the CSS variable the tokens' web preset points its families at (`webFontVariables`);
  * next/font only accepts literal options, so the names are spelled out here and fonts.test.ts checks
  * them against the tokens. Manrope is a variable font: every weight from 200 to 800 comes in one file.
+ * `latin-ext` is where the rupee sign is drawn, in both faces.
  */
-const display = Rozha_One({
-  weight: "400",
-  subsets: ["latin"],
+const display = Cormorant_Garamond({
+  weight: ["500", "600"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-display",
 });
 
-const quote = Gilda_Display({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-quote",
-});
-
 const sans = Manrope({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-sans",
 });
 
-// The greeting's face with Devanagari in it: on the site only the guests' pages show some (the language switch).
-const devanagari = Rozha_One({
+// Hindi headlines and greetings: Cormorant Garamond draws no Devanagari. Fetched only where some is shown.
+const devanagari = Tiro_Devanagari_Hindi({
   weight: "400",
-  subsets: ["devanagari", "latin"],
+  subsets: ["devanagari"],
   display: "swap",
   preload: false,
   variable: "--font-devanagari",
@@ -45,10 +44,9 @@ const hindi = Noto_Sans_Devanagari({
   variable: "--font-hindi",
 });
 
-/** The classes that declare the five variables; the root layout puts them on <html>. */
+/** The classes that declare the four variables; the root layout puts them on <html>. */
 export const fontVariables = [
   display.variable,
-  quote.variable,
   sans.variable,
   devanagari.variable,
   hindi.variable,

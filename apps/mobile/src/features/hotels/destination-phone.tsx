@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Artwork, Button, Icon, Stack, Text, sceneFor } from "@ampm/ui";
+import { Photo, Button, Icon, Stack, Text, placePhoto } from "@ampm/ui";
 
 import { PicturePage } from "@/components/picture-page";
 
@@ -58,7 +58,7 @@ export function DestinationPhone({ place, onBack, hotels }: DestinationPageProps
     <PicturePage
       sheet="paper"
       height="lg"
-      picture={<Artwork name={sceneFor(place.name)} className="absolute inset-0" />}
+      picture={<Photo name={placePhoto(place.name)} className="absolute inset-0" />}
       controls={
         <Button
           variant="paper"

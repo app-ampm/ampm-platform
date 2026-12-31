@@ -1,5 +1,5 @@
 /**
- * Opacity steps: the `/n` in `bg-primary/8` and `text-primary/70`, and `opacity-n`. Festival Night's
+ * Opacity steps: the `/n` in `bg-primary/8` and `text-primary/70`, and `opacity-n`. Dusk's
  * cards are solid, so a tint is only for a moment or a state (Tailwind v3 accepts no step that is not
  * a key here):
  *

@@ -4,35 +4,33 @@ import { defineStories } from "../../stories/define";
 import { Card } from "../card";
 import { Icon } from "../icon";
 import { Row, Stack } from "../layout";
-import type { SceneName } from "../../lib/scenes";
-import { PhotoPlaceholder } from "../photo-placeholder";
+import type { PhotoName } from "../../lib/photos";
+import { Photo } from "../photo";
 import { StatusChip } from "../status-chip";
 import { Text } from "../text";
 import { ListItem } from "./list-item";
 
-const thumbnail = (scene: SceneName) => (
-  <PhotoPlaceholder scene={scene} className="h-10 w-12 rounded-sm" />
-);
+const thumbnail = (photo: PhotoName) => <Photo name={photo} className="h-10 w-12 rounded" />;
 
 const SAVED = [
   {
     name: "Raj Niwas Palace",
     place: "Udaipur, Lake Pichola",
-    scene: "lake",
+    photo: "lake",
     status: "Available",
     tone: "success",
   },
   {
     name: "Bagh Mahal Retreat",
     place: "Udaipur, Fateh Sagar",
-    scene: "garden",
+    photo: "arches",
     status: "Awaiting hotel",
     tone: "warning",
   },
   {
     name: "Aravalli Lake Resort",
     place: "Udaipur, Badi",
-    scene: "aravalli",
+    photo: "pavilion2",
     status: "Submitted",
     tone: "info",
   },
@@ -57,7 +55,7 @@ export const stories = defineStories({
               tone="plain"
               title={hotel.name}
               subtitle={hotel.place}
-              leading={thumbnail(hotel.scene)}
+              leading={thumbnail(hotel.photo)}
               trailing={<StatusChip label={hotel.status} tone={hotel.tone} size="sm" />}
               onPress={() => undefined}
             />

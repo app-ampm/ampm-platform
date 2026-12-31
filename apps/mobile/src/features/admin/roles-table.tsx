@@ -65,7 +65,7 @@ function Legend() {
       {REACH_LEGEND.map(({ reach, isCost, meaning }) => (
         <Row key={meaning} gap={2}>
           {/* The chip is the table's own, so it keeps the paper card's colours on the night page. */}
-          <View className="on-paper">
+          <View className="on-night">
             <RoleReachChip reach={reach} isCost={isCost} />
           </View>
           <Text tone="muted" weight="semibold" className="text-md">

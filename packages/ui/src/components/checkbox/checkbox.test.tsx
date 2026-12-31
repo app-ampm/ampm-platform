@@ -35,15 +35,15 @@ describe("Checkbox", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 
-  it("is deep peacock with a tick when ticked, a line when not", async () => {
+  it("is gold with a tick when ticked, a line when not", async () => {
     await renderWithProviders(<Harness label="Mehendi" />);
     expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-strong");
-    expect(JSON.stringify(screen.toJSON())).not.toContain("text-highlight-deep-ink");
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-brand-ink");
     await fireEvent.press(screen.getByRole("checkbox"));
     expect(classes(screen.getByTestId("demo-box").props.className)).toEqual(
-      expect.arrayContaining(["bg-highlight-deep", "border-highlight-deep"]),
+      expect.arrayContaining(["bg-brand", "border-brand"]),
     );
-    expect(JSON.stringify(screen.toJSON())).toContain("text-highlight-deep-ink");
+    expect(JSON.stringify(screen.toJSON())).toContain("text-brand-ink");
   });
 
   it("keeps its spoken name with the label left out, on a target of 44 by 44", async () => {
@@ -131,12 +131,12 @@ describe("Checkbox", () => {
 
   it("draws the box from the tokens, with a 44px row and the ring on keyboard focus", () => {
     expect(classes(checkboxBoxStyles({ checked: true }))).toEqual(
-      expect.arrayContaining(["bg-highlight-deep", "h-6.5", "w-6.5", "rounded-sm"]),
+      expect.arrayContaining(["bg-brand", "h-5.5", "w-5.5", "rounded-xs"]),
     );
     expect(classes(checkboxBoxStyles({ checked: false }))).toContain("border-strong");
     expect(classes(checkboxBoxStyles({ checked: true, invalid: true }))).toContain("border-alert");
     expect(classes(checkboxBoxStyles({ checked: true, invalid: true }))).not.toContain(
-      "border-highlight-deep",
+      "border-brand",
     );
     expect(classes(checkboxBoxStyles())).toContain("web:group-focus-visible:shadow-halo");
     expect(classes(checkboxRowStyles())).toEqual(expect.arrayContaining(["min-h-touch", "group"]));

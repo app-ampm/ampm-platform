@@ -7,7 +7,7 @@ import {
   type ClientTeamMember,
   type RequestType,
 } from "@ampm/core";
-import type { SceneName, StatusChipProps } from "@ampm/ui";
+import type { StatusChipProps } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { functionLook, type FunctionLook } from "@/features/wedding-functions/function-look";
@@ -121,7 +121,7 @@ export function writtenDown({
   return isWrittenByAmpm ? "We wrote it down for you." : undefined;
 }
 
-/** How far along it is, a flower a step; null for one that came to nothing. */
+/** How far along it is, a part a step; null for one that came to nothing. */
 export function requestSteps(
   request: Standing,
 ): { readonly steps: number; readonly done: number } | null {
@@ -209,16 +209,11 @@ export function requestNumber(request: ClientRequest): string {
   return `Request ${request.number}${about ? `, ${about}` : ""}`;
 }
 
-/** Its drawing, and the colour of its page: the function's own, or the deep peacock with papers on it. */
-export function requestLook({
-  topic,
+/** The card at the top of its page on a phone: its function's own, or the plain raised one. */
+export const requestTone = ({
   function: fn,
-}: Pick<ClientRequest, "topic" | "function">): Pick<FunctionLook, "tone"> & {
-  readonly scene: SceneName;
-} {
-  if (fn) return functionLook({ key: fn.typeKey });
-  return { tone: "peacock", scene: topic === "hotel" ? "haveli" : "invite" };
-}
+}: Pick<ClientRequest, "function">): FunctionLook["tone"] =>
+  fn ? functionLook({ key: fn.typeKey }).tone : "peacock";
 
 type Line = Pick<ClientRequestMessage, "author" | "createdAt">;
 

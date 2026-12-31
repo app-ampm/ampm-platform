@@ -417,13 +417,13 @@ importers:
       '@ampm/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@expo-google-fonts/gilda-display':
-        specifier: ^0.4.2
-        version: 0.4.2
+      '@expo-google-fonts/cormorant-garamond':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@expo-google-fonts/manrope':
         specifier: ^0.4.3
         version: 0.4.3
-      '@expo-google-fonts/rozha-one':
+      '@expo-google-fonts/tiro-devanagari-hindi':
         specifier: ^0.4.1
         version: 0.4.1
       '@expo/ui':
@@ -1732,8 +1732,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@expo-google-fonts/gilda-display@0.4.2':
-    resolution: {integrity: sha512-uTjJVLyohr67TurpNE33c41lzO2gnqBSybjocptrNicC/dUCn2eogeFyrnKseKnEa2tZ5sK3xrd6FZ2tq9hDnA==}
+  '@expo-google-fonts/cormorant-garamond@0.4.1':
+    resolution: {integrity: sha512-e8J4Cn13K1txygamg50n3odLUsYP7Ck28XOGobMi7uDsWvFmp/jgK0qcALqJTlmi9NczSWUNdERxcLauHCBa/Q==}
 
   '@expo-google-fonts/manrope@0.4.3':
     resolution: {integrity: sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg==}
@@ -1741,8 +1741,8 @@ packages:
   '@expo-google-fonts/material-symbols@0.4.51':
     resolution: {integrity: sha512-QkNQK848WG/vHFqfBqYcX/vM8dweAR/ORRK1r6qii5V/hdaqn4eYKxmKGj6mg61ty70SPgG1R5uP9XX9jJ3ehQ==}
 
-  '@expo-google-fonts/rozha-one@0.4.1':
-    resolution: {integrity: sha512-4OEoYynxSukUf3ubdQ7qGJdN85ysgirbI4yr72C5ZGqclqIyWwat4YHwVhJYb9lKMTArkK0wLvIhR59NgwCVSQ==}
+  '@expo-google-fonts/tiro-devanagari-hindi@0.4.1':
+    resolution: {integrity: sha512-/UZCOx71cyVOUENWzWRUHxxSR9A3wZNgcK1IUhOFApnTXKueEq0EeWBPpwTQSdq8vDH7SjgBCAz5kbYkf+Nrrw==}
 
   '@expo/cli@58.1.27':
     resolution: {integrity: sha512-toeA/NxUA4BoWAHNY8+DshOSxmMNHEMpCUqA3c1TLYwmBqgeN5AKnCSzIRSRshqfAOQ+FrCgCFJ4R+Jq1WrmeA==}
@@ -9456,13 +9456,13 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@expo-google-fonts/gilda-display@0.4.2': {}
+  '@expo-google-fonts/cormorant-garamond@0.4.1': {}
 
   '@expo-google-fonts/manrope@0.4.3': {}
 
   '@expo-google-fonts/material-symbols@0.4.51': {}
 
-  '@expo-google-fonts/rozha-one@0.4.1': {}
+  '@expo-google-fonts/tiro-devanagari-hindi@0.4.1': {}
 
   '@expo/cli@58.1.27(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12)(expo-router@58.1.2)(expo@58.1.5)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:

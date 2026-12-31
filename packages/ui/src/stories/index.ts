@@ -1,5 +1,3 @@
-import { stories as archImage } from "../components/arch-image/arch-image.stories";
-import { stories as artwork } from "../components/artwork/artwork.stories";
 import { stories as avatar } from "../components/avatar/avatar.stories";
 import { stories as badge } from "../components/badge/badge.stories";
 import { stories as button } from "../components/button/button.stories";
@@ -17,10 +15,10 @@ import { stories as dateRangeField } from "../components/date-range-field/date-r
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
 import { stories as factList } from "../components/fact-list/fact-list.stories";
 import { stories as foodMark } from "../components/food-mark/food-mark.stories";
-import { stories as functionMark } from "../components/function-mark/function-mark.stories";
-import { stories as garland } from "../components/garland/garland.stories";
+import { stories as functionBar } from "../components/function-bar/function-bar.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
+import { stories as photo } from "../components/photo/photo.stories";
 import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
 import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
 import { stories as valuePill } from "../components/value-pill/value-pill.stories";
@@ -38,7 +36,6 @@ import { stories as offlineBanner } from "../components/offline-banner/offline-b
 import { stories as otpInput } from "../components/otp-input/otp-input.stories";
 import { stories as phoneInput } from "../components/phone-input/phone-input.stories";
 import { stories as pageMenu } from "../components/page-menu/page-menu.stories";
-import { stories as photoPlaceholder } from "../components/photo-placeholder/photo-placeholder.stories";
 import { stories as progressBar } from "../components/progress-bar/progress-bar.stories";
 import { stories as rating } from "../components/rating/rating.stories";
 import { stories as queryErrorState } from "../components/query-error-state/query-error-state.stories";
@@ -104,17 +101,14 @@ export const allStories: readonly StoryModule[] = [
   progressBar,
   rating,
   shareBar,
-  garland,
   stepper,
   callout,
   offlineBanner,
   moneyText,
-  artwork,
-  photoPlaceholder,
-  archImage,
   factList,
   foodMark,
-  functionMark,
+  functionBar,
+  photo,
   image,
   pinnedPicture,
   pictureViewer,

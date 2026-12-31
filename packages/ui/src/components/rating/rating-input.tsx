@@ -8,39 +8,48 @@ import { useArrowKeys } from "../../hooks/use-arrow-keys";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
 import { focusRingStyles } from "../../lib/surface-styles";
+import { variants } from "../../lib/variants";
 import { FieldMessage, requiredLabel } from "../input/input.parts";
-import { FLOWERS } from "./rating";
-import { RatingFlower } from "./rating-flower";
+import { Text } from "../text";
+
+/** What there is to give: 1 to 5. */
+const RATINGS = Array.from({ length: RATING_MAX }, (_, index) => index + 1);
 
 export interface RatingInputProps {
-  /** What is rated, for screen readers: the heading over the flowers says it to everyone else. */
+  /** What is rated, for screen readers: the heading over the boxes says it to everyone else. */
   readonly label: string;
   /** Null while none is given. */
   readonly value: number | null;
   readonly onChange: (value: number) => void;
-  readonly on?: "night" | "paper" | undefined;
   /** What one and five mean, until one is pressed. */
   readonly helpText?: string | undefined;
   readonly errorText?: string | undefined;
   readonly className?: string;
-  /** "<testID>-<n>" on each flower. */
+  /** "<testID>-<n>" on each box. */
   readonly testID?: string | undefined;
 }
 
-const FLOWER = cn(
-  "min-h-11 min-w-11 max-w-14 flex-1 items-center justify-center rounded-full",
-  "active:opacity-80 web:cursor-pointer",
-  focusRingStyles,
+const boxStyles = variants(
+  cn(
+    "min-h-14 min-w-11 flex-1 items-center justify-center rounded border md:min-h-18",
+    "active:opacity-80 web:cursor-pointer",
+    focusRingStyles,
+  ),
+  {
+    variants: {
+      chosen: { true: "border-brand bg-highlight", false: "border-strong web:hover:border-brand" },
+    },
+  },
 );
 
 /**
- * Five marigolds to press, the answer to "How did we do?" (App-After): those up to the one that is pressed are in colour,
- * and how many that is stands under them in words.
+ * Five boxes to press, one to five, the answer to "How did we do?" (AFeedback). The chosen one is brown with a gold
+ * edge, and how many that is stands under them in words.
  *
- *   <RatingInput label="How did we do?" on="paper" value={rating} onChange={setRating} />
+ *   <RatingInput label="How did we do?" value={rating} onChange={setRating} />
  */
 export function RatingInput(props: RatingInputProps) {
-  const { label, value, onChange, on = "night", className, testID } = props;
+  const { label, value, onChange, className, testID } = props;
   const id = useId();
   const choose = useUnsavedField(value, onChange);
   const arrowKeys = useArrowKeys("radio");
@@ -51,20 +60,27 @@ export function RatingInput(props: RatingInputProps) {
       <View
         role="radiogroup"
         accessibilityLabel={requiredLabel(label, true)}
-        className="flex-row gap-3"
+        className="flex-row gap-2"
         {...arrowKeys}
       >
-        {FLOWERS.map((flower) => (
+        {RATINGS.map((rating) => (
           <Pressable
-            key={flower}
+            key={rating}
             role="radio"
-            aria-checked={flower === value}
-            accessibilityLabel={uiCopy.rating.given(flower, RATING_MAX)}
-            onPress={() => choose(flower)}
-            className={FLOWER}
-            testID={testID ? `${testID}-${flower}` : undefined}
+            aria-checked={rating === value}
+            accessibilityLabel={uiCopy.rating.given(rating, RATING_MAX)}
+            onPress={() => choose(rating)}
+            className={boxStyles({ chosen: rating === value })}
+            testID={testID ? `${testID}-${rating}` : undefined}
           >
-            <RatingFlower isGiven={value !== null && flower <= value} on={on} />
+            <Text
+              variant="heading"
+              accessibilityRole="none"
+              tone={rating === value ? "inherit" : "primary"}
+              className={rating === value ? "text-highlight-ink" : ""}
+            >
+              {String(rating)}
+            </Text>
           </Pressable>
         ))}
       </View>

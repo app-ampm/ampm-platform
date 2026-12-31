@@ -6,12 +6,13 @@ import { Button } from "./button";
 import { buttonLabelStyles, buttonStyles, type ButtonVariant } from "./button.styles";
 
 const FILL: Record<ButtonVariant, readonly string[]> = {
-  primary: ["bg-brand", "active:bg-brand/85", "web:hover:bg-brand/90"],
+  primary: ["bg-brand", "active:bg-brand/85", "web:hover:bg-brand-hover"],
   secondary: ["border-strong", "bg-transparent", "web:hover:bg-primary/8"],
   highlight: ["bg-highlight-deep", "active:bg-highlight-deep/85"],
   here: ["bg-highlight", "active:bg-highlight/85"],
   ink: ["on-night", "bg-surface", "web:hover:bg-surface-elevated"],
   night: ["on-night", "bg-surface-elevated", "web:hover:bg-surface-inset"],
+  gold: ["on-night", "bg-brand", "web:hover:bg-brand-hover"],
   paper: ["on-paper", "bg-surface"],
   ghost: ["bg-transparent", "border-transparent", "web:hover:bg-primary/8"],
   link: ["bg-transparent", "border-transparent", "px-0"],
@@ -25,6 +26,7 @@ const INK: Record<ButtonVariant, string> = {
   here: "text-highlight-ink",
   ink: "text-primary",
   night: "text-primary",
+  gold: "text-brand-ink",
   paper: "text-primary",
   ghost: "text-primary",
   link: "text-accent",
@@ -38,6 +40,7 @@ const variantNames: readonly ButtonVariant[] = [
   "here",
   "ink",
   "night",
+  "gold",
   "paper",
   "ghost",
   "link",
@@ -54,7 +57,7 @@ describe("Button", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("blocks presses, exposes the state and draws the dashed outline when disabled", async () => {
+  it("blocks presses, exposes the state and goes quiet when disabled", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
       <Button onPress={onPress} disabled>
@@ -65,7 +68,7 @@ describe("Button", () => {
     expect(button).toBeDisabled();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
-    expect(button.props.className).toContain("border-dashed");
+    expect(button.props.className).toContain("bg-surface-inset");
     expect(screen.getByText("Unavailable").props.className).toContain("text-muted");
   });
 
@@ -107,22 +110,22 @@ describe("Button", () => {
       />,
     );
     const button = screen.getByRole("button", { name: "Save hotel" });
-    for (const name of ["h-13", "w-13", "px-0", "rounded-full"])
+    for (const name of ["h-12", "w-12", "px-0", "rounded-full"])
       expect(button.props.className).toContain(name);
     expect(buttonStyles({ size: "sm", iconOnly: true })).toContain("h-touch w-touch");
     expect(buttonStyles({ size: "lg", iconOnly: true })).toContain("h-14 w-14");
   });
 
-  it("is 44, 52 or 56 tall", () => {
+  it("is 44, 48 or 56 tall", () => {
     expect(buttonStyles({ size: "sm" })).toContain("min-h-touch px-4.5");
-    expect(buttonStyles({ size: "md" })).toContain("min-h-13 px-5");
+    expect(buttonStyles({ size: "md" })).toContain("min-h-12 px-5.5");
     expect(buttonStyles({ size: "lg" })).toContain("min-h-14 px-7");
   });
 
-  it("maps every variant to its fill as a pill with a focus ring", () => {
+  it("maps every variant to its fill, nearly square, with a focus ring", () => {
     for (const variant of variantNames) {
       const classes = buttonStyles({ variant });
-      expect(classes).toContain("rounded-full");
+      expect(classes).toContain("rounded-xs");
       expect(classes).toContain("web:focus-visible:shadow-halo");
       for (const name of FILL[variant]) expect(classes).toContain(name);
     }
@@ -131,23 +134,25 @@ describe("Button", () => {
   it("drops the fills and the hover tints for every disabled variant", () => {
     for (const variant of variantNames) {
       const classes = buttonStyles({ variant, disabled: true }).split(" ");
-      // A text link has no edge to dash: only its words go quiet.
-      const edge = variant === "link" ? "border-transparent" : "border-field-edge";
-      expect(classes).toEqual(expect.arrayContaining([edge, "bg-transparent"]));
+      // A text link has no fill to go quiet: only its words do.
+      const fill = variant === "link" ? "bg-transparent" : "bg-surface-inset";
+      expect(classes).toEqual(expect.arrayContaining(["border-transparent", fill]));
       expect(classes.filter((name) => name.includes("hover:bg-"))).toEqual([]);
       expect(classes).not.toContain("bg-brand");
     }
   });
 
-  it("sets the label in Manrope 700 in the variant's ink at 15, 16 or 17", async () => {
+  it("sets the label in small capitals in the variant's ink at 12 or 13, words alone in sentence case", async () => {
     for (const variant of variantNames) {
       const label = buttonLabelStyles({ variant });
       expect(label).toContain(INK[variant]);
-      expect(label).toContain("font-sans-bold");
+      const isSentence = variant === "ghost" || variant === "link";
+      expect(label.includes("uppercase")).toBe(!isSentence);
+      expect(label).toContain(isSentence ? "font-sans-semibold" : "font-sans-bold");
     }
-    expect(buttonLabelStyles({ size: "sm" })).toContain("text-md");
-    expect(buttonLabelStyles({ size: "md" })).toContain("text-base");
-    expect(buttonLabelStyles({ size: "lg" })).toContain("text-lg");
+    expect(buttonLabelStyles({ size: "sm" })).toContain("text-2xs");
+    expect(buttonLabelStyles({ size: "md" })).toContain("text-xs");
+    expect(buttonLabelStyles({ size: "lg" })).toContain("text-xs");
     expect(buttonLabelStyles({ disabled: true })).toContain("text-muted");
 
     await renderWithProviders(<Button variant="highlight">Approve version 3</Button>);
@@ -163,14 +168,14 @@ describe("Button", () => {
     expect(ref.current).not.toBeNull();
   });
 
-  // A switched-off button is an outline on whatever it stands on, so its words take that card's ink.
+  // A switched-off button is a quiet fill of the card it stands on, so its words take that card's ink.
   it.each(["ink", "night", "paper"] as const)(
     "drops the %s button's own colours when it is disabled",
     (variant) => {
       expect(classes(buttonStyles({ variant })).some((name) => name.startsWith("on-"))).toBe(true);
       const off = classes(buttonStyles({ variant, disabled: true }));
       expect(off.some((name) => name.startsWith("on-"))).toBe(false);
-      expect(off).toContain("bg-transparent");
+      expect(off).toContain("bg-surface-inset");
     },
   );
 

@@ -1,12 +1,12 @@
 import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
 
-import { ArchImage, Band, SectionIntro } from "@/components/site";
+import { Band, Photo, SectionIntro } from "@/components/site";
 
 import { STAGES, type Stage } from "./home-content";
 import { STAGES_HEADING_ID } from "./home-ids";
 
 /**
- * One stage in its own colour: the arch, the name, what it covers and how it is paid for. The arch
+ * One stage on its card: a photograph, the name, what it covers and how it is paid for. The photograph
  * stands beside the words until a desk, where the cards stand three in a row with it on top.
  */
 function StageCard({ stage }: { readonly stage: Stage }) {
@@ -17,13 +17,10 @@ function StageCard({ stage }: { readonly stage: Stage }) {
         "flex-row items-center gap-4 p-4.5 md:gap-8 md:rounded-3xl md:p-7.5 lg:flex-col lg:items-stretch lg:gap-3.5",
       )}
     >
-      <ArchImage
-        name={stage.scene}
-        width={210}
-        height={230}
-        // Gold is the ink of an orange card, so the wedding's arch keeps the pearl edge of its own colour.
-        edge={stage.tone === "wedding" ? "pearl" : "gold"}
-        className="h-auto w-24 md:w-40 lg:w-52 lg:self-center"
+      <Photo
+        name={stage.photo}
+        sizes="(min-width: 1024px) 33vw, 10rem"
+        className="h-28 w-24 shrink-0 self-start rounded md:h-40 md:w-40 lg:h-52 lg:w-full"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-3 lg:pt-2.5">
         <h3 className={cn(textStyles({ variant: "heading" }), "md:text-3xl lg:text-4xl")}>

@@ -55,7 +55,9 @@ describe("RequestDetailScreen", () => {
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
     const standing = within(screen.getByTestId("enquiry-standing"));
-    expect(standing.getByLabelText("Your enquiry, 4 of 5 done")).toBeOnTheScreen();
+    expect(standing.getByLabelText("Your enquiry")).toHaveAccessibilityValue({
+      text: "4 of 5 done",
+    });
     expect(
       standing.getByText("They have your dates. Read the proposal and decide by 20 Nov 2099."),
     ).toBeOnTheScreen();

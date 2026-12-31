@@ -86,8 +86,7 @@ function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBa
         <AccountAvatar name={me.principal.name} />
         <HomeChatButton />
       </PhoneWeddingHero>
-      {/* The board's first card laps over the foot of the water. */}
-      <Stack gap={4} className="-mt-4 px-4.5">
+      <Stack gap={4} className="px-4.5">
         {isPending ? (
           <Skeleton className="h-48 w-full rounded-xl" testID="home-loading" />
         ) : (
@@ -140,7 +139,7 @@ export interface WeddingHomeProps {
 
 /**
  * The client's home once AMPM plans their wedding (CP-20, Main and Portal-Home, D-315): the couple's names
- * under the palace and the days left on the moon, then what waits for their answer, the functions in their
+ * and the days left on their photograph, then what waits for their answer, the functions in their
  * colours, and who at AMPM runs it. While it is being set up it says what is coming; on hold or finished, it
  * says so first. From the start of closing it is about what is over (`AfterHome`, D-428). On a phone that is cut
  * off before it could read the day, what it keeps of the wedding (D-417). Finding a hotel keeps its own tab.

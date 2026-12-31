@@ -131,7 +131,7 @@ function Check(props: HouseholdPageProps) {
       foot={<SendFoot {...sending} backTo={backTo} />}
     >
       {sending.notice ? <NoticeCard notice={sending.notice} /> : null}
-      <ReplyCard people={people} functions={household.functions} />
+      <ReplyCard people={people} />
       <Parts household={household} />
       <WhatsappTick household={household} />
       <TextLink before={check.question} words={check.ask} href={RSVP_ROUTES.ask} />

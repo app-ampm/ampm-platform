@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Button } from "../components/button";
 import { Card } from "../components/card";
 import { ChatComposer } from "../components/chat";
-import { Garland } from "../components/garland";
 import { Input } from "../components/input";
 import { ListItem } from "../components/list-item";
 import { StateView } from "../components/state-view";
@@ -52,29 +51,28 @@ describe("PageGround", () => {
 });
 
 describe("the parts on the light ground", () => {
-  it("takes a page's own card and row with it, and leaves paper as it is", async () => {
+  it("takes a page's own card and row with it, and leaves ivory as it is", async () => {
     await onGround(
       "day",
       <>
         <Card testID="card" />
-        <Card tone="paper" testID="paper" />
+        <Card tone="ivory" testID="ivory" />
         <ListItem title="Raj Niwas Palace" testID="row" />
       </>,
     );
     expect(classesOf("card")).toEqual(expect.arrayContaining(["on-day", "bg-surface-elevated"]));
     expect(classesOf("card")).not.toContain("on-night");
-    expect(classesOf("paper")).toContain("on-paper");
+    expect(classesOf("ivory")).toContain("on-paper");
     expect(classesOf("row")).not.toContain("on-night");
   });
 
-  // Paper beside a card of the page is one light tone beside another: the chosen one has a line too.
-  it("rings the chosen card on day alone", async () => {
-    const chosen = <Card tone="paper" selected testID="chosen" />;
-    await onGround("day", chosen);
-    expect(classesOf("chosen")).toEqual(expect.arrayContaining(["border-2", "border-accent"]));
-    await onGround("night", <Card tone="paper" selected testID="at-night" />);
-    expect(classesOf("at-night").filter((name) => name.startsWith("border"))).toEqual([]);
-  });
+  it.each(["day", "night"] as const)(
+    "draws a gold line round the chosen card on %s",
+    async (on) => {
+      await onGround(on, <Card tone="paper" selected testID="chosen" />);
+      expect(classesOf("chosen")).toEqual(expect.arrayContaining(["border", "border-brand"]));
+    },
+  );
 
   it("draws the page's own button and its search white with a line", async () => {
     await onGround(
@@ -116,11 +114,6 @@ describe("the parts on the light ground", () => {
     expect(classes(screen.getByRole("button", { name: "Try" }).props.className)).toEqual(
       expect.arrayContaining(["on-night", "bg-surface"]),
     );
-  });
-
-  it("draws a string of flowers, those still to come in the light page's own", async () => {
-    await onGround("day", <Garland steps={5} done={2} />);
-    expect(screen.getByRole("image", { name: "2 of 5 done" })).toBeOnTheScreen();
   });
 
   it("shows a message midnight over light pages, where paper would be lost", async () => {

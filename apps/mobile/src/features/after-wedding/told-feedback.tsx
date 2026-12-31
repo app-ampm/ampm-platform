@@ -12,7 +12,7 @@ export function ToldFeedback({ feedback }: { readonly feedback: OwnFeedback }) {
       <Text variant="heading" accessibilityRole="header">
         Thank you for telling us
       </Text>
-      <Rating value={feedback.rating} on="paper" />
+      <Rating value={feedback.rating} />
       {feedback.keepDoing ? <Text>{`“${feedback.keepDoing}”`}</Text> : null}
       <Text tone="muted" className="text-sm">
         {feedback.mayQuote

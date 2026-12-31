@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { clientAmount, type PlanModuleView, type PlanPublicView } from "@ampm/core";
-import { Artwork, Card, Icon, MoneyText, Row, StatusChip, Text } from "@ampm/ui";
+import { Card, Icon, MoneyText, Row, StatusChip, Text } from "@ampm/ui";
 
 import { billingLabel, planPromise, termSpan, termWords, type PaymentPhase } from "./portal.format";
 
@@ -38,7 +38,7 @@ export interface PlanOfferProps {
 
 /**
  * What the client is about to pay for (App-Activate, Portal-Activate): the price, how long it opens the
- * hotels for and what it includes, on deep peacock; a desk adds the haveli over it.
+ * hotels for and what it includes, on the plain raised card.
  */
 export function PlanOffer({ plan, phase, hasName, startsAfter, className }: PlanOfferProps) {
   const price = clientAmount(plan.price.minor, plan.price.currency);
@@ -46,7 +46,6 @@ export function PlanOffer({ plan, phase, hasName, startsAfter, className }: Plan
   return (
     <Card tone="peacock" className={className} testID={`plan-${plan.planKey}`}>
       <View className="gap-2">
-        <Artwork name="haveli" className="mb-2 hidden h-48 w-full rounded-xl md:flex" />
         {hasName ? (
           <Text variant="subheading" accessibilityRole="header">
             {plan.name}

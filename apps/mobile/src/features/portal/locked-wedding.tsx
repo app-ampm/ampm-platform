@@ -2,20 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import { useMe } from "@ampm/api-client";
 import type { DemoContactKind } from "@ampm/core";
-import {
-  ArchImage,
-  Button,
-  Columns,
-  FunctionMark,
-  Row,
-  Screen,
-  Stack,
-  Text,
-  useBreakpoint,
-  useLayoutAt,
-  type PressTarget,
-  type WeddingFunction,
-} from "@ampm/ui";
+import { Photo, Button, Columns, Icon, Row, Screen, Stack, Text, type PressTarget } from "@ampm/ui";
 
 import { DemoContactSheet } from "@/features/demo/demo-contact-sheet";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -23,12 +10,12 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useAppointment } from "./use-appointment";
 
 /** What opens with the wedding, one line per function's colour. */
-const INSIDE: readonly { readonly mark: WeddingFunction; readonly text: string }[] = [
-  { mark: "mehendi", text: "Every function, venue and timing" },
-  { mark: "haldi", text: "Designs and menus to approve" },
-  { mark: "sangeet", text: "Vendors picked for you to choose from" },
-  { mark: "wedding", text: "Guests, rooms and travel" },
-];
+const INSIDE = [
+  "Every function, venue and timing",
+  "Designs and menus to approve",
+  "Vendors picked for you to choose from",
+  "Guests, rooms and travel",
+] as const;
 
 /** What the page says, before AMPM is appointed and while it sets the wedding up. */
 const WORDS = {
@@ -46,21 +33,14 @@ const WORDS = {
   },
 } as const;
 
-/** The board's arch (82 by 136) and the smallest phone it fits beside three others. */
-const ARCH = { width: 82, height: 136 } as const;
-const FULL_SIZE_FROM = 384;
-const SMALL_ARCH = { width: 62, height: 103 } as const;
-const LARGE_ARCH = { width: 128, height: 212 } as const;
+/** The four functions as their own pages show them: mehendi, haldi, sangeet and the wedding. */
+const FUNCTION_PHOTOS = ["arches", "tree2", "mandap", "pavilion"] as const;
 
-/** The four functions in the arch, side by side. */
-function FunctionArches() {
-  const isDesktop = useLayoutAt("lg");
-  const { width } = useBreakpoint();
-  const size = isDesktop ? LARGE_ARCH : width >= FULL_SIZE_FROM ? ARCH : SMALL_ARCH;
+function FunctionPhotos() {
   return (
-    <Row gap={2} className="justify-between md:justify-start md:gap-4">
-      {INSIDE.map(({ mark }) => (
-        <ArchImage key={mark} scene={mark} edge="gold" {...size} />
+    <Row gap={2} className="md:gap-4">
+      {FUNCTION_PHOTOS.map((name) => (
+        <Photo key={name} name={name} className="h-32 min-w-0 flex-1 rounded lg:h-52" />
       ))}
     </Row>
   );
@@ -93,9 +73,9 @@ function WhatOpens({ ask, isAppointed }: WhatOpensProps) {
         <Text tone="body">{about}</Text>
       </Stack>
       <Stack gap={1.5}>
-        {INSIDE.map(({ mark, text }) => (
-          <Row key={mark} gap={3} className="min-h-touch">
-            <FunctionMark of={mark} size="lg" />
+        {INSIDE.map((text) => (
+          <Row key={text} gap={3} className="min-h-touch">
+            <Icon name="check" size="sm" tone="accent" />
             <Text weight="semibold" className="flex-1">
               {text}
             </Text>
@@ -128,7 +108,7 @@ export function LockedWedding({ tabBar }: { readonly tabBar?: ReactNode }) {
   return (
     <Screen width="wide" tabBar={tabBar} testID="wedding-locked">
       <Columns ratios={[1, 1]} gap={5} className="pt-2.5 lg:items-center lg:pt-16">
-        <FunctionArches />
+        <FunctionPhotos />
         <WhatOpens ask={ask} isAppointed={isAppointed} />
       </Columns>
       <DemoContactSheet kind={asking} onClose={close} />

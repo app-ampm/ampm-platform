@@ -52,8 +52,8 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
         title="No photos yet"
         description={
           onEdit
-            ? "Add photos and videos of this hotel. Until then, clients see a drawing of the place."
-            : "Clients see a drawing of the place until the hotel team adds some."
+            ? "Add photos and videos of this hotel. Until then, clients see its name on a plain panel."
+            : "Clients see its name on a plain panel until the hotel team adds some."
         }
       />
     );

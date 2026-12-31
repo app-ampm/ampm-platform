@@ -80,9 +80,7 @@ const COLUMNS: DataTableColumn<HotelRow>[] = [
     header: "Hotel",
     width: 205,
     grow: true,
-    render: ({ hotel, place }) => (
-      <HotelNameCell hotelId={hotel.id} name={hotel.name} place={place} />
-    ),
+    render: ({ hotel, place }) => <HotelNameCell name={hotel.name} place={place} />,
   },
   {
     key: "rooms",
@@ -124,12 +122,7 @@ const TABLET_COLUMNS: DataTableColumn<HotelRow>[] = COLUMNS.filter(
     ? {
         ...column,
         render: ({ hotel, place }) => (
-          <HotelNameCell
-            hotelId={hotel.id}
-            name={hotel.name}
-            place={place}
-            detail={hotelUnderName(hotel, place)}
-          />
+          <HotelNameCell name={hotel.name} place={place} detail={hotelUnderName(hotel, place)} />
         ),
       }
     : { ...column, width: TABLET_WIDTH[column.key] ?? column.width },
@@ -148,7 +141,7 @@ function HotelRows({ rows, linkTo }: HotelsTableProps) {
         <ListItem
           key={hotel.id}
           tone="plain"
-          leading={<HotelThumb hotelId={hotel.id} place={place} />}
+          leading={<HotelThumb name={hotel.name} />}
           title={hotel.name}
           subtitle={hotelUnderName(hotel, place)}
           meta={

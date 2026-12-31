@@ -88,8 +88,8 @@ function SignInColumn({ children, aside, part, ...heading }: SignInColumnProps) 
 
 /**
  * The page a person signs in on, laid out once for every sign-in, activation and password screen: a
- * picture, then the title, the form and other ways in. On a phone the form is a sheet rising over the
- * picture: paper for a client, night for the team. From 768 the picture runs across the top, and from
+ * picture, then the title, the form and other ways in. On a phone the photograph runs out into the
+ * page and the title stands on its dark foot. From 768 the picture runs across the top, and from
  * 1024 it stands beside the form. The tree is the same at every width, so the form keeps what was typed
  * when a tablet turns or a window is resized. Content that changes with the arrangement (a code's cells)
  * reads `useSignInLayoutMode`. While somebody types in the form, a phone shows it down to its button above
@@ -128,7 +128,7 @@ export function SignInLayout({
       >
         <SignInPicture mode={mode} audience={audience} testID={part("picture")} />
         <View
-          className={signInFormSideStyles({ mode, audience })}
+          className={signInFormSideStyles({ mode })}
           style={{ paddingBottom: insets.bottom + spacingPx[mode === "split" ? "12" : "8"] }}
           testID={part("form")}
         >

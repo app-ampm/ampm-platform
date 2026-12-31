@@ -1,15 +1,21 @@
 import { classes, renderWithProviders, screen } from "../../test/render";
 import { StatusChip } from "./status-chip";
-import { chipInk, chipStyles, chipTextStyles, type StatusTone } from "./status-chip.styles";
+import {
+  chipIconInk,
+  chipInk,
+  chipStyles,
+  chipTextStyles,
+  type StatusTone,
+} from "./status-chip.styles";
 
-/** The six treatments of docs/design/festival-night.md §5: the fill, then the ink of icon and label. */
+/** The six treatments of docs/design/dusk.md §5: the fill or the line, then the ink of the label. */
 const TREATMENTS: readonly (readonly [StatusTone, readonly string[], string])[] = [
-  ["success", ["bg-highlight-deep"], "text-highlight-deep-ink"],
-  ["info", ["bg-surface-inset"], "text-primary"],
+  ["success", ["border-strong", "bg-surface-elevated"], "text-primary"],
+  ["info", ["border-subtle", "bg-surface-elevated"], "text-muted"],
   ["warning", ["bg-waiting"], "text-waiting-ink"],
   ["danger", ["bg-brand"], "text-brand-ink"],
   ["neutral", ["bg-quiet"], "text-quiet-ink"],
-  ["brand", ["bg-surface-inset"], "text-primary"],
+  ["brand", ["border-subtle", "bg-surface-elevated"], "text-muted"],
 ];
 
 describe("StatusChip", () => {
@@ -39,13 +45,13 @@ describe("StatusChip", () => {
     expect(classes(screen.getByText("Status").props.className)).toContain(ink);
   });
 
-  it("is a Manrope 700 pill whose recipe also works as plain DOM classes", () => {
+  it("is a small square label whose recipe also works as plain DOM classes", () => {
     const chip = classes(chipStyles({}));
-    expect(chip).toContain("rounded-full");
+    expect(chip).toContain("rounded-xs");
     // The website's DOM elements are display:block until a recipe says flex.
     expect(chip).toContain("flex");
     expect(classes(chipTextStyles({}))).toEqual(
-      expect.arrayContaining(["font-sans-bold", "text-xs"]),
+      expect.arrayContaining(["font-sans-semibold", "text-xs"]),
     );
   });
 
@@ -54,16 +60,17 @@ describe("StatusChip", () => {
       expect.arrayContaining(["px-2.5", "min-h-6"]),
     );
     expect(classes(chipStyles({ size: "md" }))).toEqual(
-      expect.arrayContaining(["px-3", "min-h-7"]),
+      expect.arrayContaining(["px-2.5", "min-h-7"]),
     );
   });
 
-  // Colour is never the only cue: a status has an icon beside its word, in the same ink.
-  it("draws the tone's icon in the label's ink, another when named, or none", async () => {
+  // Colour is never the only cue: a status has an icon beside its word.
+  it("draws the tone's icon, a gold tick for what is done, another when named, or none", async () => {
     const tree = () => JSON.stringify(screen.toJSON());
     await renderWithProviders(<StatusChip label="Holds 420" tone="success" testID="chip" />);
     expect(tree()).toContain("RNSVGSvgView");
-    expect(tree().split(chipInk.success).length - 1).toBeGreaterThanOrEqual(2);
+    expect(tree()).toContain(chipIconInk.success);
+    expect(chipIconInk.danger).toBe(chipInk.danger);
     await renderWithProviders(<StatusChip label="26 h late" tone="danger" icon="clock" />);
     expect(tree()).toContain("RNSVGSvgView");
     await renderWithProviders(<StatusChip label="Asked hotel" tone="warning" icon={null} />);

@@ -5,7 +5,7 @@ import type { ReachableChannel } from "./contact-channels";
 import { CHAT_ANCHOR_ID } from "./contact-ids";
 
 const CHANNEL_LINK = cn(
-  "group flex min-h-13 items-center justify-center gap-2.5 rounded-full border-1.5 border-strong px-4",
+  "group flex min-h-13 items-center justify-center gap-2.5 rounded-xs border-1.5 border-strong px-4",
   "md:min-h-16 md:justify-start md:gap-4 md:rounded-sm md:border-0 md:border-t md:border-subtle md:px-0",
   focusRingStyles,
 );

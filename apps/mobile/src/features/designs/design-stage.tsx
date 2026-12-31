@@ -2,11 +2,11 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useMediaUrl } from "@ampm/api-client";
-import { Button, cn, PhotoPlaceholder, PictureViewer, PinnedPicture } from "@ampm/ui";
+import { Button, cn, PhotoPanel, PictureViewer, PinnedPicture } from "@ampm/ui";
 
 import type { ThreadSide } from "@/features/consultancy/proposal.format";
 
-import { designScene, type DesignLook } from "./design-look";
+import type { DesignLook } from "./design-look";
 import { pinsOn } from "./design-talk.format";
 import type { DesignTalk } from "./use-design-talk";
 
@@ -99,14 +99,13 @@ function ShownPicture({ design, picture, uri, talk, reader, canPin, className }:
 
 /**
  * A design's picture at its largest with what was said on it (App-Approve, Portal-Approve, Admin-Designs), whole: a
- * poster is as much of a design as a stage, so nothing is cropped. Until there is a picture, the drawing of what it is for.
+ * poster is as much of a design as a stage, so nothing is cropped. Until there is a picture, its title on a plain panel.
  *
  *   <DesignStage design={design} picture={picture} talk={talk} reader="client" canPin className="h-80 w-full" />
  */
 export function DesignStage(props: DesignStageProps) {
   const { design, picture, className = "" } = props;
   const uri = useMediaUrl()(picture?.webUrl);
-  if (!picture || !uri)
-    return <PhotoPlaceholder scene={designScene(design)} className={className} />;
+  if (!picture || !uri) return <PhotoPanel name={design.title} className={className} />;
   return <ShownPicture {...props} picture={picture} uri={uri} />;
 }

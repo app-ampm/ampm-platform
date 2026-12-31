@@ -94,7 +94,12 @@ export const segmentedRowStyles = variants("relative flex grow flex-row", {
  */
 export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-full", {
   variants: {
-    variant: { pill: "bg-track-active", tabs: "bg-primary", nav: "bg-primary" },
+    variant: {
+      pill: "bg-track-active",
+      // A record's sections and an area's pages: words with a gold line under the open one.
+      tabs: "rounded-none border-b-2 border-brand",
+      nav: "rounded-none border-b-2 border-brand",
+    },
   },
   defaultVariants: { variant: "pill" },
 });
@@ -124,13 +129,18 @@ export const segmentStyles = variants(
     },
     compoundVariants: [
       { variant: "pill", selected: true, indicator: false, className: "bg-track-active" },
-      { variant: ["tabs", "nav"], selected: true, indicator: false, className: "bg-primary" },
+      { variant: ["tabs", "nav"], className: "rounded-none" },
+      {
+        variant: ["tabs", "nav"],
+        selected: true,
+        indicator: false,
+        className: "border-b-2 border-brand",
+      },
       { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
       // Sharing a phone's width or a side panel's, the words need the room more than the ends do.
       { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-2" },
       // Inside its target it is the target that takes the share.
       { fullWidth: true, nested: true, className: "flex-none" },
-      { variant: "tabs", selected: false, className: "bg-track" },
       {
         selected: false,
         disabled: false,
@@ -175,13 +185,14 @@ export const segmentLabelStyles = variants(
   textStyles({ variant: "label", tone: "inherit", align: "center" }),
   {
     variants: {
-      size: { sm: "text-sm lg:text-sm", md: "text-md md:text-base lg:text-base" },
+      size: { sm: "text-sm lg:text-sm", md: "text-sm lg:text-sm" },
       state: { selected: "", default: "text-primary", disabled: "text-muted" },
       variant: { pill: "", tabs: "", nav: "" },
     },
     compoundVariants: [
       { variant: "pill", state: "selected", className: "text-track-active-ink" },
-      { variant: ["tabs", "nav"], state: "selected", className: "text-surface" },
+      { variant: ["tabs", "nav"], state: "selected", className: "text-primary" },
+      { variant: ["tabs", "nav"], state: "default", className: "text-body" },
     ],
     defaultVariants: { size: "md", state: "default", variant: "pill" },
   },

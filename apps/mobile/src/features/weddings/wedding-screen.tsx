@@ -4,10 +4,10 @@ import { useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import {
   Button,
-  PhotoPlaceholder,
+  Photo,
   QueryErrorState,
   Row,
-  sceneFor,
+  placePhoto,
   Screen,
   ScreenHeader,
   Skeleton,
@@ -57,9 +57,6 @@ import { WeddingTabs } from "./wedding-tabs";
 import { WEDDING_NOT_FOUND, weddingEditHref, weddingHref } from "./weddings.format";
 
 const BACK_LABEL = "Back to weddings";
-/** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
-const EYE_LINE = { left: "50%", top: "42%" } as const;
-
 interface WeddingPageProps {
   readonly wedding: WeddingProjectStaffView;
   readonly section: WeddingSection;
@@ -159,7 +156,7 @@ function PhonePart({ wedding, section, tabBar, onMove }: WeddingPageProps) {
 }
 
 /**
- * A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). The old menu's
+ * A phone opens on the photograph of the place, with the words on a sheet over its foot (Team-Wedding). The old menu's
  * tabs are on every page of it; the new one has the other pages as tiles, among what the Overview holds.
  */
 function PhonePicture({ wedding, section, tabBar, onMove }: WeddingPageProps) {
@@ -169,13 +166,7 @@ function PhonePicture({ wedding, section, tabBar, onMove }: WeddingPageProps) {
     <PicturePage
       sheet="night"
       tabBar={tabBar}
-      picture={
-        <PhotoPlaceholder
-          scene={sceneFor(wedding.destination?.name)}
-          position={EYE_LINE}
-          className="absolute inset-0"
-        />
-      }
+      picture={<Photo name={placePhoto(wedding.destination?.name)} className="absolute inset-0" />}
       controls={
         <Row justify="between">
           <Button

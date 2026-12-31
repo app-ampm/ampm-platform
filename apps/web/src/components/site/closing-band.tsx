@@ -1,23 +1,25 @@
 import type { ReactNode } from "react";
 
-import { cn, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles, type PhotoFrame, type PhotoName } from "@ampm/ui/styles";
 
 import { channelHref } from "@/components/contact/contact-channels";
 
-import { ArchImage } from "./arch-image";
 import { ButtonLink } from "./button-link";
+import { FULL_BLEED, Photo } from "./photo";
+import { PhotoFade } from "./photo-fade";
 import { SectionHeading } from "./section-heading";
 import { SITE_COPY } from "./site-copy";
 import { DEMO_HREF, ENQUIRY_HREF } from "./site-links";
-import { bandGroundStyles, siteColumnStyles, siteGutterStyles } from "./site.styles";
+import { siteColumnStyles, siteGutterStyles } from "./site.styles";
 
 export interface ClosingBandProps {
   readonly headingId: string;
   /** "Tell us about your wedding" unless the page asks for something else. */
   readonly title?: string | undefined;
   readonly body?: ReactNode;
-  /** Haldi, or paper under a page that already ends in a warm colour. */
-  readonly ground?: "haldi" | "paper" | undefined;
+  /** The photograph it stands on. */
+  readonly photo: PhotoName;
+  readonly frame?: PhotoFrame | undefined;
 }
 
 /**
@@ -52,45 +54,43 @@ function Actions() {
 }
 
 /**
- * How every page of the site ends: what to do next in the biggest type, the demo request, and the haldi
- * arch, which on a phone stands on the footer's garland.
+ * How every page of the site ends: what to do next in the biggest type and the demo request, at the foot of a photograph.
  *
- *   <ClosingBand headingId="final-cta-heading" />
- *   <ClosingBand headingId="demo-heading" title="Try it before you buy" body="The demo has…" />
+ *   <ClosingBand headingId="final-cta-heading" photo="mandap" />
+ *   <ClosingBand headingId="demo-heading" photo="hero" title="Try it before you buy" body="The demo has…" />
  */
 export function ClosingBand({
   headingId,
   title = SITE_COPY.closingTitle,
   body = SITE_COPY.closingBody,
-  ground = "haldi",
+  photo,
+  frame,
 }: ClosingBandProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className={cn(bandGroundStyles({ ground }), siteGutterStyles)}
+      className={cn(
+        siteGutterStyles,
+        "on-night relative flex min-h-160 flex-col justify-end overflow-hidden bg-surface text-primary md:min-h-112",
+      )}
     >
+      {/* Absolute: the photograph lies behind the words, which stand on its dark foot. */}
+      <Photo name={photo} frame={frame} sizes={FULL_BLEED} className="absolute inset-0" />
+      <PhotoFade name="phone" className="md:hidden" />
+      <PhotoFade name="band" className="hidden md:block" />
       <div
         className={cn(
           siteColumnStyles,
-          "gap-6 pt-13 md:flex-row md:items-center md:justify-between md:gap-10 md:py-20 xl:py-24",
+          "relative gap-6 py-13 md:pb-14 md:pt-40 lg:flex-row lg:items-end lg:justify-between lg:gap-14",
         )}
       >
-        <div className="flex flex-col gap-4.5 md:max-w-2xl md:gap-6">
-          <SectionHeading id={headingId} size="page">
-            {title}
-          </SectionHeading>
-          <p className={cn(textStyles({ weight: "semibold" }), "text-lg md:max-w-xl md:text-xl")}>
-            {body}
-          </p>
+        <SectionHeading id={headingId} size="page" className="lg:max-w-2xl xl:text-6.5xl">
+          {title}
+        </SectionHeading>
+        <div className="flex flex-col gap-4.5 lg:max-w-md">
+          <p className={cn(textStyles({ tone: "body" }), "text-lg")}>{body}</p>
           <Actions />
         </div>
-        <ArchImage
-          name="haldi"
-          width={360}
-          height={400}
-          edge="pearl"
-          className="h-auto w-80 max-w-full self-center md:w-72 lg:w-80 xl:w-auto"
-        />
       </div>
     </section>
   );

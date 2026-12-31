@@ -15,7 +15,6 @@ import { StatusPage } from "./status-page";
 export function NotFoundPage() {
   return (
     <StatusPage
-      scene="dunes"
       title={COPY.title}
       body={COPY.body}
       actions={

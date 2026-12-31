@@ -30,8 +30,8 @@ export const fieldStyles = variants(
     variants: {
       look: {
         field: "rounded bg-field",
-        search: "rounded-full bg-track px-4.5",
-        bar: "min-h-16.5 flex-1 rounded-full bg-transparent px-4.5",
+        search: "rounded bg-field",
+        bar: "min-h-16.5 flex-1 rounded bg-transparent px-4.5",
         row: "min-h-12 rounded-sm bg-transparent px-0",
       },
       state: {
@@ -48,7 +48,6 @@ export const fieldStyles = variants(
     },
     compoundVariants: [
       { look: ["bar", "row"], state: "default", className: "border-transparent" },
-      { look: "search", ground: "night", state: "default", className: "border-transparent" },
       { look: "search", ground: "day", className: "bg-field" },
       { look: "bar", size: "md", className: "min-h-16.5" },
       { look: "row", size: "md", className: "min-h-12" },
@@ -69,7 +68,7 @@ export const fieldStyles = variants(
  */
 export const fieldTextStyles = variants(
   [
-    "min-w-0 flex-1 bg-transparent py-3 font-sans-semibold text-base web:font-semibold",
+    "min-w-0 flex-1 bg-transparent py-3 font-sans-medium text-base web:font-medium",
     "web:outline-none",
   ],
   {

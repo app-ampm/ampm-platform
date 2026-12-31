@@ -20,7 +20,7 @@ function HotelRow({ entry, status }: YourHotel) {
       tone="plain"
       title={hotel.name}
       subtitle={status.line}
-      leading={<HotelPhoto hotel={hotel} className="h-13 w-16 rounded" />}
+      leading={<HotelPhoto hotel={hotel} className="h-13 w-16 rounded" isSmall />}
       trailing={<StatusChip {...status.chip} />}
       accessibilityLabel={`${hotel.name}. ${status.line}`}
       {...link({ pathname: "/hotels/[id]", params: { id: hotel.id } })}

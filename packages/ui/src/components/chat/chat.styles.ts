@@ -50,7 +50,7 @@ export const composerStyles = variants("", {
       bar: "flex-row items-end gap-2.5",
       pill: "flex-row items-end gap-2 rounded-3xl bg-track p-2",
       paper: "flex-row items-end gap-2.5",
-      desk: "on-paper gap-2.5 rounded-xl bg-surface px-4 py-3.5",
+      desk: "gap-2.5 rounded-xl bg-surface-elevated px-4 py-3.5",
     },
   },
   defaultVariants: { look: "bar" },
@@ -66,7 +66,7 @@ export const composerFieldStyles = variants(
   {
     variants: {
       look: {
-        bar: "flex-1 rounded-bar bg-track px-4.5 py-3.5",
+        bar: "flex-1 rounded-bar border border-field-line bg-field px-4.5 py-3.5",
         pill: "flex-1 rounded-bar bg-transparent px-4.5 py-3.5",
         paper: "flex-1 rounded-bar border-1.5 border-field-line bg-field px-4.5 py-3.5",
         desk: "w-full rounded bg-transparent px-1.5 py-2.5",

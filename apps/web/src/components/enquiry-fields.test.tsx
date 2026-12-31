@@ -76,18 +76,18 @@ describe("PUB-06 fields", () => {
     expect(html).toContain("wait a moment");
   });
 
-  it("keeps Send off and dashed, described by the bot check, until the check has a token", () => {
+  it("keeps Send off and quiet, described by the bot check, until the check has a token", () => {
     const waiting = renderToStaticMarkup(
       <FormActions isPending={false} canSend={false} failure={undefined} />,
     );
     expect(waiting).toMatch(
-      /<button type="submit" disabled=""[^>]*aria-describedby="bot-check-status"[^>]*class="[^"]*border-dashed/,
+      /<button type="submit" disabled=""[^>]*aria-describedby="bot-check-status"[^>]*class="[^"]*bg-surface-inset/,
     );
     const ready = renderToStaticMarkup(
       <FormActions isPending={false} canSend={true} failure={undefined} />,
     );
     expect(ready).toMatch(/<button type="submit" aria-busy="false"/);
-    expect(ready).not.toContain("border-dashed");
+    expect(ready).toContain("bg-brand");
     expect(ready).not.toContain('role="alert"');
   });
 

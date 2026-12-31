@@ -20,7 +20,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { greeting } from "../portal/portal.format";
 import { useYourHotels } from "../portal/use-your-hotels";
-import { YourHotelsArches } from "../portal/your-hotels-arches";
+import { YourHotelsPhotos } from "../portal/your-hotels-photos";
 import { YourHotelsCard } from "../portal/your-hotels-card";
 import { DemoContactSheet } from "./demo-contact-sheet";
 import { DemoHotelCard } from "./demo-hotel-card";
@@ -108,7 +108,7 @@ function HotelsSection() {
 function YourDemoHotels({ isWide }: { readonly isWide: boolean }) {
   const yours = useYourHotels(false);
   if (yours.hotels.length === 0) return null;
-  return isWide ? <YourHotelsCard yours={yours} /> : <YourHotelsArches yours={yours} />;
+  return isWide ? <YourHotelsCard yours={yours} /> : <YourHotelsPhotos yours={yours} />;
 }
 
 /**

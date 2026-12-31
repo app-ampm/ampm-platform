@@ -5,7 +5,7 @@ import {
   type HotelStaffDetail,
   type VerificationQueueItem,
 } from "@ampm/core";
-import { Button, Card, PhotoPlaceholder, Row, sceneFor, Text } from "@ampm/ui";
+import { Button, Card, Row, Text } from "@ampm/ui";
 
 import { ContactButtons } from "@/components/contact-buttons";
 
@@ -41,10 +41,6 @@ export function QueueFirstCard({ first, items, onCheck }: QueueFirstCardProps) {
   );
   return (
     <Card tone="gold" className="gap-3 rounded-3xl p-6" testID="queue-first">
-      <PhotoPlaceholder
-        scene={sceneFor(first.destinationName, first.hotelId)}
-        className="h-32 overflow-hidden rounded-xl"
-      />
       <Text variant="heading" accessibilityRole="header">
         {hotel.isSuccess && !person
           ? `Start with ${first.hotelName}`

@@ -48,7 +48,7 @@ function TabIcon({ item, state }: { readonly item: TabBarItem; readonly state: T
   return (
     <Icon
       name={item.locked ? "lock" : item.icon}
-      tone={state === "active" ? "onHighlight" : tabBarLabelTone[state]}
+      tone={tabBarLabelTone[state]}
       className={cn(state === "locked" && tabBarLockedText)}
     />
   );
@@ -96,7 +96,7 @@ export function TabBarTab({ item, active, spoken, onSelect, testID }: TabBarTabP
         {count > 0 ? <TabCount count={count} /> : null}
       </View>
       <Text
-        weight={active ? "extrabold" : "semibold"}
+        weight="semibold"
         tone={tabBarLabelTone[state]}
         className={cn("text-2xs lg:text-2xs", state === "locked" && tabBarLockedText)}
         numberOfLines={1}

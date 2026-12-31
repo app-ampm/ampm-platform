@@ -116,7 +116,7 @@ describe("ListItem", () => {
     expect(pressable).toContain("min-h-touch");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
     expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/8");
-    expect(listItemStyles({ tone: "paper" })).toContain("on-paper");
+    expect(listItemStyles({ tone: "paper" })).toContain("bg-surface-elevated");
     expect(listItemStyles({ tone: "night" })).toContain("on-night");
     expect(listItemStyles()).toContain("flex");
   });

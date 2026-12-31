@@ -104,21 +104,18 @@ describe("Screen", () => {
     expect(className("screen-content")).toContain("pb-10");
   });
 
-  it("closes a paper page with a cream footer, whose words take the card's ink", async () => {
+  it("closes a page with a footer on its own ground, under a rule", async () => {
     await onPhone(<Screen testID="screen" footerTone="cream" footer={<Text>From ₹18K</Text>} />);
     expect(className("screen-footer")).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface-elevated", "border-t"]),
+      expect.arrayContaining(["bg-surface", "border-t", "border-subtle"]),
     );
-    expect(className("screen-footer")).not.toContain("bg-surface");
-    // The page around it stays the night canvas.
+    // The page around it is the same canvas.
     expect(className("screen")).toContain("bg-surface");
   });
 
-  it("raises the footer over the night as a paper card to write on", async () => {
+  it("keeps the footer where a person writes on the same ground", async () => {
     await onPhone(<Screen testID="screen" footerTone="paper" footer={<Text>Write</Text>} />);
-    expect(className("screen-footer")).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface", "rounded-t-2xl", "border-t-0"]),
-    );
+    expect(className("screen-footer")).toEqual(expect.arrayContaining(["bg-surface", "border-t"]));
   });
 
   it("lets a page that opens on a picture run under the status bar and the home indicator", async () => {

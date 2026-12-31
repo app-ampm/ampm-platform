@@ -41,7 +41,7 @@ export const spacing = {
   "20": "5rem",
   "24": "6rem",
   "28": "7rem",
-  "30": "7.5rem", // 120 · a hotel in its arch, three across a phone
+  "30": "7.5rem", // 120 · a hotel's picture, three across a phone
   "32": "8rem",
   "36": "9rem",
   "40": "10rem",

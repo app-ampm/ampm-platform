@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { hotelFormStateOf, type HotelFormDraftRequest, type HotelFormDraftView } from "@ampm/core";
 
-import { Artwork } from "@/components/site/artwork";
 import { ButtonLink } from "@/components/site/button-link";
 
 import { AnswersSummary } from "../answers/answers-summary";
@@ -58,11 +57,10 @@ function titleOf(request: HotelFormDraftRequest, fullName: string | undefined): 
 
 /**
  * Beside the heading: while the form takes answers (never sent, or AMPM asked for changes) the page's one
- * gold action, back to the overview to update them; once it is with AMPM, a marigold (Hotel-5-Status).
+ * gold action, back to the overview to update them; once it is with AMPM, nothing.
  */
 function BesideHeading({ request }: { readonly request: HotelFormDraftRequest }) {
-  if (hotelFormStateOf(request.status) !== "ready")
-    return <Artwork name="marigold" className="hidden size-40 shrink-0 md:block" />;
+  if (hotelFormStateOf(request.status) !== "ready") return null;
   return (
     <ButtonLink href={HOTEL_FORM_ROUTES.overview} size="lg" className="shrink-0">
       {COPY.update}

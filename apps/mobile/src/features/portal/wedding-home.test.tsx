@@ -91,7 +91,7 @@ describe("the home of a client whose wedding AMPM plans (CP-20)", () => {
     await show(ME_SUBSCRIBER, [OWN_WEDDING]);
     expect(await screen.findByRole("header", { name: "Ananya & Kabir" })).toBeOnTheScreen();
     expect(screen.getByLabelText("52 days to go")).toBeOnTheScreen();
-    expect(screen.getByText("Raj Niwas Palace, Udaipur · 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Raj Niwas Palace, Udaipur. 12–14 Feb 2027")).toBeOnTheScreen();
     expect(
       await screen.findByLabelText(
         "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",

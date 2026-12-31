@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { fontFaces } from "@ampm/tokens";
 
 const FACES = [...new Set(Object.values(fontFaces))];
-/** The wordmark's and the quotes' own face never writes a price. */
-const PRICE_FACES = FACES.filter((face) => face !== fontFaces.quote);
+/** Hindi's own face never writes a price. */
+const PRICE_FACES = FACES.filter((face) => face !== fontFaces.devanagari);
 
 /** Fetches the file of each face that holds these letters; one that can't be had leaves the browser's own face. */
 const load = (letters: string, faces: readonly string[]): Promise<unknown> =>

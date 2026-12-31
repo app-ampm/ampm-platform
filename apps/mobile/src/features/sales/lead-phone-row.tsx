@@ -2,13 +2,13 @@ import { Linking, Pressable, View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
 import {
-  ArchImage,
+  Photo,
   Button,
   cn,
   focusRingStyles,
   pagePress,
   pressableRowStyles,
-  sceneFor,
+  placePhoto,
   Text,
   useToast,
   type PageLink,
@@ -73,7 +73,7 @@ export interface LeadPhoneRowProps {
 }
 
 /**
- * One lead as a row on a phone, in the team's new look: the place in an arch, who, where and with whom, and what is
+ * One lead as a row on a phone, in the team's new look: the place's photograph, who, where and with whom, and what is
  * next. The words open the lead.
  *
  *   <LeadPhoneRow lead={lead} now={now} link={linkTo(lead.id)} ends="call" isFirst={index === 0} />
@@ -91,12 +91,7 @@ export function LeadPhoneRow({ lead, now, link, ends, isFirst }: LeadPhoneRowPro
         )}
         testID={`lead-row-${lead.id}`}
       >
-        <ArchImage
-          scene={sceneFor(lead.destinationText, lead.id)}
-          width={46}
-          height={52}
-          behind="surface"
-        />
+        <Photo name={placePhoto(lead.destinationText)} className="h-13 w-11.5 shrink-0 rounded" />
         <LeadWords lead={lead} now={now} />
         {ends === "stage" ? (
           <Text weight="semibold" tone="muted" className="text-sm">

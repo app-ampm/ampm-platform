@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Artwork, Button, Card, Columns, Text } from "@ampm/ui";
+import { PhotoHero, Button, Card, Columns, Text } from "@ampm/ui";
 
 import { firstName } from "./portal.format";
 import type { VenueSearch } from "./use-venue-search";
@@ -27,17 +27,25 @@ function VenueSearchBar({ search }: { readonly search: VenueSearch }) {
   );
 }
 
-/** The home at a desk: the palace on the water, the question over it and the search across its foot. */
+/** The palace on the water stays, however wide the page is. */
+const FRAME = { left: 50, top: 66 } as const;
+
+/** The home at a desk (AHotels): the lake at dusk, with the question and the search at its foot. */
 export function VenueHero({ name, search }: VenueHeroProps) {
   const first = firstName(name);
   return (
-    <View className="min-h-96 justify-between gap-16 overflow-hidden rounded-3xl p-8 lg:gap-24 lg:p-10">
-      {/* The picture fills the card behind the words, so it stands out of the layout's flow. */}
-      <Artwork name="wide-front" className="absolute inset-0" />
-      <Text variant="display" accessibilityRole="header" className="max-w-80 text-5.5xl">
-        {first ? `Where will it happen, ${first}?` : "Where will it happen?"}
-      </Text>
-      <VenueSearchBar search={search} />
-    </View>
+    <PhotoHero
+      photo="lake"
+      frame={FRAME}
+      className="min-h-112 rounded-lg p-8 lg:p-10"
+      testID="venue-hero"
+    >
+      <View className="gap-6">
+        <Text variant="display" accessibilityRole="header" className="max-w-2xl text-5.5xl">
+          {first ? `Where will it happen, ${first}?` : "Where will it happen?"}
+        </Text>
+        <VenueSearchBar search={search} />
+      </View>
+    </PhotoHero>
   );
 }

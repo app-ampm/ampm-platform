@@ -77,7 +77,7 @@ describe("Toast", () => {
     expect(toastIcons.neutral.tone).toBe("primary");
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
-    expect(JSON.stringify(screen.toJSON())).toContain("text-highlight");
+    expect(JSON.stringify(screen.toJSON())).toContain("text-accent");
   });
 
   // Whoever looked away must still learn that nothing was saved.

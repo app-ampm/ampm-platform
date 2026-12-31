@@ -98,7 +98,7 @@ export function HotelCompareCheckbox({
       onCheckedChange={() => onToggle(hotelId)}
       disabled={!checked && selected.length >= HOTEL_COMPARE_MAX}
       testID={`compare-select-${hotelId}`}
-      className={label ? undefined : "on-paper grow rounded-xl bg-surface px-4.5 py-3.5"}
+      className={label ? undefined : "on-night grow rounded-xl bg-surface-elevated px-4.5 py-3.5"}
     />
   );
 }

@@ -1,15 +1,13 @@
 import { View } from "react-native";
 
 import type { HotelEnquiryStaffView } from "@ampm/core";
-import { Card, cn, Icon, PhotoPlaceholder, Row, sceneFor, Text, type PageLink } from "@ampm/ui";
+import { Card, cn, Icon, PhotoPanel, Row, Text, type PageLink } from "@ampm/ui";
 
 import { enquiryClientTitle, holderBadge } from "./consultancy-admin.format";
 import { enquirySignal, queueCardLabel, stayLine } from "./enquiry-signal";
 
 export interface EnquiryQueueCardProps extends PageLink {
   readonly enquiry: HotelEnquiryStaffView;
-  /** Where the hotel is, which picks its drawing; null while the places load. */
-  readonly place: string | null;
   readonly now: number;
   /** The enquiry open beside the list: on paper. */
   readonly selected?: boolean | undefined;
@@ -46,15 +44,13 @@ function Standing({ enquiry, now }: Pick<EnquiryQueueCardProps, "enquiry" | "now
 }
 
 /**
- * One enquiry in the list (Admin-Enquiries, and the same card on a phone): the hotel's place in a small
- * drawing, the hotel, who asked and for when, and where it stands with who holds it. The open one is on
+ * One enquiry in the list (Admin-Enquiries, and the same card on a phone): the hotel's first letter, the hotel, who asked and for when, and where it stands with who holds it. The open one is on
  * paper and is read as the current one.
  *
- *   <EnquiryQueueCard enquiry={enquiry} place="Udaipur" now={Date.now()} selected {...linkTo(enquiry.id)} />
+ *   <EnquiryQueueCard enquiry={enquiry} now={Date.now()} selected {...linkTo(enquiry.id)} />
  */
 export function EnquiryQueueCard({
   enquiry,
-  place,
   now,
   selected = false,
   ...link
@@ -70,9 +66,10 @@ export function EnquiryQueueCard({
       className={cn("flex-row items-center gap-3.5 rounded-lg p-2.5 md:rounded-lg")}
       testID={`enquiry-card-${enquiry.id}`}
     >
-      <PhotoPlaceholder
-        scene={sceneFor(place, enquiry.hotelId)}
-        className="h-20 w-16 shrink-0 overflow-hidden rounded-md"
+      <PhotoPanel
+        name={enquiry.hotelName ?? undefined}
+        isSmall
+        className="h-20 w-16 shrink-0 rounded"
       />
       <View className="min-w-0 flex-1 pr-1">
         <Text weight="extrabold" numberOfLines={1}>

@@ -17,8 +17,8 @@ export const calloutStyles = variants(
     variants: {
       look: {
         note: "bg-track",
-        waiting: "on-gold bg-waiting",
-        needs: "on-gold bg-surface",
+        waiting: "border border-brand",
+        needs: "on-paper bg-surface",
         good: "on-peacock bg-surface",
       },
     },

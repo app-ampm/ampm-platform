@@ -34,7 +34,7 @@ describe("Sheet", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("is a paper panel on a midnight 70% scrim, radius 32 on top", async () => {
+  it("is a panel on a 70% scrim", async () => {
     await renderWithProviders(
       <Sheet open onClose={() => undefined} title="Filters" testID="sheet" size="half">
         <Text>Body</Text>
@@ -47,7 +47,7 @@ describe("Sheet", () => {
     expect(screen.getByTestId("sheet-room").props.accessibilityViewIsModal).toBe(true);
     expect(panel.props.accessibilityViewIsModal).toBeUndefined();
     expect(panel.props.className).toContain("rounded-t-3xl");
-    expect(panel.props.className).toContain("on-paper bg-surface");
+    expect(panel.props.className).toContain("on-night bg-surface-elevated");
     expect(panel.props.className).toContain("h-1/2");
   });
 

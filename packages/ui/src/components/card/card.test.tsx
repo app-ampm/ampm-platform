@@ -43,18 +43,26 @@ describe("Card", () => {
 
   // The scope beside the fill is what keeps text readable: the classes inside a card never change.
   it("sets each colour with its scope", () => {
-    for (const tone of [
-      "paper",
-      "gold",
-      "peacock",
-      "mehendi",
-      "haldi",
-      "sangeet",
-      "wedding",
+    for (const [tone, scope] of [
+      ["ivory", "on-paper"],
+      ["gold", "on-paper"],
+      ["figure", "on-gold"],
+      ["peacock", "on-peacock"],
+      ["mehendi", "on-mehendi"],
+      ["haldi", "on-haldi"],
+      ["sangeet", "on-sangeet"],
+      ["wedding", "on-wedding"],
     ] as const)
-      expect(classes(cardStyles({ tone }))).toEqual(
-        expect.arrayContaining([`on-${tone}`, "bg-surface"]),
-      );
+      expect(classes(cardStyles({ tone }))).toEqual(expect.arrayContaining([scope, "bg-surface"]));
+  });
+
+  it("draws what was a paper card as a panel, and the chosen card with a gold line", () => {
+    const panel = ["on-night", "bg-surface-elevated"];
+    for (const tone of ["night", "paper"] as const)
+      expect(classes(cardStyles({ tone }))).toEqual(expect.arrayContaining(panel));
+    expect(classes(cardFrameStyles({ tone: "paper", selected: true }))).toEqual(
+      expect.arrayContaining(["border", "border-brand", "bg-surface-inset"]),
+    );
   });
 
   it("steps in from its card when nested, and is dashed when internal", () => {

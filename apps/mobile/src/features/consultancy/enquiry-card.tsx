@@ -175,7 +175,7 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
       testID={`request-${enquiry.id}`}
     >
       {hotel ? (
-        <HotelPhoto hotel={hotel} className="h-16 w-14 shrink-0 rounded" />
+        <HotelPhoto hotel={hotel} className="h-16 w-14 shrink-0 rounded" isSmall />
       ) : (
         <HotelStandIn isReading={isReading} className="h-16 w-14 shrink-0 rounded" />
       )}

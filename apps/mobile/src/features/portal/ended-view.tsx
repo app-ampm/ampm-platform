@@ -1,13 +1,10 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
 
 import type { MeResponse, PlanPublicView, PortalPlan, SubscriptionClientView } from "@ampm/core";
 import { clientAmount } from "@ampm/core";
-import { Artwork, Card, Screen, Stack, Text, formatMoney } from "@ampm/ui";
+import { Screen, Stack, Text, formatMoney } from "@ampm/ui";
 
-import { PicturePage } from "@/components/picture-page";
 import { PastWeddingsCard } from "@/features/after-wedding/past-weddings-card";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { PaymentHistory } from "./payment-history";
 import { PlanAction } from "./plan-action";
@@ -68,30 +65,10 @@ function EndedWords({ term }: { readonly term: SubscriptionClientView }) {
   );
 }
 
-function PhoneEnded({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> & TermProps) {
+function EndedPage({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> & TermProps) {
   return (
-    <PicturePage
-      sheet="night"
-      picture={<Artwork name="haveli" className="absolute inset-0" />}
-      tabBar={tabBar}
-    >
+    <Screen width="split" tabBar={tabBar}>
       <EndedWords term={term} />
-      <PastWeddingsCard />
-      <StillYours canAsk={hasHotelAssistance(me)} />
-      <PaymentHistory hidesWhenEmpty />
-    </PicturePage>
-  );
-}
-
-function DeskEnded({ me, term }: Pick<EndedViewProps, "me"> & TermProps) {
-  return (
-    <Screen width="split">
-      <Card tone="paper" padding="none" className="md:flex-row">
-        <Artwork name="dunes" className="min-h-96 flex-1" />
-        <View className="flex-1 justify-center p-8 lg:p-11">
-          <EndedWords term={term} />
-        </View>
-      </Card>
       <PastWeddingsCard />
       <StillYours canAsk={hasHotelAssistance(me)} />
       <PaymentHistory hidesWhenEmpty />
@@ -104,15 +81,10 @@ interface TermProps {
 }
 
 /**
- * The client's home once their plan is over (CP-11, D-217, App-Ended and Portal-Ended): it says so, says
+ * The client's home once their plan is over (CP-11, D-217, AmEnded and AEnded): it says so, says
  * what stays theirs to read, and renews it. A plan AMPM paused or cancelled says that instead.
  */
 export function EndedView({ me, plan, tabBar }: EndedViewProps) {
-  const { isWide } = useWindowClass();
   if (!plan.current) return null;
-  return isWide ? (
-    <DeskEnded me={me} term={plan.current} />
-  ) : (
-    <PhoneEnded me={me} term={plan.current} tabBar={tabBar} />
-  );
+  return <EndedPage me={me} term={plan.current} tabBar={tabBar} />;
 }

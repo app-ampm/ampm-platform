@@ -37,7 +37,7 @@ function DecidedRow({ approval, hasMany, isFirst }: DecidedRowProps) {
       title={`${approval.title}, version\u00A0${approval.versionNumber}`}
       titleLines={3}
       subtitle={hasMany ? `${approval.wedding.name}. ${line}` : line}
-      leading={<RecordPicture record={approval} className="h-12 w-16 rounded" />}
+      leading={<RecordPicture record={approval} className="h-12 w-16 rounded" isSmall />}
       {...(isWide ? { trailing: chip } : { footer: chip })}
       showChevron={link !== undefined}
       {...link}

@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import { useDestinations, useHotel } from "@ampm/api-client";
 import { figureText, formatDay, type HotelDetailView } from "@ampm/core";
-import { Artwork, Callout, Card, Row, sceneFor, Skeleton, Stack, Text } from "@ampm/ui";
+import { Photo, Callout, Card, Row, placePhoto, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
 import { RequestLinks, RequestSendButton } from "./request-send";
@@ -53,7 +53,7 @@ function OtherHotel({ hotelId }: { readonly hotelId: string }) {
   if (!hotel) return null;
   return (
     <Row gap={3} align="center">
-      <HotelPhoto hotel={hotel} className="h-12 w-16 rounded" />
+      <HotelPhoto hotel={hotel} className="h-12 w-16 rounded" isSmall />
       <View className="min-w-0 flex-1">
         <Text weight="extrabold" numberOfLines={1}>
           {hotel.name}
@@ -66,15 +66,12 @@ function OtherHotel({ hotelId }: { readonly hotelId: string }) {
   );
 }
 
-/** Help choosing: the place's own drawing, and what happens once it is sent. */
+/** Help choosing: the place's photograph, and what happens once it is sent. */
 function PlaceToChooseIn({ destinationId }: { readonly destinationId: string | null }) {
   const place = useDestinations().data?.items.find(({ id }) => id === destinationId);
   return (
     <>
-      <Artwork
-        name={sceneFor(place?.name ?? "", destinationId ?? "")}
-        className="h-48 w-full rounded-lg"
-      />
+      <Photo name={placePhoto(place?.name ?? "")} className="h-48 w-full rounded-lg" />
       <View className="gap-1 px-2">
         <Text variant="heading" accessibilityRole="header" className="text-3xl">
           {place ? `Hotels in ${place.name}` : "Which place?"}

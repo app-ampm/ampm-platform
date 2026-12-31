@@ -49,7 +49,7 @@ function VersionCard({ version, cover, isNewest, isOn, onPress }: VersionCardPro
       onPress={onPress}
       className={cn(
         "scope-ready grow flex-row items-center gap-3.5 rounded-xl p-2.5",
-        isOn ? "on-paper bg-surface" : "bg-surface-elevated",
+        isOn ? "border border-brand bg-surface-inset" : "bg-surface-elevated",
         isRinged ? "border-2 border-accent" : "",
         focusRingStyles,
       )}

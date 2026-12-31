@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { ArchImage, Button, Card, Text, useLayoutAt } from "@ampm/ui";
+import { Button, Card, Photo, Text } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -9,16 +9,6 @@ import type { DashboardCard } from "./dashboard.format";
 export interface AttentionCardProps {
   /** What needs someone now; undefined when nothing does, and the card says so. */
   readonly card: DashboardCard | undefined;
-}
-
-/** The garden in its arch: whole at a desk, smaller beside a phone's words. */
-function GardenArch({ edge }: { readonly edge: "gold" | "pearl" }) {
-  const isWide = useLayoutAt("md");
-  return isWide ? (
-    <ArchImage scene="garden" width={170} height={184} edge={edge} />
-  ) : (
-    <ArchImage scene="garden" width={92} height={106} edge={edge} />
-  );
 }
 
 /**
@@ -53,7 +43,7 @@ export function AttentionCard({ card }: AttentionCardProps) {
           </Button>
         ) : null}
       </View>
-      <GardenArch edge={card ? "gold" : "pearl"} />
+      <Photo name="tree2" className="h-28 w-24 shrink-0 rounded md:h-48 md:w-48" />
     </Card>
   );
 }

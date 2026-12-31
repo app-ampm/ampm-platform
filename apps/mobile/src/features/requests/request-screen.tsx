@@ -8,7 +8,7 @@ import {
   Button,
   Card,
   Columns,
-  Garland,
+  ProgressBar,
   QueryErrorState,
   Row,
   Screen,
@@ -37,7 +37,7 @@ import {
   askedLine,
   leadOf,
   requestChip,
-  requestLook,
+  requestTone,
   requestNews,
   requestNumber,
   requestSteps,
@@ -58,15 +58,15 @@ interface PageProps {
 
 /** How far along it is, in flowers on the card's paper; nothing for one that came to nothing. */
 function Progress({ request, className }: Pick<PageProps, "request"> & { className?: string }) {
-  const garland = requestSteps(request);
-  if (!garland) return null;
+  const standing = requestSteps(request);
+  if (!standing) return null;
+  const { steps, done } = standing;
   return (
-    <Garland
-      {...garland}
-      on="paper"
-      size={26}
-      sag={8}
+    <ProgressBar
+      value={done / steps}
+      steps={steps}
       label="Your request"
+      valueText={`${done} of ${steps} done`}
       {...(className ? { className } : {})}
     />
   );
@@ -117,7 +117,7 @@ function PhoneStanding({ request, who, hasMany }: Omit<PageProps, "onBack">) {
 function PhoneHead({ request, onBack }: Pick<PageProps, "request" | "onBack">) {
   const insets = useSafeAreaInsets();
   return (
-    <Card tone={requestLook(request).tone} padding="none" className="rounded-none rounded-b-3xl">
+    <Card tone={requestTone(request)} padding="none" className="rounded-none rounded-b-3xl">
       {/* The clock's height is the device's own measure. */}
       <View className="gap-3.5 px-4.5 pb-14" style={{ paddingTop: insets.top }}>
         <ClockOverPicture />

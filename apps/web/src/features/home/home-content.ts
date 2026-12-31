@@ -1,4 +1,4 @@
-import type { CardTone, SceneName } from "@ampm/ui/styles";
+import type { CardTone, PhotoName } from "@ampm/ui/styles";
 
 /*
  * The home page's lists (PUB-01, the boards Web-Home and WebM-Home). The board also draws weddings AMPM
@@ -15,7 +15,7 @@ export interface Stage {
   /** How the stage is paid for, at the foot of its card. */
   readonly terms: string;
   readonly tone: CardTone;
-  readonly scene: SceneName;
+  readonly photo: PhotoName;
 }
 
 export const STAGES: readonly Stage[] = [
@@ -26,7 +26,7 @@ export const STAGES: readonly Stage[] = [
     summaryShort: "Hotels across India, each rate dated.",
     terms: "Subscription, one month",
     tone: "peacock",
-    scene: "lake",
+    photo: "lake",
   },
   {
     title: "Hotel assistance",
@@ -35,7 +35,7 @@ export const STAGES: readonly Stage[] = [
     summaryShort: "Availability, negotiation and site visits.",
     terms: "Included, or by agreement",
     tone: "night",
-    scene: "haveli",
+    photo: "book",
   },
   {
     title: "Complete management",
@@ -45,7 +45,7 @@ export const STAGES: readonly Stage[] = [
     terms: "Fee agreed with AMPM",
     // The wedding's own colour: this stage is the wedding.
     tone: "wedding",
-    scene: "wedding",
+    photo: "mandap",
   },
 ];
 
@@ -53,14 +53,30 @@ export interface FunctionPanel {
   readonly key: "mehendi" | "haldi" | "sangeet" | "wedding";
   readonly name: string;
   readonly line: string;
+  readonly photo: PhotoName;
 }
 
-/** The four functions, each in its own colour with its own drawing. */
+/** The four functions, each with its photograph. */
 export const FUNCTION_PANELS: readonly FunctionPanel[] = [
-  { key: "mehendi", name: "Mehendi", line: "Afternoon in the shade, swings, green and yellow." },
-  { key: "haldi", name: "Haldi", line: "Morning sun, brass, petals on everyone." },
-  { key: "sangeet", name: "Sangeet", line: "Both families on stage, lights over the water." },
-  { key: "wedding", name: "Wedding", line: "The mandap at dusk, and the pheras." },
+  {
+    key: "mehendi",
+    name: "Mehendi",
+    line: "Afternoon in the shade, swings, green and yellow.",
+    photo: "arches",
+  },
+  { key: "haldi", name: "Haldi", line: "Morning sun, brass, petals on everyone.", photo: "tree2" },
+  {
+    key: "sangeet",
+    name: "Sangeet",
+    line: "Both families on stage, lights over the water.",
+    photo: "mandap2",
+  },
+  {
+    key: "wedding",
+    name: "Wedding",
+    line: "The mandap at dusk, and the pheras.",
+    photo: "pavilion",
+  },
 ];
 
 /** How many of the public destinations (name order, D-241) the home page shows. */

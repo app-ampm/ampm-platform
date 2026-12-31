@@ -9,7 +9,7 @@ export const stories = defineStories({
   title: "Text",
   stories: [
     {
-      name: "Rozha One: headlines, names, big numbers",
+      name: "Cormorant Garamond: headlines, names, big numbers",
       render: () => (
         <Stack gap={2}>
           <Text variant="display">Palaces</Text>
@@ -22,7 +22,7 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Gilda Display: the wordmark and quotes",
+      name: "The wordmark and quotes",
       render: () => (
         <Stack gap={2}>
           <Text variant="wordmark">AMPM</Text>
@@ -46,7 +46,7 @@ export const stories = defineStories({
     },
     {
       name: "One emphasised word",
-      description: "At most one in a heading: gold on night, deep peacock on paper.",
+      description: "At most one in a heading: pale gold on obsidian, dark bronze on ivory.",
       render: () => (
         <Text variant="title">
           Find your{" "}
@@ -74,18 +74,18 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "On fills, and peacock at display size",
-      description: "Small text on gold or peacock is midnight; peacock text only from 24 up.",
+      name: "On fills",
+      description: "Text on gold is obsidian, on brown ivory.",
       render: () => (
         <Stack gap={2} align="start">
           <View className="rounded-full bg-brand px-4 py-2">
             <Text variant="label" tone="onBrand">
-              Midnight on gold
+              Obsidian on gold
             </Text>
           </View>
           <View className="rounded-full bg-highlight px-4 py-2">
             <Text variant="label" tone="onHighlight">
-              On peacock
+              Ivory on brown
             </Text>
           </View>
           <Text variant="heading" tone="highlight">

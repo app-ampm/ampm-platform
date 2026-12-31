@@ -39,7 +39,7 @@ function CheckboxBox({
         "shrink-0",
       )}
     >
-      {checked ? <SiteIcon name="check" className="size-4 text-highlight-deep-ink" /> : null}
+      {checked ? <SiteIcon name="check" className="size-4 text-brand-ink" /> : null}
     </span>
   );
 }

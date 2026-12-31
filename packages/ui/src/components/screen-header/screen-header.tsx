@@ -43,7 +43,7 @@ export interface ScreenHeaderProps extends Omit<ViewProps, "children"> {
   readonly actions?: ReactNode;
   /** plain (default) · panel: the header on a card of its own, for a record's page (T3). */
   readonly variant?: ScreenHeaderVariant | undefined;
-  /** title (default): 36, 44 from 1024 (the team's pages) · display: 36, 52 from 1024 (the portal's) · hero: 44, 64 from 1024, 88 from 1280 (D1). */
+  /** title (default): 42, 60 from 1024 (the team's pages) · display: the same with a step at 768 (the portal's) · hero: 50, 76 from 1024, 96 from 1280. */
   readonly size?: ScreenHeaderSize | undefined;
   /** Responsive sizes for the title and its emphasised word: `md:text-5xl`. */
   readonly titleClassName?: string | undefined;
@@ -131,7 +131,7 @@ function HeaderText(props: HeaderTextProps) {
 }
 
 /**
- * The top of a screen: an optional round back button beside a small line, the Rozha One title (one
+ * The top of a screen: an optional round back button beside a small line, the title (one
  * emphasised word at most) with a status badge after it and a trailing element at its right, and a
  * muted subtitle. The page's actions sit at the right of the whole block from 768 and wrap under
  * it on a phone; `variant="panel"` sets a record's header on a card of its own. The title is the

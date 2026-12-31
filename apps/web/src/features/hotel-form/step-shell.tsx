@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { cn, textStyles } from "@ampm/ui/styles";
 
 import { StepHeading } from "@/components/form/step-heading";
-import { ArchImage } from "@/components/site/arch-image";
 
 import { formCardStyles } from "./form-card.styles";
 import { StepProgress } from "./step-progress";
@@ -23,11 +22,10 @@ export interface StepShellProps {
    */
   readonly isFocusedOnShow?: boolean | undefined;
   /**
-   * step (default): one cream card under the heading, the garden in its arch beside it at a desk
-   * (Hotel-1-Start). page: the heading, then the page's own cards.
+   * step (default): one card under the heading (Hotel-1-Start). page: the heading, then the page's own cards.
    */
   readonly layout?: "step" | "page" | undefined;
-  /** Beside the heading at a desk, under it on a phone: the page's one gold action, or its drawing. */
+  /** Beside the heading at a desk, under it on a phone: the page's one gold action. */
   readonly beside?: ReactNode;
   readonly children: ReactNode;
 }
@@ -77,19 +75,10 @@ export function StepShell({ layout = "step", children, ...intro }: StepShellProp
   return (
     <section
       aria-labelledby={intro.headingId}
-      className="flex w-full flex-col lg:flex-row lg:items-start lg:gap-14"
+      className="flex w-full max-w-3xl flex-col gap-4.5 md:gap-5.5"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-4.5 md:gap-5.5">
-        <StepIntro {...intro} />
-        <div className={cn(formCardStyles, "gap-5")}>{children}</div>
-      </div>
-      <ArchImage
-        name="garden"
-        width={340}
-        height={370}
-        edge="peacock"
-        className="hidden lg:mt-12 lg:block"
-      />
+      <StepIntro {...intro} />
+      <div className={cn(formCardStyles, "gap-5")}>{children}</div>
     </section>
   );
 }

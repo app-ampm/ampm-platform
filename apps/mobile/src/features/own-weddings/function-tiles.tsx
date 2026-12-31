@@ -2,17 +2,8 @@ import { Pressable } from "react-native";
 
 import { shortDayOfWeek, type ClientFunction } from "@ampm/core";
 import { spacingPx } from "@ampm/tokens";
-import {
-  FunctionArch,
-  ScrollRow,
-  Text,
-  cn,
-  focusRingStyles,
-  pagePress,
-  useBreakpoint,
-} from "@ampm/ui";
+import { Card, ScrollRow, Text, cn, focusRingStyles, pagePress, useBreakpoint } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { familyFunctionHref, functionSpoken } from "./family-function.format";
@@ -55,7 +46,12 @@ function FunctionTile({ projectId, fn, width, height }: FunctionTileProps) {
       className={cn("rounded active:opacity-80", focusRingStyles)}
       testID={`function-tile-${fn.id}`}
     >
-      <FunctionArch of={functionLook(fn.type).colour} width={width} height={height}>
+      <Card
+        tone="night"
+        padding="none"
+        className="items-center justify-center gap-0.5 rounded px-1"
+        style={{ width, height }}
+      >
         <Text weight="semibold" className="text-sm" maxFontSizeMultiplier={1.1}>
           {weekday}
         </Text>
@@ -71,7 +67,7 @@ function FunctionTile({ projectId, fn, width, height }: FunctionTileProps) {
         >
           {fn.name}
         </Text>
-      </FunctionArch>
+      </Card>
     </Pressable>
   );
 }

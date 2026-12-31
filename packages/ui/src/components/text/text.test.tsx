@@ -21,12 +21,14 @@ describe("Text", () => {
     expect(screen.queryByRole("header", { name: "Body" })).toBeNull();
   });
 
-  it("maps variants, tones and weights to Festival Night token classes", () => {
+  it("maps variants, tones and weights to Dusk token classes", () => {
     expect(textStyles({ variant: "title" })).toContain("font-display");
     expect(textStyles({ variant: "eyebrow" })).not.toContain("uppercase");
     expect(textStyles({ variant: "data" })).toContain("tabular-nums");
+    for (const variant of ["hero", "display", "title", "heading", "stat", "quote"] as const)
+      expect(textStyles({ variant })).toContain("lining-nums");
     expect(textStyles({ variant: "greeting" })).toContain("font-devanagari");
-    // Red, on paper only, and only ever in text; pale gold on night.
+    // Never red: pale gold on obsidian, obsidian on ivory, and the words say it.
     expect(textStyles({ tone: "danger" })).toContain("text-alert");
     expect(textStyles({ tone: "accent" })).toContain("text-accent");
     expect(textStyles({ weight: "semibold" })).toContain("font-sans-semibold");
@@ -66,8 +68,9 @@ describe("Text", () => {
         <Text className="web:tabular-nums">12</Text>
       </>,
     );
+    // A headline's digits stand on the line as well.
     expect(StyleSheet.flatten(screen.getByText("₹50,000").props.style)).toEqual({
-      fontVariant: ["tabular-nums"],
+      fontVariant: ["lining-nums", "tabular-nums"],
     });
     expect(StyleSheet.flatten(screen.getByText("200 hotels").props.style)).toBeUndefined();
     expect(StyleSheet.flatten(screen.getByText("12").props.style)).toBeUndefined();

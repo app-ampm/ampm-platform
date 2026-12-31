@@ -61,7 +61,6 @@ function Meals({ household }: HouseholdPageProps) {
       backTo={RSVP_ROUTES.coming}
       headingId="rsvp-meals"
       title={meals.title}
-      picture="thali"
       household={household.name}
       wedding={household.wedding}
       form={form}

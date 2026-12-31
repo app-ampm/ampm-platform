@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
-  chipInk,
+  chipIconInk,
   chipStyles,
   chipTextStyles,
   cn,
@@ -36,7 +36,7 @@ const TONE_ICON: Readonly<Record<StatusTone, SiteIconName | null>> = {
 };
 
 /**
- * The kit's StatusChip on the DOM: a solid pill in Manrope 700 at 13.
+ * The kit's StatusChip on the DOM: a small square label in Manrope 600 at 13.
  *
  *   <Chip tone="success">Verified 2 Nov</Chip>
  *   <Chip tone="brand">Featured</Chip>
@@ -51,7 +51,7 @@ export function Chip({ children, tone = "neutral", size = "md", icon, className 
   return (
     <span className={cn(pill, className)}>
       {glyph ? (
-        <SiteIcon name={glyph} className={cn(isLarge ? "size-4" : "size-3.5", chipInk[tone])} />
+        <SiteIcon name={glyph} className={cn(isLarge ? "size-4" : "size-3.5", chipIconInk[tone])} />
       ) : null}
       <span className={cn(chipTextStyles({ tone }), isLarge && "text-md lg:text-md")}>
         {children}

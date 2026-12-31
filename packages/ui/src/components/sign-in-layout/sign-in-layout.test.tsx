@@ -7,7 +7,7 @@ import { SignInLayout } from "./sign-in-layout";
 import type { SignInAudience } from "./sign-in-picture";
 import { useSignInLayoutMode } from "./use-sign-in-layout-mode";
 
-// The window's width picks the arrangement: a sheet below 768, a band to 1023, beside each other from 1024.
+// The window's width picks the arrangement: from the photograph's foot below 768, under a band to 1023, beside each other from 1024.
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
   const react = jest.requireActual<typeof ReactModule>("react");
@@ -61,8 +61,8 @@ const renderLayout = (audience: SignInAudience) =>
 
 const pictures = () =>
   within(screen.getByTestId("sign-in-picture", { includeHiddenElements: true }))
-    .queryAllByTestId(/^artwork-/, { includeHiddenElements: true })
-    .map((node) => String(node.props.testID).replace("artwork-", ""));
+    .queryAllByTestId(/^photo-(?!fade)/, { includeHiddenElements: true })
+    .map((node) => String(node.props.testID).replace("photo-", ""));
 
 describe("SignInLayout", () => {
   it("stands the picture beside the form from 1024, both as tall as the window", async () => {
@@ -88,25 +88,23 @@ describe("SignInLayout", () => {
     expect(screen.getByText("mode band")).toBeOnTheScreen();
   });
 
-  it("raises a client's form over the picture on a paper sheet, and the team's on a night one", async () => {
+  it("stands the form from the photograph's dark foot down, a client's and the team's", async () => {
     mockWindow.width = 390;
     const { unmount } = await renderLayout("client");
-    expect(className("sign-in-form")).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface", "rounded-t-3xl", "grow"]),
-    );
+    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["-mt-20", "grow"]));
     expect(screen.getByText("AMPM")).toBeOnTheScreen();
     await unmount();
     await renderLayout("team");
-    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["bg-surface", "-mt-8"]));
+    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["-mt-20", "grow"]));
     expect(className("sign-in-form")).not.toContain("on-paper");
     expect(screen.getByText("AMPM team")).toBeOnTheScreen();
   });
 
   it.each([
-    [390, "client", ["peacock"]],
-    [1440, "client", ["lake"]],
-    [390, "team", ["fort"]],
-    [1440, "team", ["sky-wide", "wide-front"]],
+    [390, "client", ["pavilion2"]],
+    [1440, "client", ["pavilion"]],
+    [390, "team", ["pavilion2"]],
+    [1440, "team", ["pavilion2"]],
   ] as const)("shows at %i, for the %s, %j", async (width, audience, expected) => {
     mockWindow.width = width;
     await renderLayout(audience);

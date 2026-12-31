@@ -166,15 +166,15 @@ describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 
-  it("marks the open card as the current one, not by its paper alone", async () => {
+  it("marks the open card as the current one, not by its line alone", async () => {
     await renderDetail();
     const own = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
     expect(own).toHaveProp("aria-current", "true");
-    expect(own.props.className).toContain("on-paper");
+    expect(own.props.className).toContain("border-brand");
     const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
     expect(other).not.toHaveProp("aria-current", "true");
     expect(other).not.toBeSelected();
-    expect(other.props.className).not.toContain("on-paper");
+    expect(other.props.className).not.toContain("border-brand");
   });
 
   it("fills each card from the queue's own page, asking for no names per card", async () => {

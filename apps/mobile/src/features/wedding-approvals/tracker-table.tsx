@@ -16,7 +16,7 @@ interface CellProps {
 function WhatCell({ approval }: CellProps) {
   return (
     <Row gap={3.5}>
-      <RecordPicture record={approval} className="h-11.5 w-14 shrink-0 rounded-lg" />
+      <RecordPicture record={approval} className="h-11.5 w-14 shrink-0 rounded-lg" isSmall />
       <View className="min-w-0 flex-1">
         <Text weight="extrabold" numberOfLines={3}>
           {approval.title}

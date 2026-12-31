@@ -104,13 +104,6 @@ export const uiCopy = {
     label: "Progress",
     steps: (filled: number, total: number) => `${filled} of ${total}`,
   },
-  photo: {
-    // A drawing stands for the place, never for a hotel.
-    illustration: (place: string) => `Illustration of ${place}`,
-  },
-  garland: {
-    count: (done: number, steps: number) => `${done} of ${steps} done`,
-  },
   rating: {
     given: (count: number, of: number) => `${count} out of ${of}`,
   },

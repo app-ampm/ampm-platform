@@ -46,7 +46,7 @@ function MenuBar({ closeRef, onClose }: MenuBarProps) {
   );
 }
 
-/** The five pages in Rozha One, a line under each and an arrow at its end. */
+/** The five pages in Cormorant Garamond, a line under each and an arrow at its end. */
 function MenuPages({ onClose }: { readonly onClose: () => void }) {
   return (
     <nav aria-label={SITE_COPY.mainNav}>

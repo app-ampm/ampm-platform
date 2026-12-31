@@ -67,19 +67,19 @@ describe("NavRail", () => {
     expect(onSelect).toHaveBeenCalledWith("leads");
   });
 
-  it("paints the open area peacock with midnight text, the others pearl", async () => {
+  it("sets the open area one step in, with a gold icon", async () => {
     await renderWithProviders(
       <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} testID="rail" />,
     );
-    expect(screen.getByTestId("rail-home").props.className).toContain("bg-highlight");
-    expect(screen.getByText("Home").props.className).toContain("text-highlight-ink");
-    expect(screen.getByText("Hotels").props.className).toContain("text-primary");
+    expect(screen.getByTestId("rail-home").props.className).toContain("bg-surface-inset");
+    expect(screen.getByText("Home").props.className).toContain("text-primary");
+    expect(screen.getByText("Hotels").props.className).toContain("text-body");
     expect(screen.getByTestId("rail-hotels").props.className).toContain(
       "web:hover:bg-surface-inset",
     );
   });
 
-  it("draws a count quietly and a badge in gold, and speaks the badge", async () => {
+  it("draws a count quietly and a badge in brown, and speaks the badge", async () => {
     await renderWithProviders(
       <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} />,
     );
@@ -88,7 +88,7 @@ describe("NavRail", () => {
       screen.getByRole("button", { name: "Tasks and operations, 3 waiting" }),
     ).toBeOnTheScreen();
     expect(screen.getByText("3", hidden)).toBeOnTheScreen();
-    expect(JSON.stringify(screen.toJSON())).toContain("bg-brand");
+    expect(JSON.stringify(screen.toJSON())).toContain("bg-highlight");
   });
 
   const PAGED: NavRailItem[] = [
@@ -230,10 +230,10 @@ describe("NavRail", () => {
   it("maps the rail and item states to the token classes", () => {
     expect(navRailStyles({ collapsed: false })).toContain("w-rail");
     expect(navRailStyles({})).toContain("on-night");
-    expect(navRailItemStyles({ active: true })).toContain("bg-highlight");
+    expect(navRailItemStyles({ active: true })).toContain("bg-surface-inset");
     expect(navRailItemStyles({ active: false })).toContain("active:bg-surface-inset");
     expect(navRailItemStyles({})).toContain("min-h-11.5");
-    expect(navRailItemStyles({})).toContain("rounded-full");
+    expect(navRailItemStyles({})).not.toContain("rounded-full");
     expect(navRailItemStyles({})).toContain("web:focus-visible:shadow-halo");
   });
 });

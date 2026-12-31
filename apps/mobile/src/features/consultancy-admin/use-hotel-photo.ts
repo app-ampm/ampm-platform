@@ -2,7 +2,7 @@ import { useHotelMedia, useMediaDownloadUrl } from "@ampm/api-client";
 
 /**
  * The signed address of a hotel's first photo that has passed its scan; null while there is none, while
- * it loads, and for a role that may not read the hotel's media (the caller then shows the place's drawing).
+ * it loads, and for a role that may not read the hotel's media (the caller then shows a plain panel).
  */
 export function useHotelPhoto(hotelId: string): string | null {
   const media = useHotelMedia(hotelId);

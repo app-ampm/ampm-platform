@@ -1,5 +1,5 @@
 import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, PhotoPlaceholder, Text, sceneFor, type PageLink } from "@ampm/ui";
+import { Card, Photo, Text, placePhoto, type PageLink } from "@ampm/ui";
 import { View } from "react-native";
 
 import { hotelCountLabel } from "./hotels.format";
@@ -21,11 +21,7 @@ export function PlaceCard({ item, ...link }: PlaceCardProps) {
       accessibilityLabel={`${item.name}, ${hotels}`}
       testID={`place-${item.id}`}
     >
-      <PhotoPlaceholder
-        scene={sceneFor(item.name)}
-        place={item.name}
-        className="h-28 w-full rounded-none md:h-36"
-      />
+      <Photo name={placePhoto(item.name)} className="h-28 w-full rounded-none md:h-36" />
       <View className="gap-0.5 px-4.5 pb-4 pt-3">
         <Text variant="heading" numberOfLines={1}>
           {item.name}

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useAfterwards, useClientFunctions } from "@ampm/api-client";
 import type { ClientWeddingView, FamilyAfterwards, MeResponse } from "@ampm/core";
 import {
-  Artwork,
+  Photo,
   Columns,
   Row,
   Screen,
@@ -68,7 +68,7 @@ function PhonePage(props: PageProps) {
   return (
     <PicturePage
       sheet="paper"
-      picture={<Artwork name="wedding" className="absolute inset-0" />}
+      picture={<Photo name="lake" className="absolute inset-0" />}
       controls={
         <Row justify="between" align="start">
           <AccountAvatar name={me.principal.name} />

@@ -11,7 +11,7 @@ export interface WordmarkProps {
   readonly className?: string | undefined;
 }
 
-/** "AMPM" in Gilda Display, linking home: 24 on a phone, 30 at a desk. */
+/** "AMPM" in Cormorant Garamond, linking home: 24 on a phone, 30 at a desk. */
 export function Wordmark({ onNavigate, className }: WordmarkProps) {
   return (
     <Link

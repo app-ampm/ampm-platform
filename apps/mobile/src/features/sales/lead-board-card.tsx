@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
-import { Artwork, Avatar, Card, sceneFor, Stack, StatusChip, Text, type PageLink } from "@ampm/ui";
+import { Photo, Avatar, Card, placePhoto, Stack, StatusChip, Text, type PageLink } from "@ampm/ui";
 
 import { leadCardLabel } from "./lead-signals";
 import { LeadSignalLines } from "./lead-signal-lines";
@@ -25,7 +25,7 @@ function toneOf(lead: LeadView, isFirst: boolean): "gold" | "peacock" | "paper" 
 function CardPicture({ lead }: { readonly lead: LeadView }) {
   return (
     <View className="h-18">
-      <Artwork name={sceneFor(lead.destinationText, lead.id)} className="h-full w-full" />
+      <Photo name={placePhoto(lead.destinationText)} className="h-full w-full" />
       {/* Absolute: the owner sits on the picture's corner, as on the board. */}
       <View className="absolute bottom-2 right-2">
         {lead.ownerName ? (

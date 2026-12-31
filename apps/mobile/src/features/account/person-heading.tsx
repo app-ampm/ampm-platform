@@ -1,11 +1,11 @@
 import { View } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
-import { Artwork, Avatar, Card, Row, Text } from "@ampm/ui";
+import { Avatar, Card, Row, Text } from "@ampm/ui";
 
 import { personLine } from "./account.format";
 
-/** App-More: the client on deep peacock, gold initials, with a feather at the corner. */
+/** AmMore: the client on the raised card, with gold initials. */
 function ClientHeading({ me }: { readonly me: MeResponse }) {
   const { name, phone, email } = me.principal;
   const line = personLine(me);
@@ -26,7 +26,6 @@ function ClientHeading({ me }: { readonly me: MeResponse }) {
             {phone ?? email ?? "No mobile or email yet"}
           </Text>
         </View>
-        <Artwork name="feather" fit="contain" className="h-20 w-12" />
       </Row>
     </Card>
   );

@@ -71,7 +71,13 @@ function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
         wrap
         className={action ? "min-h-touch" : undefined}
       >
-        <Text variant="bodySmall" weight="bold" tone="muted" accessibilityRole="header">
+        <Text
+          variant="bodySmall"
+          weight="bold"
+          tone="muted"
+          accessibilityRole="header"
+          aria-level={2}
+        >
           {title}
         </Text>
         {action}

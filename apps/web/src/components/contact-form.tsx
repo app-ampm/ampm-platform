@@ -48,7 +48,7 @@ import { sendFailureOf, submitStep } from "./enquiry-payload";
 export interface ContactFormProps {
   /** The page's left column (heading, channels), rendered on the server; the form lays the page out. */
   readonly intro: ReactNode;
-  /** The drawing beside the thanks, rendered on the server too. */
+  /** The photograph beside the thanks, rendered on the server too. */
   readonly receivedArt: ReactNode;
   /** The names of the destinations the team marks public, for the place's pills (D-241). */
   readonly destinations: readonly string[];

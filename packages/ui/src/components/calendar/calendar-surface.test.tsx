@@ -1,5 +1,5 @@
 import { renderWithProviders, screen } from "../../test/render";
-import { DEEP_PEACOCK, drawSurfaces } from "../../test/surfaces";
+import { drawSurfaces, GOLD } from "../../test/surfaces";
 import { Calendar } from "./calendar";
 
 const NOW = new Date("2026-12-21T06:30:00.000Z");
@@ -17,7 +17,7 @@ describe("Calendar as a phone draws it", () => {
     const drawn = round();
 
     await view.rerender(month("2026-12-24"));
-    expect(round()).toHaveStyle({ backgroundColor: DEEP_PEACOCK });
+    expect(round()).toHaveStyle({ backgroundColor: GOLD });
     expect(round() === drawn).toBe(true);
     await view.rerender(month("2026-12-23"));
     expect(round() === drawn).toBe(true);

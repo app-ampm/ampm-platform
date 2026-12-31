@@ -7,9 +7,9 @@ import {
   cn,
   Divider,
   groupFocusRingStyles,
-  PhotoPlaceholder,
+  Photo,
   Row,
-  sceneFor,
+  placePhoto,
   StatusChip,
   Text,
   Toggle,
@@ -73,12 +73,12 @@ function WebsiteRow({
   );
 }
 
-/** The place's drawing, its name and where it is, and how many hotels it has. */
+/** The place's photograph, its name and where it is, and how many hotels it has. */
 function PlaceFace({ destination }: { readonly destination: DestinationListItemView }) {
   const { name, status, hotelCount } = destination;
   return (
     <>
-      <PhotoPlaceholder scene={sceneFor(name)} className="h-32" />
+      <Photo name={placePhoto(name)} className="h-32" />
       <View className="gap-1 px-4.5 pb-3 pt-3.5">
         <Row gap={2} align="center" justify="between">
           <Text variant="heading" className="shrink">
@@ -104,7 +104,7 @@ export interface DestinationCardProps {
 }
 
 /**
- * One place on a paper picture card (Admin-Destinations): its drawing, name, where it is and how many
+ * One place on a paper picture card (Admin-Destinations): its photograph, name, where it is and how many
  * hotels it has, which open its editor for a role that may edit, then whether the website lists it.
  *
  *   <DestinationCard destination={destination} onOpen={edit} />

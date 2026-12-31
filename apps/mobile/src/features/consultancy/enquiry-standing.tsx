@@ -1,5 +1,5 @@
 import type { HotelEnquiryClientView } from "@ampm/core";
-import { Card, Garland, Stepper, Text } from "@ampm/ui";
+import { Card, ProgressBar, Stepper, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -9,9 +9,6 @@ import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
 export interface EnquiryStandingProps {
   readonly enquiry: HotelEnquiryClientView;
 }
-
-/** The flowers' width on a phone, where the garland shares its line with the words. */
-const FLOWER = 28;
 
 /**
  * How far an enquiry has come, on a phone (App-Enquiry): a flower for each step done, and where it stands
@@ -23,11 +20,11 @@ export function EnquiryStanding({ enquiry }: EnquiryStandingProps) {
   return (
     <Card className="flex-row items-center gap-3.5 px-4 py-3.5" testID="enquiry-standing">
       {step === null || step < 0 ? null : (
-        <Garland
+        <ProgressBar
+          value={step / ENQUIRY_STEPS.length}
           steps={ENQUIRY_STEPS.length}
-          done={step}
           label="Your enquiry"
-          size={FLOWER}
+          valueText={`${step} of ${ENQUIRY_STEPS.length} done`}
           className="w-40 shrink-0"
         />
       )}

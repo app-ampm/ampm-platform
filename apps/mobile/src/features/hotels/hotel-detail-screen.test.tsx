@@ -56,13 +56,15 @@ describe("HotelDetailScreen on a phone (App-Hotel, CP-05)", () => {
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
-  it("stands its place's drawing behind the name until AMPM has a photo", async () => {
+  it("stands on a plain panel, never a sample photograph, until AMPM has a photo", async () => {
     await show(detailApi(DETAIL).fetch);
-    expect(await screen.findByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    expect(
+      await screen.findByTestId("photo-panel", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     await screen.unmount();
     await show(detailApi(detailFixture({ gallery: [photoOf("1", "The lawn at dusk")] })).fetch);
     expect(await screen.findByLabelText("The lawn at dusk")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
+    expect(screen.queryByTestId("photo-panel", { includeHiddenElements: true })).toBeNull();
   });
 
   it("offers tabs only for what the API sent, opening on what it costs", async () => {

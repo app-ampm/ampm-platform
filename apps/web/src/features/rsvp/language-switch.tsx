@@ -32,7 +32,7 @@ export function LanguageSwitch() {
     <div
       role="group"
       aria-label="Language, भाषा"
-      className={cn(segmentedTrackStyles(), "on-paper bg-surface")}
+      className={cn(segmentedTrackStyles(), "on-night bg-surface-elevated")}
     >
       {RSVP_LANGUAGES.map(({ language, name }) => {
         const isShown = language === shown;

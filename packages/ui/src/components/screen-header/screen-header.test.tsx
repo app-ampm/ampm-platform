@@ -85,11 +85,11 @@ describe("ScreenHeader", () => {
         />
       </>,
     );
-    expect(String(screen.getByText("My wedding").props.className)).toContain("text-4xl");
+    expect(String(screen.getByText("My wedding").props.className)).toContain("text-5xl");
     const wide = String(
       screen.getByRole("header", { name: "Where shall we look today?" }).props.className,
     );
-    expect(wide).toContain("text-4xl");
+    expect(wide).toContain("text-5xl");
     expect(wide).toContain("md:text-7xl");
     expect(String(screen.getByText("today?").props.className)).toContain("md:text-7xl");
   });
@@ -106,21 +106,21 @@ describe("ScreenHeader", () => {
         />
       </>,
     );
-    // 36 on a phone, 44 from 1024 (T 39, D and C 41–68).
+    // 42 on a phone, 60 from 1024.
     const pipeline = String(screen.getByText("Pipeline").props.className);
-    expect(pipeline).toContain("text-4xl");
-    expect(pipeline).toContain("lg:text-5xl");
-    // The hero: 44 on a phone (P1's 49), 64 from 1024 and D1's 88 (its 86) only from 1280, the gold
+    expect(pipeline).toContain("text-5xl");
+    expect(pipeline).toContain("lg:text-6xl");
+    // The hero: 50 on a phone, 76 from 1024 and 96 only from 1280, the gold
     // word with it. Below 1280 the headline column is narrower than D1's 576 (about 340 on a 13-inch
-    // iPad held upright), and "Welcome" at 88 broke in the middle of the word there.
+    // iPad held upright), and "Welcome" at 96 broke in the middle of the word there.
     const hero = String(screen.getByRole("header", { name: "Welcome back." }).props.className);
     expect(hero).toContain("font-display");
-    expect(hero).toContain("text-5xl");
-    expect(hero).toContain("lg:text-6xl");
+    expect(hero).toContain("text-5.5xl");
+    expect(hero).toContain("lg:text-6.5xl");
     expect(hero).toContain("xl:text-7xl");
     expect(hero).not.toContain("lg:text-7xl");
     const gold = String(screen.getByText("back.").props.className);
-    expect(gold).toContain("lg:text-6xl");
+    expect(gold).toContain("lg:text-6.5xl");
     expect(gold).toContain("xl:text-7xl");
     // Its lead paragraph is D1's 18, a reading line wide at most.
     const lead = String(
@@ -173,7 +173,7 @@ describe("ScreenHeader", () => {
       expect(String(row?.props.className)).toContain("flex-row");
       const title = screen.getByRole("header", { name: "Prasad & Partner" });
       expect(row?.children).toContain(title.parent?.parent);
-      expect(String(title.props.className)).toContain("text-3xl");
+      expect(String(title.props.className)).toContain("text-4xl");
     },
   );
 

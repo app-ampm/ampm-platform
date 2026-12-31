@@ -1,8 +1,8 @@
 /*
  * The destinations pages' words (PUB-04, the boards Web-Destinations and WebM-Destinations). The
  * destinations themselves come from the team's data (D-241): those marked public, with the region the
- * team enters, read through `public-destinations.ts`. Each has a drawing until AMPM has cleared
- * photographs; a showcase hotel shows its cover photo once one is marked public.
+ * team enters, read through `public-destinations.ts`. Each has the kit's
+ * photograph for its place; a showcase hotel shows its cover photo once one is marked public.
  */
 
 /** The filter's value: every destination, or one region's. */

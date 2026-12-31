@@ -31,15 +31,15 @@ function StaticTrack({
 }
 
 /**
- * Festival Night's segmented control and tab strip: on night a night-card track with the selected
- * segment on peacock, on paper a pearl-shade track with it on midnight. The pill slides to the next
+ * Dusk's segmented control and tab strip: a panel track with the selected
+ * segment on brown. It slides to the next
  * selection (it jumps under reduced motion). `fullWidth` shares the width
  * equally (the enquiry / demo switch, Waiting / Decided); `scrollable` lets a long strip scroll inside
  * the track and keeps the selected tab centred (Overview, Rooms, Venues, Rates, Menus, Location),
  * with an arrow at each end that hides some.
  * Screen readers hear a tab list of tabs with their selected state; every segment has a 44px target,
  * takes Space and Enter on the web, and shows the focus ring. `variant="tabs"` drops the track and gives
- * each section a pill of its own (a record's sections: Venues, Rooms, Rates, Menus).
+ * each section a line of its own under it when chosen (a record's sections: Venues, Rooms, Rates, Menus).
  *
  *   <SegmentedControl
  *     accessibilityLabel="Approvals"

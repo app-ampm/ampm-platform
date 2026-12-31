@@ -33,8 +33,6 @@ export function SavedHotelsPhoneList({ items, linkTo }: ClientSavedHotelsTablePr
         {items.map((item, index) => (
           <HotelPhoneRow
             key={item.id}
-            hotelId={item.hotel.id}
-            place={item.hotel.destinationName}
             name={item.account.name}
             detail={hotelLine(item)}
             standing={[savedHotelDay(item.savedAt), savedHotelNote(item.note)]

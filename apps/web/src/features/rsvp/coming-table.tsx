@@ -1,6 +1,6 @@
 import { cn, functionLook, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
-import { ArchImage } from "@/components/site/arch-image";
+import { Photo } from "@/components/site/photo";
 
 import { TakeOff, type ComingProps } from "./coming-cards";
 import { FunctionPill } from "./function-toggle";
@@ -8,17 +8,16 @@ import type { Person, RsvpFunction } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { dayAndTime } from "./rsvp-format";
 
-/** A function over its column: its drawing, its name and when it starts. */
+/** A function over its column: its photograph, its name and when it starts. */
 function FunctionHead({ fn }: { readonly fn: RsvpFunction }) {
   const copy = useRsvpCopy();
   return (
     <th scope="col" className="min-w-32 px-2 pb-4 align-bottom font-normal">
       <span className="flex flex-col items-center gap-1.5">
-        <ArchImage
-          name={functionLook({ key: fn.kind }).scene}
-          width={96}
-          height={104}
-          edge="gold"
+        <Photo
+          name={functionLook({ key: fn.kind }).photo}
+          sizes="7rem"
+          className="h-20 w-28 rounded"
         />
         <span className={cn(textStyles({ variant: "heading", align: "center" }), "text-xl")}>
           {fn.name}
@@ -85,7 +84,7 @@ export function ComingTable({
       aria-label={copy.table}
       tabIndex={0}
       className={cn(
-        "overflow-x-auto rounded-3xl bg-surface-elevated px-7 pb-2 pt-6",
+        "overflow-x-auto rounded-lg bg-surface-elevated px-7 pb-2 pt-6",
         focusRingStyles,
       )}
     >

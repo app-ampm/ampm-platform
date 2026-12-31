@@ -5,7 +5,7 @@ import { reachableChannels } from "@/components/contact/contact-channels";
 import { ContactIntro } from "@/components/contact/contact-intro";
 import { destinationFromQuery, isDemoRequest } from "@/components/contact/contact-request";
 import { ENQUIRY_COPY } from "@/components/contact/enquiry-copy";
-import { Artwork, Band } from "@/components/site";
+import { Band, Photo } from "@/components/site";
 import { fetchPublicDestinations } from "@/features/destinations/public-destinations";
 
 export const metadata: Metadata = {
@@ -38,7 +38,9 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
             channels={channels}
           />
         }
-        receivedArt={<Artwork name="peacock" lazy={false} className="h-auto w-full" />}
+        receivedArt={
+          <Photo name="pavilion2" lazy={false} className="h-64 w-full rounded md:h-96 lg:h-112" />
+        }
         destinations={places?.map((place) => place.name) ?? []}
         initialRequestedDemo={isDemoRequest(type)}
         initialDestination={destinationFromQuery(destination)}

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, PhotoPlaceholder, Row, Text, sceneFor, type PageLink } from "@ampm/ui";
+import { Card, Photo, Row, Text, placePhoto, type PageLink } from "@ampm/ui";
 
 import { hotelCountLabel } from "./hotels.format";
 import { placeRegion } from "./places.format";
@@ -27,11 +27,7 @@ export function DestinationTile({ item, ...link }: DestinationTileProps) {
       accessibilityLabel={[item.name, hotels, region].filter(Boolean).join(", ")}
       className="grow rounded-3xl"
     >
-      <PhotoPlaceholder
-        scene={sceneFor(item.name)}
-        place={item.name}
-        className="h-40 w-full rounded-none md:h-52"
-      />
+      <Photo name={placePhoto(item.name)} className="h-40 w-full rounded-none md:h-52" />
       <View className="gap-1 px-5.5 pb-5 pt-4">
         <Row gap={2.5} align="center">
           <Text variant="heading" numberOfLines={1} className="flex-1 md:text-3xl">

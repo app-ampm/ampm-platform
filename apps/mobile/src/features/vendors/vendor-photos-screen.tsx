@@ -52,8 +52,8 @@ function Photos({ vendor, canWrite, manager }: PhotosProps) {
         title="No photos yet"
         description={
           canWrite
-            ? "Add photos and videos of their work. Until then, families see a drawing of what they do."
-            : "The Vendor Coordinator adds them. Until then, families see a drawing of what they do."
+            ? "Add photos and videos of their work. Until then, families see their name on a plain panel."
+            : "The Vendor Coordinator adds them. Until then, families see their name on a plain panel."
         }
         testID="vendor-photos-empty"
       />

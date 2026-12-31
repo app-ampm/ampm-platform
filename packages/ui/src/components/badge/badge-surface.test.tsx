@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { renderWithProviders, screen } from "../../test/render";
-import { drawSurfaces, GOLD, MIDNIGHT } from "../../test/surfaces";
+import { drawSurfaces, PEACOCK } from "../../test/surfaces";
 import { NavRail, type NavRailItem } from "../nav-rail";
 import { Badge } from "./badge";
 
@@ -23,13 +23,13 @@ describe("Badge as a phone draws it", () => {
     );
     const view = await renderWithProviders(rail("home"));
     const drawn = pillOf("3");
-    expect(drawn).toHaveStyle({ backgroundColor: GOLD });
+    expect(drawn).toHaveStyle({ backgroundColor: PEACOCK });
 
     await view.rerender(rail("inbox"));
-    expect(pillOf("3")).toHaveStyle({ backgroundColor: MIDNIGHT });
+    expect(pillOf("3")).toHaveStyle({ backgroundColor: PEACOCK });
     expect(pillOf("3") === drawn).toBe(true);
     await view.rerender(rail("home"));
-    expect(pillOf("3")).toHaveStyle({ backgroundColor: GOLD });
+    expect(pillOf("3")).toHaveStyle({ backgroundColor: PEACOCK });
     expect(pillOf("3") === drawn).toBe(true);
   });
 
@@ -39,6 +39,6 @@ describe("Badge as a phone draws it", () => {
         <Badge count={4} testID="badge" />
       </View>,
     );
-    expect(screen.getByTestId("badge")).toHaveStyle({ backgroundColor: MIDNIGHT });
+    expect(screen.getByTestId("badge")).toHaveStyle({ backgroundColor: PEACOCK });
   });
 });

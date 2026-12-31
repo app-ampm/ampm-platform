@@ -47,12 +47,7 @@ function AboutTheHotel({ hotelId, hotel }: PartProps) {
   return (
     <>
       <HotelPictures hotel={hotel} />
-      <HotelVenues
-        hotelId={hotelId}
-        place={hotel.destination.name}
-        venues={hotel.venues}
-        clientItems={clientItems}
-      />
+      <HotelVenues hotelId={hotelId} venues={hotel.venues} clientItems={clientItems} />
       <HotelRooms hotelId={hotelId} rooms={hotel.rooms} clientItems={clientItems} />
       {facts.length > 0 ? (
         <Panel title="Good to know" tone="night" testID="hotel-good-to-know">

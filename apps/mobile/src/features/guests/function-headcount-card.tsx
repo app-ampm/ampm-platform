@@ -1,5 +1,5 @@
 import type { FunctionHeadcount } from "@ampm/core";
-import { ArchImage, Card, Row, Stack, Text } from "@ampm/ui";
+import { Photo, Card, Row, Stack, Text } from "@ampm/ui";
 import { View } from "react-native";
 
 import { functionLook } from "@/features/wedding-functions/function-look";
@@ -13,9 +13,6 @@ import {
   restWords,
   type PlateRow,
 } from "./headcount.format";
-
-/** The board's arch beside the name. */
-const ARCH = { width: 60, height: 68 } as const;
 
 export interface FunctionHeadcountCardProps {
   readonly projectId: string;
@@ -39,7 +36,7 @@ function Plate({ label, guests }: PlateRow) {
  */
 export function FunctionHeadcountCard({ projectId, fn }: FunctionHeadcountCardProps) {
   const link = usePageLink();
-  const { tone, scene } = functionLook({ key: fn.kind });
+  const { tone, photo } = functionLook({ key: fn.kind });
   const rest = restWords(fn);
   return (
     <Card
@@ -50,7 +47,7 @@ export function FunctionHeadcountCard({ projectId, fn }: FunctionHeadcountCardPr
       testID={`headcount-${fn.id}`}
     >
       <Row gap={3}>
-        <ArchImage scene={scene} edge="pearl" {...ARCH} />
+        <Photo name={photo} className="h-16 w-14 shrink-0 rounded" />
         <Stack gap={1} className="min-w-0 flex-1">
           <Text variant="heading" className="text-2xl" numberOfLines={2}>
             {fn.name}

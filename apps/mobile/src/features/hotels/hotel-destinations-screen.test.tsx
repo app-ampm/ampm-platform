@@ -59,7 +59,7 @@ describe("HotelDestinationsScreen (CP-02)", () => {
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
     expect(await screen.findByRole("header", { name: "2 places to marry" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Jaipur, 1 hotel, Rajasthan" })).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByTestId("photo-lake", { includeHiddenElements: true })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Udaipur, 5 hotels, Rajasthan" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels/destinations/[id]",

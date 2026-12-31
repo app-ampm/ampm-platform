@@ -4,7 +4,7 @@ import { useClientApprovalCounts, useClientApprovals } from "@ampm/api-client";
 import { decidedCount, type ClientApproval } from "@ampm/core";
 import {
   Button,
-  Garland,
+  ProgressBar,
   Grid,
   LoadMore,
   QueryErrorState,
@@ -53,10 +53,16 @@ function Progress() {
   if (!counts) return null;
   const decided = decidedCount(counts);
   if (decided === 0) return null;
+  const total = decided + counts.waiting;
   const toGo = counts.waiting > 0 ? `, ${counts.waiting} to go` : "";
   return (
     <Stack gap={3} testID="approvals-progress">
-      <Garland steps={decided + counts.waiting} done={decided} label="Your approvals" />
+      <ProgressBar
+        value={decided / total}
+        steps={total}
+        label="Your approvals"
+        valueText={`${decided} of ${total} done`}
+      />
       <Row gap={3} justify="between" align="center">
         <Text weight="semibold" tone="muted" className="tabular-nums">
           {`${decided} decided${toGo}`}

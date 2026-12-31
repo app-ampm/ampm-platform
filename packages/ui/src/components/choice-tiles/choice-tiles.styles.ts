@@ -7,13 +7,16 @@ import { focusRingStyles } from "../../lib/surface-styles";
  */
 export const choiceTileStyles = variants(
   [
-    "min-h-14 w-full flex-1 items-center justify-center gap-1 rounded px-1.5 py-2.5",
+    "min-h-14 w-full flex-1 items-center justify-center gap-1 rounded border px-1.5 py-2.5",
     "web:cursor-pointer web:transition-colors web:duration-fast web:motion-reduce:transition-none",
     focusRingStyles,
   ],
   {
     variants: {
-      chosen: { true: "bg-primary", false: "bg-surface-inset web:hover:bg-surface-inset/80" },
+      chosen: {
+        true: "border-brand bg-highlight",
+        false: "border-strong bg-transparent web:hover:bg-surface-inset/80",
+      },
       /** Taller where a drawing stands over the word. */
       hasIcon: { true: "min-h-18", false: "" },
     },

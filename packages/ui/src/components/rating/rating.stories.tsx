@@ -8,10 +8,9 @@ import { RatingInput } from "./rating-input";
 function Asked({ starts, errorText }: { starts: number | null; errorText?: string }) {
   const [value, setValue] = useState(starts);
   return (
-    <Card tone="paper">
+    <Card>
       <RatingInput
         label="How did we do?"
-        on="paper"
         value={value}
         onChange={setValue}
         errorText={value === null ? errorText : undefined}
@@ -28,6 +27,6 @@ export const stories = defineStories({
       name: "None given, and one has to be",
       render: () => <Asked starts={null} errorText="Choose one to five" />,
     },
-    { name: "Given, at night", render: () => <Rating value={3} /> },
+    { name: "Given", render: () => <Rating value={3} /> },
   ],
 });

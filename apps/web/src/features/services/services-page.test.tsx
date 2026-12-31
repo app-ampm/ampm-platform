@@ -47,17 +47,17 @@ describe("services page", () => {
       );
   });
 
-  it("stands each service on its own colour, every second drawing on the right from 1024", () => {
+  it("stands each service on its own ground, every second photograph on the right from 1024", () => {
     const bands = [...html.matchAll(/<li class="([^"]*on-(\w+) bg-surface[^"]*)">/g)];
     expect(bands.map((match) => match[2])).toEqual(SERVICES.map((service) => service.ground));
     const isOnRight = bands.map((match) => match[1]?.split(" ").includes("lg:flex-row-reverse"));
     expect(isOnRight).toEqual([false, true, false, true]);
-    const drawings = [...html.matchAll(/<img[^>]* src="\/art\/([a-z-]+)\.svg"/g)];
-    expect(drawings.slice(0, 4).map((match) => match[1])).toEqual([
-      "haveli",
-      "sangeet",
-      "photo",
-      "wedding",
+    const bodies = html.split(/<li class="[^"]*on-\w+ bg-surface/).slice(1);
+    expect(bodies.map((body) => /photos%2F(\w+)\.jpg/.exec(body)?.[1])).toEqual([
+      "book",
+      "mandap2",
+      "pavilion2",
+      "tree",
     ]);
   });
 

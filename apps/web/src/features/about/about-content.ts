@@ -1,8 +1,8 @@
-import type { ArtName, CardTone, OutlineName } from "@ampm/ui/styles";
+import type { CardTone, OutlineName } from "@ampm/ui/styles";
 
 /*
  * The about page's words (PUB-05, the boards Web-About and WebM-About). The team shows roles only: no
- * names are given, and a drawing stands in each arch until AMPM supplies the portraits.
+ * names or portraits until AMPM supplies them.
  */
 
 export const ABOUT_COPY = {
@@ -46,13 +46,11 @@ export const PRINCIPLES: readonly Principle[] = [
 export interface TeamRole {
   readonly role: string;
   readonly focus: string;
-  /** What the team looks after, drawn, until there is a portrait. */
-  readonly art: ArtName;
 }
 
 export const TEAM: readonly TeamRole[] = [
-  { role: "Founder", focus: "Keeps the hotel database", art: "haveli" },
-  { role: "Hotel team", focus: "Availability, visits, proposals", art: "lake" },
-  { role: "Production", focus: "Décor, cues and the day", art: "sangeet" },
-  { role: "Guests and hospitality", focus: "Replies, rooms, transfers", art: "invite" },
+  { role: "Founder", focus: "Keeps the hotel database" },
+  { role: "Hotel team", focus: "Availability, visits, proposals" },
+  { role: "Production", focus: "Décor, cues and the day" },
+  { role: "Guests and hospitality", focus: "Replies, rooms, transfers" },
 ];

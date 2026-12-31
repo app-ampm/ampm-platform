@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { siteOf, type GalleryLink } from "@ampm/core";
-import { Artwork, Button, Card, Stack, Text } from "@ampm/ui";
+import { Photo, Button, Card, Stack, Text } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -48,7 +48,7 @@ export function PhotosCard({ gallery, isMain }: PhotosCardProps) {
       className="rounded-xl md:h-full md:rounded-3xl"
       testID="after-photos"
     >
-      <Artwork name="photo" className="h-36 w-full md:h-48" />
+      <Photo name="tree2" className="h-36 w-full md:h-48" />
       <View className="grow gap-3 p-4.5 md:px-6 md:pb-6">
         <Stack gap={1} className="grow">
           <Text variant="heading" accessibilityRole="header">

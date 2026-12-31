@@ -16,7 +16,7 @@ import { useGuestPermissions } from "./use-guest-permissions";
 import { useGuestWeddings } from "./use-guest-weddings";
 import { useShownWedding } from "./use-shown-wedding";
 
-/** Four in a row, as on the board; two where the menu leaves less room than a function's name and its arch need. */
+/** Four in a row, as on the board; two where the menu leaves less room than a function's name and its photograph need. */
 const CARDS = { columns: { base: 1, md: 2, lg: 4 }, narrowest: 244 } as const;
 
 interface FunctionsProps {

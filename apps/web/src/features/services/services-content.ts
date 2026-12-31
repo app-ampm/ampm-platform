@@ -1,10 +1,10 @@
-import type { SceneName } from "@ampm/ui/styles";
+import type { PhotoName } from "@ampm/ui/styles";
 
 import type { BandGround } from "@/components/site";
 
 /*
  * The Services page's words (PUB-03, the boards Web-Services and WebM-Services), in one place until the
- * public site's i18n arrives. Every picture is a drawing until the media library supplies AMPM's own.
+ * public site's i18n arrives.
  */
 
 export interface Service {
@@ -12,9 +12,8 @@ export interface Service {
   readonly description: string;
   /** What the service covers, as outlined tags. */
   readonly tags: readonly string[];
-  /** The drawing that stands for it, until AMPM has cleared a photograph. */
-  readonly scene: SceneName;
-  /** The band's colour: as on the boards, each drawing stands on the ground it was drawn for. */
+  readonly photo: PhotoName;
+  /** The band's ground. */
   readonly ground: BandGround;
 }
 
@@ -30,7 +29,7 @@ export const SERVICES: readonly Service[] = [
       "Contract review",
       "Booking milestones",
     ],
-    scene: "haveli",
+    photo: "book",
     ground: "peacock",
   },
   {
@@ -38,7 +37,7 @@ export const SERVICES: readonly Service[] = [
     description:
       "Concepts for every function, shared as versions. Pin a comment to the exact spot you want changed, then approve the version you love.",
     tags: ["Concept and mood", "Décor versions", "Invitations", "Pinned comments"],
-    scene: "sangeet",
+    photo: "mandap2",
     ground: "sangeet",
   },
   {
@@ -46,7 +45,7 @@ export const SERVICES: readonly Service[] = [
     description:
       "Five to ten options for each category, chosen by us. You shortlist and select; we handle the quotes, contracts and deliverables.",
     tags: ["Curated options", "Shortlist and select", "Contracts", "Deliverables"],
-    scene: "photo",
+    photo: "pavilion2",
     ground: "haldi",
   },
   {
@@ -54,7 +53,7 @@ export const SERVICES: readonly Service[] = [
     description:
       "Everything above, plus the guest list, RSVPs, room blocks, transfers and a team on the ground who can work without signal.",
     tags: ["Guests and RSVP", "Rooms and transport", "Run of show", "Closure and archive"],
-    scene: "wedding",
+    photo: "tree",
     ground: "wedding",
   },
 ];

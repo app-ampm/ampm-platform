@@ -4,8 +4,8 @@ import { Card, cn, Row, Text, type CardTone } from "@ampm/ui";
 
 export interface PanelProps {
   readonly title: string;
-  /** `paper` (default) to read or decide on, `night` for what only passes by, `peacock` once settled. */
-  readonly tone?: Extract<CardTone, "paper" | "night" | "gold" | "peacock"> | undefined;
+  /** A panel, whichever of `paper` and `night` it is called; `ivory` for the one thing to act on. */
+  readonly tone?: Extract<CardTone, "paper" | "night" | "ivory" | "gold" | "peacock"> | undefined;
   /** At the right of the title: a count, a chip, a small button. */
   readonly trailing?: ReactNode;
   readonly children: ReactNode;
@@ -15,7 +15,7 @@ export interface PanelProps {
 
 /**
  * One part of a team page on a card that carries its own heading (Admin-Account, Admin-Lead): the
- * heading in Rozha, a small action or a chip at its right, then the content.
+ * heading in the display face, a small action or a chip at its right, then the content.
  *
  *   <Panel title="Who can sign in" trailing={<Button size="sm" variant="secondary">Add</Button>}>
  *     …
@@ -40,7 +40,7 @@ export function Panel({
         <Text
           variant="heading"
           accessibilityRole="header"
-          className="min-w-36 flex-1 text-xl md:text-2xl"
+          className="min-w-36 flex-1 text-2xl md:text-3xl"
         >
           {title}
         </Text>

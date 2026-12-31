@@ -1,6 +1,4 @@
-import { View } from "react-native";
-
-import { Artwork, Button, Card, Columns, Screen, Stack, Text, sceneFor } from "@ampm/ui";
+import { PhotoHero, Button, Card, Columns, Screen, Stack, Text, placePhoto } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 
@@ -9,21 +7,20 @@ import { HelpMeChooseButton } from "./hotel-actions";
 import { hotelCountLabel } from "./hotels.format";
 import { NOT_WRITTEN_YET, placeWhere, showCountLabel } from "./places.format";
 
-/** The place's picture across the page, its name on a midnight plate at the foot. */
+/** The place's photograph across the page, its name at the foot. */
 function PlacePicture({ place }: Pick<DestinationPageProps, "place">) {
   const where = placeWhere(place);
-  const scene = sceneFor(place.name);
   return (
-    <View className="h-96 justify-end overflow-hidden rounded-3xl p-7 lg:h-112">
-      {/* The picture fills the card behind the plate, so it stands out of the layout's flow. */}
-      <Artwork name={scene === "lake" ? "wide-front" : scene} className="absolute inset-0" />
-      <View className="self-start rounded-2xl bg-surface px-7 pb-4.5 pt-3.5">
-        <Text variant="title" accessibilityRole="header" className="text-6xl">
-          {place.name}
-        </Text>
-        {where ? <Text weight="semibold">{where}</Text> : null}
-      </View>
-    </View>
+    <PhotoHero
+      photo={placePhoto(place.name)}
+      className="min-h-96 rounded-lg p-7 lg:min-h-112 lg:p-10"
+      testID="destination-photo"
+    >
+      <Text variant="title" accessibilityRole="header" className="text-6xl">
+        {place.name}
+      </Text>
+      {where ? <Text className="pt-1 text-lg">{where}</Text> : null}
+    </PhotoHero>
   );
 }
 
@@ -38,7 +35,7 @@ function PlaceNote({ title, text }: { readonly title: string; readonly text: str
   );
 }
 
-/** How many hotels AMPM has here and the page's one main action, on the chosen place's deep peacock. */
+/** How many hotels AMPM has here and the page's one main action, on the raised card. */
 function PlaceHotels({ place, hotels }: Omit<DestinationPageProps, "onBack">) {
   return (
     <Card tone="peacock" className="grow gap-4 rounded-3xl md:px-7 md:py-5.5">

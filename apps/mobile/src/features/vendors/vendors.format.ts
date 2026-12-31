@@ -8,7 +8,7 @@ import {
   type VendorStatus,
   type VendorWorkSummary,
 } from "@ampm/core";
-import type { SceneName, StatusTone } from "@ampm/ui";
+import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 /*
@@ -186,28 +186,6 @@ export function vendorCountWords(count: number): string {
 /** "86 vendors", over the list. */
 export const vendorsTitle = (counts: VendorCounts | undefined): string =>
   counts ? vendorCountWords(counts.total) : "Vendors";
-
-/** The drawing for what a vendor does, by a word in the category's name, until AMPM may show their own work. */
-const SCENE_BY_WORK: readonly (readonly [RegExp, SceneName])[] = [
-  [/photo|video|film/, "photo"],
-  [/cater|food|kitchen|bar\b/, "thali"],
-  [/sound|light|music|artist|band|dj|effect/, "sangeet"],
-  [/henna|mehendi|mehndi/, "mehendi"],
-  [/invit|print|gift/, "invite"],
-  [/d[eé]cor|flower|floral|stage|tent|prop|mandap/, "wedding"],
-  [/transport|car|cab|travel/, "hills"],
-];
-
-/**
- * The drawing that stands in for a vendor's own pictures.
- *
- * @example
- * vendorScene("Photography"); // "photo"
- */
-export function vendorScene(category: string): SceneName {
-  const name = category.toLowerCase();
-  return SCENE_BY_WORK.find(([words]) => words.test(name))?.[1] ?? "haveli";
-}
 
 /** "Heard 12 Nov 2026, by Asha Verma". */
 export const heardLine = (window: {

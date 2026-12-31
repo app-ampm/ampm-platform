@@ -27,7 +27,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
-   * A thumbnail (PhotoPlaceholder, Image) or an avatar before the text. Decorative: screen readers
+   * A thumbnail (Photo, Image) or an avatar before the text. Decorative: screen readers
    * skip it, since the title already names the row.
    */
   readonly leading?: ReactNode;
@@ -136,7 +136,7 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
  *   <ListItem
  *     title="Raj Niwas Palace"
  *     subtitle="Udaipur, Lake Pichola"
- *     leading={<PhotoPlaceholder scene="lake" className="h-10 w-12 rounded-sm" />}
+ *     leading={<Photo name="lake" className="h-10 w-12 rounded" />}
  *     trailing={<StatusChip label="Available" tone="success" size="sm" />}
  *     onPress={() => openHotel(hotel.id)}
  *   />

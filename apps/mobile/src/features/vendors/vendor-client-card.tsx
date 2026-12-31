@@ -1,12 +1,10 @@
 import { View } from "react-native";
 
 import type { VendorClientView } from "@ampm/core";
-import { Card, PhotoPlaceholder, Stack, Text } from "@ampm/ui";
+import { Card, PhotoPanel, Stack, Text } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 import { middleCopy } from "@/components/middle-copy";
-
-import { vendorScene } from "./vendors.format";
 
 const PICTURE = "h-48 w-full";
 
@@ -23,13 +21,13 @@ function workLine({ categories, baseCity, serviceArea }: VendorClientView): stri
 }
 
 /**
- * A vendor as a family is shown it (Portal-Vendor): the first picture of its work or the drawing of what it does, its
+ * A vendor as a family is shown it (Portal-Vendor): the first picture of its work or a panel with its name, its
  * name, AMPM's words, and where it works. Built from the client's own model, which holds nothing else.
  *
  *   <VendorClientCard vendor={view} />
  */
 export function VendorClientCard({ vendor }: { readonly vendor: VendorClientView }) {
-  const { name, categories, description, gallery } = vendor;
+  const { name, description, gallery } = vendor;
   const cover = gallery[0];
   return (
     <Card tone="paper" padding="none" className="overflow-hidden" testID="vendor-client-card">
@@ -41,7 +39,7 @@ export function VendorClientCard({ vendor }: { readonly vendor: VendorClientView
           className={PICTURE}
         />
       ) : (
-        <PhotoPlaceholder scene={vendorScene(categories[0] ?? "")} className={PICTURE} />
+        <PhotoPanel name={name} className={PICTURE} />
       )}
       <View className="p-6">
         <Stack gap={2}>

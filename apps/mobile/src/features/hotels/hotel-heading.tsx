@@ -11,7 +11,7 @@ export interface HotelHeadingProps {
   readonly trailing?: ReactNode;
 }
 
-/** The hotel's name in Rozha One, with where it is and its stars on the line above. */
+/** The hotel's name in Cormorant Garamond, with where it is and its stars on the line above. */
 export function HotelHeading({ hotel, trailing }: HotelHeadingProps) {
   const where = [
     destinationLabel(hotel.destination),

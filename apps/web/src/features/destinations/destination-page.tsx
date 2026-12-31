@@ -1,7 +1,7 @@
 import type { PublicDestinationCard, PublicDestinationView } from "@ampm/core";
-import { cn, sceneFor, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
-import { ButtonLink, ClosingBand } from "@/components/site";
+import { ButtonLink, ClosingBand, placePhoto } from "@/components/site";
 
 import { DestinationDetails } from "./destination-details";
 import { destinationItems } from "./destination-items";
@@ -18,7 +18,7 @@ export interface DestinationPageProps {
 }
 
 /**
- * One destination's page (PUB-04, Web-Destinations, D-241): the place in its arch with what it gives a
+ * One destination's page (PUB-04, Web-Destinations, D-241): the place with what it gives a
  * wedding, the hotels AMPM works with there and the gold "Plan <name> with AMPM", which opens the enquiry
  * with the place written in; then what the team has written about it, and every other destination.
  */
@@ -30,8 +30,7 @@ export function DestinationPage({ destination, all }: DestinationPageProps) {
         headingId={DESTINATION_HEADING_ID}
         title={destination.name}
         lead={destination.description}
-        scene={sceneFor(destination.name)}
-        place={destination.name}
+        photo={placePhoto(destination.name)}
       >
         {hotels.length > 0 ? (
           <p className={cn(textStyles({ tone: "muted" }), "md:max-w-lg md:text-lg")}>
@@ -53,7 +52,7 @@ export function DestinationPage({ destination, all }: DestinationPageProps) {
           regions={regionsOf(all)}
         />
       ) : null}
-      <ClosingBand headingId={DESTINATIONS_CTA_HEADING_ID} />
+      <ClosingBand headingId={DESTINATIONS_CTA_HEADING_ID} photo="mandap" />
     </>
   );
 }

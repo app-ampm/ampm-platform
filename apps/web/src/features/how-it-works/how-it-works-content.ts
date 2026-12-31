@@ -1,4 +1,4 @@
-import type { SceneName } from "@ampm/ui/styles";
+import type { PhotoName } from "@ampm/ui/styles";
 
 import type { BandGround } from "@/components/site";
 
@@ -23,9 +23,9 @@ export interface StagePlan {
   readonly terms: string;
   readonly youGet: readonly string[];
   readonly ampmDoes: readonly string[];
-  /** Each stage keeps the colour and the drawing of its card on the home page. */
+  /** Each stage keeps the photograph of its card on the home page. */
   readonly ground: BandGround;
-  readonly scene: SceneName;
+  readonly photo: PhotoName;
 }
 
 export const STAGE_PLANS: readonly StagePlan[] = [
@@ -46,7 +46,7 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Marks any rate that has gone stale",
     ],
     ground: "peacock",
-    scene: "lake",
+    photo: "lake",
   },
   {
     number: "2",
@@ -65,7 +65,7 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Brings each proposal to you to approve",
     ],
     ground: "card",
-    scene: "haveli",
+    photo: "book",
   },
   {
     number: "3",
@@ -83,7 +83,7 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Runs the day, then closes the accounts",
     ],
     ground: "wedding",
-    scene: "wedding",
+    photo: "mandap",
   },
 ];
 

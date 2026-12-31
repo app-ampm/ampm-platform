@@ -82,14 +82,13 @@ describe("TabBar", () => {
     expect(screen.getByText("99+", hidden)).toBeOnTheScreen();
   });
 
-  it("puts the open tab's icon in the peacock pill, over a pearl label", async () => {
+  it("draws the open tab's icon and label in gold, with no fill behind them", async () => {
     await renderWithProviders(
       <TabBar items={CLIENT_TABS} activeKey="home" onSelect={() => undefined} testID="bar" />,
     );
     const pill = (key: string) => screen.getByTestId(`bar-${key}`).children[0];
-    expect(pill("home")).toHaveProp("className", expect.stringContaining("bg-highlight"));
-    expect(pill("hotels")).toHaveProp("className", expect.not.stringContaining("bg-highlight "));
-    expect(screen.getByText("Home").props.className).toContain("font-sans-extrabold");
+    expect(pill("home")).toHaveProp("className", expect.not.stringContaining("bg-"));
+    expect(screen.getByText("Home").props.className).toContain("text-accent");
     expect(screen.getByText("Hotels").props.className).toContain("text-body");
   });
 
@@ -126,9 +125,9 @@ describe("TabBar", () => {
   });
 
   it("maps the bar and tab states to the token classes", () => {
-    expect(tabBarStyles({})).toContain("rounded-t-bar");
+    expect(tabBarStyles({})).toContain("border-t");
     expect(tabBarStyles({})).toContain("on-night");
-    expect(tabBarPillStyles({ state: "active" })).toContain("bg-highlight");
+    expect(tabBarPillStyles({ state: "active" })).not.toContain("bg-highlight");
     expect(tabBarPillStyles({ state: "inactive" })).toContain("web:group-hover:bg-surface-inset");
     // 56 tall and a fifth of the bar: past the 44 target on every phone.
     expect(tabBarItemStyles).toContain("h-14");

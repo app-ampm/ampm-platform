@@ -15,22 +15,22 @@
  *   <aside className={calloutStyles({ look: "needs" })}>…</aside>
  */
 export { cn } from "./lib/cn";
-export { archPath, garland } from "./lib/shapes";
-export type { ArchOptions, Garland as GarlandDrawing } from "./lib/shapes";
-export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
-export type { ArtName, OrnamentName, PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
+export { PHOTO_FRAMES, PHOTO_NAMES, placePhoto } from "./lib/photos";
+export type { PhotoFrame, PhotoName } from "./lib/photos";
+export { PHOTO_FADES, SIDE_FADE } from "./lib/photo-fades";
+export type { FadeStop, PhotoFadeName } from "./lib/photo-fades";
 export { functionLook } from "./lib/function-look";
 export type { FunctionLook } from "./lib/function-look";
 export {
   functionScopeStyles,
   type FunctionColour,
-} from "./components/function-mark/function-mark.styles";
+} from "./components/function-bar/function-bar.styles";
 export { iconOutlines, type IconShape, type OutlineName } from "./lib/icon-outlines";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";
 export type { VariantProps } from "./lib/variants";
 
-// Type: Rozha One for headlines and big numbers (one weight), Manrope for everything else.
+// Type: Cormorant Garamond for headlines and big numbers (two weights), Manrope for everything else.
 export { DEFAULT_TONE, SINGLE_WEIGHT_VARIANTS, textStyles } from "./components/text/text.styles";
 export type {
   TextAlign,
@@ -102,7 +102,12 @@ export {
 } from "./components/checkbox/checkbox.styles";
 
 // Status and progress.
-export { chipInk, chipStyles, chipTextStyles } from "./components/status-chip/status-chip.styles";
+export {
+  chipIconInk,
+  chipInk,
+  chipStyles,
+  chipTextStyles,
+} from "./components/status-chip/status-chip.styles";
 export type {
   ChipSize,
   ChipStyleProps,

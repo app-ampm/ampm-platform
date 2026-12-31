@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { useClientFunction } from "@ampm/api-client";
 import type { ClientFunctionDetail } from "@ampm/core";
 import {
-  ArchImage,
-  Artwork,
+  Photo,
   Button,
   Callout,
   Card,
@@ -44,8 +43,6 @@ import { ownWeddingHref } from "./own-wedding.format";
 
 const PROGRAMME = "The programme";
 const BACK_LABEL = "Back to the programme";
-/** Portal-Function's arch. */
-const ARCH = { width: 110, height: 120 } as const;
 
 interface FunctionPageProps {
   readonly projectId: string;
@@ -97,19 +94,14 @@ function Cancelled({ cancelledAt }: { readonly cancelledAt: string }) {
 
 /** The function on a card of its own colour, with its drawing in the arch (Portal-Function). */
 function HeadingCard({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "fn">) {
-  const { tone, scene } = functionLook(fn.type);
+  const { tone, photo } = functionLook(fn.type);
   return (
     <Card
       tone={isOff(fn) ? "night" : tone}
       className="flex-row items-center gap-6 rounded-3xl p-5 pl-6"
       testID="function-heading"
     >
-      <ArchImage
-        scene={scene}
-        edge={isOff(fn) ? "none" : "pearl"}
-        behind={isOff(fn) ? "elevated" : "surface"}
-        {...ARCH}
-      />
+      <Photo name={photo} className={cn("h-30 w-28 shrink-0 rounded", isOff(fn) && "opacity-45")} />
       <Stack gap={2} className="min-w-0 flex-1">
         <Name fn={fn} />
         <Text weight="semibold">{familySentence(fn)}</Text>
@@ -208,12 +200,12 @@ function PhoneDetails({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "
 
 /** A phone opens on the function's drawing, with its words on a sheet of its own colour (App-Function). */
 function PhoneFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
-  const { tone, scene } = functionLook(fn.type);
+  const { tone, photo } = functionLook(fn.type);
   return (
     <PicturePage
       sheet={isOff(fn) ? "night" : tone}
       tabBar={tabBar}
-      picture={<Artwork name={scene} className="absolute inset-0" />}
+      picture={<Photo name={photo} className="absolute inset-0" />}
       controls={
         <Button
           variant="paper"

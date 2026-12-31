@@ -2,12 +2,12 @@ import { Pressable, View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
 import {
-  ArchImage,
+  Photo,
   Card,
   cn,
   focusRingStyles,
   Row,
-  sceneFor,
+  placePhoto,
   Text,
   type PageLink,
   pagePress,
@@ -33,16 +33,11 @@ export interface LeadPhoneCardProps {
   readonly link: PageLink;
 }
 
-/** The place in its arch, then who, their plans and what is next. */
-function Summary({ lead, now, isFirst }: Pick<LeadPhoneCardProps, "lead" | "now" | "isFirst">) {
+/** The place's photograph, then who, their plans and what is next. */
+function Summary({ lead, now }: Pick<LeadPhoneCardProps, "lead" | "now">) {
   return (
     <>
-      <ArchImage
-        scene={sceneFor(lead.destinationText, lead.id)}
-        width={58}
-        height={66}
-        behind={isFirst ? "surface" : "elevated"}
-      />
+      <Photo name={placePhoto(lead.destinationText)} className="h-16.5 w-14 shrink-0 rounded" />
       <View className="min-w-0 flex-1 gap-0.5">
         <Text variant="heading" accessibilityRole="none" className="text-xl">
           {lead.name}
@@ -57,7 +52,7 @@ function Summary({ lead, now, isFirst }: Pick<LeadPhoneCardProps, "lead" | "now"
 }
 
 /**
- * One lead on a phone (Team-Leads): the place in an arch, the name, where, when and how many, what is
+ * One lead on a phone (Team-Leads): the place's photograph, the name, where, when and how many, what is
  * next, and the buttons to reach them. The words open the lead.
  *
  *   <LeadPhoneCard lead={lead} now={Date.now()} isFirst link={linkTo(lead.id)} />
@@ -78,7 +73,7 @@ export function LeadPhoneCard({
         className={cn("flex-row items-center gap-3 rounded", pressableRowStyles, focusRingStyles)}
         testID={`lead-row-${lead.id}`}
       >
-        <Summary lead={lead} now={now} isFirst={isFirst} />
+        <Summary lead={lead} now={now} />
       </Pressable>
       {hasButtons && (lead.phone || lead.email) ? (
         <Row gap={2}>

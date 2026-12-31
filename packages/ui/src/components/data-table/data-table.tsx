@@ -23,7 +23,7 @@ export interface DataTableColumn<Row> {
   readonly grow?: boolean | undefined;
   /** `end` right-aligns the column, for dates, counts and money. */
   readonly align?: "start" | "end" | undefined;
-  /** AMPM's own figures, which no client reads: a closed eye before the heading, and an `InternalFigure` in each cell. */
+  /** AMPM's own figures, which no client reads: a lock before the heading, and an `InternalFigure` in each cell. */
   readonly internal?: boolean | undefined;
   readonly render: (row: Row) => ReactNode;
   /**

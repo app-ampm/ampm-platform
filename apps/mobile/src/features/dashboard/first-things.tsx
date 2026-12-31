@@ -1,10 +1,9 @@
 import { View } from "react-native";
 
-import { Button, Card, Columns, ListItem, Text, useLayoutAt } from "@ampm/ui";
+import { Button, Card, Columns, ListItem, Text, useLayoutAt, Photo } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { HomeGarden } from "./home-garden";
 import type { FirstThing } from "./team-home.format";
 
 interface ThingCardProps {
@@ -43,7 +42,9 @@ function ThingCard({ thing, isFirst, hasArch }: ThingCardProps) {
           {action}
         </Button>
       </View>
-      {hasArch ? <HomeGarden edge="gold" /> : null}
+      {hasArch ? (
+        <Photo name="tree2" className="h-24 w-20 shrink-0 rounded md:h-36 md:w-32" />
+      ) : null}
     </Card>
   );
 }

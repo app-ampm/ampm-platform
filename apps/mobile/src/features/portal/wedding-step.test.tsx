@@ -55,7 +55,9 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     const api = weddingApi(FROM_ENQUIRY);
     await renderPortal(api.fetchImpl);
     expect(await screen.findByTestId("wedding-form")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Opening your hotels, 0 of 3 done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
+      text: "0 of 3 done",
+    });
     expect(screen.queryByText("Pay ₹50,000")).toBeNull();
     // What the enquiry said is already filled in.
     expect(screen.getByDisplayValue("Udaipur")).toBeOnTheScreen();
@@ -83,7 +85,9 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
         contactPreference: "phone",
       },
     ]);
-    expect(screen.getByLabelText("Opening your hotels, 1 of 3 done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Opening your hotels")).toHaveAccessibilityValue({
+      text: "1 of 3 done",
+    });
     expect(screen.getByText("Ananya & Rohan")).toBeOnTheScreen();
   });
 

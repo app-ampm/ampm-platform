@@ -1,6 +1,6 @@
 /*
  * @ampm/tokens: the only place theme values exist. Plain data, no framework. The values are the
- * Festival Night design system (docs/design/festival-night.md).
+ * Dusk design system (docs/design/dusk.md).
  * `pnpm tokens:build` (scripts/build.ts) turns these files into dist/tailwind.preset.cjs (the preset
  * the Expo app uses with NativeWind), dist/tailwind.preset.web.cjs (the Next.js site's preset) and
  * dist/tokens.css (the CSS variables).

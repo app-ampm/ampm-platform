@@ -3,8 +3,6 @@ import { cn, textStyles } from "@ampm/ui/styles";
 import { ChoiceSegments, SiteIcon, TextAreaField } from "@ampm/web-forms";
 import { RSVP_WISHES_MAX } from "@ampm/core";
 
-import { Artwork } from "@/components/site/artwork";
-
 import { useRsvpCopy } from "./rsvp-copy";
 import type { TravelDraft } from "./rsvp-draft";
 import { listed, shortDates } from "./rsvp-format";
@@ -12,37 +10,34 @@ import { RSVP_ROUTES } from "./rsvp-routes";
 import { TextLink } from "./text-link";
 import { roomLine } from "./travel-lines";
 
-/** The rooms that are kept for them, under the palace's windows (Rsvp-5-Travel). */
+/** The rooms that are kept for them (Rsvp-5-Travel). */
 function KeptRooms({ rooms }: { readonly rooms: readonly RsvpKeptRoom[] }) {
   const copy = useRsvpCopy();
   return (
     <section
       aria-labelledby="rsvp-rooms"
-      className="overflow-hidden rounded-xl bg-surface-elevated"
+      className="flex flex-col gap-2 rounded-lg bg-surface-elevated px-4 pb-1.5 pt-3.5"
     >
-      <Artwork name="wide-front" className="h-28 w-full" />
-      <div className="flex flex-col gap-2 px-4 pb-1.5 pt-3.5">
-        <h2 id="rsvp-rooms" className={textStyles({ variant: "heading" })}>
-          {copy.rooms.kept(rooms.length)}
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {rooms.map((room) => {
-            const { key } = roomLine(room, copy);
-            const days = shortDates(room.checkIn, room.checkOut, copy.locale);
-            return (
-              <li key={key} className="flex flex-col">
-                <span className={cn(textStyles({ tone: "primary" }), "break-words")}>
-                  {listed(room.people, copy.locale)}
-                </span>
-                <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-                  {`${room.hotel}, ${days}`}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <TextLink before="" words={copy.rooms.changeWho} href={RSVP_ROUTES.ask} />
-      </div>
+      <h2 id="rsvp-rooms" className={textStyles({ variant: "heading" })}>
+        {copy.rooms.kept(rooms.length)}
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {rooms.map((room) => {
+          const { key } = roomLine(room, copy);
+          const days = shortDates(room.checkIn, room.checkOut, copy.locale);
+          return (
+            <li key={key} className="flex flex-col">
+              <span className={cn(textStyles({ tone: "primary" }), "break-words")}>
+                {listed(room.people, copy.locale)}
+              </span>
+              <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
+                {`${room.hotel}, ${days}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <TextLink before="" words={copy.rooms.changeWho} href={RSVP_ROUTES.ask} />
     </section>
   );
 }

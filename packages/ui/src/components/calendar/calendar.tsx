@@ -50,7 +50,7 @@ interface DayProps extends DayKeyProps {
   readonly onPress: () => void;
 }
 
-/** One day: its number in a round, deep peacock once chosen and ringed when it is today. */
+/** One day: its number in a round, gold once chosen and ringed when it is today. */
 function Day({ day, isChosen, isToday, isDisabled, onPress, ...keys }: DayProps) {
   return (
     <Pressable
@@ -67,8 +67,8 @@ function Day({ day, isChosen, isToday, isDisabled, onPress, ...keys }: DayProps)
         className={cn(
           "size-10 items-center justify-center rounded-full border-1.5 border-transparent",
           isToday && "border-field-edge",
-          // A calendar is on paper already. Named here too, or NativeWind makes the round again.
-          isChosen ? "on-peacock bg-surface" : "on-paper",
+          // A calendar is on a panel already. Named here too, or NativeWind makes the round again.
+          isChosen ? "on-gold bg-surface" : "on-night",
         )}
       >
         <Text

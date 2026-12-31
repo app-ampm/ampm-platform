@@ -15,8 +15,7 @@ export interface HomePageProps {
 }
 
 /**
- * PUB-01, the home page (Web-Home, WebM-Home): the palace at night, the three stages, the four functions
- * in their colours, what AMPM holds itself to, the destinations and the closing band.
+ * PUB-01, the home page (Web-Home, WebM-Home): the lake at dusk, the three stages, the four functions, what AMPM holds itself to, the destinations and the closing band.
  */
 export function HomePage({ destinations }: HomePageProps) {
   return (
@@ -26,7 +25,7 @@ export function HomePage({ destinations }: HomePageProps) {
       <FunctionsSection />
       <PromisesSection />
       <DestinationsSection destinations={destinations} />
-      <ClosingBand headingId={FINAL_CTA_HEADING_ID} />
+      <ClosingBand headingId={FINAL_CTA_HEADING_ID} photo="mandap" />
     </>
   );
 }

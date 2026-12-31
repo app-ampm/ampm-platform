@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useHotel } from "@ampm/api-client";
 import type { HotelDetailView } from "@ampm/core";
-import { Artwork, Button, Card, cn, Screen } from "@ampm/ui";
+import { PhotoPanel, Button, Card, cn, Screen } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { PicturePage } from "@/components/picture-page";
@@ -20,14 +20,7 @@ interface PlacePictureProps {
 function PlacePicture({ hotel, className }: PlacePictureProps) {
   if (hotel && (hotel.coverUrl || hotel.gallery.length > 0))
     return <HotelPicture hotel={hotel} className={className} />;
-  return (
-    <Artwork
-      name="home-front"
-      position={{ left: "50%", top: "60%" }}
-      // Its sky is clear: the night it is drawn for shows through, on paper too.
-      className={cn("on-night bg-surface-elevated", className)}
-    />
-  );
+  return <PhotoPanel name={hotel?.name} className={className} />;
 }
 
 export interface ProposalAcceptFrameProps {

@@ -24,7 +24,7 @@ export default function RsvpLayout({ children }: { readonly children: ReactNode 
   return (
     <RsvpProvider>
       <RsvpSkipLink />
-      <div className="on-paper flex min-h-screen flex-col bg-surface text-primary">
+      <div className="on-night flex min-h-screen flex-col bg-surface text-primary">
         <main id={MAIN_ID} className="flex flex-1 flex-col">
           {children}
         </main>

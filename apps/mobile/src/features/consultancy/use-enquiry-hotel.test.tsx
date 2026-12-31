@@ -80,22 +80,22 @@ describe("the hotel's picture for a client whose plan has ended", () => {
   const hidden = { includeHiddenElements: true } as const;
 
   it.each(WIDTHS)(
-    "is a drawing in the list, not a block that loads for ever, %s",
+    "is a plain panel in the list, not a block that loads for ever, %s",
     async (_, width) => {
       mockWindow.width = width;
       await renderWithApi(<RequestsListScreen />, endedApi());
       const row = within(await screen.findByTestId(`request-${ENQUIRY_ID}`));
-      expect(await row.findByTestId("artwork-haveli", hidden)).toBeOnTheScreen();
+      expect(await row.findByTestId("photo-panel", hidden)).toBeOnTheScreen();
       expect(row.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
-      // A drawing of nowhere in particular says nothing about the hotel, so it is not read out either.
+      // The panel only repeats the name the row says, so it is not read out.
       expect(row.queryByRole("image")).toBeNull();
     },
   );
 
-  it("is the same drawing at the head of the enquiry at a desk", async () => {
+  it("is the same panel at the head of the enquiry at a desk", async () => {
     mockWindow.width = 1440;
     await renderWithApi(<RequestDetailScreen enquiryId={ENQUIRY_ID} />, endedApi());
-    expect(await screen.findByTestId("artwork-haveli", hidden)).toBeOnTheScreen();
+    expect(await screen.findByTestId("photo-panel", hidden)).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiry-picture-loading", hidden)).toBeNull();
   });
 
@@ -109,7 +109,7 @@ describe("the hotel's picture for a client whose plan has ended", () => {
     await renderWithApi(<RequestsListScreen />, waiting);
     const row = within(await screen.findByTestId(`request-${ENQUIRY_ID}`));
     expect(await row.findByTestId("enquiry-picture-loading", hidden)).toBeOnTheScreen();
-    expect(row.queryByTestId("artwork-haveli", hidden)).toBeNull();
+    expect(row.queryByTestId("photo-panel", hidden)).toBeNull();
   });
 });
 

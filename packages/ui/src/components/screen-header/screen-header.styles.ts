@@ -14,7 +14,7 @@ export const screenHeaderStyles = variants("", {
 });
 
 export type ScreenHeaderStyleProps = VariantProps<typeof screenHeaderStyles>;
-/** title: Gilda 36, 44 from 1024 · display: Gilda 64 for wide desktop pages · hero: 44, 64 from 1024, 88 from 1280. */
+/** title: 42, 60 from 1024 · display: 42, 50 from 768, 60 from 1024 · hero: 50, 76 from 1024, 96 from 1280. */
 export type ScreenHeaderSize = NonNullable<ScreenHeaderStyleProps["size"]>;
 /** plain (default): on the canvas · panel: on a card of its own, a record's header (T3). */
 export type ScreenHeaderVariant = NonNullable<ScreenHeaderStyleProps["variant"]>;
@@ -51,12 +51,12 @@ export const screenHeaderTitleGroupStyles =
 export const screenHeaderTitleStyles = variants("", {
   variants: {
     size: {
-      title: "lg:text-5xl",
-      display: "md:text-5xl lg:text-5.5xl",
-      hero: "text-5xl lg:text-6xl xl:text-7xl",
+      title: "lg:text-6xl",
+      display: "md:text-5.5xl lg:text-6xl",
+      hero: "text-5.5xl lg:text-6.5xl xl:text-7xl",
     },
-    // Beside a back button a phone's title is 30, so a hotel's name still fits on its line.
-    hasBack: { true: "text-3xl md:text-4xl", false: "" },
+    // Beside a back button a phone's title is 36, so a hotel's name still fits on its line.
+    hasBack: { true: "text-4xl md:text-5xl", false: "" },
   },
   defaultVariants: { size: "title", hasBack: false },
 });

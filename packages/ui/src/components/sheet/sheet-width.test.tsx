@@ -58,11 +58,11 @@ describe("Sheet by width", () => {
 
   it("slides up from the bottom edge below 768, with the handle and 20 inside", async () => {
     await renderWithProviders(<NoteSheet />);
-    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-3xl", "on-paper", "px-5"]));
+    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-3xl", "on-night", "px-5"]));
     expect(JSON.stringify(screen.toJSON())).toContain("bg-field-edge");
   });
 
-  it("is a centred dialog from 768: radius 32, 28 inside and no handle", async () => {
+  it("is a centred dialog from 768: 28 inside and no handle", async () => {
     mockWindow.width = 820;
     await renderWithProviders(<NoteSheet />);
     expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-3xl", "max-w-lg", "px-7"]));

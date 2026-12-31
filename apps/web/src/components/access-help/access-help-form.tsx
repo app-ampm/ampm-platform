@@ -141,9 +141,9 @@ export interface AccessHelpFormProps {
   readonly intro: ReactNode;
   /** The help under the form. */
   readonly footer: ReactNode;
-  /** The palace that fills the page's other half at a desk. */
+  /** The photograph that fills the page's other half at a desk. */
   readonly picture: ReactNode;
-  /** The drawing beside the thanks. */
+  /** The photograph beside the thanks. */
   readonly receivedArt: ReactNode;
 }
 

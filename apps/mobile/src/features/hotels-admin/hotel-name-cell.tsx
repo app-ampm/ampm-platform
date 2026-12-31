@@ -1,45 +1,38 @@
 import { View } from "react-native";
 
-import { PhotoPlaceholder, Row, sceneFor, Text } from "@ampm/ui";
+import { PhotoPanel, Row, Text } from "@ampm/ui";
 
 export interface HotelThumbProps {
-  readonly hotelId: string;
-  /** Where the hotel is, which picks its drawing; null while the places load. */
-  readonly place: string | null;
+  readonly name: string;
 }
 
 /**
- * The small drawing of a hotel's place that leads its row. The staff lists carry no photo, and a drawing
- * says nothing about how the hotel looks, so it is decoration here.
+ * What leads a hotel's row: its first letter on a plain panel, as the staff lists carry no photo.
  *
- *   <HotelThumb hotelId={hotel.id} place="Udaipur" />
+ *   <HotelThumb name="Raj Niwas Palace" />
  */
-export function HotelThumb({ hotelId, place }: HotelThumbProps) {
-  return (
-    <PhotoPlaceholder
-      scene={sceneFor(place, hotelId)}
-      className="h-12 w-16 shrink-0 overflow-hidden rounded"
-    />
-  );
+export function HotelThumb({ name }: HotelThumbProps) {
+  return <PhotoPanel name={name} isSmall className="h-12 w-16 shrink-0 rounded" />;
 }
 
 export interface HotelNameCellProps extends HotelThumbProps {
-  readonly name: string;
-  /** A quieter line under the name; the place by default. */
+  /** Where it is; null while the places load. */
+  readonly place?: string | null | undefined;
+  /** A line under the name instead of the place. */
   readonly detail?: string | undefined;
 }
 
 /**
- * A hotel as the first cell of a team table (Admin-Hotels, Admin-Checks): its place's drawing, its name
+ * A hotel as the first cell of a team table (Admin-Hotels, Admin-Checks): its first letter, its name
  * and where it is.
  *
- *   <HotelNameCell hotelId={item.hotelId} name={item.hotelName} place={item.destinationName} />
+ *   <HotelNameCell name={item.hotelName} place={item.destinationName} />
  */
-export function HotelNameCell({ hotelId, name, place, detail }: HotelNameCellProps) {
+export function HotelNameCell({ name, place, detail }: HotelNameCellProps) {
   const under = detail ?? place;
   return (
     <Row gap={3.5}>
-      <HotelThumb hotelId={hotelId} place={place} />
+      <HotelThumb name={name} />
       <View className="min-w-0 flex-1">
         <Text weight="extrabold" numberOfLines={2} className="text-lg">
           {name}

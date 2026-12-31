@@ -1,7 +1,7 @@
 /**
- * Type tokens: Festival Night. Rozha One for headlines, names and big numbers (and Devanagari
- * greetings), Manrope for everything read or pressed and all data (tabular numerals replace the retired
- * monospace), Gilda Display for the wordmark and quotes only.
+ * Type tokens: Dusk. Cormorant Garamond for headlines, names and big numbers, Manrope for everything read or
+ * pressed and all data (tabular numerals replace the retired monospace), Tiro Devanagari Hindi for Hindi headlines
+ * and greetings.
  *
  * React Native cannot pick a weight inside a custom family, so each weight that is used is its own
  * family, named after the face (`Manrope-SemiBold`); the Expo app loads the faces under exactly these
@@ -9,35 +9,38 @@
  * Expo web export. The Next.js site loads the same families with next/font and reaches them through
  * the CSS variables in `webFontVariables` (the web preset maps every family to its variable).
  *
- * Rozha One and Gilda Display each ship one weight (400): never synthesise a bold (`font-synthesis: none` on the web, and
- * the Text component ignores `weight` on display variants). Sizes keep Tailwind's t-shirt names so
- * `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
+ * Cormorant Garamond has two weights: 500 for headlines (`font-display`), 600 for large figures
+ * (`font-display-semibold`). Its own digits hang below the line: never use either without `lining-nums`
+ * (packages/ui, text.styles.ts). Never synthesise a bold
+ * (`font-synthesis: none` on the web, and the Text component ignores `weight` on display variants). Sizes keep
+ * Tailwind's t-shirt names so `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
  */
 const sansFallback = ["system-ui", "-apple-system", "Segoe UI", "sans-serif"];
 const displayFallback = ["Georgia", "serif"];
 
 /** The face names the Expo app registers; the first entry of each family below. */
 export const fontFaces = {
-  display: "RozhaOne-Regular",
-  quote: "GildaDisplay-Regular",
+  display: "CormorantGaramond-Medium",
+  displaySemibold: "CormorantGaramond-SemiBold",
   sans: "Manrope-Regular",
   sansMedium: "Manrope-Medium",
   sansSemibold: "Manrope-SemiBold",
   sansBold: "Manrope-Bold",
   sansExtrabold: "Manrope-ExtraBold",
-  /** The same face as `display`, so it is loaded once: Rozha One draws both scripts. */
-  devanagari: "RozhaOne-Regular",
+  devanagari: "TiroDevanagariHindi-Regular",
 } as const;
 
 export const fontFamily = {
-  display: [fontFaces.display, "Rozha One", ...displayFallback],
-  quote: [fontFaces.quote, "Gilda Display", ...displayFallback],
+  display: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
+  "display-semibold": [fontFaces.displaySemibold, "Cormorant Garamond", ...displayFallback],
+  // The wordmark and a person's own words: the display face since Dusk, under its old name.
+  quote: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
   sans: [fontFaces.sans, "Manrope", ...sansFallback],
   "sans-medium": [fontFaces.sansMedium, "Manrope", ...sansFallback],
   "sans-semibold": [fontFaces.sansSemibold, "Manrope", ...sansFallback],
   "sans-bold": [fontFaces.sansBold, "Manrope", ...sansFallback],
   "sans-extrabold": [fontFaces.sansExtrabold, "Manrope", ...sansFallback],
-  devanagari: [fontFaces.devanagari, "Rozha One", ...displayFallback],
+  devanagari: [fontFaces.devanagari, "Tiro Devanagari Hindi", ...displayFallback],
   // Retired: data is `font-sans-semibold tabular-nums` (the Text `data` variant). Kept as an alias so
   // an old `font-mono` still renders Manrope instead of falling back to the platform monospace.
   mono: [fontFaces.sansSemibold, "Manrope", ...sansFallback],
@@ -50,7 +53,6 @@ export const fontFamily = {
  */
 export const webFontVariables = {
   display: "--font-display",
-  quote: "--font-quote",
   sans: "--font-sans",
   devanagari: "--font-devanagari",
   /** Noto Sans Devanagari, on the site alone: what Manrope cannot draw, on the guest pages in Hindi (D-371). */
@@ -60,7 +62,8 @@ export const webFontVariables = {
 /** Which typeface each family uses on the web (the weight comes from the `font-*` weight class). */
 export const webFontFamilyTypeface = {
   display: "display",
-  quote: "quote",
+  "display-semibold": "display",
+  quote: "display",
   sans: "sans",
   "sans-medium": "sans",
   "sans-semibold": "sans",
@@ -71,8 +74,8 @@ export const webFontFamilyTypeface = {
 } as const satisfies Record<keyof typeof fontFamily, keyof typeof webFontVariables>;
 
 /**
- * What draws the letters a typeface has none of, on the web: Hindi beside Manrope in a sentence, and Rozha One's own
- * Devanagari, which next/font serves as a file of its own, in a headline.
+ * What draws the letters a typeface has none of, on the web: Hindi beside Manrope in a sentence, and Tiro
+ * Devanagari Hindi beside Cormorant Garamond in a headline.
  */
 export const webScriptFallback = {
   sans: "hindi",
@@ -80,26 +83,27 @@ export const webScriptFallback = {
 } as const satisfies Partial<Record<keyof typeof webFontVariables, keyof typeof webFontVariables>>;
 
 /**
- * `text-*`: font size with its line height, both in rem (Festival Night §2). From `2xl` up they are Rozha
- * One sizes, set tight: card titles 24, screen titles 36 on a phone and 44 at a desk, a portal page's
- * title 52, website heroes 64 and 88. Nothing a person reads is under 13; 12 is for tab labels and count
- * badges only.
+ * `text-*`: font size with its line height, both in rem (docs/design/dusk.md §2). From `xl` up they are Cormorant
+ * Garamond sizes, set tight; it is small for its size, so they run large. Nothing a person reads is under 13; 12 is
+ * for tab labels, count badges and the capitals of a small button only.
  */
 export const fontSize = {
-  "2xs": ["0.75rem", { lineHeight: "1rem" }], // 12 · tab labels and count badges, nothing else
-  xs: ["0.8125rem", { lineHeight: "1.125rem" }], // 13 · chips, captions
-  sm: ["0.875rem", { lineHeight: "1.25rem" }], // 14 · secondary text, eyebrows
-  md: ["0.9375rem", { lineHeight: "1.375rem" }], // 15 · secondary text and labels at a desk, small buttons
-  base: ["1rem", { lineHeight: "1.5rem" }], // 16 · body, buttons, what is typed in a field
-  lg: ["1.0625rem", { lineHeight: "1.5rem" }], // 17 · row titles
-  xl: ["1.25rem", { lineHeight: "1.75rem" }], // 20 · lead paragraph
-  "2xl": ["1.5rem", { lineHeight: "1.625rem" }], // 24 · display: card title
-  "3xl": ["1.875rem", { lineHeight: "2rem" }], // 30 · display: a large card's title
-  "4xl": ["2.25rem", { lineHeight: "2.375rem" }], // 36 · display: screen title (phone)
-  "5xl": ["2.75rem", { lineHeight: "2.875rem" }], // 44 · display: screen title (desktop), big numbers
-  "5.5xl": ["3.25rem", { lineHeight: "3.375rem" }], // 52 · display: a portal page's title (desktop)
-  "6xl": ["4rem", { lineHeight: "4rem" }], // 64 · display: website page title
-  "7xl": ["5.5rem", { lineHeight: "5.25rem" }], // 88 · display: website hero (0.95)
+  "2xs": ["0.75rem", { lineHeight: "1rem" }], // 12 · tab labels, count badges, small buttons
+  xs: ["0.8125rem", { lineHeight: "1.25rem" }], // 13 · small text, labels, buttons
+  sm: ["0.875rem", { lineHeight: "1.3125rem" }], // 14 · labels, menus, secondary text
+  md: ["0.9375rem", { lineHeight: "1.4375rem" }], // 15 · body in the app
+  base: ["1rem", { lineHeight: "1.5625rem" }], // 16 · body, what is typed in a field
+  lg: ["1.0625rem", { lineHeight: "1.6875rem" }], // 17 · lead paragraph
+  xl: ["1.375rem", { lineHeight: "1.5625rem" }], // 22 · display: the smallest name in a list
+  "2xl": ["1.625rem", { lineHeight: "1.75rem" }], // 26 · display: card title
+  "3xl": ["1.875rem", { lineHeight: "2rem" }], // 30 · display: section heading (phone)
+  "4xl": ["2.25rem", { lineHeight: "2.375rem" }], // 36 · display: section heading (desk)
+  "5xl": ["2.625rem", { lineHeight: "2.75rem" }], // 42 · display: screen title (phone)
+  "5.5xl": ["3.125rem", { lineHeight: "3.125rem" }], // 50 · display: openings (phone)
+  "6xl": ["3.75rem", { lineHeight: "3.75rem" }], // 60 · display: screen title (desk)
+  "6.5xl": ["4.75rem", { lineHeight: "4.5rem" }], // 76 · display: openings, the largest figure
+  "7xl": ["6rem", { lineHeight: "5.75rem" }], // 96 · display: website hero
+  "8xl": ["9rem", { lineHeight: "8.25rem" }], // 144 · display: the website's one brand line
 } as const;
 
 export const fontWeight = {
@@ -110,7 +114,8 @@ export const fontWeight = {
   extrabold: "800",
 } as const;
 
-/** `tracking-wordmark`, for the wordmark alone (Tailwind's own steps stay available). */
+/** `tracking-wordmark` for the wordmark, `tracking-button` for a button's capitals (Tailwind's own steps stay available). */
 export const letterSpacing = {
   wordmark: "0.1em",
+  button: "0.1em",
 } as const;

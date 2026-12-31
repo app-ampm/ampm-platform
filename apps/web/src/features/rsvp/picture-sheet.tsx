@@ -1,19 +1,16 @@
 import type { ReactNode } from "react";
-import { cn, sceneFor, type ArtName } from "@ampm/ui/styles";
 
-import { Artwork } from "@/components/site/artwork";
+import { cn, type PhotoName } from "@ampm/ui/styles";
 
-/** The place's drawing without its moon, which the garland over it would cross. */
-const artOf = (city: string | null): ArtName => {
-  const scene = sceneFor(city);
-  return scene === "lake" ? "lake-nomoon" : scene;
-};
+import { Photo } from "@/components/site/photo";
+import { PhotoFade } from "@/components/site/photo-fade";
+import { placePhoto } from "@/components/site/photo-files";
 
 export interface PictureSheetProps {
-  /** Where the wedding is; null for a link that says nothing of it, which shows the lake. */
+  /** Where the wedding is; undefined for a link that says nothing of it, which shows no place. */
   readonly city: string | null | undefined;
-  /** Another drawing than the place's: the peacock of the thank you (Rsvp-7-Done). */
-  readonly picture?: ArtName | undefined;
+  /** Another photograph than the place's: the evening's lamps of the thank you (ARsvp3). */
+  readonly picture?: PhotoName | undefined;
   readonly headingId: string;
   /** Over the picture, on the right: the language switch of the invitation. */
   readonly corner?: ReactNode;
@@ -23,24 +20,29 @@ export interface PictureSheetProps {
 }
 
 /**
- * The place at night under a marigold garland, and a sheet of paper over its foot (Rsvp-1-Welcome, Rsvp-Problem). At a
- * desk the picture stands beside the words, as on every other step.
+ * The place at dusk, fading into the page the words stand on (ARsvp1, ARsvpGone). At a desk the photograph stands beside
+ * the words, as on every other step.
  *
  *   <PictureSheet city="Udaipur" headingId="rsvp-welcome">…</PictureSheet>
  */
 export function PictureSheet(props: PictureSheetProps) {
   const { city, headingId, corner, align = "center", children } = props;
-  const { picture = city === undefined ? "lake-nomoon" : artOf(city) } = props;
+  const { picture = city === undefined ? "tree" : placePhoto(city) } = props;
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       <div className="on-night relative h-96 shrink-0 overflow-hidden bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-112">
-        <Artwork name={picture} lazy={false} className="size-full lg:object-bottom" />
-        <Artwork name="toran" lazy={false} className="absolute inset-x-0 top-0 h-18 w-full" />
-        {corner ? <div className="absolute right-4.5 top-20">{corner}</div> : null}
+        <Photo
+          name={picture}
+          sizes="(min-width: 1024px) 28rem, 100vw"
+          lazy={false}
+          className="size-full"
+        />
+        <PhotoFade name="home" className="lg:hidden" />
+        {corner ? <div className="absolute right-4.5 top-5">{corner}</div> : null}
       </div>
       <section
         aria-labelledby={headingId}
-        className="relative -mt-9 flex flex-1 flex-col rounded-t-3xl bg-surface px-6 pb-10 pt-8 lg:mt-0 lg:justify-center lg:rounded-none lg:px-14"
+        className="relative -mt-9 flex flex-1 flex-col px-6 pb-10 lg:mt-0 lg:justify-center lg:px-14 lg:pt-10"
       >
         <div
           className={cn(

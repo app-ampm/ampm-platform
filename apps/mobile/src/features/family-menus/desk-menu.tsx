@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Artwork, Card, Grid, Row, Screen, ScreenHeader, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Card, Grid, Row, Screen, ScreenHeader, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { FactRows } from "@/components/fact-rows";
@@ -45,7 +45,6 @@ function DeskSide({ projectId, menu, version }: MenuVersionProps) {
   const coming = comingWords(menu.coming);
   return (
     <Card tone="paper" className="gap-4.5 rounded-3xl p-5" testID="menu-side">
-      <Artwork name="thali" className="h-52 w-full rounded-2xl" />
       <FactRows
         items={[
           { key: "function", label: "What for", value: menu.function.name },

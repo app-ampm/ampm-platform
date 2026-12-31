@@ -45,8 +45,6 @@ export function HotelsCheckFirst({ oldest, linkTo }: HotelsCheckFirstProps) {
           {oldest.map((item, index) => (
             <HotelPhoneRow
               key={item.id}
-              hotelId={item.hotelId}
-              place={item.destinationName}
               name={item.hotelName}
               detail={item.destinationName}
               standing={oldRatesWords(item)}
@@ -78,8 +76,6 @@ function rowOf({ hotel, place }: HotelRow, link: PageLink, isFirst: boolean) {
   return (
     <HotelPhoneRow
       key={hotel.id}
-      hotelId={hotel.id}
-      place={place}
       name={hotel.name}
       detail={hotelUnderName(hotel, place)}
       standing={hotelStanding(hotel, new Date())}

@@ -20,7 +20,7 @@ export interface ContrastPair {
   /** Defaults to MIN_TEXT_CONTRAST; anything lower is an exception and must say why. */
   readonly min?: number;
   readonly use: string;
-  /** Drawn on the night ground only: inside a coloured card this colour is a fill. */
+  /** Drawn on the obsidian ground only: inside a coloured card this colour is a fill. */
   readonly nightOnly?: true;
 }
 
@@ -29,7 +29,7 @@ const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
 );
 
 /**
- * Every text-on-fill pair the system uses, checked on night and again inside each scope that changes
+ * Every text-on-fill pair the system uses, checked on obsidian and again inside each scope that changes
  * either side; `tokens:build` fails if one drops below its minimum.
  */
 export const contrastPairs: readonly ContrastPair[] = [
@@ -37,9 +37,14 @@ export const contrastPairs: readonly ContrastPair[] = [
   { text: "field-ink", on: "field", use: "what was typed in a field" },
   { text: "field-muted", on: "field", use: "a field's placeholder, icon and prefix" },
   { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
+  { text: "brand-ink", on: "brand-hover", use: "the main button under the pointer" },
   { text: "brand", on: "surface", use: "gold text and the wordmark", nightOnly: true },
-  { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },
-  { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
+  { text: "highlight-ink", on: "highlight", use: "a chosen chip, menu row or segment" },
+  {
+    text: "highlight-deep-ink",
+    on: "highlight-deep",
+    use: "a quiet solid button, the dark button of an ivory card",
+  },
   { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
   { text: "quiet-ink", on: "quiet", use: "old or closed chip: Old rate, 14 Jun" },
   { text: "primary", on: "track", use: "a choice not made in a segmented control" },
@@ -58,7 +63,7 @@ export const groundScopes = ["on-night", "on-day"] as const satisfies readonly S
 
 export type GroundScopeName = (typeof groundScopes)[number];
 
-/** A card's own neutrals, each with all the text strengths: the grounds, and paper. */
+/** A card's own neutrals, each with all the text strengths: the grounds, and ivory. */
 export const neutralScopes: readonly SurfaceScopeName[] = [...groundScopes, "on-paper"];
 
 /** WCAG 1.4.11: what has to be seen without being read, such as the ring round what the keyboard is on. */
@@ -76,8 +81,8 @@ export const shapePairs: readonly ShapePair[] = [
     { shape: "focus", on, use: "the ring round what the keyboard is on" },
     { shape: "strong", on, use: "the line of a button or an unticked box" },
   ]),
-  { shape: "food-veg", on: "field", use: "the mark beside a vegetarian dish" },
-  { shape: "food-non-veg", on: "field", use: "the mark beside a dish that is not" },
+  { shape: "food-veg", on: "food-ground", use: "the mark beside a vegetarian dish" },
+  { shape: "food-non-veg", on: "food-ground", use: "the mark beside a dish that is not" },
 ];
 
 /** On a coloured card the card itself, its rows, buttons and chips are drawn, never a field. */

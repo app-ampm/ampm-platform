@@ -23,8 +23,6 @@ export function QueuePhoneList({ items, onPress }: QueuePhoneListProps) {
         {items.map((item, index) => (
           <HotelPhoneRow
             key={item.id}
-            hotelId={item.hotelId}
-            place={item.destinationName}
             name={item.hotelName}
             detail={queueUnderName(item)}
             standing={queueStanding(item, new Date())}

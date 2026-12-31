@@ -73,10 +73,13 @@ describe("contrast", () => {
         expect(scopePairs()).toContainEqual(expect.objectContaining({ ground, scope }));
   });
 
-  it("keeps the words of the team's light pages at 5.1:1 or better", () => {
+  it("keeps the words of a page at 5.1:1 or better", () => {
     const words = scopePairs().filter(
-      ({ scope, text, on }) =>
-        scope === "on-day" && isOneOf(textColors, text) && isOneOf(surfaceColors, on),
+      ({ ground, scope, text, on }) =>
+        scope === "on-night" &&
+        ground === "on-night" &&
+        isOneOf(textColors, text) &&
+        isOneOf(surfaceColors, on),
     );
     expect(words).toHaveLength(textColors.length * surfaceColors.length);
     for (const { text, on, ratio } of words)
@@ -105,29 +108,29 @@ describe("contrast", () => {
   });
 });
 
-describe("Festival Night palette", () => {
+describe("Dusk palette", () => {
   it("ignores the system's scheme: both hold the same value", () => {
     for (const token of Object.values(colors)) expect(token.light).toBe(token.dark);
   });
 
-  it("draws the main surfaces, inks and functions straight from the palette", () => {
-    const fromPalette = ["surface", "surface-elevated", "primary", "brand", "highlight"] as const;
-    for (const name of fromPalette) expect(PALETTE).toContain(colors[name].dark);
-    for (const name of ["mehendi", "haldi", "sangeet", "wedding"] as const)
-      expect(colors[`function-${name}`].dark).toBe(palette[name]);
+  it("draws every colour but the food marks straight from the palette", () => {
+    for (const [name, token] of Object.entries(colors))
+      if (!["food-veg", "food-non-veg"].includes(name)) expect(PALETTE).toContain(token.dark);
   });
 
-  it("keeps the function colours out of every status and error token", () => {
-    const functions = new Set<string>([
-      palette.mehendi,
-      palette.haldi,
-      palette.sangeet,
-      palette.wedding,
-    ]);
-    const used = Object.entries(colors)
-      .filter(([name, token]) => !name.startsWith("function-") && functions.has(token.dark))
-      .map(([name]) => name);
-    expect(used).toEqual([]);
+  it("gives the four functions one quiet look: the name tells which it is", () => {
+    const names = ["mehendi", "haldi", "sangeet", "wedding"] as const;
+    expect(new Set(names.map((name) => colors[`function-${name}`].dark)).size).toBe(1);
+    expect(new Set(names.map((name) => JSON.stringify(surfaceScopes[`on-${name}`]))).size).toBe(1);
+  });
+
+  it("stands the team's pages on the same ground as everybody's", () => {
+    expect(surfaceScopes["on-day"]).toEqual(surfaceScopes["on-night"]);
+  });
+
+  it("makes the main button of an ivory card dark, and gold everywhere else on the page", () => {
+    expect(surfaceScopes["on-paper"].brand).toBe(palette.obsidian);
+    expect(colors.brand.dark).toBe(palette.gold);
   });
 
   it("draws a card's keyboard ring in the page's own colours", () => {
@@ -144,11 +147,11 @@ describe("Festival Night palette", () => {
 
   it("undoes any scope with on-night", () => {
     for (const [name, token] of Object.entries(colors)) {
-      // The track is one step in from what it lies on, and a night card is already a step up.
+      // The track is one step in from what it lies on, and a panel is already a step up.
       if (name === "track") continue;
       expect(surfaceScopes["on-night"]).toHaveProperty(name, token.dark);
     }
-    expect(surfaceScopes["on-night"].track).toBe(palette.nightEdge);
+    expect(surfaceScopes["on-night"].track).toBe(palette.panelIn);
   });
 
   it("gives the spacing steps in pixels for layout maths", async () => {
@@ -175,8 +178,8 @@ describe("generate", () => {
     expect(preset.theme.colors).not.toHaveProperty("gold");
     expect(preset.theme.opacity["16"]).toBe("0.16");
     expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.1em");
-    expect(preset.theme.fontFamily.display?.[0]).toBe("RozhaOne-Regular");
-    expect(preset.theme.fontFamily.quote?.[0]).toBe("GildaDisplay-Regular");
+    expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
+    expect(preset.theme.fontFamily.quote?.[0]).toBe("CormorantGaramond-Medium");
     expect(preset.plugins).toHaveLength(2);
   });
 
@@ -193,15 +196,15 @@ describe("generate", () => {
   it("emits the web preset with next/font variables and the web variant", () => {
     const preset = loadPreset(outputs.webPreset);
     expect(preset.theme.fontFamily.display?.[0]).toBe(
-      `var(${webFontVariables.display}, Rozha One)`,
+      `var(${webFontVariables.display}, Cormorant Garamond)`,
     );
     expect(preset.theme.fontFamily["sans-semibold"]?.[0]).toBe(
       `var(${webFontVariables.sans}, Manrope)`,
     );
-    // Hindi, on the guest pages: Manrope draws no Devanagari, and Rozha One's is a file of its own.
+    // Hindi, on the guest pages: neither Manrope nor Cormorant Garamond draws Devanagari.
     expect(preset.theme.fontFamily.sans?.[1]).toBe(`var(${webFontVariables.hindi}, Manrope)`);
     expect(preset.theme.fontFamily.display?.[1]).toBe(
-      `var(${webFontVariables.devanagari}, Rozha One)`,
+      `var(${webFontVariables.devanagari}, Cormorant Garamond)`,
     );
     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
     expect(outputs.webPreset).toContain('addVariant("web", "&")');
@@ -212,8 +215,8 @@ describe("generate", () => {
     expect(outputs.preset).toContain(`"${DARK_ROOT_SELECTOR}": {`);
     expect(outputs.css).toMatch(/^:root \{/m);
     expect(outputs.css).toContain(`${DARK_ROOT_SELECTOR} {`);
-    expect(outputs.css).toContain("--color-surface: 14 21 52;");
-    expect(outputs.css).toContain("--color-highlight: 23 150 143;");
+    expect(outputs.css).toContain("--color-surface: 21 21 21;");
+    expect(outputs.css).toContain("--color-highlight: 74 68 58;");
     expect(outputs.css).toContain("color-scheme: dark;");
   });
 
@@ -224,8 +227,8 @@ describe("generate", () => {
       expect(outputs.webPreset).toContain(`".${scope}": {`);
     }
     const paper = /\.on-paper \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
-    expect(paper).toContain("--color-surface: 241 235 221;");
-    expect(paper).toContain("--color-primary: 14 21 52;");
+    expect(paper).toContain("--color-surface: 245 240 231;");
+    expect(paper).toContain("--color-primary: 21 21 21;");
     expect(paper.split(";").filter((line) => line.trim() && !line.includes("--color-"))).toEqual(
       [],
     );
