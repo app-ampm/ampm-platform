@@ -37,6 +37,7 @@ export { GroundProvider, PageGround, groundScope, useGround } from "./theme/grou
 export type { GroundProviderProps } from "./theme/ground";
 export type { Ground } from "./theme/ground.types";
 export { useArrowKeys } from "./hooks/use-arrow-keys";
+export { isPhoneWindow } from "./hooks/is-phone";
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";

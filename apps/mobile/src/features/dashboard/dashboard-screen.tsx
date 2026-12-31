@@ -14,6 +14,8 @@ import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@amp
 
 import { viewQuery } from "@/features/chat-console/console.format";
 import { HomeWithoutSignal } from "@/features/day-phone/home-without-signal";
+import { useWelcome } from "@/features/help/use-welcome";
+import { WelcomeCard } from "@/features/help/welcome-card";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
 import { useYoursToday } from "@/features/tasks/yours-today";
@@ -108,7 +110,8 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
  * then the one thing that needs someone now in gold beside what is the person's own to do today and the
  * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel
  * rates, subscriptions about to end), each opening filtered to what it counts. A role with none of these says what comes next.
- * Whoever has the team's new look has `TeamHome` under the greeting instead.
+ * Whoever has the team's new look has `TeamHome` under the greeting instead. A new colleague's welcome stands over it
+ * all until they put it away (D-476).
  *
  *   <DashboardScreen tabBar={<AppTabBar />} />
  */
@@ -116,6 +119,7 @@ export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const me = useMe();
   const now = new Date();
   const yours = useYoursToday(me.data !== undefined && hasStaffArea(me.data, "tasks"));
+  const { welcome, putAway } = useWelcome(me.data);
   const [isAdding, setAdding] = useState(false);
   const header = (
     <ScreenHeader
@@ -126,7 +130,8 @@ export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <PushOfferCard />
+      {/* One card at a time: what AMPM can tell a new colleague waits until they know where they are. */}
+      {welcome ? <WelcomeCard welcome={welcome} onDone={putAway} /> : <PushOfferCard />}
       <DashboardForWhoever />
       <NewLeadSheet open={isAdding} onClose={() => setAdding(false)} />
     </Screen>

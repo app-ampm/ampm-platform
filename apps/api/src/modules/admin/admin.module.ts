@@ -11,17 +11,21 @@ import { LegalDocumentsRepository } from "./legal-documents/legal-documents.repo
 import { LegalDocumentsService } from "./legal-documents/legal-documents.service.js";
 import { MeController } from "./me.controller.js";
 import { MeService } from "./me.service.js";
+import { WelcomeController } from "./welcome.controller.js";
+import { WelcomeRepository } from "./welcome.repository.js";
 
-/** Module A: identity, access and administration. `/me`, its legal consent (D-231) and the legal texts (D-242) first; users, roles and configurations follow. */
+/** Module A: identity, access and administration. `/me`, the welcome (D-476), its legal consent (D-231) and the legal texts (D-242) first; users, roles and configurations follow. */
 @Module({
   controllers: [
     MeController,
+    WelcomeController,
     LegalConsentController,
     LegalDocumentsController,
     PublicLegalDocumentsController,
   ],
   providers: [
     MeService,
+    WelcomeRepository,
     LegalConsentService,
     LegalConsentRepository,
     LegalDocumentsService,

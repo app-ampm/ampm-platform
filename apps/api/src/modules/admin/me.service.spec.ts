@@ -1,6 +1,7 @@
 import { resolveClientEntitlements } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
+import { requestContext } from "../../common/request-context.js";
 import type {
   ClientPrincipal,
   DemoPrincipal,
@@ -108,6 +109,25 @@ describe("MeService", () => {
       hotelReach: onHold.hotelReach,
       financeReach: onHold.financeReach,
       requestTypes: onHold.requestTypes,
+    });
+  });
+
+  describe("the welcome of a new colleague (D-476)", () => {
+    const newcomer: StaffPrincipal = { ...staff, isNewHere: true };
+    const asked = (principal: StaffPrincipal | ClientPrincipal, takesNewFields = true) =>
+      requestContext.run(
+        { requestId: "me", ip: null, principal: null, access: null, takesNewFields },
+        () => serviceWith().view(principal),
+      );
+
+    it("tells whoever has not put it away yet, and nobody else", async () => {
+      expect((await asked(newcomer)).needsWelcome).toBe(true);
+      expect(await asked(staff)).not.toHaveProperty("needsWelcome");
+      expect(await asked(client)).not.toHaveProperty("needsWelcome");
+    });
+
+    it("is kept from the apps of before D-462, which fail on a field they don't know", async () => {
+      expect(await asked(newcomer, false)).not.toHaveProperty("needsWelcome");
     });
   });
 });

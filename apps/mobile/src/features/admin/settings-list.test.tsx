@@ -57,7 +57,7 @@ describe("the settings list in the team's new look", () => {
     openAt(820);
     await renderList();
     expect(await screen.findByTestId("admin-group-You")).toBeOnTheScreen();
-    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length + 2);
+    expect(screen.getAllByRole("link")).toHaveLength(ALWAYS.length + 3);
     await fireEvent.press(screen.getByLabelText(/^Message texts: /));
     expect(mockPush).toHaveBeenLastCalledWith("/admin/notification-templates");
   });

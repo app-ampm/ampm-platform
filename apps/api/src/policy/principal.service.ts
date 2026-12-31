@@ -112,7 +112,8 @@ export class PrincipalService {
 
   private async staffPrincipal(record: PrincipalRecord): Promise<StaffPrincipal> {
     const authority = await this.staffAuthority(record.id, record.roles);
-    return { type: "staff", ...authority, ...personOf(record) };
+    const isNewHere = record.welcomedAt === null;
+    return { type: "staff", ...authority, ...personOf(record), isNewHere };
   }
 
   /**

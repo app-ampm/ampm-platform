@@ -14,6 +14,11 @@ jest.mock("./app-chrome", () => ({
   AppChrome: ({ children }: { readonly children: ReactNode }) => children,
 }));
 jest.mock("./crash-log", () => ({ logCrash: jest.fn() }));
+const mockWindow = { width: 390, height: 844, scale: 3, fontScale: 1 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => mockWindow,
+}));
 
 function Providers({ children }: { readonly children: ReactNode }) {
   return (
@@ -56,5 +61,30 @@ describe("AppStack", () => {
     await renderRouter(ROUTES, { initialUrl: "/broken", wrapper: Providers });
     await fireEvent.press(await screen.findByRole("button", { name: CRASH_COPY.home }));
     expect(await screen.findByText("Home page")).toBeOnTheScreen();
+  });
+});
+
+/** Which ways each page of the stack may stand, as the system is told. */
+const waysToStand = () =>
+  (screen.root?.queryAll((node) => "screenOrientation" in node.props) ?? []).map(
+    (node) => node.props.screenOrientation,
+  );
+
+/* The system turns the app back upright by this; a film that fills the screen has a say of its own (D-475). */
+describe("AppStack, as the device is held", () => {
+  afterEach(() => void Object.assign(mockWindow, { width: 390, height: 844 }));
+
+  it("stands upright on a phone, however it is held", async () => {
+    Object.assign(mockWindow, { width: 844, height: 390 });
+    await renderRouter(ROUTES, { initialUrl: "/", wrapper: Providers });
+    expect(await screen.findByText("Home page")).toBeOnTheScreen();
+    expect(waysToStand()).toEqual(["portrait_up"]);
+  });
+
+  it("turns with a tablet", async () => {
+    Object.assign(mockWindow, { width: 1180, height: 820 });
+    await renderRouter(ROUTES, { initialUrl: "/", wrapper: Providers });
+    expect(await screen.findByText("Home page")).toBeOnTheScreen();
+    expect(waysToStand()).toEqual(["default"]);
   });
 });

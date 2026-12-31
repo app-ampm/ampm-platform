@@ -385,6 +385,8 @@ model User {
   /// every change.
   whatsappOptInAt        DateTime?  @map("whatsapp_opt_in_at") @db.Timestamptz(6)
   whatsappConsentVersion String?    @map("whatsapp_consent_version") @db.VarChar(64)
+  /// When a colleague put their welcome away (D-476); null while it still stands on their Home. The team's alone.
+  welcomedAt             DateTime?  @map("welcomed_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

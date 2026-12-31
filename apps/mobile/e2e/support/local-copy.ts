@@ -26,6 +26,8 @@ export const PEOPLE = {
   client: "local:client",
   /** Has yet to accept the privacy notice and the terms. */
   newcomer: "local:vc",
+  /** Has yet to put their welcome away. */
+  colleague: "local:hl",
 } as const;
 export type Person = keyof typeof PEOPLE;
 

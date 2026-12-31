@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-29 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-31 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 26 | 182 | 80 | 10 | 8 |
+| A — Identity, access and administration | 26 | 183 | 80 | 10 | 8 |
 | B — CRM, subscriptions and commercial agreements | 16 | 183 | 64 | 92 | 28 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
@@ -34,12 +34,12 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | L — Menus and food service | 4 | 45 | 27 | 22 | 0 |
 | M — Tasks, staffing and incidents | 8 | 81 | 34 | 0 | 41 |
 | N — Documents, media and identity documents | 4 | 65 | 30 | 0 | 22 |
-| O — Checklists, closure and feedback | 6 | 57 | 15 | 11 | 0 |
+| O — Checklists, closure and feedback | 6 | 58 | 15 | 11 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **151** | **1674** | **636** | **642** | **201** |
+| **Total** | **151** | **1676** | **636** | **642** | **201** |
 
-Fields by visibility class: INTERNAL 767, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 18, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
+Fields by visibility class: INTERNAL 769, CLIENT 609, Other (per record, recipient or parent) 64, RESTRICTED-NOTES 64, RESTRICTED-FINANCE 64, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 18, RESTRICTED-IDENTITY 17, RESTRICTED-BANK 4, SENSITIVE-GUEST 4.
 
 ---
 
@@ -67,6 +67,7 @@ Created at stage: **Account setup** · Default editor: SA; SM and PM (a) for cli
 | `totp_confirmed_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | System | — |
 | `totp_last_step` | integer, 0 or more; the step of the last accepted code; never accepted twice |  | SA; SM and PM (a) for client logins | INTERNAL | Optional | — |
 | `failed_codes` | integer, 0 or more; consecutive wrong authenticator or recovery codes; twenty lock the account |  | SYS | INTERNAL | Optional | Twenty wrong codes in a row lock the account; only a correct code clears it |
+| `welcomed_at` | timestamp (UTC); when a colleague put their welcome away (D-476); null while it stands on their Home |  | SYS | INTERNAL | System | The welcome on a new colleague's Home goes, on every device (D-476) |
 
 ### `user_recovery_codes`
 
@@ -2727,6 +2728,7 @@ Created at stage: **From the template, or added** · Default editor: PM (a); HL 
 | `exception_answer` | string, up to 1,000 characters |  | SA | INTERNAL | Once it is answered | — |
 | `exception_answered_by` (FK) | references users; nullable |  | SYS | INTERNAL | System | — |
 | `exception_answered_at` | timestamp (UTC); nullable |  | SYS | INTERNAL | Once it is answered | — |
+| `exception_open` | uuids; what of a closing item was open when somebody asked |  | PM (a); HL (a); SA; the closing list per item (permission-matrix §5.15) | INTERNAL | Optional | — |
 | `done_with_item_id` (FK) | only of a done check |  | SYS | INTERNAL | Optional | The production item whose test ticked it |
 
 ### `client_feedback`

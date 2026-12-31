@@ -40,6 +40,7 @@ const OWN_PAGES: readonly SettingsPage[] = [
     label: "Notifications",
     subtitle: "What happened, the newest first",
   },
+  { key: "help", href: "/help", label: "Help", subtitle: "What each of your pages is for" },
 ];
 
 const PAGES: ReadonlyMap<string, SettingsPage> = new Map(

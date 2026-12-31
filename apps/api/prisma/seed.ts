@@ -91,6 +91,8 @@ interface AccountOptions {
   readonly status?: "active" | "disabled";
   readonly phone?: string;
   readonly mfaEnabled?: boolean;
+  /** Finds the welcome of a new colleague on their Home (D-476); the others have been here a while. */
+  readonly isNewHere?: boolean;
 }
 
 /** Upserts a synthetic account by its identity subject; email is no longer a unique key (B9). */
@@ -105,6 +107,7 @@ async function upsertAccount(account: Account, options: AccountOptions) {
       email: account.email,
       status,
       identitySubject: account.subject,
+      ...(options.userType === "staff" && !options.isNewHere ? { welcomedAt: new Date() } : {}),
       ...(options.phone ? { phone: options.phone } : {}),
       ...(options.mfaEnabled ? { mfaEnabled: true } : {}),
     },
@@ -149,7 +152,7 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>) {
   await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
   const guestsUserIds = [
     await member(SEED.rsvp, "RG", { mfaEnabled: true }),
-    await member(SEED.hospitality, "HL", { mfaEnabled: true }),
+    await member(SEED.hospitality, "HL", { mfaEnabled: true, isNewHere: true }),
   ];
   const wedding = { leadUserId, staffUserId, vendorsUserId, hotelUserId, guestsUserIds };
   return { ...wedding, adminUserId, financeUserId };

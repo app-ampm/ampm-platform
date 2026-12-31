@@ -40,6 +40,7 @@ export const INBOX = "/inbox";
 const SETTINGS_PAGES: readonly StaffPage[] = [
   { label: "Your account", href: "/account", permission: null },
   { label: "Notifications", href: "/account/notifications", permission: null },
+  { label: "Help", href: "/help", permission: null },
   ...ADMIN_SECTIONS.map(({ label, href, feature }) => ({
     ...{ label, href, feature },
     permission: ADMIN_PERMISSION,

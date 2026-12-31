@@ -24,7 +24,7 @@ export interface RecordedRole {
   readonly on: RecordedMenu;
 }
 
-const OWN_SETTINGS = "/account /account/notifications";
+const OWN_SETTINGS = "/account /account/notifications /help";
 const ADMIN_SETTINGS =
   "/admin/users /admin/roles /admin/plans /admin/reference-data /admin/notification-templates /admin/configuration /admin/audit /admin/notifications /admin/legal /admin/documents /admin/hotel-contributors /admin/hotel-retention /admin/developer";
 const HOTELS =

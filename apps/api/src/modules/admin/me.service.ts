@@ -12,6 +12,7 @@ import {
   type MeResponse,
 } from "@ampm/core";
 
+import { requestContext } from "../../common/request-context.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "./config/config.service.js";
 
@@ -29,6 +30,12 @@ function hasTeamLook(principal: Principal, flags: FeatureFlags): boolean {
   if (principal.type !== "staff") return false;
   if (flags[TEAM_LOOK_FEATURE] === true) return true;
   return flags[TEAM_LOOK_TRIAL] === true && principal.roles.includes("SA");
+}
+
+/** A new colleague's welcome, until they put it away (D-476); the apps from before D-462 fail on a field they don't know. */
+function welcomeOf(principal: Principal): { needsWelcome?: true } {
+  const isNewHere = principal.type === "staff" && principal.isNewHere === true;
+  return isNewHere && requestContext.get()?.takesNewFields ? { needsWelcome: true } : {};
 }
 
 /** Staff reach modules through roles, not entitlements (permission-matrix §1 layer 4). */
@@ -79,6 +86,7 @@ export class MeService {
       memberships: principal.memberships,
       entitlements: principal.type === "staff" ? NO_ENTITLEMENTS : principal.entitlements,
       isDemo: principal.type === "demo",
+      ...welcomeOf(principal),
     });
   }
 
