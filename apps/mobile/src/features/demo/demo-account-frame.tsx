@@ -18,6 +18,8 @@ function DemoAccountStrip({ onTalk }: { readonly onTalk: () => void }) {
       // The inset is the device's own measure, so it is a style, not a class (styling.md).
       style={{ paddingTop: insets.top }}
       className="bg-highlight"
+      role="region"
+      aria-label="About this demo"
       testID="demo-account-strip"
     >
       <View className="flex-row items-center justify-between gap-4 px-5 py-2 md:px-8 lg:px-10">

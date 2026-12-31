@@ -51,12 +51,18 @@ export function PlanPayCard({ plan, isOneOfMany = false, startsAfter }: PlanPayC
   const price = clientAmount(plan.price.minor, plan.price.currency);
   return (
     <Card
-      tone={isOneOfMany ? "paper" : "ivory"}
+      tone={isOneOfMany ? "night" : "ivory"}
       padding="none"
       className="p-5 md:px-9 md:py-8"
       testID={`plan-${plan.planKey}`}
     >
-      <Text weight="bold" tone="primary" accessibilityRole="header" className="text-md">
+      <Text
+        weight="bold"
+        tone="primary"
+        accessibilityRole="header"
+        aria-level={2}
+        className="text-md"
+      >
         {nameLine(plan)}
       </Text>
       <MoneyText amount={price} variant="stat" className="pt-2.5 text-6xl md:text-6.5xl" />

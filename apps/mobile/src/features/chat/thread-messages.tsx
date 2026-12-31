@@ -65,6 +65,7 @@ function ThreadDays({ messages, typing, namesOwn = false, under }: ThreadMessage
             tone="muted"
             align="center"
             accessibilityRole="header"
+            aria-level={2}
             className="text-xs md:text-sm"
           >
             {day.label}

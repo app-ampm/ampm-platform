@@ -85,6 +85,7 @@ function AnswerColumn(props: ColumnProps) {
       <View
         accessible
         accessibilityRole="header"
+        aria-level={2}
         accessibilityLabel={`${label}: ${guests}`}
         className="flex-row items-baseline justify-between gap-3 border-t-2 border-brand pt-3"
       >
