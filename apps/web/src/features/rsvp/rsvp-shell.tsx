@@ -5,7 +5,7 @@ import { SiteIcon } from "@ampm/web-forms";
 import type { RsvpWedding } from "@ampm/core";
 
 import { StepHeading } from "@/components/form/step-heading";
-import { Photo } from "@/components/site/photo";
+import { FULL_HEIGHT, Photo } from "@/components/site/photo";
 import { placePhoto } from "@/components/site/photo-files";
 import { ProgressSteps } from "@/components/site/progress-steps";
 
@@ -23,7 +23,7 @@ export function WeddingPanel({ wedding }: { readonly wedding: RsvpWedding }) {
       <Photo
         name={placePhoto(wedding.city)}
         fade="ground"
-        sizes="28rem"
+        sizes={FULL_HEIGHT}
         lazy={false}
         className="absolute inset-0"
       />

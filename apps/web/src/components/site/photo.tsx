@@ -17,6 +17,9 @@ import { photoFiles } from "./photo-files";
  */
 export const FULL_BLEED = "(min-width: 768px) 100vw, 260vw";
 
+/** The same for a photograph that fills one side of a desk, top to bottom: it is as wide as its height asks. */
+export const FULL_HEIGHT = "(min-width: 1024px) 200vh, 200vw";
+
 export interface PhotoProps {
   readonly name: PhotoName;
   /** What it shows, only where it says something the words around it don't. */

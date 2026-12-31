@@ -34,7 +34,7 @@ export { Chip } from "./chip";
 export type { ChipProps } from "./chip";
 export { ClosingBand } from "./closing-band";
 export type { ClosingBandProps } from "./closing-band";
-export { Photo } from "./photo";
+export { FULL_HEIGHT, Photo } from "./photo";
 export type { PhotoProps } from "./photo";
 export { PhotoFade } from "./photo-fade";
 export { placePhoto } from "./photo-files";

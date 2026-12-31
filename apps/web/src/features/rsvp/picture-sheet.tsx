@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn, type PhotoName } from "@ampm/ui/styles";
 
-import { Photo } from "@/components/site/photo";
+import { FULL_HEIGHT, Photo } from "@/components/site/photo";
 import { PhotoFade } from "@/components/site/photo-fade";
 import { placePhoto } from "@/components/site/photo-files";
 
@@ -31,12 +31,7 @@ export function PictureSheet(props: PictureSheetProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       <div className="on-night relative h-96 shrink-0 overflow-hidden bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-112">
-        <Photo
-          name={picture}
-          sizes="(min-width: 1024px) 28rem, 100vw"
-          lazy={false}
-          className="size-full"
-        />
+        <Photo name={picture} sizes={FULL_HEIGHT} lazy={false} className="size-full" />
         <PhotoFade name="home" className="lg:hidden" />
         {corner ? <div className="absolute right-4.5 top-5">{corner}</div> : null}
       </div>

@@ -10,6 +10,7 @@ import { CONTACT_HEADING_ID } from "@/components/contact/contact-ids";
 import {
   CLIENT_SIGN_IN_URL,
   DEMO_HREF,
+  FULL_HEIGHT,
   Photo,
   SectionHeading,
   textLinkStyles,
@@ -64,7 +65,7 @@ function LakePicture() {
         name="lake"
         frame={{ left: 70, top: 46 }}
         fade="brand"
-        sizes="50vw"
+        sizes={FULL_HEIGHT}
         className="absolute inset-0"
       />
     </div>

@@ -13,7 +13,7 @@ function Panel({ panel }: { readonly panel: FunctionPanel }) {
       <Photo
         name={panel.photo}
         fade="card"
-        sizes="(min-width: 1024px) 25vw, 50vw"
+        sizes="(min-width: 1024px) 50vw, 100vw"
         className="absolute inset-0"
       />
       <h3 className={cn(textStyles({ variant: "title" }), "relative text-3xl lg:text-4xl")}>

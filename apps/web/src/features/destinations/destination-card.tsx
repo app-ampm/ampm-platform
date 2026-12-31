@@ -58,7 +58,7 @@ export function DestinationCard({ destination, isChosen = false }: DestinationCa
       >
         <Photo
           name={placePhoto(destination.name)}
-          sizes="(min-width: 768px) 33vw, 50vw"
+          sizes="(min-width: 1024px) 33vw, 100vw"
           className="h-32 w-full md:h-56 xl:h-72"
         />
         <CardWords name={destination.name} description={destination.description} />
