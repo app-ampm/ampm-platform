@@ -61,7 +61,9 @@ describe("the reports a person has (AReports, TW-83, D-342)", () => {
       const api = reportsApi(weddingsMe([role], { features }));
       await renderWithApi(<ReportsScreen />, api.fetch);
       expect((await screen.findAllByTestId(/^report-card-[a-z-]+$/)).length).toBeGreaterThan(0);
-      await waitFor(() => expect(screen.queryAllByTestId(/^report-card-.+-loading$/)).toEqual([]));
+      await waitFor(() =>
+        expect(screen.queryAllByTestId(/^report-card-.+-loading$/)).toHaveLength(0),
+      );
       expect(screen.queryAllByText(NOT_THEIRS)).toEqual([]);
       expect(screen.queryAllByLabelText(NOT_THEIRS)).toEqual([]);
       expect(api.sent.some(({ path }) => path.endsWith("/margins"))).toBe(false);

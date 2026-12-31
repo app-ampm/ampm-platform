@@ -51,7 +51,7 @@ async function open(me: MeResponse, routes: Readonly<Record<string, Route>> = {}
   const api = homeApi(me, routes);
   const client = await renderWithApi(<DashboardScreen />, api.fetch);
   await waitFor(() =>
-    expect(screen.queryAllByTestId(/^(home|home-below|dashboard)-loading$/)).toEqual([]),
+    expect(screen.queryAllByTestId(/^(home|home-below|dashboard)-loading$/)).toHaveLength(0),
   );
   return { ...api, client };
 }

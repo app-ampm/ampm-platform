@@ -50,7 +50,7 @@ async function show(option: ClientVendorOption, shown: VendorsShown = {}) {
   await renderWithApi(<WeddingVendorScreen optionId={option.id} />, api.fetch);
   // The work and what is said are read once the vendor is there, so a test begins with them in place.
   await screen.findByTestId("vendor-gets");
-  await waitFor(() => expect(screen.queryAllByTestId(/-loading$/)).toEqual([]));
+  await waitFor(() => expect(screen.queryAllByTestId(/-loading$/)).toHaveLength(0));
   return api;
 }
 const priced = (over: Partial<ClientVendorProposal>) => ({ prices: [{ ...LUMEN_PRICE, ...over }] });
