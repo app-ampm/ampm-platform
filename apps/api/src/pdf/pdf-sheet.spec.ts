@@ -61,6 +61,7 @@ describe("the PDFs AMPM prints (D-326)", () => {
 
   it("set a name in Devanagari in the face that has it", () => {
     expect(fontFor("Mehendi", "body")).toBe("body");
-    expect(fontFor("मेहंदी की रात", "body")).toBe("display");
+    expect(fontFor("मेहंदी की रात", "body")).toBe("hindi");
+    expect(fontFor("मेहंदी की रात", "display")).toBe("hindi");
   });
 });

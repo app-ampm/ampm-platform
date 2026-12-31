@@ -7,7 +7,7 @@ import { drawTable, type PdfTable } from "./pdf-table.js";
 /** A4, in points, with the same margin all round; the foot keeps a line for the page's number. */
 const PAGE_EDGE = 48;
 const FOOT = 30;
-const SIZE = { small: 8.5, body: 10, lead: 11, heading: 15, figure: 18, title: 28 } as const;
+const SIZE = { small: 8.5, body: 10, lead: 11, heading: 18, figure: 21, title: 33 } as const;
 /** What a heading needs under it to stay on its page: itself, a table's head and a row. */
 const WITH_HEADING = 96;
 
@@ -37,7 +37,7 @@ export interface PdfFigure {
 
 /**
  * A document AMPM prints: headings, figures, tables that run over several pages, and a foot with the page's number,
- * in the brand's two faces on white paper (D-326). It lays things out from top to bottom and knows nothing of what
+ * in the brand's faces on white paper (D-326). It lays things out from top to bottom and knows nothing of what
  * they say; the caller brings words that are ready to print. The only user of PDFKit.
  *
  * @example
@@ -147,9 +147,9 @@ export class PdfSheet {
   text(words: string, x: number, look: PdfText = {}, under = 0): void {
     const { font = "body", size = SIZE.body, color = printColors.ink, width, align } = look;
     this.doc.font(fontFor(words, font), size).fillColor(color);
-    // Figures of one width, so that a column of amounts lines up.
+    // Figures of one height and one width, so that a column of amounts lines up.
     this.doc.text(words, x, this.y + under, {
-      features: ["tnum", "kern", "liga"],
+      features: ["lnum", "tnum", "kern", "liga"],
       ...(width === undefined ? { lineBreak: false } : { width }),
       ...(align ? { align } : {}),
     });
