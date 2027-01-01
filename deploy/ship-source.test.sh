@@ -190,6 +190,35 @@ holds .deployed-commit "$c2"
 verify
 exits 0 "verify-shipped-source after it"
 
+echo "# 8. The photographs, which git leaves out, go along and stay"
+printf '/packages/ui/assets/photos/*.jpg\n/apps/web/assets/app/*.jpg\n' >"$repo/.gitignore"
+c4="$(commit c4)"
+photograph() {
+  mkdir -p "$(dirname "$repo/$1")"
+  { printf '%s' "$2" && head -c 2000 /dev/zero | tr '\0' x; } >"$repo/$1"
+}
+photograph packages/ui/assets/photos/hero.jpg lake
+photograph apps/web/assets/app/home.jpg home
+echo "a plain ground" >"$repo/packages/ui/assets/photos/lake.jpg"
+ship "$c4"
+exits 0 "a ship with photographs"
+said "Sending 2 photographs"
+has apps/web/assets/app/home.jpg
+lacks packages/ui/assets/photos/lake.jpg
+lacks packages/ui/assets/photos/._hero.jpg
+if grep -qF "  ./packages/ui/assets" "$work/out"; then bad "the photographs are listed as the box's own"; else ok "the photographs are not listed as the box's own"; fi
+verify
+exits 0 "verify-shipped-source after it"
+photograph packages/ui/assets/photos/hero.jpg "a better lake"
+ship "$c4"
+if [[ "$(head -c 13 "$box/packages/ui/assets/photos/hero.jpg")" == "a better lake" ]]; then ok "a replaced photograph is replaced on the box"; else bad "the box kept the old photograph"; fi
+rm "$repo"/packages/ui/assets/photos/*.jpg "$repo"/apps/web/assets/app/*.jpg
+ship "$c4"
+exits 0 "a ship from a checkout without photographs"
+said "the box keeps its own"
+has packages/ui/assets/photos/hero.jpg
+has apps/web/assets/app/home.jpg
+
 if ((failures > 0)); then
   echo "$failures ship-source check(s) failed" >&2
   exit 1

@@ -7,7 +7,7 @@ with them. A checkout without one gets a plain ground (`apps/web/scripts/app-pic
 To take one again: open the page in a local copy signed in as the sample family, at the size below, save it as a JPEG
 of at most 300 KB under the same name, and nothing else changes. Never take one from the live product. While the sample
 photographs are in it, run `node packages/ui/scripts/check-pictures.mjs --record`, so that the check on what goes live
-knows the new picture for a sample too.
+names the new picture as a sample too. Where they are kept and how they go live: `packages/ui/assets/photos/README.md`.
 
 | File            | The page                                | Window       |
 | --------------- | --------------------------------------- | ------------ |

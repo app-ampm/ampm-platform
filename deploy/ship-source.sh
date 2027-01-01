@@ -10,6 +10,8 @@
 #   3  unpack `git archive <commit>`, without the knowledge graph
 #   4  write .deployed-manifest (the commit, then every file's SHA-256) and .deployed-commit, and check
 #      the tree against them; redeploy-prod.sh checks them again (deploy/verify-shipped-source.sh)
+#   5  send the photographs this checkout has: git leaves them out, and the website's build stops
+#      without them (D-482). A checkout without any leaves the box's as they are
 # Files no commit tracks (compose.box.yml, the Compose .env) are never touched; the ones found are listed.
 #
 # Usage, from a checkout (the commit defaults to origin/main, fetched first):
@@ -167,10 +169,30 @@ if ! bad="$(box "cd '$DIR' && tail -n +2 .deployed-manifest | sha256sum -c --qui
   exit 4
 fi
 
+# 5. The photographs. A plain ground, which stands in for a missing one, is a single pixel of some 300 bytes.
+photographs=(packages/ui/assets/photos apps/web/assets/app)
+for folder in "${photographs[@]}"; do
+  if [[ -d "$ROOT/$folder" ]]; then (cd "$ROOT" && find "$folder" -type f -name '*.jpg' -size +1000c); fi
+done | LC_ALL=C sort >"$tmp/photographs"
+if [[ -s "$tmp/photographs" ]]; then
+  echo "Sending $(wc -l <"$tmp/photographs" | tr -d ' ') photographs ..."
+  # Without macOS's own notes about each file, which the box would unpack as files.
+  (cd "$ROOT" && COPYFILE_DISABLE=1 tar --no-xattrs -cf - -T "$tmp/photographs") | box "cd '$DIR' && tar -xf -"
+  if ! bad="$(cd "$ROOT" && xargs "${SUM[@]}" <"$tmp/photographs" |
+    box "cd '$DIR' && sha256sum -c --quiet --strict -" 2>&1)"; then
+    printf '%s\n' "$bad" | sed -n '1,40p' >&2
+    echo "FAILED: the photographs on the box are not this checkout's (listed above)." >&2
+    exit 4
+  fi
+else
+  echo "No photographs in this checkout: the box keeps its own."
+fi
+
 box "cd '$DIR' && find . -type f -print" | LC_ALL=C sort >"$tmp/box.list"
 tr '\0' '\n' <"$tmp/new.files" | LC_ALL=C sort >"$tmp/new.list"
 extra="$(LC_ALL=C comm -23 "$tmp/box.list" "$tmp/new.list" |
-  grep -vxF -e ./.deployed-commit -e ./.deployed-manifest || true)"
+  grep -vxF -e ./.deployed-commit -e ./.deployed-manifest |
+  grep -vE "^\./($(IFS='|' && echo "${photographs[*]}"))/[^/]+\.jpg$" || true)"
 if [[ -n "$extra" ]]; then
   echo "On the box but not in $(short "$commit") (box-only files such as compose.box.yml belong here):"
   printf '%s\n' "$extra" | sed 's/^/  /'

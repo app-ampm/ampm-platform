@@ -9,6 +9,8 @@ from run import Failed, follow, quietly
 
 NAME = "ampm-update-tools"
 SOURCE = "/work/source"
+# The photographs, which git leaves out: the server has them from the last ship (deploy/ship-source.sh, D-482).
+PHOTOGRAPHS = ("packages/ui/assets/photos", "apps/web/assets/app")
 RUN_AS = f"{os.getuid()}:{os.getgid()}"
 
 PREPARE = f"""
@@ -16,6 +18,7 @@ set -euo pipefail
 git clone --quiet --shared --branch main /mirror {SOURCE}
 cd {SOURCE}
 git checkout --quiet --detach "$1"
+cp -R /work/photographs/. .
 pnpm config set store-dir /work/store
 pnpm install --frozen-lockfile
 """
@@ -24,12 +27,17 @@ APP = PREPARE + "pnpm turbo run build --filter='mobile^...'\nnode apps/mobile/sc
 
 
 def start_clean():
-    """Leaves the package store of the last time and nothing else."""
+    """Leaves the package store of the last time, brings the photographs, and leaves nothing else."""
     quietly(["docker", "rm", "-f", NAME])
-    for name in ("source", "portal", "home"):
+    for name in ("source", "portal", "home", "photographs"):
         shutil.rmtree(config.WORK / name, ignore_errors=True)
-    for name in ("store", "home"):
+    for name in ("store", "home", "photographs"):
         (config.WORK / name).mkdir(parents=True, exist_ok=True)
+    for folder in PHOTOGRAPHS:
+        for photograph in (config.TREE / folder).glob("*.jpg"):
+            kept = config.WORK / "photographs" / folder / photograph.name
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(photograph, kept)
 
 
 def _image(log):

@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { checkPictures } from "../../../packages/ui/scripts/check-pictures.mjs";
 import { eas } from "./eas-cli.mjs";
 import {
   APPS,
@@ -66,6 +67,7 @@ function send() {
     isOnMain: isOnMain(),
   });
   if (problem) throw new Error(problem);
+  if (!checkPictures()) throw new Error("Not sent: the app would lose its photographs.");
 
   const { ready, needBuild } = splitPlatforms(
     ["ios", "android"].map((platform) => checkPlatform(app, platform, env)),
