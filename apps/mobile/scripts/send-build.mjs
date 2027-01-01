@@ -4,11 +4,14 @@
  *
  *   node scripts/send-build.mjs ios
  */
+import { checkPictures } from "../../../packages/ui/scripts/check-pictures.mjs";
 import { eas } from "./eas-cli.mjs";
 import { buildArguments } from "./update-plan.mjs";
 
 try {
   const given = buildArguments(process.argv.slice(2));
+  if (!checkPictures())
+    throw new Error("Not sent: the app would come out without its photographs.");
   const root = new URL("../", import.meta.url);
   eas(given, { cwd: root });
 } catch (error) {

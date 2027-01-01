@@ -97,6 +97,8 @@ node scripts/eas-cli.mjs build --platform ios --profile testflight --auto-submit
 
 Always name the profile. Without it, EAS builds and submits the store app.
 
+Expo's servers get what git keeps, and the photographs, which git leaves out (D-482). `/.easignore` holds the rules: `node scripts/upload-rules.mjs` writes it from the `.gitignore` files, and a test fails until it is run again after a change to one of them.
+
 ### Over-the-air updates (D-348)
 
 A new build is only needed when the phone's own part of the app changes. Screens, wording, logic, pictures and fonts go straight to the installed app through EAS Update, in AMPM's Expo project. Run it from a checkout of `main`, with its dependencies installed:

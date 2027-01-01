@@ -74,9 +74,9 @@ This log is the record of what AMPM decided, question by question, and what each
 
 ### Q5 Client-side users — Partly decided
 
-**AMPM decided.** Only two nominated family representatives use the client portal, one from the bride's side and one from the groom's side; the families decide who. No other family member may hold an account without AMPM's authorisation. Cost and margin information is never visible to them. AMPM may record a decision made outside the portal when a note or supporting record is attached. Confirmed 26 October 2026: the client-portal access and permission rules of the brief's section 5 stand as written. Working decision on logins: two individually authenticated accounts, the brief's stated preference, to be countersigned.
+**AMPM decided.** Only two nominated family representatives use the client portal, one from the bride's side and one from the groom's side; the families decide who. No other family member may hold an account without AMPM's authorisation. Cost and margin information is never visible to them. AMPM may record a decision made outside the portal when a note or supporting record is attached. Confirmed 26 October 2026: the client-portal access and permission rules of the brief's section 5 stand as written. Working decision on logins: two individually authenticated accounts, the brief's stated preference, to be countersigned. Confirmed 1 January 2027: one representative's yes is enough, from either side, and the other is told (D-479).
 
-**Still open.** 1. Login implementation: working decision of 26 October 2026 is two individually authenticated accounts; AMPM to countersign. 2. Whether one representative's approval completes a decision or both must approve.
+**Still open.** 1. Login implementation: working decision of 26 October 2026 is two individually authenticated accounts; AMPM to countersign.
 
 | Assumption | Status | What AMPM's answer means for it |
 |---|---|---|

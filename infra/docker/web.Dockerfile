@@ -28,8 +28,9 @@ ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
 # Neither is the visit counter (D-243): the ANALYTICS_* settings on the container switch it on.
 ARG NEXT_PUBLIC_SITE_URL=https://site.ampmverse.com
 ENV NEXT_TELEMETRY_DISABLED=1
-# The design's sample photographs stop the build here unless AMPM has cleared them (docs/design/dusk.md §5).
-ARG AMPM_SAMPLE_PICTURES=
+# The photographs are not in git: without the ones deploy/ship-source.sh sends along, the site would go live with plain dark
+# grounds, so the build stops here (docs/design/dusk.md §5, D-482).
+ARG AMPM_PLAIN_PICTURES=
 RUN node packages/ui/scripts/check-pictures.mjs
 RUN : "${NEXT_PUBLIC_API_URL:?the build arg NEXT_PUBLIC_API_URL is required}" \
       "${NEXT_PUBLIC_PORTAL_URL:?the build arg NEXT_PUBLIC_PORTAL_URL is required}" \

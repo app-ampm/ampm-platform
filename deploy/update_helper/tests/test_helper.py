@@ -485,6 +485,22 @@ class Container(Scratch):
         self.assertEqual(command[-1], self.latest_commit())
         self.assertEqual("EXPO_TOKEN" in env, "EXPO_TOKEN" in os.environ)
 
+    def test_a_build_finds_the_photographs_that_git_leaves_out(self):
+        for name in ("packages/ui/assets/photos/hero.jpg", "apps/web/assets/app/home.jpg"):
+            (config.TREE / name).parent.mkdir(parents=True, exist_ok=True)
+            (config.TREE / name).write_text(name, encoding="utf8")
+        gone = config.WORK / "photographs/packages/ui/assets/photos/gone.jpg"
+        gone.parent.mkdir(parents=True, exist_ok=True)
+        gone.write_text("of the last time", encoding="utf8")
+        with mock.patch.object(tools, "follow") as ran, mock.patch.object(tools, "quietly"):
+            tools.prepare_app(self.latest_commit(), Log())
+        kept = config.WORK / "photographs"
+        for name in ("packages/ui/assets/photos/hero.jpg", "apps/web/assets/app/home.jpg"):
+            self.assertEqual((kept / name).read_text(encoding="utf8"), name)
+        self.assertFalse(gone.exists())
+        script = ran.call_args.args[0][-3]
+        self.assertLess(script.index("cp -R /work/photographs/. ."), script.index("pnpm install"))
+
     def latest_commit(self):
         return self.commits[-1]
 

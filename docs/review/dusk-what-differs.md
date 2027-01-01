@@ -7,8 +7,8 @@ To have one of these built, name the line. Those marked **needs the server** are
 ## Waits for a decision
 
 - **Contract, deposit and room list (step 17):** nothing built. Open question 1: does the family sign with and pay the hotel, or AMPM?
-- **"One yes is enough" (D-479):** shown only where the server says that one answer decides.
-- **Sample photographs (D-478):** kept out of git. Live builds stop while one is in them.
+- **"One yes is enough" (D-479, confirmed by the developer on 1 January 2027):** shown only where the server says that one answer decides, since AMPM can still ask for two on a kind of record.
+- **Sample photographs (D-478):** decided on 1 January 2027: they go live as they are until AMPM has its own. They stay out of git (D-482).
 
 ## The client (steps 3 to 6)
 
