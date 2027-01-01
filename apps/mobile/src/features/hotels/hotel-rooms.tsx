@@ -135,15 +135,12 @@ export function HotelRooms({ hotel }: { readonly hotel: HotelDetailView }) {
       testID="hotel-rooms"
     >
       {isDesk ? (
-        // The cells keep their own room at the sides, so the first column's words line up with the title.
-        <View className="-mx-3.5">
-          <DataTable
-            columns={roomColumns(rooms)}
-            rows={rooms}
-            keyExtractor={(room) => room.id}
-            testID="hotel-room-table"
-          />
-        </View>
+        <DataTable
+          columns={roomColumns(rooms)}
+          rows={rooms}
+          keyExtractor={(room) => room.id}
+          testID="hotel-room-table"
+        />
       ) : (
         <View className="border-b border-subtle">
           {rooms.map((room) => (

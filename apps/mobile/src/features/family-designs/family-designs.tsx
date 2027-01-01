@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { useClientDesigns } from "@ampm/api-client";
 import type { ClientDesignItem } from "@ampm/core";
-import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
+import { Grid, Skeleton, Stack } from "@ampm/ui";
 
+import { NothingShared } from "@/features/own-weddings/nothing-shared";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
 import { ChoiceChips } from "@/features/shown-versions/choice-chips";
 
@@ -74,7 +75,9 @@ export function FamilyDesigns({ projectId }: { readonly projectId: string }) {
   const { items } = designs.data;
   if (items.length === 0)
     return (
-      <EmptyState
+      <NothingShared
+        projectId={projectId}
+        what="designs"
         title="Your designs show here once we share the first"
         description="The stage, the mandap, the invitation: you see each as a picture, say what to change, and choose."
         testID="family-designs-empty"

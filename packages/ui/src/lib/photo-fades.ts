@@ -13,6 +13,14 @@ export const PHOTO_FADES = {
     [0.62, 0.05],
     [1, 0.86],
   ],
+  /** A page of the website at a desk: as `page`, and darker half way up, where a line and buttons stand beside the title. */
+  opening: [
+    [0, 1],
+    [0.26, 0.78],
+    [0.46, 0.56],
+    [0.7, 0.05],
+    [1, 0.86],
+  ],
   /** The same on a phone, where the words reach half way up, and further on the home page of the website. */
   phone: [
     [0.04, 1],

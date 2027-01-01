@@ -55,15 +55,15 @@ describe("ChecklistTemplatePanel (TW-74, D-404)", () => {
     await press("template-check-add");
     await press("template-check-done");
     expect(await screen.findByText("Say what is checked")).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByTestId("template-title"), "Mehndi artists here");
+    await fireEvent.changeText(screen.getByTestId("template-title"), "Mehendi artists here");
     await fireEvent.changeText(screen.getByTestId("template-count"), "3");
     await press("template-check-done");
-    expect(await screen.findByText("3. Mehndi artists here")).toBeOnTheScreen();
+    expect(await screen.findByText("3. Mehendi artists here")).toBeOnTheScreen();
     expect(sent).toEqual([]);
     await press("template-save");
     const [permit, sound] = SAVED.items;
     const added = {
-      title: "Mehndi artists here",
+      title: "Mehendi artists here",
       isRequired: true,
       ownerName: null,
       minutesBefore: 4320,

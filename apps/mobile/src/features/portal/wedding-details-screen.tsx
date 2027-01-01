@@ -29,7 +29,7 @@ function WeddingDetailsBody({ onSaved }: { readonly onSaved: () => void }) {
 export function WeddingDetailsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const back = useBackTo("/portal/wedding");
   return (
-    <Screen tabBar={tabBar} header={<ScreenHeader title="Your wedding" onBack={back} />}>
+    <Screen tabBar={tabBar} header={<ScreenHeader title="Wedding details" onBack={back} />}>
       <WeddingDetailsBody onSaved={back} />
     </Screen>
   );

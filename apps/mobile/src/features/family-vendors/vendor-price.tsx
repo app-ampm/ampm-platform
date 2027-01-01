@@ -5,6 +5,7 @@ import { Card, MoneyText, Text } from "@ampm/ui";
 
 import { decideNote, dueLabel } from "@/features/approvals/approvals.format";
 import { useReaderId } from "@/features/approvals/use-reader-id";
+import { useIsOver } from "@/features/own-weddings/use-is-over";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { StatusMark } from "@/components/status-mark";
 
@@ -103,6 +104,7 @@ export interface VendorPriceProps {
  */
 export function VendorPrice({ projectId, offer, isAnsweredAtFoot = false }: VendorPriceProps) {
   const isStopped = useWeddingStops()(projectId) !== null;
+  const isOver = useIsOver(projectId);
   const price = priceOn(offer);
   const { standing } = offer.option;
   // With no price and no answer to give there is nothing to say of one.
@@ -114,7 +116,11 @@ export function VendorPrice({ projectId, offer, isAnsweredAtFoot = false }: Vend
       testID="vendor-price"
     >
       <Head price={price} />
-      {price ? <Shared projectId={projectId} price={price} /> : <Text>{noPriceLine(offer)}</Text>}
+      {price ? (
+        <Shared projectId={projectId} price={price} />
+      ) : (
+        <Text>{noPriceLine(offer, isOver)}</Text>
+      )}
       {!isAnsweredAtFoot ? (
         <VendorAnswers projectId={projectId} offer={offer} look="stack" />
       ) : price ? (

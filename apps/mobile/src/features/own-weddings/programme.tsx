@@ -1,10 +1,12 @@
 import { useClientDesigns, useClientFunctions } from "@ampm/api-client";
-import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
+import { Grid, Skeleton, Stack } from "@ampm/ui";
 
+import { NothingShared } from "./nothing-shared";
 import { OwnWeddingError } from "./own-wedding-error";
 import { ProgrammeCard } from "./programme-card";
 
-const COLUMNS = { base: 1, md: 1, xl: 2 } as const;
+// Each card holds a photograph beside its words: three abreast on a tablet broke the functions' names.
+const COLUMNS = { base: 1, md: 1, lg: 2 } as const;
 
 function ProgrammeLoading() {
   return (
@@ -45,7 +47,9 @@ export function Programme({ projectId }: { readonly projectId: string }) {
   const { items } = functions.data;
   if (items.length === 0) {
     return (
-      <EmptyState
+      <NothingShared
+        projectId={projectId}
+        what="functions"
         title="Your functions show here once their days are set"
         description="Each has its own page, with the timings, the venue and what to wear."
         testID="programme-empty"

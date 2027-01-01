@@ -64,7 +64,7 @@ describe("AuditLogScreen", () => {
     expect(await screen.findByText(DEED)).toBeOnTheScreen();
     const table = within(screen.getByTestId("audit-table"));
     // Nobody but the team has a name here: the log holds only an id.
-    expect(table.getByText("Someone signed in")).toBeOnTheScreen();
+    expect(table.getByText("Someone with an account")).toBeOnTheScreen();
     expect(table.getByText("Status")).toBeOnTheScreen();
   });
 
@@ -90,7 +90,9 @@ describe("AuditLogScreen", () => {
 
   it("opens an event's full record (with before/after) from its row", async () => {
     await renderLog(eventsFetch());
-    await fireEvent.press(await screen.findByLabelText(/^Someone signed in: changed a colleague/));
+    await fireEvent.press(
+      await screen.findByLabelText(/^Someone with an account: changed a colleague/),
+    );
     const sheet = within(await screen.findByTestId("audit-event-detail-content"));
     expect(sheet.getByText("5 November 2026, 18:00")).toBeOnTheScreen();
     expect(sheet.getByText("staff_user")).toBeOnTheScreen();

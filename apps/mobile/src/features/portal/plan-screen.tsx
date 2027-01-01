@@ -11,7 +11,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 
 import { PaymentHistory } from "./payment-history";
 import { PlanAgreements } from "./plan-agreements";
-import { PlanFromWedding } from "./plan-from-wedding";
+import { PlanFromWedding, usePlanToPay } from "./plan-from-wedding";
 import { PlanNotice } from "./plan-notice";
 import { planNotice } from "./plan-status.format";
 import { PlanTerm } from "./plan-term";
@@ -27,11 +27,9 @@ const NO_PLAN = {
   description: "With one you see every hotel and its rates, and we talk to the hotels for you.",
 } as const;
 
-/** Before the first payment: what a plan opens, and the way to it, which is here for a family's wedding home. */
+/** Before the first payment: what a plan opens, and the way to it. */
 function NoPlan() {
   const planNeeded = usePlanNeeded(NO_PLAN);
-  const hasWeddingHome = hasOwnWedding(useMe().data);
-  if (hasWeddingHome) return <PlanFromWedding />;
   return <EmptyState {...planNeeded} testID="plan-none" />;
 }
 
@@ -53,6 +51,8 @@ function PlanStep({ plan }: { readonly plan: PortalPlan }) {
 function PlanBody() {
   const plan = usePortalPlan();
   const goToSignIn = useGoToSignIn();
+  const hasWeddingHome = hasOwnWedding(useMe().data);
+  const planToPay = usePlanToPay();
   if (plan.isPending) return <Skeleton className="h-48 w-full rounded-md" testID="plan-loading" />;
   if (plan.isError) {
     return (
@@ -65,17 +65,18 @@ function PlanBody() {
   }
   const { current, next, renewable } = plan.data;
   const hasStep = renewable || planNotice(plan.data) !== null;
+  const hasNone = !current && !next;
   return (
     <PageColumns
       isSideFirst
       main={
         <>
           {current ? <PlanTerm term={current} /> : null}
-          {current || next ? null : <NoPlan />}
+          {hasNone ? hasWeddingHome ? <PlanFromWedding /> : <NoPlan /> : null}
           <PlanAgreements />
         </>
       }
-      side={hasStep ? <PlanStep plan={plan.data} /> : null}
+      side={hasStep ? <PlanStep plan={plan.data} /> : hasNone && hasWeddingHome ? planToPay : null}
       foot={
         <>
           <PaymentHistory />

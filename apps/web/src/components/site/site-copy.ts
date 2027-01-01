@@ -41,5 +41,6 @@ export const SITE_COPY = {
   refunds: "Refunds",
   refundsTitle: "Refunds · AMPM",
   refundsDescription: "AMPM's hotel discovery subscription is not refundable.",
-  copyright: "© 2026 AMPM Management",
+  /** Beside the year the page is read in. */
+  copyright: "AMPM Management",
 } as const;

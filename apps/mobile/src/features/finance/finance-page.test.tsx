@@ -118,7 +118,7 @@ describe("Plan payments (D-363)", () => {
     await show({ roles: ["FA"], awaiting: [] });
     expect(await screen.findByText("Everyone has paid")).toBeOnTheScreen();
     expect(screen.queryByText(/Once a bank transfer has arrived/)).toBeNull();
-    expect(screen.getByTestId("finance-record-payment")).toBeDisabled();
+    expect(screen.queryByTestId("finance-record-payment")).toBeNull();
   });
 
   it("tells the hotel team the page is not theirs, and asks for nothing", async () => {

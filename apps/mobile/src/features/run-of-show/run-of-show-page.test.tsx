@@ -188,6 +188,19 @@ describe("the run of show for those who write it (TW-73, D-407, D-408)", () => {
   });
 });
 
+it("keeps gold for what still waits for them, not for what they called already", async () => {
+  const caller = { userId: dayMe("PM").principal.userId, name: "You" };
+  const cues = [
+    { ...DOORS, caller, status: "done" as const },
+    { ...DINNER, caller },
+  ];
+  const data = runOfShowFixture({ functions: [sheetOf({ cues })] });
+  await renderWithApi(page, runOfShowApi(dayMe("PM"), data).fetch);
+  const called = await screen.findByText("You called it");
+  expect(called.props.className).not.toContain("text-accent");
+  expect(screen.getByText("You call it").props.className).toContain("text-accent");
+});
+
 describe("the run of show for the rest of the crew", () => {
   it("is the version they were sent, with what they call, and nothing to change", async () => {
     const theirs = asSent(DOORS, { caller: { userId: dayMe("CD").principal.userId, name: "You" } });

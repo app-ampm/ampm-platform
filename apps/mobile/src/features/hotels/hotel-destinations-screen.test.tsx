@@ -155,7 +155,7 @@ describe("HotelDestinationsScreen in every other state", () => {
 
   it("points an account without hotel discovery to the plans' words, with no retry", async () => {
     await renderWithApi(<HotelDestinationsScreen />, fakeApi(() => undefined).fetch);
-    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
   });
 

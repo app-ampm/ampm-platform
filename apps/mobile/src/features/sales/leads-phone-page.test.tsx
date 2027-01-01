@@ -30,7 +30,7 @@ it("has the stages, whom to call and everyone else, each with a next step", asyn
   expect(rest.getByText("Everyone else")).toBeOnTheScreen();
   expect(shown(rest, "link")).toEqual(["Meera Iyer"]);
   expect(first.getByText(/^Call was due /)).toBeOnTheScreen();
-  expect(first.getByText("Give it to someone")).toBeOnTheScreen();
+  expect(first.getByText("Nobody has it yet")).toBeOnTheScreen();
   expect(rest.getByText(/^Call on /)).toBeOnTheScreen();
   expect(screen.getByTestId("leads-every-stage")).toBeSelected();
   expect(screen.getByRole("button", { name: "Demo offered, 1 lead" })).toBeOnTheScreen();

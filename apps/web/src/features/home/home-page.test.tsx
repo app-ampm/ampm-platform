@@ -11,9 +11,8 @@ describe("home page", () => {
 
   it("opens with the hero heading, the page's one h1", () => {
     expect(html.match(/<h1 /g)).toHaveLength(1);
-    expect(html).toMatch(
-      /<h1 [^>]*id="hero-heading"[^>]*>Beyond Planning\. Into Architecture\.<\/h1>/,
-    );
+    const title = /<h1 [^>]*id="hero-heading"[^>]*>(.*?)<\/h1>/.exec(html)?.[1] ?? "";
+    expect(title.replace(/<[^>]*>/g, "")).toBe("Beyond Planning. Into Architecture.");
   });
 
   it("sends the hero's actions to who AMPM is and to the hotel consultancy", () => {
@@ -43,6 +42,18 @@ describe("home page", () => {
       expect(html).toContain(`href="/destinations/${slug}"`);
     expect(html).not.toContain('href="/destinations/udaipur"');
     expect(html).toMatch(/href="\/destinations"[^>]*>Explore destinations<\/a>/);
+  });
+
+  it("fills the row of places whatever number there is of them", () => {
+    for (const count of [1, 2, 3, 4]) {
+      const destinations = PUBLIC_DESTINATIONS.slice(0, count);
+      const page = renderToStaticMarkup(<HomePage destinations={destinations} />);
+      const list = /<ul class="[^"]*lg:grid-cols-(\d)[^"]*">.*?<\/ul>/.exec(page);
+      const tiles = [...(list?.[0] ?? "").matchAll(/<li class="([^"]*)"/g)];
+      const spans = tiles.map(([, tile = ""]) => Number(/lg:col-span-(\d)/.exec(tile)?.[1] ?? 1));
+      expect(spans).toHaveLength(count);
+      expect(spans.reduce((sum, span) => sum + span, 0)).toBe(Number(list?.[1]));
+    }
   });
 
   it("leaves the destinations out while none is public or the API cannot say", () => {

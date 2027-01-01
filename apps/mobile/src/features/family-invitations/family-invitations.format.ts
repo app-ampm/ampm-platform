@@ -28,7 +28,8 @@ export const SENDS_NOTHING = "It settles the pictures and every word, and sends 
 /** Under the title: "One to decide and one settled. Nothing goes to your guests before you say yes." */
 export const invitationsLine = (
   invitations: readonly Pick<ClientInvitationItem, "standing">[],
-): string => standingsLine(invitations, INVITATIONS_LINE);
+  isOver = false,
+): string => standingsLine(invitations, INVITATIONS_LINE, isOver);
 
 /** A card as a screen reader says it, once. */
 export const invitationSpoken = (

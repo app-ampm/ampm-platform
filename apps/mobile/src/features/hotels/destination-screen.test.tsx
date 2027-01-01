@@ -136,7 +136,7 @@ describe.each([
 
   it("explains a place out of reach instead of offering a retry (denial equals absence)", async () => {
     await show(fakeApi(() => undefined).fetch);
-    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
   });
 

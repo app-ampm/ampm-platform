@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { indiaDay } from "@ampm/core";
 import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 import { SiteIcon } from "@ampm/web-forms";
 
@@ -100,7 +101,9 @@ function PhoneGroup({ title, links }: FooterGroup) {
 function SmallPrint() {
   return (
     <div className="flex flex-row flex-wrap items-center justify-between gap-x-7 md:border-t md:border-subtle md:pt-3">
-      <p className={textStyles({ variant: "caption", tone: "muted" })}>{SITE_COPY.copyright}</p>
+      <p className={textStyles({ variant: "caption", tone: "muted" })}>
+        © {indiaDay(new Date()).slice(0, 4)} {SITE_COPY.copyright}
+      </p>
       <nav aria-label={SITE_COPY.legalNav}>
         <ul className="flex flex-row flex-wrap gap-x-6">
           {SMALL_PRINT.map(({ href, label }) => (

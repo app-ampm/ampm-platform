@@ -117,7 +117,7 @@ describe("FinanceScreen (Admin-Payments, TW-80, D-128)", () => {
     const api = fakeFinanceApi({ roles: ["FA"], awaiting: [] });
     await renderWithApi(<FinanceScreen />, api.fetch);
     expect(await screen.findByText("Everyone has paid")).toBeOnTheScreen();
-    expect(screen.getByTestId("finance-record-payment")).toBeDisabled();
+    expect(screen.queryByTestId("finance-record-payment")).toBeNull();
   });
 
   it("D-164: runs the report for a custom role granted it, with no system role, and offers no more", async () => {

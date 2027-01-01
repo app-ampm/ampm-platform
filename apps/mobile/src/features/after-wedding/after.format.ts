@@ -1,4 +1,4 @@
-import { formatDay, formatNearDay, type ClientWeddingView } from "@ampm/core";
+import { formatDay, type ClientWeddingView } from "@ampm/core";
 
 import { weddingSubtitle } from "@/features/own-weddings/own-wedding.format";
 
@@ -21,9 +21,9 @@ export const closedLine = (closedOn: string | null): string =>
 export const whereItWent = (readUntil: string): string =>
   `You could open your wedding here until ${formatDay(readUntil)}. AMPM still has all of it, so ask us for anything you need.`;
 
-/** The ivory card of a closed one: "You can read everything until 1 June". */
-export const untilTitle = (readUntil: string, now: Date): string =>
-  `You can read everything until ${formatNearDay(readUntil, now)}`;
+/** The ivory card of a closed one, with the year, as it is months ahead: "You can read everything until 1 June 2027". */
+export const untilTitle = (readUntil: string): string =>
+  `You can read everything until ${formatDay(readUntil)}`;
 
 /** What comes after that day, in the card. */
 export const AFTER_THAT_DAY =

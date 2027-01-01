@@ -4,7 +4,7 @@ import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { conversation, CONVERSATION_ID } from "../chat/chat.fixtures";
-import { clientMe, hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
+import { clientMe, DEMO, hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
 import { AssistanceRequestScreen, type AssistanceRequestStart } from "./assistance-request-screen";
 import {
   ENQUIRY,
@@ -90,6 +90,18 @@ describe("AssistanceRequestScreen for someone who cannot ask (D-266)", () => {
     expect(screen.queryByTestId("request-send")).toBeNull();
     await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
+  });
+});
+
+describe("AssistanceRequestScreen for a demo (P-7)", () => {
+  it("says that AMPM reads it and no hotel is asked, and keeps nothing for later", async () => {
+    const me = clientMe(["hotel_discovery", "saved_hotels", "hotel_assistance"]);
+    await renderAsk(FOR_ONE, askApi({ "GET /me": ok({ ...me, principal: DEMO, isDemo: true }) }));
+    expect(await screen.findByRole("header", { name: "Tell us about your dates" })).toBeTruthy();
+    const card = within(screen.getByTestId("request-side"));
+    expect(card.getByText("You like one hotel")).toBeOnTheScreen();
+    expect(card.getByText("Somebody at AMPM reads this.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("request-save-draft")).toBeNull();
   });
 });
 

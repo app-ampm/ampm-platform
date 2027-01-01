@@ -38,7 +38,7 @@ const show = async (role: StaffRoleCode, api: WeddingsApi = departuresApi(seeOff
 };
 const press = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole("button", { name }));
-/** The day's figures in one line, each with its word: "2Left1Still here". */
+/** The day's figures in one line, each with its word: "2Left1Still to leave". */
 const figures = () => screen.getByTestId("departures-bar");
 const openRaos = async () => {
   await fireEvent.press(await screen.findByTestId(`leaving-${GOING_HOME.id}`));
@@ -54,13 +54,13 @@ describe("the days the guests go home (TW-55, D-424)", () => {
       await screen.findByLabelText(/^Rao family, 2\. 19:05\. 6E 2132 to Mumbai\. Room 214/),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Joshi family, 1\. Nobody wrote down how/)).toBeOnTheScreen();
-    expect(screen.getByText("Nobody has left yet. 3 are still here.")).toBeOnTheScreen();
+    expect(screen.getByText("Nobody has left yet. 3 are still to leave.")).toBeOnTheScreen();
   });
 
   it("marks a household as gone with one press", async () => {
     const api = await show("RG");
     await press("Rao family: left");
-    await waitFor(() => expect(figures()).toHaveTextContent("2Left1Still here"));
+    await waitFor(() => expect(figures()).toHaveTextContent("2Left1Still to leave"));
     const guestIds = [ANIL.guestId, SUNITA.guestId];
     expect(written(api)).toMatchObject([
       { method: "PUT", path: DEPARTURES, body: { guestIds, outcome: "left" } },
@@ -84,7 +84,7 @@ describe("the days the guests go home (TW-55, D-424)", () => {
     await waitFor(() =>
       expect(written(api)[1]?.body).toEqual({ guestIds: [ANIL.guestId], outcome: null }),
     );
-    await waitFor(() => expect(figures()).toHaveTextContent("0Left3Still here"));
+    await waitFor(() => expect(figures()).toHaveTextContent("0Left3Still to leave"));
   });
 
   it("checks their room out at the hotel's desk, from the same pop-up", async () => {
@@ -116,6 +116,8 @@ describe("the days the guests go home (TW-55, D-424)", () => {
     await show("HL");
     expect(await screen.findByText(/^Who has left is marked here from 11 Feb/)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Rao family: left" })).toBeNull();
+    // None of them has come yet, so nobody is "still here".
+    expect(screen.queryByText(/still here/i)).toBeNull();
   });
 
   it("is read by the Project Manager, who marks nobody", async () => {

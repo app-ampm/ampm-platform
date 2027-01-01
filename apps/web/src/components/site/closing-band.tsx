@@ -57,7 +57,7 @@ function Words({ headingId, title, body, action, second }: ClosingBandProps) {
       <SectionHeading id={headingId} size="page" className="xl:max-w-4xl xl:text-6.5xl">
         {title ?? SITE_COPY.closingTitle}
       </SectionHeading>
-      <div className="flex max-w-xl flex-col gap-5.5 xl:w-112 xl:shrink-0">
+      <div className="flex max-w-xl flex-col gap-5.5 xl:w-130 xl:shrink-0">
         <p className={textStyles({ tone: "body" })}>{body ?? SITE_COPY.closingBody}</p>
         <Actions action={action} second={second} />
       </div>

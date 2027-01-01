@@ -13,11 +13,14 @@
   "packages/ui/assets/photos/lounge.jpg": "cff70f3dd59557c77a5266d0f25f6ef87d1b158e036bf8978aed9ea151620e2d",
   "packages/ui/assets/photos/corridor.jpg": "3bd8f96b05c3a9864e0a08abbee2d2e49ebb549eaa30163a2b50add0db9b7efa",
   "packages/ui/assets/photos/book.jpg": "e05458ae7059c7bc1467e43eaa5112e76cfd89eb43a6a14f47eaed7ffe2e7af3",
-  "apps/web/assets/app/hotels.jpg": "9813380e3013b2a70da2d8f7f293964e0ce9aecfd4499affa47ed2303096453f",
-  "apps/web/assets/app/home.jpg": "042229fcccd340d3f325e6dfcde12bddbb655fd833f2865757864004c1d513f6",
-  "apps/web/assets/app/functions.jpg": "afecbe77c8b3979c18a4b8592e2807289e7f18d63287e672075f009c78e154b6",
-  "apps/web/assets/app/compare.jpg": "d36e147df56533cbc47ec2a14442e5c6835baedb918c9f17ee25aa2817ccd49a",
+  "apps/web/assets/app/hotels.jpg": "66cfaf109c099e4f58cf372b39a78425e662da560058254938b3d7ab0a40a60b",
+  "apps/web/assets/app/home.jpg": "8c429383966f30246cad14c7669bc2aa60f9869da53c54bd728e9c68d7a3a724",
+  "apps/web/assets/app/functions.jpg": "a3c8e8f9db34c1e50630394b036982c69881230be6cc753c25306ca4f4268f25",
+  "apps/web/assets/app/functions-phone.jpg": "41fbcbc28370e5871314a888e1b297387c55b5190c6994b20297d9ed4c38c0c5",
+  "apps/web/assets/app/compare.jpg": "db31a1a0b737d66570ccaf85d7d8448880dfaffe328fef0abc6692ea3471dd2a",
+  "apps/web/assets/app/compare-phone.jpg": "2ea5f5d93195b27ed3e58df2594b87f60b0a4e125744b005aee095cbaa52b62d",
   "apps/web/assets/app/design.jpg": "0ac38805d521cf263047fa3ae416c016403a853f358927ee1ca0f612f93a26e8",
   "apps/web/assets/app/reply.jpg": "6149327f448826468626c0017147feacf747d1416c9fe3b186663b4ec33f0981",
-  "apps/web/assets/app/budget.jpg": "5def00783b080811fb1c4c3a09cc839444b0a878b85bc11444dfd0f077d8dbf6"
+  "apps/web/assets/app/budget.jpg": "5def00783b080811fb1c4c3a09cc839444b0a878b85bc11444dfd0f077d8dbf6",
+  "apps/web/assets/app/budget-phone.jpg": "e459fa57d4e25bbf4eb0701e47c6667a5a32153d9128d41145610f5d6032ad5f"
 }

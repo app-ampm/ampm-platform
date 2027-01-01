@@ -62,7 +62,6 @@ function questions() {
         onAdd={noop}
         onRemove={noop}
         addLabel="Add a room category"
-        removeText="Remove"
         removeLabel={(name) => `Remove ${name}`}
         removedText={(name) => `${name} removed`}
         max={60}

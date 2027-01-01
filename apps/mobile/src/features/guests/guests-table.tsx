@@ -62,7 +62,12 @@ const FOOD: Column = {
   width: 104,
   minWidth: 92,
   isClose: true,
-  render: (guest) => <Text className="text-md">{foodWords(guest) ?? "—"}</Text>,
+  // Without an answer, a child's age would read as what they eat.
+  render: (guest) => (
+    <Text tone={guest.dietaryPreference ? "body" : "muted"} className="text-md">
+      {guest.dietaryPreference ? foodWords(guest) : "Not known"}
+    </Text>
+  ),
 };
 
 const REPLY: Column = {

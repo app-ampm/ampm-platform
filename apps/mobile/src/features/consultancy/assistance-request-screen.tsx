@@ -45,6 +45,15 @@ function SendNotice({ form }: RequestFormProps) {
   return form.errorText ? <Callout kind="danger" title={form.errorText} /> : null;
 }
 
+const ASK_HEADER = {
+  title: "Ask about your dates",
+  subtitle: "We speak to the hotels for you. Nothing is booked at this stage.",
+};
+const DEMO_HEADER = {
+  title: "Tell us about your dates",
+  subtitle: "The demo asks no hotel. Somebody at AMPM reads this and talks it over with you.",
+};
+
 function AskHeader({ form }: RequestFormProps) {
   const { target } = form.state;
   const back = useBackTo(requestHome(target));
@@ -53,8 +62,7 @@ function AskHeader({ form }: RequestFormProps) {
   return (
     <ScreenHeader
       size="hero"
-      title="Ask about your dates"
-      subtitle="We speak to the hotels for you. Nothing is booked at this stage."
+      {...(form.isDemo ? DEMO_HEADER : ASK_HEADER)}
       onBack={back}
       backLabel={hotel?.name ?? "Back"}
     />

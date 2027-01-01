@@ -45,16 +45,18 @@ describe("where the departures stand (D-424)", () => {
   it("counts who has left of all who go home", () => {
     const standing = (...homes: LeavingHome[]) => departuresStanding({ homes });
     expect(standing()).toBe("Nobody is known to go home yet");
-    expect(standing(RAOS, JOSHIS)).toBe("Nobody has left yet. 3 are still here.");
-    expect(standing(people(RAOS, LEFT, LEFT), JOSHIS)).toBe("2 guests have left. 1 is still here.");
+    expect(standing(RAOS, JOSHIS)).toBe("Nobody has left yet. 3 are still to leave.");
+    expect(standing(people(RAOS, LEFT, LEFT), JOSHIS)).toBe(
+      "2 guests have left. 1 is still to leave.",
+    );
     expect(standing(people(RAOS, LEFT, NEVER))).toBe("Everybody has gone home.");
   });
 
   it("has a day's figures, with those who never came once there are any", () => {
     const said = (...homes: LeavingHome[]) =>
       dayFigures(on(homes)).map(({ value, note }) => `${value} ${note}`);
-    expect(said(RAOS, JOSHIS)).toEqual(["0 Left", "3 Still here"]);
-    expect(said(people(RAOS, LEFT, NEVER))).toEqual(["1 Left", "0 Still here", "1 Never came"]);
+    expect(said(RAOS, JOSHIS)).toEqual(["0 Left", "3 Still to leave"]);
+    expect(said(people(RAOS, LEFT, NEVER))).toEqual(["1 Left", "0 Still to leave", "1 Never came"]);
   });
 
   it("names the last day before this one with somebody still here", () => {
@@ -118,7 +120,7 @@ describe("one household that goes home", () => {
   });
 
   it("says of each guest who said so, or that their room did", () => {
-    expect(personWords(leavingPerson(ANIL), HOME_DAY)).toBe("Still here");
+    expect(personWords(leavingPerson(ANIL), HOME_DAY)).toBe("Still to leave");
     expect(personWords(leavingPerson(ANIL, LEFT), HOME_DAY)).toBe("Left 10:52, Hanna Roy");
     expect(personWords(leavingPerson(ANIL, NEVER), HOME_DAY)).toBe("Never came, Hanna Roy");
     const byRoom = leavingPerson(ANIL, { ...LEFT, by: null });

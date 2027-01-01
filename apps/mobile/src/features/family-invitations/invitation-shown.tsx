@@ -3,9 +3,9 @@ import { Card, Section, Stack, Text } from "@ampm/ui";
 
 import { DesignStage } from "@/features/designs/design-stage";
 import { PictureStrip } from "@/features/designs/picture-strip";
-import { lookOf, sideName } from "@/features/invitations/invitation-look";
+import { lookOf } from "@/features/invitations/invitation-look";
+import { SideSwitch } from "@/features/invitations/side-switch";
 import type { SideChoice } from "@/features/invitations/use-side";
-import { ChoiceChips } from "@/features/shown-versions/choice-chips";
 import { VersionBar } from "@/features/shown-versions/version-bar";
 
 import { useShownInvitation } from "./use-shown-invitation";
@@ -19,22 +19,12 @@ export interface InvitationShownProps {
 
 /** The words the guests will read, line by line; the bride's side's or the groom's, where each has its own. */
 function Message({ words }: { readonly words: SideChoice }) {
-  const { sides, side, choose, text } = words;
+  const { sides, text } = words;
   if (!text) return null;
   return (
     <Section
       title="The message with it"
-      trailing={
-        sides.length > 1 ? (
-          <ChoiceChips
-            label="Whose words"
-            options={sides.map((each) => ({ value: each, label: sideName(each) }))}
-            value={side}
-            onChange={choose}
-            testID="invitation-side"
-          />
-        ) : undefined
-      }
+      trailing={sides.length > 1 ? <SideSwitch words={words} /> : undefined}
     >
       <Card padding="none" className="rounded-md p-5 md:px-8 md:py-7" testID="invitation-words">
         <Text tone="primary" className="text-lg" selectable>

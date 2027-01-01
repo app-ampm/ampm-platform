@@ -61,7 +61,8 @@ function previewFailure(message: string | undefined, isAlert = false) {
   }
   return (
     <Notice
-      text="This invitation is invalid or has expired. Ask AMPM to send you a new one."
+      text="This invitation is invalid or has expired. Ask AMPM to send you a new one. If you’ve activated your account already, sign in."
+      action={<SignInLink />}
       isAlert={isAlert}
     />
   );
@@ -239,7 +240,10 @@ export function AmpmActivateScreen({ inviteToken }: { readonly inviteToken: stri
   if (!inviteToken) {
     return (
       <NoticePage>
-        <Notice text="This invitation link is incomplete. Open the link from your email again." />
+        <Notice
+          text="This page opens from the link in your invitation. Open that link again, or ask AMPM for a new one. If you’ve activated your account already, sign in."
+          action={<SignInLink />}
+        />
       </NoticePage>
     );
   }

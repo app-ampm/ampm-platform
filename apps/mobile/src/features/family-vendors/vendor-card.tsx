@@ -5,6 +5,7 @@ import { Card, CheckList, cn, focusRingStyles, Icon, pagePress, Row, Text } from
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { familyVendorHref } from "../own-weddings/own-wedding.format";
+import { useIsOver } from "../own-weddings/use-is-over";
 import { ChooseVendor } from "./choose-vendor";
 import { noPriceLine, priceText, vendorPitch } from "./family-vendors.format";
 import { priceOn, type Offer } from "./family-works";
@@ -47,9 +48,10 @@ function Who({ projectId, offer: { option } }: Pick<VendorCardProps, "projectId"
 }
 
 /** What they pay and what for, or that AMPM has still to ask them. */
-function Price({ offer, isComparing }: Pick<VendorCardProps, "offer" | "isComparing">) {
+function Price({ projectId, offer, isComparing }: Omit<VendorCardProps, "isAlone">) {
+  const isOver = useIsOver(projectId);
   const price = priceOn(offer);
-  if (!price) return <Text className="text-sm">{noPriceLine(offer)}</Text>;
+  if (!price) return <Text className="text-sm">{noPriceLine(offer, isOver)}</Text>;
   return (
     <>
       <View className="gap-0.5">
@@ -95,7 +97,7 @@ export function VendorCard(props: VendorCardProps) {
     <Card padding="none" className="grow overflow-hidden" testID={`vendor-card-${offer.option.id}`}>
       <Who projectId={projectId} offer={offer} />
       <View className="grow gap-4 p-5 pt-3.5 md:px-6 md:pb-6">
-        <Price offer={offer} isComparing={isComparing} />
+        <Price {...{ projectId, offer, isComparing }} />
         <Answers {...props} />
       </View>
     </Card>

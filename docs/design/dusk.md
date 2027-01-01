@@ -110,6 +110,10 @@ The team's pages are dark like everybody's. The scopes are `on-ivory`, `on-gold`
 
 The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 76, 96, 144 in Cormorant Garamond. 144 is for the homepage's one brand line. Nothing a person reads is under 13; tab labels, counts and a small button's capitals are 12.
 
+**A heading in the app keeps its whole letters.** iOS cuts a line of Cormorant at its own height, and the tails of "y" and "g" go with it, so the library gives a heading room of its own around its line (`SetText`). Write headings with `Text` and never set a line height on one.
+
+**The slanted letters are real letters**, in a file of their own: a browser and a phone must never lean the upright ones. They are for "verse" in AMPMverse, the "&" between two names and a family's own notes.
+
 **Capitals only on buttons.** Headings, labels, menus and dates use sentence case. `text-transform` does it, so a screen reader hears the words as written.
 
 ## 3. Shape and space
@@ -124,6 +128,8 @@ The scale is 12, 13, 14, 15, 16, 17 in Manrope and 22, 26, 30, 36, 42, 50, 60, 7
 ### How a page in the app is set
 
 - `Screen` gives the edges and the air: the page's parts stand 36 apart at a desk, 44 from 1024 (`width="wide"`), 24 on a phone. `ScreenHeader` holds the one title, the line under it and, over it, the way back in words (`BackLink`).
+- **Cards in a row** begin and end on the same lines, however long a name is: the name at the top, what it holds on the rule, the day at the foot.
+- **A strip wider than its place** (tabs, chips) fades into the page before its round arrow, so half a word reads as more to come.
 - **Two columns** at 1.4 to 1 with 72 between on the client's pages, 48 on the team's: `PageColumns` with what the page is about in `main` (its sections 48 apart) and what there is to do about it in `side` (its panels 24 apart). On a phone they stand one under another; `isSideFirst` puts the answer first there, and `foot` stays last.
 - A part of a page is a `Section`, straight on the page: its heading and, at the right, one quiet link. It stands on a `Panel` only when it is not the page's own subject: the plan, the payments, whom to ask. The page's one ivory `Panel` holds what waits for the reader, with a dark button the panel's whole width.
 - **A page that is read from top to bottom**, as a hotel's is, is `Screen width="bands"`: each part a `Band` whose colour and rule run to the window's edges while its words keep the column. One `Band` may be ivory, for what is read rather than looked at. The links to its parts (`useScrollToPart`) stand at the head of it.
@@ -142,7 +148,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | Field error ● | The line turns gold, and under it the problem icon and one line that says how to fix it. What was typed stays |
 | `OtpInput` ● | Six boxes 56 tall with a line, the next one gold, over the whole width of the form |
 | `SignInLayout` ● | A photograph beside the form from 1024, over it on a tablet and behind the title on a phone. `welcome` puts AMPM's line on it (the page everybody comes in by); without it the photograph is a strip |
-| `Link` ● | Ivory, 600 and always underlined: in a sentence at its size, `standalone` at 14 for "See all" and "Edit" |
+| `Link` ● | Ivory, 600 and always underlined: in a sentence at its size, `standalone` at 14 for "See all" and "Edit". Among the words of a sentence in the app use `LinkInText`, which stands on their line on a phone too |
 | `Select` look `row`, `bar`, `ChoiceRow` ● | A choice as its label over what is chosen, with no line and no icon, on the ivory search card (Where, Nights, Guests) |
 | `FilterChip` ● | 44 tall, round, a line. On: brown, gold line, a tick where several can be on, or its own icon filled (`iconFilled`, a saved hotel's heart) |
 | `ScreenHeader` ● | The one title, the line under it, the way back. Its buttons stand beside the title from 768, beside a `hero` only from 1024 |
@@ -158,7 +164,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `Sheet`, `ConfirmSheet` ● | A panel for a form, ivory where it asks for a yes. The button repeats the action: "Approve version 3", never "Yes" or "OK". `isWide` for pictures |
 | `Toast` ● | Ivory, with Undo where it can be undone |
 | `OfflineBanner` ● | A line round it. Says what is safe first |
-| `DataTable` ● | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick. Where the window is narrow its rows stand as cards, ruled above and between. Give each column a `width` and, where its words can do with less, a `minWidth`: beside menus or a side column the columns narrow together, and where even the least doesn't fit the rows become cards. Nothing is ever cut off at the edge |
+| `DataTable` ● | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick. Where the window is narrow its rows stand as cards, ruled above and between. Give each column a `width` and, where its words can do with less, a `minWidth`: beside menus or a side column the columns narrow together, and where even the least doesn't fit the rows become cards. Nothing is ever cut off at the edge. Its words and its rules begin and end with its place, in line with the title over it: the table reaches past it by itself, for a row's light, so never pull it out with a margin |
 | `InternalPanel` | A dashed gold line and a lock: "Only the team sees this". Use the `lock` icon in place of the closed eye |
 | `Stepper` ● | Done brown with a tick, now gold, to come a line. Each step says whose it is. `orientation="rules"` has a rule over each step and no circles, for steps that stand across a page |
 | `ProgressBar` ● | Gold on a brown or graphite track |

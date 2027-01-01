@@ -55,15 +55,16 @@ export const segmentedScrollStyles = variants("native:overflow-hidden grow-0", {
  * behind the segments. The base is round where segments run under it and, for a strip without a track,
  * square at the strip's end, so no corner of a tab shows beside the arrow.
  */
-export const stripArrowStyles = variants("absolute inset-y-0 justify-center p-px", {
+export const stripArrowStyles = variants("absolute inset-y-0", {
   variants: {
-    side: { start: "left-0", end: "right-0" },
+    side: { start: "left-0 flex-row-reverse", end: "right-0 flex-row" },
+  },
+});
+/** The arrow's own ground, over what scrolls under it. */
+export const stripArrowGroundStyles = variants("justify-center p-px", {
+  variants: {
     variant: { pill: "rounded-md bg-track", tabs: "bg-surface", nav: "bg-surface" },
   },
-  compoundVariants: [
-    { variant: ["tabs", "nav"], side: "start", className: "rounded-r-full" },
-    { variant: ["tabs", "nav"], side: "end", className: "rounded-l-full" },
-  ],
   defaultVariants: { variant: "pill" },
 });
 /** Solid, so the segments passing under it do not show through. */
@@ -84,13 +85,15 @@ export const segmentedScrollContentStyles = variants("flex flex-row", {
 
 /**
  * In the app, the segments and the sliding pill share a row with no padding of its own, so where a
- * segment is measured is where the pill goes. The row fills the width of a full-width track.
+ * segment is measured is where the pill goes. The row fills the width of a full-width track, and only of that: a row
+ * that may grow makes a phone or tablet stretch the track round it to all the room there is.
  */
-export const segmentedRowStyles = variants("relative flex grow flex-row", {
+export const segmentedRowStyles = variants("relative flex flex-row", {
   variants: {
     variant: { pill: "gap-1", tabs: TABS_GAP, nav: "gap-0.5" },
+    fullWidth: { true: "grow", false: "" },
   },
-  defaultVariants: { variant: "pill" },
+  defaultVariants: { variant: "pill", fullWidth: false },
 });
 
 /**

@@ -50,21 +50,20 @@ export function SegmentRow({
   testID,
   ...shared
 }: SegmentRowProps) {
-  const indicator = useTabIndicator(
-    value,
-    options.map((option) => option.value),
-  );
+  const values = options.map((option) => option.value);
+  const indicator = useTabIndicator(value, values);
+  const { variant, fullWidth } = shared;
   const arrowKeys = useArrowKeys("tab");
   const active = indicator.slots[value];
   useEffect(() => {
     if (active) onSelectedFrame?.(active);
   }, [active, onSelectedFrame]);
   return (
-    <View className={segmentedRowStyles({ variant: shared.variant })} {...arrowKeys}>
+    <View className={segmentedRowStyles({ variant, fullWidth })} {...arrowKeys}>
       {indicator.ready ? (
         <SegmentIndicator
           indicator={indicator}
-          variant={shared.variant}
+          variant={variant}
           {...(testID ? { testID: `${testID}-indicator` } : {})}
         />
       ) : null}

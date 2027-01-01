@@ -17,6 +17,12 @@ import {
 export const siteGutterStyles = "w-full px-5 md:px-10 xl:px-18";
 /** The page's column: as wide as the window up to 1440, and centred beyond it. */
 export const siteColumnStyles = "mx-auto flex w-full max-w-frame flex-col";
+/**
+ * The words of a half that runs to the window's edge: as wide as half the page's column, and on the side of it that
+ * meets the other half, so that they stand in line with the page above and below on a wide window.
+ */
+export const siteHalfStyles = (side: "left" | "right"): string =>
+  cn("w-full lg:max-w-half", side === "left" && "lg:ml-auto");
 
 /**
  * A band's ground: the scope that makes everything on it readable, and its fill. Pages are stacks of

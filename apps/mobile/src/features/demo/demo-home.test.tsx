@@ -29,7 +29,7 @@ const HOTELS = [
 ];
 
 /** What the real thing costs, said beside the call to talk it over. */
-const COST = /Every hotel costs ₹50,000 for a month\.$/;
+const COST = /A plan, which opens every hotel, costs ₹50,000 for a month\.$/;
 
 beforeEach(() => {
   mockWindow.width = 390;

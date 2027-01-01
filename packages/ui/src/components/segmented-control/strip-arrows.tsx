@@ -4,9 +4,11 @@ import { uiCopy } from "../../copy";
 import { Button } from "../button";
 import {
   stripArrowButtonStyles,
+  stripArrowGroundStyles,
   stripArrowStyles,
   type SegmentedControlVariant,
 } from "./segmented-control.styles";
+import { StripFade } from "./strip-fade";
 import type { StripEdges } from "./use-scroll-strip";
 
 interface StripArrowProps {
@@ -20,22 +22,25 @@ interface StripArrowProps {
 function StripArrow({ side, variant, onPress, testID }: StripArrowProps) {
   return (
     <View
-      className={stripArrowStyles({ side, variant })}
+      className={stripArrowStyles({ side })}
       pointerEvents="box-none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Button
-        variant="secondary"
-        size="sm"
-        icon={side === "end" ? "chevron-right" : "chevron-left"}
-        accessibilityLabel={uiCopy.segmentedControl.arrow[side]}
-        tabIndex={-1}
-        className={stripArrowButtonStyles}
-        onPress={onPress}
-        testID={testID ? `${testID}-arrow-${side}` : undefined}
-      />
+      {variant === "pill" ? null : <StripFade side={side} />}
+      <View className={stripArrowGroundStyles({ variant })} pointerEvents="box-none">
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={side === "end" ? "chevron-right" : "chevron-left"}
+          accessibilityLabel={uiCopy.segmentedControl.arrow[side]}
+          tabIndex={-1}
+          className={stripArrowButtonStyles}
+          onPress={onPress}
+          testID={testID ? `${testID}-arrow-${side}` : undefined}
+        />
+      </View>
     </View>
   );
 }

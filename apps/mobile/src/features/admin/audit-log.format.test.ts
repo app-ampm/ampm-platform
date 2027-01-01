@@ -45,7 +45,7 @@ describe("auditWho", () => {
     expect(auditWho({ actorType: "user", actorUserId: "me" }, PEOPLE)).toBe("You");
     expect(auditWho({ actorType: "user", actorUserId: STAFF_USER_ID }, PEOPLE)).toBe("Eva Menon");
     expect(auditWho({ actorType: "user", actorUserId: "client" }, PEOPLE)).toBe(
-      "Someone signed in",
+      "Someone with an account",
     );
     expect(auditWho({ actorType: "guest_token", actorUserId: null }, PEOPLE)).toBe("A guest");
     expect(auditWho({ actorType: "system", actorUserId: null }, PEOPLE)).toBe("AMPM, by itself");
@@ -61,6 +61,12 @@ describe("auditChanged", () => {
     expect(
       auditChanged({ before: {}, after: { weddingDate: 1, city: 2, guests: 3, note: 4 } }),
     ).toBe("Wedding date, city and 2 more");
+  });
+
+  it("says what ends, not that it ends at", () => {
+    expect(auditChanged({ before: {}, after: { expiresAt: 1, sent_at: 2 } })).toBe(
+      "Expires and sent",
+    );
   });
 
   it("reads the names where a record kept no values", () => {

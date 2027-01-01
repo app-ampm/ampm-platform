@@ -16,7 +16,9 @@ import { useBotCheck } from "./bot-check/use-bot-check";
 import { BOT_CHECK_ID, CHAT_ANCHOR_ID, ENQUIRY_HEADING_ID } from "./contact/contact-ids";
 import type { ReceivedRequest } from "./contact/contact-request";
 import {
+  formAsideColumnStyles,
   formAsideStyles,
+  formColumnStyles,
   formGridStyles,
   formGroundStyles,
   formLayoutStyles,
@@ -193,7 +195,9 @@ function EnquiryForm({
       {intro}
       <div className={formLayoutStyles}>
         <EnquiryCard form={form} destinations={destinations} chatId={chatId} />
-        <div className={formAsideStyles}>{aside}</div>
+        <div className={formAsideStyles}>
+          <div className={formAsideColumnStyles}>{aside}</div>
+        </div>
       </div>
     </>
   );
@@ -219,6 +223,22 @@ function SendActions({ form }: { readonly form: EnquiryFormState }) {
   );
 }
 
+/** Under the button: what has to be filled in, and what AMPM does with it. */
+function UnderSend() {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }))}>
+        {ENQUIRY_COPY.needed}
+      </p>
+      <PrivacyLine
+        text={ENQUIRY_COPY.privacy}
+        linkLabel={ENQUIRY_COPY.privacyLink}
+        newTab={ENQUIRY_COPY.newTab}
+      />
+    </div>
+  );
+}
+
 /** The enquiry on ivory: the wedding first, then who asks, the demo and the news, and the bot check above Send. */
 function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
   const { formRef, groupProps, onSubmit, botCheck } = form;
@@ -231,32 +251,25 @@ function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
       aria-labelledby={ENQUIRY_HEADING_ID}
       className={formGroundStyles}
     >
-      <SectionHeading id={ENQUIRY_HEADING_ID}>{ENQUIRY_COPY.form}</SectionHeading>
-      <LineFields>
-        <div className={formGridStyles}>
-          <WeddingFields {...groupProps} destinations={destinations} />
-          <IdentityFields {...groupProps} />
-          <ReplyFields {...groupProps} />
-        </div>
-      </LineFields>
-      <ConsentFields {...groupProps} />
-      <BotCheckField
-        id={BOT_CHECK_ID}
-        copy={ENQUIRY_COPY.botCheck}
-        check={botCheck.check}
-        containerRef={botCheck.ref}
-        onRetry={botCheck.reset}
-      />
-      <SendActions form={form} />
-      <div className="flex flex-col gap-1">
-        <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }))}>
-          {ENQUIRY_COPY.needed}
-        </p>
-        <PrivacyLine
-          text={ENQUIRY_COPY.privacy}
-          linkLabel={ENQUIRY_COPY.privacyLink}
-          newTab={ENQUIRY_COPY.newTab}
+      <div className={formColumnStyles}>
+        <SectionHeading id={ENQUIRY_HEADING_ID}>{ENQUIRY_COPY.form}</SectionHeading>
+        <LineFields>
+          <div className={formGridStyles}>
+            <WeddingFields {...groupProps} destinations={destinations} />
+            <IdentityFields {...groupProps} />
+            <ReplyFields {...groupProps} />
+          </div>
+        </LineFields>
+        <ConsentFields {...groupProps} />
+        <BotCheckField
+          id={BOT_CHECK_ID}
+          copy={ENQUIRY_COPY.botCheck}
+          check={botCheck.check}
+          containerRef={botCheck.ref}
+          onRetry={botCheck.reset}
         />
+        <SendActions form={form} />
+        <UnderSend />
       </div>
     </form>
   );

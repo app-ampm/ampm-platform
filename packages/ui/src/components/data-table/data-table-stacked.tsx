@@ -5,6 +5,7 @@ import { LongRows } from "../long-rows";
 import { ColumnHeading } from "./column-heading";
 import { rowPress, type DataTableProps } from "./data-table";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
+import { TableRule, tableSideStyles } from "./table-rule";
 
 type StackedProps<Row> = Pick<
   DataTableProps<Row>,
@@ -32,7 +33,7 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
   const facts = control ? rest.slice(0, -1) : rest;
   const frame = (
     <DataTableRowFrame
-      className="gap-2 px-3 py-3.5"
+      className={cn("gap-2 py-3.5", tableSideStyles)}
       last={last || control !== undefined}
       selected={selected}
       press={rowPress(row, open)}
@@ -53,8 +54,9 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
   return (
     <View>
       {frame}
-      <View className={cn("px-3 pb-3.5", rowBandStyles({ last, selected }))}>
+      <View className={cn("pb-3.5", tableSideStyles, rowBandStyles({ selected }))}>
         {control.render(row)}
+        {last ? null : <TableRule />}
       </View>
     </View>
   );
@@ -73,7 +75,7 @@ export function DataTableStacked<Row>({
   ...row
 }: StackedProps<Row>) {
   return (
-    <View className="border-t border-subtle" testID="data-table-stacked">
+    <View testID="data-table-stacked">
       <LongRows
         rows={rows}
         keyExtractor={keyExtractor}
@@ -86,6 +88,7 @@ export function DataTableStacked<Row>({
           />
         )}
       />
+      <TableRule isOver />
     </View>
   );
 }

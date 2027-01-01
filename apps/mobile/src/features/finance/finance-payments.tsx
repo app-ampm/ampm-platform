@@ -52,7 +52,7 @@ type Column = DataTableColumn<PaymentFinanceView>;
 const dayColumn = (now: Date): Column => ({
   key: "day",
   header: "Day",
-  width: 105,
+  width: 120,
   render: ({ id, paidAt, createdAt }) => (
     <Text weight="semibold" tone="primary" className="text-md tabular-nums" testID={`recent-${id}`}>
       {financeDay(paidAt ?? createdAt, now)}
@@ -116,7 +116,7 @@ function PaymentsBody({ payments }: { readonly payments: ReturnType<typeof usePa
   }
   return (
     <>
-      <TablePanel stackBelow="lg" testID="recent-table">
+      <TablePanel testID="recent-table">
         <DataTable
           stackBelow="lg"
           columns={[dayColumn(new Date()), ...COLUMNS]}

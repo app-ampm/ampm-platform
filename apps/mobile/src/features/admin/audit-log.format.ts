@@ -87,7 +87,7 @@ export interface AuditPeople {
 }
 
 const ACTOR_WORDS: Record<AuditActorType, string> = {
-  user: "Someone signed in",
+  user: "Someone with an account",
   guest_token: "A guest",
   system: "AMPM, by itself",
 };
@@ -136,12 +136,16 @@ export function auditPersonOptions(
   ];
 }
 
-/** A stored name in words: "wedding_date" and "weddingDate" are both "wedding date". */
+/**
+ * A stored name in words: "wedding_date" and "weddingDate" are both "wedding date", and "expiresAt" is "expires", as the
+ * day stands beside it.
+ */
 export function inWords(key: string): string {
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[._-]+/g, " ")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/(?<=\w) at$/, "");
 }
 
 /** The details named in the table before the rest are only counted. */

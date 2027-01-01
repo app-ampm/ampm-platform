@@ -94,7 +94,6 @@ export function VenueLayouts({ editor, venue, max }: LayoutsProps & { readonly m
       onAdd={add}
       onRemove={remove}
       addLabel={COPY.addLayout}
-      removeText={COMMON.remove}
       removeLabel={COMMON.removeNamed}
       removedText={COMMON.removed}
       max={max}

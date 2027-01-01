@@ -31,6 +31,26 @@ const filesFor = (name, letters) => [
   ),
 ];
 
+/** The characters a TrueType file draws: its character map's ranges (format 4, all that hb-subset writes here). */
+function drawnBy(file) {
+  const font = readFileSync(join(APP, file));
+  const tables = Array.from({ length: font.readUInt16BE(4) }, (_, at) => 12 + at * 16);
+  const cmap = font.readUInt32BE(
+    tables.find((at) => font.toString("latin1", at, at + 4) === "cmap") + 8,
+  );
+  const records = Array.from({ length: font.readUInt16BE(cmap + 2) }, (_, at) => cmap + 4 + at * 8);
+  const map = records
+    .map((at) => cmap + font.readUInt32BE(at + 4))
+    .find((at) => font.readUInt16BE(at) === 4);
+  const double = font.readUInt16BE(map + 6);
+  const ranges = Array.from({ length: double / 2 }, (_, at) => [
+    font.readUInt16BE(map + 16 + double + at * 2),
+    font.readUInt16BE(map + 14 + at * 2),
+  ]);
+  return (letter) =>
+    ranges.some(([from, to]) => letter.codePointAt(0) >= from && letter.codePointAt(0) <= to);
+}
+
 describe("the typefaces of the web export", () => {
   it("are declared under the tokens' names, with files that are there", () => {
     assert.deepEqual(new Set(faces.map(({ name }) => name)), new Set(Object.values(fontFaces)));
@@ -66,6 +86,42 @@ describe("the typefaces of the web export", () => {
     assert.deepEqual(filesFor(display, "शुभ विवाह".replace(" ", "")), [
       "/fonts/tiro-devanagari-hindi-devanagari.woff2",
     ]);
+  });
+
+  it("fetch 3 KB for the name and the sign between two names, and more only for slanted words", () => {
+    const { displayItalic } = fontFaces;
+    const name = "/fonts/cormorant-garamond-italic-ampmverse.ttf";
+    assert.deepEqual(filesFor(displayItalic, "AMPMverse"), [name]);
+    assert.deepEqual(filesFor(displayItalic, "&"), [name]);
+    assert.ok(statSync(join(APP, "public", name)).size < 4_000);
+    // The rest of the letters, each of them from one file only.
+    assert.deepEqual(filesFor(displayItalic, "Quit. “loft” ₹90 é"), [
+      "/fonts/cormorant-garamond-italic.ttf",
+      name,
+    ]);
+  });
+
+  it("have every slanted letter a family may type, in the phone apps too, which load one file", () => {
+    const loaded = /displayItalic\]: require\("\.\.\/\.\.\/([^"]+)"\)/.exec(
+      readFileSync(join(APP, "src/lib/app-fonts.ts"), "utf8"),
+    )?.[1];
+    const draws = drawnBy(loaded);
+    const words =
+      "AMPMverse & Nani loves the lake view. Quieter; Papa’s “favourite” – ₹9,000? Zoë!";
+    assert.deepEqual(
+      [...words].filter((letter) => !draws(letter)),
+      [],
+    );
+    for (const { file, name, ranges } of faces.filter(
+      (face) => face.name === fontFaces.displayItalic,
+    )) {
+      const inFile = drawnBy(`public${file}`);
+      const promised = [...words].filter((letter) =>
+        ranges.some(([from, to]) => letter.codePointAt(0) >= from && letter.codePointAt(0) <= to),
+      );
+      assert.ok(promised.length > 0, `${name} ${file}`);
+      assert.ok(promised.every(inFile), file);
+    }
   });
 
   it("keep what everybody waits for small", () => {

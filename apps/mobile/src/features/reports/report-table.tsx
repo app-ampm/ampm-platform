@@ -37,7 +37,7 @@ export function ReportTable<Row>(props: ReportTableProps<Row>) {
   }
   return (
     <Section title={names.rows} testID="report-rows">
-      <TablePanel stackBelow="lg">
+      <TablePanel>
         <DataTable
           // Six columns run past a tablet held upright, where the last ones would be out of sight.
           stackBelow="lg"

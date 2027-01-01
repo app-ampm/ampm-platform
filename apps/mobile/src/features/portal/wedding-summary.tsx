@@ -41,7 +41,7 @@ export function WeddingSummary() {
         className="h-13 w-16 rounded md:h-15.5 md:w-21"
       />
       <Stack className="min-w-0 flex-1">
-        <Text variant="subheading">{coupleNames(details)}</Text>
+        <Text variant="subheading">{coupleNames(details) || "Your wedding"}</Text>
         <Text variant="bodySmall">{whenAndWhere(details)}</Text>
         {details.contactPreference ? (
           <Text variant="bodySmall" tone="muted">

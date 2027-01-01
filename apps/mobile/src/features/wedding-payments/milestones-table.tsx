@@ -9,11 +9,12 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { invoiceStep, milestoneChip, THE_REST } from "./payments.format";
 
-/** The day it is due by: the invoice's own once there is one. */
-const dayOf = ({ invoice, dueDate }: PaymentMilestone): string => {
-  const day = invoice?.dueDate ?? dueDate;
-  return day ? formatShortDay(day, new Date()) : "No day yet";
-};
+/**
+ * The day it is due by, as the family reads it. An invoice that is sent moves it to its own day; one that is still a
+ * draft moves nothing yet.
+ */
+const dayOf = ({ dueDate }: PaymentMilestone): string =>
+  dueDate ? formatShortDay(dueDate, new Date()) : "No day yet";
 
 const amountOf = ({ amount }: PaymentMilestone): string => (amount ? priceText(amount) : THE_REST);
 

@@ -25,7 +25,7 @@ const COLUMNS: readonly DataTableColumn<HotelRequestReportRow>[] = [
   {
     key: "sent",
     header: "Asked",
-    width: 96,
+    width: 120,
     render: (row) => <Words>{formatShortDay(sentOn(row), new Date())}</Words>,
   },
   {

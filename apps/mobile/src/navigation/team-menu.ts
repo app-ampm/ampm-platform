@@ -3,6 +3,7 @@ import type { Href } from "expo-router";
 
 import { weddingHere, type WeddingHere } from "@/features/weddings/wedding-here";
 
+import { closestRoute } from "./routes";
 import { ADMIN_CONSOLE } from "./staff-area-list";
 import { hasAdminConsole } from "./staff-areas";
 import type { PlacePage, StaffPlace } from "./staff-place-list";
@@ -100,6 +101,18 @@ function shapeInWedding(
 }
 
 /**
+ * For a page whose place this person's roles leave out: the place they came to it from, so that the menu always says
+ * where they are. Sales reads what clients saved from Clients, and has no Hotels.
+ */
+function nearestPlace(places: readonly StaffPlace[], pathname: string): StaffPlace | undefined {
+  const nearest = closestRoute(
+    pathname,
+    places.flatMap(({ pages }) => pages.map(({ href }) => href)),
+  );
+  return places.find(({ pages }) => pages.some(({ href }) => href === nearest));
+}
+
+/**
  * The team's menu on this path, for this person and window.
  *
  *   const { places, place, pages, shape } = teamMenuAt(me, "/leads/accounts", { window, isListHidden: false });
@@ -108,7 +121,7 @@ function shapeInWedding(
 export function teamMenuAt(me: StaffAccessSource, pathname: string, at: MenuWindow): TeamMenu {
   const places = staffPlacesFor(me);
   const here = placeHere(pathname);
-  const place = places.find(({ key }) => key === here?.place);
+  const place = places.find(({ key }) => key === here?.place) ?? nearestPlace(places, pathname);
   const page = here?.page ?? "";
   const wedding = place?.key === "weddings" ? weddingHere(pathname) : null;
   if (place && wedding) {

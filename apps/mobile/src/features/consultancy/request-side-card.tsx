@@ -14,7 +14,7 @@ import {
 } from "@ampm/ui";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
-import { afterSending, askedHotelLine } from "./assistance-request.form";
+import { AFTER_A_DEMO, afterSending, askedHotelLine } from "./assistance-request.form";
 import type { AddHotelsProps, RequestFormProps } from "./request-form.types";
 import { RequestPart } from "./request-part";
 import { RequestSend } from "./request-send";
@@ -98,17 +98,21 @@ function PlaceToChooseIn({ destinationId }: { readonly destinationId: string | n
 }
 
 /** "You’re asking two hotels", or that AMPM helps to choose. */
-function cardTitle({ target }: RequestFormProps["form"]["state"]): string {
+function cardTitle({ state: { target }, isDemo }: RequestFormProps["form"]): string {
   if (target.kind === "choose") return "Help with choosing";
   const count = target.hotelIds.length;
   if (count === 0) return "Which hotels?";
-  return `You’re asking ${count === 1 ? "one hotel" : `${countWord(count)} hotels`}`;
+  const hotels = count === 1 ? "one hotel" : `${countWord(count)} hotels`;
+  return isDemo ? `You like ${hotels}` : `You’re asking ${hotels}`;
 }
 
 /** What happens once it is sent, in order: on the ivory card at a desk, the last part of a phone's page. */
 export function WhatHappensNext({ form }: RequestFormProps) {
   const isDesk = useLayoutAt("lg");
-  const steps = afterSending(form.state.target).map((title) => ({ key: title, title }));
+  const steps = (form.isDemo ? AFTER_A_DEMO : afterSending(form.state.target)).map((title) => ({
+    key: title,
+    title,
+  }));
   if (!isDesk)
     return (
       <RequestPart title="What happens next">
@@ -135,7 +139,7 @@ export function RequestSideCard({ form, onAddHotels }: AddHotelsProps) {
   return (
     <Card tone="ivory" className="gap-3.5 p-5 md:p-8" testID="request-side">
       <Text variant="heading" className="font-display-semibold lg:text-4xl">
-        {cardTitle(form.state)}
+        {cardTitle(form)}
       </Text>
       {target.kind === "choose" ? (
         <PlaceToChooseIn destinationId={target.destinationId} />

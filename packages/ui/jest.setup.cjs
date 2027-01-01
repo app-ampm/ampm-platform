@@ -10,3 +10,5 @@ jest.mock(
 jest.mock("./src/lib/animated-view", () => ({
   AnimatedView: require("react-native").Animated.View,
 }));
+// So are our own components that NativeWind hands a style instead of their classes (src/lib/with-classes.ts).
+jest.mock("./src/lib/with-classes", () => ({ withClasses: (component) => component }));

@@ -161,7 +161,7 @@ describe("HotelsScreen without hotel discovery", () => {
   it("points a client who has not paid to the plans, and never searches", async () => {
     const api = searchApi([PAVILION], { me: clientMe([]) });
     await renderWithApi(<HotelsScreen />, api.fetch);
-    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-filters-button")).toBeNull();
     expect(screen.queryByRole("button", { name: "Choose a place" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Saved" })).toBeNull();
@@ -173,7 +173,7 @@ describe("HotelsScreen without hotel discovery", () => {
   it("keeps the saved hotels in reach of a plan that ended", async () => {
     const api = searchApi([PAVILION], { me: clientMe(["saved_hotels", "hotel_assistance"]) });
     await renderWithApi(<HotelsScreen />, api.fetch);
-    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Saved" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels/saved");
     expect(searched(api.calls)).toBe(false);
@@ -203,7 +203,7 @@ describe("HotelsScreen without hotel discovery", () => {
 
   it("explains a search the server refuses instead of offering a retry", async () => {
     await renderWithApi(<HotelsScreen />, searchApi([], { search: fail("not_found", 404) }).fetch);
-    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
   });
 });

@@ -127,7 +127,7 @@ export const LEAD_QUESTIONNAIRE_BASELINE: LeadQuestionnaireTemplate = {
       key: "functions",
       label: "Which functions are planned?",
       kind: "multi_choice",
-      options: ["Haldi", "Mehndi", "Sangeet", "Wedding ceremony", "Reception", "Cocktail evening"],
+      options: ["Haldi", "Mehendi", "Sangeet", "Wedding ceremony", "Reception", "Cocktail evening"],
     },
     {
       key: "guests_staying",

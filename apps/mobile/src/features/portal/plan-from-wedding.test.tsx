@@ -1,7 +1,7 @@
 import { Text } from "@ampm/ui";
 
 import { renderWithApi } from "../../test/api";
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { usePlanNeeded } from "../hotels/use-plan-needed";
 import { jsonResponse, ME_LOCKED, portalApi, WEDDING } from "./portal.fixtures";
@@ -38,6 +38,21 @@ describe("the plan's page before the first payment", () => {
     expect(await screen.findByRole("header", { name: "See every hotel" })).toBeOnTheScreen();
     expect(await screen.findByText("₹50,000")).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-none")).toBeNull();
+  });
+
+  // Two columns inside the page's two left the price 100 points: "₹50 / ,00 / 0".
+  it("has the payment in the page's own side column, and names a wedding without names", async () => {
+    const api = portalApi(onWedding(ME_LOCKED), {
+      ...WEDDINGS,
+      "GET /crm/portal/wedding": () =>
+        jsonResponse({ data: { ...WEDDING, brideName: null, groomName: null } }),
+    });
+    await renderWithApi(<PlanScreen />, api);
+    await screen.findByText("₹50,000");
+    expect(within(screen.getByTestId("plan-from-wedding")).queryByText("₹50,000")).toBeNull();
+    expect(
+      within(await screen.findByTestId("wedding-summary")).getByText("Your wedding"),
+    ).toBeOnTheScreen();
   });
 
   it("asks for their details first", async () => {

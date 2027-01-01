@@ -145,7 +145,7 @@ describe("a family's home once its wedding is over", () => {
     await show({ weddings: [CLOSED], after: { ...ASKED, gallery: GALLERY }, extra });
     expect(await screen.findByText("Your wedding is finished")).toBeOnTheScreen();
     expect(screen.getByText("AMPM closed it on 20 February 2027.")).toBeOnTheScreen();
-    expect(screen.getByText("You can read everything until 21 May")).toBeOnTheScreen();
+    expect(screen.getByText("You can read everything until 21 May 2027")).toBeOnTheScreen();
     const account = await screen.findByLabelText(/^Final account, ₹.*, all paid\. Download$/);
     expect(account).toBeOnTheScreen();
     expect(screen.getByText("Need something? Ask AMPM")).toBeOnTheScreen();

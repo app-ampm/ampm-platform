@@ -7,6 +7,7 @@ import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
 import { leastWidthOf } from "./column-width";
 import { DataTableColumns } from "./data-table-columns";
 import { DataTableStacked } from "./data-table-stacked";
+import { tableReachStyles } from "./table-rule";
 
 export interface DataTableColumn<Row> {
   readonly key: string;
@@ -72,7 +73,8 @@ export function rowPress<Row>(
 }
 
 /**
- * A columnar table for the admin workspace's data-dense screens. Put it in a Card.
+ * A columnar table for the admin workspace's data-dense screens, on the page or in a Card. Its words and rules begin and
+ * end with its place, in line with the title over it; only a row's light reaches a little past them.
  * Every column declares a width so the header and cells line up; mark the primary column `grow` so the table fills the
  * width of its card on a desktop, and give the others the least their words need (`minWidth`), down to which they give
  * way beside a side column or an open menu. Nothing is ever cut off at the side: on a phone (below `stackBelow`, 768 by
@@ -96,7 +98,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   };
   const isTooNarrow = !isWide || (room !== undefined && room < leastWidthOf(table.columns));
   return (
-    <View className={cn(className)} onLayout={measure} testID={testID}>
+    <View className={cn(tableReachStyles, className)} onLayout={measure} testID={testID}>
       {stackBelow !== false && isTooNarrow ? (
         <DataTableStacked {...table} />
       ) : (

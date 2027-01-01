@@ -23,6 +23,8 @@ export interface HotelPagePermissions {
   readonly canSave: boolean;
   /** It may open a hotel-assistance request (CP-07), which is a write too. */
   readonly canRequest: boolean;
+  /** A demo: what it asks goes to AMPM, who talks to them, and no hotel is asked. */
+  readonly isDemo?: boolean | undefined;
 }
 
 /** The hotel page's actions from `/me`; none while it loads or when it fails. */
@@ -32,7 +34,11 @@ export function useHotelPagePermissions(): HotelPagePermissions {
   const readOnly = me.data?.entitlements.readOnlyModules ?? [];
   const writes = (module: EntitlementModule) =>
     modules.includes(module) && !readOnly.includes(module);
-  return { canSave: writes("saved_hotels"), canRequest: writes("hotel_assistance") };
+  return {
+    canSave: writes("saved_hotels"),
+    canRequest: writes("hotel_assistance"),
+    isDemo: me.data?.principal.type === "demo",
+  };
 }
 
 /**
@@ -139,6 +145,8 @@ export interface AskAboutDatesButtonProps {
   readonly hotel: Pick<HotelView, "id">;
   /** "Ask about my dates", or the dates themselves where there is room. */
   readonly label: string;
+  /** Their enquiry to this hotel, when there is one: the button opens it, so nobody asks twice. */
+  readonly enquiryId?: string | null | undefined;
   /** `md` beside a second button, else 56 tall. */
   readonly size?: "md" | "lg" | undefined;
   readonly testID?: string | undefined;
@@ -148,11 +156,12 @@ export interface AskAboutDatesButtonProps {
 
 /**
  * The hotel page's one main action for an account that may ask: it opens an enquiry about this hotel
- * (CP-07), and AMPM's hotel team checks the dates.
+ * (CP-07), and AMPM's hotel team checks the dates. Once they have asked, it opens that enquiry.
  */
 export function AskAboutDatesButton({
   hotel,
   label,
+  enquiryId = null,
   size = "lg",
   className,
   testID = "hotel-ask",
@@ -161,11 +170,15 @@ export function AskAboutDatesButton({
   return (
     <Button
       size={size}
-      {...link(`/portal/requests/new?hotelId=${hotel.id}`)}
+      {...link(
+        enquiryId
+          ? { pathname: "/portal/requests/[id]", params: { id: enquiryId } }
+          : `/portal/requests/new?hotelId=${hotel.id}`,
+      )}
       className={className}
       testID={testID}
     >
-      {label}
+      {enquiryId ? "Open your enquiry" : label}
     </Button>
   );
 }

@@ -176,10 +176,20 @@ describe("Button", () => {
     },
   );
 
+  // "ASK FOR CHA…" in a side card on a tablet says nothing, and a button wider than its card runs off it.
+  it("keeps inside its place, where a long label takes a second line", async () => {
+    await renderWithProviders(
+      <Button testID="whatsapp">I agree, send me WhatsApp messages</Button>,
+    );
+    expect(screen.getByTestId("whatsapp").props.className).toContain("max-w-full");
+    const label = screen.getByText("I agree, send me WhatsApp messages");
+    expect(label.props.numberOfLines).toBe(2);
+  });
+
   it("gives its label the lines it needs once the phone's text is large", async () => {
     const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
     const { rerender } = await renderWithProviders(<Button>Ask about my dates</Button>);
-    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(1);
+    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(2);
     await act(() => Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } }));
     await rerender(<Button>Ask about my dates</Button>);
     expect(screen.getByText("Ask about my dates").props.numberOfLines).toBeUndefined();

@@ -27,7 +27,7 @@ export interface AccountScreenProps {
 
 const SIGN_IN: QueryErrorSignIn = {
   title: "Sign in to see your account",
-  description: "Development builds sign in with a seeded account.",
+  description: "Your details, your plan and your notices are here once you’re signed in.",
 };
 
 /** At a desk, the way to the notices: the portal's navigation has no page of its own for them. */

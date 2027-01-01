@@ -186,10 +186,10 @@ describe("the proposal tracking words", () => {
   });
 
   it("names a queue row by its client, else by what is planned", () => {
-    expect(enquiryClientTitle({ accountName: "Kapoor family", functionsSummary: "Mehndi" })).toBe(
+    expect(enquiryClientTitle({ accountName: "Kapoor family", functionsSummary: "Mehendi" })).toBe(
       "Kapoor family",
     );
-    expect(enquiryClientTitle({ accountName: null, functionsSummary: "Mehndi" })).toBe("Mehndi");
+    expect(enquiryClientTitle({ accountName: null, functionsSummary: "Mehendi" })).toBe("Mehendi");
     expect(enquiryClientTitle({ accountName: null, functionsSummary: null })).toBe("A client");
   });
 });

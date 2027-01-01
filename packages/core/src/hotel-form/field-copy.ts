@@ -12,7 +12,6 @@ export const COMMON_FIELDS_COPY = {
   depends: "Depends",
   clear: "Clear",
   choose: "Choose one",
-  remove: "Remove",
   removeNamed: (name: string) => `Remove ${name}`,
   removed: (name: string) => `${name} removed`,
   units: { sqft: "sq ft", sqm: "m²" },
@@ -171,5 +170,5 @@ export const FOOD_FIELDS_COPY = {
 
 export const FACT_SHEET_FIELDS_COPY = {
   factSheetAsOf: "When was your fact sheet last updated?",
-  factSheetAsOfHelp: "The month, such as 2026-09",
+  factSheetAsOfHelp: "The month, such as September 2026",
 } as const;

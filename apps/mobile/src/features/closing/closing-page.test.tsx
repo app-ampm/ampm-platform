@@ -61,12 +61,19 @@ describe("a wedding's final account (TW-84, D-426)", () => {
     await show(accountFixture({ unpaid: [{ ...BILL, rest: inr(50_000) }] }));
     const account = await inAccount();
     expect(account.getByLabelText("Invoiced: ₹40,00,000")).toBeOnTheScreen();
-    expect(account.getByLabelText("Still to come: ₹2,00,000")).toBeOnTheScreen();
+    // Of 42 lakh agreed only 40 are invoiced, so this is not all that is still to come.
+    expect(account.getByLabelText("Invoiced, not paid: ₹2,00,000")).toBeOnTheScreen();
     const own = within(account.getByTestId("account-costs"));
     expect(own.getByLabelText("What is left: ₹6,00,000, 15%")).toBeOnTheScreen();
     expect(own.getByLabelText("Still to pay: ₹50,000")).toBeOnTheScreen();
     expect(own.queryByText("Other costs")).toBeNull();
     expect(own.queryByText("Agreed")).toBeNull();
+  });
+
+  it("says what is still to come once all that was agreed is invoiced", async () => {
+    const { now } = accountFixture();
+    await show(accountFixture({ now: { ...now, agreed: now.billed } }));
+    expect((await inAccount()).getByLabelText("Still to come: ₹2,00,000")).toBeOnTheScreen();
   });
 
   it("is prepared by one person, who can't approve it too", async () => {

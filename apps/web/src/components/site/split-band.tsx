@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn, type PhotoFrame, type PhotoName } from "@ampm/ui/styles";
 
 import { Photo } from "./photo";
-import { bandGroundStyles, type BandGround } from "./site.styles";
+import { bandGroundStyles, siteHalfStyles, type BandGround } from "./site.styles";
 
 export interface SplitBandProps {
   readonly photo: PhotoName;
@@ -52,13 +52,16 @@ export function SplitBand(props: SplitBandProps) {
           height === "low" ? "lg:min-h-130" : "lg:min-h-160",
         )}
       />
-      <div
-        className={cn(
-          "flex flex-col justify-center gap-6 px-5 py-14 md:px-10 md:py-16 lg:w-1/2 lg:px-14 xl:gap-6.5 xl:px-18",
-          props.className,
-        )}
-      >
-        {props.children}
+      <div className="flex lg:w-1/2">
+        <div
+          className={cn(
+            siteHalfStyles(side === "left" ? "right" : "left"),
+            "flex flex-col justify-center gap-6 px-5 py-14 md:px-10 md:py-16 lg:px-14 xl:gap-6.5 xl:px-18",
+            props.className,
+          )}
+        >
+          {props.children}
+        </div>
       </div>
     </section>
   );

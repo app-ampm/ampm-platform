@@ -11,7 +11,8 @@ type AnswerButton = Pick<ButtonProps, "variant" | "size" | "className" | "access
   readonly short?: string;
 };
 
-const BESIDE = { variant: "secondary", className: "flex-auto" } as const;
+// As tall as the one beside it, where either takes a second line.
+const BESIDE = { variant: "secondary", className: "flex-auto self-stretch" } as const;
 const AT_FOOT = { variant: "secondary", size: "lg", className: "flex-auto px-3.5" } as const;
 
 /** The button that asks for changes. */

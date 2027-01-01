@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { cn } from "../../lib/cn";
 import { groupFocusRingInsideStyles, pressableRowStyles } from "../../lib/surface-styles";
 import { pagePress, type PressTarget } from "../link/page-press";
+import { TableRule } from "./table-rule";
 
 /** Screen readers hear the open row as selected natively, and as the current one on the web. */
 const SELECTED_ROW_A11Y = {
@@ -22,17 +23,15 @@ export interface DataTableRowFrameProps {
   readonly label: string | undefined;
   /**
    * A cell stands beside the press on the same line, so the press grows to be as tall as that cell. It grows
-   * from its own height (`grow`, never `flex-1`): a phone counts `flex-1` as none, and the words spill out.
+   * from its own height (`grow`, never `flex-1`): a phone counts `flex-1` as none, and the words spill out. The
+   * rule under both is the line's.
    */
   readonly isBesideCell?: boolean | undefined;
 }
 
-/** The rule under a row and, for the open one, its fill: the same under a cell that stands beside the press. */
-export const rowBandStyles = ({
-  last,
-  selected,
-}: Pick<DataTableRowFrameProps, "last" | "selected">): string =>
-  cn(!last && "border-b border-subtle", selected && "bg-surface-inset");
+/** The open row's fill: the same under a cell that stands beside the press. */
+export const rowBandStyles = ({ selected }: Pick<DataTableRowFrameProps, "selected">): string =>
+  cn(selected && "bg-surface-inset");
 
 /**
  * One row of a DataTable, as a table line or a phone's stacked block: the divider under it, and, for
@@ -54,7 +53,7 @@ export function DataTableRowFrame({
       className={cn(
         className,
         isBesideCell && "grow",
-        rowBandStyles({ last, selected }),
+        rowBandStyles({ selected }),
         press && groupFocusRingInsideStyles,
       )}
     >
@@ -65,6 +64,7 @@ export function DataTableRowFrame({
         />
       ) : null}
       {children}
+      {last || isBesideCell ? null : <TableRule />}
     </View>
   );
   if (!press) return body;

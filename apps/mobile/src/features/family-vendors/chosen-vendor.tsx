@@ -6,6 +6,7 @@ import { StatusMark } from "@/components/status-mark";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { familyVendorHref } from "../own-weddings/own-wedding.format";
+import { useIsOver } from "../own-weddings/use-is-over";
 import {
   noPriceLine,
   priceText,
@@ -31,6 +32,7 @@ export function ChosenVendor({ projectId, chosen }: ChosenVendorProps) {
   const link = usePageLink();
   const { option } = chosen;
   const price = priceOn(chosen);
+  const isOver = useIsOver(projectId);
   const isAsking = waitingPrice(chosen)?.approval.canDecide === true;
   return (
     <Card
@@ -51,7 +53,7 @@ export function ChosenVendor({ projectId, chosen }: ChosenVendorProps) {
           <Text className="text-md">{`${workLine(option)}. ${vendorPitch(option)}`}</Text>
         </View>
         <Text weight={price ? "semibold" : "normal"} tone={price ? "primary" : "body"}>
-          {price ? priceText(price) : noPriceLine(chosen)}
+          {price ? priceText(price) : noPriceLine(chosen, isOver)}
         </Text>
         <Button
           variant={isAsking ? "primary" : "secondary"}

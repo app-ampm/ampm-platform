@@ -268,7 +268,9 @@ describe("AMPM's own activation screen", () => {
   it("explains an incomplete link", async () => {
     mockActivation.current = activation({ kind: "password" });
     await renderWithProviders(<AmpmActivateScreen inviteToken={undefined} />);
-    expect(screen.getByText(/This invitation link is incomplete/)).toBeTruthy();
+    expect(screen.getByText(/This page opens from the link in your invitation/)).toBeTruthy();
+    // Nobody is left without a way on.
+    expect(screen.getByRole("button", { name: "Go to sign-in" })).toBeOnTheScreen();
   });
 });
 

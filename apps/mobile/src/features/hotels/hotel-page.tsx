@@ -54,6 +54,7 @@ export interface HotelPageProps {
 }
 
 const askLabel = (dates: HotelDates | null) => `Ask about ${dates?.short ?? "my dates"}`;
+const DEMO_LABEL = "Talk to AMPM about it";
 
 /** Beside "Compare" on a phone there is room for "19 to 21 Nov", and not for two months. */
 const PHONE_DATES = 12;
@@ -64,15 +65,16 @@ function phoneAskLabel(dates: HotelDates | null): string {
 }
 
 /** What it costs, and at a desk the way to ask beside it: a phone has that at the foot of its window. */
-function CostsCard({ hotel, permissions, dates }: HotelPageProps) {
-  const { canRequest, canSave } = permissions;
+function CostsCard({ hotel, permissions, dates, asked }: HotelPageProps) {
+  const { canRequest, canSave, isDemo } = permissions;
   const isDesk = useLayoutAt("lg");
   return (
     <HotelCosts rates={hotel.rates}>
       {isDesk && canRequest ? (
         <AskAboutDatesButton
           hotel={hotel}
-          label={askLabel(dates)}
+          label={isDemo ? DEMO_LABEL : askLabel(dates)}
+          enquiryId={asked?.enquiryId}
           className="self-stretch"
           testID="hotel-ask-costs"
         />
@@ -196,7 +198,7 @@ function HotelParts({
  * desk it closes the page.
  */
 export function HotelPage(props: HotelPageProps) {
-  const { hotel, permissions, guests, dates, banner } = props;
+  const { hotel, permissions, guests, dates, asked, banner } = props;
   const isDesk = useLayoutAt("lg");
   const parts = useHotelPartRefs();
   const [isShowingPictures, setShowingPictures] = useState(false);
@@ -207,7 +209,12 @@ export function HotelPage(props: HotelPageProps) {
       edges={isDesk ? "inset" : "bleed"}
       footer={
         !isDesk && canAct ? (
-          <HotelFooter hotel={hotel} permissions={permissions} askLabel={phoneAskLabel(dates)} />
+          <HotelFooter
+            hotel={hotel}
+            permissions={permissions}
+            askLabel={permissions.isDemo ? DEMO_LABEL : phoneAskLabel(dates)}
+            enquiryId={asked?.enquiryId}
+          />
         ) : undefined
       }
       testID="hotel"
@@ -224,6 +231,8 @@ export function HotelPage(props: HotelPageProps) {
           hotel={hotel}
           image={pagePictures(hotel).closing}
           dates={dates?.long ?? null}
+          asked={asked}
+          isDemo={permissions.isDemo}
         />
       ) : null}
       <HotelPicturesSheet

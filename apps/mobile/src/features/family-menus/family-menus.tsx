@@ -1,5 +1,6 @@
-import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
+import { Grid, Skeleton, Stack } from "@ampm/ui";
 
+import { NothingShared } from "@/features/own-weddings/nothing-shared";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
 
 import { FamilyMenuCard } from "./family-menu-card";
@@ -32,7 +33,9 @@ export function FamilyMenus({ projectId }: { readonly projectId: string }) {
   if (!items) return error ? <OwnWeddingError error={error} onRetry={refetch} /> : <MenusLoading />;
   if (items.length === 0)
     return (
-      <EmptyState
+      <NothingShared
+        projectId={projectId}
+        what="menus"
         icon="utensils"
         title="Your menus show here once we share the first"
         description="You read every dish of each function, say what to change, and say yes."

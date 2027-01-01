@@ -59,7 +59,8 @@ export const HOME_DESTINATION_COUNT = 4;
 
 export const HOME_COPY = {
   company: "The wedding intelligence company",
-  title: "Beyond Planning. Into Architecture.",
+  /** A sentence to a line, wherever a line has room for one. */
+  title: ["Beyond Planning.", "Into Architecture."],
   lead: "A wedding architecture, hotel consultancy and destination management company that brings strategy, property intelligence, hospitality and flawless execution together.",
   discover: "Discover AMPM",
   exploreConsultancy: "Explore hotel consultancy",

@@ -221,8 +221,9 @@ export function priceStory(price: ClientVendorProposal, now: Date): string {
   }
 }
 
-/** What stands where a price would, while none does. */
-export function noPriceLine({ option, versions }: Offer): string {
+/** What stands where a price would, while none does; once the wedding is over none is on its way. */
+export function noPriceLine({ option, versions }: Offer, isOver = false): string {
+  if (isOver) return "No price was shared here.";
   if (versions[0]?.standing === "changes_asked") return "We’re working on a new price for you.";
   if (option.standing === "open") return "We’ll ask you about the price once we have it.";
   return "We’ll come back to you with the price.";

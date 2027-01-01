@@ -128,7 +128,7 @@ export function DemoHome({ me, tabBar }: DemoHomeProps) {
         <DemoHotels />
         <HomeSavedHotels saved={saved} />
         <DemoLimits hasSample={sample !== undefined} />
-        <DemoTalk onAsk={setAsking} />
+        <DemoTalk onAsk={setAsking} isMain={sample === undefined} />
         <PushOfferCard />
       </View>
       <DemoContactSheet kind={asking} onClose={() => setAsking(null)} />

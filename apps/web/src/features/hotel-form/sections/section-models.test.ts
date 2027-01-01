@@ -305,12 +305,16 @@ describe("booking terms, food and beverage, the fact sheet", () => {
     ).toBeNull();
   });
 
-  it("takes the fact sheet's month as the browser's month field gives it", () => {
+  it("takes the fact sheet's month as the browser's month field gives it, or as it is typed", () => {
     const fields = { ...FACT_SHEET_MODEL.fieldsOf({}, keys()), factSheetAsOf: "2026-09" };
     expect(FACT_SHEET_MODEL.answersOf(fields, {}).answers.factSheetAsOf).toBe("2026-09");
-    const typed = FACT_SHEET_MODEL.answersOf({ ...fields, factSheetAsOf: "Sept 2026" }, {});
-    expect(typed.answers.factSheetAsOf).toBeUndefined();
-    expect(Object.values(typed.errors)).toEqual(["Give the month, such as 2026-09"]);
+    const typed = (factSheetAsOf: string) =>
+      FACT_SHEET_MODEL.answersOf({ ...fields, factSheetAsOf }, {});
+    expect(typed("Sept 2026").answers.factSheetAsOf).toBe("2026-09");
+    expect(typed("last year").answers.factSheetAsOf).toBeUndefined();
+    expect(Object.values(typed("last year").errors)).toEqual([
+      "Give the month, such as September 2026",
+    ]);
   });
 
   it("asks about a month that has not come yet, keeping the one saved", () => {

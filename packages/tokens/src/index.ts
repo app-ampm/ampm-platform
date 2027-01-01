@@ -18,6 +18,7 @@ export {
   fontSize,
   fontWeight,
   letterSpacing,
+  ownLine,
   webFontVariables,
   webScriptFallback,
 } from "./typography";
