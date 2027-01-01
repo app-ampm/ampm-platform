@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SiteFooter } from "./site-footer";
 import { INSTAGRAM_URL } from "./site-links";
@@ -42,7 +42,11 @@ describe("site footer (Main)", () => {
     expect(html).not.toMatch(/Instagram|tel:|wa\.me|Our Work|Insights/);
   });
 
-  it("closes with the copyright", () => {
-    expect(html).toContain("© 2026 AMPM Management");
+  it("closes with the copyright, in the year it is read", () => {
+    vi.useFakeTimers({ now: new Date("2030-12-31T19:00:00.000Z") });
+    // Already 2031 in India.
+    const words = renderToStaticMarkup(<SiteFooter />).replace(/<[^>]*>/g, "");
+    expect(words).toContain("© 2031 AMPM Management");
+    vi.useRealTimers();
   });
 });

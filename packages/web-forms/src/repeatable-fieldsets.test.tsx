@@ -44,7 +44,6 @@ function Rooms({ start, max = 3 }: { readonly start: readonly Row[]; readonly ma
       }}
       onRemove={(key) => setRows((all) => all.filter((row) => row.key !== key))}
       addLabel="Add a room category"
-      removeText="Remove"
       removeLabel={(legend) => `Remove ${legend}`}
       removedText={(legend) => `${legend} removed`}
       max={max}
@@ -77,7 +76,6 @@ describe("repeatable fieldsets, as the server sends them", () => {
       onAdd={noop}
       onRemove={noop}
       addLabel="Add a room category"
-      removeText="Remove"
       removeLabel={(legend) => `Remove ${legend}`}
       removedText={(legend) => `${legend} removed`}
       max={3}
@@ -108,7 +106,6 @@ describe("repeatable fieldsets, as the server sends them", () => {
         onAdd={noop}
         onRemove={noop}
         addLabel="Add a room category"
-        removeText="Remove"
         removeLabel={(legend) => `Remove ${legend}`}
         removedText={(legend) => `${legend} removed`}
         max={3}
@@ -124,8 +121,7 @@ describe("repeatable fieldsets, as the server sends them", () => {
   });
 
   it("names each Remove after its row, and keeps a polite region for what was removed", () => {
-    const [remove] = tagsWith(html, "button", 'aria-label="Remove Deluxe"');
-    expect(remove).toContain('type="button"');
+    expect(html).toMatch(/<button type="button"[^>]*><span[^>]*>Remove Deluxe<\/span>/);
     expect(html).toMatch(/<p role="status" aria-live="polite" class="sr-only"><\/p>/);
     expect(html).toContain(">Add a room category<");
   });
@@ -152,9 +148,9 @@ describe("repeatable fieldsets in use", () => {
     expect(byId(rowFieldsetId("rooms", "r1")).querySelector("legend")?.textContent).toBe(
       "Lake Suite",
     );
-    expect(
-      byId(rowFieldsetId("rooms", "r1")).querySelector("button")?.getAttribute("aria-label"),
-    ).toBe("Remove Lake Suite");
+    expect(byId(rowFieldsetId("rooms", "r1")).querySelector("button")?.textContent).toBe(
+      "Remove Lake Suite",
+    );
   });
 
   it("after Remove, moves focus to the row that took its place and says what went", async () => {

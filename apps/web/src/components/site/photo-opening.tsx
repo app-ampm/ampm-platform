@@ -21,8 +21,9 @@ export function OpeningPhoto({ photo, frame }: OpeningPhotoProps) {
         lazy={false}
         className="absolute inset-0"
       />
-      <PhotoFade name="phone" className="md:hidden" />
-      <PhotoFade name="page" side className="hidden md:block" />
+      {/* The words stand one under the other, and so reach higher, until there is room for them side by side. */}
+      <PhotoFade name="phone" className="lg:hidden" />
+      <PhotoFade name="opening" side className="hidden lg:block" />
     </>
   );
 }

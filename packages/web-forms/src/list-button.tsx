@@ -37,7 +37,7 @@ const LOOKS: Readonly<Record<ListButtonLook, { readonly pill: string; readonly t
  * Add and Remove on a list of repeatable rows (RepeatableFieldsets).
  *
  *   <ListButton look="add" text="Add another venue" onPress={add} />
- *   <ListButton look="remove" text="Remove" label="Remove Mango Lawn" onPress={remove} />
+ *   <ListButton look="remove" text="Remove Mango Lawn" onPress={remove} />
  */
 export function ListButton({ look, text, id, label, onPress }: ListButtonProps) {
   const styles = LOOKS[look];

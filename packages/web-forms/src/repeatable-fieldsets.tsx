@@ -25,9 +25,7 @@ export interface RepeatableFieldsetsProps<R extends RepeatableRow> {
   readonly onAdd: () => void;
   readonly onRemove: (key: string) => void;
   readonly addLabel: string;
-  /** Remove's words on every row ("Remove"). */
-  readonly removeText: string;
-  /** Remove's name for screen readers, from the row's legend ("Remove Deluxe"). */
+  /** Remove's words on a row, from its legend ("Remove Deluxe"): a bare "Remove" under a row's photos reads as theirs. */
   readonly removeLabel: (legend: string) => string;
   /** What a polite region says once a row is removed ("Deluxe removed"). */
   readonly removedText: (legend: string) => string;
@@ -156,7 +154,6 @@ function RowFieldset<R extends RepeatableRow>({
   row,
   look,
   children,
-  removeText,
   removeLabel,
   onRemove,
 }: {
@@ -164,7 +161,6 @@ function RowFieldset<R extends RepeatableRow>({
   readonly row: R;
   readonly look: "ruled" | "inset";
   readonly children: ReactNode;
-  readonly removeText: string;
   readonly removeLabel: string;
   readonly onRemove: () => void;
 }) {
@@ -180,9 +176,7 @@ function RowFieldset<R extends RepeatableRow>({
         className={cn("clear-both flex flex-col", look === "ruled" ? "gap-6 pt-5" : "gap-5 pt-4")}
       >
         {children}
-        {isReadOnly ? null : (
-          <ListButton look="remove" text={removeText} label={removeLabel} onPress={onRemove} />
-        )}
+        {isReadOnly ? null : <ListButton look="remove" text={removeLabel} onPress={onRemove} />}
       </div>
     </fieldset>
   );
@@ -261,7 +255,7 @@ function ListFooter<R extends RepeatableRow>({
  *
  *   <RepeatableFieldsets id="rooms" legend="Room categories" rows={rows} max={60}
  *     renderRow={(row) => <RoomFields row={row} />} onAdd={addRow} onRemove={removeRow}
- *     addLabel="Add a room category" removeText="Remove" removeLabel={(name) => `Remove ${name}`}
+ *     addLabel="Add a room category" removeLabel={(name) => `Remove ${name}`}
  *     removedText={(name) => `${name} removed`} capText="That is the most this form takes." />
  */
 export function RepeatableFieldsets<R extends RepeatableRow>(props: RepeatableFieldsetsProps<R>) {
@@ -284,7 +278,6 @@ export function RepeatableFieldsets<R extends RepeatableRow>(props: RepeatableFi
               listId={id}
               row={row}
               look={look}
-              removeText={props.removeText}
               removeLabel={props.removeLabel(row.legend)}
               onRemove={() => remove(row, index)}
             >

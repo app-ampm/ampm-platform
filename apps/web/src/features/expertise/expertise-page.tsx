@@ -8,6 +8,7 @@ import {
   PhotoBand,
   PhotoOpening,
   SectionHeading,
+  siteHalfStyles,
 } from "@/components/site";
 
 import { EXPERTISE_COPY as COPY, SERVICES, SERVICE_IDS, type Service } from "./expertise-content";
@@ -73,10 +74,11 @@ interface HalfProps {
   readonly service: Service;
   readonly photo: PhotoName;
   readonly frame: PhotoFrame;
+  readonly side: "left" | "right";
 }
 
 /** Half a page for a service: its photograph, and the words under it. */
-function Half({ service, photo, frame }: HalfProps) {
+function Half({ service, photo, frame, side }: HalfProps) {
   return (
     <section
       id={SERVICE_IDS[service.key]}
@@ -89,7 +91,12 @@ function Half({ service, photo, frame }: HalfProps) {
         sizes="(min-width: 1024px) 50vw, 100vw"
         className="h-72 md:h-112"
       />
-      <div className="flex flex-col gap-5 px-5 pb-14 pt-9 md:px-10 md:pb-16 md:pt-11 xl:px-18">
+      <div
+        className={cn(
+          siteHalfStyles(side),
+          "flex flex-col gap-5 px-5 pb-14 pt-9 md:px-10 md:pb-16 md:pt-11 xl:px-18",
+        )}
+      >
         <SectionHeading id={headingIdOf(service)} className="text-4xl md:text-5xl xl:text-5.5xl">
           {service.name}
         </SectionHeading>
@@ -135,8 +142,18 @@ export function ExpertisePage() {
       <ArchitectureSection />
       <DestinationSection />
       <div className="flex flex-col lg:flex-row">
-        <Half service={SERVICES.hospitality} photo="pavilion2" frame={{ left: 30, top: 50 }} />
-        <Half service={SERVICES.consultancy} photo="book" frame={{ left: 60, top: 50 }} />
+        <Half
+          service={SERVICES.hospitality}
+          photo="pavilion2"
+          frame={{ left: 30, top: 50 }}
+          side="left"
+        />
+        <Half
+          service={SERVICES.consultancy}
+          photo="book"
+          frame={{ left: 60, top: 50 }}
+          side="right"
+        />
       </div>
       <VendorsSection />
       <ClosingBand

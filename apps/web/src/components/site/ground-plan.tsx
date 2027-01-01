@@ -146,7 +146,7 @@ const ROOM_WORDS = {
   court: { x: 404, y: 200, ink: "fill-primary" },
   terrace: { x: 404, y: 98, ink: "fill-primary" },
   hall: { x: 674, y: 212, ink: "fill-primary" },
-  lawn: { x: 580, y: 480, ink: "fill-brand-ink" },
+  lawn: { x: 580, y: 480, ink: "on-gold fill-primary" },
 } as const;
 
 function RoomWords({ rooms }: { readonly rooms: NonNullable<GroundPlanProps["rooms"]> }) {
@@ -192,15 +192,17 @@ export function GroundPlan({ label, rooms, className }: GroundPlanProps) {
       className={cn("h-auto w-full", className)}
     >
       <g stroke="none">
-        <rect
-          x={300}
-          y={430}
-          width={560}
-          height={104}
-          // The lawn: gold where a function stands on it, a light tint of it where none does.
-          className="fill-brand"
-          fillOpacity={rooms ? 1 : 0.4}
-        />
+        {/* The lawn: gold on any ground, as its own scope's surface, and a light tint of it where no function stands on it. */}
+        <g className="on-gold">
+          <rect
+            x={300}
+            y={430}
+            width={560}
+            height={104}
+            className="fill-surface"
+            fillOpacity={rooms ? 1 : 0.4}
+          />
+        </g>
         <rect x={510} y={94} width={328} height={240} className="fill-surface-elevated" />
         <rect x={306} y={166} width={196} height={176} className="fill-surface-elevated" />
         {rooms ? (

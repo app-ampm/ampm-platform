@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { cn, textStyles } from "@ampm/ui/styles";
 
 import {
@@ -29,8 +31,14 @@ export function Hero() {
           <p className={textStyles({ variant: "caption", weight: "semibold" })}>
             {HOME_COPY.company}
           </p>
-          <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-4xl">
-            {HOME_COPY.title}
+          {/* Smaller than another page's title on a phone, so that each sentence keeps to its line. */}
+          <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-4xl text-5xl">
+            {HOME_COPY.title.map((sentence, index) => (
+              <Fragment key={sentence}>
+                {index > 0 ? " " : null}
+                <span className="inline-block">{sentence}</span>
+              </Fragment>
+            ))}
           </SectionHeading>
         </div>
       }

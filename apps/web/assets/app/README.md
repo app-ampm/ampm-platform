@@ -9,12 +9,13 @@ of at most 300 KB under the same name, and nothing else changes. Never take one 
 photographs are in it, run `node packages/ui/scripts/check-pictures.mjs --record`, so that the check on what goes live
 names the new picture as a sample too. Where they are kept and how they go live: `packages/ui/assets/photos/README.md`.
 
-| File            | The page                                | Window       |
-| --------------- | --------------------------------------- | ------------ |
-| `hotels.jpg`    | Hotels, the search                      | 1440 x 900   |
-| `home.jpg`      | Home, on a phone                        | 390 x 844    |
-| `functions.jpg` | Wedding, Functions                      | 1440 x 1000  |
-| `compare.jpg`   | Hotels, two side by side                | 1440 x 1000  |
-| `design.jpg`    | Wedding, one design to approve, a phone | 390 x 844    |
-| `reply.jpg`     | A guest's reply page, on a phone        | 390 x 844    |
-| `budget.jpg`    | Wedding, Budget: the rooms only         | as it is cut |
+| File                                                           | The page                                | Window       |
+| -------------------------------------------------------------- | --------------------------------------- | ------------ |
+| `hotels.jpg`                                                   | Hotels, the search                      | 1440 x 900   |
+| `home.jpg`                                                     | Home, on a phone                        | 390 x 844    |
+| `functions.jpg`                                                | Wedding, Functions                      | 1440 x 1000  |
+| `compare.jpg`                                                  | Hotels, two side by side                | 1440 x 1000  |
+| `functions-phone.jpg`, `compare-phone.jpg`, `budget-phone.jpg` | The same three pages, for a phone       | 390 x 844    |
+| `design.jpg`                                                   | Wedding, one design to approve, a phone | 390 x 844    |
+| `reply.jpg`                                                    | A guest's reply page, on a phone        | 390 x 844    |
+| `budget.jpg`                                                   | Wedding, Budget: the rooms only         | as it is cut |

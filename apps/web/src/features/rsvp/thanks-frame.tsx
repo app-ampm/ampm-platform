@@ -37,7 +37,7 @@ export function ThanksFrame({ picture, headingId, title, lead, children }: Thank
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink lg:size-14">
             <SiteIcon name="check" className="size-6" />
           </span>
-          <div className="flex min-w-0 flex-col gap-2.5 lg:gap-5">
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <StepHeading id={headingId} title={title} className="text-5.5xl lg:text-7xl" />
             <p className={cn(textStyles({ tone: "body" }), "text-md lg:text-xl")}>{lead}</p>
           </div>

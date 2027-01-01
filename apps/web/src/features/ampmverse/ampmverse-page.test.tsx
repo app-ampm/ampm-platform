@@ -22,6 +22,13 @@ describe("AMPMverse page", () => {
     expect(pictures.length).toBeGreaterThanOrEqual(6);
   });
 
+  it("shows a phone each page as a phone has it, and a desk's page to wider windows alone", () => {
+    for (const words of ["functions of a sample wedding", "hotels compared", "sample budget"])
+      expect(html).toMatch(new RegExp(`alt="[^"]*${words} on a phone`));
+    expect(html.match(/<img[^>]*class="[^"]*hidden md:block/g)).toHaveLength(3);
+    expect(html.match(/mx-auto w-8\/12 md:hidden/g)).toHaveLength(3);
+  });
+
   it("promises nothing the product leaves to each family: how many yeses it takes", () => {
     expect(html).not.toMatch(/one yes/i);
   });

@@ -36,7 +36,7 @@ export function StatusPage({ title, body, actions }: StatusPageProps) {
       }
     >
       <p className={cn(textStyles({ tone: "body" }), "text-lg lg:text-lg")}>{body}</p>
-      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap">{actions}</div>
+      <div className="flex flex-wrap items-start gap-3">{actions}</div>
     </PhotoOpening>
   );
 }

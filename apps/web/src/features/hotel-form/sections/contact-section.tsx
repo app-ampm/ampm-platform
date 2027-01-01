@@ -140,7 +140,6 @@ export function ContactSection({ editor, person, mobile, max }: ContactSectionPr
       onAdd={add}
       onRemove={remove}
       addLabel={COPY.add}
-      removeText={COMMON.remove}
       removeLabel={COMMON.removeNamed}
       removedText={COMMON.removed}
       max={max}

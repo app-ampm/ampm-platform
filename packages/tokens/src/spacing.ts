@@ -70,7 +70,8 @@ export const spacing = {
  * the list column beside a detail (432px: `w-list`), a form beside a picture (480px: `max-w-form`), the panel over the
  * sign-in's picture (540px: `w-panel`), the website's opening photograph (820px: `min-h-hero`) and the desktop
  * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
- * portal's top navigation on wider windows.
+ * portal's top navigation on wider windows; `max-w-half` and `max-w-two-thirds` are parts of it (720px, 960px), for
+ * the words of a part that runs to the window's edge.
  */
 export const sizes = {
   touch: "2.75rem",
@@ -81,6 +82,8 @@ export const sizes = {
   panel: "33.75rem",
   hero: "51.25rem",
   frame: "90rem",
+  half: "45rem",
+  "two-thirds": "60rem",
 } as const;
 
 /** `flex-picture`: a picture's share of the width beside a form (`flex-1`), 760 to its 680 at 1440. */
