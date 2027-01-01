@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { hotelInfoRequestCreateRequest } from "@ampm/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Prisma } from "../../generated/prisma/client.js";
 import { staffPrincipal } from "../../policy/testing/staff-principal.js";
@@ -23,6 +23,14 @@ import {
 const HT = staffPrincipal(["HT"]);
 const SA = staffPrincipal(["SA"]);
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A reference carries its year, so the clock stands still: these broke at the turn of 2027.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-15T10:00:00.000Z"), toFake: ["Date"] });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const existing = (extra: Record<string, unknown> = {}) =>
   hotelInfoRequestCreateRequest.parse({ target: "existing", hotelId: HOTEL_ID, ...extra });
