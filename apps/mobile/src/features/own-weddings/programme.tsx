@@ -4,7 +4,8 @@ import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
 import { OwnWeddingError } from "./own-wedding-error";
 import { ProgrammeCard } from "./programme-card";
 
-const COLUMNS = { base: 1, md: 1, xl: 2 } as const;
+// Each card holds a photograph beside its words: three abreast on a tablet broke the functions' names.
+const COLUMNS = { base: 1, md: 1, lg: 2 } as const;
 
 function ProgrammeLoading() {
   return (

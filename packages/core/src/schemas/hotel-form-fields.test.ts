@@ -114,11 +114,22 @@ describe("hotelFormMapsUrl and hotelFormWebsite", () => {
 });
 
 describe("hotelFormMonth", () => {
-  it("takes a month as YYYY-MM, from 2000 to 2099", () => {
-    expect(hotelFormMonth.parse("2026-09")).toBe("2026-09");
-    for (const typed of ["2026-13", "2026-9", "1999-12", "2100-01", "September 2026"]) {
-      expect(messageOf(hotelFormMonth, typed), typed).toBe("Give the month, such as 2026-09");
-    }
+  it("takes a month as a browser gives it or as people write one, and keeps it as YYYY-MM", () => {
+    for (const typed of [
+      "2026-09",
+      "September 2026",
+      "sept 2026",
+      "Sep. 2026",
+      "9/2026",
+      "09-2026",
+    ])
+      expect(hotelFormMonth.parse(typed), typed).toBe("2026-09");
+  });
+
+  it("refuses what is no month from 2000 to 2099, in words a hotel can act on", () => {
+    const wrong = "Give the month, such as September 2026";
+    for (const typed of ["2026-13", "1999-12", "2100-01", "13/2026", "Smarch 2026", "2026", "May"])
+      expect(messageOf(hotelFormMonth, typed), typed).toBe(wrong);
   });
 });
 

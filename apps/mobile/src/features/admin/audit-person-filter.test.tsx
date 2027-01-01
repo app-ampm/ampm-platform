@@ -57,7 +57,7 @@ describe("AuditLogScreen by person", () => {
   it("follows a client from one line of the history to everything they did", async () => {
     const urls: string[] = [];
     await renderWithApi(<AuditLogScreen />, historyFetch(urls));
-    await fireEvent.press(await screen.findByLabelText(/^Someone signed in: changed/));
+    await fireEvent.press(await screen.findByLabelText(/^Someone with an account: changed/));
     await fireEvent.press(await screen.findByText("See everything they did"));
     await waitFor(() => expect(askedFor(urls, CLIENT_ID)).toBe(true));
     expect(await screen.findByText("The person you picked")).toBeOnTheScreen();

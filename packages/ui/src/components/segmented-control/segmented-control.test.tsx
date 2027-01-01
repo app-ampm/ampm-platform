@@ -132,6 +132,20 @@ describe("SegmentedControl", () => {
     expect(screen.queryByTestId("tabs-indicator")).toBeNull();
   });
 
+  // On an iPad the calendar's Month and Week took all the room of its heading, and ran over the title and off the page.
+  it.each([true, false])("fills its place only where it was told to (%s)", async (fullWidth) => {
+    await renderWithProviders(
+      <Harness
+        accessibilityLabel="Hotel sections"
+        options={HOTEL_TABS}
+        initial="rooms"
+        fullWidth={fullWidth}
+      />,
+    );
+    const row = classes(screen.getByTestId("tabs-rooms").parent?.props.className);
+    expect(row.includes("grow")).toBe(fullWidth);
+  });
+
   it("hands the fill to the sliding pill once the segments are measured", async () => {
     await renderWithProviders(
       <Harness accessibilityLabel="Hotel sections" options={HOTEL_TABS} initial="rooms" />,

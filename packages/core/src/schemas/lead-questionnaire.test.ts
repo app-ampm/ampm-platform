@@ -17,7 +17,7 @@ const answered = {
       label: "What kind of wedding are they planning?",
       answer: "Destination",
     },
-    { key: "functions", label: "Which functions are planned?", answer: ["Mehndi", "Sangeet"] },
+    { key: "functions", label: "Which functions are planned?", answer: ["Mehendi", "Sangeet"] },
     { key: "guests_staying", label: "How many guests need rooms?", answer: 120 },
     { key: "notes", label: "Anything else to remember?", answer: null },
   ],

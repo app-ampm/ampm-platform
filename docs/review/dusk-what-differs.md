@@ -15,8 +15,11 @@ To have one of these built, name the line. Those marked **needs the server** are
 - Comparing hotels has six lines fewer. **Needs the server.** "Holds all 260 guests" stands in place of "Best fit for you", and a search is in the order of names.
 - Enquiry: no deposit or balance, no amounts to pay, no page to read a contract on, no "to the hotel", no reply time. Asking for changes stays a pop-up.
 - The wedding: functions by day in place of a drawn floor plan of real venues. Guests "so far" are shown as AMPM's estimate. No Jain count, no message text in the list, no time on each message.
+- A line of the budget has no "What's in it": AMPM keeps one amount for each line, not its parts. **Needs the server.**
+- Notifications has no switches beside the list: they have a page of their own ("Tell me about"), by kind and by the way each is sent.
 - Payments: no Copy buttons, and no promise that bank details never change.
-- The menu keeps Requests and Messages beside Wedding.
+- The menu keeps Requests and Messages beside Wedding. It stays where it is while the page moves under it, so a photograph begins under it, where the boards run the photograph behind it.
+- On a phone the couple's names stand at 42, where the board has 50: two long names would not fit beside the days to go.
 
 ## The team (steps 7 to 13)
 
@@ -26,6 +29,7 @@ To have one of these built, name the line. Those marked **needs the server** are
 - **A wedding:** its pages stay in the list at the left, not as tabs. One "Remind them" for the whole wedding, as the server sends one reminder a day.
 - **Guests:** no "Opened, no answer", no table of households on the send page. More than four functions are said in words.
 - **Rooms and travel:** "Back at 14:45" on each trip in place of a timeline by hours. No "Welcome bag given" or "ID seen".
+- **Tasks:** the run of show is a page of its own in the wedding, not the right half of Tasks.
 - **Money:** what was paid in each category is not kept, so the plan shows what is approved only. No In and Out totals on the ledger. **Needs the server.**
 - **Vendors:** no "See it as the family" on an option, no 30-day rule on signing.
 - **The wedding days:** no kitchen plates, no "32 here, 8 to come". "Report an incident" stands under the open ones.

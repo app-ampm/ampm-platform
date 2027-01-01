@@ -49,7 +49,8 @@ const FACTS: readonly Column[] = [
   {
     key: "months",
     header: "Best months",
-    width: 110,
+    width: 165,
+    minWidth: 110,
     render: ({ bestSeason }) => cell(bestSeason?.trim() || "—"),
   },
 ];

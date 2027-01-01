@@ -32,9 +32,13 @@ const isBehind = ({ status }: CueRowProps["cue"]): boolean =>
 const lookOf = ({ status = "pending", endedAt = null }: CueRowProps["cue"]) =>
   cueLook({ status, endedAt });
 
-/** Who calls it: the reader first, and the vendor it stands for. */
+/** Who calls it, or called it: the reader first, and the vendor it stands for. */
 const whoWords = ({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">): string =>
-  isTheirs ? ["You call it", cue.vendor?.name].filter(Boolean).join(", ") : whoseCue(cue);
+  isTheirs
+    ? [cue.status === "done" ? "You called it" : "You call it", cue.vendor?.name]
+        .filter(Boolean)
+        .join(", ")
+    : whoseCue(cue);
 
 const Small = ({ children }: { readonly children: string | null }) =>
   children ? (
@@ -46,10 +50,12 @@ const Small = ({ children }: { readonly children: string | null }) =>
 function Who({ cue, isTheirs }: Pick<CueRowProps, "cue" | "isTheirs">) {
   const said = whoWords({ cue, isTheirs });
   if (!said) return null;
+  // Gold is for what still waits for them.
+  const isWaiting = isTheirs && !isBehind(cue);
   return (
     <Text
-      weight={isTheirs ? "semibold" : undefined}
-      tone={isTheirs ? "accent" : undefined}
+      weight={isWaiting ? "semibold" : undefined}
+      tone={isWaiting ? "accent" : undefined}
       className="text-sm md:text-right"
     >
       {said}

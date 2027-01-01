@@ -9,21 +9,33 @@ import { leastWidthOf } from "./column-width";
 import { rowPress, type DataTableColumn, type DataTableProps } from "./data-table";
 import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
 import { linesWidth } from "./lines-width";
+import { TableRule, tableSideStyles } from "./table-rule";
 
-/** What stands between a cell's words and the cells beside it. */
-const sidesOf = ({ isClose }: { readonly isClose?: boolean | undefined }): string =>
-  isClose ? "px-2" : "px-3 lg:px-3.5";
+/**
+ * What stands between each cell's words and the cells beside it. The first and the last keep the whole of it on their
+ * outer side, where a row's light reaches past the words.
+ */
+const sidesOf = (columns: readonly Pick<DataTableColumn<never>, "isClose">[]): readonly string[] =>
+  columns.map(({ isClose }, index) =>
+    cn(
+      tableSideStyles,
+      isClose && index > 0 && "pl-2 lg:pl-2",
+      isClose && index < columns.length - 1 && "pr-2 lg:pr-2",
+    ),
+  );
 
 interface LineProps<Row> {
   readonly columns: readonly DataTableColumn<Row>[];
   /** Each column's width, in the columns' order: a layout number, so a style and not a class. */
   readonly layouts: readonly ViewStyle[];
+  /** Each column's room at its sides, in the columns' order. */
+  readonly sides: readonly string[];
 }
 
 // The header is a line of muted labels over the first rule, with no fill of its own.
-function HeaderRow<Row>({ columns, layouts }: LineProps<Row>) {
+function HeaderRow<Row>({ columns, layouts, sides }: LineProps<Row>) {
   return (
-    <View className="w-full flex-row border-b border-subtle">
+    <View className="w-full flex-row">
       {columns.map((column, index) => (
         <View
           key={column.key}
@@ -31,13 +43,14 @@ function HeaderRow<Row>({ columns, layouts }: LineProps<Row>) {
           className={cn(
             // A name of two words may take two lines: the others stand on the rule beside it.
             "justify-end pb-3 pt-1",
-            sidesOf(column),
+            sides[index],
             column.align === "end" && "items-end",
           )}
         >
           <ColumnHeading header={column.header} internal={column.internal} />
         </View>
       ))}
+      <TableRule />
     </View>
   );
 }
@@ -51,14 +64,14 @@ interface DataRowProps<Row> extends LineProps<Row> {
 }
 
 /** One row's cells, each as wide as its column's name over them. */
-function RowCells<Row>({ row, columns, layouts }: LineProps<Row> & { readonly row: Row }) {
+function RowCells<Row>({ row, columns, layouts, sides }: LineProps<Row> & { readonly row: Row }) {
   return columns.map((column, index) => (
     <View
       key={column.key}
       style={layouts[index]}
       className={cn(
         "min-h-13 justify-center py-3",
-        sidesOf(column),
+        sides[index],
         column.align === "end" && "items-end",
       )}
     >
@@ -67,12 +80,12 @@ function RowCells<Row>({ row, columns, layouts }: LineProps<Row> & { readonly ro
   ));
 }
 
-function DataRow<Row>({ row, columns, layouts, ...frame }: DataRowProps<Row>) {
+function DataRow<Row>({ row, columns, layouts, sides, ...frame }: DataRowProps<Row>) {
   const last = columns.at(-1);
   if (!last?.holdsControl?.(row)) {
     return (
       <DataTableRowFrame className="w-full flex-row" {...frame}>
-        <RowCells row={row} columns={columns} layouts={layouts} />
+        <RowCells row={row} columns={columns} layouts={layouts} sides={sides} />
       </DataTableRowFrame>
     );
   }
@@ -80,12 +93,13 @@ function DataRow<Row>({ row, columns, layouts, ...frame }: DataRowProps<Row>) {
     <View className="w-full flex-row">
       <View className="flex-1">
         <DataTableRowFrame className="w-full flex-row" isBesideCell {...frame}>
-          <RowCells row={row} columns={columns.slice(0, -1)} layouts={layouts} />
+          <RowCells row={row} columns={columns.slice(0, -1)} layouts={layouts} sides={sides} />
         </DataTableRowFrame>
       </View>
       <View className={cn("justify-center", rowBandStyles(frame))}>
-        <RowCells row={row} columns={[last]} layouts={layouts.slice(-1)} />
+        <RowCells row={row} columns={[last]} layouts={layouts.slice(-1)} sides={sides.slice(-1)} />
       </View>
+      {frame.last ? null : <TableRule />}
     </View>
   );
 }
@@ -107,6 +121,7 @@ export function DataTableColumns<Row>({ room, ...props }: DataTableColumnsProps<
   const least = leastWidthOf(columns);
   // Where the columns need more than their place, they scroll and stand at their least.
   const layouts = cellLayouts(columns, room === undefined ? undefined : Math.max(room, least));
+  const sides = sidesOf(columns);
   return (
     <ScrollView
       horizontal
@@ -115,7 +130,7 @@ export function DataTableColumns<Row>({ room, ...props }: DataTableColumnsProps<
       testID="data-table-columns"
     >
       <View className="min-w-full web:w-full" style={linesWidth(least, room)}>
-        <HeaderRow columns={columns} layouts={layouts} />
+        <HeaderRow columns={columns} layouts={layouts} sides={sides} />
         <LongRows
           rows={rows}
           keyExtractor={keyExtractor}
@@ -124,6 +139,7 @@ export function DataTableColumns<Row>({ room, ...props }: DataTableColumnsProps<
               row={row}
               columns={columns}
               layouts={layouts}
+              sides={sides}
               press={rowPress(row, props)}
               label={props.rowAccessibilityLabel?.(row)}
               last={index === rows.length - 1}

@@ -308,7 +308,7 @@ async function upsertFreshEnquiry(prisma: PrismaClient, clientUserId: string): P
       datesFlexible: true,
       guestEstimate: 120,
       roomsRequired: 40,
-      functionsSummary: "Mehndi and wedding ceremony",
+      functionsSummary: "Mehendi and wedding ceremony",
       contactPreference: "WhatsApp",
       notesClient: "Exploring a second venue in Jaipur as a backup.",
       submittedAt: day(-2),

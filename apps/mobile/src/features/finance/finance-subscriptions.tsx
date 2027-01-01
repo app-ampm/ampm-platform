@@ -51,7 +51,6 @@ function ReportTable({ tab, report, selectedId, onSelect, linkTo }: BodyProps) {
   return (
     <Stack gap={4}>
       <DataTable
-        className="md:-mx-3"
         columns={financeColumns(tab, { now: new Date(), isDesktop })}
         rows={report.items}
         keyExtractor={(row) => row.subscriptionId}

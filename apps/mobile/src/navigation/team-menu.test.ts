@@ -101,6 +101,16 @@ describe("the list of pages, from 1280", () => {
   });
 });
 
+describe("a page of a place their roles leave out", () => {
+  it("stands in the place they came to it from, so the menu still says where they are", () => {
+    const sales = withTeamLook({ roles: ["SM"] });
+    expect(staffPlacesFor(sales).map(({ key }) => key)).not.toContain("hotels");
+    const menu = at(sales, "/leads/saved-hotels", WINDOWS.laptop);
+    expect(menu.place?.label).toBe("Clients");
+    expect(at(ADMIN, "/leads/saved-hotels", WINDOWS.laptop).place?.label).toBe("Hotels");
+  });
+});
+
 describe("the row of pages, narrower", () => {
   it.each(["tablet", "laptop", "wideLaptop", "phone"] as const)("is over a page, %s", (name) => {
     const menu = at(ADMIN, "/hotels-admin/destinations", WINDOWS[name]);

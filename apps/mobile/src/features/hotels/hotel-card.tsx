@@ -5,7 +5,7 @@ import type { HotelView } from "@ampm/core";
 import { Card, Text, type PageLink } from "@ampm/ui";
 
 import { HotelPhoto } from "./hotel-photo";
-import { HotelPrice, HotelRateDay } from "./hotel-price";
+import { HotelRate } from "./hotel-price";
 import { destinationLabel } from "./hotels.format";
 import { cardSpoken, hotelFacts, tooSmall } from "./search.format";
 
@@ -28,7 +28,8 @@ function HotelWords({ hotel, guests }: Pick<HotelCardProps, "hotel"> & { guests:
           {destinationLabel(hotel.destination)}
         </Text>
       </View>
-      <View className="grow">
+      {/* On the rule, so that a longer name beside it does not put the row out of line. */}
+      <View className="grow justify-end">
         <Text variant="bodySmall" className="lg:text-sm">
           {hotelFacts(hotel)}
         </Text>
@@ -38,9 +39,8 @@ function HotelWords({ hotel, guests }: Pick<HotelCardProps, "hotel"> & { guests:
           </Text>
         ) : null}
       </View>
-      <View className="flex-row flex-wrap items-end justify-between gap-x-3 gap-y-1 border-t border-subtle pt-4">
-        <HotelPrice range={hotel.summary.priceRange} />
-        <HotelRateDay summary={hotel.summary} />
+      <View className="border-t border-subtle pt-4">
+        <HotelRate summary={hotel.summary} />
       </View>
     </View>
   );

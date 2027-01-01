@@ -101,8 +101,8 @@ export const navRailToggleStyles = [
   focusRingStyles,
 ].join(" ");
 
-/** Where a count rides on a folded area: the pill's top-right corner, as on a phone's tab. */
-export const navRailCollapsedBadgeStyles = "absolute -top-1 right-0.5";
+/** Where a count rides on a folded area: over the icon's top-right corner, as on a phone's tab. It grows away from it. */
+export const navRailCollapsedBadgeStyles = "absolute -top-1 left-8";
 
 /**
  * Where the list hides areas or pages: a strip at that end with an arrow, in the rail's own colour so

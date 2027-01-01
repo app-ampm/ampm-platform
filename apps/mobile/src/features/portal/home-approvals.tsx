@@ -69,19 +69,20 @@ function ApprovalTile({ approval, page }: ApprovalProps) {
       testID={`home-approval-${approval.id}`}
     >
       <RecordPicture record={approval} isSmall className="h-48 w-full" />
-      <View className="grow flex-row items-center justify-between gap-3 px-5 pb-5 pt-4.5">
+      {/* The names begin on one line across the row, and the days end on one, however long a name is. */}
+      <View className="grow flex-row items-stretch justify-between gap-3 px-5 pb-5 pt-4.5">
         <View className="min-w-0 flex-1 gap-0.5">
           <Text variant="heading" accessibilityRole="none" className="text-2xl">
             {approval.title}
           </Text>
-          <Text tone="muted" className="text-sm">
+          <Text tone="muted" className="grow text-sm">
             {versionLine(approval)}
           </Text>
           <Text weight="semibold" tone="accent" className="text-sm">
             {dueLabel(approval.answerBy, new Date())}
           </Text>
         </View>
-        {page ? <Icon name="arrow-right" size="sm" tone="accent" /> : null}
+        {page ? <Icon name="arrow-right" size="sm" tone="accent" className="self-end" /> : null}
       </View>
     </Card>
   );

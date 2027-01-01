@@ -122,6 +122,26 @@ function VendorsSection() {
   );
 }
 
+/** Looking after the guests and the advice, half the page each at a desk. */
+function TwoServices() {
+  return (
+    <div className="flex flex-col lg:flex-row">
+      <Half
+        service={SERVICES.hospitality}
+        photo="pavilion2"
+        frame={{ left: 30, top: 50 }}
+        side="left"
+      />
+      <Half
+        service={SERVICES.consultancy}
+        photo="book"
+        frame={{ left: 60, top: 50 }}
+        side="right"
+      />
+    </div>
+  );
+}
+
 /** PUB-03, what AMPM does (AsExpertise): five services, each with its part of the page, and the way to ask about one. */
 export function ExpertisePage() {
   return (
@@ -141,20 +161,7 @@ export function ExpertisePage() {
       <ServicesNav />
       <ArchitectureSection />
       <DestinationSection />
-      <div className="flex flex-col lg:flex-row">
-        <Half
-          service={SERVICES.hospitality}
-          photo="pavilion2"
-          frame={{ left: 30, top: 50 }}
-          side="left"
-        />
-        <Half
-          service={SERVICES.consultancy}
-          photo="book"
-          frame={{ left: 60, top: 50 }}
-          side="right"
-        />
-      </div>
+      <TwoServices />
       <VendorsSection />
       <ClosingBand
         headingId={EXPERTISE_CTA_HEADING_ID}

@@ -4,7 +4,7 @@ import { announcementText, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import type { PageHref } from "../link/page-press";
-import { Button, type ButtonVariant } from "../button";
+import { Button } from "../button";
 import { Card, type CardTone } from "../card";
 import { Icon, type IconName, type IconTone } from "../icon";
 import { Row } from "../layout";
@@ -54,19 +54,16 @@ function announceProps(announce: boolean): AnnounceProps {
     : { accessibilityRole: "alert" };
 }
 
-/** What the state's own main button is: a panel's own on the page, an outline inside another card. */
-const plainVariant = (tone: StateViewProps["tone"]): ButtonVariant =>
-  tone === "flat" ? "secondary" : "night";
+type StateActionsProps = Pick<StateViewProps, "action" | "secondaryAction">;
 
-type StateActionsProps = Pick<StateViewProps, "action" | "secondaryAction" | "tone">;
-
-function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
+function StateActions({ action, secondaryAction }: StateActionsProps) {
   if (!action && !secondaryAction) return null;
   return (
     <Row gap={2.5} wrap className="mt-1">
       {action ? (
         <Button
-          variant={action.variant === "primary" ? "primary" : plainVariant(tone)}
+          // Outlined: a panel's own button has the panel's own colour, and could not be seen on it.
+          variant={action.variant === "primary" ? "primary" : "secondary"}
           onPress={action.onPress}
           href={action.href}
           loading={action.loading ?? false}
@@ -125,7 +122,7 @@ export function StateView({
         </Text>
         {description ? <Text className="max-w-xl">{description}</Text> : null}
       </View>
-      <StateActions action={action} secondaryAction={secondaryAction} tone={tone} />
+      <StateActions action={action} secondaryAction={secondaryAction} />
     </Card>
   );
 }

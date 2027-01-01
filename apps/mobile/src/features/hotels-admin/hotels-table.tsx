@@ -64,7 +64,8 @@ const COLUMNS: DataTableColumn<HotelRow>[] = [
   {
     key: "lastVerified",
     header: "Last checked",
-    width: 190,
+    width: 210,
+    minWidth: 165,
     render: ({ hotel, rates }) => <StatusMark {...hotelChecked(hotel, rates, new Date())} />,
   },
   {

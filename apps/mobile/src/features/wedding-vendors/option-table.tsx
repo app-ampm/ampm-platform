@@ -100,7 +100,7 @@ const ownColumns = ({ figuresOf }: OptionPrices): readonly Column[] => [
   {
     key: "margin",
     header: "Margin",
-    width: 86,
+    width: 92,
     isClose: true,
     align: "end",
     internal: true,

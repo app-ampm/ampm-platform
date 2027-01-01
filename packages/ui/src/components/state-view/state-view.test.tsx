@@ -70,7 +70,8 @@ describe("state views", () => {
       />,
     );
     const first = classes(screen.getByRole("button", { name: "Show those two" }).props.className);
-    expect(first).toEqual(expect.arrayContaining(["on-night"]));
+    // Outlined, or it could not be told from the panel it stands on.
+    expect(first).toContain("border-strong");
     await fireEvent.press(screen.getByRole("button", { name: "Clear filters" }));
     expect(onClear).toHaveBeenCalledTimes(1);
   });

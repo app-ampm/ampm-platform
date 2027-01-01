@@ -82,7 +82,7 @@ export interface DocumentsTableProps {
  */
 export function DocumentsTable({ documents, onOpen }: DocumentsTableProps) {
   return (
-    <TablePanel stackBelow="lg" testID="documents-table">
+    <TablePanel testID="documents-table">
       <DataTable
         columns={columnsAt(new Date())}
         rows={documents}

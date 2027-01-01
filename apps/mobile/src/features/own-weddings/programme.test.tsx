@@ -88,6 +88,20 @@ describe("the family's programme (CP-22)", () => {
     });
   });
 
+  // Three abreast broke their names in two on a tablet held sideways: "Mehen" over "di".
+  it.each([
+    [390, 1],
+    [820, 1],
+    [1024, 2],
+    [1440, 2],
+  ])("has room for a function's name, at %i wide", async (width, abreast) => {
+    mockWindow.width = width;
+    const more = [3, 4].map((n) => ({ ...SANGEET, id: BRUNCH.id.replace(/2$/, String(n)) }));
+    await showTab({ [`${WEDDING}/functions`]: data({ items: [SANGEET, ...more] }) });
+    const row = (await screen.findByTestId(`programme-${SANGEET.id}`)).parent?.parent;
+    expect(row?.children).toHaveLength(abreast);
+  });
+
   it.each([390, 1440])("strikes a cancelled one through, with its date, at %i", async (width) => {
     mockWindow.width = width;
     await showTab();

@@ -75,7 +75,8 @@ function NavItem({ area, active, link, waiting, isIcon, testID }: NavItemProps) 
           {area.label}
         </Text>
       )}
-      <Badge count={waiting} size="sm" />
+      {/* On the word's own line: the item is taller than its words. */}
+      <Badge count={waiting} size="sm" className="self-center" />
     </Pressable>
   );
 }

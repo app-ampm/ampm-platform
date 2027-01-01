@@ -4,7 +4,7 @@ import { Dimensions } from "react-native";
 import { uiCopy } from "../../copy";
 import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { SegmentedControl } from "./segmented-control";
-import { stripArrowStyles } from "./segmented-control.styles";
+import { stripArrowGroundStyles, stripArrowStyles } from "./segmented-control.styles";
 import { centredScrollX, hiddenEdges, pagedScrollX } from "./use-scroll-strip";
 
 const HOTEL_TABS = [
@@ -116,13 +116,19 @@ describe("a scrolling strip", () => {
     expect(centredScrollX({ x: 300, width: 80 }, 0)).toBeNull();
   });
 
-  it("covers a tab's corners at the strip's end, where there is no track to round them", () => {
-    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-md");
-    const end = classes(stripArrowStyles({ variant: "tabs", side: "end" }));
-    expect(end).toEqual(expect.arrayContaining(["rounded-l-full", "bg-surface"]));
-    expect(end).not.toContain("rounded-full");
-    expect(classes(stripArrowStyles({ variant: "nav", side: "start" }))).toContain(
-      "rounded-r-full",
+  it("stands the arrow on the track's own ground, and on the page's where there is no track", () => {
+    expect(classes(stripArrowGroundStyles({ variant: "pill" }))).toEqual(
+      expect.arrayContaining(["rounded-md", "bg-track"]),
     );
+    for (const variant of ["tabs", "nav"] as const) {
+      const ground = classes(stripArrowGroundStyles({ variant }));
+      expect(ground).toContain("bg-surface");
+      expect(ground).not.toContain("rounded-md");
+    }
+  });
+
+  it("puts the fade between the words and the arrow, at either end", () => {
+    expect(classes(stripArrowStyles({ side: "start" }))).toContain("flex-row-reverse");
+    expect(classes(stripArrowStyles({ side: "end" }))).toContain("flex-row");
   });
 });

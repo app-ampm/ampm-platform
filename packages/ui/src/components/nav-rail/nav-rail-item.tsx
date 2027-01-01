@@ -1,7 +1,7 @@
 import { Pressable, View, type LayoutChangeEvent } from "react-native";
 
 import { pagePress, type PageHref } from "../link/page-press";
-import { Badge } from "../badge";
+import { Badge, type BadgeSize } from "../badge";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
@@ -58,10 +58,12 @@ function hasBadge(item: NavRailItem): boolean {
 function DrawnBadge({
   count,
   active,
+  size = "md",
   className,
 }: {
   count: number | undefined;
   active: boolean;
+  size?: BadgeSize;
   className: string;
 }) {
   return (
@@ -72,7 +74,7 @@ function DrawnBadge({
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Badge count={count} size="md" tone={active ? "active" : "brand"} />
+      <Badge count={count} size={size} tone={active ? "active" : "brand"} />
     </View>
   );
 }
@@ -83,9 +85,14 @@ function CollapsedContent({ item, active }: { item: NavRailItem; active: boolean
     <>
       <View className={navRailCollapsedPillStyles({ active })} collapsable={false}>
         <Icon name={item.icon} tone={active ? "accent" : "body"} />
-        {/* Absolute: the count rides the pill's corner, clear of the icon. */}
+        {/* Absolute: the count rides the icon's corner. */}
         {hasBadge(item) ? (
-          <DrawnBadge count={item.badge} active={false} className={navRailCollapsedBadgeStyles} />
+          <DrawnBadge
+            count={item.badge}
+            active={false}
+            size="sm"
+            className={navRailCollapsedBadgeStyles}
+          />
         ) : null}
       </View>
       <Text

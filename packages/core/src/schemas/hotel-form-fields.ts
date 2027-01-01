@@ -119,13 +119,21 @@ export const hotelFormWebsite = readText(WEBSITE_MAX_LENGTH, (text) => {
 });
 
 const MONTH = /^20\d{2}-(?:0[1-9]|1[0-2])$/;
+const MONTH_NAMES = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 
-/** A month, `YYYY-MM`, from 2000 to 2099: when the fact sheet was last updated. */
-export const hotelFormMonth = formatted(
-  32,
-  (text) => (MONTH.test(text) ? text : null),
-  "Give the month, such as 2026-09",
-);
+/** "2026-09" of a month as people write one: "September 2026", "Sep 2026", "09/2026". Null for anything else. */
+function monthOf(text: string): string | null {
+  if (MONTH.test(text)) return text;
+  const named = /^([a-z]{3,9})\.?,? (20\d{2})$/i.exec(text);
+  const numbered = /^(\d{1,2})[/.-](20\d{2})$/.exec(text);
+  const [, month = "", year = ""] = named ?? numbered ?? [];
+  const position = named ? MONTH_NAMES.indexOf(month.slice(0, 3).toLowerCase()) + 1 : Number(month);
+  const read = `${year}-${String(position).padStart(2, "0")}`;
+  return MONTH.test(read) ? read : null;
+}
+
+/** A month, kept as `YYYY-MM`, from 2000 to 2099: when the fact sheet was last updated. */
+export const hotelFormMonth = formatted(32, monthOf, "Give the month, such as September 2026");
 
 /** What a month that has not come yet is refused with, as when a fact sheet was last updated. */
 export const HOTEL_FORM_FUTURE_MONTH_REFUSAL = "That month has not come yet. Check the date.";

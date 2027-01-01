@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, Callout, Link, Stack, Text } from "@ampm/ui";
+import { Button, Callout, LinkInText, Stack, Text } from "@ampm/ui";
 
 import { TERMS_URL } from "@/lib/site-links";
 
@@ -77,9 +77,9 @@ function PayTerms() {
   return (
     <Text className="text-sm">
       By paying you accept the{" "}
-      <Link href={TERMS_URL} external textVariant="bodySmall">
+      <LinkInText href={TERMS_URL} external textVariant="bodySmall">
         terms
-      </Link>
+      </LinkInText>
       . It can’t be refunded, and it doesn’t renew by itself.
     </Text>
   );

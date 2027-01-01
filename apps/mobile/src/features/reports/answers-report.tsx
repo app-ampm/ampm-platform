@@ -36,7 +36,7 @@ const COLUMNS: readonly DataTableColumn<AnswerReportRow>[] = [
   {
     key: "by",
     header: "Answer by",
-    width: 110,
+    width: 120,
     render: ({ answerBy }) => <Words>{formatShortDay(answerBy, new Date())}</Words>,
   },
   {

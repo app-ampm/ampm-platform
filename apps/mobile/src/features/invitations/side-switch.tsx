@@ -18,7 +18,7 @@ export function SideSwitch({ words: { sides, side, choose } }: SideSwitchProps) 
   if (sides.length < 2) return null;
   return (
     // On a phone it stands under the words' heading, not beside it.
-    <View className="pt-2 md:pt-0">
+    <View className="pt-4 md:pt-0">
       <ChoiceChips
         label="Whose words"
         options={sides.map((each) => ({ value: each, label: sideName(each) }))}

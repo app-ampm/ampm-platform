@@ -223,6 +223,22 @@ function SendActions({ form }: { readonly form: EnquiryFormState }) {
   );
 }
 
+/** Under the button: what has to be filled in, and what AMPM does with it. */
+function UnderSend() {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }))}>
+        {ENQUIRY_COPY.needed}
+      </p>
+      <PrivacyLine
+        text={ENQUIRY_COPY.privacy}
+        linkLabel={ENQUIRY_COPY.privacyLink}
+        newTab={ENQUIRY_COPY.newTab}
+      />
+    </div>
+  );
+}
+
 /** The enquiry on ivory: the wedding first, then who asks, the demo and the news, and the bot check above Send. */
 function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
   const { formRef, groupProps, onSubmit, botCheck } = form;
@@ -253,16 +269,7 @@ function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
           onRetry={botCheck.reset}
         />
         <SendActions form={form} />
-        <div className="flex flex-col gap-1">
-          <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }))}>
-            {ENQUIRY_COPY.needed}
-          </p>
-          <PrivacyLine
-            text={ENQUIRY_COPY.privacy}
-            linkLabel={ENQUIRY_COPY.privacyLink}
-            newTab={ENQUIRY_COPY.newTab}
-          />
-        </div>
+        <UnderSend />
       </div>
     </form>
   );

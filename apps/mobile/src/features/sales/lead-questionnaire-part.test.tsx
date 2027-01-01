@@ -33,7 +33,7 @@ const SAVED = activityFixture({
         label: "What kind of wedding are they planning?",
         answer: "Destination",
       },
-      { key: "functions", label: "Which functions are planned?", answer: ["Mehndi", "Sangeet"] },
+      { key: "functions", label: "Which functions are planned?", answer: ["Mehendi", "Sangeet"] },
     ],
   },
 });
@@ -86,7 +86,7 @@ describe("LeadQuestionnairePart (D-234)", () => {
     expect(
       screen.getByLabelText("What kind of wedding are they planning?: Destination"),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText("Which functions are planned?: Mehndi, Sangeet")).toBeTruthy();
+    expect(screen.getByLabelText("Which functions are planned?: Mehendi, Sangeet")).toBeTruthy();
     expect(await screen.findByLabelText("Update the answers")).toBeOnTheScreen();
   });
 

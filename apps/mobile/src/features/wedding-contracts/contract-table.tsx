@@ -71,7 +71,8 @@ const amountColumn = (isOurs: boolean): Column => ({
 const STANDING: Column = {
   key: "standing",
   header: "Where it stands",
-  width: 160,
+  width: 186,
+  minWidth: 160,
   render: (contract) => <StatusMark {...contractMark(contract, new Date())} />,
 };
 

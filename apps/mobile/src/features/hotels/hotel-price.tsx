@@ -50,3 +50,25 @@ export function HotelRateDay({ summary }: { readonly summary: HotelCardSummary }
     </View>
   );
 }
+
+/**
+ * What a hotel on a card costs and the day that was checked, which stands at the right of "a night", under the amount:
+ * the two would not both fit on the amount's line, and a card would be taller than the one beside it (AHotels).
+ *
+ *   <HotelRate summary={hotel.summary} />
+ */
+export function HotelRate({ summary }: { readonly summary: HotelCardSummary }) {
+  const { priceRange: range } = summary;
+  if (!range) return <HotelPrice range={null} />;
+  return (
+    <View>
+      <MoneyText {...priceRangeAmounts(range)} className="text-md" />
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <Text variant="caption" tone="muted">
+          {priceRangeUnit(range.unit)}
+        </Text>
+        <HotelRateDay summary={summary} />
+      </View>
+    </View>
+  );
+}

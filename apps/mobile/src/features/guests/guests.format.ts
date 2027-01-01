@@ -84,7 +84,7 @@ export function ageWords({ ageBand, age }: Pick<Guest, "ageBand" | "age">): stri
   return age === null ? "Child" : `Child, ${age}`;
 }
 
-/** What they eat, and that they are a child; nothing while nobody has asked. */
+/** What they eat, and that they are a child ("Vegetarian, Child, 8"); nothing for an adult nobody has asked. */
 export function foodWords(
   guest: Pick<Guest, "dietaryPreference" | "ageBand" | "age">,
 ): string | null {

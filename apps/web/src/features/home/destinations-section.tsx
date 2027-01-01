@@ -26,6 +26,21 @@ const ROWS: Readonly<Record<number, { readonly row: string; readonly first: stri
 /** The second of two is wider than one of three or four. */
 const SECOND_OF_TWO = "lg:col-span-2";
 
+/** Its name over the photograph's foot, larger on the widest. */
+function PlaceName({ name, isFirst }: { readonly name: string; readonly isFirst: boolean }) {
+  return (
+    <span
+      className={cn(
+        textStyles({ variant: "heading" }),
+        "relative text-2xl decoration-1 underline-offset-8 group-hover:underline md:text-4xl",
+        isFirst && "text-4xl md:text-5xl",
+      )}
+    >
+      {name}
+    </span>
+  );
+}
+
 /**
  * One place: its photograph with its name on the dark foot. The first is wider than the rest. On a phone those stand side
  * by side while a name fits in each, so in large text they take a line each.
@@ -62,15 +77,7 @@ function PlaceTile({
           sizes={isFirst ? "(min-width: 1024px) 45vw, 100vw" : "(min-width: 1024px) 22vw, 60vw"}
           className="absolute inset-0"
         />
-        <span
-          className={cn(
-            textStyles({ variant: "heading" }),
-            "relative text-2xl decoration-1 underline-offset-8 group-hover:underline md:text-4xl",
-            isFirst && "text-4xl md:text-5xl",
-          )}
-        >
-          {place.name}
-        </span>
+        <PlaceName name={place.name} isFirst={isFirst} />
       </Link>
     </li>
   );

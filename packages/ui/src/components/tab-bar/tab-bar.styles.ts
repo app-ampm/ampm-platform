@@ -58,5 +58,8 @@ export const tabBarLabelTone = {
  */
 export const tabBarLockedText = "text-primary/70";
 
-/** Where a count rides on a tab: the pill's top-right corner. Absolute, so it never moves the icon. */
-export const tabBarBadgeStyles = "absolute -top-1 right-0.5";
+/**
+ * Where a count rides on a tab: over the icon's top-right corner. It starts there and grows away from the icon, so that
+ * "12" hides no more of it than "3". Absolute, so it never moves the icon.
+ */
+export const tabBarBadgeStyles = "absolute -top-1 left-8";

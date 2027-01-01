@@ -119,7 +119,7 @@ const CURRENT = { "aria-current": "page", accessibilityState: { selected: true }
  *
  *   <Link href="/sign-in" variant="standalone">Sign in</Link>
  *   <Link href="/how-it-works" variant="nav" current={pathname === "/how-it-works"}>How it works</Link>
- *   <Text>Read the <Link href="/privacy">privacy notice</Link> first.</Text>
+ *   <Text>Read the <LinkInText href="/privacy">privacy notice</LinkInText> first.</Text>
  *   <Link href="https://ampm.example" external variant="standalone" onPress={closeMenu}>Website</Link>
  */
 export const Link: ForwardRefExoticComponent<LinkProps & RefAttributes<PressableRef>> = forwardRef<

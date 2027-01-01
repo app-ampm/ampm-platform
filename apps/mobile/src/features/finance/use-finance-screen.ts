@@ -64,7 +64,9 @@ export function useFinanceScreen(initialTab: FinanceTab) {
       canExport,
       exporting: reportExport.exporting,
       onExport: () => reportExport.run(tab, financeTabStatus(tab)),
-      canRecord: canRun && canRecord && tab === "awaiting",
+      // Nobody owes anything: nothing to record, and a grey button would not say why.
+      canRecord:
+        canRun && canRecord && tab === "awaiting" && (report.isPending || Boolean(selected)),
       selected,
       onRecord: setRecording,
     },
