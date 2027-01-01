@@ -61,13 +61,13 @@ describe("HF-01, Welcome and privacy notice", () => {
     expect(buttonsIn(html)).toEqual(["Start"]);
   });
 
-  it("says what AMPM asks and why, how long it takes, coming back, colleagues and who sees answers", () => {
+  it("says what AMPM asks and why, coming back, colleagues and who sees answers, and promises no time", () => {
     const html = welcome();
     expect(html).toContain(
       "rooms, venues, food and beverage, booking terms, photos and floor plans",
     );
-    expect(html).toContain("about 20 minutes");
-    expect(html).toContain("open this link again to carry on");
+    expect(html).toContain("You need not finish in one go: open this link again to carry on");
+    expect(html).not.toContain("20 minutes");
     expect(html).toContain("Colleagues can help");
     expect(html).toContain("Anyone who has this link can see what is entered here");
   });

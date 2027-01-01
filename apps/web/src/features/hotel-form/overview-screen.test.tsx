@@ -85,6 +85,13 @@ describe("HF-04, the overview", () => {
     expect(html).not.toContain('type="file"');
   });
 
+  it("says the form can wait, until when the link works, and that anyone with the link reads the answers", () => {
+    const html = overview();
+    expect(html).toContain("You can stop and carry on later, and this link works until");
+    expect(html).toContain("Who sees this?");
+    expect(html).toContain("Anyone with this link can see what has been entered");
+  });
+
   it("names who else is helping, and marks the person as you", () => {
     const html = overview();
     const people = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((item) =>

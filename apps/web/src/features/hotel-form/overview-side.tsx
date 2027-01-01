@@ -44,7 +44,7 @@ export function QuickStart() {
   );
 }
 
-/** "Who sees this?": who checks the answers, and with whom the link may be shared. */
+/** "Who sees this?": who checks the answers, who can read them, and with whom the link may be shared. */
 export function WhoSees() {
   const copy = OVERVIEW_COPY.whoSees;
   return (

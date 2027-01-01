@@ -60,7 +60,7 @@ test("HF-01 to HF-03: the link opens the welcome, the details ask for a code, th
   await expect(
     page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
   ).toBeVisible();
-  await expect(page.getByText("about 20 minutes")).toBeVisible();
+  await expect(page.getByText("You need not finish in one go")).toBeVisible();
   await expect(page.getByText(`Need help? ${E2E_HELP_CONTACT}`)).toBeVisible();
   await page.getByText("Read the privacy notice").click();
   await expect(page.getByText("Cloudflare runs the security check")).toBeVisible();
