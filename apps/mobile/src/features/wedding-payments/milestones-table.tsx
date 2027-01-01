@@ -21,7 +21,7 @@ const COLUMNS: readonly DataTableColumn<PaymentMilestone>[] = [
   {
     key: "name",
     header: "For",
-    width: 168,
+    width: 150,
     grow: true,
     render: ({ name }) => (
       <Text weight="semibold" tone="primary" className="text-md">
@@ -32,7 +32,8 @@ const COLUMNS: readonly DataTableColumn<PaymentMilestone>[] = [
   {
     key: "invoice",
     header: "Invoice",
-    width: 128,
+    width: 140,
+    minWidth: 112,
     render: ({ invoice }) => (
       <Text tone={invoice ? "body" : "muted"} className="text-md">
         {invoice?.number ?? "Not made yet"}
@@ -42,7 +43,7 @@ const COLUMNS: readonly DataTableColumn<PaymentMilestone>[] = [
   {
     key: "amount",
     header: "Amount",
-    width: 124,
+    width: 126,
     render: (milestone) => (
       <Text tone="primary" className="text-md tabular-nums">
         {amountOf(milestone)}
@@ -52,13 +53,15 @@ const COLUMNS: readonly DataTableColumn<PaymentMilestone>[] = [
   {
     key: "due",
     header: "Due",
-    width: 104,
+    width: 114,
+    minWidth: 88,
     render: (milestone) => <Text className="text-md">{dayOf(milestone)}</Text>,
   },
   {
     key: "status",
     header: "Where it stands",
-    width: 144,
+    width: 164,
+    minWidth: 120,
     render: (milestone) => <StatusMark {...invoiceStep(milestone, new Date())} />,
   },
 ];

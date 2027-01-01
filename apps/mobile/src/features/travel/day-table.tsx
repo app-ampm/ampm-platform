@@ -32,7 +32,6 @@ import {
   whoWords,
 } from "./travel.format";
 
-/** All five together still stand beside the cars at 1280. */
 type Column = DataTableColumn<Trip>;
 
 /** Every household on a trip has the same flight and time, so its first says them. */
@@ -70,6 +69,7 @@ const WHO: Column = {
   key: "who",
   header: "Who",
   width: 164,
+  minWidth: 140,
   render: (trip) => {
     const left = leftWords(trip);
     return (
@@ -108,6 +108,7 @@ const standingColumn = (cars: WeddingCars | undefined): Column => ({
   key: "standing",
   header: "",
   width: 138,
+  minWidth: 122,
   render: (trip) => (
     <Stack gap={1}>
       <JourneyNews journeys={trip.journeys} />

@@ -91,11 +91,11 @@ const columnsFor = ({ links, now, onOpen }: ColumnOptions): DataTableColumn<Upda
     render: ({ commit }) => <VersionCell version={commit ? { commit } : null} links={links} />,
   },
   {
-    ...{ key: "by", header: "By", width: 130 },
+    ...{ key: "by", header: "By", width: 130, minWidth: 100 },
     render: ({ requestedBy }) => <Text>{requestedBy}</Text>,
   },
   {
-    ...{ key: "when", header: "When", width: 170 },
+    ...{ key: "when", header: "When", width: 170, minWidth: 120 },
     render: (job) => <Text>{whenLabel(job.finishedAt ?? job.requestedAt, now)}</Text>,
   },
   {

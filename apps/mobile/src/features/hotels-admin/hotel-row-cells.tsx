@@ -57,7 +57,7 @@ export function managedColumns<Item>({
     return [
       lead,
       ...rest,
-      { key: "actions", header: "", width: 116, align: "end", render: actions },
+      { key: "actions", header: "", width: 124, align: "end", render: actions },
     ];
   }
   const named = (item: Item) => (

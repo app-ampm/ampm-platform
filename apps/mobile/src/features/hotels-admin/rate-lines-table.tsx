@@ -53,7 +53,7 @@ function rateColumns(
   const lead: DataTableColumn<RateItemView> = {
     key: "what",
     header: "Rate",
-    width: 160,
+    width: 150,
     grow: true,
     render: (item) => {
       const { title, detail } = rateLine(item, places);
@@ -64,6 +64,7 @@ function rateColumns(
     key: "price",
     header: isInternal ? "Amount" : "Clients see",
     width: isInternal ? 180 : 204,
+    minWidth: isInternal ? 160 : 190,
     align: isStacked ? "start" : "end",
     render: (item) =>
       isInternal ? (

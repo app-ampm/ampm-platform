@@ -51,19 +51,38 @@ describe("DataTable", () => {
     expect(screen.getByText("7")).toBeOnTheScreen();
   });
 
-  it("wraps a long name in the growing column, so the last column stays in the card", async () => {
+  it("has columns that give way down to the least their words need, in the header as in the rows", async () => {
     const [name, count] = COLUMNS as [DataTableColumn<Row>, DataTableColumn<Row>];
     await renderWithProviders(
       <DataTable
-        columns={[{ ...name, grow: true }, count]}
+        columns={[
+          { ...name, grow: true },
+          { ...count, minWidth: 90 },
+        ]}
         rows={ROWS}
         keyExtractor={(row) => row.id}
       />,
     );
-    const classesAround = (words: string) =>
-      String(screen.getByText(words).parent?.props.className ?? "").split(" ");
-    expect(classesAround("Alpha")).toEqual(expect.arrayContaining(["web:w-0", "web:min-w-full"]));
-    expect(classesAround("3")).not.toContain("web:w-0");
+    const cellOf = (words: string) => screen.getByText(words).parent;
+    // From their least up to their width, long before the growing one gets anything.
+    for (const words of ["Count", "3", "7"]) {
+      expect(cellOf(words)).toHaveStyle({ flexBasis: 90, maxWidth: 140, flexGrow: 50_000 });
+    }
+    for (const words of ["Name", "Alpha"]) {
+      expect(cellOf(words)).toHaveStyle({ flexBasis: 140, flexGrow: 1 });
+    }
+  });
+
+  it("keeps the whole width of a column that holds a button, which stands beside its row", async () => {
+    const [name, count] = COLUMNS as [DataTableColumn<Row>, DataTableColumn<Row>];
+    await renderWithProviders(
+      <DataTable
+        columns={[name, { ...count, minWidth: 90, holdsControl: () => true }]}
+        rows={ROWS}
+        keyExtractor={(row) => row.id}
+      />,
+    );
+    expect(screen.getByText("Count").parent).toHaveStyle({ width: 140 });
   });
 
   it("calls onRowPress with the row when a row is pressed", async () => {
@@ -134,17 +153,56 @@ describe("DataTable", () => {
     },
   );
 
-  it.each([
-    ["the card's own width", 900, 900],
-    ["its columns', where they need more than the card has", 200, 280],
-  ])("is as wide as %s once it is measured, so a long name wraps", async (_as, room, width) => {
-    await renderWithProviders(
-      <DataTable columns={COLUMNS} rows={ROWS} keyExtractor={(row) => row.id} testID="table" />,
-    );
-    const table = screen.getByTestId("table");
-    await fireEvent(table, "layout", { nativeEvent: { layout: { width: room, height: 90 } } });
-    const lines = screen.getByText("Name").parent?.parent?.parent;
-    expect(lines).toHaveStyle({ width });
+  describe("in a place of its own width, whatever the window's", () => {
+    const TIGHT = COLUMNS.map((column) => ({ ...column, minWidth: 100 }));
+    const show = (stackBelow?: false) =>
+      renderWithProviders(
+        <DataTable
+          columns={TIGHT}
+          rows={ROWS}
+          keyExtractor={(row) => row.id}
+          stackBelow={stackBelow}
+          testID="table"
+        />,
+      );
+    const give = (width: number) =>
+      fireEvent(screen.getByTestId("table"), "layout", {
+        nativeEvent: { layout: { width, height: 90 } },
+      });
+    const linesOf = () => screen.getByText("Name").parent?.parent?.parent;
+
+    it.each([
+      ["more than the columns ask for", 900],
+      ["less than that, and enough", 220],
+    ])("is as wide as the place: %s", async (_as, room) => {
+      await show();
+      await give(room);
+      expect(linesOf()).toHaveStyle({ width: room });
+      expect(screen.queryByTestId("data-table-stacked")).toBeNull();
+    });
+
+    it("shows its rows as blocks where the columns don't fit, and as a table again once they do", async () => {
+      await show();
+      await give(199);
+      expect(screen.getByTestId("data-table-stacked")).toBeOnTheScreen();
+      expect(screen.getByText("7")).toBeOnTheScreen();
+      await give(200);
+      expect(screen.queryByTestId("data-table-stacked")).toBeNull();
+      expect(screen.getByText("Name")).toBeOnTheScreen();
+    });
+
+    it("stays as it is while its page lies behind another, where a browser says it is 0 wide", async () => {
+      await show();
+      await give(900);
+      await give(0);
+      expect(linesOf()).toHaveStyle({ width: 900 });
+    });
+
+    it("scrolls sideways where it was told to keep its columns", async () => {
+      await show(false);
+      await give(150);
+      expect(linesOf()).toHaveStyle({ width: 200 });
+    });
   });
 
   it("is not a button without onRowPress", async () => {

@@ -55,19 +55,19 @@ const messageColumns = (now: Date): DataTableColumn<FailedMessage>[] => [
     render: ({ templateKey }) => <Text weight="semibold">{messageName(templateKey)}</Text>,
   },
   {
-    ...{ key: "who", header: "For", width: 170 },
+    ...{ key: "who", header: "For", width: 170, minWidth: 130 },
     render: (message) => <Text>{messageFor(message)}</Text>,
   },
   {
-    ...{ key: "channel", header: "By", width: 120 },
+    ...{ key: "channel", header: "By", width: 120, minWidth: 96 },
     render: ({ channel }) => <Text>{notificationChannelLabel(channel)}</Text>,
   },
   {
-    ...{ key: "how", header: "What happened", width: 170 },
+    ...{ key: "how", header: "What happened", width: 170, minWidth: 140 },
     render: (message) => <Text>{howItFailed(message)}</Text>,
   },
   {
-    ...{ key: "when", header: "Written", width: 160 },
+    ...{ key: "when", header: "Written", width: 160, minWidth: 120 },
     render: ({ writtenAt }) => <Text>{whenLabel(writtenAt, now)}</Text>,
   },
 ];

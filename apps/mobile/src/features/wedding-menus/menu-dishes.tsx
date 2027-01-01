@@ -62,12 +62,14 @@ function columnsOf(since: number | null, isWide: boolean): readonly DataTableCol
       key: "course",
       header: "Course",
       width: 120,
+      minWidth: 108,
       render: ({ course }) => <Words>{course}</Words>,
     },
     {
       key: "suits",
       header: "Suits",
-      width: 150,
+      width: 156,
+      minWidth: 130,
       render: ({ compared }) => <Words>{suitsWords(compared.dish)}</Words>,
     },
   ];
@@ -76,6 +78,7 @@ function columnsOf(since: number | null, isWide: boolean): readonly DataTableCol
     key: "since",
     header: `Since version ${since}`,
     width: 132,
+    minWidth: 112,
     render: ({ compared: { change } }) =>
       change ? <WaitingWords>{changeName(change)}</WaitingWords> : null,
   };
