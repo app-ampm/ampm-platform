@@ -1,10 +1,11 @@
 import type { HotelFormDraftSections, HotelFormSectionKey } from "@ampm/core";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
 import { FormButton } from "../form-parts";
 import { HOTEL_FORM_COPY } from "../hotel-form-copy";
 import { timeOfDay } from "../hotel-form-time";
+import { NoticeBox } from "../notice-box";
 import { SectionLinks } from "../section-links";
 import { SECTION_TITLES } from "../sections-copy";
 import { REVIEW_COPY as COPY } from "./review-copy";
@@ -21,7 +22,6 @@ import type { ShownNotice } from "./use-review-submit";
 /** The notice beside Submit: it takes focus each time it is shown. */
 export const SUBMIT_NOTICE_ID = "hf-submit-notice";
 
-const GOLD_CALLOUT = cn(calloutStyles({ look: "needs" }), "flex-col md:px-6");
 const HEADING_STYLES = cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg");
 
 /** One save in words, a colleague who withdrew their consent unnamed. */
@@ -42,18 +42,20 @@ function saveLine({ section, editedBy, editedAt }: ColleagueSave): string {
 export function ColleagueWarning({ saves }: { readonly saves: readonly ColleagueSave[] }) {
   if (saves.length === 0) return null;
   return (
-    <section aria-labelledby="hf-colleagues-heading" className={cn(GOLD_CALLOUT, "gap-2")}>
-      <h2 id="hf-colleagues-heading" className={HEADING_STYLES}>
-        {COPY.colleagues.heading}
-      </h2>
-      <ul className="flex flex-col gap-1">
-        {saves.map((save) => (
-          <li key={save.section} className={textStyles({ tone: "primary" })}>
-            {saveLine(save)}
-          </li>
-        ))}
-      </ul>
-      <p className={textStyles({ tone: "primary" })}>{COPY.colleagues.body}</p>
+    <section aria-labelledby="hf-colleagues-heading">
+      <NoticeBox look="needs">
+        <h2 id="hf-colleagues-heading" className={HEADING_STYLES}>
+          {COPY.colleagues.heading}
+        </h2>
+        <ul className="flex flex-col gap-1">
+          {saves.map((save) => (
+            <li key={save.section} className={textStyles({ tone: "primary" })}>
+              {saveLine(save)}
+            </li>
+          ))}
+        </ul>
+        <p className={textStyles({ tone: "primary" })}>{COPY.colleagues.body}</p>
+      </NoticeBox>
     </section>
   );
 }
@@ -79,14 +81,16 @@ export function ChangedNotice({
         {changed.length > 0 ? COPY.changed.announce(sections) : ""}
       </p>
       {changed.length > 0 ? (
-        <section aria-labelledby="hf-changed-heading" className={cn(GOLD_CALLOUT, "gap-3")}>
-          <h2 id="hf-changed-heading" className={HEADING_STYLES}>
-            {COPY.changed.heading}
-          </h2>
-          <p className={textStyles({ tone: "primary" })}>{COPY.changed.body}</p>
-          <FormButton variant="secondary" onClick={onShowLatest}>
-            {COPY.changed.showLatest}
-          </FormButton>
+        <section aria-labelledby="hf-changed-heading">
+          <NoticeBox look="needs">
+            <h2 id="hf-changed-heading" className={HEADING_STYLES}>
+              {COPY.changed.heading}
+            </h2>
+            <p className={textStyles({ tone: "primary" })}>{COPY.changed.body}</p>
+            <FormButton variant="secondary" onClick={onShowLatest}>
+              {COPY.changed.showLatest}
+            </FormButton>
+          </NoticeBox>
         </section>
       ) : null}
     </>
@@ -121,7 +125,7 @@ function NoticeWayOn({
 }
 
 /**
- * Why Submit did not go through, beside it, on gold: the message (announced as it appears), then the
+ * Why Submit did not go through, beside it, inside a gold line: the message (announced as it appears), then the
  * way on. It takes focus each time it is shown, a repeat included, so a keyboard and a screen reader are
  * where the answer is.
  *

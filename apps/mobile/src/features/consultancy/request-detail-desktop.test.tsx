@@ -56,6 +56,7 @@ async function resizeTo(width: number): Promise<void> {
   });
 }
 
+const DESK_ONLY = "We’ll ask you once more before anything is booked.";
 const PROPOSALS = `GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`;
 const MILESTONES = `GET /consultancy/enquiries/${ENQUIRY_ID}/milestones`;
 
@@ -76,18 +77,18 @@ beforeEach(() => {
 });
 
 describe("RequestDetailScreen at a desk", () => {
-  it("puts the hotel on its picture, with every part of the enquiry around it", async () => {
+  it("has every part of the enquiry beside the proposal", async () => {
     setAccessToken("signed-in-token");
     await renderDetail(enquiryApi({ "GET /me": ok(clientMe(["hotel_assistance"])) }));
-    expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
+    expect(await screen.findByTestId(`proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February 2027, for 300 guests")).toBeOnTheScreen();
     expect(screen.getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Add a note" })).toBeOnTheScreen();
-    expect(await screen.findByTestId(`proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();
     expect(screen.getByText("So far")).toBeOnTheScreen();
-    expect(await screen.findByRole("link", { name: "Ask AMPM something" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Reply" })).toBeOnTheScreen();
     expect(screen.getByTestId("enquiry-withdraw")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("link", { name: "My enquiries" }));
+    await fireEvent.press(screen.getByRole("button", { name: "My enquiries" }));
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
@@ -99,11 +100,11 @@ describe("RequestDetailScreen at a desk", () => {
       }),
     );
     const paper = within(await screen.findByTestId(`proposal-${PROPOSAL_ID}`));
-    expect(paper.getByText("Until 9 Jan")).toBeOnTheScreen();
+    expect(paper.getByText("Price held until 9 January")).toBeOnTheScreen();
     expect(paper.getByText("80 × ₹58,500")).toBeOnTheScreen();
     expect(
       await paper.findByText(
-        "We book it with the hotel on these terms. You pay the deposit, ₹10,00,000, by 15 Jan.",
+        "We book it with the hotel on these terms. You pay the deposit, ₹10,00,000, by 15 January.",
       ),
     ).toBeOnTheScreen();
     await fireEvent.press(paper.getByRole("link", { name: "Accept this proposal" }));
@@ -113,7 +114,7 @@ describe("RequestDetailScreen at a desk", () => {
     });
   });
 
-  it("names the steps where the proposal will be, until AMPM shares one", async () => {
+  it("names the steps and where it stands, until AMPM shares a proposal", async () => {
     const asked = { ...ENQUIRY_DETAIL, status: "awaiting_hotel" as const };
     await renderDetail(
       enquiryApi({
@@ -121,17 +122,18 @@ describe("RequestDetailScreen at a desk", () => {
         [PROPOSALS]: ok(page([])),
       }),
     );
-    const standing = within(await screen.findByTestId("enquiry-standing"));
-    expect(standing.getByText("We asked on 3 Nov.")).toBeOnTheScreen();
-    expect(standing.getByLabelText("Asked, done")).toBeOnTheScreen();
-    expect(standing.getByLabelText("Hotel checking, current step")).toBeOnTheScreen();
+    expect(await screen.findByTestId("enquiry-standing")).toHaveTextContent(
+      "The hotel is checking your dates. We asked on 3 November.",
+    );
+    expect(screen.getByLabelText("Asked, done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Hotel checking, current step")).toBeOnTheScreen();
     expect(screen.queryByTestId("proposal-accept")).toBeNull();
   });
 
   it("says an enquiry outside the client's reach is not found, with a way back", async () => {
     await renderDetail(fakeApi({}));
     expect(await screen.findByText("We can’t find this enquiry")).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: "My enquiries" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "My enquiries" })).toBeOnTheScreen();
   });
 
   it("keeps a note being written when the window passes from phone to desk and back", async () => {
@@ -139,11 +141,11 @@ describe("RequestDetailScreen at a desk", () => {
     await renderDetail(enquiryApi());
     await startNote();
     await resizeTo(1440);
-    // The layout did switch: the hotel is on its picture and the phone's header is gone.
-    expect(screen.queryByRole("button", { name: "Back to my enquiries" })).toBeNull();
+    // The layout did switch: the page's own words under the price are a desk's alone.
+    expect(screen.getByText(DESK_ONLY)).toBeOnTheScreen();
     expect(screen.getByLabelText("Your note")).toHaveDisplayValue("Half a thought");
     await resizeTo(390);
-    expect(screen.getByRole("button", { name: "Back to my enquiries" })).toBeOnTheScreen();
+    expect(screen.queryByText(DESK_ONLY)).toBeNull();
     expect(screen.getByLabelText("Your note")).toHaveDisplayValue("Half a thought");
   });
 
@@ -169,6 +171,6 @@ describe("RequestDetailScreen at a desk", () => {
 
   it("still says where it stands when the proposals cannot be read", async () => {
     await renderDetail(enquiryApi({ [PROPOSALS]: fail(403, "forbidden") }));
-    expect(await screen.findByTestId("enquiry-standing")).toBeOnTheScreen();
+    expect(await screen.findByTestId("enquiry-due")).toBeOnTheScreen();
   });
 });

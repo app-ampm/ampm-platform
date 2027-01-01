@@ -54,13 +54,13 @@ describe("what a vendor asks AMPM (TW-62, D-332)", () => {
   it("is on the team's own panel, the latest first, and stays as the family's price was built on it", async () => {
     await renderWithApi(page, pricesApi(vinay(), { quotes: BOTH }).fetch);
     const panel = within(await screen.findByTestId("vendor-quotes"));
-    expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(panel.getByText("What they ask us. The family never sees this")).toBeOnTheScreen();
     const latest = await rowOf(LATEST.id);
     expect(latest.getByText("₹2,00,000")).toBeOnTheScreen();
     expect(latest.getByText("Latest")).toBeOnTheScreen();
     expect(latest.getByText("Without the album.")).toBeOnTheScreen();
     const earlier = await rowOf(EARLIER_QUOTE.id);
-    expect(earlier.getByText("Version 1. Came 28 Oct")).toBeOnTheScreen();
+    expect(earlier.getByText("Version 1. Came 28 October")).toBeOnTheScreen();
     expect(earlier.getByText(/so it stays as it is\.$/)).toBeOnTheScreen();
     expect(screen.queryByTestId(`quote-edit-${EARLIER_QUOTE.id}`)).toBeNull();
   });

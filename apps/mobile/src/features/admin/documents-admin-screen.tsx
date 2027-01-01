@@ -1,7 +1,6 @@
-import { use, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { TeamLookContext } from "@/navigation/team-look";
 import { useDocumentsAdmin, type DocumentsAdminFilters as Filters } from "@ampm/api-client";
 import type { DocumentAdminView } from "@ampm/core";
 import { EmptyState, LoadMore, QueryErrorState, Screen, Stack } from "@ampm/ui";
@@ -9,7 +8,6 @@ import { EmptyState, LoadMore, QueryErrorState, Screen, Stack } from "@ampm/ui";
 import { DocumentLinksSheet } from "./document-links-sheet";
 import {
   DocumentPicks,
-  DocumentsAdminFilters,
   NO_DOCUMENT_FILTERS,
   type DocumentFilterValues,
 } from "./documents-admin-filters";
@@ -71,14 +69,13 @@ export interface DocumentsAdminScreenProps {
 }
 
 /**
- * Every file AMPM keeps (Admin-Files, TW-44, D-238), Super Admin only: the latest version of each, newest
+ * Every file AMPM keeps (TW-44, D-238), after the history, Super Admin only: the latest version of each, newest
  * first. A file opens the links made to it, and one still open can be closed. Everyone else opens a file
  * from the record it belongs to.
  *
  *   <DocumentsAdminScreen tabBar={<AppTabBar />} />
  */
 export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
-  const isNewLook = use(TeamLookContext) !== null;
   const [values, setValues] = useState<DocumentFilterValues>(NO_DOCUMENT_FILTERS);
   const [words, setWords] = useState("");
   const filters = useMemo(() => queryOf(values, words), [values, words]);
@@ -86,8 +83,7 @@ export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
   const [selected, setSelected] = useState<DocumentAdminView | null>(null);
   const header = (
     <SettingsHeader
-      title="Files"
-      newTitle="All files"
+      title="All files"
       subtitle="Every file AMPM keeps. A link to one works for 15 minutes."
       search={{ label: "Name of a file", words, onSearch: setWords, testID: "documents-search" }}
       picks={<DocumentPicks value={values} onChange={setValues} />}
@@ -95,14 +91,11 @@ export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <Stack gap={4.5}>
-        {isNewLook ? null : <DocumentsAdminFilters value={values} onChange={setValues} />}
-        <DocumentsBody
-          documents={documents}
-          isFiltered={Object.keys(filters).length > 0}
-          onOpen={setSelected}
-        />
-      </Stack>
+      <DocumentsBody
+        documents={documents}
+        isFiltered={Object.keys(filters).length > 0}
+        onOpen={setSelected}
+      />
       <DocumentLinksSheet document={selected} onClose={() => setSelected(null)} />
     </Screen>
   );

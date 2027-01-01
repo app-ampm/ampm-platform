@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { RsvpHousehold } from "@ampm/core";
-import { textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "@/components/form/form-button";
 
@@ -18,17 +18,31 @@ import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
 import { StepButtons } from "./step-buttons";
 
-/** When each function is, which a phone's arches have no room for. */
+/** When each function is, which a phone's tiles have no room for. */
 function WhenLine({ functions }: Pick<RsvpHousehold, "functions">) {
   const copy = useRsvpCopy();
   return (
-    <ul className="flex flex-wrap gap-x-3.5 gap-y-0.5">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-4">
       {functions.map((fn) => (
-        <li key={fn.id} className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          <span className={textStyles({ variant: "label" })}>{fn.name}</span> {dayAndTime(fn, copy)}
+        <li key={fn.id} className={textStyles({ variant: "bodySmall", tone: "body" })}>
+          <span className={cn(textStyles({ variant: "label" }), "block break-words")}>
+            {fn.name}
+          </span>{" "}
+          {dayAndTime(fn, copy)}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** How to answer: a tile on a phone, a pill in the table at a desk. */
+function Lead() {
+  const { coming } = useRsvpCopy();
+  return (
+    <>
+      <span className="lg:hidden">{coming.lead}</span>
+      <span className="hidden lg:inline">{coming.leadTable}</span>
+    </>
   );
 }
 
@@ -44,9 +58,9 @@ function Coming({ household }: HouseholdPageProps) {
   return (
     <RsvpShell
       step="coming"
-      backTo={RSVP_ROUTES.household}
       headingId="rsvp-coming"
       title={copy.title}
+      lead={<Lead />}
       household={household.name}
       wedding={household.wedding}
       foot={
@@ -57,13 +71,11 @@ function Coming({ household }: HouseholdPageProps) {
         </StepButtons>
       }
     >
-      <div className="flex flex-col gap-3 lg:hidden">
-        <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{copy.lead}</p>
+      <div className="flex flex-col gap-5 lg:hidden">
         <WhenLine functions={household.functions} />
         <ComingCards {...presses} />
       </div>
-      <div className="hidden flex-col gap-4 lg:flex">
-        <p className={textStyles({ tone: "muted" })}>{copy.leadTable}</p>
+      <div className="hidden lg:block">
         <ComingTable functions={household.functions} {...presses} />
       </div>
       <BringSomebody {...bringing} />
@@ -71,7 +83,7 @@ function Coming({ household }: HouseholdPageProps) {
   );
 }
 
-/** GR-03, who comes to what (Rsvp-3-Coming, Rsvp-Laptop). */
+/** GR-03, who comes to what (ARsvp2, AmRsvp2). */
 export function RsvpComingPage() {
   return <HouseholdGate>{(props) => <Coming {...props} />}</HouseholdGate>;
 }

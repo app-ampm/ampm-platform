@@ -5,9 +5,40 @@ import { formatPhone, type LeadEnquiryRequest } from "@ampm/core";
  * visitor once the request is in (PUB-06, PUB-09). Pure, so the page and its tests share it.
  */
 
-/** `/contact?type=demo` (every "Request a demo" on the site) opens the form on the demo request. */
+/** `/contact?type=demo` (every "Free demo" on the site) opens the form on the demo request. */
 export function isDemoRequest(type: string | string[] | undefined): boolean {
   return Array.isArray(type) ? type.includes("demo") : type === "demo";
+}
+
+/** What a link to the contact page may write into the form: the wedding, never the person (it stands in the address). */
+export const ENQUIRY_PARAMS = ["destination", "guests", "from", "to"] as const;
+
+/** One value of the page's address, or "" when it isn't there. */
+function firstOf(value: string | string[] | undefined): string {
+  return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
+}
+
+/** The most guests the enquiry takes (`guestEstimate` in @ampm/core's lead schema). */
+const GUESTS_DIGITS = 5;
+
+/**
+ * `/contact?guests=300` writes the number into the form; anything but a plain number leaves it blank.
+ *
+ *   guestsFromQuery("300"); // "300"
+ */
+export function guestsFromQuery(value: string | string[] | undefined): string {
+  const typed = firstOf(value);
+  return new RegExp(`^\\d{1,${GUESTS_DIGITS}}$`).test(typed) ? typed : "";
+}
+
+/**
+ * `/contact?from=2027-02-12` writes the day into the form; anything but a day of the calendar leaves it blank.
+ *
+ *   dayFromQuery("2027-02-12"); // "2027-02-12"
+ */
+export function dayFromQuery(value: string | string[] | undefined): string {
+  const typed = firstOf(value);
+  return /^\d{4}-\d{2}-\d{2}$/.test(typed) && !Number.isNaN(Date.parse(typed)) ? typed : "";
 }
 
 /** The longest destination the enquiry takes (`destinationText` in @ampm/core's lead schema). */
@@ -20,8 +51,7 @@ const DESTINATION_MAX = 255;
  *   destinationFromQuery("Udaipur"); // "Udaipur"
  */
 export function destinationFromQuery(value: string | string[] | undefined): string {
-  const first = Array.isArray(value) ? value[0] : value;
-  return (first ?? "").trim().slice(0, DESTINATION_MAX);
+  return firstOf(value).slice(0, DESTINATION_MAX);
 }
 
 /** What the confirmation needs from the request the form sent: never more than the visitor typed. */

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { teamScreen } from "@/areas/team";
-import { parseConsoleView, parseWords } from "@/features/chat-console/console.format";
+import { parseConsoleView, parseWords } from "@/features/chat-console/console-address";
 import { AppTabBar } from "@/navigation/app-tab-bar";
 
 const ChatConsoleScreen = teamScreen("ChatConsoleScreen");

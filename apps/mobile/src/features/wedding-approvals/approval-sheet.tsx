@@ -36,7 +36,7 @@ function Footer({ form, isRecording, onStart }: FooterProps) {
     );
   }
   return onStart ? (
-    <Button fullWidth variant="highlight" onPress={onStart} testID="record-answer-start">
+    <Button fullWidth onPress={onStart} testID="record-answer-start">
       Write down their answer
     </Button>
   ) : null;

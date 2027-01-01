@@ -1,6 +1,7 @@
 import type { MadeApp } from "@ampm/core";
-import { DataTable, Link, StatusChip, Text, type DataTableColumn, type StatusTone } from "@ampm/ui";
+import { DataTable, Link, Text, type DataTableColumn, type StatusTone } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { whenLabel } from "@/features/admin/when.format";
 
 import type { GitHubLinks } from "./github-links";
@@ -29,12 +30,12 @@ export function MadeTable({ made, links, now }: MadeTableProps) {
     {
       ...{ key: "app", header: "App", width: 180, grow: true },
       render: (app) => (
-        <Text weight="bold">{`${PLATFORM_WORDS[app.platform]} ${appNumber(app) ?? ""}`}</Text>
+        <Text weight="semibold">{`${PLATFORM_WORDS[app.platform]} ${appNumber(app) ?? ""}`}</Text>
       ),
     },
     {
       ...{ key: "outcome", header: "Result", width: 140 },
-      render: ({ outcome }) => <StatusChip {...OUTCOMES[outcome]} size="sm" />,
+      render: ({ outcome }) => <StatusMark {...OUTCOMES[outcome]} />,
     },
     {
       ...{ key: "version", header: "From version", width: 130 },

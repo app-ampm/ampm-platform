@@ -2,7 +2,9 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import type { NotificationTemplate } from "@ampm/core";
-import { Button, Row, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { Button, Stack, Text } from "@ampm/ui";
+
+import { ChoiceChips } from "@/features/shown-versions/choice-chips";
 
 import {
   definedChannels,
@@ -23,8 +25,12 @@ function Bubble({
   readonly text: string;
 }) {
   return (
-    <View className="gap-1.5 rounded-lg rounded-br-xs bg-surface-inset px-4 py-3">
-      {heading ? <Text weight="extrabold">{withWords(heading)}</Text> : null}
+    <View className="gap-1.5 rounded-md bg-surface-inset p-5">
+      {heading ? (
+        <Text weight="semibold" tone="primary">
+          {withWords(heading)}
+        </Text>
+      ) : null}
       <Text>{withWords(text)}</Text>
     </View>
   );
@@ -53,7 +59,7 @@ function WhatsappWords({ template }: { readonly template: NotificationTemplate["
   return (
     <Stack gap={2}>
       <Bubble heading={template.providerTemplateId} text={parts || "Nothing to fill in"} />
-      <Text tone="muted" className="text-md">
+      <Text variant="bodySmall">
         WhatsApp keeps the words, under this name. AMPM fills in the parts, in this order.
       </Text>
     </Stack>
@@ -82,24 +88,41 @@ function ChannelWords({ channel, template }: ChannelProps) {
   return null;
 }
 
-/** The parts AMPM fills in for each reader, as outlined pills. */
+/** The parts AMPM fills in for each reader. */
 function FilledIn({ names }: { readonly names: readonly string[] }) {
   if (names.length === 0) return null;
   return (
-    <Stack gap={2}>
-      <Text tone="muted" weight="bold" className="text-md">
-        AMPM fills in
+    <Text variant="bodySmall">{`AMPM fills in: ${names.map(placeholderWords).join(", ")}.`}</Text>
+  );
+}
+
+interface WaysProps {
+  readonly channels: readonly TemplateChannel[];
+  readonly chosen: TemplateChannel;
+  readonly onChoose: (channel: TemplateChannel) => void;
+}
+
+/** How it goes out: the ways to choose between, or the only one in a word. */
+function Ways({ channels, chosen, onChoose }: WaysProps) {
+  if (channels.length === 1) {
+    return (
+      <Text weight="semibold" tone="primary">
+        {templateChannelLabel(chosen)}
       </Text>
-      <Row gap={2} wrap>
-        {names.map((name) => (
-          <View key={name} className="rounded-full border border-strong px-3.5 py-1.5">
-            <Text weight="bold" className="text-md">
-              {placeholderWords(name)}
-            </Text>
-          </View>
-        ))}
-      </Row>
-    </Stack>
+    );
+  }
+  return (
+    <ChoiceChips
+      label="How it goes out"
+      options={channels.map((channel) => ({
+        value: channel,
+        label: templateChannelLabel(channel),
+        testID: `template-channel-${channel}`,
+      }))}
+      value={chosen}
+      onChange={onChoose}
+      testID="template-channels"
+    />
   );
 }
 
@@ -108,7 +131,7 @@ export interface MessageContentProps {
 }
 
 /**
- * What one message says (Admin-Messages): a switch between the ways it goes out when it has more than
+ * What one message says (AMessages2): chips for the ways it goes out when it has more than
  * one, the words as they read, and the parts AMPM fills in for each reader. Mount it with the message's
  * key, so a new one opens on its first way out.
  *
@@ -116,25 +139,14 @@ export interface MessageContentProps {
  */
 export function MessageContent({ entry }: MessageContentProps) {
   const channels = definedChannels(entry.template);
-  const [chosen, setChosen] = useState<string | undefined>(channels[0]);
+  const [chosen, setChosen] = useState<TemplateChannel | undefined>(channels[0]);
   const channel = channels.find((option) => option === chosen) ?? channels[0];
   if (!channel) {
     return <Text tone="muted">Every way out is off, so nobody gets this message.</Text>;
   }
   return (
     <Stack gap={4}>
-      {channels.length > 1 ? (
-        <SegmentedControl
-          options={channels.map((value) => ({ value, label: templateChannelLabel(value) }))}
-          value={channel}
-          onChange={setChosen}
-          scrollable
-          accessibilityLabel="How it goes out"
-          testID="template-channels"
-        />
-      ) : (
-        <Text weight="bold">{templateChannelLabel(channel)}</Text>
-      )}
+      <Ways channels={channels} chosen={channel} onChoose={setChosen} />
       <ChannelWords channel={channel} template={entry.template} />
       <FilledIn names={templatePlaceholders(entry.template)} />
     </Stack>

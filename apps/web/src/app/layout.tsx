@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ...(isSiteIndexable ? {} : { robots: { index: false, follow: false } }),
 };
 
-/** The browser's own bars take the midnight canvas; Festival Night has no light scheme. */
+/** The browser's own bars take the obsidian canvas; Dusk has no light scheme. */
 export const viewport: Viewport = {
   themeColor: colors.surface.dark,
   colorScheme: "dark",
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 export const dynamic = "force-dynamic";
 
 /**
- * The document every page shares: Festival Night stands on midnight, so its ground, pearl text and the
+ * The document every page shares: Dusk stands on obsidian, so its ground, ivory text and the
  * next/font variables sit on <html> and <body>. The frame around a page is its section's own layout: the
  * (site) group's for the marketing pages (the top bar and the footer, SiteFrame), the hotel form's for
  * /hotel-form (D-189 §8), which has none of the site's navigation.

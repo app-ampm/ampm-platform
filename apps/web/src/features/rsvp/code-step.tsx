@@ -14,6 +14,7 @@ import { NoticeCard } from "./rsvp-notice";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import { sessionOf, type KeptCode, type KeptSession } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
+import { StepButtons } from "./step-buttons";
 import { useRefused } from "./use-refused";
 
 /** Where the API hands the code over itself: never in production, so no guest reads these. */
@@ -76,11 +77,11 @@ function SentTo({ phone, by }: Pick<KeptCode, "phone" | "by">) {
 type Code = ReturnType<typeof useCode>;
 
 /** Opens the household, or the two ways on for whoever has no code. */
-function CodeFoot({ code, onAgain }: { readonly code: Code; readonly onAgain: () => void }) {
+function CodeButtons({ code, onAgain }: { readonly code: Code; readonly onAgain: () => void }) {
   const { code: words, errors } = useRsvpCopy();
   const { refused, isBusy, isTelling, noCode } = code;
   return (
-    <div className="flex flex-col items-center gap-2.5 lg:max-w-lg">
+    <div className="flex flex-col gap-3">
       <WaitButton
         type="submit"
         retryAt={refused.notice?.retryAt ?? null}
@@ -90,12 +91,20 @@ function CodeFoot({ code, onAgain }: { readonly code: Code; readonly onAgain: ()
         busyWords={words.opening}
         waitWords={errors.retryIn}
       />
-      <FormButton variant="secondary" onClick={noCode} isBusy={isTelling} isDisabled={isBusy}>
+      <FormButton
+        variant="secondary"
+        isWide
+        onClick={noCode}
+        isBusy={isTelling}
+        isDisabled={isBusy}
+      >
         {isTelling ? words.telling : words.none}
       </FormButton>
-      <FormButton variant="link" onClick={onAgain} isDisabled={isBusy}>
-        {words.again}
-      </FormButton>
+      <span className="flex justify-center pt-1">
+        <FormButton variant="link" onClick={onAgain} isDisabled={isBusy}>
+          {words.again}
+        </FormButton>
+      </span>
     </div>
   );
 }
@@ -130,7 +139,7 @@ function CodeInput({ code: { typed, setTyped, refused }, screenCode }: CodeInput
 }
 
 /**
- * The code that opens a household on a link many hold (GR-02, AC-17.7), after the name and the number. Whoever has none
+ * The code that opens a household on a link many hold (GR-02, AC-17.7, ARsvpCode), after the name and the number. Whoever has none
  * is the RSVP team's to confirm.
  */
 export function CodeStep({ invitation, code: sent, screenCode, onAgain, ...then }: CodeStepProps) {
@@ -139,17 +148,17 @@ export function CodeStep({ invitation, code: sent, screenCode, onAgain, ...then 
   return (
     <RsvpShell
       step="household"
-      backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-code-title"
       title={words.title}
       wedding={invitation.wedding}
       form={code.form}
-      foot={<CodeFoot {...{ code, onAgain }} />}
+      foot={<StepButtons backTo={RSVP_ROUTES.welcome} />}
     >
-      <div className="flex flex-col gap-4 lg:max-w-lg">
+      <div className="flex max-w-lg flex-col gap-5">
         {code.refused.notice ? <NoticeCard notice={code.refused.notice} /> : null}
         <SentTo {...sent} />
         <CodeInput {...{ code, screenCode }} />
+        <CodeButtons {...{ code, onAgain }} />
       </div>
     </RsvpShell>
   );

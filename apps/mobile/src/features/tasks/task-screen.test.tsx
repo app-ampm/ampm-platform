@@ -1,6 +1,4 @@
-import { ME_QUERY_KEY } from "@ampm/api-client";
-
-import { failure, ok } from "../../test/api";
+import { everyAnswer, failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
@@ -51,8 +49,7 @@ const hasNone = (...testIDs: readonly string[]) => {
 /** The page once it knows what its reader may do: before that, a missing button proves nothing. */
 async function open(task = taskDetailFixture(), me = onBothWeddings(), routes = {}) {
   const api = weddingsApi(me, taskRoutes(routes, task));
-  const client = await renderWithApi(<TaskScreen taskId={TASK_ID} />, api.fetch);
-  await waitFor(() => expect(client.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+  await everyAnswer(await renderWithApi(<TaskScreen taskId={TASK_ID} />, api.fetch));
   return api;
 }
 
@@ -85,11 +82,14 @@ describe("one task (TW-71, D-319)", () => {
     expect(screen.getByText("Forty guests want it before the lunch.")).toBeOnTheScreen();
     const details = within(screen.getByTestId("task-details"));
     expect(details.getByText("Priya Manager")).toBeOnTheScreen();
-    expect(details.getByText("Mon 9 Nov 2026")).toBeOnTheScreen();
-    expect(details.getByText("1 Nov 2026")).toBeOnTheScreen();
+    expect(details.getByText("Monday 9 November 2026")).toBeOnTheScreen();
+    expect(details.getByText("1 November 2026")).toBeOnTheScreen();
     expect(within(screen.getByTestId("task-steps")).getByText("1 of 2")).toBeOnTheScreen();
     expect(within(screen.getByTestId("task-files")).getByText("PDF, 1.2 MB")).toBeOnTheScreen();
     expect(await screen.findByText("Zoya Creative, today, 09:20")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Ananya & Kabir, Mehendi. You do it, by Monday 9 November."),
+    ).toBeOnTheScreen();
     // Nothing is wrong with it, so nothing says so.
     hasNone("task-band-late", "task-band-stuck", "task-band-nobody", "task-waits", "task-closed");
   });
@@ -124,7 +124,9 @@ describe("what someone should know first", () => {
     await open(taskDetailFixture({ dueDate: "2026-11-04", links }));
     const band = within(await screen.findByTestId("task-band-late"));
     expect(band.getByText("Two days late")).toBeOnTheScreen();
-    expect(band.getByText("It was due on Wed 4 Nov. Another task waits for it.")).toBeOnTheScreen();
+    expect(
+      band.getByText("It was due on Wednesday 4 November. Another task waits for it."),
+    ).toBeOnTheScreen();
   });
 
   it("says why it is stuck, and moves it on", async () => {
@@ -154,7 +156,7 @@ describe("what someone should know first", () => {
   it("says when it was done, and opens it again", async () => {
     const closedAt = "2026-11-05T09:00:00.000Z";
     const api = await open(taskDetailFixture({ status: "completed", closedAt }));
-    expect(await screen.findByText("Done on 5 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Done on 5 November 2026")).toBeOnTheScreen();
     // What it says stays as it was, though the receipt may still be added.
     expect(await screen.findByTestId("file-add")).toBeOnTheScreen();
     hasNone("task-edit", "step-add", "task-band-late");
@@ -164,7 +166,15 @@ describe("what someone should know first", () => {
 });
 
 describe("moving a task along", () => {
-  it("marks it as done from its heading", async () => {
+  it("opens the form to give it to someone else", async () => {
+    await open();
+    await fireEvent.press(await screen.findByRole("button", { name: "Give it to someone" }));
+    expect(await screen.findByTestId("task-sheet")).toBeOnTheScreen();
+  });
+
+  // From the heading at a desk; under the steps on a phone, and only there.
+  it.each([1440, 390])("marks it as done, at %i wide", async (width) => {
+    mockWindow.width = width;
     const api = await open();
     await fireEvent.press(await screen.findByRole("button", { name: "Mark as done" }));
     expect(await wrote(api)).toEqual([["POST", "/status", { status: "completed" }]]);
@@ -283,7 +293,7 @@ describe("the talk about it", () => {
     });
     expect(await screen.findByText("You, today, 09:20")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("task-comment-field"), "Book her");
-    await fireEvent.press(screen.getByRole("button", { name: "Send the comment" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     expect((await wrote(api))[0]).toEqual(["POST", "/comments", { body: "Book her" }]);
   });
 });

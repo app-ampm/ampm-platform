@@ -8,6 +8,8 @@ export interface NoticeDisclosureProps {
   readonly dated?: string | undefined;
   /** The last line: whom to ask. */
   readonly closing?: string | undefined;
+  /** card: in a box of its own. quiet: underlined words, with the box only round the open notice (ARsvp1). */
+  readonly look?: "card" | "quiet" | undefined;
 }
 
 /**
@@ -16,19 +18,34 @@ export interface NoticeDisclosureProps {
  *
  *   <NoticeDisclosure summary="Privacy notice" parts={RSVP_NOTICE} />
  */
-export function NoticeDisclosure({ summary, parts, dated, closing }: NoticeDisclosureProps) {
+export function NoticeDisclosure({
+  summary,
+  parts,
+  dated,
+  closing,
+  look = "card",
+}: NoticeDisclosureProps) {
+  const isCard = look === "card";
   return (
-    <details className={cn(flatTintStyles, "rounded-lg px-4 text-left")}>
+    <details
+      className={cn("text-left", isCard ? [flatTintStyles, "rounded-lg px-4"] : "open:w-full")}
+    >
       <summary
         className={cn(
           linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" }),
           focusRingStyles,
           "flex min-h-touch cursor-pointer items-center rounded-sm",
+          !isCard && "w-fit",
         )}
       >
         {summary}
       </summary>
-      <div className="flex flex-col gap-4 pb-4">
+      <div
+        className={cn(
+          "flex flex-col gap-4 pb-4",
+          !isCard && [flatTintStyles, "rounded-lg p-4 md:p-5"],
+        )}
+      >
         {dated ? (
           <p className={textStyles({ variant: "caption", tone: "muted" })}>{dated}</p>
         ) : null}

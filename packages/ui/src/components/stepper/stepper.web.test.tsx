@@ -26,7 +26,7 @@ describe("Stepper on the web", () => {
 
   it("keeps the vertical markers out of the reading", async () => {
     const steps: StepperStep[] = [
-      { key: "hold", label: "Hold placed", detail: "2 Nov 2026" },
+      { key: "hold", label: "Hold placed", detail: "2 November 2026" },
       { key: "advance", label: "Advance payment", content: <Text>Pay by 15 Dec</Text> },
     ];
     const { container } = await renderOnWeb(

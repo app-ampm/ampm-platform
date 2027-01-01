@@ -1,16 +1,70 @@
+import Link from "next/link";
+
 import type { PublicDestinationCard } from "@ampm/core";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
-import { Band, SectionIntro } from "@/components/site";
-import { DestinationGrid } from "@/features/destinations/destination-grid";
-import { destinationItems } from "@/features/destinations/destination-items";
-import { DESTINATIONS_COPY } from "@/features/destinations/destinations-content";
+import {
+  Band,
+  DESTINATIONS_HREF,
+  Photo,
+  SectionHeading,
+  capsLinkStyles,
+  placePhoto,
+} from "@/components/site";
+import { destinationHref } from "@/features/destinations/destinations-content";
 
-import { HOME_DESTINATION_COUNT } from "./home-content";
+import { HOME_COPY, HOME_DESTINATION_COUNT } from "./home-content";
 import { DESTINATIONS_HEADING_ID } from "./home-ids";
 
 /**
- * Where AMPM plans: the first six destinations the team marks public (D-241), with the link to all of
- * them. Left out while there are none, or while the API cannot say.
+ * One place: its photograph with its name on the dark foot. The first is wider than the rest. On a phone those stand side
+ * by side while a name fits in each, so in large text they take a line each.
+ */
+function PlaceTile({
+  place,
+  isFirst,
+}: {
+  readonly place: PublicDestinationCard;
+  readonly isFirst: boolean;
+}) {
+  return (
+    <li
+      className={cn(
+        "on-night h-72 md:h-96 lg:h-120",
+        isFirst ? "basis-full lg:col-span-2" : "min-w-20 flex-1",
+      )}
+    >
+      <Link
+        href={destinationHref(place.slug)}
+        className={cn(
+          "group relative flex h-full items-end overflow-hidden rounded-xs p-4 text-primary md:p-6",
+          focusRingStyles,
+        )}
+      >
+        {/* Absolute: the photograph lies behind the name. */}
+        <Photo
+          name={placePhoto(place.name)}
+          fade="card"
+          sizes={isFirst ? "(min-width: 1024px) 45vw, 100vw" : "(min-width: 1024px) 22vw, 60vw"}
+          className="absolute inset-0"
+        />
+        <span
+          className={cn(
+            textStyles({ variant: "heading" }),
+            "relative text-2xl decoration-1 underline-offset-8 group-hover:underline md:text-4xl",
+            isFirst && "text-4xl md:text-5xl",
+          )}
+        >
+          {place.name}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Where AMPM plans: the first four destinations the team marks public (D-241), with the way to all of them. Left out
+ * while there are none, or while the API cannot say.
  */
 export function DestinationsSection({
   destinations,
@@ -18,15 +72,22 @@ export function DestinationsSection({
   readonly destinations: readonly PublicDestinationCard[] | null;
 }) {
   if (!destinations || destinations.length === 0) return null;
+  const shown = destinations.slice(0, HOME_DESTINATION_COUNT);
   return (
-    <Band ground="paper" labelledBy={DESTINATIONS_HEADING_ID}>
-      <SectionIntro
-        title="Where we plan"
-        headingId={DESTINATIONS_HEADING_ID}
-        action={{ href: "/destinations", label: DESTINATIONS_COPY.seeAll(destinations.length) }}
-      >
-        <DestinationGrid items={destinationItems(destinations.slice(0, HOME_DESTINATION_COUNT))} />
-      </SectionIntro>
+    <Band labelledBy={DESTINATIONS_HEADING_ID} className="gap-6 pt-0 md:gap-10 md:pt-0 xl:pt-0">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <SectionHeading id={DESTINATIONS_HEADING_ID} className="lg:max-w-2xl">
+          {HOME_COPY.destinationsTitle}
+        </SectionHeading>
+        <Link href={DESTINATIONS_HREF} className={capsLinkStyles}>
+          {HOME_COPY.exploreDestinations}
+        </Link>
+      </div>
+      <ul className="flex flex-wrap gap-2 md:gap-3 lg:grid lg:grid-cols-5">
+        {shown.map((place, index) => (
+          <PlaceTile key={place.slug} place={place} isFirst={index === 0} />
+        ))}
+      </ul>
     </Band>
   );
 }

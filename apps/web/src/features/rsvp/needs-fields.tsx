@@ -1,8 +1,8 @@
-import { cn, focusRingStyles, linkLabelStyles, textStyles } from "@ampm/ui/styles";
-import { SiteIcon, TextAreaField } from "@ampm/web-forms";
+import { TextAreaField } from "@ampm/web-forms";
 import { RSVP_NEEDS_MAX } from "@ampm/core";
 
 import type { Person } from "./people";
+import { PlusButton } from "./plus-button";
 import { useRsvpCopy } from "./rsvp-copy";
 import type { Needs } from "./rsvp-draft";
 
@@ -14,7 +14,7 @@ interface NeedsButtonProps {
   readonly onPress: () => void;
 }
 
-/** "Add an allergy or need", or on gold what was written (Rsvp-4-Meals); a press opens the fields under it. */
+/** "Add an allergy or need", or behind a tick what was written (ARsvpMeals); a press opens the fields under it. */
 export function NeedsButton({ person, isOpen, controls, onPress }: NeedsButtonProps) {
   const { meals } = useRsvpCopy();
   const { name, needs } = person;
@@ -22,27 +22,15 @@ export function NeedsButton({ person, isOpen, controls, onPress }: NeedsButtonPr
   const isWritten = written.length > 0;
   const words = isWritten ? written.join(", ") : meals.addNeeds;
   return (
-    <button
-      type="button"
+    <PlusButton
+      icon={isWritten ? "check" : "plus"}
       aria-expanded={isOpen}
       aria-controls={controls}
       aria-label={`${words}, ${meals.needsOf(name)}`}
       onClick={onPress}
-      className={cn("ml-auto flex min-h-touch min-w-0 items-center rounded-full", focusRingStyles)}
     >
-      {isWritten ? (
-        <span className="on-gold flex h-9 min-w-0 items-center gap-1.5 rounded-full bg-surface px-3 text-primary">
-          <SiteIcon name="alert-triangle" className="size-4" />
-          <span className={cn(textStyles({ variant: "label", tone: "inherit" }), "truncate")}>
-            {words}
-          </span>
-        </span>
-      ) : (
-        <span className={linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" })}>
-          {words}
-        </span>
-      )}
-    </button>
+      {words}
+    </PlusButton>
   );
 }
 
@@ -58,7 +46,7 @@ export function NeedsFields({ id, person: { needs, isBrought }, onChange }: Need
   // As a native maxlength would: the page has no other limit to explain.
   const cut = (text: string) => text.slice(0, RSVP_NEEDS_MAX);
   return (
-    <div id={id} className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+    <div id={id} className="flex flex-col gap-4 pb-3">
       <TextAreaField
         id={`${id}-allergies`}
         label={meals.allergies}

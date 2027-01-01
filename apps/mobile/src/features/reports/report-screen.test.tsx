@@ -2,10 +2,10 @@ import type { ReactElement } from "react";
 
 import { GUESTS_FEATURE, WEDDING_DAY_FEATURE, WEDDINGS_FEATURE } from "@ampm/core";
 import type { WeddingReport } from "@ampm/policy";
+import { uiCopy } from "@ampm/ui";
 
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   OTHER_WEDDING_ID,
@@ -49,6 +49,13 @@ const allOn = (roles: Roles) =>
   weddingsMe(roles, { features: [WEDDINGS_FEATURE, GUESTS_FEATURE, WEDDING_DAY_FEATURE] });
 
 const REPORTS = "/projects-admin/reports";
+/** How a column of AMPM's own figures is read out: its heading carries the lock. */
+const locked = (heading: string) => uiCopy.internalPanel.figure(heading);
+/** Chooses in one of the picks over a report. */
+async function pick(testID: string, option: string) {
+  await fireEvent.press(await screen.findByTestId(testID));
+  await fireEvent.press(await screen.findByRole("radio", { name: option }));
+}
 const show = (element: ReactElement, api: ReturnType<typeof reportsApi>) =>
   renderWithApi(element, api.fetch);
 /** What was last asked of a report. */
@@ -68,7 +75,7 @@ beforeEach(() => {
 
 describe("one report (TW-83, D-342)", () => {
   it.each<[WeddingReport, RegExp, object | string]>([
-    ["weddings", /^Ananya & Kabir, 12–14 Feb 2027, run by/, { projectId: WEDDING_ID }],
+    ["weddings", /^Ananya & Kabir, 12 to 14 February 2027, run by/, { projectId: WEDDING_ID }],
     ["answers", /^Mandap with marigolds, Design for Ananya/, { projectId: WEDDING_ID }],
     ["guests", /^Sangeet, Ananya & Kabir, .*22 of 40 coming/, { wedding: WEDDING_ID }],
     ["budgets", /^Ananya & Kabir, 7 of 10 lines approved/, { projectId: WEDDING_ID }],
@@ -102,21 +109,23 @@ describe("one report (TW-83, D-342)", () => {
     expect(askedOf(off, "guests")).toBeUndefined();
   });
 
-  it("keeps every margin inside the panel that says only the team sees it", async () => {
+  it("keeps every margin under the lock that says only the team sees it", async () => {
     await show(<ReportScreen report="margins" />, reportsApi(weddingsMe(["PM"])));
     const rows = within(await screen.findByTestId("report-rows"));
-    expect(rows.getByText("Only the team sees this")).toBeOnTheScreen();
-    expect(rows.getByText("16.1%, under")).toBeOnTheScreen();
+    for (const heading of ["Costs us", "Spent so far", "We keep", "Our margin"]) {
+      expect(rows.getByLabelText(locked(heading))).toBeOnTheScreen();
+    }
+    expect(rows.getByLabelText(locked("16.1%, under"))).toBeOnTheScreen();
     const sums = within(screen.getByTestId("report-summary"));
     expect(sums.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(sums.getByText("₹16,04,000, 20.1%")).toBeOnTheScreen();
   });
 
-  it("shows what a wedding left to Finance alone, inside the panel that says who sees it", async () => {
+  it("shows what a wedding left to Finance alone, under the lock that says who sees it", async () => {
     await show(<ReportScreen report="closing" />, reportsApi(dayOn(["FA"])));
     const rows = within(await screen.findByTestId("report-rows"));
-    expect(rows.getByText("Only the team sees this")).toBeOnTheScreen();
-    expect(rows.getByText("₹6,44,000, 16.1%")).toBeOnTheScreen();
+    expect(rows.getByLabelText(locked("We keep"))).toBeOnTheScreen();
+    expect(rows.getByLabelText(locked("₹6,44,000, 16.1%"))).toBeOnTheScreen();
     const left = within(screen.getByTestId("report-left"));
     expect(left.getByText("Only the team sees this")).toBeOnTheScreen();
     // Finance reads it on the page, and takes no file of it (§5.16).
@@ -127,6 +136,8 @@ describe("one report (TW-83, D-342)", () => {
     expect(await screen.findByText("4 left")).toBeOnTheScreen();
     expect(screen.queryByTestId("report-left")).toBeNull();
     expect(screen.queryByText("We keep")).toBeNull();
+    expect(screen.queryAllByLabelText(/only the team sees this/i)).toEqual([]);
+    expect(screen.queryByText("Only the team sees this")).toBeNull();
     expect(screen.getByTestId("report-download")).toBeOnTheScreen();
   });
 
@@ -145,9 +156,9 @@ describe("one report (TW-83, D-342)", () => {
     await show(<ReportScreen report="answers" />, api);
     await screen.findByTestId("report-table");
     expect(askedOf(api, "answers")).toBe("weddings=current&state=all");
-    await fireEvent.press(screen.getByRole("tab", { name: "Late" }));
+    await pick("report-state", "Late");
     await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=current&state=late"));
-    await fireEvent.press(screen.getByRole("tab", { name: "Finished" }));
+    await pick("report-weddings", "Finished");
     await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=finished&state=late"));
   });
 
@@ -168,7 +179,7 @@ describe("one report (TW-83, D-342)", () => {
     await fireEvent.press(await screen.findByText("Meera & Dev"));
     const one = `weddings=current&projectId=${OTHER_WEDDING_ID}`;
     await waitFor(() => expect(askedOf(api, "vendors")).toBe(one));
-    await fireEvent.press(screen.getByRole("tab", { name: "All" }));
+    await pick("report-weddings", "All");
     await waitFor(() => expect(askedOf(api, "vendors")).toBe("weddings=all"));
   });
 
@@ -177,7 +188,7 @@ describe("one report (TW-83, D-342)", () => {
     await show(<ReportScreen report="hotel-requests" />, api);
     await screen.findByTestId("report-table");
     expect(askedOf(api, "hotel-requests")).toBe("");
-    await fireEvent.press(screen.getByRole("tab", { name: "30 days" }));
+    await pick("report-days", "30 days");
     await waitFor(() => expect(askedOf(api, "hotel-requests")).toBe("from=2026-10-07"));
   });
 
@@ -211,47 +222,31 @@ describe("one report (TW-83, D-342)", () => {
     await show(<ReportScreen report="margins" />, api);
     expect(await screen.findByTestId("reports-forbidden")).toBeOnTheScreen();
     expect(askedOf(api, "margins")).toBeUndefined();
+    // Nor does the page say what it would have been about.
+    expect(screen.queryByText(/we keep|cost us|leave/i)).toBeNull();
     await screen.unmount();
     await show(<ReportScreen report={null} />, api);
     expect(await screen.findByTestId("report-unknown")).toBeOnTheScreen();
   });
 });
 
-describe("a report in the team's new look (D-363)", () => {
-  const showNew = (report: WeddingReport, api: ReturnType<typeof reportsApi>) =>
-    show(
-      <InNewLook me={weddingsMe(["SA"])}>
-        <ReportScreen report={report} />
-      </InNewLook>,
-      api,
-    );
-
-  it.each([1440, 390])("is narrowed by picks in one row, at %i wide", async (width) => {
-    mockWindow.width = width;
-    const api = reportsApi(weddingsMe(["SA"]));
-    await showNew("answers", api);
-    await screen.findByTestId("report-table");
-    await fireEvent.press(screen.getByTestId("report-state"));
-    await fireEvent.press(await screen.findByRole("radio", { name: "Late" }));
-    await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=current&state=late"));
-    await fireEvent.press(screen.getByTestId("report-weddings"));
-    await fireEvent.press(await screen.findByRole("radio", { name: "Finished" }));
-    await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=finished&state=late"));
-  });
-
-  it("counts requests to hotels from a day back", async () => {
-    const api = reportsApi(weddingsMe(["SA"]));
-    await showNew("hotel-requests", api);
-    await fireEvent.press(await screen.findByTestId("report-days"));
-    await fireEvent.press(await screen.findByText("30 days"));
-    await waitFor(() => expect(askedOf(api, "hotel-requests")).toBe("from=2026-10-07"));
-  });
-
-  it("keeps the mark on every margin, and the download beside the title on a phone", async () => {
+describe("a report on a phone", () => {
+  beforeEach(() => {
     mockWindow.width = 390;
-    await showNew("margins", reportsApi(weddingsMe(["SA"])));
+  });
+
+  it("is narrowed by the same picks, in one row", async () => {
+    const api = reportsApi(weddingsMe(["SA"]));
+    await show(<ReportScreen report="answers" />, api);
+    await screen.findByTestId("report-table");
+    await pick("report-state", "Late");
+    await waitFor(() => expect(askedOf(api, "answers")).toBe("weddings=current&state=late"));
+  });
+
+  it("keeps the lock on every margin, and the download under the title", async () => {
+    await show(<ReportScreen report="margins" />, reportsApi(weddingsMe(["SA"])));
     const rows = within(await screen.findByTestId("report-rows"));
-    expect(rows.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(rows.getAllByLabelText(locked("Our margin")).length).toBeGreaterThan(0);
     const sums = within(screen.getByTestId("report-summary"));
     expect(sums.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Download" })).toBeOnTheScreen();
@@ -268,7 +263,7 @@ describe("a report as a file (P-10, D-342)", () => {
   it("holds what is on the page, and says how much that was", async () => {
     const api = withFile(false);
     await show(<ReportScreen report="answers" />, api);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Late" }));
+    await pick("report-state", "Late");
     await fireEvent.press(screen.getByTestId("report-download"));
     expect(await screen.findByText("Downloaded 1 row")).toBeOnTheScreen();
     expect(mockDownload).toHaveBeenCalledWith(file.fileName, file.csv);

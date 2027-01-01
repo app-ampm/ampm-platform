@@ -8,9 +8,7 @@ export function EnquiryAgreement({ enquiryId }: { readonly enquiryId: string }) 
   // Filtered server-side by the enquiry, so a client with many agreements never pages past this one.
   const agreements = useServiceAgreements({ hotelEnquiryId: enquiryId });
   if (agreements.isPending)
-    return (
-      <Skeleton className="h-32 w-full rounded-xl md:rounded-3xl" testID="agreement-loading" />
-    );
+    return <Skeleton className="h-32 w-full rounded-lg" testID="agreement-loading" />;
   if (agreements.isError)
     return (
       <SectionError

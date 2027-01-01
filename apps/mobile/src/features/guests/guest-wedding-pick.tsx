@@ -14,21 +14,26 @@ export interface GuestWeddingPickProps {
   /** Leaves out "All my weddings", for a page about one of them. */
   readonly isOneOnly?: boolean | undefined;
   readonly errorText?: string | undefined;
+  /** `line`: quiet words over a page's title; a field of a form otherwise. */
+  readonly look?: "line" | undefined;
   readonly className?: string | undefined;
 }
 
 /**
  * Whose wedding the guests are of (Admin-Guests). Nothing while there is only one to choose.
  *
- *   <GuestWeddingPick weddings={weddings} value={projectId} onChange={setWedding} />
+ *   <GuestWeddingPick look="line" weddings={weddings} value={projectId} onChange={setWedding} />
  */
 export function GuestWeddingPick(props: GuestWeddingPickProps) {
-  const { weddings, value, onChange, isOneOnly = false, errorText, className } = props;
+  const { weddings, value, onChange, isOneOnly = false, errorText, look, className } = props;
   if (weddings.items.length < 2) return null;
   const every = { value: EVERY, label: "All my weddings" };
+  const chosen = weddings.items.find(({ id }) => id === value);
   return (
     <Select
+      look={look}
       label="Wedding"
+      valueText={chosen && `${chosen.name}, ${weddingDays(chosen)}`}
       sheetTitle="Which wedding?"
       searchable
       searchLabel="Search the weddings"

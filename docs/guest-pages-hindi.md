@@ -32,10 +32,10 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
 
 ## The invitation
 
-- The bride’s family invites you to Raj Niwas Palace, Udaipur, 12–14 February 2027.
-  - वधू पक्ष आपको Raj Niwas Palace, Udaipur में आमंत्रित करता है, 12–14 February 2027।
-- The families invite you to the wedding, 12–14 February 2027.
-  - दोनों परिवार आपको शादी में आमंत्रित करते हैं, 12–14 February 2027।
+- The bride’s family invites you to Raj Niwas Palace, Udaipur, 12 to 14 February 2027.
+  - वधू पक्ष आपको Raj Niwas Palace, Udaipur में आमंत्रित करता है, 12 to 14 February 2027।
+- The families invite you to the wedding, 12 to 14 February 2027.
+  - दोनों परिवार आपको शादी में आमंत्रित करते हैं, 12 to 14 February 2027।
 - Tell us who’s coming and what you eat. It takes about three minutes.
   - हमें बताएँ कि कौन आ रहा है और आप क्या खाते हैं। करीब तीन मिनट लगेंगे।
 - Please reply by 24 January.

@@ -1,6 +1,8 @@
 import { useStaffSiteVisits, useTransitionSiteVisit } from "@ampm/api-client";
 import type { SiteVisitStaffView, SiteVisitStatus } from "@ampm/core";
-import { InternalPanel, Stack, StatusChip, Text, type StepperStep } from "@ampm/ui";
+import { InternalPanel, Stack, Text, type StepperStep } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { formatPickedDay } from "../consultancy/consultancy.format";
 import { staffVisitBadge, visitStepState } from "./consultancy-admin.format";
@@ -73,7 +75,7 @@ function VisitStep({ visit, enquiryId, canUpdate }: VisitStepProps) {
     transition.mutate({ status }, { onError: fail("Could not move the visit") });
   return (
     <Stack gap={2.5}>
-      <StatusChip label={badge.label} tone={badge.tone} size="sm" />
+      <StatusMark label={badge.label} tone={badge.tone} />
       {visit.clientFeedback ? <Text>{`Client: ${visit.clientFeedback}`}</Text> : null}
       <VisitInternalNotes visit={visit} />
       {canUpdate ? (

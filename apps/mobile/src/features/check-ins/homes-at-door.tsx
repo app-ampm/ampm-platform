@@ -1,22 +1,16 @@
 import { useState } from "react";
 
 import type { CheckInHome, FunctionCheckIns } from "@ampm/core";
-import { EmptyState, LoadMore, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { EmptyState, FilterChip, LoadMore, Row, Stack, Text } from "@ampm/ui";
 
-import { SearchField } from "@/components/search-field";
+import { RowList } from "@/components/row-list";
 import { householdsWords } from "@/features/guests/guests.format";
 
-import { homesNamed, homesOn, type DoorList } from "./check-ins.format";
+import { homesNamed, homesOn, toComeCount, type DoorList } from "./check-ins.format";
 import { HomeAtDoor } from "./home-at-door";
 
 /** As many as a phone draws without a wait; more come at a press. */
 const SHOWN_AT_ONCE = 20;
-
-const LISTS: readonly { readonly value: DoorList; readonly label: string }[] = [
-  { value: "to-come", label: "To come" },
-  { value: "in", label: "In" },
-  { value: "everyone", label: "Everyone" },
-];
 
 const NOBODY: Readonly<Record<DoorList, { readonly title: string; readonly description: string }>> =
   {
@@ -30,6 +24,40 @@ const NOBODY: Readonly<Record<DoorList, { readonly title: string; readonly descr
       description: "Guests stand here once they are on the wedding’s list.",
     },
   };
+const NOBODY_NAMED = {
+  title: "Nobody like that is on the list",
+  description: "Try part of a name.",
+};
+
+interface ListChipsProps {
+  readonly entry: FunctionCheckIns;
+  readonly value: DoorList;
+  readonly onChange: (list: DoorList) => void;
+}
+
+/** Which households stand there, with how many people that is. */
+function ListChips({ entry, value, onChange }: ListChipsProps) {
+  const lists: readonly { readonly list: DoorList; readonly label: string }[] = [
+    { list: "to-come", label: `Still to come, ${toComeCount(entry)}` },
+    { list: "in", label: `In, ${entry.inside.length}` },
+    { list: "everyone", label: "All" },
+  ];
+  return (
+    <Row gap={2} wrap testID="check-in-list">
+      {lists.map(({ list, label }) => (
+        <FilterChip
+          key={list}
+          label={label}
+          selected={list === value}
+          onPress={() => onChange(list)}
+          // The pill keeps its 44; what a thumb has to find is 56.
+          className="py-1.5 md:py-0"
+          testID={`check-in-list-${list}`}
+        />
+      ))}
+    </Row>
+  );
+}
 
 export interface HomesAtDoorProps {
   readonly projectId: string;
@@ -48,60 +76,66 @@ function ShownHomes({ projectId, homes, entry, canMark, nobody }: ShownHomesProp
   if (homes.length === 0) {
     return <EmptyState icon="users" {...nobody} testID="check-in-nobody" />;
   }
+  const hasMore = homes.length > shown;
   return (
-    <Stack gap={3}>
-      {homes.slice(0, shown).map((home) => (
-        <HomeAtDoor
-          key={home.id}
-          {...{ projectId, home, entry, canMark }}
-          isOnly={homes.length === 1}
-        />
-      ))}
+    <Stack gap={4}>
+      <RowList>
+        {homes.slice(0, shown).map((home) => (
+          <HomeAtDoor
+            key={home.id}
+            {...{ projectId, home, entry, canMark }}
+            isOnly={homes.length === 1}
+          />
+        ))}
+      </RowList>
+      {hasMore ? (
+        <Text tone="muted" className="text-sm">
+          {`${shown} of ${householdsWords(homes.length)} shown`}
+        </Text>
+      ) : null}
       <LoadMore
-        hasMore={homes.length > shown}
+        hasMore={hasMore}
         loading={false}
         onLoadMore={() => setShown(shown + SHOWN_AT_ONCE)}
+        className="min-h-14"
         testID="check-in-more"
       />
     </Stack>
   );
 }
 
+export interface DoorHomesProps extends HomesAtDoorProps {
+  /** What is looked for; "" shows one of the lists. */
+  readonly words: string;
+  readonly list: DoorList;
+  readonly onList: (list: DoorList) => void;
+}
+
 /**
  * The households at the door: by name over everybody of the wedding, or those still to come, those in, and all of them
  * (TW-50, D-422). It looks through what the phone has, so it finds them without a signal.
  *
- *   <HomesAtDoor {...{ projectId, homes, entry }} canMark />
+ *   <HomesAtDoor {...{ projectId, homes, entry, words, list }} onList={setList} canMark />
  */
-export function HomesAtDoor(props: HomesAtDoorProps) {
-  const { homes, entry } = props;
-  const [words, setWords] = useState("");
-  const [list, setList] = useState<DoorList>("to-come");
+export function HomesAtDoor({ words, list, onList, ...rest }: DoorHomesProps) {
+  const { homes, entry } = rest;
   const isSearch = words !== "";
   const found = isSearch ? homesNamed(homes, words) : homesOn(list, homes, entry);
-  const nobody = isSearch
-    ? { title: "Nobody like that is on the list", description: "Try part of a name." }
-    : NOBODY[list];
   return (
-    <Stack gap={3.5} className="lg:flex-1">
-      <SearchField
-        label="Find a guest"
-        hint="Name or family"
-        onSearch={setWords}
-        testID="check-in-search"
-      />
+    <Stack gap={4.5}>
       {isSearch ? (
-        <Text tone="muted">{`${householdsWords(found.length)} of everybody on the list`}</Text>
+        <Text tone="muted" className="text-md">
+          {`${householdsWords(found.length)} of everybody on the list`}
+        </Text>
       ) : (
-        <SegmentedControl
-          accessibilityLabel="Which guests"
-          options={LISTS}
-          value={list}
-          onChange={(value) => setList(LISTS.find((each) => each.value === value)?.value ?? list)}
-          testID="check-in-list"
-        />
+        <ListChips entry={entry} value={list} onChange={onList} />
       )}
-      <ShownHomes key={isSearch ? words : list} {...props} homes={found} nobody={nobody} />
+      <ShownHomes
+        key={isSearch ? words : list}
+        {...rest}
+        homes={found}
+        nobody={isSearch ? NOBODY_NAMED : NOBODY[list]}
+      />
     </Stack>
   );
 }

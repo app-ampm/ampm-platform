@@ -90,20 +90,23 @@ async function renderScreen(fetchImpl: FetchFn): Promise<void> {
 }
 
 describe("PlansScreen", () => {
-  it("sets every plan on its own card: state, price, length, clients", async () => {
+  it("lists every plan with its price and state, and opens the one on sale beside them", async () => {
     await renderScreen(plansFetch({ posts: [] }));
+    const gold = within(await screen.findByTestId("plan-row-gold"));
+    expect(gold.getByText("Draft")).toBeOnTheScreen();
     const discovery = within(await screen.findByTestId("plan-discovery"));
     expect(discovery.getByRole("header", { name: "Hotel Discovery" })).toBeOnTheScreen();
     expect(discovery.getByText("On sale")).toBeOnTheScreen();
     expect(discovery.getByText("₹50,000")).toBeOnTheScreen();
     expect(discovery.getByText("30 days")).toBeOnTheScreen();
-    expect(within(screen.getByTestId("plan-gold")).getByText("Draft")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-gold")).toBeNull();
     expect(await screen.findByTestId("plan-new")).toBeOnTheScreen();
   });
 
   it("lets Finance read the plans, with nothing to press", async () => {
     await renderScreen(plansFetch({ posts: [] }, meFixture(["FA"])));
-    const gold = within(await screen.findByTestId("plan-gold"));
+    await fireEvent.press(await screen.findByTestId("plan-row-gold"));
+    const gold = within(screen.getByTestId("plan-gold"));
     // How long it runs is still to be decided: a dash, read as "not given".
     expect(gold.getByLabelText("How long: not given")).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-new")).toBeNull();
@@ -114,6 +117,7 @@ describe("PlansScreen", () => {
   it("names what a draft lacks, and won't put it on sale until then", async () => {
     await renderScreen(plansFetch({ posts: [] }));
     await screen.findByTestId("plan-new");
+    await fireEvent.press(screen.getByTestId("plan-row-gold"));
     const gold = within(screen.getByTestId("plan-gold"));
     expect(gold.getByText("Before it can go on sale")).toBeOnTheScreen();
     expect(
@@ -169,7 +173,7 @@ describe("PlansScreen, what a demo shows", () => {
     await renderScreen(plansFetch({ posts: [] }, meFixture(), () => failure("internal", 500)));
     // The card has the same title while it loads, so wait for the error itself.
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
-    expect(screen.getByText("What a demo shows")).toBeOnTheScreen();
+    expect(screen.getByText("The demo")).toBeOnTheScreen();
     expect(screen.queryByTestId("plans-demo")).toBeNull();
     expect(screen.getByTestId("plan-discovery")).toBeOnTheScreen();
   });

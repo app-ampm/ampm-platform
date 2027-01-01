@@ -1,4 +1,10 @@
-import { fromMinimum, guestField, MORE_FILTERS, sortLabel, toMinimum } from "./hotel-filter-fields";
+import {
+  fromMinimum,
+  guestField,
+  MORE_FILTERS,
+  orderWords,
+  toMinimum,
+} from "./hotel-filter-fields";
 import type { HotelFilters } from "./hotels.format";
 
 /** The filters after choosing `value` in the field with this test id. */
@@ -55,11 +61,12 @@ describe("a minimum as a choice", () => {
   });
 });
 
-describe("sortLabel", () => {
-  it("says the order the hotels are in, the API's own being the best fit", () => {
-    expect(sortLabel({})).toBe("Best fit first");
-    expect(sortLabel({ sort: "relevance" })).toBe("Best fit first");
-    expect(sortLabel({ sort: "name" })).toBe("Name, A to Z");
-    expect(sortLabel({ sort: "recently_verified" })).toBe("Newest rates first");
+describe("orderWords", () => {
+  it("says the order the hotels are in: by name, unless a name was typed or the newest rates asked for", () => {
+    expect(orderWords({}, "")).toBe("A to Z");
+    expect(orderWords({ sort: "relevance" }, " ")).toBe("A to Z");
+    expect(orderWords({ sort: "relevance" }, "Lake")).toBe("best match first");
+    expect(orderWords({ sort: "name" }, "Lake")).toBe("A to Z");
+    expect(orderWords({ sort: "recently_verified" }, "Lake")).toBe("newest rates first");
   });
 });

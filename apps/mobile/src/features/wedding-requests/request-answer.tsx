@@ -1,9 +1,21 @@
 import { useState } from "react";
 
 import { CLIENT_REQUEST_TEXT_MAX, type StaffClientRequestDetail } from "@ampm/core";
-import { Button, ConfirmSheet, FormArea, Input, Row, Stack, Text } from "@ampm/ui";
+import {
+  Button,
+  Columns,
+  ConfirmSheet,
+  FormArea,
+  Input,
+  Select,
+  Stack,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
-import { answerActions, answerLabel, whoDecides, type AnswerAction } from "./answer-actions";
+import { answerActions, sendLabel, whoDecides, wordsMissing } from "./answer-actions";
+import { firstNameOf } from "./queue.format";
+import { HolderField } from "./request-holder";
 import { TakeRequestButton } from "./take-request-button";
 import { useRequestAnswer, type RequestAnswerForm } from "./use-request-answer";
 
@@ -11,40 +23,26 @@ interface RequestOf {
   readonly request: StaffClientRequestDetail;
 }
 
+/** Whether the reader has something to do for the family here: take it on, or write to them. */
+export const canAnswer = (request: StaffClientRequestDetail): boolean =>
+  request.status === "submitted" ? request.can.canTake : answerActions(request).length > 0;
+
 /** Nobody has it: taking it on comes before any answer. */
 function NotTaken({ request }: RequestOf) {
-  if (!request.can.canTake) return <Text tone="muted">Nobody has it yet.</Text>;
+  const isWide = useLayoutAt("md");
   return (
-    <Stack gap={3} testID="request-not-taken">
-      <Text tone="muted">
+    <Stack gap={5} testID="request-not-taken">
+      <Text className="text-md">
         Nobody has it yet. Take it to answer: the family reads that it’s being checked.
       </Text>
-      <TakeRequestButton request={request} fullWidth />
+      {request.can.canGive ? <HolderField request={request} /> : null}
+      <TakeRequestButton request={request} fullWidth={!isWide} />
     </Stack>
   );
 }
 
-interface ActionButtonProps {
-  readonly action: AnswerAction;
+interface FormOf {
   readonly form: RequestAnswerForm;
-  readonly onPress: () => void;
-  readonly isMain?: boolean | undefined;
-}
-
-function ActionButton({ action, form, onPress, isMain = false }: ActionButtonProps) {
-  const isBusy = form.sending !== null;
-  return (
-    <Button
-      variant={action.variant}
-      size={isMain ? "md" : "sm"}
-      fullWidth={isMain}
-      loading={form.sending === action.key}
-      onPress={isBusy ? undefined : onPress}
-      testID={`request-answer-${action.key}`}
-    >
-      {action.label}
-    </Button>
-  );
 }
 
 interface ConfirmCloseProps {
@@ -67,57 +65,90 @@ function ConfirmClose({ open, onCancel, onConfirm }: ConfirmCloseProps) {
   );
 }
 
-/** The box and its buttons; closing asks first, since nobody writes in it after that. */
+/** What the words do to the request, where there is more than one thing. */
+function NextField({ form: { actions, next, chooseNext, isPending } }: FormOf) {
+  return (
+    <Select
+      label="What’s next"
+      value={next?.key ?? null}
+      options={actions.map(({ key, label }) => ({ value: key, label }))}
+      onChange={chooseNext}
+      disabled={isPending}
+      testID="request-answer-next"
+    />
+  );
+}
+
+/** Sends the words, and says who reads them; closing asks first, since nobody writes in it after that. */
+function SendButton({ request, form }: RequestOf & FormOf) {
+  const isWide = useLayoutAt("md");
+  const [isClosing, setIsClosing] = useState(false);
+  const { next, isPending, send } = form;
+  if (!next) return null;
+  const isClose = next.key === "closed";
+  return (
+    <>
+      <Button
+        variant={isClose ? "secondary" : "primary"}
+        fullWidth={!isWide}
+        loading={isPending}
+        onPress={isClose ? () => setIsClosing(true) : send}
+        testID="request-answer-send"
+      >
+        {sendLabel(next, firstNameOf(request.askedBy.name))}
+      </Button>
+      <ConfirmClose
+        open={isClosing}
+        onCancel={() => setIsClosing(false)}
+        onConfirm={() => {
+          setIsClosing(false);
+          send();
+        }}
+      />
+    </>
+  );
+}
+
+/** The words, who has it and what is next, and the one button. */
 function AnswerBox({ request }: RequestOf) {
   const form = useRequestAnswer(request);
-  const [closing, setClosing] = useState<AnswerAction | null>(null);
-  const { main, others } = answerActions(request);
-  const press = (action: AnswerAction): void =>
-    action.key === "closed" ? setClosing(action) : form.send(action);
-  const button = (action: AnswerAction) => (
-    <ActionButton key={action.key} {...{ action, form }} onPress={() => press(action)} />
-  );
+  const isOptional = form.next !== undefined && wordsMissing(form.next.key) === null;
+  const help = whoDecides(request) ?? (isOptional ? "You can leave this empty." : undefined);
   return (
-    <FormArea gap={3} testID="request-answer">
+    <FormArea gap={5} testID="request-answer">
       <Input
-        label={answerLabel(main)}
+        label="Your words"
         value={form.words}
         onChangeText={form.setWords}
-        helpText={whoDecides(request)}
+        helpText={help}
         errorText={form.errorText}
         multiline
         maxLength={CLIENT_REQUEST_TEXT_MAX}
         testID="request-answer-words"
       />
-      {main ? (
-        <ActionButton {...{ action: main, form }} onPress={() => press(main)} isMain />
+      {request.can.canGive || form.actions.length > 1 ? (
+        <Columns ratios={[1, 1]} at="md" gap={5} align="start">
+          {request.can.canGive ? <HolderField request={request} /> : null}
+          {form.actions.length > 1 ? <NextField form={form} /> : null}
+        </Columns>
       ) : null}
-      {others.length > 0 ? (
-        <Row gap={2.5} wrap>
-          {others.map(button)}
-        </Row>
-      ) : null}
-      <ConfirmClose
-        open={closing !== null}
-        onCancel={() => setClosing(null)}
-        onConfirm={() => {
-          if (closing) form.send(closing);
-          setClosing(null);
-        }}
-      />
+      <SendButton request={request} form={form} />
     </FormArea>
   );
 }
 
 /**
- * Where the team writes to the family (Admin-Requests, "Your answer"): one box, and a button for each thing its
- * words can do. Before that somebody takes it on; once it is finished, or for a reader, there is no box.
+ * Where the team writes to the family (AReqTeam's "Answer her"): the words, who has the request, what is next for it,
+ * and one button that says who reads them. Before that somebody takes it on; once it is finished, or for a reader,
+ * there is nothing.
  *
  *   <RequestAnswer request={request} />
  */
 export function RequestAnswer({ request }: RequestOf) {
-  const { status, can } = request;
-  if (status === "submitted") return <NotTaken request={request} />;
-  if (can.moves.length === 0 && !can.canWrite) return null;
-  return <AnswerBox request={request} />;
+  if (!canAnswer(request)) return null;
+  return request.status === "submitted" ? (
+    <NotTaken request={request} />
+  ) : (
+    <AnswerBox request={request} />
+  );
 }

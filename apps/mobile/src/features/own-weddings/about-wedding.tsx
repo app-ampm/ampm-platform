@@ -1,5 +1,6 @@
 import { useClientWedding } from "@ampm/api-client";
-import { Columns, Stack } from "@ampm/ui";
+
+import { PageColumns } from "@/components/page-columns";
 
 import { OwnWeddingError } from "./own-wedding-error";
 import { OwnWeddingLoading } from "./own-wedding-loading";
@@ -20,15 +21,16 @@ export function AboutWedding({ projectId }: { readonly projectId: string }) {
     return <OwnWeddingError error={detail.error} onRetry={() => void detail.refetch()} />;
   const wedding = detail.data;
   return (
-    <Columns ratios={[1.25, 1]} gap={5} align="start" testID="own-wedding">
-      <Stack gap={5}>
-        <WeddingFacts wedding={wedding} />
-        <WeddingPlacesList wedding={wedding} />
-      </Stack>
-      <Stack gap={5}>
-        <TeamList wedding={wedding} />
-        {wedding.family.length > 0 ? <FamilyList family={wedding.family} /> : null}
-      </Stack>
-    </Columns>
+    <PageColumns
+      main={
+        <>
+          {wedding.family.length > 0 ? <FamilyList family={wedding.family} /> : null}
+          <WeddingFacts wedding={wedding} />
+          <WeddingPlacesList wedding={wedding} />
+        </>
+      }
+      side={<TeamList wedding={wedding} />}
+      testID="own-wedding"
+    />
   );
 }

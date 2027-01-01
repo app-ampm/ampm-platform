@@ -1,31 +1,32 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { useHotels } from "@ampm/api-client";
-import type { DemoContactKind, HotelView, MeResponse } from "@ampm/core";
+import { useClientWeddings, useHotels } from "@ampm/api-client";
+import type { DemoContactKind, MeResponse } from "@ampm/core";
 import {
   Button,
   Grid,
   Link,
-  Row,
   Screen,
   ScreenHeader,
+  Section,
   SectionError,
   Skeleton,
-  Stack,
+  useLayoutAt,
 } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
-import { useWindowClass } from "@/navigation/use-window-class";
+import { ownWeddingHref } from "@/features/own-weddings/own-wedding.format";
+import { usePageLink } from "@/navigation/use-page-link";
 
-import { greeting } from "../portal/portal.format";
+import { HomeSavedHotels } from "../portal/home-saved-hotels";
+import { firstName } from "../portal/portal.format";
 import { useYourHotels } from "../portal/use-your-hotels";
-import { YourHotelsArches } from "../portal/your-hotels-arches";
-import { YourHotelsCard } from "../portal/your-hotels-card";
 import { DemoContactSheet } from "./demo-contact-sheet";
 import { DemoHotelCard } from "./demo-hotel-card";
-import { DemoOffer } from "./demo-offer";
-import { demoTitle } from "./demo.format";
+import { DemoLimits } from "./demo-limits";
+import { DemoTalk } from "./demo-talk";
+import { demoLine, hotelsTitle } from "./demo.format";
 
 export interface DemoHomeProps {
   readonly me: MeResponse;
@@ -35,61 +36,14 @@ export interface DemoHomeProps {
 /** The home shows the first six; the demo's search has them all. */
 const SHOWN = 6;
 
-interface TalkProps {
-  readonly onAsk: (kind: DemoContactKind) => void;
-  readonly isWide: boolean;
-}
-
-/** The demo's gold action and the question beside it (Flow 1's call, 15 to 20 minutes). */
-function Talk({ onAsk, isWide }: TalkProps) {
-  return (
-    <Row gap={3} wrap testID="demo-talk" className={isWide ? "" : "w-full"}>
-      <Button
-        icon="video"
-        size="lg"
-        fullWidth={!isWide}
-        onPress={() => onAsk("call")}
-        className={isWide ? "" : "w-full"}
-        testID="demo-talk-call"
-      >
-        {isWide ? "Book a Zoom call" : "Book a 15-minute Zoom call"}
-      </Button>
-      <Button
-        variant="secondary"
-        icon="message"
-        size="lg"
-        fullWidth={!isWide}
-        onPress={() => onAsk("question")}
-        className={isWide ? "" : "w-full"}
-        testID="demo-talk-question"
-      >
-        Ask a question
-      </Button>
-    </Row>
-  );
-}
-
-function DemoHotels({ hotels }: { readonly hotels: readonly HotelView[] }) {
-  return (
-    <Stack gap={4}>
-      <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5} testID="demo-hotels">
-        {hotels.slice(0, SHOWN).map((hotel) => (
-          <DemoHotelCard key={hotel.id} hotel={hotel} />
-        ))}
-      </Grid>
-      <Link href="/hotels" variant="standalone" testID="demo-hotels-link">
-        Search the demo hotels
-      </Link>
-    </Stack>
-  );
-}
-
-function HotelsSection() {
+/** The real hotels AMPM chose for the demo, with what a night costs there. */
+function DemoHotels() {
   const hotels = useHotels();
+  const isDesk = useLayoutAt("md");
   if (hotels.isPending) {
     return (
       <View testID="demo-hotels-loading" accessible accessibilityLabel="Loading the demo hotels">
-        <Skeleton className="h-80 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-md" />
       </View>
     );
   }
@@ -102,44 +56,81 @@ function HotelsSection() {
       />
     );
   }
-  return hotels.items.length > 0 ? <DemoHotels hotels={hotels.items} /> : null;
+  if (hotels.items.length === 0) return null;
+  return (
+    <Section
+      title={hotelsTitle(hotels.items)}
+      lead="These prices are a guide. With a plan you see every hotel, and we check your dates."
+      trailing={
+        <Link
+          href="/hotels"
+          variant="standalone"
+          accessibilityLabel="See all the demo hotels"
+          testID="demo-hotels-link"
+        >
+          See all
+        </Link>
+      }
+    >
+      <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={isDesk ? 6 : 5} testID="demo-hotels">
+        {hotels.items.slice(0, SHOWN).map((hotel) => (
+          <DemoHotelCard key={hotel.id} hotel={hotel} />
+        ))}
+      </Grid>
+    </Section>
+  );
 }
 
-function YourDemoHotels({ isWide }: { readonly isWide: boolean }) {
-  const yours = useYourHotels(false);
-  if (yours.hotels.length === 0) return null;
-  return isWide ? <YourHotelsCard yours={yours} /> : <YourHotelsArches yours={yours} />;
+/** The way into the sample wedding (D-316): the page's one gold button, while there is one to look around. */
+function SampleWeddingButton({ weddingId }: { readonly weddingId: string }) {
+  const link = usePageLink();
+  const isDesk = useLayoutAt("md");
+  return (
+    <Button
+      size="lg"
+      fullWidth={!isDesk}
+      {...link(ownWeddingHref(weddingId))}
+      testID="demo-sample-wedding"
+    >
+      See the sample wedding
+    </Button>
+  );
 }
 
 /**
- * The demo prospect's home (DM-01, App-Demo and Portal-Demo): the real hotels AMPM chose, one to a card,
- * what they kept, a sample wedding to look around, what the real thing costs and the call to talk it over. A prospect cannot buy the plan
- * themselves: AMPM converts them when they are ready (Flow 1), so the payment page never shows here.
+ * The demo prospect's home (DM-01, ADemo): the real hotels AMPM chose, one to a place, the sample wedding, what they kept,
+ * what the demo opens and what it leaves out, and the call to talk it over. A prospect cannot buy the plan themselves:
+ * AMPM converts them when they are ready (Flow 1), so the payment page never shows here.
  *
  *   <DemoHome me={me} tabBar={tabBar} />
  */
 export function DemoHome({ me, tabBar }: DemoHomeProps) {
-  const { isWide } = useWindowClass();
   const [asking, setAsking] = useState<DemoContactKind | null>(null);
-  const title = demoTitle(useHotels().items);
-  const talk = <Talk onAsk={setAsking} isWide={isWide} />;
-  const header = isWide ? (
-    <ScreenHeader
-      size="display"
-      title={title}
-      subtitle="Members see every hotel, and we check your dates with the hotel for you."
-      actions={talk}
-    />
-  ) : (
-    <ScreenHeader eyebrow={greeting(me.principal.name)} title={title} />
-  );
+  const hotels = useHotels().items;
+  const sample = useClientWeddings().data?.items[0];
+  const saved = useYourHotels(false).saved;
+  const first = firstName(me.principal.name);
   return (
-    <Screen width="wide" tabBar={tabBar} header={header} testID="demo-home">
-      <HotelsSection />
-      <YourDemoHotels isWide={isWide} />
-      <DemoOffer />
-      <PushOfferCard />
-      {isWide ? null : talk}
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        <ScreenHeader
+          size="display"
+          title={first ? `Have a look around, ${first}` : "Have a look around"}
+          subtitle={demoLine(hotels, sample !== undefined)}
+          actions={sample ? <SampleWeddingButton weddingId={sample.id} /> : undefined}
+        />
+      }
+      testID="demo-home"
+    >
+      <View className="gap-9 lg:gap-11">
+        <DemoHotels />
+        <HomeSavedHotels saved={saved} />
+        <DemoLimits hasSample={sample !== undefined} />
+        <DemoTalk onAsk={setAsking} />
+        <PushOfferCard />
+      </View>
       <DemoContactSheet kind={asking} onClose={() => setAsking(null)} />
     </Screen>
   );

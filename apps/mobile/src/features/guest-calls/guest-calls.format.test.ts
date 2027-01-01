@@ -5,6 +5,7 @@ import {
   callFigures,
   callLines,
   callsTitle,
+  comingChoices,
   homeLine,
   keptWords,
   reasonWords,
@@ -20,19 +21,19 @@ const because = (reason: HomeCallReason, extra = {}) =>
 
 describe("whom to call, in words (D-375)", () => {
   it("counts them over the page", () => {
-    expect(callsTitle(undefined)).toBe("Calls and links");
+    expect(callsTitle(undefined)).toBe("Homes to call");
     expect(callsTitle({ now: 0, mine: 0, later: 3 })).toBe("Nobody to call");
     expect(callsTitle({ now: 1, mine: 0, later: 0 })).toBe("1 home to call");
     expect(callsTitle({ now: 23, mine: 2, later: 0 })).toBe("23 homes to call");
   });
 
   it("says who they are and why", () => {
-    expect(homeLine(homeFixture(), NOW)).toBe("3 people, groom’s side. No answer since 3 Nov");
+    expect(homeLine(homeFixture(), NOW)).toBe("3 people, groom’s side. No answer since 3 November");
     expect(because("quiet", { openedAt: "2026-11-04T06:30:00.000Z" })).toBe(
-      "Opened their link on 4 Nov, no answer",
+      "Opened their link on 4 November, no answer",
     );
     expect(because("quiet", { askedAt: null })).toBe("No answer yet");
-    expect(because("asked_back")).toBe("Asked us to call on 5 Nov");
+    expect(because("asked_back")).toBe("Asked us to call on 5 November");
     expect(because("asked_back", { from: "2026-11-07" })).toBe("Asked us to call today");
     const others: HomeCallReason[] = [
       "no_answer",
@@ -46,10 +47,28 @@ describe("whom to call, in words (D-375)", () => {
     expect(new Set(others.map((reason) => because(reason))).size).toBe(others.length);
   });
 
-  it("says how often they were called, or when it is time again", () => {
-    expect([0, 1, 3].map(triesWords)).toEqual(["Not called", "1 try", "3 tries"]);
-    expect(rowEnd(homeFixture({ tries: 2 }), "now", NOW)).toBe("2 tries");
-    expect(rowEnd(homeFixture({ from: "2026-11-14" }), "later", NOW)).toBe("14 Nov");
+  it("says how often they were called, and what their place on the list means", () => {
+    expect([0, 1, 2, 3].map(triesWords)).toEqual([
+      "Not called",
+      "Called once",
+      "Called twice",
+      "Called 3 times",
+    ]);
+    const now = { show: "now", isFirst: false } as const;
+    expect(rowEnd(homeFixture(), { ...now, isFirst: true }, NOW)?.label).toBe("Next");
+    expect(rowEnd(homeFixture(), now, NOW)).toBeNull();
+    expect(rowEnd(homeFixture({ reason: "asked_back" }), now, NOW)?.label).toBe("Today");
+    expect(rowEnd(homeFixture({ reason: "wrong_number" }), now, NOW)?.tone).toBe("danger");
+    const later = homeFixture({ from: "2026-11-14", reason: "wrong_number" });
+    expect(rowEnd(later, { show: "later", isFirst: true }, NOW)?.label).toBe("14 November");
+  });
+
+  it("asks whether they come in words that fit how many wait", () => {
+    const titles = (people: number, functions: number) =>
+      comingChoices(people, functions).map(({ title }) => title);
+    expect(titles(2, 4)).toEqual(["Yes, both, to everything", "Some of them", "No, nobody"]);
+    expect(titles(5, 1)[0]).toBe("Yes, all 5");
+    expect(titles(1, 2)).toEqual(["Yes, to everything", "In part", "No"]);
   });
 
   it("asks for the first adult with a number, or the main contact", () => {
@@ -77,23 +96,21 @@ describe("a call in words", () => {
     });
     expect(callLines(back, NOW)).toEqual({
       value: "Asked us to call again, Aman",
-      detail: "After work. To call again on 9 Nov",
+      detail: "After work. To call again on 9 November",
     });
-    expect(keptWords(back, NOW)).toBe("They’re on the list again on 9 Nov");
+    expect(keptWords(back, NOW)).toBe("They’re on the list again on 9 November");
     expect(keptWords(callFixture({ outcome: "wrong_number" }), NOW)).toMatch(/wrong number/);
   });
 
-  it("has the four numbers, and no share of nothing", () => {
-    expect(callFigures(FIGURES).map(({ value }) => value)).toEqual([
-      "296 of 342",
-      "9",
-      "210",
-      "31",
+  it("has the four numbers, and out of how many a link was opened", () => {
+    expect(callFigures(FIGURES).map(({ value, note }) => `${value} ${note}`)).toEqual([
+      "210 From their link",
+      "31 We wrote down",
+      "296 Opened their link, of 342",
+      "9 Never reached",
     ]);
-    expect(callFigures(FIGURES)[0]?.caption).toBe("87% of those sent one");
-    expect(callFigures({ ...FIGURES, linksSent: 0, linksOpened: 0 })[0]).toMatchObject({
-      value: "0",
-      caption: "No home was sent its link yet",
-    });
+    expect(callFigures({ ...FIGURES, linksSent: 0, linksOpened: 0 })[2]?.note).toBe(
+      "Opened a link",
+    );
   });
 });

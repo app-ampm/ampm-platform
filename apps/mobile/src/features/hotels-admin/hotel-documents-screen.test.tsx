@@ -100,7 +100,9 @@ describe("HotelDocumentsScreen: the library", () => {
     expect(screen.queryByTestId("documents-floor_plan")).toBeNull();
     const menu = screen.getByTestId(`document-${DOCUMENT_ID}`);
     expect(within(menu).getByText("Banquet menu")).toBeOnTheScreen();
-    expect(within(menu).getByText("Version 2, PDF, 2.4 MB, added 12 Nov 2026")).toBeOnTheScreen();
+    expect(
+      within(menu).getByText("Version 2, PDF, 2.4 MB, added 12 November 2026"),
+    ).toBeOnTheScreen();
     expect(screen.getByText("2 of 100 files")).toBeOnTheScreen();
   });
 
@@ -159,7 +161,7 @@ describe("HotelDocumentsScreen: the library", () => {
     const earlier = screen.getByTestId(`document-version-${EARLIER_VERSION_ID}`);
     expect(within(earlier).getByText("Version 1")).toBeOnTheScreen();
     expect(within(earlier).getByText("Banquet menu 2025")).toBeOnTheScreen();
-    expect(within(earlier).getByText("PDF, 1.2 MB, added 3 Oct 2026")).toBeOnTheScreen();
+    expect(within(earlier).getByText("PDF, 1.2 MB, added 3 October 2026")).toBeOnTheScreen();
     await fireEvent.press(
       within(earlier).getByRole("button", { name: "Open version 1 of Banquet menu" }),
     );
@@ -214,7 +216,9 @@ describe("HotelDocumentsScreen: a refused delete or link", () => {
     await fireEvent.press(await screen.findByTestId("document-delete-confirm"));
     expect(await screen.findByText(newer)).toBeOnTheScreen();
     expect(screen.queryByText("Delete Banquet menu?")).toBeNull();
-    expect(await screen.findByText("Version 3, PDF, 2.4 MB, added 12 Nov 2026")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Version 3, PDF, 2.4 MB, added 12 November 2026"),
+    ).toBeOnTheScreen();
     await untilSettled(client);
   });
 

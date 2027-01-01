@@ -52,13 +52,13 @@ beforeEach(() => {
 it.each([390, 1280])("has a card for each at %i wide, which opens it", async (width) => {
   mockWindow.width = width;
   await show();
-  const title = "One to decide and one settled";
-  expect(await screen.findByRole("header", { name: title })).toBeOnTheScreen();
+  expect(await screen.findByRole("header", { name: "Menus" })).toBeOnTheScreen();
+  expect(await screen.findByText(/^One to decide and one settled\. Read every/)).toBeOnTheScreen();
   expect(screen.getByRole("tab", { name: "Menus" })).toBeSelected();
   const dinner = within(screen.getByTestId(`family-menu-${DINNER.id}`));
-  expect(dinner.getByText("Sangeet, Sat 13 Feb")).toBeOnTheScreen();
+  expect(dinner.getByText("Sangeet, Saturday 13 February")).toBeOnTheScreen();
   expect(dinner.getByText("7 dishes")).toBeOnTheScreen();
-  expect(dinner.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+  expect(dinner.getByText(/^By 29.December$/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId(`family-menu-${BRUNCH.id}`));
   expect(mockPush).toHaveBeenCalledWith(familyMenuHref(OWN_WEDDING.id, BRUNCH.id));
 });
@@ -73,7 +73,7 @@ it("says of one whose function is off that it is, and that nothing waits", async
 it("says what will be here before the first is shared", async () => {
   await show({ menus: [] });
   expect(await screen.findByText(/^Your menus show here once/)).toBeOnTheScreen();
-  expect(screen.getByRole("header", { name: "Your menus" })).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "Menus" })).toBeOnTheScreen();
 });
 
 it("offers another try when they don't load", async () => {

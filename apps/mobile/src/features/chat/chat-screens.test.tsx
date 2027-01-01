@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+
 import { setAccessToken } from "@/lib/session";
 
 import { failure, ok, renderWithApi, routedFetch, type Route } from "../../test/api";
@@ -5,6 +7,7 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HOTEL, HOTEL_ID } from "../consultancy/consultancy.fixtures";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { ME_LOCKED } from "../portal/portal.fixtures";
+import type * as RouterStub from "../portal/portal.test-router";
 import { CONVERSATION_ID, ENQUIRY_ID, chatMessage, conversation } from "./chat.fixtures";
 import { ChatListScreen } from "./chat-list-screen";
 import { ChatThreadScreen } from "./chat-thread-screen";
@@ -19,9 +22,11 @@ const mockRouter = {
 /** Whether the page is the one that shows, or waits under another. */
 let mockIsFocused = true;
 jest.mock("expo-router", () => ({
+  ...jest
+    .requireActual<typeof RouterStub>("../portal/portal.test-router")
+    .expoRouterStub({ push: (href) => mockRouter.push(href) }),
   useRouter: () => mockRouter,
   useIsFocused: () => mockIsFocused,
-  usePreventRemove: () => () => undefined,
 }));
 
 const mockWindow = { width: 390 };
@@ -76,6 +81,18 @@ function threadApi(writes: string[], status: "waiting_on_client" | "closed" = "w
   });
 }
 
+const ROOMS = conversation({ id: "018f0000-0000-7000-8000-0000000000c2", subject: "Rooms" });
+
+/** A desk's page: the list with the others in it, and the thread of the one that is open. */
+function deskApi(others: readonly unknown[], page: ReactElement) {
+  const thread = threadApi([]);
+  return renderWithApi(page, (input, init) =>
+    /conversations(\?|$)/.test(String(input))
+      ? Promise.resolve(ok({ items: [conversation(), ...others], nextCursor: null }))
+      : thread(input, init),
+  );
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockWindow.width = 390;
@@ -96,8 +113,10 @@ describe("ChatListScreen", () => {
       routedFetch({ [BASE]: () => ok({ items: [conversation(), closed], nextCursor: null }) }),
     );
     expect(await screen.findByText("Menu tasting")).toBeOnTheScreen();
-    expect(screen.getAllByText("Ritu: Saturday works.")).toHaveLength(2);
+    expect(screen.getByText("Ritu: Saturday works.")).toBeOnTheScreen();
+    expect(screen.getByText("Closed")).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Menu tasting\. 1 unread\./)).toBeOnTheScreen();
+    expect(screen.getAllByTestId("unread-dot")).toHaveLength(1);
     expect(screen.getByLabelText(/^Rooms\. Closed\./)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`conversation-${CONVERSATION_ID}`));
     expect(mockRouter.push).toHaveBeenCalledWith({
@@ -120,15 +139,14 @@ describe("ChatListScreen", () => {
 
   it("says at a desk that a yes in chat decides nothing, with the way to the enquiries", async () => {
     mockWindow.width = 1440;
-    await renderWithApi(
-      <ChatListScreen />,
-      routedFetch({ [BASE]: () => ok({ items: [conversation()], nextCursor: null }) }),
-    );
-    expect(await screen.findByText("Menu tasting")).toBeOnTheScreen();
-    expect(screen.getByText(/A yes in chat doesn’t count as a decision/)).toBeOnTheScreen();
+    await deskApi([], <ChatListScreen />);
+    // The latest is open beside the list as the page comes up.
+    expect(await screen.findByRole("header", { name: "Ritu Kapoor" })).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Ritu said\. Saturday works\./)).toBeOnTheScreen();
+    expect(screen.getByText(/A yes here doesn’t count as a decision/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "See what needs your yes" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/portal/requests");
-    await fireEvent.press(screen.getByRole("link", { name: "New conversation" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Start a new message" }));
     expect(mockRouter.push).toHaveBeenLastCalledWith("/portal/chat/new");
   });
 });
@@ -193,22 +211,16 @@ describe("ChatThreadScreen", () => {
 
   it("stands beside the other conversations at a desk", async () => {
     mockWindow.width = 1440;
-    const rooms = conversation({ id: "018f0000-0000-7000-8000-0000000000c2", subject: "Rooms" });
-    const thread = threadApi([]);
-    await renderWithApi(<ChatThreadScreen conversationId={CONVERSATION_ID} />, (input, init) =>
-      /conversations(\?|$)/.test(String(input))
-        ? Promise.resolve(ok({ items: [conversation(), rooms], nextCursor: null }))
-        : thread(input, init),
-    );
+    await deskApi([ROOMS], <ChatThreadScreen conversationId={CONVERSATION_ID} />);
     expect(await screen.findByText("Saturday works.")).toBeOnTheScreen();
-    const others = within(await screen.findByTestId("chat-others"));
-    await fireEvent.press(await others.findByTestId(`chat-other-${rooms.id}`));
+    const list = within(screen.getByTestId("chat-side"));
+    const open = await list.findByTestId(`conversation-${CONVERSATION_ID}`);
+    expect(open.props["aria-current"]).toBe("page");
+    await fireEvent.press(list.getByTestId(`conversation-${ROOMS.id}`));
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/portal/chat/[id]",
-      params: { id: rooms.id },
+      params: { id: ROOMS.id },
     });
-    // The one that is open is not among the others.
-    expect(others.queryByTestId(`chat-other-${CONVERSATION_ID}`)).toBeNull();
   });
 });
 

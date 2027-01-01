@@ -7,12 +7,12 @@ import { MediaImage } from "@/components/media-image";
 
 import type { MediaItem } from "./media.format";
 
-/** row: the 80 square beside a row's text; tile: the full width of a picture card, at 16:9. */
+/** row: the 80 square beside a row's text; tile: the full width of its place in the grid, at 16:9. */
 export type MediaThumbSize = "row" | "tile";
 
 const SIZE_CLASS: Record<MediaThumbSize, string> = {
-  row: "h-20 w-20 rounded",
-  tile: "aspect-video w-full rounded-none",
+  row: "h-20 w-20 rounded-md",
+  tile: "aspect-video w-full rounded-md",
 };
 
 export interface MediaThumbProps {
@@ -35,7 +35,7 @@ export function MediaThumb({ media, size }: MediaThumbProps) {
         uri={url}
         alt={media.caption ?? ""}
         className={SIZE_CLASS[size]}
-        radius={size === "row" ? "md" : "none"}
+        radius="md"
         testID={`media-thumb-${media.id}`}
       />
     );

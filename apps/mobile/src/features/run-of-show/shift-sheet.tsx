@@ -62,7 +62,7 @@ function HowFar({ draft, patch }: Pick<ReturnType<typeof useShift>, "draft" | "p
   return (
     <>
       <Stack gap={2}>
-        <Text weight="bold">By how many minutes</Text>
+        <Text weight="semibold">By how many minutes</Text>
         <SegmentedControl
           accessibilityLabel="Minutes"
           fullWidth

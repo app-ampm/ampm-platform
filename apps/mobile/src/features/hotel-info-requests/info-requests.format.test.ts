@@ -1,5 +1,4 @@
 import {
-  activityText,
   currentRequestOf,
   duplicateHintReasons,
   emailOutcomeText,
@@ -13,7 +12,6 @@ import {
   infoRequestStatusTone,
   proposedHotelText,
   requestChip,
-  requestPlace,
   requestRowSummary,
   sectionsText,
 } from "./info-requests.format";
@@ -46,17 +44,8 @@ describe("a request's status", () => {
     expect(requestChip({ status: "submitted", sectionsDone: 7 }).label).toBe("To read");
   });
 
-  it("says how far a form is, when it last changed and where its hotel is", () => {
-    const now = new Date("2026-12-21T10:00:00.000Z");
-    const row = requestSummaryFixture({
-      sectionsDone: 4,
-      lastActivityAt: "2026-12-10T10:00:00.000Z",
-    });
-    expect(sectionsText(row)).toBe("4 of 7");
-    expect(activityText(row, now)).toBe("Changed 10 Dec");
-    expect(activityText({ ...row, isExpired: true }, now)).toBe("Link ended 24 Dec");
-    expect(requestPlace(row)).toBe("Udaipur");
-    expect(requestPlace(newHotelRequestFixture())).toBe("Jaisalmer, a new hotel");
+  it("says how far a form is", () => {
+    expect(sectionsText({ sectionsDone: 4 })).toBe("4 of 7");
   });
 
   it("names the catalogue hotel, or a new hotel's proposed name", () => {
@@ -92,9 +81,9 @@ describe("a request's status", () => {
 
 describe("expiryText", () => {
   it("says until when a live link works, or since when it has not", () => {
-    expect(expiryText(requestSummaryFixture())).toBe("The link works until 24 Dec 2026");
+    expect(expiryText(requestSummaryFixture())).toBe("The link works until 24 December 2026");
     expect(expiryText(requestSummaryFixture({ isExpired: true }))).toBe(
-      "The link ended on 24 Dec 2026",
+      "The link ended on 24 December 2026",
     );
   });
 
@@ -103,7 +92,7 @@ describe("expiryText", () => {
       status: "revoked",
       revokedAt: "2026-11-25T09:00:00.000Z",
     });
-    expect(expiryText(revoked)).toBe("The link was stopped on 25 Nov 2026");
+    expect(expiryText(revoked)).toBe("The link was stopped on 25 November 2026");
     expect(expiryText(requestSummaryFixture({ status: "rejected" }))).toBe(
       "The link no longer opens the form",
     );
@@ -166,7 +155,7 @@ describe("duplicateHintReasons", () => {
       duplicateHintReasons(
         duplicateHintFixture({ reasons: ["name_variant"], deletedAt: "2026-11-01T10:00:00.000Z" }),
       ),
-    ).toBe("Same as one of its other names, Removed 1 Nov 2026");
+    ).toBe("Same as one of its other names, Removed 1 November 2026");
   });
 });
 

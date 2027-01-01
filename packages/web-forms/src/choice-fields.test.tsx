@@ -5,7 +5,7 @@ import { ChoiceSegments } from "./choice-segments";
 import { markupOf, noop, tagsWith } from "./markup.test-utils";
 import { SelectField } from "./select-field";
 
-/* The fields that choose (festival-night.md §5): pill choices, the checkbox and the select. */
+/* The fields that choose (dusk.md §4): pill choices, the checkbox and the select. */
 
 describe("pill choices", () => {
   const options = [
@@ -29,10 +29,8 @@ describe("pill choices", () => {
     expect(tagsWith(html, "input", 'type="radio"')).toHaveLength(2);
     expect(tagsWith(html, "input", 'value="phone"')[0]).toContain('checked=""');
     expect(tagsWith(html, "input", 'value="whatsapp"')[0]).not.toContain('checked=""');
-    // The soft look: separate pills, the chosen one filled in the text colour, not a switch on a track.
-    expect(html).toMatch(
-      /bg-primary[^"]*"><span class="[^"]*text-surface[^"]*">Phone call|bg-primary/,
-    );
+    // The soft look: the kit's tabs, the chosen one over a gold line, not a switch on a track.
+    expect(html).toMatch(/border-b-2 border-brand[^"]*"><span class="[^"]*text-primary[^"]*">Call/);
     expect(html).not.toContain("bg-track-active");
   });
 
@@ -111,12 +109,12 @@ describe("pill choices", () => {
 });
 
 describe("checkbox", () => {
-  it("keeps a native checkbox and draws the deep peacock box with a pearl tick when checked", () => {
+  it("keeps a native checkbox and draws the gold box with its tick when checked", () => {
     const html = markupOf(
       <CheckboxField id="consent" label="Send me news" checked onChange={noop} />,
     );
     expect(tagsWith(html, "input", 'type="checkbox"')[0]).toContain('checked=""');
-    expect(html).toContain("bg-highlight-deep");
+    expect(html).toContain("bg-brand");
     expect(html).toContain("<svg");
   });
 

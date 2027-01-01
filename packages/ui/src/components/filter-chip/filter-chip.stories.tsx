@@ -1,24 +1,13 @@
 import { useState } from "react";
 
 import { defineStories } from "../../stories/define";
-import type { FunctionColour } from "../function-mark";
 import { Row } from "../layout";
 import { FilterChip } from "./filter-chip";
 
-const FILTERS = ["Verified rates", "Lake view", "Palace", "Outdoor venue", "300+"].map((label) => ({
-  label,
-  of: undefined,
-}));
-
-const FUNCTIONS = [
-  { label: "Mehendi", of: "mehendi" },
-  { label: "Haldi", of: "haldi" },
-  { label: "Sangeet", of: "sangeet" },
-  { label: "Wedding", of: "wedding" },
-] as const;
+const FILTERS = ["Verified rates", "Lake view", "Palace", "Outdoor venue", "300+"] as const;
 
 interface ToggleRowProps {
-  readonly chips: readonly { readonly label: string; readonly of: FunctionColour | undefined }[];
+  readonly chips: readonly string[];
   readonly startsOn: readonly string[];
 }
 
@@ -34,11 +23,10 @@ function ToggleRow({ chips, startsOn }: ToggleRowProps) {
     });
   return (
     <Row gap={2} wrap>
-      {chips.map(({ label, of }) => (
+      {chips.map((label) => (
         <FilterChip
           key={label}
           kind="filter"
-          of={of}
           label={label}
           selected={on.has(label)}
           onPress={() => toggle(label)}
@@ -53,31 +41,12 @@ export const stories = defineStories({
   stories: [
     {
       name: "Search filters",
-      description: "Several can be on: peacock with a tick. Tap to toggle.",
+      description: "Several can be on: brown with a tick. Tap to toggle.",
       render: () => <ToggleRow chips={FILTERS} startsOn={["Verified rates", "Lake view"]} />,
     },
     {
-      name: "Wedding functions",
-      description:
-        "One that is on takes its function's own colour, with a tick; its name says which.",
-      render: () => <ToggleRow chips={FUNCTIONS} startsOn={["Sangeet", "Wedding"]} />,
-    },
-    {
-      name: "One function of several",
-      description:
-        "A page about one at a time: it has its function's colour, the rest their marks.",
-      render: () => (
-        <Row gap={2} wrap>
-          <FilterChip of="mehendi" label="Mehendi" />
-          <FilterChip of="sangeet" label="Sangeet" selected />
-          <FilterChip of="wedding" label="Pheras" />
-          <FilterChip of="other" label="Reception" />
-        </Row>
-      ),
-    },
-    {
       name: "Views of a list",
-      description: "One at a time: the view on is filled with pearl, midnight on paper.",
+      description: "One at a time: the view that is on is brown, and obsidian on ivory.",
       render: () => (
         <Row gap={2} wrap>
           <FilterChip label="All" count={214} selected />

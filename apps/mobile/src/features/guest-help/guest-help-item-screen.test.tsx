@@ -32,7 +32,7 @@ beforeEach(() => setToday(TODAY));
 describe("one guest who needs help, on its own page (TW-57)", () => {
   it("has the whole of it", async () => {
     await show(helpApi(guestsMe(["RG"]), [notFoundCall()]));
-    for (const words of ["We couldn’t find them", "The groom’s side’s link", "Twice"]) {
+    for (const words of ["We couldn’t find Vikram Das", /the groom’s side’s link/, "Twice"]) {
       expect(await screen.findByText(words)).toBeOnTheScreen();
     }
     expect(await screen.findByTestId("help-match")).toBeOnTheScreen();

@@ -5,11 +5,20 @@ import {
   identityDocumentKind,
   RSVP_NOTICES,
 } from "@ampm/core";
-import { calloutStyles, cn, fieldLabelStyles, fieldHelpStyles, textStyles } from "@ampm/ui/styles";
-import { CheckboxField, FieldMessage, FileChooser, SelectField, TextField } from "@ampm/web-forms";
+import { cn, fieldLabelStyles, fieldHelpStyles, textStyles } from "@ampm/ui/styles";
+import {
+  CheckboxField,
+  ChoiceSegments,
+  FieldMessage,
+  FileChooser,
+  SelectField,
+  SiteIcon,
+  TextField,
+} from "@ampm/web-forms";
 
 import { NoticeDisclosure } from "@/components/form/notice-disclosure";
 
+import { IDENTITY_KIND } from "./identity";
 import { useRsvpCopy } from "./rsvp-copy";
 import { useRsvpLanguage } from "./rsvp-language";
 import type { SendingIdentity } from "./use-identity-form";
@@ -31,7 +40,11 @@ export function WhoseField({
   const [only, ...others] = due;
   if (only === undefined) return null;
   if (others.length === 0)
-    return <h2 className={textStyles({ variant: "heading" })}>{only.name}</h2>;
+    return (
+      <h2 className={cn(textStyles({ variant: "heading" }), "break-words text-3xl")}>
+        {only.name}
+      </h2>
+    );
   return (
     <SelectField
       id={`${ID}-whose`}
@@ -51,11 +64,10 @@ export function KindFields({ draft, errorOf, set }: IdentityFieldsProps) {
   const { identity } = useRsvpCopy();
   return (
     <>
-      <p className={cn(calloutStyles(), textStyles({ tone: "primary" }))}>{identity.noAadhaar}</p>
-      <SelectField
-        id={`${ID}-kind`}
-        label={identity.kind}
-        placeholder={identity.choose}
+      <ChoiceSegments
+        name={IDENTITY_KIND}
+        legend={identity.kind}
+        look="outline"
         options={identityDocumentKind.options.map((value) => ({
           value,
           label: identity.kinds[value],
@@ -65,6 +77,12 @@ export function KindFields({ draft, errorOf, set }: IdentityFieldsProps) {
         error={errorOf("kind")}
         required
       />
+      <p className="flex items-start gap-2.5">
+        <SiteIcon name="alert-circle" className="mt-0.5 size-4.5 text-accent" />
+        <span className={cn(textStyles({ variant: "subheading" }), "text-md")}>
+          {identity.noAadhaar}
+        </span>
+      </p>
       {draft.kind === "other" ? (
         <TextField
           id={`${ID}-other`}
@@ -80,23 +98,11 @@ export function KindFields({ draft, errorOf, set }: IdentityFieldsProps) {
   );
 }
 
-/** Where it is from and until when it is good, as far as its kind has them. */
+/** Until when it is good and where it is from, as far as its kind has them. */
 function OriginFields({ draft, errorOf, set }: IdentityFieldsProps) {
   const { identity } = useRsvpCopy();
   return (
     <>
-      {asksIdentityCountry(draft.kind) ? (
-        <TextField
-          id={`${ID}-country`}
-          label={identity.country}
-          optionalText={identity.optional}
-          maxLength={NAME_MAX}
-          autoComplete="off"
-          value={draft.issuingCountry}
-          onChange={({ target }) => set({ issuingCountry: target.value })}
-          error={errorOf("issuingCountry")}
-        />
-      ) : null}
       {asksIdentityExpiry(draft.kind) ? (
         <TextField
           id={`${ID}-expires`}
@@ -108,16 +114,29 @@ function OriginFields({ draft, errorOf, set }: IdentityFieldsProps) {
           error={errorOf("expiresOn")}
         />
       ) : null}
+      {asksIdentityCountry(draft.kind) ? (
+        <TextField
+          id={`${ID}-country`}
+          label={identity.country}
+          optionalText={identity.optional}
+          maxLength={NAME_MAX}
+          autoComplete="off"
+          value={draft.issuingCountry}
+          onChange={({ target }) => set({ issuingCountry: target.value })}
+          error={errorOf("issuingCountry")}
+          className="md:col-span-2"
+        />
+      ) : null}
     </>
   );
 }
 
-/** The last of its number, and where and until when it is good. */
+/** The last of its number, and until when and where it is good. */
 export function NumberFields(props: IdentityFieldsProps) {
   const { draft, errorOf, set } = props;
   const { identity } = useRsvpCopy();
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid items-start gap-5 md:grid-cols-2 md:gap-x-3.5">
       <TextField
         id={`${ID}-reference`}
         label={identity.reference}
@@ -142,7 +161,11 @@ export function PictureField({ draft, errorOf, set }: IdentityFieldsProps) {
   const id = `${ID}-file`;
   const error = errorOf("file");
   return (
-    <div role="group" aria-labelledby={legend} className="flex flex-col gap-2.5">
+    <div
+      role="group"
+      aria-labelledby={legend}
+      className="flex flex-col gap-2.5 rounded-lg border border-dashed border-brand p-4 md:p-5"
+    >
       <p id={legend} className={fieldLabelStyles}>
         {identity.file}
       </p>
@@ -160,6 +183,7 @@ export function PictureField({ draft, errorOf, set }: IdentityFieldsProps) {
         text={draft.file ? identity.changeFile : identity.chooseFile}
         accept={ACCEPT}
         icon="camera"
+        isWide
         describedBy={error ? `${id}-help ${id}-error` : `${id}-help`}
         isInvalid={error !== undefined}
         onChoose={([file = null]) => set({ file })}
@@ -179,7 +203,7 @@ export function ConsentField({
   const { identity, welcome } = useRsvpCopy();
   const { language } = useRsvpLanguage();
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1 border-t border-subtle pt-3">
       <CheckboxField
         id={`${ID}-consent`}
         label={identity.consent(person?.name ?? null)}
@@ -188,7 +212,11 @@ export function ConsentField({
         error={errorOf("hasConsent")}
         required
       />
-      <NoticeDisclosure summary={welcome.notice} parts={RSVP_NOTICES[language].parts} />
+      <NoticeDisclosure
+        look="quiet"
+        summary={welcome.notice}
+        parts={RSVP_NOTICES[language].parts}
+      />
     </div>
   );
 }

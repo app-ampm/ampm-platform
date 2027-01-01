@@ -8,9 +8,8 @@ import type {
   VendorOptionItem,
   WeddingProjectStaffView,
 } from "@ampm/core";
-import { Button, Text } from "@ampm/ui";
+import { Button, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 
 import type { DeliverableTarget } from "./deliverable-form";
@@ -35,9 +34,8 @@ interface LoadedProps extends DeliveryPanelProps {
 
 const AddDeliverable = ({ onPress }: { readonly onPress: () => void }) => (
   <Button
-    variant="secondary"
+    variant="link"
     size="sm"
-    icon="plus"
     onPress={onPress}
     accessibilityLabel="Add something they bring"
     testID="deliverable-add"
@@ -53,18 +51,21 @@ function Deliverables({ wedding, option, delivery, ...asks }: LoadedProps & Asks
   const rights = useDeliveryPermissions(wedding, option);
   return (
     <>
-      <Text tone="muted">{deliverySoFar(delivery)}</Text>
-      <View accessibilityRole="list">
-        {delivery.items.map((deliverable, index) => (
-          <DeliverableRow
-            key={deliverable.id}
-            projectId={wedding.id}
-            optionId={option.id}
-            {...{ deliverable, rights, ...asks }}
-            isFirst={index === 0}
-          />
-        ))}
-      </View>
+      <Text tone="muted" className="text-md">
+        {deliverySoFar(delivery)}
+      </Text>
+      {delivery.items.length > 0 ? (
+        <View accessibilityRole="list" className="border-b border-subtle">
+          {delivery.items.map((deliverable) => (
+            <DeliverableRow
+              key={deliverable.id}
+              projectId={wedding.id}
+              optionId={option.id}
+              {...{ deliverable, rights, ...asks }}
+            />
+          ))}
+        </View>
+      ) : null}
       <FinishVendor projectId={wedding.id} {...{ option, delivery }} canFinish={rights.canFinish} />
     </>
   );
@@ -79,7 +80,7 @@ function LoadedDelivery(props: LoadedProps) {
   const [leaving, setLeaving] = useState<VendorDeliverable | null>(null);
   const on = { projectId: wedding.id, optionId: option.id };
   return (
-    <Panel
+    <Section
       title={TITLE}
       trailing={canAdd ? <AddDeliverable onPress={() => setTarget("new")} /> : undefined}
       testID="vendor-delivery"
@@ -97,7 +98,7 @@ function LoadedDelivery(props: LoadedProps) {
       />
       <SendBackSheet {...on} deliverable={toPutRight} onClose={() => setToPutRight(null)} />
       <RemoveDeliverableSheet {...on} deliverable={leaving} onClose={() => setLeaving(null)} />
-    </Panel>
+    </Section>
   );
 }
 
@@ -112,7 +113,7 @@ export function DeliveryPanel({ wedding, option }: DeliveryPanelProps) {
   const delivery = useVendorDelivery(wedding.id, option.id, { enabled: canRead });
   if (!canRead) return null;
   return (
-    <PartGate title={TITLE} query={delivery} testID="vendor-delivery">
+    <PartGate isPlain title={TITLE} query={delivery} testID="vendor-delivery">
       {(it) => <LoadedDelivery {...{ wedding, option }} delivery={it} />}
     </PartGate>
   );

@@ -2,7 +2,7 @@ import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, within } from "../../test/render";
 import { HotelDetailScreen } from "./hotel-detail-screen";
-import { photoOf } from "./hotel-page.fixtures";
+import { BALLROOM, photoOf, REFERENCE, SUITE } from "./hotel-page.fixtures";
 import {
   detailFixture,
   fail,
@@ -47,56 +47,56 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe("HotelDetailScreen on a phone (App-Hotel, CP-05)", () => {
-  it("opens on the hotel's name as the page's heading, where it is and its stars", async () => {
+describe("HotelDetailScreen on a phone (AmHotel, CP-05)", () => {
+  it("opens on the hotel's name as the page's heading, what it is and where", async () => {
     await show(detailApi(DETAIL).fetch);
     // The name (not the error state) proves the payload parsed as the detail's shape.
     expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
-    expect(screen.getByText("Udaipur, Rajasthan, 5-star")).toBeOnTheScreen();
+    expect(screen.getByText("5-star hotel in Udaipur, Rajasthan. 84 rooms.")).toBeOnTheScreen();
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
-  it("stands its place's drawing behind the name until AMPM has a photo", async () => {
+  it("stands on a plain band, never a sample photograph, until AMPM has a photo", async () => {
     await show(detailApi(DETAIL).fetch);
-    expect(await screen.findByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    await screen.findByRole("header", { name: "The Lake Pavilion" });
+    expect(screen.queryByTestId("photo-lake", { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByLabelText(/^Photo of/)).toBeNull();
     await screen.unmount();
     await show(detailApi(detailFixture({ gallery: [photoOf("1", "The lawn at dusk")] })).fetch);
     expect(await screen.findByLabelText("The lawn at dusk")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
   });
 
-  it("offers tabs only for what the API sent, opening on what it costs", async () => {
+  it("links to the page's parts, only for what the API sent", async () => {
     await show(detailApi(DETAIL).fetch);
-    expect(await screen.findByRole("tab", { name: "Costs" })).toBeSelected();
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
-    expect(screen.queryByRole("tab", { name: "Photos" })).toBeNull();
-    expect(screen.queryByRole("tab", { name: "Weddings" })).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: "About" }));
-    expect(screen.getByText(DETAIL.description ?? "")).toBeOnTheScreen();
-  });
-
-  it("drops the tabs when the costs are all there is", async () => {
-    await show(detailApi(detailFixture({ description: null, address: null })).fetch);
-    await screen.findByRole("header", { name: "The Lake Pavilion" });
-    expect(screen.queryByRole("tab")).toBeNull();
-    expect(screen.getByTestId("hotel-costs")).toBeOnTheScreen();
+    const links = within(await screen.findByTestId("hotel-jumps"));
+    expect(links.getAllByRole("button").map((link) => link.props.testID)).toEqual([
+      "hotel-jump-overview",
+      "hotel-jump-practical",
+    ]);
+    await screen.unmount();
+    const full = detailFixture({ venues: [BALLROOM], rooms: [SUITE], references: [REFERENCE] });
+    await show(detailApi(full).fetch);
+    const all = within(await screen.findByTestId("hotel-jumps"));
+    for (const name of ["Overview", "Venues", "Rooms", "Getting there", "Past weddings"])
+      expect(all.getByRole("button", { name })).toBeOnTheScreen();
+    await fireEvent.press(all.getByRole("button", { name: "Rooms" }));
   });
 
   it("shows no amount anywhere for rates on request (AC-04), and says how to get them", async () => {
     await show(detailApi(DETAIL).fetch);
     expect(await screen.findByText(/shares its prices on request/)).toBeOnTheScreen();
-    // Again in the bar that stays in reach.
-    const price = screen.getByText("Rates on request");
-    // On two lines, so "Ask about my dates" beside it is read whole on a narrow phone.
-    expect(String(price.props.className)).toContain("max-w-24");
     expect(screen.queryByText(/₹/)).toBeNull();
     expect(screen.queryByText(/These are ranges, not a quote/)).toBeNull();
   });
 
   it("answers whether everyone fits before anything else, with what the hotel holds", async () => {
-    await show(detailApi(DETAIL).fetch);
+    await show(detailApi(detailFixture({ venues: [BALLROOM], rooms: [SUITE] })).fetch);
     const fit = within(await screen.findByTestId("hotel-fit"));
-    expect(fit.getByText("Holds 900 guests. 84 rooms on site.")).toBeOnTheScreen();
+    expect(fit.getByRole("header", { name: "Will you all fit?" })).toBeOnTheScreen();
+    expect(fit.getByText("Seats up to 500 for dinner")).toBeOnTheScreen();
+    expect(fit.getByText("About 72 can sleep here")).toBeOnTheScreen();
+    // Whoever may not ask a hotel about dates reads nothing of them.
+    expect(screen.queryByTestId("hotel-answer-dates")).toBeNull();
   });
 
   it("goes back from the arrow over the picture", async () => {
@@ -108,30 +108,28 @@ describe("HotelDetailScreen on a phone (App-Hotel, CP-05)", () => {
 });
 
 describe("the hotel's links out (CP-05, D-248)", () => {
-  async function openMap(detail: ReturnType<typeof detailFixture>) {
+  const showMap = async (detail: ReturnType<typeof detailFixture>) => {
     await show(detailApi(detail).fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Map" }));
-  }
+    await screen.findByTestId("hotel-location");
+  };
 
   it("opens its website, its place on a map and its Street View, each naming the hotel", async () => {
-    await openMap(
+    await showMap(
       detailFixture({
         website: "https://lakepavilion.example",
         streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
       }),
     );
     expect(screen.getByText("Lake Road, Udaipur")).toBeOnTheScreen();
-    for (const words of ["Visit website", "Open in maps", "Open Street View"])
+    for (const words of ["Visit website", "Open map", "Open Street View"])
       expect(
         screen.getByRole("link", { name: `${words} for The Lake Pavilion` }),
       ).toBeOnTheScreen();
   });
 
   it("maps from the address alone, and never turns an unsafe address into a link", async () => {
-    await openMap(detailFixture({ website: "javascript:alert(document.cookie)" }));
-    expect(
-      screen.getByRole("link", { name: "Open in maps for The Lake Pavilion" }),
-    ).toBeOnTheScreen();
+    await showMap(detailFixture({ website: "javascript:alert(document.cookie)" }));
+    expect(screen.getByRole("link", { name: "Open map for The Lake Pavilion" })).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: /website/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /Street View/ })).toBeNull();
   });

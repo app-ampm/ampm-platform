@@ -63,7 +63,7 @@ function useOpenChip(activeKey: string, centre: (slot: TabSlot) => void) {
 
 /**
  * The second step of the team's menu where a list has no room, on a phone and a tablet: the pages of the place
- * that is open, in one row that scrolls sideways when it is longer than its place. The page that shows is a peacock
+ * that is open, in one row that scrolls sideways when it is longer than its place. The page that shows is a brown
  * pill, kept in view; an arrow stands at each end that hides some.
  *
  *   <PageChips

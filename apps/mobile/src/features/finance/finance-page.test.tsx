@@ -53,11 +53,10 @@ describe("Plan payments (D-363)", () => {
     expect(await screen.findByTestId("record-payment-subject")).toHaveTextContent(/^Nisha & Arjun/);
   });
 
-  it("shows the open plans by the pick, each opening its page", async () => {
+  it("shows the open plans by the chip, each opening its page", async () => {
     const api = await show({ roles: ["FA"] });
     await screen.findByText("Prasad & Partner");
-    await fireEvent.press(screen.getByTestId("finance-tab"));
-    await fireEvent.press(await screen.findByText("Open"));
+    await fireEvent.press(screen.getByTestId("finance-tab-active"));
     const plans = within(screen.getByTestId("finance-subscriptions"));
     await fireEvent.press(await plans.findByRole("link", { name: /^Meera & Dev/ }));
     expect(api.asked.some((path) => path.includes("status=active"))).toBe(true);
@@ -74,7 +73,7 @@ describe("Plan payments (D-363)", () => {
   it("opens the record sheet from a phone's row", async () => {
     openAt(390);
     const api = await show({ roles: ["FA"] });
-    await fireEvent.press(await screen.findByTestId(`finance-row-${NISHA_ID}`));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Nisha & Arjun/ }));
     expect(await screen.findByTestId("record-payment-subject")).toHaveTextContent(/^Nisha & Arjun/);
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("payment-reference"), "NEFT-0002");
@@ -89,7 +88,7 @@ describe("Plan payments (D-363)", () => {
       roles: [],
       customCapabilities: ["reports.subscription_status_payment_history.read:all"],
     });
-    await fireEvent.press(await screen.findByTestId(`finance-row-${PRASAD_ID}`));
+    await fireEvent.press(await screen.findByRole("link", { name: /^Prasad & Partner/ }));
     expect(mockPush).toHaveBeenCalledWith(`/leads/subscriptions/${PRASAD_ID}`);
     expect(screen.queryByText(/press who paid to record it/)).toBeNull();
     expect(screen.queryByTestId("finance-payments")).toBeNull();
@@ -98,7 +97,7 @@ describe("Plan payments (D-363)", () => {
   it("shows Sales what clients owe, without the ledger or the download", async () => {
     openAt(390);
     const api = await show({ roles: ["SM"] });
-    expect(await screen.findByTestId(`finance-row-${PRASAD_ID}`)).toBeOnTheScreen();
+    expect(await screen.findByText("Prasad & Partner")).toBeOnTheScreen();
     expect(screen.getByText("What clients owe")).toBeOnTheScreen();
     expect(screen.queryByTestId("finance-payments")).toBeNull();
     expect(screen.queryByTestId("finance-export")).toBeNull();
@@ -108,10 +107,11 @@ describe("Plan payments (D-363)", () => {
   it("says when an open plan ends, on a phone", async () => {
     openAt(390);
     await show({ roles: ["FA"] });
-    await screen.findByTestId(`finance-row-${PRASAD_ID}`);
+    await screen.findByText("Prasad & Partner");
     await fireEvent.press(screen.getByTestId("finance-tab-active"));
-    const row = within(await screen.findByTestId(`finance-row-${MEERA_ID}`));
-    expect(row.getByText("Ends 15 Dec")).toBeOnTheScreen();
+    const row = within(await screen.findByRole("link", { name: /^Meera & Dev/ }));
+    expect(row.getByText("Ends")).toBeOnTheScreen();
+    expect(row.getByText("15 Dec")).toBeOnTheScreen();
   });
 
   it("says when everyone has paid, with no word on how to record", async () => {

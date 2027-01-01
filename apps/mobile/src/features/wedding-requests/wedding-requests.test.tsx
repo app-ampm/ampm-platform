@@ -1,6 +1,6 @@
-import { failure, ok } from "../../test/api";
+import { failure, heldBack, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import {
   renderWithApi,
@@ -17,6 +17,7 @@ import {
   PARKING_TAKEN,
   pathOf,
   queueApi,
+  readOnly,
   REQUESTS,
   SONGS,
 } from "./wedding-requests.test-utils";
@@ -53,16 +54,17 @@ describe("the Requests tab (TW-42, D-321)", () => {
     await open();
     const beside = within(await screen.findByTestId("request-beside"));
     expect(beside.getByRole("header", { name: PARKING.title })).toBeOnTheScreen();
-    expect(screen.getByText("One is new, one is being checked")).toBeOnTheScreen();
-    expect(beside.getByText(`“${PARKING.description}”`)).toBeOnTheScreen();
+    // The page is called Requests once: the list has no title of its own.
+    expect(screen.getAllByRole("header", { name: "Requests" })).toHaveLength(1);
+    expect(beside.getByText(PARKING.description)).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText(/^Two more songs for the cousins\. Kabir/));
     expect(await screen.findByRole("header", { name: SONGS.title })).toBeOnTheScreen();
-    // Its words are its name, so they are not said twice.
-    expect(screen.queryByText(`“${SONGS.description}”`)).toBeNull();
+    // Its words are its name, so they are not said twice: in its row and over the talk alone.
+    expect(screen.getAllByText(SONGS.description)).toHaveLength(2);
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it.each([820, 390])("opens each on its own page at %i wide", async (width) => {
+  it.each([1100, 820, 390])("opens each on its own page at %i wide", async (width) => {
     mockWindow.width = width;
     await open();
     await fireEvent.press(await screen.findByLabelText(/^Two more songs for the cousins\. Kabir/));
@@ -73,7 +75,7 @@ describe("the Requests tab (TW-42, D-321)", () => {
     expect(screen.queryByTestId("request-beside")).toBeNull();
   });
 
-  it("takes a new one from its row, and says so though the button is gone by then", async () => {
+  it("takes a new one, and says so though the button is gone by then", async () => {
     const taken: { now: boolean } = { now: false };
     const api = await open(
       queueApi(EVERY, {
@@ -86,14 +88,29 @@ describe("the Requests tab (TW-42, D-321)", () => {
         },
       }),
     );
-    const table = within(await screen.findByTestId("requests-table"));
-    // Only the new one: the other is with Priya already.
-    expect(table.getAllByText("Take it")).toHaveLength(1);
-    await fireEvent.press(table.getByLabelText(`Take it, “${PARKING.title}”`));
+    const list = within(await screen.findByTestId("requests-list"));
+    // Only the first: the other is with Priya already.
+    expect(list.getAllByText("New")).toHaveLength(1);
+    expect(list.getByText("You")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByLabelText(`Take it, “${PARKING.title}”`));
     expect(await screen.findByText("It’s yours now")).toBeOnTheScreen();
     expect(await screen.findByTestId("request-answer")).toBeOnTheScreen();
     expect(sentTo(api)).toEqual([["POST", `${pathOf(PARKING)}/take`, undefined]]);
   });
+
+  it.each([1440, 390])(
+    "leaves its chips where they are when the list arrives, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      const { fetch, arrive } = heldBack(queueApi(EVERY).fetch, REQUESTS);
+      await renderWithApi(<WeddingScreen projectId={WEDDING_ID} section="requests" />, fetch);
+      const chip = await screen.findByTestId("requests-view-settled");
+      expect(screen.queryByTestId("requests-list")).toBeNull();
+      arrive();
+      expect(await screen.findByTestId("requests-list")).toBeOnTheScreen();
+      expect(chip).toBeOnTheScreen();
+    },
+  );
 
   it("asks for the finished ones when they are looked at", async () => {
     const api = await open();
@@ -168,16 +185,17 @@ describe("the Requests tab (TW-42, D-321)", () => {
 
   it("lets Sales read them, and neither take one nor write one down", async () => {
     await open(
-      queueApi([{ ...PARKING, can: { ...PARKING.can, canTake: false } }], {
+      queueApi([readOnly(PARKING)], {
         me: weddingsMe(["SM"]),
       }),
     );
-    expect(await screen.findByTestId("requests-table")).toBeOnTheScreen();
+    expect(await screen.findByTestId("requests-list")).toBeOnTheScreen();
     expect(screen.queryByText("Take it")).toBeNull();
     expect(screen.queryByTestId("requests-write-down")).toBeNull();
     expect(screen.queryByTestId("requests-view-yours")).toBeNull();
-    // In the list and beside it.
-    await waitFor(() => expect(screen.getAllByText("Nobody yet")).toHaveLength(2));
+    // Among the facts beside the list, with nothing to change it by.
+    expect(await screen.findByText("Nobody yet")).toBeOnTheScreen();
+    expect(screen.queryByTestId("request-give")).toBeNull();
   });
 
   it("says when they can't be reached", async () => {
@@ -190,6 +208,6 @@ describe("the Requests tab (TW-42, D-321)", () => {
           : api.fetch(input, init),
     });
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
-    expect(screen.queryByTestId("requests-table")).toBeNull();
+    expect(screen.queryByTestId("requests-list")).toBeNull();
   });
 });

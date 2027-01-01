@@ -10,8 +10,9 @@ export interface ShownInvitation {
   readonly words: SideChoice;
 }
 
-/** The newest version they were shown until another is chosen. */
-export function useChosenVersion({ versions }: Pick<ClientInvitationDetail, "versions">) {
+/** The newest version they were shown until another is chosen; none until the invitation is read. */
+export function useChosenVersion(invitation: Pick<ClientInvitationDetail, "versions"> | undefined) {
+  const versions = invitation?.versions ?? [];
   const [chosenId, choose] = useState<string | null>(null);
   return { version: versions.find(({ id }) => id === chosenId) ?? versions[0], choose };
 }

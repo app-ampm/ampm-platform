@@ -1,88 +1,117 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { useClientInvoiceLink } from "@ampm/api-client";
 import { clientAmount, formatDay, type FamilyMilestone } from "@ampm/core";
-import { Card, cn, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { cn, focusRingStyles, Icon, MoneyText, Row, Section, Text } from "@ampm/ui";
 
-import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
-import { OpenLinkButton } from "@/features/hotels-admin/open-link-button";
+import { RowList } from "@/components/row-list";
+import { useOpenLink } from "@/features/hotels-admin/use-open-link";
 
 import {
-  familyPaymentChip,
   familyPaymentStanding,
   howPaid,
+  isToPay,
   leftToPay,
   priceText,
 } from "./family-payment.format";
-import { SayPaid, type SayPaidProps } from "./say-paid";
 
 interface MilestoneOf {
   readonly milestone: FamilyMilestone;
 }
 
-/** How much is left to pay, or was paid, and what they do next: pay it, and say so. */
-export function PaymentStanding({ milestone, reference }: SayPaidProps) {
+/** What it is called while nothing is asked of them: "Paid", "To pay", "AMPM is checking". */
+function standingTitle({ status, received, saidPaidAt }: FamilyMilestone): string {
+  if (status === "paid") return "Paid";
+  if (status === "invoiced" && saidPaidAt) return "AMPM is checking";
+  return received.minor > 0 ? "Left to pay" : "To pay";
+}
+
+/** How much, in the size of the page's one figure. */
+function Amount({ milestone }: MilestoneOf) {
   const { status, received } = milestone;
-  const isSettled = status === "paid";
-  const amount = isSettled ? received : leftToPay(milestone);
+  const amount = status === "paid" ? received : leftToPay(milestone);
+  if (!amount || status === "waived")
+    return (
+      <Text variant="heading" accessibilityRole="text" className="text-4xl">
+        {status === "waived" ? "Nothing" : "Not known yet"}
+      </Text>
+    );
   return (
-    <Card
-      tone={isSettled ? "peacock" : "paper"}
-      className="gap-4 rounded-xl p-5 md:rounded-3xl md:p-7"
-      testID="payment-standing"
-    >
-      <Row gap={3} justify="between" align="start" wrap>
-        <Stack gap={1.5} className="min-w-48 flex-1">
-          <Text weight="semibold" tone="muted">
-            {isSettled ? "Paid" : received.minor > 0 ? "Left to pay" : "To pay"}
-          </Text>
-          {amount && status !== "waived" ? (
-            <MoneyText amount={clientAmount(amount.minor)} variant="display" />
-          ) : (
-            <Text variant="heading">{status === "waived" ? "Nothing" : "Not known yet"}</Text>
-          )}
-        </Stack>
-        <StatusChip {...familyPaymentChip(milestone, new Date())} testID="payment-status" />
-      </Row>
-      <Text>{familyPaymentStanding(milestone, new Date())}</Text>
-      <SayPaid milestone={milestone} reference={reference} />
-    </Card>
+    <MoneyText
+      amount={clientAmount(amount.minor)}
+      variant="stat"
+      weight="normal"
+      className="text-5xl lg:text-5.5xl"
+    />
   );
 }
 
-/** The invoice AMPM sent, and its PDF. */
+/**
+ * Where it stands, and what they do next if anything. While it waits for them the page's title has the amount and the
+ * card beside it how to pay, so this is one sentence; else it is the panel with the amount.
+ */
+export function PaymentStanding({ milestone }: MilestoneOf) {
+  const words = familyPaymentStanding(milestone, new Date());
+  if (isToPay(milestone))
+    return (
+      <Text className="text-lg" testID="payment-standing">
+        {words}
+      </Text>
+    );
+  return (
+    <Panel title={standingTitle(milestone)} testID="payment-standing">
+      <Amount milestone={milestone} />
+      <Row gap={2} align="start">
+        {milestone.status === "paid" ? (
+          <Icon name="check" size="sm" tone="accent" className="mt-0.5" />
+        ) : null}
+        <Text className="min-w-0 shrink text-md">{words}</Text>
+      </Row>
+    </Panel>
+  );
+}
+
+/** The invoice AMPM sent, the whole row opening its PDF (APayment). */
 export function PaymentInvoice({ milestone }: MilestoneOf) {
   const link = useClientInvoiceLink(milestone.id);
+  const open = useOpenLink(link.isPending, (callbacks) => link.mutate(undefined, callbacks));
   const { invoice } = milestone;
   if (!invoice) return null;
   const { number, issueDate, dueDate, amount } = invoice;
+  const days = `Issued ${formatDay(issueDate)}, due ${formatDay(dueDate)}`;
   return (
-    <Panel
-      title="Your invoice"
-      trailing={
-        <OpenLinkButton
-          link={{
-            isPending: link.isPending,
-            mutate: (_id, callbacks) => link.mutate(undefined, callbacks),
-          }}
-          id={number}
-          inBrowser
-          name={`invoice ${number}`}
+    <Section title="Your invoice" testID="payment-invoice">
+      <RowList>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open invoice ${number}, ${priceText(amount)}. ${days}`}
+          accessibilityState={{ busy: link.isPending }}
+          onPress={open}
+          className={cn(
+            "min-h-17 flex-row items-center gap-4 border-t border-subtle py-3",
+            focusRingStyles,
+          )}
           testID="payment-invoice-open"
-        />
-      }
-      testID="payment-invoice"
-    >
-      <FactRows
-        items={[
-          { key: "number", label: "Number", value: number },
-          { key: "amount", label: "Amount", value: priceText(amount) },
-          { key: "from", label: "From", value: formatDay(issueDate) },
-          { key: "due", label: "Due", value: formatDay(dueDate) },
-        ]}
-      />
-    </Panel>
+        >
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text weight="semibold" tone="primary" className="text-md">
+              {number}
+            </Text>
+            <Text className="text-sm">{days}</Text>
+          </View>
+          <View className="shrink-0 items-end gap-0.5">
+            <Text tone="primary" className="text-sm">
+              {priceText(amount)}
+            </Text>
+            <Text tone="muted" className="text-sm">
+              {link.isPending ? "Opening" : "Open the PDF"}
+            </Text>
+          </View>
+          <Icon name="arrow-right" size="sm" tone="accent" />
+        </Pressable>
+      </RowList>
+    </Section>
   );
 }
 
@@ -90,23 +119,24 @@ export function PaymentInvoice({ milestone }: MilestoneOf) {
 export function PaymentReceipts({ milestone: { payments } }: MilestoneOf) {
   if (payments.length === 0) return null;
   return (
-    <Panel title="What you’ve paid" tone="night" testID="payment-receipts">
-      <View>
-        {payments.map((payment, index) => (
-          <Stack
-            key={payment.id}
-            className={cn("py-2.5", index === 0 ? "pt-0.5" : "border-t border-subtle")}
-          >
-            <MoneyText amount={clientAmount(payment.amount.minor)} variant="body" weight="bold" />
-            <Text tone="muted" className="text-md">
-              {howPaid(payment)}
-            </Text>
+    <Section title="What you’ve paid" testID="payment-receipts">
+      <RowList>
+        {payments.map((payment) => (
+          <View key={payment.id} className="gap-0.5 border-t border-subtle py-3">
+            <MoneyText
+              amount={clientAmount(payment.amount.minor)}
+              variant="body"
+              weight="semibold"
+              tone="primary"
+              className="text-md"
+            />
+            <Text className="text-sm">{howPaid(payment)}</Text>
             {payment.givenBack.minor > 0 ? (
-              <Text className="text-md">{`AMPM gave back ${priceText(payment.givenBack)} of it.`}</Text>
+              <Text className="text-sm">{`AMPM gave back ${priceText(payment.givenBack)} of it.`}</Text>
             ) : null}
-          </Stack>
+          </View>
         ))}
-      </View>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

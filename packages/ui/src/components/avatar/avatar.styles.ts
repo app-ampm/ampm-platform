@@ -1,14 +1,19 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * A person as a circle of initials: gold or peacock with the fill's ink, in Manrope 800. 32 in a table
+ * A person as a circle of initials: gold or brown with the fill's ink, in Manrope bold. 32 in a table
  * row, 44 in a list, 48 in the top bar, 56 beside a name, 64 on a profile.
  */
 export const avatarStyles = variants("flex items-center justify-center rounded-full", {
   variants: {
     size: { sm: "h-8 w-8", md: "h-11 w-11", lg: "h-12 w-12", xl: "h-14 w-14", "2xl": "h-16 w-16" },
-    // Ink is midnight, for a corner of a picture.
-    tone: { brand: "bg-brand", highlight: "bg-highlight", ink: "on-night bg-surface" },
+    // Ink is obsidian, for a corner of a picture; a line for one of several people in a list (APortal).
+    tone: {
+      brand: "bg-brand",
+      highlight: "bg-highlight",
+      ink: "on-night bg-surface",
+      line: "border border-brand",
+    },
   },
   defaultVariants: { size: "md", tone: "brand" },
 });
@@ -31,6 +36,7 @@ export const avatarInitialsTone = {
   brand: "onBrand",
   highlight: "onHighlight",
   ink: "primary",
+  line: "primary",
 } as const;
 
 /**
@@ -42,7 +48,7 @@ export const avatarRingStyles = "border-2 border-surface";
 export const avatarOverlapStyles = "-ml-2";
 export const avatarOverflowStyles = "bg-surface-inset";
 
-/** Gold, then peacock, then gold again: neighbours never share a fill. */
+/** Gold, then brown, then gold again: neighbours never share a fill. */
 export function avatarGroupTone(index: number): AvatarTone {
   return index % 2 === 0 ? "brand" : "highlight";
 }

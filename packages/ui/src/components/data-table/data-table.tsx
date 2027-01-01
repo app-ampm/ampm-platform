@@ -23,7 +23,7 @@ export interface DataTableColumn<Row> {
   readonly grow?: boolean | undefined;
   /** `end` right-aligns the column, for dates, counts and money. */
   readonly align?: "start" | "end" | undefined;
-  /** AMPM's own figures, which no client reads: a closed eye before the heading, and an `InternalFigure` in each cell. */
+  /** AMPM's own figures, which no client reads: a lock before the heading, and an `InternalFigure` in each cell. */
   readonly internal?: boolean | undefined;
   readonly render: (row: Row) => ReactNode;
   /**
@@ -92,7 +92,8 @@ function HeaderRow<Row>({ columns }: { readonly columns: readonly DataTableColum
             key={column.key}
             style={layout.style}
             className={cn(
-              "px-3 pb-3 pt-1 lg:px-3.5",
+              // A name of two words may take two lines: the others stand on the rule beside it.
+              "justify-end px-3 pb-3 pt-1 lg:px-3.5",
               layout.className,
               column.align === "end" && "items-end",
             )}
@@ -127,7 +128,7 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
         key={column.key}
         style={layout.style}
         className={cn(
-          "justify-center px-3 py-3 lg:px-3.5",
+          "min-h-13 justify-center px-3 py-3 lg:px-3.5",
           layout.className,
           column.align === "end" && "items-end",
         )}
@@ -204,7 +205,7 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
 }
 
 /**
- * A columnar table for the admin workspace's data-dense screens. Put it in a paper Card.
+ * A columnar table for the admin workspace's data-dense screens. Put it in a Card.
  * Every column declares a fixed width so the header and cells line up; mark the primary column `grow` so
  * the table fills the width of its card on a desktop. On a phone (below `stackBelow`, 768 by default)
  * each row stacks instead of running off the edge: the first column leads, then the others as label

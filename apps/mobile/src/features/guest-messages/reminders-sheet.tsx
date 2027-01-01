@@ -105,6 +105,7 @@ function RemindersForm(props: FormProps) {
       ) : null}
       {asksOthers ? <OthersRead draft={draft} patch={patch} /> : null}
       <Button
+        size="lg"
         fullWidth
         disabled={!isReady}
         loading={isPending}

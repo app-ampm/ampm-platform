@@ -7,7 +7,7 @@ import { DateInput } from "./date-input";
 function FirstNightStory({ look }: { readonly look?: "row" }) {
   const [day, setDay] = useState("2027-02-12");
   return (
-    <Card tone="paper">
+    <Card>
       <DateInput label="First night" value={day} onChange={setDay} look={look} />
     </Card>
   );
@@ -29,7 +29,7 @@ export const stories = defineStories({
     {
       name: "A mistake",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <DateInput
             label="Last night"
             value="2027-02-31"
@@ -42,7 +42,7 @@ export const stories = defineStories({
     {
       name: "Disabled",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <DateInput label="Last night" value="2027-02-14" onChange={() => undefined} disabled />
         </Card>
       ),

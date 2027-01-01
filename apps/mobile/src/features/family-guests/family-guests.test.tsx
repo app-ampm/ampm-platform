@@ -56,12 +56,18 @@ describe("on a phone (App-Guests)", () => {
     await show();
     expect(await screen.findByRole("header", { name: "251 are coming" })).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Guests" })).toBeSelected();
-    expect(screen.getByText("74 to reply")).toBeOnTheScreen();
+    expect(
+      screen.getByText("342 people are invited. We’re still waiting to hear from 74."),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText("74 people still to reply")).toBeOnTheScreen();
     const functions = within(screen.getByTestId("guests-functions"));
     expect(functions.getByLabelText(/^Mehendi: 168 people coming/)).toBeOnTheScreen();
-    expect(functions.getByText("102 veg")).toBeOnTheScreen();
-    expect(screen.getByLabelText("142 bride’s side")).toBeOnTheScreen();
-    expect(screen.getByLabelText("24 children")).toBeOnTheScreen();
+    expect(functions.getByText("102 veg, 66 non-veg. 21 are children")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "142 from the bride’s side, 109 from the groom’s side. 24 of them are children.",
+      ),
+    ).toBeOnTheScreen();
   });
 
   it("asks the RSVP team, since only they change the list", async () => {
@@ -70,7 +76,9 @@ describe("on a phone (App-Guests)", () => {
     expect(mockPush).toHaveBeenCalledWith(
       askHref({ weddingId: OWN_WEDDING.id, topic: "guests", kind: "question" }),
     );
-    expect(screen.getByText("Only our RSVP team can change the list.")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Only our RSVP team can change the list\. Tell them/),
+    ).toBeOnTheScreen();
   });
 });
 
@@ -85,16 +93,17 @@ describe("the households (CP-31, CP-32)", () => {
     expect(await card.findByLabelText("Nair family, Groom’s side, 1 person, Not yet")).toBeTruthy();
     await fireEvent.press(card.getByLabelText("Kapoor family, Bride’s side, 4 people, Coming"));
     const sheet = within(await screen.findByTestId("household-sheet"));
-    expect(await sheet.findByText("Meera Kapoor")).toBeOnTheScreen();
-    expect(sheet.getByLabelText("Mehendi: Coming")).toBeOnTheScreen();
-    expect(sheet.getByLabelText("Sangeet: Can’t come")).toBeOnTheScreen();
+    expect(
+      await sheet.findByLabelText("Meera Kapoor: Coming to Mehendi. Can’t come to Sangeet"),
+    ).toBeOnTheScreen();
+    expect(sheet.getByRole("link", { name: "Ask the RSVP team" })).toBeOnTheScreen();
   });
 
   it("are found by a name, and by what they said", async () => {
     const api = await show();
     await screen.findByLabelText(/^Kapoor family/);
     expect(listAsked(api)).toBe("limit=10");
-    await fireEvent.press(screen.getByRole("tab", { name: "Not yet" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Not yet" }));
     await waitFor(() => expect(listAsked(api)).toBe("limit=10&reply=waiting"));
     await fireEvent.changeText(screen.getByLabelText("Search households"), "Nair");
     await waitFor(() => expect(listAsked(api)).toBe("limit=10&search=Nair&reply=waiting"));
@@ -141,5 +150,6 @@ it("shows a demo the sample wedding's numbers, with no household and nobody to a
   expect(screen.getByRole("tab", { name: "Guests" })).toBeSelected();
   expect(screen.queryByTestId("households-card")).toBeNull();
   expect(screen.queryByTestId("guests-ask")).toBeNull();
+  expect(screen.getByText("Only our RSVP team can change the list.")).toBeOnTheScreen();
   expect(asked.some(({ pathname }) => pathname.endsWith("/households"))).toBe(false);
 });

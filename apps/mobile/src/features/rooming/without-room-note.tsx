@@ -1,4 +1,6 @@
-import { Callout } from "@ampm/ui";
+import { Button } from "@ampm/ui";
+
+import { NotePanel } from "@/components/note-panel";
 
 import { countWithoutRoom, type GuestsWithoutRoom } from "./days-without-room";
 
@@ -8,7 +10,7 @@ export interface WithoutRoomNoteProps {
 }
 
 /**
- * Over the rooms: how many guests come before their room starts or go home after it ends, and the way to who they are.
+ * Beside the rooms: how many guests come before their room starts or go home after it ends, and the way to who they are.
  * Nothing while everybody has a room each night. Some sleep elsewhere first, so it is said quietly and stops nothing.
  *
  *   <WithoutRoomNote groups={guestsWithoutRoom(board)} onOpen={() => onOpen({ sheet: "without-room" })} />
@@ -16,13 +18,15 @@ export interface WithoutRoomNoteProps {
 export function WithoutRoomNote({ groups, onOpen }: WithoutRoomNoteProps) {
   if (groups.length === 0) return null;
   return (
-    <Callout
-      kind="info"
+    <NotePanel
+      icon="moon"
       title={countWithoutRoom(groups)}
-      action={{ label: "See who", onPress: onOpen }}
+      text="They come before their room starts, or go home after it ends."
       testID="rooming-without-room"
     >
-      They come before their room starts, or go home after it ends.
-    </Callout>
+      <Button variant="link" size="sm" className="self-start" onPress={onOpen}>
+        See who
+      </Button>
+    </NotePanel>
   );
 }

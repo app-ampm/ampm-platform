@@ -36,7 +36,11 @@ beforeEach(() => setToday(TODAY));
 describe("what the hotel was told, on a menu's page and on a function's (AC-09.6)", () => {
   it("says what was given for that function, and what has changed since", async () => {
     const given = await show(HALDI_ID);
-    for (const words of ["2 more now", "20 on 5 Nov, to The hotel, banquets", "2 more Jain"]) {
+    for (const words of [
+      "2 more now",
+      "20 guests, 5 November, to The hotel, banquets",
+      "2 more Jain",
+    ]) {
       expect(given.getByText(words)).toBeOnTheScreen();
     }
     await waitFor(() => expect(given.getByTestId("give-numbers")).toBeOnTheScreen());

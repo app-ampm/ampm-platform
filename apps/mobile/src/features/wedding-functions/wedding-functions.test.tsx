@@ -54,20 +54,20 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-describe("the Functions tab (TW-34, D-314)", () => {
-  it.each([1440, 390])("shows the functions under their days, at %i wide", async (width) => {
+describe("the Functions page (TW-34, D-314)", () => {
+  it.each([1440, 390])("shows each function with its day, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), functionRoutes()).fetch);
+    const sangeet = within(await screen.findByTestId(`function-${SANGEET.id}`));
     expect(
-      await screen.findByText("Three functions over three days, and one cancelled"),
+      sangeet.getByText("Saturday 13 February, 19:30 to 01:00, Darbar Hall, Raj Niwas Palace"),
     ).toBeOnTheScreen();
-    const saturday = within(screen.getByTestId("function-day-2027-02-13"));
-    expect(saturday.getByRole("header", { name: "Saturday 13 February" })).toBeOnTheScreen();
-    const sangeet = within(saturday.getByTestId(`function-${SANGEET.id}`));
-    expect(sangeet.getByText("19:30 to 01:00")).toBeOnTheScreen();
-    expect(sangeet.getByText("Darbar Hall, Raj Niwas Palace")).toBeOnTheScreen();
     expect(sangeet.getByText("Planned")).toBeOnTheScreen();
-    expect(sangeet.getByText("236 guests")).toBeOnTheScreen();
+    expect(sangeet.getByText("236 guests expected")).toBeOnTheScreen();
+    const names = screen
+      .getAllByTestId(/^function-018f/)
+      .map((tile) => (tile.props.accessibilityLabel as string).split(",")[0]);
+    expect(names).toEqual(ALL.map(({ name }) => name));
     const brunch = within(screen.getByTestId(`function-${BRUNCH.id}`));
     expect(brunch.getByText("Cancelled")).toBeOnTheScreen();
     await press(`function-${SANGEET.id}`);
@@ -94,8 +94,8 @@ describe("the Functions tab (TW-34, D-314)", () => {
   it("says of a day that isn't one of the wedding's, while its dates are rough", async () => {
     const late = { ...SANGEET, functionDate: "2027-02-20" };
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), functionRoutes([HALDI, late])).fetch);
-    const day = within(await screen.findByTestId("function-day-2027-02-20"));
-    expect(day.getByText(/^Outside the wedding’s days, /)).toBeOnTheScreen();
+    const tile = within(await screen.findByTestId(`function-${late.id}`));
+    expect(tile.getByText(/^Outside the wedding’s days, /)).toBeOnTheScreen();
     expect(screen.getAllByText(/^Outside the wedding’s days, /)).toHaveLength(1);
   });
 
@@ -129,7 +129,7 @@ describe("adding a function", () => {
     await choose("function-type", /^Sangeet/);
     expect(await screen.findByTestId("function-name")).toHaveProp("value", "Sangeet");
     await type("function-name", "Sangeet by the lake");
-    await type("function-day", "13 Feb 2027");
+    await type("function-day", "13 February 2027");
     await type("function-starts", "7.30 pm");
     await type("function-ends", "1 am");
     await choose("function-venue", /^Darbar Hall/);
@@ -158,7 +158,9 @@ describe("adding a function", () => {
   });
 
   it("shows the server's refusal under its field, and keeps what was typed", async () => {
-    const refused = [{ path: "functionDate", message: "Choose a day of the wedding: 13 Feb 2027" }];
+    const refused = [
+      { path: "functionDate", message: "Choose a day of the wedding: 13 February 2027" },
+    ];
     const routes = functionRoutes();
     const api = weddingsApi(weddingsMe(["SA"]), {
       ...routes,
@@ -170,13 +172,15 @@ describe("adding a function", () => {
     await renderWithApi(page, api.fetch);
     await press("function-add");
     await choose("function-type", /^Haldi/);
-    await type("function-day", "12 Feb 2027");
+    await type("function-day", "12 February 2027");
     await press("function-submit");
     const sheet = within(await screen.findByTestId("function-sheet"));
-    expect(await sheet.findByText("Choose a day of the wedding: 13 Feb 2027")).toBeOnTheScreen();
+    expect(
+      await sheet.findByText("Choose a day of the wedding: 13 February 2027"),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId("function-name")).toHaveProp("value", "Haldi");
-    await type("function-day", "13 Feb 2027");
-    expect(sheet.queryByText("Choose a day of the wedding: 13 Feb 2027")).toBeNull();
+    await type("function-day", "13 February 2027");
+    expect(sheet.queryByText("Choose a day of the wedding: 13 February 2027")).toBeNull();
   });
 });
 
@@ -185,7 +189,7 @@ describe("the functions on a wedding's overview", () => {
 
   it("stand under their days, without the one cancelled", async () => {
     await renderWithApi(overview, weddingsApi(weddingsMe(["SA"]), functionRoutes()).fetch);
-    const days = within(await screen.findByTestId("wedding-days"));
+    const days = within(await screen.findByTestId("wedding-functions-by-day"));
     expect(days.getByText("Friday 12 February")).toBeOnTheScreen();
     expect(days.getByTestId(`function-${HALDI.id}`)).toBeOnTheScreen();
     expect(days.queryByTestId(`function-${BRUNCH.id}`)).toBeNull();
@@ -193,7 +197,7 @@ describe("the functions on a wedding's overview", () => {
 
   it("are left out until there is one", async () => {
     await renderWithApi(overview, weddingsApi(weddingsMe(["SA"]), functionRoutes([])).fetch);
-    expect(await screen.findByText("The wedding")).toBeOnTheScreen();
-    expect(screen.queryByTestId("wedding-days")).toBeNull();
+    expect(await screen.findByTestId("wedding-facts")).toBeOnTheScreen();
+    expect(screen.queryByTestId("wedding-functions-by-day")).toBeNull();
   });
 });

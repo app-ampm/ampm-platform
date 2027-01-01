@@ -34,20 +34,20 @@ describe("DateInput", () => {
 
   it("takes a day as anyone writes it, and reads it back in words once left", async () => {
     await renderWithProviders(<Field start="2027-02-12" />);
-    expect(field().props.value).toBe("12 Feb 2027");
+    expect(field().props.value).toBe("12 February 2027");
     await fireEvent.changeText(field(), "14/2/2027");
     expect(field().props.value).toBe("14/2/2027");
     expect(onChange).toHaveBeenLastCalledWith("2027-02-14");
     await fireEvent(field(), "blur");
-    expect(field().props.value).toBe("14 Feb 2027");
+    expect(field().props.value).toBe("14 February 2027");
   });
 
   it("leaves what is not a real day as it was typed", async () => {
     await renderWithProviders(<Field start="" />);
-    await fireEvent.changeText(field(), "31 Feb 2027");
+    await fireEvent.changeText(field(), "31 February 2027");
     await fireEvent(field(), "blur");
-    expect(onChange).toHaveBeenLastCalledWith("31 Feb 2027");
-    expect(field().props.value).toBe("31 Feb 2027");
+    expect(onChange).toHaveBeenLastCalledWith("31 February 2027");
+    expect(field().props.value).toBe("31 February 2027");
   });
 
   it("chooses a day from its calendar, which then closes", async () => {
@@ -56,7 +56,7 @@ describe("DateInput", () => {
     expect(screen.getByRole("button", { name: "Tuesday 9 February 2027" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("button", { name: "Sunday 14 February 2027" }));
     expect(onChange).toHaveBeenCalledWith("2027-02-14");
-    expect(field().props.value).toBe("14 Feb 2027");
+    expect(field().props.value).toBe("14 February 2027");
     expect(screen.queryByRole("header", { name: "February 2027" })).toBeNull();
   });
 

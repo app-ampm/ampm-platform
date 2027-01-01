@@ -1,13 +1,4 @@
-import {
-  Avatar,
-  Button,
-  Icon,
-  Row,
-  SignInLayout,
-  Stack,
-  Text,
-  useSignInLayoutMode,
-} from "@ampm/ui";
+import { Avatar, Button, Icon, Row, SignInLayout, Stack, Text } from "@ampm/ui";
 
 import { AccessHelpLink } from "./access-help-link";
 import type { Phase, StaffSignIn } from "./staff-sign-in.types";
@@ -15,8 +6,8 @@ import { CodeForm, CredentialsForm, SpareCodeForm } from "./staff-sign-in-forms"
 
 const HEADINGS: Record<Phase["kind"], { readonly title: string; readonly subtitle: string }> = {
   credentials: {
-    title: "Good to see you",
-    subtitle: "For the AMPM team. Clients sign in with their mobile or email.",
+    title: "Team sign-in",
+    subtitle: "For people who work at AMPM.",
   },
   totpCode: {
     title: "Now the code",
@@ -34,7 +25,7 @@ function CredentialsLinks({
   onClientSignIn,
 }: Pick<StaffSignInScreenProps, "onForgot" | "onClientSignIn">) {
   return (
-    <Row justify="between" wrap>
+    <Row gap={6} wrap>
       <Button variant="link" size="sm" onPress={onForgot}>
         Forgot your password?
       </Button>
@@ -44,7 +35,7 @@ function CredentialsLinks({
         accessibilityHint="Sign in with your mobile and a one-time code"
         onPress={onClientSignIn}
       >
-        Client sign-in
+        I’m a client
       </Button>
     </Row>
   );
@@ -56,7 +47,7 @@ function PasswordAccepted({ email }: { readonly email: string }) {
     <Row gap={3} align="center" testID="password-accepted">
       <Avatar name={email} size="md" />
       <Stack className="flex-1">
-        <Text weight="bold" numberOfLines={1}>
+        <Text weight="semibold" numberOfLines={1}>
           {email}
         </Text>
         <Row gap={1} align="center">
@@ -122,20 +113,16 @@ interface StaffSignInScreenProps {
  */
 export function StaffSignInScreen(props: StaffSignInScreenProps) {
   const { session } = props;
-  const mode = useSignInLayoutMode();
   const { kind } = session.phase;
-  const isPhoneCode = mode === "phone" && kind === "totpCode";
   return (
     <SignInLayout
       testID="sign-in"
       audience="team"
       {...HEADINGS[kind]}
-      {...(isPhoneCode ? { title: "Now the code from your authenticator app" } : {})}
-      steps={kind === "credentials" ? undefined : <PasswordAccepted email={session.email} />}
+      above={kind === "credentials" ? undefined : <PasswordAccepted email={session.email} />}
       aside={
         <AccessHelpLink
           label={kind === "credentials" ? "Need access? Contact AMPM" : "No code? Contact AMPM"}
-          className="self-center"
         />
       }
     >

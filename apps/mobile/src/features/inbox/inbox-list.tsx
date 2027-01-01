@@ -102,7 +102,7 @@ function InboxRows({ items, now }: InboxListProps) {
 }
 
 /**
- * All that waits for AMPM as one list: a table on a paper card from 768, a card each on a phone. Each opens the
+ * All that waits for AMPM as one list: a table on a panel from 768, a card each on a phone. Each opens the
  * page its own list opens.
  *
  *   <InboxList items={items} now={new Date()} />

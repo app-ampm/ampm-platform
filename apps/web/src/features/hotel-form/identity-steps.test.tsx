@@ -96,7 +96,7 @@ describe("HF-01, Welcome and privacy notice", () => {
   it("hints at opening the page in a browser from an app, and says when the link stops working", () => {
     const html = welcome();
     expect(html).toContain("Opened this from WhatsApp, Gmail or another app?");
-    expect(html).toContain("This link works until 25 Dec 2026.");
+    expect(html).toContain("This link works until 25 December 2026.");
     expect(html).toContain(`Need help? ${HELP}`);
   });
 
@@ -105,7 +105,7 @@ describe("HF-01, Welcome and privacy notice", () => {
       HOTEL_FORM_COPY.welcome.locked,
     );
     expect(welcome({ link: { ...LINK, state: "status_only" } })).toContain(
-      "This request is complete. Until 25 Dec 2026 you can sign in to see its status",
+      "This request is complete. Until 25 December 2026 you can sign in to see its status",
     );
     expect(decoded(welcome())).not.toContain(HOTEL_FORM_COPY.welcome.locked);
   });
@@ -144,7 +144,6 @@ describe("HF-02, Your details", () => {
     expect(html).toContain("<summary");
     expect(vi.mocked(useBotCheck)).toHaveBeenCalledWith(expect.any(String), {
       action: "hf_code",
-      theme: "light",
     });
     expect(html).toContain('<div id="hf-bot-check"');
   });

@@ -7,6 +7,7 @@ import {
   lateSentence,
   lateWords,
   taskFor,
+  taskLine,
   taskMarkers,
 } from "./tasks.format";
 
@@ -24,8 +25,8 @@ describe("when a task is due", () => {
   });
 
   it("says the whole of it on its page", () => {
-    expect(dueInFull(due("2026-11-09", "14:00"))).toBe("Mon 9 Nov 2026 at 14:00");
-    expect(dueInFull(due("2026-11-09"))).toBe("Mon 9 Nov 2026");
+    expect(dueInFull(due("2026-11-09", "14:00"))).toBe("Mon 9 November 2026 at 14:00");
+    expect(dueInFull(due("2026-11-09"))).toBe("Mon 9 November 2026");
     expect(dueInFull(due(null))).toBeNull();
   });
 
@@ -34,6 +35,34 @@ describe("when a task is due", () => {
     expect(lateWords("2026-11-05", NOW)).toBe("One day late");
     expect(lateWords("2026-11-06", NOW)).toBeUndefined();
     expect(lateWords(null, NOW)).toBeUndefined();
+  });
+});
+
+describe("the line under a task of a list", () => {
+  const plain = {
+    wedding: null,
+    function: null,
+    status: "not_started",
+    closedAt: null,
+    ...due(null),
+  } as const;
+  const line = (changes: Partial<Parameters<typeof taskLine>[0]>) =>
+    taskLine({ ...plain, ...changes }, NOW);
+
+  it("says what it is for, and by when", () => {
+    expect(line({})).toBe("AMPM");
+    expect(line(due("2026-11-04"))).toBe("AMPM, two days late");
+    expect(line(due("2026-11-06"))).toBe("AMPM, today");
+    expect(line(due("2026-11-06", "14:00"))).toBe("AMPM, by 14:00");
+    expect(line(due("2026-11-09"))).toBe("AMPM, by Monday");
+    expect(line(due("2027-02-14"))).toBe("AMPM, by 14 February");
+  });
+
+  it("says when it closed, not when it was due", () => {
+    const closedAt = "2026-11-05T09:00:00.000Z";
+    const late = due("2026-11-04");
+    expect(line({ ...late, closedAt, status: "completed" })).toBe("AMPM, done 5 November");
+    expect(line({ ...late, closedAt, status: "cancelled" })).toBe("AMPM, cancelled 5 November");
   });
 });
 

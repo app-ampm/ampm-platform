@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import type { RsvpCodeSent } from "@ampm/core";
-import { textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "@/components/form/form-button";
-import { StepHeading } from "@/components/form/step-heading";
 import { browserLinkHost } from "@/lib/tab-link";
 
 import { CodeStep } from "./code-step";
@@ -30,19 +28,19 @@ interface HeldProps {
 
 /**
  * Not found, or not theirs: the RSVP team looks into it. One and the same page whatever the reason, so nobody learns
- * from it who is invited (AC-10.12).
+ * from it who is invited (AC-10.12, ARsvpHeld).
  */
 function Held({ invitation, onAgain }: HeldProps) {
   const { held } = useRsvpCopy();
   return (
-    <PictureSheet city={invitation.wedding.city} headingId="rsvp-held" align="start">
-      <StepHeading id="rsvp-held" title={held.title} />
-      <p className={textStyles({ tone: "body" })}>{held.body}</p>
+    <PictureSheet picture="pavilion" headingId="rsvp-held" title={held.title} lead={held.body}>
       <ContactCard contact={invitation.contact} />
       {invitation.scope === "household" ? null : (
-        <FormButton variant="secondary" onClick={onAgain}>
-          {held.again}
-        </FormButton>
+        <div className="flex w-full flex-col md:w-auto">
+          <FormButton variant="secondary" isWide onClick={onAgain}>
+            {held.again}
+          </FormButton>
+        </div>
       )}
     </PictureSheet>
   );
@@ -115,7 +113,7 @@ function HouseholdSteps({ invitation }: { readonly invitation: OpenInvitation })
   return <ItsUsStep {...{ invitation, session }} onNotUs={() => setStep("not_us")} />;
 }
 
-/** GR-02, whose invitation it is (Rsvp-2-Household). */
+/** GR-02, whose invitation it is (ARsvpConfirm, ARsvpWho). */
 export function RsvpHouseholdPage() {
   return <RsvpGate>{(invitation) => <HouseholdSteps invitation={invitation} />}</RsvpGate>;
 }

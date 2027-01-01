@@ -34,7 +34,7 @@ export interface NavRailProps extends Omit<ViewProps, "children"> {
   readonly collapsed?: boolean | undefined;
   /** Shows the button by the wordmark that opens the whole menu, or closes it; called when pressed. */
   readonly onToggleCollapsed?: (() => void) | undefined;
-  /** `card` (default) beside night pages, `surface` for midnight itself beside the team's light ones. */
+  /** `card` (default) with a rule at its edge, `surface` without one. */
   readonly tone?: NavRailTone | undefined;
   /** Names the navigation landmark; defaults to "Workspace navigation". */
   readonly accessibilityLabel?: string | undefined;
@@ -51,8 +51,8 @@ function part(testID: string | undefined, name: string): string | undefined {
 }
 
 /**
- * The admin workspace's menu down the left: a night card 268 wide, the wordmark on top, one row per area
- * (the open one peacock, with its own pages under it), and the signed-in person at the foot. Presentational: the
+ * The admin workspace's menu down the left: 268 wide, the wordmark on top, one row per area
+ * (the open one brown, with its own pages under it), and the signed-in person at the foot. Presentational: the
  * app passes the areas the role grants and navigates in `onSelect`. Collapsed it is a column of icons with
  * short names; the full labels stay as each button's spoken name.
  *

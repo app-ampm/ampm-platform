@@ -1,5 +1,7 @@
 import type { HotelDuplicateLiveRequest } from "@ampm/core";
-import { Card, Icon, Row, Stack, Text } from "@ampm/ui";
+import { Icon, Row, Stack, Text } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
 
 import { infoRequestStatusLabel } from "./info-requests.format";
 import { inviteHotelCopy, liveRequestsHeading, sharedPlace } from "./invite-hotel-copy";
@@ -13,9 +15,15 @@ function LiveRequestRow({ request }: { readonly request: HotelDuplicateLiveReque
     request.proposedWebAddress,
   ].filter(Boolean);
   return (
-    <Stack gap={1} testID={`duplicate-live-request-${request.requestId}`}>
-      <Text variant="body">{`${request.proposedName}, ${request.reference}`}</Text>
-      <Text variant="bodySmall" tone="muted">
+    <Stack
+      gap={1}
+      className="border-t border-subtle py-3"
+      testID={`duplicate-live-request-${request.requestId}`}
+    >
+      <Text weight="semibold" tone="primary">
+        {`${request.proposedName}, ${request.reference}`}
+      </Text>
+      <Text tone="muted" className="text-sm">
         {facts.join(", ")}
       </Text>
     </Stack>
@@ -37,21 +45,21 @@ export interface LiveRequestWarningProps {
 export function LiveRequestWarning({ requests }: LiveRequestWarningProps) {
   if (requests.length === 0) return null;
   return (
-    <Card tone="flat" padding="sm" testID="duplicate-live-requests">
-      <Stack gap={3}>
-        <Row gap={2} align="center">
-          <Icon name="alert-triangle" tone="warning" size="sm" />
-          <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
-            {liveRequestsHeading(requests.length, sharedPlace(requests))}
-          </Text>
-        </Row>
+    <Stack gap={3} testID="duplicate-live-requests">
+      <Row gap={2.5} align="start">
+        <Icon name="alert-circle" tone="accent" size="sm" className="mt-0.5" />
+        <Text accessibilityLiveRegion="polite" className="min-w-0 flex-1 text-md">
+          {liveRequestsHeading(requests.length, sharedPlace(requests))}
+        </Text>
+      </Row>
+      <RowList>
         {requests.map((request) => (
           <LiveRequestRow key={request.requestId} request={request} />
         ))}
-        <Text variant="bodySmall" tone="muted">
-          {inviteHotelCopy.liveRequestsNote}
-        </Text>
-      </Stack>
-    </Card>
+      </RowList>
+      <Text tone="muted" className="text-sm">
+        {inviteHotelCopy.liveRequestsNote}
+      </Text>
+    </Stack>
   );
 }

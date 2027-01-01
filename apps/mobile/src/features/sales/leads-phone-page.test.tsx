@@ -4,7 +4,7 @@ import { Linking } from "react-native";
 import { fireEvent, screen, within } from "../../test/render";
 import { FRESH, openLeads, shown, type Opened } from "./leads-page.test-utils";
 
-/* The leads on a phone in the team's new look (D-358): whom to call, how far everyone is, everyone else. */
+/* The leads on a phone in the team's new look (D-358): the stages, whom to call, everyone else. */
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), setParams: jest.fn() };
 jest.mock("expo-router", () => ({
@@ -21,21 +21,25 @@ const open = (opened: Opened = {}) => openLeads({ window: "phone", ...opened });
 
 beforeEach(() => Object.values(mockRouter).forEach((move) => move.mockClear()));
 
-it("has whom to call, how far everyone is and everyone else", async () => {
+it("has the stages, whom to call and everyone else, each with a next step", async () => {
   await open();
   const first = within(await screen.findByTestId("leads-call-first"));
-  expect(first.getByText("Call these first")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Call these first")).toBeOnTheScreen();
   expect(shown(first, "link")).toEqual(["Kabir Shah", "Rohit Malhotra"]);
   const rest = within(screen.getByTestId("leads-rest"));
   expect(rest.getByText("Everyone else")).toBeOnTheScreen();
   expect(shown(rest, "link")).toEqual(["Meera Iyer"]);
+  expect(first.getByText(/^Call was due /)).toBeOnTheScreen();
+  expect(first.getByText("Give it to someone")).toBeOnTheScreen();
+  expect(rest.getByText(/^Call on /)).toBeOnTheScreen();
+  expect(screen.getByTestId("leads-every-stage")).toBeSelected();
   expect(screen.getByRole("button", { name: "Demo offered, 1 lead" })).toBeOnTheScreen();
   expect(screen.queryByTestId("leads-stage-follow_up")).toBeNull();
 });
 
 it("doesn't speak of calls when none is due", async () => {
   await open({ leads: [FRESH] });
-  expect(await screen.findByText("Look at these first")).toBeOnTheScreen();
+  expect(await screen.findByLabelText("Look at these first")).toBeOnTheScreen();
   expect(screen.queryByTestId("leads-rest")).toBeNull();
 });
 
@@ -46,6 +50,14 @@ it("rings a lead from its row", async () => {
   expect(ring).toHaveBeenCalledWith("tel:+919911023344");
   expect(mockRouter.push).not.toHaveBeenCalled();
   ring.mockRestore();
+});
+
+it("says no count it can't know while more wait", async () => {
+  await open({ nextCursor: "more" });
+  expect(
+    await screen.findByRole("button", { name: "Contacted, at least 1 lead" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("Contacted 1+")).toBeOnTheScreen();
 });
 
 it("puts a pressed stage in the address, and takes it out again", async () => {
@@ -62,7 +74,7 @@ it("has a stage's leads in place of whom to call", async () => {
   expect(screen.queryByTestId("leads-call-first")).toBeNull();
   await fireEvent.press(screen.getByTestId("leads-stage-contacted"));
   expect(mockRouter.setParams).toHaveBeenLastCalledWith({ status: undefined });
-  await fireEvent.press(rest.getByRole("button", { name: "Show everyone" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Everyone" }));
   expect(mockRouter.setParams).toHaveBeenLastCalledWith({ status: undefined });
 });
 

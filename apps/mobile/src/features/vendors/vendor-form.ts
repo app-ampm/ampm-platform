@@ -33,11 +33,11 @@ export interface VendorDraft {
 /** The fields that can be wrong, in the order the page shows them, with their labels. */
 export const VENDOR_LABELS = {
   name: "Name",
+  descriptionClient: "In a sentence or two",
   primaryCategoryId: "What they do",
-  otherCategoryIds: "What else they do",
   baseCity: "Based in",
   serviceArea: "Travels to",
-  descriptionClient: "What families read",
+  otherCategoryIds: "What else they do",
   status: "Where we stand",
   website: "Website",
   instagramHandle: "Instagram",

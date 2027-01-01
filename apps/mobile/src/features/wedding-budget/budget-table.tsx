@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { DataTable, Icon, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Icon, Row, Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -65,11 +66,11 @@ function GroupName({
 }) {
   return (
     <Row gap={2}>
-      <Icon name={isFolded ? "chevron-right" : "chevron-down"} size="sm" />
-      <Text weight="extrabold" className="min-w-0 shrink">
+      <Icon name={isFolded ? "chevron-right" : "chevron-down"} size="sm" tone="accent" />
+      <Text weight="semibold" tone="primary" className="min-w-0 shrink text-md">
         {group.name}
       </Text>
-      <Text tone="muted" className="text-md">
+      <Text tone="muted" className="text-sm">
         {linesCount(group.rows.length)}
       </Text>
     </Row>
@@ -78,16 +79,16 @@ function GroupName({
 
 function LineName({ row: { line }, by }: { readonly row: BudgetRow; readonly by: BudgetBy }) {
   return (
-    <View className="gap-1 pl-7" testID={`budget-line-${line.id}`}>
-      <Row gap={2} wrap>
-        <Text weight="bold" className="min-w-0 shrink">
-          {line.title}
-        </Text>
-        <StatusChip {...lineChip(line)} size="sm" />
-      </Row>
-      <Text tone="muted" className="text-md">
-        {lineDetail(line, by)}
+    <View className="pl-7" testID={`budget-line-${line.id}`}>
+      <Text tone="primary" className="min-w-0 text-md">
+        {line.title}
       </Text>
+      <Row gap={3} wrap>
+        <Text tone="muted" className="text-sm">
+          {lineDetail(line, by)}
+        </Text>
+        <StatusMark {...lineChip(line)} />
+      </Row>
     </View>
   );
 }
@@ -95,7 +96,11 @@ function LineName({ row: { line }, by }: { readonly row: BudgetRow; readonly by:
 function NameCell({ row, by }: { readonly row: TableRow; readonly by: BudgetBy }) {
   if (row.kind === "group") return <GroupName group={row.group} isFolded={row.isFolded} />;
   if (row.kind === "line") return <LineName row={row.row} by={by} />;
-  return <Text weight="extrabold">Total</Text>;
+  return (
+    <Text weight="semibold" tone="primary" className="text-md">
+      Total
+    </Text>
+  );
 }
 
 /** What a heading or the total adds up to; null for a line, which has amounts of its own. */
@@ -119,13 +124,13 @@ const amountColumn = (
 });
 
 const SPENT_COLUMN = amountColumn(
-  { key: "spent", header: "Spent", width: 128, internal: true },
+  { key: "spent", header: "Spent", width: 112, internal: true },
   ({ costs }) => (costs ? <Spent amount={costs.spent} /> : null),
   ({ costs }) => (costs ? <Spent amount={costs.spent} /> : null),
 );
 
 const MARGIN_COLUMN = amountColumn(
-  { key: "margin", header: "Margin", width: 108, internal: true },
+  { key: "margin", header: "Margin", width: 92, internal: true },
   ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
   ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
 );
@@ -136,7 +141,7 @@ function costColumns({
 }: Pick<BudgetTableProps, "showsSpent" | "showsMargin">): DataTableColumn<TableRow>[] {
   return [
     amountColumn(
-      { key: "cost", header: "Our cost", width: 136, internal: true },
+      { key: "cost", header: "Our cost", width: 116, internal: true },
       ({ costs }) => (costs ? <Cost amount={costs.cost} /> : null),
       ({ costs, sum }) => (costs && sum.approved.minor > 0 ? <Cost amount={costs.cost} /> : null),
     ),
@@ -150,18 +155,18 @@ function budgetColumns(props: BudgetTableProps): DataTableColumn<TableRow>[] {
   return [
     {
       key: "what",
-      header: by === "category" ? "By category" : "By function",
+      header: by === "category" ? "Category" : "Function",
       width: 216,
       grow: true,
       render: (row) => <NameCell row={row} by={by} />,
     },
     amountColumn(
-      { key: "planned", header: "Planned", width: 128 },
+      { key: "planned", header: "Planned", width: 116 },
       ({ line }) => <Price amount={line.estimate} none="No amount" />,
       ({ sum }) => <SumPrice amount={sum.planned} none="No amount" />,
     ),
     amountColumn(
-      { key: "approved", header: "Approved", width: 128 },
+      { key: "approved", header: "Approved", width: 116 },
       ({ line }) => <Price amount={line.approved} none="Not yet" />,
       ({ sum }) => <SumPrice amount={sum.approved} none="Not yet" />,
     ),

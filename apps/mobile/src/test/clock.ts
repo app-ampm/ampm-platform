@@ -17,7 +17,7 @@ const REAL_TIMERS = [
 ] as const;
 
 /**
- * Sets the day the screens under test read, so "12–14 Feb" and "until 5 Dec" say the same whenever the
+ * Sets the day the screens under test read, so "12 to 14 Feb" and "until 5 Dec" say the same whenever the
  * suite runs. Only the date is held; timers stay real.
  *
  *   beforeEach(() => setToday("2026-12-21T06:30:00.000Z"));

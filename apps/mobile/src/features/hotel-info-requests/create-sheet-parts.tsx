@@ -46,9 +46,7 @@ export function CreateSheetForm({
 }) {
   return (
     <Stack gap={6}>
-      <Text variant="bodySmall" tone="body">
-        {intro}
-      </Text>
+      <Text>{intro}</Text>
       {children}
     </Stack>
   );

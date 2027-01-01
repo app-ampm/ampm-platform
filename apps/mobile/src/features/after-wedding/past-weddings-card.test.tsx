@@ -66,12 +66,12 @@ describe("a wedding its family can't open any more", () => {
 
   it("leaves the home alone where there is none, or it can't be read", async () => {
     await renderPortal(portalApi(dayOn(ME_LOCKED), { "GET /projects/past-weddings": past() }));
-    expect(await screen.findByText(/^Open every hotel/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^See every hotel/)).toBeOnTheScreen();
     expect(screen.queryByTestId("past-weddings")).toBeNull();
     await screen.unmount();
     const down: Handler = () => failure("internal", 500);
     await renderPortal(portalApi(dayOn(ME_LOCKED), { "GET /projects/past-weddings": down }));
-    expect(await screen.findByText(/^Open every hotel/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^See every hotel/)).toBeOnTheScreen();
     expect(screen.queryByTestId("past-weddings")).toBeNull();
   });
 });

@@ -10,7 +10,7 @@ import { Icon, type IconName } from "../icon";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
 import { fieldStyles, type FieldState, type InputSize } from "../input/input.styles";
 import { Text } from "../text";
-import { ValuePill } from "../value-pill";
+import { ValueLine, ValuePill } from "../value-pill";
 import { SelectSheet, type SelectOption } from "./select-sheet";
 
 export type { SelectOption } from "./select-sheet";
@@ -42,8 +42,11 @@ export interface SelectProps<T extends string> {
   /**
    * `field` (default): a form's labelled field. `row` and `bar`: a search's choice, as `ChoiceRow` draws
    * it, with the label over the value and no message. `pill`: a choice over a list, as `ValuePill` draws it.
+   * `line`: what a whole page is about, quiet words over its title (`ValueLine`), the label only heard.
    */
-  readonly look?: "field" | "pill" | ChoiceRowLook | undefined;
+  readonly look?: "field" | "pill" | "line" | ChoiceRowLook | undefined;
+  /** A `line`: what it says of the chosen option, where that is more than its label. */
+  readonly valueText?: string | undefined;
   /** A `pill`: whether the value narrows the list, which gives it an edge. */
   readonly isOn?: boolean | undefined;
   readonly testID?: string | undefined;
@@ -118,7 +121,7 @@ interface SelectPartProps<T extends string> {
   readonly onOpen: () => void;
 }
 
-/** A choice over a list, or a search's: `ValuePill` or `ChoiceRow` opening the options. */
+/** A choice over a list, a page's or a search's: `ValuePill`, `ValueLine` or `ChoiceRow` opening the options. */
 function SelectChoice<T extends string>({ select, text, open, onOpen }: SelectPartProps<T>) {
   if (select.look === "pill") {
     return (
@@ -134,16 +137,29 @@ function SelectChoice<T extends string>({ select, text, open, onOpen }: SelectPa
       />
     );
   }
+  if (select.look === "line") {
+    return (
+      <ValueLine
+        ref={select.ref}
+        label={select.label}
+        value={select.valueText ?? text}
+        expanded={open}
+        onPress={onOpen}
+        className={select.className}
+        testID={select.testID}
+      />
+    );
+  }
   return (
     <ChoiceRow
       ref={select.ref}
-      icon={select.leadingIcon ?? "search"}
       label={select.label}
       value={text}
       look={select.look === "bar" ? "bar" : "row"}
       expanded={open}
       onPress={onOpen}
-      className={select.className}
+      // Its share of the card's width is the frame's; in there it is as tall as its words.
+      className={cn("basis-auto", select.className)}
       testID={select.testID}
     />
   );
@@ -190,6 +206,15 @@ function SelectField<T extends string>({
   );
 }
 
+/** Its place among its neighbours: a field takes its row, a choice of a search shares the card with the others. */
+const selectFrame = {
+  field: "gap-2",
+  pill: "gap-2",
+  line: "items-start",
+  row: "grow basis-30",
+  bar: "flex-1",
+} as const;
+
 /**
  * A single-value select: a labelled field trigger (the chosen option or the placeholder, with a
  * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
@@ -200,6 +225,7 @@ function SelectField<T extends string>({
  *
  *   <Select label="Destination" value={id} options={options} onChange={setId} errorText={error} />
  *   <Select look="row" label="Place" leadingIcon="map-pin" value={id} options={places} onChange={setId} />
+ *   <Select look="line" label="Wedding" valueText="Rhea & Aarav, 12 to 14 February 2027" value={id} options={weddings} onChange={setId} />
  *   <Select look="pill" label="Stage" value={stage} isOn={stage !== "all"} options={stages} onChange={setStage} />
  */
 export function Select<T extends string>(props: SelectProps<T>) {
@@ -219,7 +245,7 @@ export function Select<T extends string>(props: SelectProps<T>) {
     setOpen(false);
   };
   return (
-    <View className={look === "bar" ? "flex-1" : cn("gap-2", look === "field" && props.className)}>
+    <View className={cn(selectFrame[look], look === "field" && props.className)}>
       {look === "field" ? <SelectField {...part} /> : <SelectChoice {...part} />}
       <SelectSheet
         open={open}

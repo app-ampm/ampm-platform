@@ -107,7 +107,7 @@ describe("AccountDetailScreen", () => {
     expect(screen.getByText("Udaipur, Jaipur")).toBeOnTheScreen();
     expect(screen.getByText("Priya Sharma")).toBeOnTheScreen();
     expect(await screen.findByText("Hotel discovery")).toBeOnTheScreen();
-    expect(await screen.findByLabelText(/^Price: .*25,000$/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^₹25,000, ordered \d+ \w+ \d{4}$/)).toBeOnTheScreen();
     expect(await screen.findByText("Not paid yet")).toBeOnTheScreen();
   });
 

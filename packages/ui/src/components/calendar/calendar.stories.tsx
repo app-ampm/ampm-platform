@@ -9,7 +9,7 @@ const NOW = new Date("2026-12-21T06:30:00.000Z");
 function OneDay({ earliest }: { readonly earliest?: string }) {
   const [day, setDay] = useState("2026-12-24");
   return (
-    <Card tone="paper">
+    <Card>
       <Calendar value={day} onSelect={setDay} earliest={earliest} now={NOW} />
     </Card>
   );

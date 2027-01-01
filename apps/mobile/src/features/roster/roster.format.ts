@@ -54,6 +54,15 @@ export function rosterRows({ shifts, people }: WeddingRoster): RosterRow[] {
   });
 }
 
+/** The shifts at one function, or at none of them for null, each person's beside each other. */
+export function shiftsAt(roster: WeddingRoster, fn: DayFunction | null): Shift[] {
+  const { functions, shifts } = roster;
+  const isHere = ({ functionId }: Shift): boolean =>
+    fn ? functionId === fn.id : !functions.some(({ id }) => id === functionId);
+  const here = { ...roster, shifts: shifts.filter(isHere) };
+  return rosterRows(here).flatMap((row) => row.shifts);
+}
+
 const counted = (count: number, one: string, many: string): string =>
   `${countWord(count)} ${count === 1 ? one : many}`;
 
@@ -64,6 +73,28 @@ export function rosterLine(shifts: readonly Shift[]): string | undefined {
   const people = new Set(standing.map(({ person }) => person.id)).size;
   const days = new Set(standing.map(({ startsAt }) => shiftDay(startsAt))).size;
   return capitalised(`${counted(people, "person", "people")} over ${counted(days, "day", "days")}`);
+}
+
+const standingCounts = (shifts: readonly Shift[]) => {
+  const standing = shifts.filter(isStanding);
+  return { shifts: standing.length, people: new Set(standing.map(({ person }) => person.id)).size };
+};
+
+/** What stands beside the shifts (ARoster): how many there are, who hears of them, and AMPM's own limit. */
+export function rosterNote({ shifts, longestDayHours }: WeddingRoster) {
+  const count = standingCounts(shifts);
+  const isNew = shifts.some(({ isToTell }) => isToTell);
+  return {
+    title: capitalised(
+      `${counted(count.shifts, "shift", "shifts")}, ${counted(count.people, "person", "people")}`,
+    ),
+    text: [
+      isNew
+        ? "Each of them hears only what is new for them, once you send it."
+        : "Everybody has been sent the times that stand here.",
+      `Our rule is ${longestDayHours} hours a day at most.`,
+    ].join(" "),
+  };
 }
 
 /** "16:00 to 01:00". */

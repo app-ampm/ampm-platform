@@ -62,7 +62,7 @@ describe("adding what else the client has to a wedding", () => {
     const api = await openPage("SA", THREE);
     await press("wedding-add-records");
     const sheet = within(await screen.findByTestId("records-sheet"));
-    expect(sheet.getByText("Hotel enquiries")).toBeOnTheScreen();
+    expect(sheet.getByText("Hotel requests")).toBeOnTheScreen();
     expect(sheet.getByText("Saved hotels")).toBeOnTheScreen();
     expect(screen.getByText("Tick one first")).toBeOnTheScreen();
     await press(`wedding-takes-${ENQUIRY_ID}`);

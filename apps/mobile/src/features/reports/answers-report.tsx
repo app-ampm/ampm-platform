@@ -1,21 +1,21 @@
 import { useAnswerReport, type ReportFilters } from "@ampm/api-client";
-import { formatShortDay, indiaDay, type AnswerReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import { formatNearDay, formatShortDay, indiaDay, type AnswerReportRow } from "@ampm/core";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { approvalKind } from "@/features/approvals/approvals.format";
 import { weddingApprovalsHref } from "@/features/weddings/weddings.format";
 
+import { TwoLineCell, Words } from "./cells";
 import { ReportBody } from "./report-body";
 import { answerRowChip, tookText } from "./report-rows";
 import { ReportSummary } from "./report-summary";
 import { ANSWERS_VIEW } from "./report-views";
-import { TwoLineCell } from "./two-line-cell";
 
-const askedDay = ({ askedAt }: AnswerReportRow): string =>
-  formatShortDay(indiaDay(new Date(askedAt)), new Date());
+const askedOn = ({ askedAt }: AnswerReportRow): string => indiaDay(new Date(askedAt));
 
-const askedText = (row: AnswerReportRow): string => `${askedDay(row)}, by ${row.askedBy}`;
+const askedText = (row: AnswerReportRow): string =>
+  `${formatShortDay(askedOn(row), new Date())}, by ${row.askedBy}`;
 
 const COLUMNS: readonly DataTableColumn<AnswerReportRow>[] = [
   {
@@ -31,15 +31,13 @@ const COLUMNS: readonly DataTableColumn<AnswerReportRow>[] = [
     key: "asked",
     header: "Asked",
     width: 170,
-    render: (row) => <Text>{askedText(row)}</Text>,
+    render: (row) => <Words>{askedText(row)}</Words>,
   },
   {
     key: "by",
     header: "Answer by",
     width: 110,
-    render: ({ answerBy }) => (
-      <Text className="tabular-nums">{formatShortDay(answerBy, new Date())}</Text>
-    ),
+    render: ({ answerBy }) => <Words>{formatShortDay(answerBy, new Date())}</Words>,
   },
   {
     key: "status",
@@ -47,16 +45,17 @@ const COLUMNS: readonly DataTableColumn<AnswerReportRow>[] = [
     width: 180,
     render: (row) => <StatusMark {...answerRowChip(row)} />,
   },
-  { key: "took", header: "Took them", width: 140, render: (row) => <Text>{tookText(row)}</Text> },
+  { key: "took", header: "Took them", width: 140, render: (row) => <Words>{tookText(row)}</Words> },
 ];
 
 function wordsOf(row: AnswerReportRow): string {
-  const { title, recordType, wedding, answerBy, daysTaken } = row;
+  const { title, recordType, wedding, askedBy, answerBy, daysTaken } = row;
+  const now = new Date();
   return [
     title,
     `${approvalKind(recordType)} for ${wedding.name}`,
-    `asked ${askedText(row)}`,
-    `answer by ${formatShortDay(answerBy, new Date())}`,
+    `asked ${formatNearDay(askedOn(row), now)}, by ${askedBy}`,
+    `answer by ${formatNearDay(answerBy, now)}`,
     answerRowChip(row).label,
     daysTaken === null ? null : `took them ${tookText(row).toLowerCase()}`,
   ]

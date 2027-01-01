@@ -30,13 +30,7 @@ export function RequestFromChatAction({
   if (!canMake || (options.length === 0 && !open)) return null;
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        fullWidth
-        onPress={() => setOpen(true)}
-        testID="console-make-request"
-      >
+      <Button variant="link" onPress={() => setOpen(true)} testID="console-make-request">
         Make it a request
       </Button>
       <RequestFromChatSheet

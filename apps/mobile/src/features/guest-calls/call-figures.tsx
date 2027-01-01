@@ -1,31 +1,30 @@
 import { useGuestCallFigures } from "@ampm/api-client";
-import { Card, Grid, SectionError, Skeleton, Stat } from "@ampm/ui";
+import { Section, SectionError, Skeleton } from "@ampm/ui";
+
+import { PageFigures } from "@/components/page-figures";
 
 import { callFigures } from "./guest-calls.format";
 
-const COLUMNS = { base: 1, sm: 2, xl: 4 } as const;
+const TITLE = "How the homes answered";
 
 /**
- * How a wedding's homes answer, in four numbers (Admin-Calls): links opened, messages that failed, and who replied how.
+ * How a wedding's homes answered, in four numbers (ACalls): who replied how, whose link was opened, and whom no message
+ * reached.
  *
  *   <CallFigures projectId={projectId} />
  */
 export function CallFigures({ projectId }: { readonly projectId: string }) {
   const { data, isError, error, refetch } = useGuestCallFigures(projectId);
-  if (!data) {
-    return isError ? (
-      <SectionError title="How they answer" error={error} onRetry={() => void refetch()} />
-    ) : (
-      <Skeleton className="h-32 w-full rounded-3xl" testID="call-figures-loading" />
-    );
+  if (isError && !data) {
+    return <SectionError title={TITLE} error={error} onRetry={() => void refetch()} />;
   }
   return (
-    <Grid columns={COLUMNS} testID="call-figures">
-      {callFigures(data).map(({ key, ...figure }) => (
-        <Card key={key} tone="night">
-          <Stat {...figure} testID={`figure-${key}`} />
-        </Card>
-      ))}
-    </Grid>
+    <Section title={TITLE}>
+      {data ? (
+        <PageFigures figures={callFigures(data)} testID="call-figures" />
+      ) : (
+        <Skeleton className="h-24 w-full" testID="call-figures-loading" />
+      )}
+    </Section>
   );
 }

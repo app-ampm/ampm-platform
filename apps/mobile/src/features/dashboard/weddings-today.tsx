@@ -1,5 +1,5 @@
 import { indiaClock, type WeddingToday } from "@ampm/core";
-import { Button, Card, functionLook, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Card, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { PartError } from "@/features/day-phone/part-error";
 import { MyDuty } from "@/features/roster/my-duty";
@@ -19,24 +19,19 @@ interface OneProps {
   readonly now: Date;
 }
 
-/** One wedding that is on today, in the colour of the function that goes on, or of the next. */
+/** One wedding that is on today, and the way to the page its day is run from. */
 function OneToday({ today: { wedding, functions, shifts, call }, now }: OneProps) {
   const link = usePageLink();
   const live = functions.find(isGoingOn);
-  const inHand = live ?? functions.find(({ endedAt }) => endedAt === null) ?? functions[0];
   return (
-    <Card
-      tone={inHand ? functionLook({ key: inHand.typeKey }).tone : "night"}
-      className="gap-4 rounded-2xl p-4.5 md:rounded-3xl md:p-6"
-      testID={`today-${wedding.id}`}
-    >
-      <Row gap={3} justify="between" align="start">
-        <Stack gap={1} className="min-w-0 flex-1">
-          <Text variant="heading" accessibilityRole="header" className="text-2xl md:text-3xl">
+    <Card padding="none" className="gap-4 p-5 md:px-8 md:py-7" testID={`today-${wedding.id}`}>
+      <Row gap={6} justify="between" align="start" wrap>
+        <Stack gap={1} className="min-w-48 flex-1">
+          <Text variant="heading" accessibilityRole="header">
             {wedding.name}
           </Text>
           {functions.map(({ id, name, startTime, venue }) => (
-            <Text key={id} weight="bold">
+            <Text key={id} className="text-md">
               {[name, startTime, venue].filter(Boolean).join(", ")}
             </Text>
           ))}
@@ -44,14 +39,14 @@ function OneToday({ today: { wedding, functions, shifts, call }, now }: OneProps
         {live ? <StatusChip label="Live" tone="danger" icon="activity" /> : null}
       </Row>
       {call ? (
-        <Text weight="extrabold" testID={`today-call-${call.id}`}>
+        <Text weight="semibold" testID={`today-call-${call.id}`}>
           {`You call next: ${call.title}, ${indiaClock(call.startsAt)}`}
         </Text>
       ) : null}
       <MyDuty projectId={wedding.id} {...{ shifts, functions, now }} />
       <Button
-        variant="ink"
-        icon="activity"
+        variant="secondary"
+        className="self-start"
         {...link(weddingTodayHref(wedding.id))}
         accessibilityLabel={`Open the day of ${wedding.name}`}
         testID={`today-open-${wedding.id}`}

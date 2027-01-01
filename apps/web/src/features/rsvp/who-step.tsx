@@ -9,6 +9,7 @@ import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
 import { RSVP_ROUTES } from "./rsvp-routes";
 import { RsvpShell } from "./rsvp-shell";
+import { StepButtons } from "./step-buttons";
 import { useWhoForm } from "./use-who-form";
 import { WhoFields } from "./who-fields";
 import { WhoButton, WhoCheck, type WhoButtonProps } from "./who-parts";
@@ -38,19 +39,22 @@ function useFind({ invitation, onSent }: Pick<WhoStepProps, "invitation" | "onSe
   return { ...who, isFinding: find.isPending };
 }
 
-/** "Find my invitation", while nobody is found. */
-function FindButton(props: Pick<WhoButtonProps, "botCheck" | "refused" | "isBusy">) {
+/** "Find my invitation", while nobody is found; then the card has the page's buttons. */
+function FindFoot({
+  isFound,
+  ...button
+}: Pick<WhoButtonProps, "botCheck" | "refused" | "isBusy"> & { readonly isFound: boolean }) {
   const { who } = useRsvpCopy();
   return (
-    <div className="flex flex-col lg:max-w-lg">
-      <WhoButton {...props} words={who.find} busyWords={who.finding} />
-    </div>
+    <StepButtons backTo={RSVP_ROUTES.welcome}>
+      {isFound ? null : <WhoButton {...button} words={who.find} busyWords={who.finding} />}
+    </StepButtons>
   );
 }
 
 /**
  * A link that many hold asks who somebody is, and shows the household their code opened under what they typed
- * (Rsvp-2-Household). Changing the name or the number lets go of it, so the two always belong together.
+ * (ARsvpWho). Changing the name or the number lets go of it, so the two always belong together.
  */
 export function WhoStep({ invitation, onSent, onNotUs, isNew }: WhoStepProps) {
   const { who } = useRsvpCopy();
@@ -62,21 +66,14 @@ export function WhoStep({ invitation, onSent, onNotUs, isNew }: WhoStepProps) {
   return (
     <RsvpShell
       step="household"
-      backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-who"
       title={who.title}
       lead={who.lead(invitation.side)}
       wedding={invitation.wedding}
       form={form}
-      foot={
-        session === null ? (
-          <FindButton {...{ botCheck, refused }} isBusy={isFinding} />
-        ) : (
-          <YesOrNo onYes={() => yes(session)} {...{ onNotUs, isOpening }} />
-        )
-      }
+      foot={<FindFoot {...{ botCheck, refused }} isBusy={isFinding} isFound={session !== null} />}
     >
-      <div className="flex flex-col gap-4 lg:max-w-lg">
+      <div className="flex max-w-lg flex-col gap-5">
         {said ? <NoticeCard notice={said} /> : null}
         <WhoFields
           errors={refused.errors}
@@ -85,7 +82,9 @@ export function WhoStep({ invitation, onSent, onNotUs, isNew }: WhoStepProps) {
         {session === null ? (
           <WhoCheck botCheck={botCheck} />
         ) : (
-          <FoundCard household={session.household} isNew={isNew} />
+          <FoundCard household={session.household} isNew={isNew}>
+            <YesOrNo onYes={() => yes(session)} {...{ onNotUs, isOpening }} />
+          </FoundCard>
         )}
       </div>
     </RsvpShell>

@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import {
-  cn,
-  fieldHelpStyles,
-  flatTintStyles,
-  focusRingStyles,
-  textStyles,
-  variants,
-} from "@ampm/ui/styles";
+import { cn, fieldHelpStyles, focusRingStyles, textStyles, variants } from "@ampm/ui/styles";
 
 import { FieldMessage } from "./field-message";
 import { ListButton } from "./list-button";
@@ -27,10 +20,8 @@ export interface RepeatableFieldsetsProps<R extends RepeatableRow> {
   readonly rows: readonly R[];
   /** A row's fields, inside its fieldset. */
   readonly renderRow: (row: R, index: number) => ReactNode;
-  /** A small picture before a row's name, for sight only (a venue's setting). */
-  readonly renderMark?: ((row: R) => ReactNode) | undefined;
-  /** cards (default): each row a card on the page; inset: one step in, for a list inside a card. */
-  readonly look?: "cards" | "inset" | undefined;
+  /** ruled (default): each row under a rule, straight on the page; inset: a panel, for a list inside a row. */
+  readonly look?: "ruled" | "inset" | undefined;
   readonly onAdd: () => void;
   readonly onRemove: (key: string) => void;
   readonly addLabel: string;
@@ -127,39 +118,34 @@ function useRowPresses<R extends RepeatableRow>(props: RepeatableFieldsetsProps<
   return { add, remove, announcement };
 }
 
-/** A row's ground: a cream card on the page, or one step in from the card it is part of. */
+/** A row's ground: the page itself under a rule, or a panel one step in from the row it is part of. */
 const rowStyles = variants("flex min-w-0 flex-col", {
   variants: {
     look: {
-      cards: "rounded-2xl border-1.5 border-subtle bg-surface-elevated px-4.5 py-5 md:p-5.5",
-      inset: cn(flatTintStyles, "rounded p-4"),
+      ruled: "border-t border-subtle pt-6 md:pt-7",
+      inset: "rounded bg-surface-elevated p-4 md:p-5",
     },
   },
 });
 
-/** A row's name: a heading's weight on a card, a label's one step in. */
+/** A row's name: a heading on the page, a label one step in. */
 const rowLegendStyles = {
-  cards: cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg md:text-xl"),
+  ruled: textStyles({ variant: "heading" }),
   inset: textStyles({ variant: "label", tone: "primary" }),
 } as const;
 
-/** A row's name, its picture before it. */
+/** A row's name. */
 function RowLegend({
   legend,
-  mark,
   look,
 }: {
   readonly legend: string;
-  readonly mark: ReactNode;
-  readonly look: "cards" | "inset";
+  readonly look: "ruled" | "inset";
 }) {
   return (
     // Floated, so the legend sits inside the row's ground instead of on its border.
     <legend className="float-left w-full">
-      <span className="flex min-w-0 flex-row items-center gap-3.5">
-        {mark}
-        <span className={cn(rowLegendStyles[look], "min-w-0 break-words")}>{legend}</span>
-      </span>
+      <span className={cn(rowLegendStyles[look], "block min-w-0 break-words")}>{legend}</span>
     </legend>
   );
 }
@@ -168,7 +154,6 @@ function RowLegend({
 function RowFieldset<R extends RepeatableRow>({
   listId,
   row,
-  mark,
   look,
   children,
   removeText,
@@ -177,8 +162,7 @@ function RowFieldset<R extends RepeatableRow>({
 }: {
   readonly listId: string;
   readonly row: R;
-  readonly mark: ReactNode;
-  readonly look: "cards" | "inset";
+  readonly look: "ruled" | "inset";
   readonly children: ReactNode;
   readonly removeText: string;
   readonly removeLabel: string;
@@ -191,8 +175,10 @@ function RowFieldset<R extends RepeatableRow>({
       tabIndex={-1}
       className={cn(rowStyles({ look }), focusRingStyles)}
     >
-      <RowLegend legend={row.legend} mark={mark} look={look} />
-      <div className="clear-both flex flex-col gap-4 pt-4">
+      <RowLegend legend={row.legend} look={look} />
+      <div
+        className={cn("clear-both flex flex-col", look === "ruled" ? "gap-6 pt-5" : "gap-5 pt-4")}
+      >
         {children}
         {isReadOnly ? null : (
           <ListButton look="remove" text={removeText} label={removeLabel} onPress={onRemove} />
@@ -244,7 +230,7 @@ function ListFooter<R extends RepeatableRow>({
   readonly props: RepeatableFieldsetsProps<R>;
   readonly onAdd: () => void;
 }) {
-  const { id, rows, max, error, look = "cards" } = props;
+  const { id, rows, max, error, look = "ruled" } = props;
   const isReadOnly = useIsReadOnly();
   const isFull = rows.length >= max;
   return (
@@ -254,7 +240,7 @@ function ListFooter<R extends RepeatableRow>({
       ) : (
         <ListButton
           id={`${id}-add`}
-          look={look === "cards" ? "add" : "add-inset"}
+          look={look === "ruled" ? "add" : "add-inset"}
           text={props.addLabel}
           onPress={onAdd}
         />
@@ -270,8 +256,7 @@ function ListFooter<R extends RepeatableRow>({
  * legend), removed with its Remove, and added up to `max`. Focus moves with each press: into the new
  * row's first field after Add; after Remove, onto the row that took its place (or the one before it, or
  * Add), with what went said in a polite region. Rows are keyed, never placed, so typing survives a removal.
- * On a page each row is a cream card (Hotel-3-Section), its picture before its name when `renderMark` draws
- * one; a list inside a card is `look="inset"`.
+ * On a page each row stands under a rule (AHotelVenue); a list inside a row is `look="inset"`.
  * The list's help and error describe the list itself (aria-describedby), as a field's describe it.
  *
  *   <RepeatableFieldsets id="rooms" legend="Room categories" rows={rows} max={60}
@@ -280,25 +265,24 @@ function ListFooter<R extends RepeatableRow>({
  *     removedText={(name) => `${name} removed`} capText="That is the most this form takes." />
  */
 export function RepeatableFieldsets<R extends RepeatableRow>(props: RepeatableFieldsetsProps<R>) {
-  const { id, legend, rows, renderRow, renderMark, look = "cards", help, className } = props;
+  const { id, legend, rows, renderRow, look = "ruled", help, className } = props;
   const { add, remove, announcement } = useRowPresses(props);
   return (
     <fieldset
       id={id}
       aria-describedby={describedByOf(props)}
-      className={cn("flex min-w-0 flex-col gap-4", className)}
+      className={cn("flex min-w-0 flex-col", look === "ruled" ? "gap-6" : "gap-4", className)}
     >
       <legend className={cn(textStyles({ variant: "subheading", tone: "primary" }), "mb-1")}>
         {legend}
       </legend>
       <ListIntro id={id} help={help} emptyText={rows.length === 0 ? props.emptyText : undefined} />
-      <ol className="flex flex-col gap-4">
+      <ol className={cn("flex flex-col", look === "ruled" ? "gap-10" : "gap-3")}>
         {rows.map((row, index) => (
           <li key={row.key}>
             <RowFieldset
               listId={id}
               row={row}
-              mark={renderMark?.(row)}
               look={look}
               removeText={props.removeText}
               removeLabel={props.removeLabel(row.legend)}

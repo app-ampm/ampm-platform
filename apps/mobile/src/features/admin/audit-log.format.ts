@@ -1,4 +1,5 @@
 import {
+  capitalised,
   formatMoment,
   listInWords,
   type AuditActionName,
@@ -37,6 +38,7 @@ const RECORD_WORDS: Record<string, string> = {
   retention_proposal: "clean-up",
   provider_keys: "provider’s keys",
   update_job: "request for an update",
+  rsvp_token: "link for guests",
   audit_event: "history",
 };
 
@@ -46,9 +48,9 @@ function aRecord(entityType: string): string {
   return `${/^[aeiou]/.test(words) ? "an" : "a"} ${words}`;
 }
 
-type Snapshot = Readonly<Record<string, unknown>>;
+export type Snapshot = Readonly<Record<string, unknown>>;
 
-function isSnapshot(value: unknown): value is Snapshot {
+export function isSnapshot(value: unknown): value is Snapshot {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -100,6 +102,10 @@ export function auditWho(
   return (id && people.names.get(id)) || ACTOR_WORDS[event.actorType];
 }
 
+/** The way from one event to all that its person did. */
+export const personWords = (userId: string, { me }: AuditPeople): string =>
+  userId === me ? "See everything you did" : "See everything they did";
+
 /** The filter's choice for everyone; a person's own choice is their id. */
 export const ANYONE = "anyone";
 
@@ -131,7 +137,7 @@ export function auditPersonOptions(
 }
 
 /** A stored name in words: "wedding_date" and "weddingDate" are both "wedding date". */
-function inWords(key: string): string {
+export function inWords(key: string): string {
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[._-]+/g, " ")
@@ -141,18 +147,27 @@ function inWords(key: string): string {
 /** The details named in the table before the rest are only counted. */
 const NAMED_DETAILS = 2;
 
+/** The names of the details that are not the same on both sides. */
+export const changedKeys = (before: Snapshot, after: Snapshot): readonly string[] =>
+  [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+    (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+  );
+
+/** Where a record keeps no values, only which of them changed: the names it wrote down. */
+export function namedChanges(after: unknown): readonly string[] {
+  const names = isSnapshot(after) ? after.changedFields : undefined;
+  return Array.isArray(names) ? names.filter((name) => typeof name === "string") : [];
+}
+
 /** Which details a change touched: "Status", "Owner and status", "Owner, status and 3 more". */
 export function auditChanged(event: Pick<AuditEventView, "before" | "after">): string | null {
   const { before, after } = event;
-  if (!isSnapshot(before) || !isSnapshot(after)) return null;
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map(inWords);
+  const isCompared = isSnapshot(before) && isSnapshot(after);
+  const keys = isCompared ? changedKeys(before, after) : namedChanges(after);
   if (keys.length === 0) return null;
   const more = keys.length - NAMED_DETAILS;
-  const named = more > 0 ? [...keys.slice(0, NAMED_DETAILS), `${more} more`] : keys;
-  const text = listInWords(named);
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  const named = (more > 0 ? keys.slice(0, NAMED_DETAILS) : keys).map(inWords);
+  return capitalised(listInWords(more > 0 ? [...named, `${more} more`] : named));
 }
 
 /** The ways to look at the history: everything, one kind of deed, or who signed in. */

@@ -69,10 +69,10 @@ export function stripWords(phone: PhoneNow): StripWords | null {
   }
   if (isSlow && waiting > 0) {
     const title = `${updates(waiting, "is still being sent", "are still being sent")}.`;
-    return { title, icon: "clock", more: "Look" };
+    return { title, icon: "refresh", more: "Look" };
   }
   const endsAt = endsSoon(phone);
   if (endsAt === null) return null;
   const title = `Your sign-in ends at ${clockTime(endsAt)}. Sign in again before then.`;
-  return { title, icon: "clock", more: "Look" };
+  return { title, icon: "alert-circle", more: "Look" };
 }

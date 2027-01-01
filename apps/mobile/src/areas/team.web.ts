@@ -13,6 +13,7 @@ export const {
   clients: () => import("./team/clients"),
   hotels: () => import("./team/hotels"),
   weddings: () => import("./team/weddings"),
+  vendors: () => import("./team/vendors"),
   guests: () => import("./team/guests"),
   office: () => import("./team/office"),
 });

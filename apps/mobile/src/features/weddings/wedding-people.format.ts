@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   type ClientSide,
   type SignInState,
   type WeddingFamily,
@@ -27,9 +27,19 @@ export const sideName = (side: ClientSide): string => `the ${side}’s side`;
 export const teamRoles = ({ roleNames }: Pick<WeddingTeamMember, "roleNames">): string =>
   roleNames.join(", ") || "No role yet";
 
-/** What one of a wedding's team does, and whether they were let open its guests' identity documents (D-392). */
-export const teamLine = (member: WeddingTeamMember): string =>
-  member.readsIdentity ? `${teamRoles(member)}. Opens identity documents` : teamRoles(member);
+/**
+ * What one of the team is on this wedding: who runs it, and who was let open its guests' identity documents (D-392).
+ *
+ * @example
+ * teamStanding({ isLead: true, readsIdentity: true }); // "Runs it. Opens identity documents"
+ */
+export const teamStanding = ({
+  isLead,
+  readsIdentity,
+}: Pick<WeddingTeamMember, "isLead" | "readsIdentity">): string =>
+  [isLead ? "Runs it" : null, readsIdentity ? "Opens identity documents" : null]
+    .filter(Boolean)
+    .join(". ") || "On the team";
 
 /**
  * Who a representative is, and their side where that does not say it.
@@ -47,13 +57,13 @@ export function representativeRole({
   return `${who}, ${sideName(clientSide)}`;
 }
 
-/** Said of one who has not come in yet: "Invited 22 Dec"; nothing of one who has. */
+/** Said of one who has not come in yet: "Invited 22 December"; nothing of one who has. */
 export function waitingWords(
   { status, invitedAt }: Pick<WeddingRepresentative, "status" | "invitedAt">,
   now: Date,
 ): string | undefined {
   if (status === "active") return undefined;
-  return invitedAt ? `Invited ${formatShortDay(invitedAt, now)}` : "Invited";
+  return invitedAt ? `Invited ${formatNearDay(invitedAt, now)}` : "Invited";
 }
 
 /** The sides nobody speaks for yet; none once two do (Q5). */

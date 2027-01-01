@@ -1,8 +1,6 @@
 import { renderHook } from "@testing-library/react-native";
 
-import { useRequestColumns } from "../hotel-info-requests/info-requests-table.columns";
 import { useRoomForAllColumns } from "./use-room-for-all-columns";
-import { useQueueColumns } from "./verification-queue.columns";
 
 /** The window decides what a table shows: every column at the boards' width and on a phone. */
 let mockWidth = 1440;
@@ -17,8 +15,6 @@ async function at<T>(width: number, hook: () => T): Promise<T> {
   return result.current;
 }
 
-const keys = (columns: readonly { readonly key: string }[]) => columns.map((column) => column.key);
-
 describe("table columns by window width", () => {
   it.each([
     [390, true],
@@ -27,15 +23,5 @@ describe("table columns by window width", () => {
     [1440, true],
   ])("has room for every column at %i: %s", async (width, expected) => {
     expect(await at(width, useRoomForAllColumns)).toBe(expected);
-  });
-
-  it("folds the form's number away on a tablet, and shows it at the boards' width", async () => {
-    expect(keys(await at(768, useRequestColumns))).toEqual(["hotel", "sections", "status"]);
-    expect(keys(await at(1440, useRequestColumns))).toContain("reference");
-  });
-
-  it("folds who checked into Good until on a tablet", async () => {
-    const wide = keys(await at(1440, useQueueColumns));
-    expect(keys(await at(768, useQueueColumns)).length).toBeLessThan(wide.length);
   });
 });

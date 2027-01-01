@@ -1,9 +1,7 @@
 import { createContext, use, useState, type ReactElement } from "react";
 import { RefreshControl, type RefreshControlProps } from "react-native";
 
-import { colors, surfaceScopes } from "@ampm/tokens";
-
-import { useGround } from "../../theme/ground";
+import { colors } from "@ampm/tokens";
 
 /**
  * Reads the open pages again, and ends once they have been answered. The app gives it round the pages of a phone that
@@ -18,8 +16,6 @@ export const PageRefreshContext = createContext<(() => Promise<void>) | null>(nu
  */
 export function usePullToRefresh(offset: number): ReactElement<RefreshControlProps> | undefined {
   const readAgain = use(PageRefreshContext);
-  const ground = surfaceScopes[`on-${useGround()}`];
-  const line = ground.accent ?? colors.accent.dark;
   const [isReading, setIsReading] = useState(false);
   if (!readAgain) return undefined;
   const onRefresh = (): void => {
@@ -31,9 +27,9 @@ export function usePullToRefresh(offset: number): ReactElement<RefreshControlPro
       refreshing={isReading}
       onRefresh={onRefresh}
       // Drawn by the phone, which takes colours and not classes: on iOS the wheel, on Android its line and its disc.
-      tintColor={line}
-      colors={[line]}
-      progressBackgroundColor={ground["surface-elevated"] ?? colors["surface-elevated"].dark}
+      tintColor={colors.accent.dark}
+      colors={[colors.accent.dark]}
+      progressBackgroundColor={colors["surface-elevated"].dark}
       progressViewOffset={offset}
     />
   );

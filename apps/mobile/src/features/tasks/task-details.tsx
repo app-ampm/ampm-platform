@@ -8,7 +8,8 @@ import { Panel } from "@/components/panel";
 import { weddingFunctionHref, weddingHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { dueInFull, PRIORITY_WORDS } from "./tasks.format";
+import { dueOnPage } from "./task-page.format";
+import { PRIORITY_WORDS } from "./tasks.format";
 import type { TaskRights } from "./use-task-permissions";
 
 export interface TaskDetailsProps {
@@ -27,7 +28,7 @@ function Open({ href, what, testID }: OpenProps) {
   const link = usePageLink();
   return (
     <Button
-      variant="secondary"
+      variant="link"
       size="sm"
       {...link(href)}
       accessibilityLabel={`Open ${what}`}
@@ -66,7 +67,7 @@ function placeFacts({ wedding, function: fn }: TaskDetail, canOpen: boolean): re
 }
 
 /**
- * What is known of a task (Admin-Task): who does it, by when, how pressing it is, what it is for and who gave
+ * What is known of a task (ATaskOne): who does it, by when, how pressing it is, what it is for and who gave
  * it out, with the way to change it.
  *
  *   <TaskDetails task={task} rights={rights} onEdit={open} />
@@ -74,7 +75,7 @@ function placeFacts({ wedding, function: fn }: TaskDetail, canOpen: boolean): re
 export function TaskDetails({ task, rights, onEdit }: TaskDetailsProps) {
   const facts: readonly FactRow[] = [
     { key: "who", label: "Who does it", value: task.owner.name },
-    { key: "due", label: "Due", value: dueInFull(task) ?? "No day yet" },
+    { key: "due", label: "Due", value: dueOnPage(task) ?? "No day yet" },
     { key: "priority", label: "How urgent", value: PRIORITY_WORDS[task.priority] },
     ...placeFacts(task, rights.canOpenWedding),
     {
@@ -90,7 +91,7 @@ export function TaskDetails({ task, rights, onEdit }: TaskDetailsProps) {
       trailing={
         rights.canEdit ? (
           <Button
-            variant="secondary"
+            variant="link"
             size="sm"
             onPress={onEdit}
             accessibilityLabel="Change the task"
@@ -102,7 +103,7 @@ export function TaskDetails({ task, rights, onEdit }: TaskDetailsProps) {
       }
       testID="task-details"
     >
-      <FactRows items={facts} isStacked />
+      <FactRows items={facts} isNarrow />
     </Panel>
   );
 }

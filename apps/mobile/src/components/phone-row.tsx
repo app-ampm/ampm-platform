@@ -28,7 +28,8 @@ export interface PhoneRowProps {
   readonly press?: PressTarget | undefined;
   /** What a screen reader hears for the row. */
   readonly label: string;
-  readonly isFirst: boolean;
+  /** No longer read: every row brings the rule over it, and the list closes with one (`RowList`). */
+  readonly isFirst?: boolean | undefined;
   readonly testID: string;
 }
 
@@ -37,16 +38,15 @@ type WordsProps = Pick<PhoneRowProps, "title" | "detail" | "standing" | "isAlert
 function Words({ title, detail, standing, isAlert }: WordsProps) {
   return (
     <View className="min-w-0 flex-1 gap-0.5">
-      <Text weight="extrabold">{title}</Text>
-      {detail ? (
-        <Text tone="muted" className="text-sm">
-          {detail}
-        </Text>
-      ) : null}
+      <Text weight="semibold" tone="primary" className="text-md">
+        {title}
+      </Text>
+      {detail ? <Text className="text-sm">{detail}</Text> : null}
       {standing ? (
         <Text
-          weight={isAlert ? "bold" : "medium"}
-          className={cn("text-sm", isAlert && "text-alert")}
+          weight={isAlert ? "semibold" : "medium"}
+          tone={isAlert ? "accent" : "muted"}
+          className="text-sm"
         >
           {standing}
         </Text>
@@ -65,7 +65,7 @@ function Words({ title, detail, standing, isAlert }: WordsProps) {
 export function PhoneRow(props: PhoneRowProps) {
   const { leading, title, detail, standing, isAlert, trailing, hasButtons, press, label } = props;
   const { testID } = props;
-  const box = cn("flex-row items-center gap-3 py-3", !props.isFirst && "border-t border-subtle");
+  const box = "min-h-17 flex-row items-center gap-4 border-t border-subtle py-3";
   const words = (
     <>
       {leading}

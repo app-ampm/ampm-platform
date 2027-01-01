@@ -12,7 +12,7 @@ export interface ConfirmSheetProps {
   readonly confirmLabel: string;
   /** The dismiss label; defaults to `uiCopy.cancel`. */
   readonly cancelLabel?: string | undefined;
-  /** An outlined confirm in the alert colour for a destructive step; deep peacock for a positive one. */
+  /** An outlined confirm for a destructive step; the dark button of an ivory card for a positive one. */
   readonly destructive?: boolean | undefined;
   readonly loading?: boolean | undefined;
   readonly onConfirm: () => void;
@@ -46,6 +46,7 @@ export function ConfirmSheet({
       open={open}
       onClose={onClose}
       title={title}
+      tone="ivory"
       testID={testID}
       footer={
         <ConfirmActions

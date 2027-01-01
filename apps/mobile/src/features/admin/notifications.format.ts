@@ -1,4 +1,5 @@
 import {
+  capitalised,
   listInWords,
   type NotificationChannel,
   type NotificationStatus,
@@ -6,8 +7,10 @@ import {
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
-import { formatMoment } from "./audit-log.format";
-import { messageName } from "./message-names";
+import type { FactRow } from "@/components/fact-rows";
+
+import { formatMoment, inWords } from "./audit-log.format";
+import { messageName, messageWhen } from "./message-names";
 
 /*
  * The words of the sent messages: how each one went, and whether it arrived. No fetching, no rules.
@@ -48,7 +51,7 @@ const STATUS_LABEL: Record<NotificationStatus, string> = {
   read: "Read",
 };
 
-/** Deep peacock once it arrived or was read, gold when it was not sent, quiet while it is on its way. */
+/** Ticked once it arrived or was read, gold when it was not sent, quiet while it is on its way. */
 const STATUS_TONE: Record<NotificationStatus, StatusTone> = {
   queued: "neutral",
   sent: "info",
@@ -70,4 +73,26 @@ export function notificationSummary(notification: NotificationView): string {
   return `${messageName(notification.templateKey)}, ${notificationChannelLabel(
     notification.channel,
   )}, ${notificationStatusLabel(notification.status)}, ${formatMoment(notification.createdAt)}`;
+}
+
+function moment(iso: string | null): string | null {
+  return iso ? formatMoment(iso) : null;
+}
+
+/** One sent message as facts: how it went, where it is, what it is about, and when. */
+export function notificationFacts(notification: NotificationView): readonly FactRow[] {
+  return [
+    { key: "how", label: "How", value: notificationChannelLabel(notification.channel) },
+    { key: "status", label: "Where it is", value: notificationStatusLabel(notification.status) },
+    { key: "why", label: "Why", value: messageWhen(notification.templateKey) },
+    {
+      key: "about",
+      label: "About",
+      value: notification.entityType ? capitalised(inWords(notification.entityType)) : null,
+      detail: notification.entityId ?? undefined,
+    },
+    { key: "created", label: "Written", value: formatMoment(notification.createdAt) },
+    { key: "sent", label: "Sent", value: moment(notification.sentAt) },
+    { key: "delivered", label: "Arrived", value: moment(notification.deliveredAt) },
+  ];
 }

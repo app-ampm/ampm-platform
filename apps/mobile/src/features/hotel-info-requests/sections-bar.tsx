@@ -9,27 +9,27 @@ export interface SectionsBarProps {
 }
 
 /**
- * How far a hotel has come with its form (Admin-Forms): a bar for each of its seven sections, filled when
- * done, and the count in words beside them.
+ * How far a hotel has come with its form: a bar for each of its seven sections across the card, filled once it is done,
+ * and the count in words after them.
  *
  *   <SectionsBar sectionsDone={request.sectionsDone} />
  */
 export function SectionsBar({ sectionsDone }: SectionsBarProps) {
   const text = sectionsText({ sectionsDone });
   return (
-    <Row gap={2.5} align="center" accessible accessibilityLabel={`${text} sections done`}>
-      <View className="flex-row gap-0.5" aria-hidden>
+    <Row gap={3} align="center" accessible accessibilityLabel={`${text} sections done`}>
+      <View className="min-w-0 flex-1 flex-row gap-1" aria-hidden>
         {Array.from({ length: FORM_SECTIONS }, (_, index) => (
           <View
             key={index}
             className={cn(
-              "h-5 w-2 rounded-sm",
-              index < sectionsDone ? "bg-highlight" : "bg-surface-inset",
+              "h-2.5 flex-1 rounded-xs border",
+              index < sectionsDone ? "border-waiting bg-waiting" : "border-strong",
             )}
           />
         ))}
       </View>
-      <Text weight="bold" className="text-md tabular-nums" testID="request-sections-done">
+      <Text tone="muted" className="text-sm tabular-nums" testID="request-sections-done">
         {text}
       </Text>
     </Row>

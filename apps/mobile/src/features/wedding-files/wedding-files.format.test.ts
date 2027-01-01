@@ -1,11 +1,11 @@
 import {
+  aboutLine,
   addedLine,
   fileLine,
   filesChips,
   filesIn,
   fileSpoken,
-  teamFileIcon,
-  whoChip,
+  whoSees,
   whoWords,
 } from "./wedding-files.format";
 import {
@@ -21,16 +21,17 @@ import {
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 
 describe("the words of a wedding's files (TW-44, D-339)", () => {
-  it("have a chip for each shelf with something on it, and for what only the team sees", () => {
+  it("have a chip for who sees them, and for each shelf with something on it", () => {
     expect(filesChips(EVERY).map(({ label, count }) => `${label} ${count}`)).toEqual([
-      "Everything 6",
+      "All 6",
+      "Family sees 4",
+      "Team only 2",
       "Contracts 1",
       "Invoices 1",
       "Plans 3",
       "Other files 1",
-      "Only for the team 2",
     ]);
-    expect(filesChips([INVOICE]).map(({ view }) => view)).toEqual(["all", "invoices"]);
+    expect(filesChips([INVOICE]).map(({ view }) => view)).toEqual(["all", "family", "invoices"]);
     expect(filesIn("team", EVERY)).toEqual([TEAM_ONLY_PLAN, HOTEL_CONTRACT]);
   });
 
@@ -39,23 +40,24 @@ describe("the words of a wedding's files (TW-44, D-339)", () => {
     expect(fileLine(NEWER_SEATING)).toBe("Floor plan, version 2. PDF, 1.2 MB");
     expect(addedLine(TEAM_ONLY_PLAN, NOW)).toBe("2 Nov, Priya Nair");
     expect(addedLine(INVOICE, NOW)).toBe("2 Nov");
+    expect(aboutLine(HOTEL_CONTRACT, NOW)).toMatch(/^Raj Niwas Palace\. 2 Nov/);
+    expect(aboutLine(NEWER_SEATING, NOW)).toMatch(/^Version 2\. /);
+    expect(aboutLine(TEAM_ONLY_PLAN, NOW)).toBe("2 Nov, Priya Nair");
   });
 
-  it("say who can open each, and when they have an older one", () => {
-    expect(whoChip(TEAM_ONLY_PLAN).label).toBe("Only the team");
-    expect(whoChip(SHARED_MENU).label).toBe("The family");
-    expect(whoChip(NEWER_SEATING).label).toBe("Family has version 1");
+  it("say who sees each, and when the family has an older one", () => {
+    expect(whoSees(TEAM_ONLY_PLAN)).toEqual({ label: "Team only", isOurs: true, isOlder: false });
+    expect(whoSees(SHARED_MENU)).toEqual({ label: "The family", isOurs: false, isOlder: false });
+    expect(whoSees(NEWER_SEATING)).toMatchObject({ label: "Family has version 1", isOlder: true });
     expect(whoWords(GUEST_LIST)).toMatch(/^The family sent this/);
     expect(whoWords(NEWER_SEATING)).toMatch(/don’t know there is a newer one/);
     expect(whoWords(TEAM_ONLY_PLAN)).toMatch(/^Only the team opens this/);
     expect(whoWords(SHARED_MENU)).toBe("The family and the team open this.");
   });
 
-  it("draw a closed eye on what the family doesn't see, and read a row as one phrase", () => {
-    expect(teamFileIcon(TEAM_ONLY_PLAN)).toBe("eye-off");
-    expect(teamFileIcon(SHARED_MENU)).toBe("utensils");
+  it("read a row as one phrase", () => {
     expect(fileSpoken(SHARED_MENU, NOW)).toBe(
-      "Tasting menu, Food menu. PDF, 1.2 MB, added 2 Nov, Priya Nair, who can open it: the family",
+      "Tasting menu, Food menu. PDF, 1.2 MB, added 2 Nov, Priya Nair, who sees it: the family",
     );
   });
 });

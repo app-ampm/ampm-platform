@@ -99,8 +99,8 @@ describe("CleanUpsScreen", () => {
     const answer = { id: WEDDING, outcome: "cleared", count: 240 };
     const papers = proposal({ id: OTHER, kind: "identity_documents", count: 1, isLate: false });
     const sent = await showProposals([proposal(), papers], answer);
-    expect(screen.getByText("240 guests. Was due by 16 Dec 2026")).toBeOnTheScreen();
-    expect(screen.getByText("1 document. Due by 16 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByText("240 guests. Was due by 16 December 2026")).toBeOnTheScreen();
+    expect(screen.getByText("1 document. Due by 16 December 2026")).toBeOnTheScreen();
     expect(screen.getByText(/We keep them for 12 months after the wedding/)).toBeOnTheScreen();
     expect(screen.getByTestId("retention-approve-guests")).toBeDisabled();
 
@@ -116,7 +116,7 @@ describe("CleanUpsScreen", () => {
   it("keeps something longer only with a time and a reason", async () => {
     const lead = proposal({ kind: "leads", subject: "Priya Rao", count: 1 });
     const sent = await showProposals([lead], { id: WEDDING, outcome: "kept", count: 1 });
-    expect(screen.getByText("Was due by 16 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Was due by 16 December 2026")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("retention-all-leads"));
     await fireEvent.press(screen.getByTestId("retention-longer-leads"));
     await fireEvent.press(await screen.findByTestId("retention-keep"));
@@ -140,7 +140,8 @@ describe("CleanUpsScreen", () => {
       proposal({ id: GOING, subject: "Bose & Sen", isGoing: true }),
     ];
     await showProposals(items);
-    const line = "240 guests. Kept until 26 Mar 2027 by Asha Rao: The bill is open";
+    expect(screen.getByText("1 to decide")).toBeOnTheScreen();
+    const line = "240 guests. Kept until 26 March 2027 by Asha Rao: The bill is open";
     expect(screen.getByText(line)).toBeOnTheScreen();
     expect(screen.getByTestId(`retention-going-${GOING}`)).toHaveTextContent(/Bose & Sen: agreed/);
     expect(screen.queryByTestId(`retention-proposal-${GOING}`)).toBeNull();

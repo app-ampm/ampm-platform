@@ -2,10 +2,11 @@ import { View } from "react-native";
 
 import { useLookedAtClash, usePhoneClashes } from "@ampm/api-client";
 import type { PhoneClash, WeddingProjectStaffView } from "@ampm/core";
-import { Button, cn, Row, Stack, Text, useToast } from "@ampm/ui";
+import { Row, Section, Stack, Text, useToast } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { PartError } from "@/features/day-phone/part-error";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { clashesTitle, clashLine, fullWords, type ClashLine } from "./clashes.format";
@@ -21,53 +22,50 @@ interface ClashButtonsProps {
 function ClashButtons({ line: { title, href }, isLetGo, onLooked }: ClashButtonsProps) {
   const link = usePageLink();
   return (
-    <Row gap={2.5} wrap>
+    <Row gap={5} align="center" wrap>
       {href ? (
-        <Button
-          size="sm"
+        <DayButton
+          atDesk="sm"
           variant="secondary"
           {...link(href)}
           accessibilityLabel={`Open ${title}`}
           testID="clash-open"
         >
           Open
-        </Button>
+        </DayButton>
       ) : null}
-      <Button
-        size="sm"
-        variant="ghost"
+      <DayButton
+        atDesk="sm"
+        variant="link"
         loading={isLetGo}
         onPress={onLooked}
         accessibilityLabel={`I’ve seen it: ${title}`}
         testID="clash-looked"
       >
         I’ve seen it
-      </Button>
+      </DayButton>
     </Row>
   );
 }
 
 interface ClashRowProps extends Omit<ClashButtonsProps, "line"> {
   readonly clash: PhoneClash;
-  readonly isFirst: boolean;
 }
 
-function ClashRow({ clash, isFirst, ...buttons }: ClashRowProps) {
+function ClashRow({ clash, ...buttons }: ClashRowProps) {
   const line = clashLine(clash, new Date());
   return (
     <View
-      role="listitem"
-      className={cn(
-        "gap-3 py-3 md:flex-row md:items-center md:gap-5",
-        isFirst ? "pt-0" : "border-t border-subtle",
-      )}
+      className="min-h-17 gap-3 border-t border-subtle py-3 md:flex-row md:items-center md:gap-5"
       testID={`clash-${clash.id}`}
     >
       <Stack className="min-w-0 md:flex-1">
-        <Text weight="extrabold">{line.title}</Text>
-        <Text>{line.what}</Text>
-        {line.words ? <Text>{line.words}</Text> : null}
-        <Text tone="muted" className="text-md">
+        <Text weight="semibold" tone="primary" className="text-md">
+          {line.title}
+        </Text>
+        <Text className="text-md">{line.what}</Text>
+        {line.words ? <Text className="text-md">{line.words}</Text> : null}
+        <Text tone="muted" className="text-sm">
           {line.why}
         </Text>
       </Stack>
@@ -119,19 +117,18 @@ export function ClashesPanel({ wedding }: ClashesPanelProps) {
       onError: (error) => toast.show({ title: error.message, tone: "danger" }),
     });
   return (
-    <Panel title={clashesTitle(clashes.length)} testID="phone-clashes">
-      <View accessibilityRole="list">
-        {clashes.map((clash, index) => (
+    <Section title={clashesTitle(clashes.length)} testID="phone-clashes">
+      <RowList>
+        {clashes.map((clash) => (
           <ClashRow
             key={clash.id}
             clash={clash}
-            isFirst={index === 0}
             isLetGo={looked.isPending && looked.variables === clash.id}
             onLooked={() => letGo(clash.id)}
           />
         ))}
-      </View>
+      </RowList>
       <MoreWords count={clashes.length} />
-    </Panel>
+    </Section>
   );
 }

@@ -7,11 +7,13 @@ import {
   type PhoneStanding,
 } from "@ampm/api-client";
 import { formatMoment } from "@ampm/core";
-import { Button, FactList, Icon, Text } from "@ampm/ui";
+import { Icon, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { DayButton } from "@/features/wedding-day/day-button";
 
-import { changeLine, sinceWords } from "./change-words";
+import { NotTakenRows, WaitingRows } from "./change-rows";
+import { sinceWords } from "./change-words";
 
 /** The most telling thing about the list: what wasn't taken, then what waits, then that nothing does. */
 function headingOf({ waiting, notTaken }: PhoneStanding, isOnline: boolean): string {
@@ -29,29 +31,20 @@ function headingOf({ waiting, notTaken }: PhoneStanding, isOnline: boolean): str
 /** What AMPM didn't take while its maker wasn't looking, why, and that they have read it. */
 function NotTaken({ notTaken }: Pick<PhoneStanding, "notTaken">) {
   const seen = useSeenNotTaken();
-  const now = new Date();
   if (notTaken.length === 0) return null;
   return (
-    <View className="gap-3" testID="not-taken">
-      <FactList items={notTaken.map((each) => changeLine(each, now, each.message))} />
-      <Button
+    <View className="items-start gap-4" testID="not-taken">
+      <View className="self-stretch">
+        <NotTakenRows notTaken={notTaken} now={new Date()} />
+      </View>
+      <DayButton
         variant="secondary"
         loading={seen.isPending}
         onPress={() => seen.mutate(notTaken.map(({ id }) => id))}
         testID="not-taken-seen"
       >
         I’ve read it
-      </Button>
-    </View>
-  );
-}
-
-function Waiting({ waiting }: Pick<PhoneStanding, "waiting">) {
-  const now = new Date();
-  if (waiting.length === 0) return null;
-  return (
-    <View testID="waiting-changes">
-      <FactList items={waiting.map((each) => changeLine(each, now))} />
+      </DayButton>
     </View>
   );
 }
@@ -68,21 +61,26 @@ export function SentCard() {
   if (standing === null) return null;
   const { waiting, notTaken, heardAt, signInEndsAt } = standing;
   const isSettled = waiting.length === 0 && notTaken.length === 0;
+  const signIn =
+    signInEndsAt &&
+    `You stay signed in until ${formatMoment(signInEndsAt)}, as long as you use the app.`;
   return (
     <Panel
       title={headingOf(standing, isOnline)}
-      tone={isSettled ? "peacock" : "paper"}
-      trailing={<Icon name={isSettled ? "cloud-check" : "clock"} />}
+      trailing={isSettled ? <Icon name="cloud-check" tone="accent" /> : undefined}
+      className="gap-4"
       testID="sent-card"
     >
-      <View>
-        <Text weight="semibold">{`Last heard from AMPM: ${sinceWords(heardAt, new Date())}`}</Text>
-        {signInEndsAt ? (
-          <Text tone="muted">{`You stay signed in until ${formatMoment(signInEndsAt)}, as long as you use the app.`}</Text>
+      <View className="gap-1">
+        <Text className="text-md">{`Last heard from AMPM: ${sinceWords(heardAt, new Date())}`}</Text>
+        {signIn ? (
+          <Text tone="muted" className="text-sm">
+            {signIn}
+          </Text>
         ) : null}
       </View>
       <NotTaken notTaken={notTaken} />
-      <Waiting waiting={waiting} />
+      {waiting.length > 0 ? <WaitingRows waiting={waiting} now={new Date()} /> : null}
     </Panel>
   );
 }

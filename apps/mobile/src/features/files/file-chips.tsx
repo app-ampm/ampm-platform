@@ -11,7 +11,7 @@ export interface FileChipsProps<View extends string> {
 }
 
 /**
- * The chips over a wedding's files (Admin-Files, Portal-Files): each a way to look at them, with how many it shows. One
+ * The chips over a wedding's files (AFilesTeam, AFiles): each a way to look at them, with how many it shows. One
  * way is no choice, so nothing is drawn for it.
  *
  *   <FileChips chips={filesChips(files)} view={view} onView={setView} />

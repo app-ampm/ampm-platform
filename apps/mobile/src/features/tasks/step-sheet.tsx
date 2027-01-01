@@ -34,7 +34,8 @@ const fieldsOf = ({ title, day }: StepDraft): TaskStepUpdateRequest => ({
 
 const check = ({ title, day }: StepDraft) => ({
   title: textOrNull(withoutNul(title)) === null ? "Say what the step is" : undefined,
-  day: day.trim() === "" || isIsoDate(day) ? undefined : "Enter a whole date, like 12 Feb 2027",
+  day:
+    day.trim() === "" || isIsoDate(day) ? undefined : "Enter a whole date, like 12 February 2027",
 });
 
 export interface StepSheetProps {

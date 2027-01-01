@@ -22,7 +22,7 @@ export interface InternalPanelProps extends ViewProps {
 }
 
 /**
- * Cost, margin and internal notes on a staff screen: a dashed gold panel headed by a closed eye and
+ * Cost, margin and internal notes on a staff screen: a dashed gold panel headed by a lock and
  * "Only the team sees this".
  *
  * Staff screens only: never render one on a client screen. The panel is a reminder, not the
@@ -43,7 +43,7 @@ export function InternalPanel({
   return (
     <View className={cn(internalPanelBoxStyles({ look }), className)} {...rest}>
       <Row gap={2}>
-        <Icon name="eye-off" tone="inherit" size="sm" className="text-internal-ink" />
+        <Icon name="lock" tone="inherit" size="sm" className="text-internal-ink" />
         <Text variant="label" tone="inherit" className="shrink text-internal-ink">
           {label}
         </Text>

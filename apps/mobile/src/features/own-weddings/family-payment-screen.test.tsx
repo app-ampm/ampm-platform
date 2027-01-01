@@ -65,11 +65,11 @@ describe("one payment for their wedding", () => {
   it.each([390, 1280])("says how much is left, by when and how to pay, at %i", async (width) => {
     mockWindow.width = width;
     await show(TO_PAY);
-    expect(await screen.findByRole("header", { name: TO_PAY.name })).toBeOnTheScreen();
-    expect(screen.getByText("Payment 2 of 3 for your wedding")).toBeOnTheScreen();
-    const standing = await inside("payment-standing");
-    expect(standing.getByText("Left to pay")).toBeOnTheScreen();
-    expect(standing.getByText("₹6,50,000")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Pay ₹6,50,000" })).toBeOnTheScreen();
+    expect(
+      screen.getByText("Before the invitations go. Payment 2 of 3, by 4 January"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^₹3,50,000 has come so far\. Please pay the rest/)).toBeOnTheScreen();
     const invoice = await inside("payment-invoice");
     expect(invoice.getByText("SAMPLE/26-27/014")).toBeOnTheScreen();
     expect((await inside("payment-pay-to")).getByText("AMPM-2026-001")).toBeOnTheScreen();
@@ -100,7 +100,7 @@ describe("one payment for their wedding", () => {
     expect(await screen.findByTestId("payment-say-paid")).toBeOnTheScreen();
     await screen.unmount();
     await show({ ...TO_PAY, saidPaidAt: "2026-12-21T06:30:00.000Z" });
-    expect(await screen.findByText(/You told AMPM on 21 Dec 2026/)).toBeOnTheScreen();
+    expect(await screen.findByText(/You told AMPM on 21 December 2026/)).toBeOnTheScreen();
     expect(screen.queryByTestId("payment-say-paid")).toBeNull();
   });
 
@@ -114,7 +114,8 @@ describe("one payment for their wedding", () => {
 
   it("asks for nothing before there is an invoice", async () => {
     await show(LATER);
-    expect(await screen.findByText("Not known yet")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: LATER.name })).toBeOnTheScreen();
+    expect(screen.getByText("Not known yet")).toBeOnTheScreen();
     expect(screen.queryByTestId("payment-invoice")).toBeNull();
     expect(screen.queryByTestId("payment-receipts")).toBeNull();
   });

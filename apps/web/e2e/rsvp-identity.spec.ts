@@ -30,7 +30,8 @@ test("an ID is sent after the reply, once, and nothing of it comes back", async 
 
   await page.getByRole("link", { name: "Send the ID" }).click();
   await page.getByLabel("Whose ID is it?").selectOption({ label: "Meera" });
-  await page.getByLabel("What are you sending?").selectOption({ label: "Voter ID" });
+  const kind = page.getByRole("group", { name: "What are you sending?" });
+  await kind.getByRole("radio", { name: "Voter ID" }).check();
   await page.getByLabel("Last 4 characters of its number").fill("B456");
   await page.getByRole("checkbox", { name: /^Meera agrees/u }).check();
   const file = page.locator('input[type="file"]');

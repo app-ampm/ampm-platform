@@ -88,7 +88,11 @@ describe("TabBarDock", () => {
     jest.useFakeTimers();
     setAccessToken("signed-in-token");
   });
-  afterEach(() => jest.useRealTimers());
+  afterEach(async () => {
+    // The pages go first: taken down on real timers, a page left by its tab never finishes leaving.
+    await screen.unmount();
+    jest.useRealTimers();
+  });
 
   it("draws one bar, however many pages with a bar lie over each other", async () => {
     await openAt("/portal");

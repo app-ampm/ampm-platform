@@ -16,7 +16,7 @@ import {
 import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
-import { guestsWords, householdsWords, peopleWords } from "@/features/guests/guests.format";
+import { guestsWords } from "@/features/guests/guests.format";
 
 /* What the travel page says of its flights and its people (TW-56, D-386). Pure words, no fetching. */
 
@@ -42,14 +42,12 @@ const peopleOf = (journeys: readonly Journey[]): readonly Traveller[] =>
 /** How many of them travel, of those who still come. */
 export const countOf = (journeys: readonly Journey[]): number => peopleOf(journeys).length;
 
-/** Who is on it: "Rao family, 4", or "9 people, 4 families" when several are. */
+/** Who is on it: "Rao family, 4", "Rao family and Iyer, 6", or "Rao family and 3 more homes, 11". */
 export function whoWords({ journeys }: Pick<Trip, "journeys">): string {
-  const [first] = journeys;
-  if (!first) return "";
-  const count = countOf(journeys);
-  return journeys.length === 1
-    ? `${first.household.name}, ${count}`
-    : `${peopleWords(count)}, ${householdsWords(journeys.length)}`;
+  const [first, second, ...more] = journeys.map(({ household }) => household.name);
+  if (first === undefined) return "";
+  const others = more.length > 0 ? `${more.length + 1} more homes` : second;
+  return `${others === undefined ? first : `${first} and ${others}`}, ${countOf(journeys)}`;
 }
 
 /** Who asked for a car: "For 4"; null when nobody did. */
@@ -84,7 +82,6 @@ export function newsOf(journeys: readonly Journey[]): readonly JourneyWord[] {
   const late = lateOf(journeys);
   const { here } = arrivalCounts(journeys);
   const count = countOf(journeys);
-  const isAll = here === count;
   return [
     ...(late === null
       ? []
@@ -94,11 +91,17 @@ export function newsOf(journeys: readonly Journey[]): readonly JourneyWord[] {
       : [
           {
             key: "here",
-            label: isAll ? "Here" : `${here} of ${count} here`,
+            label: isAllHere(journeys) ? "Here" : `${here} of ${count} here`,
             tone: "success",
           } as const,
         ]),
   ];
+}
+
+/** Whether everybody on it who still comes is here: nobody looks after their car any more. */
+export function isAllHere(journeys: readonly Journey[]): boolean {
+  const { here } = arrivalCounts(journeys);
+  return here > 0 && here === countOf(journeys);
 }
 
 /** When it is expected now: "11:20", "00:10 on Sat 13 Feb" once it is another day's; null while nobody knows a time. */

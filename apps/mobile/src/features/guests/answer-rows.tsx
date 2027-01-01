@@ -1,9 +1,7 @@
 import { View } from "react-native";
 
 import type { AttendanceStatus, Guest, GuestInvited, Household } from "@ampm/core";
-import { Button, cn, FilterChip, FunctionMark, Row, Stack, Text } from "@ampm/ui";
-
-import { functionLook } from "@/features/wedding-functions/function-look";
+import { Button, cn, FilterChip, Row, Stack, Text } from "@ampm/ui";
 
 import { guestName } from "./guests.format";
 import { ANSWER_WORDS } from "./replies.format";
@@ -21,13 +19,9 @@ interface AnswerRowProps {
 
 /** One function of one person: its name, then what they said about it. */
 function AnswerRow({ guest, asked, status, onAnswer }: AnswerRowProps) {
-  const { colour } = functionLook({ key: asked.kind });
   return (
     <Stack gap={1.5}>
-      <Row gap={2}>
-        <FunctionMark of={colour} size="sm" />
-        <Text weight="semibold">{asked.name}</Text>
-      </Row>
+      <Text weight="semibold">{asked.name}</Text>
       <Row gap={1.5} wrap>
         {CHOICES.map((choice) => (
           <FilterChip
@@ -59,7 +53,7 @@ function PersonAnswers({ guest, isFirst, answers, onAnswer, onComing }: PersonAn
   return (
     <View className={cn("gap-3 py-4", isFirst ? "pt-0" : "border-t border-subtle")}>
       <Row gap={3} justify="between">
-        <Text weight="extrabold" className="min-w-0 flex-1">
+        <Text weight="semibold" tone="primary" className="min-w-0 flex-1">
           {name}
         </Text>
         {invitedTo.length > 1 ? (

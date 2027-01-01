@@ -1,10 +1,10 @@
-import { buttonLabelStyles, buttonStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { buttonLabelStyles, buttonStyles } from "@ampm/ui/styles";
 
 import { SiteIcon } from "./site-icon";
 
 /**
- * How a list's press looks: `add` is the wide dashed pill where the next row will stand, `add-inset` the
- * outlined pill of a list inside a row, `remove` the outline in the alert colour.
+ * How a list's press looks: `add` is the outlined button where the next row will stand, `add-inset` a smaller
+ * one for a list inside a row, `remove` quiet underlined words: it stands on every row, and none asks to be pressed.
  */
 export type ListButtonLook = "add" | "add-inset" | "remove";
 
@@ -17,22 +17,19 @@ export interface ListButtonProps {
   readonly onPress: () => void;
 }
 
-const DASHED = cn(
-  focusRingStyles,
-  "flex min-h-14.5 w-full flex-row items-center justify-center gap-2 rounded-full border-1.5 border-dashed border-strong px-5 py-2",
-  "web:transition-colors web:duration-base web:hover:bg-primary/8 web:motion-reduce:transition-none",
-);
-
 /** The button's own classes, and its words', by look. */
 const LOOKS: Readonly<Record<ListButtonLook, { readonly pill: string; readonly text: string }>> = {
-  add: { pill: DASHED, text: cn(textStyles({ variant: "label", tone: "primary" }), "text-lg") },
+  add: {
+    pill: buttonStyles({ variant: "secondary", size: "md" }),
+    text: buttonLabelStyles({ variant: "secondary", size: "md" }),
+  },
   "add-inset": {
     pill: buttonStyles({ variant: "secondary", size: "sm" }),
     text: buttonLabelStyles({ variant: "secondary", size: "sm" }),
   },
   remove: {
-    pill: buttonStyles({ variant: "destructive", size: "sm" }),
-    text: buttonLabelStyles({ variant: "destructive", size: "sm" }),
+    pill: buttonStyles({ variant: "link", size: "sm" }),
+    text: buttonLabelStyles({ variant: "link", size: "sm" }),
   },
 };
 

@@ -61,8 +61,11 @@ describe("AccountAgreements for the Hotel team (§5.2 row 159)", () => {
     await renderForHotelTeam([]);
     expect(await screen.findByText(/^No hotel service agreements yet/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("account-agreement-new"));
-    expect(await screen.findByRole("button", { name: "Rate negotiation" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Design" })).toBeNull();
+    await fireEvent.press(await screen.findByTestId("agreement-service"));
+    expect(
+      await screen.findByTestId(`agreement-service-option-${NEGOTIATION_TYPE.id}`),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId(`agreement-service-option-${SERVICE_TYPE_ID}`)).toBeNull();
   });
 
   it("works a hotel service's agreement that has no enquiry", async () => {
@@ -89,10 +92,12 @@ describe("AccountAgreements (TW-15, D-240)", () => {
     const sent = await render([]);
     expect(await screen.findByText(/^None yet/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("account-agreement-new"));
-    await fireEvent.press(await screen.findByRole("button", { name: "Design" }));
+    await fireEvent.press(await screen.findByTestId("agreement-service"));
+    await fireEvent.press(await screen.findByTestId(`agreement-service-option-${SERVICE_TYPE_ID}`));
     await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
     await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
-    await fireEvent.press(screen.getByRole("button", { name: "Fixed" }));
+    await fireEvent.press(screen.getByTestId("agreement-fee-structure"));
+    await fireEvent.press(await screen.findByTestId("agreement-fee-structure-option-fixed"));
     await fireEvent.press(screen.getByRole("button", { name: "Draft agreement" }));
     await waitFor(() => expect(screen.queryByTestId("agreement-create-form")).toBeNull());
     expect(sent).toContainEqual(
@@ -101,6 +106,21 @@ describe("AccountAgreements (TW-15, D-240)", () => {
         body: expect.objectContaining({ accountId: ACCOUNT_ID, hotelEnquiryId: null }),
       }),
     );
+  });
+
+  it("waits for the service, the words, the fee and how it is charged", async () => {
+    const sent = await render([]);
+    await fireEvent.press(await screen.findByTestId("account-agreement-new"));
+    const submit = await screen.findByRole("button", { name: "Draft agreement" });
+    expect(submit).toBeDisabled();
+    // The fee is the team's to type: nothing stands in its place.
+    expect(screen.getByTestId("agreement-fee")).toHaveDisplayValue("");
+    await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
+    await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
+    expect(screen.getByRole("button", { name: "Draft agreement" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByTestId("agreement-create-form")).toBeNull();
+    expect(sent.some(({ method }) => method === "POST")).toBe(false);
   });
 
   it("works an agreement with no enquiry in its sheet", async () => {

@@ -4,7 +4,7 @@ import { JAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
 import type * as RouterStub from "../portal/portal.test-router";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { buildDemoContact } from "./demo-contact.form";
-import { demoTitle } from "./demo.format";
+import { demoLine } from "./demo.format";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () =>
@@ -27,6 +27,9 @@ const HOTELS = [
     destination: JAIPUR,
   }),
 ];
+
+/** What the real thing costs, said beside the call to talk it over. */
+const COST = /Every hotel costs ₹50,000 for a month\.$/;
 
 beforeEach(() => {
   mockWindow.width = 390;
@@ -55,19 +58,20 @@ function demoApi(hotels: readonly unknown[] = HOTELS, weddings?: readonly unknow
 describe("DemoHome (DM-01, D-206)", () => {
   it("shows a demo prospect the demo home, not the plan page", async () => {
     await renderPortal(demoApi().fetchImpl);
-    expect(await screen.findByText("Two places, one real hotel in each")).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: "Raj Niwas Palace, Udaipur" })).toBeOnTheScreen();
-    expect(screen.getAllByText("Holds 900")).toHaveLength(2);
-    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(await screen.findByText("Two places, one real hotel in each.")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("link", { name: /^Raj Niwas Palace, Udaipur, About ₹/ }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("One real hotel in each")).toBeOnTheScreen();
+    expect(await screen.findByText(COST)).toBeOnTheScreen();
     expect(screen.getByTestId("demo-talk")).toBeOnTheScreen();
     // AMPM converts a prospect when they are ready: no payment here.
-    expect(screen.queryByTestId("activation-steps")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Pay / })).toBeNull();
   });
 
   it("keeps the call in reach when no hotel is chosen yet", async () => {
     await renderPortal(demoApi([]).fetchImpl);
-    expect(await screen.findByText("Your AMPM demo")).toBeOnTheScreen();
+    expect(await screen.findByText("Have a look around, Priya")).toBeOnTheScreen();
     expect(screen.getByTestId("demo-talk-call")).toBeOnTheScreen();
   });
 
@@ -94,7 +98,9 @@ describe("DemoHome (DM-01, D-206)", () => {
     await renderPortal(demoApi().fetchImpl);
     await fireEvent.press(await screen.findByTestId("demo-hotels-link"));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
-    await fireEvent.press(screen.getByRole("link", { name: "Raj Niwas Palace, Udaipur" }));
+    await fireEvent.press(
+      screen.getByRole("link", { name: /^Raj Niwas Palace, Udaipur, About ₹/ }),
+    );
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/hotels/[id]",
       params: { id: HOTELS[0]?.id },
@@ -102,14 +108,17 @@ describe("DemoHome (DM-01, D-206)", () => {
   });
 });
 
-describe("demoTitle", () => {
+describe("demoLine", () => {
   const at = (...ids: string[]) => ids.map((id) => ({ destination: { ...JAIPUR, id, name: id } }));
 
   it("counts the places and the hotels in words", () => {
-    expect(demoTitle(at("a", "b", "c"))).toBe("Three places, one real hotel in each");
-    expect(demoTitle(at("a", "a", "b"))).toBe("Three real hotels in two places");
-    expect(demoTitle(at("Goa", "Goa"))).toBe("Two real hotels in Goa");
-    expect(demoTitle(at("a"))).toBe("One real hotel to look inside");
+    expect(demoLine(at("a", "b", "c"), false)).toBe("Three places, one real hotel in each.");
+    expect(demoLine(at("a", "a", "b"), true)).toBe(
+      "Three real hotels in two places, and a sample wedding.",
+    );
+    expect(demoLine(at("Goa", "Goa"), false)).toBe("Two real hotels in Goa.");
+    expect(demoLine(at("a"), false)).toBe("One real hotel to look inside.");
+    expect(demoLine([], false)).toBeUndefined();
   });
 });
 
@@ -136,17 +145,20 @@ describe("buildDemoContact", () => {
       pathname: "/portal/wedding",
       params: { wedding: OWN_WEDDING.id },
     });
-    expect(screen.getByText(/Ananya & Kabir, Udaipur/)).toBeOnTheScreen();
-    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Two places, one real hotel in each, and a sample wedding."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Walk through a sample wedding")).toBeOnTheScreen();
+    expect(await screen.findByText(COST)).toBeOnTheScreen();
   });
 
   it("offers no sample while weddings are off, nor before there is one", async () => {
     await renderPortal(demoApi().fetchImpl);
-    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(await screen.findByText(COST)).toBeOnTheScreen();
     expect(screen.queryByTestId("demo-sample-wedding")).toBeNull();
     await screen.unmount();
     await renderPortal(demoApi(HOTELS, []).fetchImpl);
-    expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
+    expect(await screen.findByText(COST)).toBeOnTheScreen();
     expect(screen.queryByTestId("demo-sample-wedding")).toBeNull();
   });
 });

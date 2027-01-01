@@ -53,11 +53,11 @@ describe("Stepper", () => {
 
   it("draws the detail line and, vertically, the step's content", async () => {
     const steps: StepperStep[] = [
-      { key: "hold", label: "Hold placed", detail: "2 Nov 2026" },
+      { key: "hold", label: "Hold placed", detail: "2 November 2026" },
       { key: "advance", label: "Advance payment", content: <Text>Pay by 15 Dec</Text> },
     ];
     await renderWithProviders(<Stepper steps={steps} current={1} orientation="vertical" />);
-    expect(screen.getByText("2 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("2 November 2026")).toBeOnTheScreen();
     expect(screen.getByText("Pay by 15 Dec")).toBeOnTheScreen();
     expect(screen.getByLabelText("Advance payment, current step")).toBeOnTheScreen();
   });
@@ -104,6 +104,22 @@ describe("Stepper", () => {
     expect(screen.getByText("Available").props.className).toMatch(/native:hidden.*web:sr-only/);
   });
 
+  it("numbers the steps under rules, and leaves the names to a screen reader on a phone", async () => {
+    const view = await renderWithProviders(
+      <Stepper steps={ENQUIRY} current={2} orientation="rules" testID="job" />,
+    );
+    expect(screen.getByText("3. Available")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Available, current step").props.className).toContain(
+      "border-brand",
+    );
+    expect(screen.getByTestId("job-step-proposal").props.className).toContain("border-waiting");
+    await view.rerender(
+      <Stepper steps={ENQUIRY} current={2} orientation="rules" hasLabels={false} />,
+    );
+    expect(screen.queryByText("3. Available")).toBeNull();
+    expect(screen.getByLabelText("Available, current step")).toBeOnTheScreen();
+  });
+
   it("maps states and orientations to the token classes", () => {
     expect(stepMarkerStyles({ state: "done" })).toContain("bg-highlight");
     expect(stepMarkerStyles({ state: "current" })).toContain("bg-brand");
@@ -117,10 +133,10 @@ describe("Stepper", () => {
     expect(stepperStyles({ orientation: "vertical" })).toContain("flex-col");
   });
 
-  it("colours the connectors peacock behind the person", async () => {
+  it("colours the connectors brown behind the person", async () => {
     await renderWithProviders(<Stepper steps={ENQUIRY.slice(0, 3)} current={1} testID="s" />);
     const tree = JSON.stringify(screen.toJSON());
-    // One done step: its right half and the next step's left half are peacock.
+    // One done step: its right half and the next step's left half are brown.
     expect(tree.match(/h-0.5 flex-1 bg-highlight/g)).toHaveLength(2);
     expect(tree.match(/h-0.5 flex-1 bg-surface-inset/g)).toHaveLength(2);
   });

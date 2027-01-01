@@ -1,32 +1,61 @@
-import { Card, EmptyState, Stack, Text } from "@ampm/ui";
-
-import { useWindowClass } from "@/navigation/use-window-class";
+import { EmptyState, FilterChip, ScrollRow, Stack } from "@ampm/ui";
 
 import { OwnWeddingError } from "../own-weddings/own-wedding-error";
-import { PhoneVendors } from "./phone-vendors";
-import { useFamilyWorks } from "./use-family-works";
+import { ChosenVendor } from "./chosen-vendor";
+import type { FamilyWork } from "./family-works";
+import { LookingAgain } from "./looking-again";
+import { useShownWork } from "./use-shown-work";
+import { VendorChoices } from "./vendor-choices";
 import { VendorsLoading } from "./vendors-loading";
-import { WorkTiles } from "./work-tiles";
+import { workChip } from "./vendors-page.format";
 
-/** That one message reaches everybody, so nobody is rung by the family (Portal-Vendors). */
-const ThroughAmpm = () => (
-  <Card className="px-6 py-5">
-    <Text>Everything goes through us, so one message to AMPM reaches all of them.</Text>
-  </Card>
-);
+interface WorkChipsProps {
+  readonly works: readonly FamilyWork[];
+  readonly shown: FamilyWork;
+  readonly onShow: (work: FamilyWork) => void;
+}
+
+/** A chip for each kind of work, with where it stands; none where there is only one. */
+function WorkChips({ works, shown, onShow }: WorkChipsProps) {
+  if (works.length < 2) return null;
+  return (
+    <ScrollRow bleeds accessibilityLabel="What you need vendors for" testID="vendor-works">
+      {works.map((work) => (
+        <FilterChip
+          key={work.key}
+          label={workChip(work, works)}
+          selected={work.key === shown.key}
+          onPress={() => onShow(work)}
+          testID={`vendor-chip-${work.category.id}`}
+        />
+      ))}
+    </ScrollRow>
+  );
+}
+
+interface WorkBodyProps {
+  readonly projectId: string;
+  readonly work: FamilyWork;
+}
+
+/** Those to choose from, whom they chose, or that AMPM looks for somebody else. */
+function WorkBody({ projectId, work }: WorkBodyProps) {
+  if (work.chosen) return <ChosenVendor projectId={projectId} chosen={work.chosen} />;
+  if (work.standing === "looking") return <LookingAgain work={work} />;
+  return <VendorChoices projectId={projectId} work={work} />;
+}
 
 /**
- * The vendors AMPM sent the family (CP-26, App-Vendors and Portal-Vendors, D-333): a tile for each kind of work at a
- * desk, and on a phone a card at a time, to shortlist or say no to.
+ * The vendors AMPM sent the family (CP-26, AVendors2, D-333), one kind of work at a time: the cards to choose from, or
+ * whom they chose for it.
  *
  *   <FamilyVendors projectId={wedding.id} />
  */
 export function FamilyVendors({ projectId }: { readonly projectId: string }) {
-  const { isWide } = useWindowClass();
-  const { works, error, refetch } = useFamilyWorks(projectId);
+  const { works, shown, show, error, refetch } = useShownWork(projectId);
   if (!works)
     return error ? <OwnWeddingError error={error} onRetry={refetch} /> : <VendorsLoading />;
-  if (works.length === 0)
+  if (!shown)
     return (
       <EmptyState
         title="Your vendors show here once we send you some"
@@ -35,13 +64,9 @@ export function FamilyVendors({ projectId }: { readonly projectId: string }) {
       />
     );
   return (
-    <Stack gap={4.5} testID="family-vendors">
-      {isWide ? (
-        <WorkTiles projectId={projectId} works={works} />
-      ) : (
-        <PhoneVendors projectId={projectId} />
-      )}
-      <ThroughAmpm />
+    <Stack gap={6} testID="family-vendors">
+      <WorkChips works={works} shown={shown} onShow={show} />
+      <WorkBody projectId={projectId} work={shown} />
     </Stack>
   );
 }

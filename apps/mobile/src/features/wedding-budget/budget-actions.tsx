@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button, useLayoutAt } from "@ampm/ui";
+import { Button } from "@ampm/ui";
 
 import { useLast } from "@/features/weddings/use-last";
 
@@ -13,6 +12,8 @@ import { useBudgetPermissions } from "./use-budget-permissions";
 export interface BudgetActionsProps {
   readonly wedding: WeddingProjectStaffView;
   readonly rows: readonly BudgetRow[];
+  /** Whether adding a line leads the page: not while something else on it asks to be done first. */
+  readonly isMain: boolean;
   readonly onAdd: () => void;
 }
 
@@ -27,40 +28,31 @@ function useOpenLines({ wedding, rows }: Pick<BudgetActionsProps, "wedding" | "r
 }
 
 const ACTS = [
-  { act: "show", label: "Show the family", icon: "eye" },
-  { act: "ask", label: "Ask the family", icon: "send" },
+  { act: "show", label: "Show the family" },
+  { act: "ask", label: "Ask the family" },
 ] as const;
 
 /** What can be done with the whole budget: show lines, ask for a yes, and add one, each for those who may. */
-export function BudgetActions({ wedding, rows, onAdd }: BudgetActionsProps) {
-  const isWide = useLayoutAt("md");
+export function BudgetActions({ wedding, rows, isMain, onAdd }: BudgetActionsProps) {
   const { canAdd } = useBudgetPermissions(wedding);
   const open = useOpenLines({ wedding, rows });
   const [act, setAct] = useState<LinesAct | null>(null);
-  const acts = ACTS.filter((each) => open[each.act].length > 0);
   // Closing, the sheet keeps the lines it had.
   const shown = useLast(act) ?? "ask";
   return (
-    <View className="w-full gap-2.5 md:w-auto md:flex-row md:gap-3">
-      {acts.length > 0 ? (
-        <View className="flex-row gap-2.5 md:gap-3">
-          {acts.map((each) => (
-            <Button
-              key={each.act}
-              variant="secondary"
-              size={isWide ? "md" : "sm"}
-              icon={isWide ? each.icon : undefined}
-              onPress={() => setAct(each.act)}
-              className="flex-auto"
-              testID={`budget-${each.act}`}
-            >
-              {each.label}
-            </Button>
-          ))}
-        </View>
-      ) : null}
+    <>
+      {ACTS.filter((each) => open[each.act].length > 0).map((each) => (
+        <Button
+          key={each.act}
+          variant="secondary"
+          onPress={() => setAct(each.act)}
+          testID={`budget-${each.act}`}
+        >
+          {each.label}
+        </Button>
+      ))}
       {canAdd ? (
-        <Button icon="plus" fullWidth={!isWide} onPress={onAdd} testID="budget-add">
+        <Button variant={isMain ? "primary" : "secondary"} onPress={onAdd} testID="budget-add">
           Add a line
         </Button>
       ) : null}
@@ -70,6 +62,6 @@ export function BudgetActions({ wedding, rows, onAdd }: BudgetActionsProps) {
         lines={open[shown]}
         onClose={() => setAct(null)}
       />
-    </View>
+    </>
   );
 }

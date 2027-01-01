@@ -8,13 +8,12 @@ import {
   useUpdateFunctionType,
 } from "@ampm/api-client";
 import { WEDDINGS_FEATURE, type FunctionTypeView } from "@ampm/core";
-import { Button, ErrorState, Row, Skeleton, Text } from "@ampm/ui";
+import { Button, ErrorState, Skeleton, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
 import { ChoiceSheet, type ChoiceTarget } from "./choice-sheet";
-import { ListChip } from "./list-chip";
-import { RETIRED_NOTE } from "./reference-data.format";
+import { ChoiceRows } from "./choice-rows";
 
 interface KindsProps {
   readonly kinds: readonly FunctionTypeView[];
@@ -23,45 +22,32 @@ interface KindsProps {
 
 type Target = ChoiceTarget<FunctionTypeView>;
 
-/** The kinds as pills, in the order the function form offers them. */
-function KindChips({ kinds, canEdit, onOpen }: KindsProps & { onOpen: (target: Target) => void }) {
-  return (
-    <Row gap={2} wrap className="pt-1">
-      {kinds.map((kind) => (
-        <ListChip
-          key={kind.id}
-          label={kind.name}
-          isRetired={!kind.isActive}
-          onPress={canEdit ? () => onOpen(kind) : undefined}
-          accessibilityLabel={kind.isActive ? kind.name : `${kind.name}, no longer offered`}
-          testID={`function-type-${kind.key}`}
-        />
-      ))}
-      {canEdit ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={() => onOpen("new")}
-          testID="function-type-add"
-        >
-          Add
-        </Button>
-      ) : null}
-    </Row>
-  );
-}
-
-/** The pills, with the sheet one of them opens. */
+/** The kinds, in the order the function form offers them, with the sheet one of them opens. */
 function Kinds({ kinds, canEdit }: KindsProps) {
   const [target, setTarget] = useState<Target | null>(null);
   return (
     <>
-      <KindChips kinds={kinds} canEdit={canEdit} onOpen={setTarget} />
-      {kinds.some(({ isActive }) => !isActive) ? (
-        <Text tone="muted" className="text-md">
-          {RETIRED_NOTE}
-        </Text>
+      <ChoiceRows
+        rows={kinds.map(({ id, key, name, isActive }) => ({
+          id,
+          name,
+          isRetired: !isActive,
+          spoken: isActive ? name : `${name}, no longer offered`,
+          testID: `function-type-${key}`,
+        }))}
+        onOpen={
+          canEdit ? (id) => setTarget(kinds.find((each) => each.id === id) ?? null) : undefined
+        }
+      />
+      {canEdit ? (
+        <Button
+          variant="secondary"
+          fullWidth
+          onPress={() => setTarget("new")}
+          testID="function-type-add"
+        >
+          Add one
+        </Button>
       ) : null}
       <ChoiceSheet
         target={target}
@@ -80,7 +66,7 @@ function Kinds({ kinds, canEdit }: KindsProps) {
 }
 
 /**
- * The kinds of function a wedding may have (Admin-Lists, TW-93, D-313): what the team picks from as it plans one. Not
+ * The kinds of function a wedding may have (ALists, TW-93, D-313): what the team picks from as it plans one. Not
  * there while weddings are switched off, since nothing else uses them.
  *
  *   <FunctionTypesPanel canEdit={canEdit} />
@@ -91,7 +77,9 @@ export function FunctionTypesPanel({ canEdit }: Pick<KindsProps, "canEdit">) {
   if (!isOn) return null;
   return (
     <Panel title="Kinds of function" testID="function-types-panel">
-      <Text tone="muted">What a wedding’s days are made of. The team picks one for each</Text>
+      <Text className="text-md">
+        What a wedding’s days are made of. The team picks one for each.
+      </Text>
       {kinds.data ? <Kinds kinds={kinds.data.items} canEdit={canEdit} /> : null}
       {kinds.isPending ? <Skeleton className="h-11 w-full rounded-lg" /> : null}
       {kinds.isError && !kinds.data ? (

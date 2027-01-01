@@ -20,15 +20,15 @@ describe("where something a vendor brings stands", () => {
   });
 
   it("says what it is for and by when, as far as it is known", () => {
-    expect(deliverableAbout(TEASER)).toBe("Sangeet. Due Wed 4 Nov 2026 at 18:00");
-    expect(deliverableAbout(ALBUM)).toBe("Due Sat 20 Mar 2027");
+    expect(deliverableAbout(TEASER)).toBe("Sangeet. Due Wed 4 November 2026 at 18:00");
+    expect(deliverableAbout(ALBUM)).toBe("Due Sat 20 March 2027");
     expect(deliverableAbout(deliverableFixture({ dueDate: null }))).toBeNull();
   });
 
   it("says who saw it, who found it right, and what to put right", () => {
     expect(deliverableStory(ALBUM, NOW)).toBeNull();
-    expect(deliverableStory(HERE, NOW)).toBe("Marked as delivered 5 Nov by Kabir Malhotra");
-    expect(deliverableStory(RIGHT, NOW)).toBe("Accepted 4 Nov by Kabir Malhotra");
+    expect(deliverableStory(HERE, NOW)).toBe("Marked as delivered 5 November by Kabir Malhotra");
+    expect(deliverableStory(RIGHT, NOW)).toBe("Accepted 4 November by Kabir Malhotra");
     expect(deliverableStory({ ...HERE, status: "rejected", toPutRight: "Too dark" }, NOW)).toBe(
       "To put right: “Too dark”",
     );

@@ -1,9 +1,10 @@
 import { backAt, dayOfWeek, type Rider } from "@ampm/core";
-import { Button, Row, Sheet, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { RowList } from "@/components/row-list";
 import { RingButton } from "@/components/ring-button";
+import { StatusMark } from "@/components/status-mark";
 import { StandingChip } from "@/features/rooming/standing-chip";
 import { useLast } from "@/features/weddings/use-last";
 
@@ -45,16 +46,14 @@ function homesOf(people: readonly Rider[]): readonly (readonly [string, readonly
 function Home({ people }: { readonly people: readonly Rider[] }) {
   return (
     <Stack gap={1} className="py-3">
-      <Text weight="extrabold">{people[0]?.household.name}</Text>
+      <Text weight="semibold">{people[0]?.household.name}</Text>
       {people.map((person) => {
         const change = changeWords(person);
         return (
           <Row key={person.guestId} gap={2} align="center" wrap>
-            <Text>{person.name}</Text>
+            <Text className="text-md">{person.name}</Text>
             <StandingChip person={person} />
-            {change ? (
-              <StatusChip label={change} tone="danger" size="sm" className="self-center" />
-            ) : null}
+            {change ? <StatusMark label={change} tone="danger" /> : null}
           </Row>
         );
       })}
@@ -129,7 +128,7 @@ export function RideSheet({ own, onClose, onChange, onCallOff }: RideSheetProps)
             <Home key={id} people={people} />
           ))}
         </RowList>
-        {ride.notes ? <Text tone="muted">{ride.notes}</Text> : null}
+        {ride.notes ? <Text className="text-md">{ride.notes}</Text> : null}
       </Stack>
     </Sheet>
   );

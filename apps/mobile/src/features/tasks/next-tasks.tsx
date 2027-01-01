@@ -1,10 +1,10 @@
 import { useTasks, type TasksQuery } from "@ampm/api-client";
-import { Button, SectionError, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
+import { Button, Section, SectionError, Skeleton, Text, type PageLink } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { TaskRow } from "./task-line";
+import { TaskRow } from "./task-row";
 import { taskHref } from "./tasks.format";
 import { useTaskTicks } from "./use-task-ticks";
 
@@ -15,7 +15,7 @@ export interface NextTasksProps {
   readonly none: string;
   /** Whether they are one wedding's, on its own page: who does each is said then, and the wedding is not. */
   readonly isOnItsWedding?: boolean | undefined;
-  /** The way to all of them, under the last. */
+  /** The way to all of them, beside the title. */
   readonly more: PageLink & { readonly label: string };
   readonly className?: string | undefined;
   readonly testID: string;
@@ -31,7 +31,7 @@ function Lines({ asked, none, isOnItsWedding = false, title }: NextTasksProps) {
     return <SectionError title={title} error={tasks.error} onRetry={tasks.refetch} />;
   if (tasks.items.length === 0) return <Text tone="muted">{none}</Text>;
   return (
-    <Stack gap={0}>
+    <RowList>
       {tasks.items.map((task) => (
         <TaskRow
           key={task.id}
@@ -41,15 +41,14 @@ function Lines({ asked, none, isOnItsWedding = false, title }: NextTasksProps) {
           now={now}
           showsOwner={isOnItsWedding}
           isOnItsWedding={isOnItsWedding}
-          isCompact
         />
       ))}
-    </Stack>
+    </RowList>
   );
 }
 
 /**
- * A few tasks on a card of another page, each ticked in place, with the way to the rest.
+ * A few tasks as a part of another page, each ticked in place, with the way to the rest.
  *
  *   <NextTasks title="Yours today" asked={{ who: "mine", when: "due", limit: 5 }} … testID="dashboard-tasks" />
  */
@@ -57,11 +56,17 @@ export function NextTasks(props: NextTasksProps) {
   const { title, more, className, testID } = props;
   const { label, ...page } = more;
   return (
-    <Panel title={title} className={className} testID={testID}>
+    <Section
+      title={title}
+      trailing={
+        <Button variant="link" size="sm" {...page} testID={`${testID}-all`}>
+          {label}
+        </Button>
+      }
+      className={className}
+      testID={testID}
+    >
       <Lines {...props} />
-      <Button variant="secondary" fullWidth {...page} testID={`${testID}-all`}>
-        {label}
-      </Button>
-    </Panel>
+    </Section>
   );
 }

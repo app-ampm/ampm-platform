@@ -1,7 +1,7 @@
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
 import { hotelFixture } from "../hotels/hotels.test-utils";
 import { answerFirst, isAnswerDue, nextStep } from "./next-step";
-import { answerDue, latestByHotel, savedStatus, yourHotelsTitle } from "./saved-status.format";
+import { answerDue, latestByHotel, savedStatus } from "./saved-status.format";
 import { guestOptions, showHotelsLabel } from "../hotels/search.format";
 import { preferredPlace } from "./use-venue-search";
 
@@ -31,7 +31,7 @@ describe("where a saved hotel stands", () => {
     const at = (patch: Partial<typeof ENQUIRY>) =>
       savedStatus({ ...ENQUIRY, proposalAnswer: null, outcome: null, ...patch }, NOW);
     expect(at({ status: "awaiting_hotel", submittedAt: "2026-11-04T09:00:00.000Z" }).line).toBe(
-      "We asked on 4 Nov.",
+      "The hotel is checking your dates. We asked on 4 November.",
     );
     expect(at({ status: "response_received" }).chip.label).toBe("Available");
     // The hotel's proposal is with AMPM, who write it up: nothing for the client to answer yet.
@@ -47,10 +47,10 @@ describe("where a saved hotel stands", () => {
   });
 
   it("marks a proposal that waits in gold, with the day to decide by, and never as done", () => {
-    const gold = { label: "Proposal", tone: "danger", icon: "clock" };
+    const gold = { label: "Proposal", tone: "danger", icon: "alert-circle" };
     expect(savedStatus(waitsUntil("2027-01-05"), NOW)).toEqual({
       chip: gold,
-      line: "They have your dates. Read the proposal and decide by 5\u00A0Jan.",
+      line: "They have your dates. Read the proposal and decide by 5\u00A0January.",
     });
     expect(savedStatus(waitsUntil(null), NOW)).toEqual({
       chip: gold,
@@ -61,7 +61,7 @@ describe("where a saved hotel stands", () => {
   it("says an offer whose day is over can only be asked for again (D-282)", () => {
     expect(savedStatus(waitsUntil("2026-11-05"), NOW)).toEqual({
       chip: { label: "Expired", tone: "neutral" },
-      line: "The hotel held its price until 5 Nov. We can ask for a new one.",
+      line: "The hotel held its price until 5 November. We can ask for a new one.",
     });
   });
 
@@ -70,21 +70,12 @@ describe("where a saved hotel stands", () => {
     const late = { ...ENQUIRY, id: "late", createdAt: "2026-11-01T09:00:00.000Z" };
     expect(latestByHotel([late, old]).get(ENQUIRY.hotelId)?.id).toBe("late");
   });
-
-  it("counts the hotels in words", () => {
-    expect([1, 2, 3, 4].map(yourHotelsTitle)).toEqual([
-      "Your hotel",
-      "Your two",
-      "Your three",
-      "Your hotels",
-    ]);
-  });
 });
 
 describe("what needs the client's answer", () => {
   it("is due until the end of its last day, or until they answer", () => {
-    expect(answerDue(waitsUntil("2027-01-05"), NOW)).toBe("Needs your answer by 5\u00A0Jan");
-    expect(answerDue(waitsUntil("2026-11-06"), NOW)).toBe("Needs your answer by 6\u00A0Nov");
+    expect(answerDue(waitsUntil("2027-01-05"), NOW)).toBe("Needs your answer by 5\u00A0January");
+    expect(answerDue(waitsUntil("2026-11-06"), NOW)).toBe("Needs your answer by 6\u00A0November");
     expect(answerDue(waitsUntil(null), NOW)).toBe("Needs your answer");
     expect(answerDue(waitsUntil("2026-11-05"), NOW)).toBeNull();
     expect(answerDue({ ...waitsUntil(null), proposalAnswer: "accepted" }, NOW)).toBeNull();

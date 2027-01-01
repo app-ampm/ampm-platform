@@ -60,8 +60,7 @@ export function RemindButton({ request }: RemindButtonProps) {
   return (
     <Button
       variant="secondary"
-      size="sm"
-      icon="bell"
+      fullWidth
       loading={remind.isPending}
       onPress={press}
       testID="request-remind"

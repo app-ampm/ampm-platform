@@ -1,19 +1,19 @@
 import {
+  countWord,
   dayOfWeek,
-  shortDayOfWeek,
+  listInWords,
+  spokenTime,
   TRAVEL_MODE_WORDS,
   type ClientHouseholdTravel,
   type ClientTravelDay,
   type ClientTravelNumbers,
   type ClientTravelStanding,
 } from "@ampm/core";
-import type { SharePart } from "@ampm/ui";
 
 import type { FactRow } from "@/components/fact-rows";
 import { peopleWords } from "@/features/guests/guests.format";
-import { WAYS } from "@/features/travel/travel.format";
 
-import type { HouseholdStanding } from "./household-part";
+import type { HouseholdRow, HouseholdStanding } from "./household-part";
 
 /* The words of how a wedding's guests come and go home, as its own family reads them (CP-31, CP-32, D-391). */
 
@@ -22,28 +22,6 @@ export const hasTravel = ({ told, days }: Pick<ClientTravelNumbers, "told" | "da
   told > 0 || days.length > 0;
 
 type Standing = Pick<ClientTravelNumbers, "told" | "here">;
-
-/** Those who told, by whether they are here. One bar of a single part says nothing. */
-export function hereParts({ told, here }: Standing): readonly SharePart[] {
-  const left = told - here;
-  if (here === 0 || left === 0) return [];
-  return [
-    {
-      key: "here",
-      value: here,
-      tone: "highlight",
-      label: `${here} here`,
-      spoken: `${peopleWords(here)} here`,
-    },
-    {
-      key: "left",
-      value: left,
-      tone: "empty",
-      label: `${left} to come`,
-      spoken: `${peopleWords(left)} still to come`,
-    },
-  ];
-}
 
 const are = (count: number): string => (count === 1 ? "is" : "are");
 
@@ -68,11 +46,18 @@ export const untoldLine = ({ untold }: Pick<ClientTravelNumbers, "untold">): str
     ? null
     : `${peopleWords(untold)} ${untold === 1 ? "hasn’t" : "haven’t"} said yet. Our RSVP team asks them.`;
 
+/** "Thursday 11", the month being that of the wedding; in full where they come in one month and go home in the next. */
+const dayLabel = (date: string, isOneMonth: boolean): string => {
+  const day = dayOfWeek(date);
+  return isOneMonth ? day.split(" ").slice(0, 2).join(" ") : day;
+};
+
 /** Each day with how many come and how many go home: "184 come, 3 go home". */
-export const dayRows = (days: readonly ClientTravelDay[]): readonly FactRow[] =>
-  days.map(({ date, arriving, leaving }) => ({
+export function dayRows(days: readonly ClientTravelDay[]): readonly FactRow[] {
+  const isOneMonth = new Set(days.map(({ date }) => date.slice(0, 7))).size === 1;
+  return days.map(({ date, arriving, leaving }) => ({
     key: date,
-    label: shortDayOfWeek(date),
+    label: dayLabel(date, isOneMonth),
     value: [
       arriving > 0 ? `${arriving} ${arriving === 1 ? "comes" : "come"}` : null,
       leaving > 0 ? `${leaving} ${leaving === 1 ? "goes" : "go"} home` : null,
@@ -80,37 +65,53 @@ export const dayRows = (days: readonly ClientTravelDay[]): readonly FactRow[] =>
       .filter(Boolean)
       .join(", "),
   }));
+}
 
 /** Where a household is on its way; nothing for one that told and is not here yet, nor for one of whom nobody comes. */
 export const TRAVEL_STANDINGS: Readonly<Record<ClientTravelStanding, HouseholdStanding | null>> = {
-  here: { label: "They’re here", tone: "success", icon: "check" },
-  waiting: { label: "Not said yet", tone: "warning", icon: "clock" },
+  here: { label: "They’re here", tone: "success" },
+  waiting: { label: "Not said yet", tone: "danger" },
   told: null,
   nobody: null,
 };
 
 type JourneyRead = ClientHouseholdTravel["journeys"][number];
 
-/** "Coming, flight from Mumbai", "Going home, by road". */
+/** "Flight from Mumbai", "By road to Delhi", "By road". */
 const byWhat = ({ mode, city, direction }: JourneyRead): string =>
-  [
-    TRAVEL_MODE_WORDS[mode].toLowerCase(),
-    city && `${direction === "arrival" ? "from" : "to"} ${city}`,
-  ]
+  [TRAVEL_MODE_WORDS[mode], city && `${direction === "arrival" ? "from" : "to"} ${city}`]
     .filter(Boolean)
     .join(" ");
 
-/** Each journey of a household: when, by what, and who of them is on it. */
-export const householdJourneyRows = ({
-  standing,
-  journeys,
-}: ClientHouseholdTravel): readonly FactRow[] =>
+const WAY = { arrival: "They come", departure: "They go home" } as const;
+
+/** "Meera Kapoor and Rohan Kapoor"; "All four" for a household that travels together. */
+const whoOf = (names: readonly string[], inHousehold: number): string =>
+  names.length > 2 && names.length === inHousehold
+    ? `All ${countWord(inHousehold)}`
+    : listInWords(names);
+
+/**
+ * Each journey of a household: when, by what, and who of its people is on it.
+ *
+ * @example
+ * householdJourneyRows(data, 4)[0]; // { title: "They come Thursday 11 February, 2:20 pm", line: "Flight from Delhi. All four", … }
+ */
+export const householdJourneyRows = (
+  { standing, journeys }: ClientHouseholdTravel,
+  inHousehold: number,
+): readonly HouseholdRow[] =>
   journeys.map((journey) => ({
     key: journey.id,
-    label: `${WAYS[journey.direction].tab}, ${byWhat(journey)}`,
-    value: [dayOfWeek(journey.date), journey.time].filter(Boolean).join(", "),
-    detail: [
-      journey.people.join(", "),
+    title: [
+      `${WAY[journey.direction]} ${dayOfWeek(journey.date)}`,
+      journey.time && spokenTime(journey.time),
+    ]
+      .filter(Boolean)
+      .join(", "),
+    line: [
+      byWhat(journey),
+      whoOf(journey.people, inHousehold),
       // Said over the rows once all of them are.
       journey.isHere && standing !== "here" ? "Here" : null,
     ]

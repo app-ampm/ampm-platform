@@ -1,106 +1,97 @@
-import { hasSampleWedding, useMe } from "@ampm/api-client";
 import type { ClientDesignDetail, ClientDesignVersion } from "@ampm/core";
-import { Callout, Stack, StatusChip, Text } from "@ampm/ui";
+import { Callout, Text } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { DesignThreads } from "@/features/designs/design-threads";
 import type { DesignTalk } from "@/features/designs/use-design-talk";
-import { WriteAboutAll } from "@/features/designs/write-about-all";
-import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import { SaidPanel } from "@/features/shown-versions/said-panel";
 import { SettledCard } from "@/features/shown-versions/settled-card";
-import { EARLIER, isNewest, standingChip } from "@/features/shown-versions/shown-version.format";
-import { TheirAnswer } from "@/features/shown-versions/their-answer";
-import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
+import { isNewest } from "@/features/shown-versions/shown-version.format";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignAnswers } from "./design-answers";
-import { fromLine } from "./family-designs.format";
+import { useDesignAsked } from "./use-design-asked";
+import { WriteAboutDesign } from "./write-about-design";
 
-export interface DesignWordsProps {
+/* What stands about a design beside its picture, or under it on a phone (AApprovals, AmApprovals). */
+
+export interface DesignPartsProps {
   readonly projectId: string;
   readonly design: ClientDesignDetail;
+  /** The one on the page: the newest they were shown, or one before it. */
   readonly version: ClientDesignVersion;
+}
+
+export interface DesignCommentsProps extends DesignPartsProps {
   readonly talk: DesignTalk;
   readonly onShow: (pictureId: string) => void;
 }
 
-/** What it is called, where it stands, who sent it and what it is for. */
-export function DesignTitle({ design, version }: Pick<DesignWordsProps, "design" | "version">) {
-  const placed = { standing: design.standing, version, answerBy: design.approval?.answerBy };
-  const chip = isNewest(design, version) ? standingChip(placed, new Date()) : EARLIER;
-  return (
-    <Stack gap={2.5}>
-      <TitleWithChip
-        title={design.title}
-        chip={<StatusChip {...chip} testID="design-standing" />}
-        isHeading
-      />
-      <Text tone="muted">{fromLine(design, version)}</Text>
-      {version.summary ? <Text>{version.summary}</Text> : null}
-    </Stack>
-  );
-}
-
-/** What is said about the version, and the field for more while it is open. */
-function Talk({ design, version, talk, onShow }: DesignWordsProps) {
+/** What is said about the version by the numbers on its pictures, and the field for more while it is open. */
+export function DesignComments({ design, version, talk, onShow }: DesignCommentsProps) {
   const { isWide } = useWindowClass();
-  const press = isWide ? "Click" : "Tap";
   const { canComment } = version;
+  const { said, threads } = talk;
   const isEarlier = !isNewest(design, version);
   // Once it is settled they still can, but nothing asks them to.
   const isAsked = canComment && design.standing !== "approved";
+  const isQuiet = !said.isPending && !said.isError && threads.length === 0;
+  if (!canComment && isQuiet) return null;
   return (
-    <Stack gap={4}>
+    <Panel title="Comments" className="gap-4" testID="design-talk">
       {isAsked ? (
-        <Text testID="design-how-to-pin">{`${press} the picture to put a comment on a place in it.`}</Text>
+        <Text className="text-md" testID="design-how-to-pin">
+          {`${isWide ? "Click" : "Tap"} the picture to put a comment on a place in it.`}
+        </Text>
       ) : null}
       <DesignThreads talk={talk} reader="client" canWrite={canComment} onShow={onShow} />
-      {canComment ? (
-        <WriteAboutAll talk={talk} versionId={version.id} placeholder="Write about all of it" />
-      ) : null}
-      {isEarlier && talk.threads.length > 0 ? (
-        <Text tone="muted">
+      {canComment ? <WriteAboutDesign talk={talk} versionId={version.id} /> : null}
+      {isEarlier && threads.length > 0 ? (
+        <Text className="text-md">
           This was an earlier version, so its comments are only here to read.
         </Text>
       ) : null}
-    </Stack>
+    </Panel>
   );
 }
 
-/** The answer that is asked of them, which goes when they have given it; on the sample wedding of a demo, what would stand here. */
-function Answer({ projectId, design, version }: DesignWordsProps) {
-  const isSample = hasSampleWedding(useMe().data);
-  const stop = useWeddingStops()(projectId);
-  const { approval, standing } = design;
-  if (!isNewest(design, version) || standing !== "waiting") return null;
+/** The answer that is asked of them, on the page's one ivory card; whose it is, where it isn't theirs. */
+function Asking({ projectId, design, version }: DesignPartsProps) {
+  const { asked } = useDesignAsked(projectId, design, version);
+  if (!asked) return null;
+  const answers = <DesignAnswers version={version} approval={asked.approval} look="stack" />;
+  return asked.isYours ? (
+    <Panel tone="ivory" title="Your decision" testID="design-decision">
+      {answers}
+    </Panel>
+  ) : (
+    answers
+  );
+}
+
+export interface DesignStandingProps extends DesignPartsProps {
+  /** The answer itself stands at a phone's foot. */
+  readonly isAskedAtFoot?: boolean | undefined;
+}
+
+/**
+ * Where the version stands with the family: the answer asked of them, what they said of it, or that it is settled; on the
+ * sample wedding of a demo, what would stand here.
+ *
+ *   <DesignStanding projectId={wedding.id} design={design} version={version} />
+ */
+export function DesignStanding({ isAskedAtFoot = false, ...parts }: DesignStandingProps) {
+  const { projectId, design, version } = parts;
+  const { isSample } = useDesignAsked(projectId, design, version);
+  const isNow = isNewest(design, version);
   if (isSample)
     return (
       <Callout kind="info" title="On your own wedding you answer here" testID="design-sample">
         You say yes, ask for changes or say no, and press the picture to say what you mean.
       </Callout>
     );
-  if (stop || !approval) return null;
-  return <DesignAnswers version={version} approval={approval} />;
-}
-
-/**
- * Beside a design's picture, or under it on a phone: what it is, what was said about it and the family's answer
- * (App-Approve, Portal-Approve).
- *
- *   <DesignWords {...{ projectId, design, version, talk }} onShow={showPicture} />
- */
-export function DesignWords(props: DesignWordsProps) {
-  const { design, version } = props;
-  const isSettled = design.standing === "approved" && isNewest(design, version);
-  return (
-    <Stack gap={4.5} testID="design-words">
-      <DesignTitle design={design} version={version} />
-      {isSettled ? (
-        <SettledCard approval={design.approval} version={version} />
-      ) : (
-        <TheirAnswer version={version} />
-      )}
-      <Talk {...props} />
-      <Answer {...props} />
-    </Stack>
-  );
+  if (isNow && design.standing === "approved")
+    return <SettledCard approval={design.approval} version={version} />;
+  if (!isNow || design.standing !== "waiting") return <SaidPanel version={version} />;
+  return isAskedAtFoot ? null : <Asking {...parts} />;
 }

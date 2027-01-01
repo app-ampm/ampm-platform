@@ -10,7 +10,7 @@ import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
 import { ChangeLogistics, ChangeLook, type FunctionPartProps } from "./function-parts";
-import { clockSpan, outsideWords, roomWords } from "./functions.format";
+import { clockSpan, outsideWords } from "./functions.format";
 import type { FunctionRights } from "./use-function-permissions";
 
 export interface FunctionDetailsProps extends Omit<FunctionPartProps, "projectId"> {
@@ -20,13 +20,6 @@ export interface FunctionDetailsProps extends Omit<FunctionPartProps, "projectId
 
 const isPastMidnight = ({ startTime, endTime }: WeddingFunction): boolean =>
   startTime !== null && endTime !== null && endsNextDay(startTime, endTime);
-
-/** Where it is, and what the place holds beside the guests expected. */
-function venueFact({ venue, guestEstimate }: WeddingFunction): Pick<FactRow, "value" | "detail"> {
-  if (!venue) return { value: null };
-  const lines = [venue.hotelName, roomWords(venue, guestEstimate)].filter(Boolean);
-  return { value: venue.name, detail: lines.length > 0 ? lines.join(". ") : undefined };
-}
 
 function factsOf(fn: WeddingFunction, wedding: WeddingProjectStaffView): readonly FactRow[] {
   return [
@@ -43,7 +36,8 @@ function factsOf(fn: WeddingFunction, wedding: WeddingProjectStaffView): readonl
       value: clockSpan(fn) ?? null,
       detail: isPastMidnight(fn) ? "Past midnight" : undefined,
     },
-    { key: "venue", label: "Venue", ...venueFact(fn) },
+    // Once it has one, the venue is on a panel of its own.
+    ...(fn.venue ? [] : [{ key: "venue", label: "Venue", value: null }]),
     {
       key: "guests",
       label: "Guests",
@@ -64,7 +58,9 @@ function TeamNote({ title, text }: TeamNoteProps) {
   return (
     <Stack gap={1}>
       <Text variant="label">{title}</Text>
-      <Text tone={text ? undefined : "muted"}>{text ?? "Nothing written yet."}</Text>
+      <Text tone={text ? undefined : "muted"} className="text-md">
+        {text ?? "Nothing written yet."}
+      </Text>
     </Stack>
   );
 }
@@ -79,7 +75,7 @@ export function FunctionDetails({ wedding, fn, rights }: FunctionDetailsProps) {
   return (
     <>
       <Panel title="The details" testID="function-details">
-        <FactRows items={factsOf(fn, wedding)} />
+        <FactRows isNarrow items={factsOf(fn, wedding)} />
         {rights.canEditLook ? <ChangeLook projectId={wedding.id} fn={fn} /> : null}
       </Panel>
       <InternalPanel testID="function-team-notes">

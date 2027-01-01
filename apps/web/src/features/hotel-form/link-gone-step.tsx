@@ -1,7 +1,8 @@
 import { formatCountdown } from "@ampm/core";
-import { cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton, FormNotice } from "./form-parts";
+import { formPanelStyles } from "./form-card.styles";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { StepShell } from "./step-shell";
 import { useCountdown } from "@/components/form/use-countdown";
@@ -26,7 +27,7 @@ export interface LinkGoneStepProps {
 /** Whom to ask: AMPM's help contact, or the colleague who sent the link while AMPM has set none. */
 function HelpContact({ helpContact }: { readonly helpContact: string | null }) {
   return (
-    <div className={cn(flatTintStyles, "flex flex-col gap-1 rounded-lg px-4 py-3.5")}>
+    <div className={cn(formPanelStyles, "gap-1")}>
       <p className={textStyles({ variant: "label", tone: "primary" })}>
         {HOTEL_FORM_COPY.gone.contact}
       </p>
@@ -47,8 +48,7 @@ function HelpContact({ helpContact }: { readonly helpContact: string | null }) {
 export function LinkGoneStep({ variant, message, helpContact }: LinkGoneStepProps) {
   const copy = STEP_COPY[variant];
   return (
-    <StepShell headingId="hf-gone-heading" title={copy.title}>
-      <p className={textStyles({ variant: "body", tone: "body" })}>{message ?? copy.body}</p>
+    <StepShell headingId="hf-gone-heading" title={copy.title} lead={message ?? copy.body}>
       <HelpContact helpContact={helpContact} />
     </StepShell>
   );

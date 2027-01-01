@@ -100,7 +100,6 @@ async function show({
   await renderWithApi(<PortalScreen weddingId={weddingId} />, api);
 }
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
-const TITLE = "You did it,\nAnanya & Kabir";
 
 beforeEach(() => {
   setAccessToken("signed-in-token");
@@ -111,25 +110,25 @@ beforeEach(() => {
 });
 
 describe("a family's home once its wedding is over", () => {
-  it("opens on the question on a phone while nothing else is new", async () => {
-    await show();
-    expect(await screen.findByTestId("feedback-form")).toBeOnTheScreen();
-    expect(screen.queryByText(TITLE)).toBeNull();
-    expect(screen.queryByTestId("after-photos")).toBeNull();
-    expect(screen.queryByTestId("wedding-home")).toBeNull();
-  });
-
-  it("says on a desk what it was, that the photos come, and what it came to", async () => {
-    mockWindow.width = 1440;
-    await show();
-    expect(await screen.findByText(TITLE)).toBeOnTheScreen();
-    const line = "Three days and one function. Everything from it stays here.";
-    expect(await screen.findByText(line)).toBeOnTheScreen();
-    expect(screen.getByTestId("after-photos")).toBeOnTheScreen();
-    expect(screen.queryByTestId("photos-open")).toBeNull();
-    expect(await screen.findByText("Your account so far")).toBeOnTheScreen();
-    expect(screen.getByTestId("after-account-left")).toHaveTextContent("All paid");
-  });
+  it.each([
+    [390, "You did it,\nAnanya & Kabir"],
+    [1440, "You did it, Ananya & Kabir"],
+  ])(
+    "asks how it was, and says when it was and that the photos come, at %i",
+    async (width, title) => {
+      mockWindow.width = width;
+      await show();
+      expect(await screen.findByTestId("feedback-form")).toBeOnTheScreen();
+      expect(screen.queryByTestId("wedding-home")).toBeNull();
+      expect(screen.getByText(title)).toBeOnTheScreen();
+      const line = "Raj Niwas Palace, 12 to 14 February 2027. Everything from it stays here.";
+      expect(screen.getByText(line)).toBeOnTheScreen();
+      expect(screen.getByTestId("after-photos")).toBeOnTheScreen();
+      expect(screen.queryByTestId("photos-open")).toBeNull();
+      expect(await screen.findByText("Your account so far")).toBeOnTheScreen();
+      expect(screen.getByLabelText("Paid, All of it")).toBeOnTheScreen();
+    },
+  );
 
   it("names the site their photos are on before it opens it", async () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
@@ -144,18 +143,24 @@ describe("a family's home once its wedding is over", () => {
   it("says until when they can read a closed one, and has their statement", async () => {
     const extra = { [`GET ${AT}/closing-statement`]: data({ isReady: true }) };
     await show({ weddings: [CLOSED], after: { ...ASKED, gallery: GALLERY }, extra });
-    expect(await screen.findByText(/^After 21 May 2027 you can’t open/)).toBeOnTheScreen();
-    expect(await screen.findByText(/stays here until 21 May 2027\.$/)).toBeOnTheScreen();
-    expect(await screen.findByText("Final account")).toBeOnTheScreen();
-    expect(screen.getByText("Something still open? Ask AMPM")).toBeOnTheScreen();
+    expect(await screen.findByText("Your wedding is finished")).toBeOnTheScreen();
+    expect(screen.getByText("AMPM closed it on 20 February 2027.")).toBeOnTheScreen();
+    expect(screen.getByText("You can read everything until 21 May")).toBeOnTheScreen();
+    const account = await screen.findByLabelText(/^Final account, ₹.*, all paid\. Download$/);
+    expect(account).toBeOnTheScreen();
+    expect(screen.getByText("Need something? Ask AMPM")).toBeOnTheScreen();
+    await press("read-until-files");
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/files",
+      params: { wedding: OWN_WEDDING.id },
+    });
   });
 
   it("says what is still to pay, and leaves the account out while there is no invoice", async () => {
     const owed = { [`GET ${AT}/payments`]: data({ ...PAYMENTS, milestones: [TO_PAY] }) };
     await show({ extra: owed });
-    expect(await screen.findByTestId("after-account-left")).toHaveTextContent("₹6,50,000 left");
-    const line = "“Before the invitations go” is due 4 Jan 2027.";
-    expect(screen.getByText(line)).toBeOnTheScreen();
+    const line = "To pay, ₹6,50,000 left, “Before the invitations go” is due 4 January 2027.";
+    expect(await screen.findByLabelText(line)).toBeOnTheScreen();
     await screen.unmount();
     await show({ extra: { [`GET ${AT}/payments`]: data({ ...PAYMENTS, milestones: [] }) } });
     expect(await screen.findByTestId("feedback-form")).toBeOnTheScreen();

@@ -8,9 +8,9 @@ import {
   type Journey,
   type WeddingTravel,
 } from "@ampm/core";
-import type { SharePart } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import type { PageFigure } from "@/components/page-figures";
 import { comingOn, tripCarFault, tripCarNames } from "@/features/cars/cars.format";
 import { guestsWords } from "@/features/guests/guests.format";
 import { countOf, newsOf, timeWords } from "@/features/travel/travel.format";
@@ -44,13 +44,13 @@ export function arrivalsStanding(travel: Pick<WeddingTravel, "journeys">): strin
   return left === 0 ? `${said}.` : `${said}. ${left} ${areWords(left)} still to come.`;
 }
 
-/** The day's own bar: who is here, who is due and who is late. */
-export function dayParts(arriving: readonly Arriving[]): readonly SharePart[] {
+/** The day's own figures: who is here, who is due and who is late. */
+export function dayFigures(arriving: readonly Arriving[]): readonly PageFigure[] {
   const { here, due, late } = arrivalCounts(arriving.map(({ journey }) => journey));
   return [
-    { key: "here", value: here, tone: "highlight", label: `${here} here` },
-    { key: "due", value: due, tone: "empty", label: `${due} due` },
-    { key: "late", value: late, tone: "brand", label: `${late} late` },
+    { key: "here", value: String(here), note: "Here" },
+    { key: "due", value: String(due), note: "Still to come" },
+    { key: "late", value: String(late), note: "Late", isLate: late > 0 },
   ];
 }
 

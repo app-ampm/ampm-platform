@@ -1,7 +1,9 @@
 import { useStaffAccess } from "@ampm/api-client";
 import type { WeddingContract } from "@ampm/core";
-import { Button, InternalPanel, Row, Stack, Text } from "@ampm/ui";
+import { Button, InternalPanel, Row, Text } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
+import { costText } from "@/features/wedding-budget/budget.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { isWithSupplier } from "./contracts.format";
@@ -15,9 +17,8 @@ function OpenEnquiry({ contract }: { readonly contract: WeddingContract }) {
   return (
     <Row>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
-        iconEnd="arrow-right"
         {...link(`/enquiries/${enquiryId}`)}
         testID="contract-enquiry"
       >
@@ -27,17 +28,25 @@ function OpenEnquiry({ contract }: { readonly contract: WeddingContract }) {
   );
 }
 
-/** What only the team reads of a contract: its notes, and the way to the enquiry it is about. */
+/** What only the team reads of a contract: what AMPM pays, its notes, and the way to the enquiry it is about. */
 export function ContractInternal({ contract }: { readonly contract: WeddingContract }) {
+  const isOurs = isWithSupplier(contract);
+  const notes = contract.internalNotes ?? "Nothing written yet.";
   return (
-    <InternalPanel testID="contract-internal">
-      <Stack gap={3.5}>
-        <Stack>
-          <Text variant="label">Notes</Text>
-          <Text>{contract.internalNotes ?? "Nothing written yet."}</Text>
-        </Stack>
-        <OpenEnquiry contract={contract} />
-      </Stack>
+    <InternalPanel
+      label={
+        isOurs ? "What we pay. The family never sees this" : "Our notes. The family never sees this"
+      }
+      testID="contract-internal"
+    >
+      {isOurs ? (
+        <FactRows
+          isNarrow
+          items={[{ key: "cost", label: "We pay", value: costText(contract.cost) }]}
+        />
+      ) : null}
+      <Text className="text-md">{notes}</Text>
+      <OpenEnquiry contract={contract} />
     </InternalPanel>
   );
 }

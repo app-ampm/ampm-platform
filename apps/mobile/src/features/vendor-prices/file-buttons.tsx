@@ -23,7 +23,7 @@ export interface FileButtonsProps {
 export function FileButtons({ id, hasFile, name, link, attach, testID }: FileButtonsProps) {
   if (!hasFile && !attach) return null;
   return (
-    <Row gap={2.5} wrap testID={testID}>
+    <Row gap={4} wrap testID={testID}>
       {hasFile ? (
         <>
           <Text tone="muted">There’s a file with it.</Text>
@@ -32,9 +32,8 @@ export function FileButtons({ id, hasFile, name, link, attach, testID }: FileBut
       ) : null}
       {attach ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          icon="paperclip"
           loading={attach.isPending}
           onPress={attach.choose}
           testID={`${testID}-attach`}

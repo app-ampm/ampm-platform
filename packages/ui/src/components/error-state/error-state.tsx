@@ -3,7 +3,7 @@ import { StateView, type StateViewProps } from "../state-view";
 
 export interface ErrorStateProps extends Omit<
   StateViewProps,
-  "icon" | "iconTone" | "scene" | "title" | "action"
+  "icon" | "iconTone" | "title" | "action"
 > {
   readonly title?: string | undefined;
   readonly retryLabel?: string | undefined;

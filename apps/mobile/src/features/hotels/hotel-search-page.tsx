@@ -1,22 +1,37 @@
 import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 
-import { HOTEL_COMPARE_MIN, type MeResponse } from "@ampm/core";
-import { FilterChip, Row, Screen, Stack, Text, useAnnounce, useLayoutAt } from "@ampm/ui";
+import {
+  formatShortDayRange,
+  HOTEL_COMPARE_MIN,
+  withShortMonths,
+  type MeResponse,
+} from "@ampm/core";
+import {
+  Band,
+  FilterChip,
+  Row,
+  Screen,
+  Text,
+  useAnnounce,
+  useLayoutAt,
+  type PageLink,
+} from "@ampm/ui";
 
-import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useHotelPagePermissions } from "./hotel-actions";
 import type { HotelCompareSelection } from "./hotel-compare-select";
 import { HotelFilterChips } from "./hotel-filter-chips";
-import { MORE_FILTERS, sortLabel } from "./hotel-filter-fields";
+import { MORE_FILTERS, orderWords } from "./hotel-filter-fields";
 import { HotelFilterSheet } from "./hotel-filter-sheet";
-import { HotelResults } from "./hotel-results";
+import { HotelResults, type HotelResultsProps } from "./hotel-results";
 import { HotelSearchBar } from "./hotel-search-bar";
-import { HotelSearchHeader } from "./hotel-search-header";
+import { PhoneSearchTop, SearchTop } from "./hotel-search-top";
 import { activeFilterCount, hotelCountLabel, type HotelFilters } from "./hotels.format";
-import { ANY, showHotelsLabel } from "./search.format";
+import { SavedHotelsBar } from "./saved-hotels-bar";
+import { ANY, searchFor, showHotelsLabel } from "./search.format";
 import { useDiscoveryCompare } from "./use-discovery-compare";
 import { useHotelSearch, type HotelSearchStart } from "./use-hotel-search";
 import { useWeddingFacts } from "./use-wedding-facts";
@@ -75,26 +90,17 @@ function CompareChip({ compare }: { readonly compare: HotelCompareSelection }) {
   );
 }
 
-/**
- * The switches under the title: on one sideways line on a phone, with the order beside them at a desk. On
- * a tablet the order stays behind "More filters", which it would push to a line of its own.
- */
-function SearchChips({ page, isWide }: { readonly page: SearchPage; readonly isWide: boolean }) {
-  const { choices, change, canCompare, compare, facts } = page;
-  const saysOrder = useLayoutAt("lg");
+/** The switches under the photograph at a desk, with how many hotels there are and their order at the right. */
+function SearchChips({ page }: { readonly page: SearchPage }) {
+  const { choices, change, canCompare, compare } = page;
+  const saysCount = useLayoutAt("lg");
   const setFilters = (filters: HotelFilters) => change({ filters });
   const more = MORE_FILTERS.filter(
     (field) => field.testID !== "hotel-filter-sort" && field.valueOf(choices.filters) !== ANY,
   ).length;
-  const chips = (
-    <HotelFilterChips
-      filters={choices.filters}
-      onChange={setFilters}
-      guests={isWide ? undefined : facts.guests}
-      scrolls={!isWide}
-    >
-      {canCompare || compare.comparing ? <CompareChip compare={compare} /> : null}
-      {isWide ? (
+  return (
+    <Row gap={4} align="center" justify="between" testID="hotels-toolbar">
+      <HotelFilterChips filters={choices.filters} onChange={setFilters}>
         <FilterChip
           kind="filter"
           icon="sliders"
@@ -103,93 +109,100 @@ function SearchChips({ page, isWide }: { readonly page: SearchPage; readonly isW
           onPress={() => page.setSheetOpen(true)}
           testID="hotel-filters-button"
         />
-      ) : null}
-    </HotelFilterChips>
-  );
-  if (!isWide) return chips;
-  return (
-    <Row gap={4} align="center" justify="between" testID="hotels-toolbar">
-      {chips}
-      {saysOrder ? (
-        <Text weight="semibold" tone="muted">
-          {sortLabel(choices.filters)}
+        {canCompare || compare.comparing ? <CompareChip compare={compare} /> : null}
+      </HotelFilterChips>
+      {saysCount && page.countLabel ? (
+        <Text variant="bodySmall" className="lg:text-sm">
+          {`${page.countLabel}, ${orderWords(choices.filters, choices.name)}`}
         </Text>
       ) : null}
     </Row>
   );
 }
 
-/** What stands over the hotels: their pages, then a phone's title and round buttons or a desk's search bar. */
-function SearchTop({ page, isWide }: { readonly page: SearchPage; readonly isWide: boolean }) {
-  const { choices, change, facts } = page;
-  const title = page.place ?? "Hotels";
-  if (!isWide)
-    return (
-      <Stack gap={4.5}>
-        <DiscoveryTabs current="search" />
-        <HotelSearchHeader
-          title={title}
-          dates={facts.dates}
-          guests={choices.filters.minGuestCapacity}
-          count={page.countLabel}
-          filtersOn={activeFilterCount(choices.filters) + (choices.name.trim() ? 1 : 0)}
-          onOpenFilters={() => page.setSheetOpen(true)}
-        />
-      </Stack>
-    );
+interface SearchPartProps {
+  readonly page: SearchPage;
+  readonly linkTo: (hotelId: string) => PageLink;
+}
+
+/** A phone's page opens on the first hotel it found, with the search over its picture. */
+function PhoneTop({ page, linkTo }: SearchPartProps) {
+  const { choices, facts, hotels, compare, guests, canSave } = page;
+  const [hotel] = compare.comparing || hotels.isPending || hotels.isError ? [] : hotels.items;
+  const { tentativeDateFrom: from, tentativeDateTo: to } = facts.wedding ?? {};
+  const dates = from ? withShortMonths(formatShortDayRange(from, to ?? from, new Date())) : null;
   return (
-    <Stack gap={4.5}>
-      <DiscoveryTabs current="search" />
-      {/* The search bar leads the page; the heading is for screen readers and the page's outline. */}
-      <Text accessibilityRole="header" aria-level={1} className="native:hidden web:sr-only">
-        {title}
-      </Text>
+    <PhoneSearchTop
+      place={page.place}
+      about={searchFor(dates, choices.filters.minGuestCapacity)}
+      filtersOn={activeFilterCount(choices.filters) + (choices.name.trim() ? 1 : 0)}
+      onOpenFilters={() => page.setSheetOpen(true)}
+      first={hotel ? { hotel, guests, link: linkTo(hotel.id), canSave } : null}
+    />
+  );
+}
+
+/** At a desk the place is across the window, with the search bar on it. */
+function DeskTop({ page }: Pick<SearchPartProps, "page">) {
+  const { choices, change, facts } = page;
+  return (
+    <SearchTop place={page.place}>
       <HotelSearchBar
         key={JSON.stringify([choices.place, choices.name, choices.filters])}
         choices={choices}
         facts={facts}
         onSearch={change}
       />
-    </Stack>
+    </SearchTop>
   );
 }
 
 /** What the search found. */
-function SearchResults({ page }: { readonly page: SearchPage }) {
-  const link = usePageLink();
+function SearchResults({ page, linkTo, look }: SearchPartProps & Pick<HotelResultsProps, "look">) {
   return (
     <HotelResults
       hotels={page.hotels}
-      linkTo={(id) => link({ pathname: "/hotels/[id]", params: { id } })}
+      linkTo={linkTo}
       guests={page.guests}
       canSave={page.canSave}
       compare={page.compare}
       filtersActive={activeFilterCount(page.choices.filters) > 0}
       onClearFilters={() => page.change({ filters: {} })}
+      look={look}
+      place={page.place}
     />
   );
 }
 
+/** A phone has the pick for the side by side under the hotels, where a desk has it among its switches. */
+function PhoneCompare({ page }: Pick<SearchPartProps, "page">) {
+  const { canCompare, compare } = page;
+  return canCompare || compare.comparing ? (
+    <View className="flex-row">
+      <CompareChip compare={compare} />
+    </View>
+  ) : null;
+}
+
 /**
- * The search itself, mounted only for an account that holds hotel discovery. The window decides what
+ * The search itself, mounted only for an account that holds hotel discovery (AHotels, AmHotels). The window decides what
  * stands over the hotels; the choices, the results and the picks to compare stay put when it changes.
  */
 export function HotelSearchPage({ tabBar, start, me }: HotelSearchPageProps) {
+  const link = usePageLink();
   const { isWide } = useWindowClass();
   const page = useSearchPage({ start, me });
   const { places, guests } = page.facts;
+  const linkTo = (id: string) => link({ pathname: "/hotels/[id]", params: { id } });
   return (
-    <Screen
-      tabBar={tabBar}
-      width="split"
-      header={
-        <Stack gap={3.5}>
-          <SearchTop page={page} isWide={isWide} />
-          <SearchChips page={page} isWide={isWide} />
-        </Stack>
-      }
-    >
-      <SearchResults page={page} />
+    <Screen tabBar={tabBar} width="bands" edges={isWide ? "inset" : "bleed"}>
+      {isWide ? <DeskTop page={page} /> : <PhoneTop page={page} linkTo={linkTo} />}
+      <Band columnClassName="gap-5 pb-8 pt-3 lg:gap-7 lg:pb-12">
+        {isWide ? <SearchChips page={page} /> : null}
+        <SearchResults page={page} linkTo={linkTo} look={isWide ? "cards" : "tiles"} />
+        {isWide ? null : <PhoneCompare page={page} />}
+        {isWide && page.canSave && !page.compare.comparing ? <SavedHotelsBar /> : null}
+      </Band>
       <HotelFilterSheet
         open={page.sheetOpen}
         onClose={() => page.setSheetOpen(false)}

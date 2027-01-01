@@ -1,13 +1,11 @@
-import { use } from "react";
-
 import { useBudgetReport, type ReportFilters } from "@ampm/api-client";
 import type { BudgetReportRow, Money } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { priceText } from "@/features/wedding-budget/budget.format";
 import { weddingBudgetHref } from "@/features/weddings/weddings.format";
-import { TeamLookContext } from "@/navigation/team-look";
 
+import { Words } from "./cells";
 import { ReportBody } from "./report-body";
 import { ReportSummary } from "./report-summary";
 import { BUDGETS_VIEW } from "./report-views";
@@ -19,11 +17,10 @@ const amount = (key: string, header: string, of: (row: BudgetReportRow) => Money
     header,
     width: 135,
     align: "end",
-    render: (row) => <Text className="tabular-nums">{priceText(of(row))}</Text>,
+    render: (row) => <Words>{priceText(of(row))}</Words>,
   }) satisfies DataTableColumn<BudgetReportRow>;
 
-/** The page of the team's new look has room for a heading the card cut short. */
-const columnsFor = (isOnPage: boolean): readonly DataTableColumn<BudgetReportRow>[] => [
+const COLUMNS: readonly DataTableColumn<BudgetReportRow>[] = [
   {
     key: "wedding",
     header: "Wedding",
@@ -34,10 +31,8 @@ const columnsFor = (isOnPage: boolean): readonly DataTableColumn<BudgetReportRow
   {
     key: "lines",
     header: "Lines approved",
-    width: isOnPage ? 140 : 120,
-    render: ({ approvedLines, lines }) => (
-      <Text className="tabular-nums">{`${approvedLines} of ${lines}`}</Text>
-    ),
+    width: 140,
+    render: ({ approvedLines, lines }) => <Words>{`${approvedLines} of ${lines}`}</Words>,
   },
   amount("planned", "Planned", ({ planned }) => planned),
   amount("approved", "Approved", ({ approved }) => approved),
@@ -64,13 +59,12 @@ const wordsOf = (row: BudgetReportRow): string =>
  *   <BudgetsReport filters={{ weddings: "all" }} />
  */
 export function BudgetsReport({ filters }: { readonly filters: ReportFilters }) {
-  const isOnPage = use(TeamLookContext) !== null;
   return (
     <ReportBody
       report="budgets"
       result={useBudgetReport(filters)}
       total={BUDGETS_VIEW.total}
-      columns={columnsFor(isOnPage)}
+      columns={COLUMNS}
       keyOf={({ wedding }) => wedding.id}
       wordsOf={wordsOf}
       hrefOf={({ wedding }) => weddingBudgetHref(wedding.id)}

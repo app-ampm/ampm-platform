@@ -1,15 +1,13 @@
 import { useState } from "react";
 
 import { dayOfWeek } from "@ampm/core";
-import { ShareBar, Stack, Text } from "@ampm/ui";
+import { Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
 import { SearchField } from "@/components/search-field";
 import { peopleWords } from "@/features/guests/guests.format";
 import { useHeldOrder } from "@/lib/use-held-order";
 
-import { dayParts } from "./departures.format";
 import { matches, type Leaving } from "./leaving";
 import { LeavingRow } from "./leaving-row";
 
@@ -36,7 +34,9 @@ type RowsProps = Pick<LeavingListProps, "projectId" | "leaving" | "onOpen"> & {
 function Rows({ leaving, canMark, ...rest }: RowsProps) {
   const isDue = ({ here }: Leaving): boolean => canMark && here.length > 0;
   const nextKey = leaving.find(isDue)?.key;
-  if (leaving.length === 0) return <Text tone="muted">Nobody by that name goes this day.</Text>;
+  if (leaving.length === 0) {
+    return <Text className="text-md">Nobody by that name goes this day.</Text>;
+  }
   return (
     <RowList>
       {leaving.map((each) => (
@@ -53,8 +53,7 @@ function Rows({ leaving, canMark, ...rest }: RowsProps) {
 }
 
 /**
- * Everybody who goes home on one day: how many have left and are still here, then a row for each household, those still
- * here first. Give it the day as its key.
+ * Everybody who goes home on one day: a row for each household, those still here first. Give it the day as its key.
  *
  *   <LeavingList {...{ projectId, date, leaving, canMark, today, now }} onOpen={open} key={date} />
  */
@@ -64,30 +63,27 @@ export function LeavingList(props: LeavingListProps) {
   const inPlace = useHeldOrder(leaving, now, idOf);
   const count = leaving.flatMap(({ home }) => home.people).length;
   return (
-    <Panel
+    <Section
       title={dayOfWeek(date)}
       trailing={
-        <Text tone="muted" weight="semibold">
+        <Text tone="muted" className="text-md">
           {peopleWords(count)}
         </Text>
       }
       testID="departures-list"
     >
-      <Stack gap={4}>
-        <ShareBar parts={dayParts(leaving)} hasShortWords testID="departures-bar" />
-        {leaving.length < SEARCH_FROM && words === "" ? null : (
-          <SearchField
-            label="Find a guest, household or room"
-            onSearch={setWords}
-            testID="departures-search"
-          />
-        )}
-        <Rows
-          {...{ projectId, onOpen }}
-          leaving={inPlace.filter((each) => matches(each, words))}
-          canMark={canMark && date <= today}
+      {leaving.length < SEARCH_FROM && words === "" ? null : (
+        <SearchField
+          label="Find a guest, household or room"
+          onSearch={setWords}
+          testID="departures-search"
         />
-      </Stack>
-    </Panel>
+      )}
+      <Rows
+        {...{ projectId, onOpen }}
+        leaving={inPlace.filter((each) => matches(each, words))}
+        canMark={canMark && date <= today}
+      />
+    </Section>
   );
 }

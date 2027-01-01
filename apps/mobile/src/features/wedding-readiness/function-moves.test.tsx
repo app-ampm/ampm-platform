@@ -103,7 +103,7 @@ describe("a function on its day (TW-74)", () => {
     await press("function-move-confirm");
     expect(await screen.findByText("The Sangeet is live")).toBeOnTheScreen();
     expect(written(api)).toMatchObject([{ method: "POST", path: `${PATH}/go-live`, body: {} }]);
-    expect(await screen.findByText("It has been going on since 13 Feb, 19:32.")).toBeOnTheScreen();
+    expect(await screen.findByText("It began on 13 February, 19:32.")).toBeOnTheScreen();
     expect(screen.queryByTestId(`function-finish-${SANGEET_ID}`)).toBeNull();
   });
 
@@ -120,7 +120,7 @@ describe("a function on its day (TW-74)", () => {
     const over = { ...BEGAN, endedAt: "2027-02-13T18:20:00.000Z" };
     const live = readinessFixture({ functions: [standing("live", BEGAN)] });
     const api = await show(standing("completed", over), "take-back", () => ok(live));
-    expect(await screen.findByText("It ended 13 Feb, 23:50.")).toBeOnTheScreen();
+    expect(await screen.findByText("It ended on 13 February, 23:50.")).toBeOnTheScreen();
     await press(`function-take-back-${SANGEET_ID}`);
     await press("function-move-confirm");
     expect(screen.getByText("Give a reason of at least 3 characters.")).toBeOnTheScreen();

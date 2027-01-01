@@ -66,7 +66,7 @@ beforeEach(() => {
 describe("the family's own wedding (CP-21)", () => {
   it("says when, where and for how many, and what is only a guess", async () => {
     await show({ datesTentative: true });
-    expect(await screen.findByRole("header", { name: "Three days in Udaipur" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "The wedding" })).toBeOnTheScreen();
     expect(await screen.findByText("Not fixed yet, they may still move")).toBeOnTheScreen();
     expect(screen.getByText("250 guests")).toBeOnTheScreen();
     expect(screen.getByText("An estimate for now")).toBeOnTheScreen();
@@ -94,12 +94,12 @@ describe("the family's own wedding (CP-21)", () => {
     expect(screen.getByText("You")).toBeOnTheScreen();
     expect(screen.getByText("Invited")).toBeOnTheScreen();
     expect(screen.getByText("Mother of the bride")).toBeOnTheScreen();
-    expect(screen.getByText("Two of you sign in here, one for each side.")).toBeOnTheScreen();
+    expect(screen.getByText(/^Two of you sign in here, one for each side/)).toBeOnTheScreen();
   });
 
   it("writes to AMPM about this wedding", async () => {
     await show();
-    await fireEvent.press(await screen.findByText("Tell AMPM"));
+    await fireEvent.press(await screen.findByText("Something changed? Tell AMPM"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/portal/chat/new",
       params: { projectId: OWN_WEDDING.id },

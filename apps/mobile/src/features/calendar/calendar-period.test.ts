@@ -19,7 +19,11 @@ describe("the days the calendar shows", () => {
 
   it("shows a week from its Monday", () => {
     const period = periodOf("week", "2026-11-08");
-    expect(period).toMatchObject({ title: "2–8 Nov 2026", from: "2026-11-02", to: "2026-11-08" });
+    expect(period).toMatchObject({
+      title: "2 to 8 November 2026",
+      from: "2026-11-02",
+      to: "2026-11-08",
+    });
     expect(period.weeks).toHaveLength(1);
     expect(isWithin("2026-11-08", period)).toBe(true);
     expect(isWithin("2026-11-09", period)).toBe(false);

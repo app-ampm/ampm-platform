@@ -3,7 +3,7 @@ import {
   clientAmount,
   formatAmount,
   formatDay,
-  formatShortDay,
+  formatNearDay,
   isPaymentLate,
   stillOwed,
   type FamilyMilestone,
@@ -11,7 +11,6 @@ import {
   type Money,
   type PaymentMethod,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
 
 /** An amount they pay: "₹12,00,000". */
 export const priceText = ({ minor }: Money): string => formatAmount(clientAmount(minor));
@@ -47,29 +46,13 @@ export const whichPart = ({ position, of }: Pick<FamilyMilestone, "position" | "
 export const leftToPay = ({ amount, received }: FamilyMilestone): Money | null =>
   stillOwed(amount, received);
 
-export interface FamilyPaymentChip {
-  readonly label: string;
-  readonly tone: StatusTone;
-}
-
-export function familyPaymentChip(milestone: FamilyMilestone, now: Date): FamilyPaymentChip {
-  const { status } = milestone;
-  if (status === "paid") return { label: "Paid", tone: "success" };
-  if (status === "waived") return { label: "Nothing to pay", tone: "neutral" };
-  if (status === "pending") return { label: "Not yet", tone: "neutral" };
-  if (milestone.saidPaidAt) return { label: "AMPM is checking", tone: "info" };
-  if (isPaymentLate(milestone, now)) return { label: "Late", tone: "danger" };
-  const { dueDate } = milestone;
-  return { label: dueDate ? `Due ${formatShortDay(dueDate, now)}` : "To pay", tone: "warning" };
-}
-
 /**
- * Its day on a small card among the others.
+ * Its day in the list of them all.
  *
  * @example
- * paymentCardDay(milestone, new Date()); // "Paid 2 Oct"
+ * paymentDay(milestone, new Date()); // "Paid 2 October"
  */
-export function paymentCardDay(milestone: FamilyMilestone, now: Date): string {
+export function paymentDay(milestone: FamilyMilestone, now: Date): string {
   const { status, dueDate, payments, saidPaidAt } = milestone;
   if (status === "waived") return "Nothing to pay";
   if (status === "paid") {
@@ -77,14 +60,62 @@ export function paymentCardDay(milestone: FamilyMilestone, now: Date): string {
       .map(({ paidOn }) => paidOn)
       .sort()
       .at(-1);
-    return last ? `Paid ${formatShortDay(last, now)}` : "Paid";
+    return last ? `Paid ${formatNearDay(last, now)}` : "Paid";
   }
   if (saidPaidAt) return "AMPM is checking";
   if (!dueDate) return "No day yet";
-  const left = leftToPay(milestone);
-  const some = milestone.received.minor > 0 && left ? `${priceText(left)} left, ` : "";
-  const due = `${some}due ${formatShortDay(dueDate, now)}`;
+  const due = `due ${formatNearDay(dueDate, now)}`;
   return isPaymentLate(milestone, now) ? `Late, ${due}` : capitalised(due);
+}
+
+/** "₹2,50,000 left", of one that has come in part; null for any other. */
+export function partLeft(milestone: FamilyMilestone): string | null {
+  const left = leftToPay(milestone);
+  const isPart = milestone.received.minor > 0 && left !== null && left.minor > 0;
+  return isPart ? `${priceText(left)} left` : null;
+}
+
+/** Whether it waits for them: AMPM has sent its invoice, and they haven’t said it is paid. */
+export const isToPay = ({ status, saidPaidAt }: FamilyMilestone): boolean =>
+  status === "invoiced" && !saidPaidAt;
+
+/** What a page of one asks them to do: "Pay ₹12,50,000"; its name where no amount is on it. */
+export function payTitle(milestone: FamilyMilestone): string {
+  const left = leftToPay(milestone);
+  return left ? `Pay ${priceText(left)}` : milestone.name;
+}
+
+/** "by 5 January", or "due since 5 January" once that has passed; null while it has no day. */
+function payBy(milestone: FamilyMilestone, now: Date): string | null {
+  const { dueDate } = milestone;
+  if (!dueDate) return null;
+  const day = formatNearDay(dueDate, now);
+  return isPaymentLate(milestone, now) ? `due since ${day}` : `by ${day}`;
+}
+
+/**
+ * The same with its day, over the card that asks for it.
+ *
+ * @example
+ * payHeading(milestone, new Date()); // "Pay ₹12,50,000 by 5 January"
+ */
+export function payHeading(milestone: FamilyMilestone, now: Date): string {
+  const by = payBy(milestone, now);
+  if (!by) return payTitle(milestone);
+  return `${payTitle(milestone)}${isPaymentLate(milestone, now) ? "," : ""} ${by}`;
+}
+
+/**
+ * Under the title of one payment: which it is, and by when while it waits.
+ *
+ * @example
+ * paymentAbout(milestone, new Date()); // "Before the invitations go. Payment 2 of 3, by 4 January"
+ */
+export function paymentAbout(milestone: FamilyMilestone, now: Date): string {
+  if (!isToPay(milestone)) return whichPart(milestone);
+  const { name, position, of } = milestone;
+  const which = [`Payment ${position} of ${of}`, payBy(milestone, now)].filter(Boolean).join(", ");
+  return leftToPay(milestone) ? `${name}. ${which}` : which;
 }
 
 /** What happens once they have said it is paid. */

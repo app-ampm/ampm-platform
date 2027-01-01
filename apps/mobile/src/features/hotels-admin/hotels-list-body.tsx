@@ -1,12 +1,11 @@
-import type { ReactNode } from "react";
-
 import { useStaffDestinations, type CursorListResult } from "@ampm/api-client";
 import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
 import { EmptyState, LoadMore, QueryErrorState, Stack, type PageLink } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { HotelsTable, type HotelsTableProps } from "./hotels-table";
+import type { OldRates } from "./hotels-list.format";
+import { HotelsTable } from "./hotels-table";
 import { TableLoading } from "./table-card";
 
 export interface HotelsBodyProps {
@@ -16,25 +15,27 @@ export interface HotelsBodyProps {
   /** Any filter set, the freshness and the search included. */
   readonly filtered: boolean;
   readonly onClear: () => void;
-  /** How the loaded hotels are drawn; the table by default. */
-  readonly renderList?: ((list: HotelsTableProps) => ReactNode) | undefined;
+  /** How each hotel's rates stand; nothing is said of them without it. */
+  readonly oldRates?: OldRates | undefined;
 }
 
 /** The loaded hotels with their places' names and, while more wait, the next-page button. */
 function HotelsLoaded({
   hotels,
   linkTo,
-  renderList = (list) => <HotelsTable {...list} />,
-}: Pick<HotelsBodyProps, "hotels" | "linkTo" | "renderList">) {
+  oldRates = () => ({ kind: "unknown" }),
+}: Pick<HotelsBodyProps, "hotels" | "linkTo" | "oldRates">) {
   const destinations = useStaffDestinations();
   const names = new Map(destinations.data?.map(({ id, name }) => [id, name]));
   const rows = hotels.items.map((hotel) => ({
     hotel,
     place: names.get(hotel.destinationId) ?? null,
+    // Only a hotel in use is checked, so nothing is said of the rates of the others.
+    rates: hotel.status === "active" ? oldRates(hotel.id) : ({ kind: "unknown" } as const),
   }));
   return (
     <Stack gap={4.5}>
-      {renderList({ rows, linkTo })}
+      <HotelsTable rows={rows} linkTo={linkTo} />
       <LoadMore
         hasMore={hotels.hasMore}
         loading={hotels.isLoadingMore}
@@ -84,7 +85,7 @@ function HotelsEmpty({
  * The hotels page under its filters: the rows loading, a failed load, nothing to list, or the table with
  * its next page (50 a page).
  */
-export function HotelsBody({ hotels, linkTo, renderList, ...filters }: HotelsBodyProps) {
+export function HotelsBody({ hotels, linkTo, oldRates, ...filters }: HotelsBodyProps) {
   const goToSignIn = useGoToSignIn();
   if (hotels.isPending) return <TableLoading testID="hotels-loading" />;
   if (hotels.isError) {
@@ -101,5 +102,5 @@ export function HotelsBody({ hotels, linkTo, renderList, ...filters }: HotelsBod
     );
   }
   if (hotels.items.length === 0) return <HotelsEmpty {...filters} />;
-  return <HotelsLoaded hotels={hotels} linkTo={linkTo} renderList={renderList} />;
+  return <HotelsLoaded hotels={hotels} linkTo={linkTo} oldRates={oldRates} />;
 }

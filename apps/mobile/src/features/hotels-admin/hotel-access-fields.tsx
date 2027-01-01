@@ -2,7 +2,7 @@ import { Input } from "@ampm/ui";
 
 import { FieldPair } from "./field-pair";
 import { LONG_TEXT_MAX } from "./hotel-form-fields";
-import { HotelFormCard } from "./hotel-form-card";
+import { HotelFormSection } from "./hotel-form-section";
 import type { ProfileFieldKey } from "./hotel-profile.errors";
 import {
   checkedField,
@@ -62,7 +62,7 @@ function TravelLeg({ place, testID, name, kmKey, minutesKey, ...props }: TravelL
  */
 export function HotelAccessFields(props: ProfileFieldsProps) {
   return (
-    <HotelFormCard title="How guests reach it" testID="hotel-access">
+    <HotelFormSection title="Getting there" testID="hotel-access">
       <TravelLeg
         {...props}
         place="Airport"
@@ -87,13 +87,13 @@ export function HotelAccessFields(props: ProfileFieldsProps) {
         minutesKey="cityCentreDriveMinutes"
       />
       <Input
-        label="Getting there"
+        label="The last stretch"
         helpText="Roads, ferries, last-mile transfers, parking for coaches."
         {...textField(props, "accessNotes")}
         multiline
         maxLength={LONG_TEXT_MAX}
         testID="hotel-access-notes"
       />
-    </HotelFormCard>
+    </HotelFormSection>
   );
 }

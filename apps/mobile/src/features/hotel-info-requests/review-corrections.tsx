@@ -1,8 +1,11 @@
+import { View } from "react-native";
+
 import { useMarkHotelInfoRequestCorrection } from "@ampm/api-client";
 import { formatMoment, type HotelInfoRequestCorrectionView } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+import { Button, Row, Section, Text, useToast } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 
 import { refusalOf } from "./info-request.refusal";
 
@@ -22,18 +25,15 @@ function MarkButton({ requestId, correction }: CorrectionRowProps) {
     );
   };
   return (
-    <Row>
-      <Button
-        variant={isHandled ? "ghost" : "secondary"}
-        size="sm"
-        icon={isHandled ? "undo" : "check"}
-        loading={mark.isPending}
-        onPress={press}
-        testID={`review-correction-mark-${correction.id}`}
-      >
-        {isHandled ? "Not done yet" : "Mark as done"}
-      </Button>
-    </Row>
+    <Button
+      variant="link"
+      size="sm"
+      loading={mark.isPending}
+      onPress={press}
+      testID={`review-correction-mark-${correction.id}`}
+    >
+      {isHandled ? "Not done yet" : "Mark as done"}
+    </Button>
   );
 }
 
@@ -42,22 +42,24 @@ interface CorrectionRowProps {
   readonly correction: HotelInfoRequestCorrectionView;
 }
 
-/** One correction: when it was asked for, whether it is done, the message, and the button to say so. */
+/** One correction: the message, when it was asked for, whether it is done, and the button to say so. */
 function CorrectionRow({ requestId, correction }: CorrectionRowProps) {
+  const isHandled = correction.handledAt !== null;
   return (
-    <Stack gap={2} testID="review-correction">
-      <Row gap={2} justify="between" wrap>
-        <Text tone="muted" className="text-md">
+    <View className="border-t border-subtle pb-1.5 pt-3.5" testID="review-correction">
+      <Row gap={4} justify="between" align="start">
+        <Text tone="primary" className="min-w-0 flex-1">
+          {correction.message}
+        </Text>
+        <StatusMark label={isHandled ? "Done" : "To do"} tone={isHandled ? "success" : "danger"} />
+      </Row>
+      <Row gap={4} justify="between" align="center" wrap>
+        <Text tone="muted" className="text-sm">
           {formatMoment(correction.createdAt)}
         </Text>
-        <StatusChip
-          label={correction.handledAt ? "Done" : "To do"}
-          tone={correction.handledAt ? "success" : "warning"}
-        />
+        <MarkButton requestId={requestId} correction={correction} />
       </Row>
-      <Text>{correction.message}</Text>
-      <MarkButton requestId={requestId} correction={correction} />
-    </Stack>
+    </View>
   );
 }
 
@@ -76,12 +78,12 @@ export interface ReviewCorrectionsProps {
 export function ReviewCorrections({ requestId, corrections }: ReviewCorrectionsProps) {
   if (corrections.length === 0) return null;
   return (
-    <Panel title="Corrections they asked for" testID="review-corrections">
-      <Stack gap={4}>
+    <Section title="Corrections they asked for" testID="review-corrections">
+      <RowList>
         {corrections.map((correction) => (
           <CorrectionRow key={correction.id} requestId={requestId} correction={correction} />
         ))}
-      </Stack>
-    </Panel>
+      </RowList>
+    </Section>
   );
 }

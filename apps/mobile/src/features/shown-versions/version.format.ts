@@ -1,4 +1,4 @@
-import { formatShortDay, type DesignVersion } from "@ampm/core";
+import { formatNearDay, formatShortDay, type DesignVersion } from "@ampm/core";
 import type { StatusChipProps } from "@ampm/ui";
 
 /*
@@ -41,11 +41,11 @@ export function versionChip({ status, answer }: TeamVersion, now: Date): Chip {
   }
 }
 
-/** "Shared 6 Nov. They have until 13 Nov." */
+/** "Shared 6 November. They have until 13 November." */
 export function sharedWords({ shared, answerBy }: TeamVersion, now: Date): string {
-  const on = shared ? `Shared ${formatShortDay(shared.at, now)}.` : "The family has it.";
+  const on = shared ? `Shared ${formatNearDay(shared.at, now)}.` : "The family has it.";
   return answerBy
-    ? `${on} They have until ${formatShortDay(answerBy, now, { day: "written" })}.`
+    ? `${on} They have until ${formatNearDay(answerBy, now, { day: "written" })}.`
     : on;
 }
 
@@ -53,12 +53,12 @@ export function sharedWords({ shared, answerBy }: TeamVersion, now: Date): strin
  * Where a version stands with the family, in a sentence.
  *
  * @example
- * versionStanding(version, now); // "Rhea Sharma asked for changes on 19 Dec."
+ * versionStanding(version, now); // "Rhea Sharma asked for changes on 19 December."
  */
 export function versionStanding(version: TeamVersion, now: Date): string {
   const { status, answer } = version;
   const who = answer?.by.name ?? "The family";
-  const on = answer ? ` on ${formatShortDay(answer.at, now)}` : "";
+  const on = answer ? ` on ${formatNearDay(answer.at, now)}` : "";
   switch (status) {
     case "draft":
       return "Only the team sees this. Share it once it’s right.";

@@ -1,16 +1,20 @@
 import { useState } from "react";
+import { View } from "react-native";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAssignableRoles, useAssignStaffRole, useUnassignStaffRole } from "@ampm/api-client";
 import type { RoleView, StaffUserView } from "@ampm/core";
 import { STAFF_ROLES } from "@ampm/policy";
-import { Button, Checkbox, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+import { Checkbox, Section, SectionError, Skeleton, useToast } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import type { CodeAgain } from "@/components/use-code-again";
 
 import { AccessQuestion } from "./access-question";
 import { refusalReason } from "./admin.format";
+import { reachInWords } from "./roles.matrix";
+
+const TITLE = "What they can open";
 
 interface RolesBodyProps {
   readonly roles: UseQueryResult<RoleView[]>;
@@ -19,37 +23,32 @@ interface RolesBodyProps {
   readonly onToggle: (role: RoleView, assigned: boolean) => void;
 }
 
-/** Every role as a box, ticked when the person holds it. */
+/** Every role as a box with what it opens, ticked when the person holds it. */
 function RolesBody({ roles, assignedKeys, pending, onToggle }: RolesBodyProps) {
   if (roles.isPending) {
-    return <Skeleton className="h-28 w-full" testID="staff-roles-loading" />;
+    return <Skeleton className="h-72 w-full rounded-md" testID="staff-roles-loading" />;
   }
   if (roles.isError) {
-    return (
-      <Stack gap={2}>
-        <Text tone="muted">We couldn’t load the roles.</Text>
-        <Button variant="secondary" size="sm" onPress={() => void roles.refetch()}>
-          Try again
-        </Button>
-      </Stack>
-    );
+    return <SectionError title={TITLE} error={roles.error} onRetry={() => void roles.refetch()} />;
   }
   return (
-    <Stack gap={2}>
+    <RowList>
       {roles.data.map((role) => {
         const assigned = assignedKeys.includes(role.roleKey);
         return (
-          <Checkbox
-            key={role.id}
-            label={role.name}
-            checked={assigned}
-            disabled={pending}
-            onCheckedChange={() => onToggle(role, assigned)}
-            testID={`role-${role.roleKey}`}
-          />
+          <View key={role.id} className="border-t border-subtle py-2">
+            <Checkbox
+              label={role.name}
+              description={reachInWords(role)}
+              checked={assigned}
+              disabled={pending}
+              onCheckedChange={() => onToggle(role, assigned)}
+              testID={`role-${role.roleKey}`}
+            />
+          </View>
         );
       })}
-    </Stack>
+    </RowList>
   );
 }
 
@@ -103,7 +102,7 @@ const givingWords = (role: RoleView): string =>
     : COUNTS_FROM;
 
 /**
- * A person's roles (Admin-People): every role as a box, ticked when they hold it. Ticking one asks first, with the
+ * A person's roles: every role as a box with what it opens, ticked when they hold it. Ticking one asks first, with the
  * code of the authenticator app (D-447). The server signs the person out so the change counts at once, and a toast says
  * so; the page then shows what the server kept.
  *
@@ -113,11 +112,12 @@ export function StaffUserRoles({ user }: { readonly user: StaffUserView }) {
   const roles = useAssignableRoles();
   const { asked, isAsking, isGiving, pending, close, toggle, give } = useRoleChanges(user);
   return (
-    <Panel title="What they can open" testID="staff-user-roles">
+    <Section
+      title={TITLE}
+      lead="Changing a role signs them out, so it counts from the next time they sign in."
+      testID="staff-user-roles"
+    >
       <RolesBody roles={roles} assignedKeys={user.roles} pending={pending} onToggle={toggle} />
-      <Text tone="muted" className="text-md">
-        Changing a role signs them out, so it counts from the next time they sign in.
-      </Text>
       {asked ? (
         <AccessQuestion
           open={isAsking}
@@ -130,6 +130,6 @@ export function StaffUserRoles({ user }: { readonly user: StaffUserView }) {
           testID="give-role"
         />
       ) : null}
-    </Panel>
+    </Section>
   );
 }

@@ -27,7 +27,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "On a track",
-      description: "One track: the selected segment is peacock on night, midnight on paper.",
+      description: "One track: the selected segment is brown on the page, obsidian on ivory.",
       render: () => (
         <Demo
           accessibilityLabel="Hotel sections"

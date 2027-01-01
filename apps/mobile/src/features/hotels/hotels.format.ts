@@ -1,26 +1,17 @@
 import {
-  capitalised,
   clientAmount,
-  figureText,
-  roomUnitsText,
   type ClientAmount,
   type ClientRateItemView,
-  type HotelCapacityRange,
   type HotelDestinationView,
   type HotelDetailView,
   type HotelListQuery,
   type HotelPriceRange,
-  type HotelRateItemType,
   type HotelRateItemUnit,
   type HotelRatesView,
-  type HotelRoomClientView,
-  type HotelVenueClientView,
   type HotelVenueType,
   type HotelView,
   isGoogleMapsUrl,
 } from "@ampm/core";
-
-import { publishedArea, venueSettingText } from "./hotel-detail.format";
 
 /**
  * The client-set discovery filters beyond destination and name (feature 9.4, CP-04), and the order of
@@ -78,33 +69,6 @@ export const SAVED_CLOSED = {
 /** The search's sign-in prompt, whether `/me` or the search itself finds the session gone. */
 export const DISCOVERY_SIGN_IN = { title: "Sign in to browse hotels" } as const;
 
-const RATE_ITEM_LABEL: Readonly<Record<HotelRateItemType, string>> = {
-  room_rate: "Room",
-  venue_rental: "Venue rental",
-  per_plate_veg: "Per plate, veg",
-  per_plate_non_veg: "Per plate, non-veg",
-  wedding_package: "Wedding package",
-  beverage_package: "Beverage package",
-  service_charge: "Service charge",
-  tax: "Taxes",
-  other: "Other",
-};
-
-const RATE_UNIT_LABEL: Readonly<Record<HotelRateItemUnit, string>> = {
-  per_night: "per night",
-  per_plate: "per plate",
-  per_event: "per event",
-  percent: "on the total",
-};
-
-export function rateItemLabel(type: HotelRateItemType): string {
-  return RATE_ITEM_LABEL[type];
-}
-
-export function rateUnitLabel(unit: HotelRateItemUnit): string {
-  return RATE_UNIT_LABEL[unit];
-}
-
 /** A rate item's amounts as client amounts, the only kind MoneyText takes. */
 export function rateAmounts(item: ClientRateItemView): {
   readonly amount: ClientAmount;
@@ -148,24 +112,6 @@ export function priceRangeUnit(unit: HotelRateItemUnit): string {
   return PRICE_UNIT[unit];
 }
 
-/** How many guests the hotel's largest venue takes: "Holds 420"; null when it has not said. */
-export function holdsLabel(capacity: HotelCapacityRange | null): string | null {
-  return capacity ? `Holds ${figureText(capacity.max)}` : null;
-}
-
-const HEADLINE_TYPES: readonly HotelRateItemType[] = ["room_rate", "wedding_package"];
-
-/** The sticky footer's one price: the room rate, else the wedding package, else the first amount. */
-export function headlineRate(rates: HotelRatesView): ClientRateItemView | null {
-  if (!hasRateAmounts(rates)) return null;
-  const priced = rates.items.filter((item) => item.unit !== "percent");
-  for (const type of HEADLINE_TYPES) {
-    const match = priced.find((item) => item.itemType === type);
-    if (match) return match;
-  }
-  return priced[0] ?? null;
-}
-
 const VENUE_TYPE_LABEL: Readonly<Record<HotelVenueType, string>> = {
   ballroom: "Ballroom",
   lawn: "Lawn",
@@ -183,40 +129,6 @@ const VENUE_TYPE_LABEL: Readonly<Record<HotelVenueType, string>> = {
 
 export function venueTypeLabel(type: HotelVenueType): string {
   return VENUE_TYPE_LABEL[type];
-}
-
-/** A venue's type and setting as one line: "Ballroom, indoor", "Terrace, covered or semi-open". */
-export function venueKindLine(venue: HotelVenueClientView): string {
-  return `${venueTypeLabel(venue.venueType)}, ${venueSettingText(venue).toLowerCase()}`;
-}
-
-/** How a venue seats people, most-used first: "Banquet 500, reception 900"; "" when it has not said. */
-export function venueCapacities(venue: HotelVenueClientView): string {
-  return capitalised(
-    [
-      venue.capacityBanquet === null ? null : `banquet ${figureText(venue.capacityBanquet)}`,
-      venue.capacityReception === null ? null : `reception ${figureText(venue.capacityReception)}`,
-      venue.capacityTheatre === null ? null : `theatre ${figureText(venue.capacityTheatre)}`,
-    ]
-      .filter(Boolean)
-      .join(", "),
-  );
-}
-
-/**
- * A room category's size line: "40 rooms, sleeps 3, 484 sq ft (45 m²)", the count in its unit type's
- * noun ("4 villas") and the size in the unit the hotel published first (only the known parts; "" when none).
- */
-export function roomMetaLine(room: HotelRoomClientView): string {
-  return capitalised(
-    [
-      roomUnitsText(room.roomCount, room.unitType),
-      room.maxOccupancy === null ? null : `sleeps ${room.maxOccupancy}`,
-      publishedArea(room.sizeSqm, room.sizeSqft),
-    ]
-      .filter(Boolean)
-      .join(", "),
-  );
 }
 
 /** A facilities list as one line, or null when there are none: "Wi-Fi, Parking, Spa". */

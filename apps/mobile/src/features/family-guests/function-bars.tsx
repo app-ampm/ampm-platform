@@ -1,47 +1,40 @@
 import { View } from "react-native";
 
 import type { ClientGuestFunction } from "@ampm/core";
-import { FunctionBar, Row, Stack, Text } from "@ampm/ui";
+import { ProgressBar, Section, Text } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
-import { useWindowClass } from "@/navigation/use-window-class";
-
-import { childrenWords, foodWords, functionSpoken } from "./family-guests.format";
-
-/** The longest bar's share of its line at a desk, so the children beside it always have room (Portal-Guests). */
-const LONGEST_AT_A_DESK = 0.84;
+import { functionLine, functionSpoken } from "./family-guests.format";
 
 interface OneFunctionProps {
   readonly fn: ClientGuestFunction;
+  /** Its share of the function most come to. */
   readonly share: number;
 }
 
+/** One function: its name and how many come, the bar, and what they eat. */
 function OneFunction({ fn, share }: OneFunctionProps) {
-  const { isWide } = useWindowClass();
-  const food = foodWords(fn, !isWide);
-  const children = isWide ? childrenWords(fn.children) : null;
+  const line = functionLine(fn);
   return (
     <View
       role="listitem"
       accessible
       accessibilityLabel={functionSpoken(fn)}
-      className="flex-row flex-wrap items-center gap-x-4.5 gap-y-1"
+      className="gap-2 border-t border-subtle py-3.5"
       testID={`guests-function-${fn.id}`}
     >
-      <FunctionBar of={functionLook({ key: fn.kind }).colour} share={share}>
-        <Text variant="heading" accessibilityRole="none" className="md:text-5xl">
-          {fn.coming}
-        </Text>
-        <Text weight="bold" className="shrink md:text-xl">
+      <View className="flex-row items-baseline justify-between gap-4">
+        <Text weight="semibold" tone="primary" className="min-w-0 shrink">
           {fn.name}
         </Text>
-        {food ? (
-          <Text weight="bold" className="ml-auto pl-2 text-sm md:text-base">
-            {food}
-          </Text>
-        ) : null}
-      </FunctionBar>
-      {children ? <Text tone="muted">{children}</Text> : null}
+        <Text variant="heading" accessibilityRole="none">
+          {fn.coming}
+        </Text>
+      </View>
+      {/* The row is read out whole, so the bar has nothing to add. */}
+      <View aria-hidden>
+        <ProgressBar size="sm" value={share} />
+      </View>
+      {line ? <Text className="text-sm">{line}</Text> : null}
     </View>
   );
 }
@@ -51,29 +44,20 @@ export interface FunctionBarsProps {
 }
 
 /**
- * How many come to each function, as bars in the functions' own colours, the longest where most come (App-Guests).
+ * How many come to each function, and what they eat, the longest bar where most come (AGuestList).
  *
  *   <FunctionBars functions={numbers.functions} />
  */
 export function FunctionBars({ functions }: FunctionBarsProps) {
-  const { isWide } = useWindowClass();
-  const most = Math.max(1, ...functions.map(({ coming }) => coming));
-  const longest = isWide ? LONGEST_AT_A_DESK : 1;
   if (functions.length === 0) return null;
+  const most = Math.max(1, ...functions.map(({ coming }) => coming));
   return (
-    <Stack gap={3}>
-      {isWide ? (
-        <Row>
-          <Text variant="title" accessibilityRole="header" aria-level={2}>
-            Function by function
-          </Text>
-        </Row>
-      ) : null}
-      <View accessibilityRole="list" className="gap-2 md:gap-3" testID="guests-functions">
+    <Section title="Function by function" titleClassName="lg:text-3xl">
+      <View role="list" testID="guests-functions">
         {functions.map((fn) => (
-          <OneFunction key={fn.id} fn={fn} share={(fn.coming / most) * longest} />
+          <OneFunction key={fn.id} fn={fn} share={fn.coming / most} />
         ))}
       </View>
-    </Stack>
+    </Section>
   );
 }

@@ -1,5 +1,6 @@
 import type { WeddingToday } from "@ampm/core";
 
+import { everyAnswer } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { EVENING, ROSTER, rosterFixture, SANGEET } from "../roster/roster.test-utils";
@@ -40,7 +41,7 @@ const open = async (weddings: readonly WeddingToday[] | "down") => {
     [TODAY]: () => (weddings === "down" ? failure("internal", 500) : ok({ weddings })),
     [STATUS]: () => ok(rosterFixture({ shifts: [{ ...EVENING, status: "on_duty" }] })),
   });
-  await renderWithApi(<TeamHome me={me} />, api.fetch);
+  await everyAnswer(await renderWithApi(<TeamHome me={me} />, api.fetch));
   await waitFor(() => expect(screen.queryByTestId("home-loading")).toBeNull());
   return api;
 };

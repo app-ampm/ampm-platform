@@ -8,33 +8,41 @@ import {
   type ClientWeddingView,
   type MeResponse,
 } from "@ampm/core";
-import { Card, Columns, Grid, Screen, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import {
+  Band,
+  Columns,
+  Screen,
+  Section,
+  SectionError,
+  Skeleton,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { AfterHome } from "@/features/after-wedding/after-home";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { WhatsNew } from "@/features/notifications/whats-new";
-import { FamilyFunctionCard } from "@/features/own-weddings/family-function-card";
-import { FunctionTiles } from "@/features/own-weddings/function-tiles";
 import { standingFunctions } from "@/features/own-weddings/family-function.format";
+import { FunctionDays } from "@/features/own-weddings/function-days";
 import { mainWedding } from "@/features/own-weddings/own-wedding.format";
 import { SetupCard } from "@/features/own-weddings/setup-card";
 import { TeamCard } from "@/features/own-weddings/team-card";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { WeddingChoice } from "@/features/own-weddings/wedding-choice";
-import { DeskWeddingHero, PhoneWeddingHero } from "@/features/own-weddings/wedding-hero";
+import { WeddingHero } from "@/features/own-weddings/wedding-hero";
 import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AccountAvatar } from "./account-avatar";
+import { HomeApprovals } from "./home-approvals";
 import { HomeChatButton } from "./home-chat-button";
 import { useWaitingCard } from "./use-waiting-card";
 import { useIsWithoutTheDay, WeddingWithoutSignal } from "./wedding-without-signal";
 
-/** The functions in their colours: tiles across a phone, cards in rows on anything wider. */
+/** The functions, day by day. */
 function Functions({ wedding }: { readonly wedding: ClientWeddingView }) {
-  const { isWide } = useWindowClass();
   const functions = useClientFunctions(wedding.id);
-  if (functions.isPending) return <Skeleton className="h-30 w-full rounded-xl md:h-96" />;
+  if (functions.isPending) return <Skeleton className="h-80 w-full rounded-md" />;
   if (functions.isError) {
     return (
       <SectionError
@@ -45,21 +53,21 @@ function Functions({ wedding }: { readonly wedding: ClientWeddingView }) {
     );
   }
   const standing = standingFunctions(functions.data.items);
-  if (standing.length === 0) {
-    // While it is being set up the welcome card says so already.
-    return wedding.status === "setup" ? null : (
-      <Card testID="functions-none">
-        <Text tone="muted">Your functions show here once their days are set.</Text>
-      </Card>
-    );
-  }
-  if (!isWide) return <FunctionTiles projectId={wedding.id} functions={standing} />;
+  if (standing.length > 0) return <FunctionDays projectId={wedding.id} functions={standing} />;
+  return <Text tone="muted">Your functions show here once their days are set.</Text>;
+}
+
+/** Where a wedding still being set up says what is coming, its functions are part of that. */
+function WhereItHappens({ wedding }: { readonly wedding: ClientWeddingView }) {
+  const isWide = useLayoutAt("md");
+  const isSettingUp = wedding.status === "setup";
+  const items = useClientFunctions(wedding.id).data?.items;
+  if (isSettingUp && (!items || standingFunctions(items).length === 0)) return null;
+  const Part = isWide ? Panel : Section;
   return (
-    <Grid columns={{ md: 2, lg: standing.length === 4 ? 4 : 3 }} gap={5.5} testID="function-cards">
-      {standing.map((fn) => (
-        <FamilyFunctionCard key={fn.id} projectId={wedding.id} fn={fn} />
-      ))}
-    </Grid>
+    <Part title="Where everything happens" testID="wedding-functions">
+      <Functions wedding={wedding} />
+    </Part>
   );
 }
 
@@ -70,61 +78,59 @@ interface HomeProps {
   readonly choice: ReactNode;
 }
 
-function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBar?: ReactNode }) {
-  const { isPending, card } = useWaitingCard(me, wedding);
-  const stop = useWeddingStops()(wedding.id);
-  const team = useClientWedding(wedding.id).data?.team ?? [];
+/** What waits for them: an invoice due first, all that needs their yes, or the one other thing. */
+function Waiting({ me, wedding }: Pick<HomeProps, "me" | "wedding">) {
+  const isWide = useLayoutAt("md");
+  const { isPending, approvals, step } = useWaitingCard(me, wedding, isWide ? "band" : "card");
+  if (isPending) return <Skeleton className="h-64 w-full rounded-md" testID="home-loading" />;
   return (
-    <Screen
-      width="full"
-      edges="bleed"
-      tabBar={tabBar}
-      contentClassName="gap-4 px-0 pt-0"
-      testID="wedding-home"
-    >
-      <PhoneWeddingHero wedding={wedding}>
-        <AccountAvatar name={me.principal.name} />
-        <HomeChatButton />
-      </PhoneWeddingHero>
-      {/* The board's first card laps over the foot of the water. */}
-      <Stack gap={4} className="-mt-4 px-4.5">
-        {isPending ? (
-          <Skeleton className="h-48 w-full rounded-xl" testID="home-loading" />
-        ) : (
-          <>
-            {choice}
-            <WeddingStopNote stop={stop} />
-            {card()}
-            {wedding.status === "setup" ? <SetupCard /> : null}
-            <Functions wedding={wedding} />
-            <TeamCard weddingId={wedding.id} team={team} isList={false} />
-            <PushOfferCard />
-          </>
-        )}
-      </Stack>
-    </Screen>
+    <>
+      {step}
+      <HomeApprovals approvals={approvals} />
+      {wedding.status === "setup" ? <SetupCard /> : null}
+    </>
   );
 }
 
-function DeskHome({ me, wedding, choice }: HomeProps) {
-  const { card } = useWaitingCard(me, wedding);
-  const stop = useWeddingStops()(wedding.id);
+/** Beside the functions: what is new, who runs it, and the offer to be told on this device. */
+function HomeSide({ me, wedding }: Pick<HomeProps, "me" | "wedding">) {
+  const isWide = useLayoutAt("md");
   const detail = useClientWedding(wedding.id);
-  const first = card("grow") ?? (wedding.status === "setup" ? <SetupCard /> : null);
+  const hasStep = useWaitingCard(me, wedding, "band").step !== null;
   return (
-    <Screen width="split" testID="wedding-home">
-      {choice}
-      <WeddingStopNote stop={stop} />
-      <Columns ratios={[2.35, 1]} gap={5.5}>
-        <DeskWeddingHero wedding={wedding} />
-        <View className="grow gap-5.5">
-          {first}
-          {detail.isPending ? <Skeleton className="h-64 w-full rounded-3xl" /> : null}
-          <TeamCard weddingId={wedding.id} team={detail.data?.team ?? []} isList className="grow" />
-        </View>
-      </Columns>
-      <Functions wedding={wedding} />
-      <WhatsNew />
+    <View className="gap-6 lg:gap-5">
+      {isWide ? <WhatsNew isIvory={!hasStep} /> : null}
+      {detail.isPending ? <Skeleton className="h-64 w-full rounded-md" /> : null}
+      <TeamCard weddingId={wedding.id} team={detail.data?.team ?? []} isMain={!hasStep} />
+      <PushOfferCard />
+    </View>
+  );
+}
+
+function Home({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBar?: ReactNode }) {
+  const isDesk = useLayoutAt("lg");
+  const stop = useWeddingStops()(wedding.id);
+  return (
+    <Screen
+      width="bands"
+      edges={isDesk ? "inset" : "bleed"}
+      tabBar={tabBar}
+      contentClassName="gap-0 px-0 pt-0"
+      testID="wedding-home"
+    >
+      <WeddingHero wedding={wedding}>
+        <AccountAvatar name={me.principal.name} />
+        <HomeChatButton />
+      </WeddingHero>
+      <Band columnClassName="gap-9 pt-3.5 pb-9 md:pt-8 lg:gap-12 lg:pb-14">
+        {choice}
+        <WeddingStopNote stop={stop} />
+        <Waiting me={me} wedding={wedding} />
+        <Columns ratios={[2.05, 1]} gap={5} stackedGap={9} align="start">
+          <WhereItHappens wedding={wedding} />
+          <HomeSide me={me} wedding={wedding} />
+        </Columns>
+      </Band>
     </Screen>
   );
 }
@@ -139,14 +145,12 @@ export interface WeddingHomeProps {
 }
 
 /**
- * The client's home once AMPM plans their wedding (CP-20, Main and Portal-Home, D-315): the couple's names
- * under the palace and the days left on the moon, then what waits for their answer, the functions in their
- * colours, and who at AMPM runs it. While it is being set up it says what is coming; on hold or finished, it
+ * The client's home once AMPM plans their wedding (CP-20, APortal, D-315): the couple's names and the days left on
+ * their photograph, then what needs their yes, the functions day by day, what is new, and who at AMPM runs it. While it is being set up it says what is coming; on hold or finished, it
  * says so first. From the start of closing it is about what is over (`AfterHome`, D-428). On a phone that is cut
  * off before it could read the day, what it keeps of the wedding (D-417). Finding a hotel keeps its own tab.
  */
 export function WeddingHome({ me, weddings, weddingId, tabBar }: WeddingHomeProps) {
-  const { isWide } = useWindowClass();
   const isWithoutTheDay = useIsWithoutTheDay();
   const [pressed, setPressed] = useState<{ id: string; at: string | undefined } | null>(null);
   // A choice holds until another address opens the page.
@@ -157,8 +161,7 @@ export function WeddingHome({ me, weddings, weddingId, tabBar }: WeddingHomeProp
   const choice = <WeddingChoice weddings={weddings} chosenId={wedding.id} onChoose={choose} />;
   if (isWithoutTheDay) return <WeddingWithoutSignal {...{ wedding, choice, tabBar }} />;
   if (isFeatureOn(me, WEDDING_DAY_FEATURE) && isWeddingOver(wedding.status)) {
-    return <AfterHome {...{ me, wedding, choice, tabBar }} />;
+    return <AfterHome {...{ wedding, choice, tabBar }} />;
   }
-  const home = { me, wedding, choice };
-  return isWide ? <DeskHome {...home} /> : <PhoneHome {...home} tabBar={tabBar} />;
+  return <Home {...{ me, wedding, choice, tabBar }} />;
 }

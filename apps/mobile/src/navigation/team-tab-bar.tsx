@@ -25,7 +25,7 @@ function waitingInMenu(places: readonly StaffPlace[], waiting: TeamWaiting): num
 
 /**
  * The phone's tabs with the team's new menu: the places the person works in most, then Menu with the rest. Gold
- * counts say what waits for them. The bar is midnight itself, under the team's light pages.
+ * counts say what waits for them. The bar is the page's own obsidian.
  *
  *   <TeamTabBar me={me} pathname="/leads" />
  */

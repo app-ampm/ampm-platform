@@ -1,16 +1,8 @@
-import { chosenFileProblem, fileIcon, kindAndSize } from "./file-look";
+import { chosenFileProblem, kindAndSize } from "./file-look";
 
 const EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-describe("how a wedding's file looks (D-339)", () => {
-  it("has a drawing by what it is, and by the record a price or a bill is on", () => {
-    expect(fileIcon({ source: "wedding", type: "menu" })).toBe("utensils");
-    expect(fileIcon({ source: "contract", type: "contract" })).toBe("file");
-    expect(fileIcon({ source: "vendor_proposal", type: "other" })).toBe("rupee");
-    expect(fileIcon({ source: "bill", type: "other" })).toBe("receipt");
-    expect(fileIcon({ source: "wedding", type: "other" })).toBe("paperclip");
-  });
-
+describe("what a wedding's file is (D-339)", () => {
   it("says its kind and its size, and only the kind while nobody has measured it", () => {
     expect(kindAndSize({ mimeType: "application/pdf", sizeBytes: 1_258_291 })).toBe("PDF, 1.2 MB");
     expect(kindAndSize({ mimeType: "application/pdf", sizeBytes: null })).toBe("PDF");

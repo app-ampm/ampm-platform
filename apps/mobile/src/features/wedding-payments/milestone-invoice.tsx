@@ -1,14 +1,16 @@
 import { useAttachInvoiceFile, useInvoiceFileLink } from "@ampm/api-client";
-import { clientAmount, formatDay, type IssuedInvoice, type PaymentMilestone } from "@ampm/core";
-import { Button, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
-import { View } from "react-native";
+import { formatDay, type IssuedInvoice, type PaymentMilestone } from "@ampm/core";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
+import { priceText } from "@/features/wedding-budget/budget.format";
 
 import { InvoicePaper } from "./invoice-paper";
 import type { MilestoneOpening } from "./milestone-heading";
 import type { MilestoneRights } from "./milestone-steps";
-import { invoiceChip, invoiceDays } from "./payments.format";
+import { invoiceChip } from "./payments.format";
 
 interface InvoiceProps {
   readonly projectId: string;
@@ -17,56 +19,35 @@ interface InvoiceProps {
   readonly onOpen: (opening: MilestoneOpening) => void;
 }
 
-function Printed({
-  invoice,
-  payments,
-}: Pick<PaymentMilestone, "payments"> & { invoice: IssuedInvoice }) {
-  const { number, amount, sentAt } = invoice;
-  return (
-    <Stack gap={1.5}>
-      <Text weight="bold" className="text-lg">
-        {number}
-      </Text>
-      <Row gap={2.5} align="center" wrap>
-        <MoneyText amount={clientAmount(amount.minor)} variant="body" weight="extrabold" />
-        <View>
-          <StatusChip
-            {...invoiceChip(invoice, payments, new Date())}
-            size="sm"
-            testID="invoice-status"
-          />
-        </View>
-      </Row>
-      <Text tone="muted">
-        {sentAt
-          ? `${invoiceDays(invoice)}. Sent ${formatDay(sentAt)}.`
-          : `${invoiceDays(invoice)}. The family hasn’t seen it.`}
-      </Text>
-    </Stack>
-  );
-}
+/** What is printed on it, and whether the family has it. */
+const factsOf = ({ number, amount, issueDate, dueDate, sentAt }: IssuedInvoice) => [
+  { key: "number", label: "Number", value: number },
+  { key: "asks", label: "Asks for", value: priceText(amount) },
+  { key: "from", label: "From", value: formatDay(issueDate) },
+  { key: "by", label: "Due", value: formatDay(dueDate) },
+  { key: "sent", label: "Sent", value: sentAt ? formatDay(sentAt) : "The family hasn’t seen it" },
+];
 
 /** Change it, or cancel it, at the foot of the panel. */
 function InvoiceButtons({ rights, onOpen }: Pick<InvoiceProps, "rights" | "onOpen">) {
   const canCancel = rights.asks.includes("cancel");
   if (!rights.canEditInvoice && !canCancel) return null;
   return (
-    <Row gap={2} wrap>
+    <Row gap={5} wrap>
       {rights.canEditInvoice ? (
         <Button
-          variant="secondary"
+          variant="link"
           size="sm"
-          icon="edit"
           onPress={() => onOpen("invoice")}
           accessibilityLabel="Change the invoice"
           testID="invoice-edit"
         >
-          Change
+          Change it
         </Button>
       ) : null}
       {canCancel ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
           onPress={() => onOpen("cancel")}
           accessibilityLabel="Cancel the invoice"
@@ -89,22 +70,33 @@ export function MilestoneInvoice({ projectId, milestone, rights, onOpen }: Invoi
   const { invoice, payments } = milestone;
   const attach = useAttachInvoiceFile(projectId, invoice?.id ?? "");
   const link = useInvoiceFileLink(projectId, invoice?.id ?? "");
+  // The page's ivory card while it waits for its file: that is all that keeps it from the family.
+  const isWaiting = rights.canAttach && invoice?.status === "draft" && !invoice.file;
   return (
-    <Panel title="Its invoice" testID="milestone-paper">
+    <Panel
+      title="Its invoice"
+      tone={isWaiting ? "ivory" : "night"}
+      trailing={
+        invoice ? (
+          <StatusMark {...invoiceChip(invoice, payments, new Date())} testID="invoice-status" />
+        ) : undefined
+      }
+      testID="milestone-paper"
+    >
       {invoice ? (
         <Stack gap={3.5}>
-          <Printed invoice={invoice} payments={payments} />
+          <FactRows isNarrow items={factsOf(invoice)} />
           <InvoicePaper
             invoice={invoice}
             attach={attach}
             canAttach={rights.canAttach}
-            isNext
+            isNext={isWaiting}
             link={link}
           />
           <InvoiceButtons rights={rights} onOpen={onOpen} />
         </Stack>
       ) : (
-        <Text tone="muted">
+        <Text tone="muted" className="text-md">
           None yet. It’s made in the accounts software, then written down here with its file.
         </Text>
       )}

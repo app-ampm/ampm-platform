@@ -4,6 +4,7 @@ import { useMe, useWeddingVendors } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { EmptyState, QueryErrorState } from "@ampm/ui";
 
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { PartLoading, WeddingPartScreen } from "@/features/weddings/wedding-part-screen";
 import { weddingVendorsHref } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -19,17 +20,12 @@ interface OptionBodyProps {
   readonly optionId: string;
 }
 
-/** One of the wedding's vendors, looked for among them. */
-function OptionBody({ wedding, optionId }: OptionBodyProps) {
+/** What stands in for a vendor: it is on its way, did not come, or is not one of this wedding's. */
+function WithoutOption({ wedding }: Pick<OptionBodyProps, "wedding">) {
   const { canOpen } = useVendorOptionPermissions(wedding);
   const isKnown = useMe().data !== undefined;
   const vendors = useWeddingVendors(wedding.id, { enabled: canOpen });
   const goToSignIn = useGoToSignIn();
-  const option = vendors.data?.items.find(({ id }) => id === optionId);
-  if (vendors.data && option) {
-    const { items: options, approvers } = vendors.data;
-    return <OptionPage {...{ wedding, option, options, approvers }} />;
-  }
   if (vendors.isError && !vendors.data) {
     return (
       <QueryErrorState
@@ -43,6 +39,23 @@ function OptionBody({ wedding, optionId }: OptionBodyProps) {
   }
   if (!isKnown || (canOpen && vendors.isPending)) return <PartLoading testID="option-loading" />;
   return <EmptyState icon="truck" {...OPTION_NOT_FOUND} testID="option-none" />;
+}
+
+/** One of the wedding's vendors, looked for among them. */
+function OptionBody({ wedding, optionId }: OptionBodyProps) {
+  const { canOpen } = useVendorOptionPermissions(wedding);
+  const { data } = useWeddingVendors(wedding.id, { enabled: canOpen });
+  const option = data?.items.find(({ id }) => id === optionId);
+  if (data && option) {
+    const { items: options, approvers } = data;
+    return <OptionPage {...{ wedding, option, options, approvers }} />;
+  }
+  return (
+    <>
+      <WeddingHead wedding={wedding} section="vendors" record="Vendor" />
+      <WithoutOption wedding={wedding} />
+    </>
+  );
 }
 
 export interface VendorOptionScreenProps {
@@ -66,10 +79,11 @@ export function VendorOptionScreen({ projectId, optionId, tabBar }: VendorOption
       section="vendors"
       title="Vendor"
       home={weddingVendorsHref(projectId)}
-      backLabel="Back to the vendors"
+      backLabel="Vendors"
       signIn={SIGN_IN}
       notFound={OPTION_NOT_FOUND}
       tabBar={tabBar}
+      hasOwnHead
       testID="vendor-option"
     >
       {(wedding) => <OptionBody wedding={wedding} optionId={optionId} />}

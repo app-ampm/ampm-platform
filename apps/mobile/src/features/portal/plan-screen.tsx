@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
 
 import { hasOwnWedding, useMe, usePortalPlan } from "@ampm/api-client";
-import type { PortalPlan } from "@ampm/core";
-import {
-  Columns,
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  Text,
-} from "@ampm/ui";
+import { formatDay, formatNearDay, type PortalPlan } from "@ampm/core";
+import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -20,10 +12,10 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { PaymentHistory } from "./payment-history";
 import { PlanAgreements } from "./plan-agreements";
 import { PlanFromWedding } from "./plan-from-wedding";
-import { PlanList } from "./plan-list";
 import { PlanNotice } from "./plan-notice";
-import { PlanTermCard } from "./plan-term-card";
-import { WeddingFirst } from "./wedding-step";
+import { planNotice } from "./plan-status.format";
+import { PlanTerm } from "./plan-term";
+import { RenewCard } from "./renew-card";
 import { WeddingSummary } from "./wedding-summary";
 
 export interface PlanScreenProps {
@@ -43,29 +35,25 @@ function NoPlan() {
   return <EmptyState {...planNeeded} testID="plan-none" />;
 }
 
-/** The plan, its banner and, when Renew is offered, the plans to renew with. */
-function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
-  return (
-    <Stack gap={4}>
-      {plan.current || plan.next ? <PlanTermCard plan={plan} /> : <NoPlan />}
-      <PlanNotice plan={plan} />
-      <PlanAgreements />
-      {plan.renewable ? (
-        <Stack gap={3} testID="plan-renew">
-          <Text variant="heading">Renew</Text>
-          <WeddingFirst>
-            <PlanList startsAfter={plan.current?.endsAt} />
-          </WeddingFirst>
-        </Stack>
-      ) : null}
-    </Stack>
-  );
+const RENEW_TEXT =
+  "Your saved hotels and enquiries stay. The hotel pages and rates close until you renew.";
+
+/** Renewing, once the term is ending or over; before that, what there is to say of the plan, if anything. */
+function PlanStep({ plan }: { readonly plan: PortalPlan }) {
+  const { current, renewable } = plan;
+  if (!renewable || !current) return <PlanNotice plan={plan} />;
+  const now = new Date();
+  const isOver = current.endsAt !== null && Date.parse(current.endsAt) <= now.getTime();
+  const title = current.endsAt
+    ? `Your plan ${isOver ? "ended" : "ends"} on ${formatNearDay(current.endsAt, now)}`
+    : "Renew your plan";
+  return <RenewCard title={title} text={RENEW_TEXT} startsAfter={current.endsAt} />;
 }
 
 function PlanBody() {
   const plan = usePortalPlan();
   const goToSignIn = useGoToSignIn();
-  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-xl" testID="plan-loading" />;
+  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-md" testID="plan-loading" />;
   if (plan.isError) {
     return (
       <QueryErrorState
@@ -75,15 +63,35 @@ function PlanBody() {
       />
     );
   }
+  const { current, next, renewable } = plan.data;
+  const hasStep = renewable || planNotice(plan.data) !== null;
   return (
-    <Columns ratios={[1.1, 1]} gap={5.5} align="start" testID="plan-columns">
-      <PlanColumn plan={plan.data} />
-      <Stack gap={4}>
-        <WeddingSummary />
-        <PaymentHistory />
-      </Stack>
-    </Columns>
+    <PageColumns
+      isSideFirst
+      main={
+        <>
+          {current ? <PlanTerm term={current} /> : null}
+          {current || next ? null : <NoPlan />}
+          <PlanAgreements />
+        </>
+      }
+      side={hasStep ? <PlanStep plan={plan.data} /> : null}
+      foot={
+        <>
+          <PaymentHistory />
+          <WeddingSummary />
+        </>
+      }
+      testID="plan-columns"
+    />
   );
+}
+
+/** "Hotel discovery, until 7 January 2027", under the title. */
+function usePlanLine(): string | undefined {
+  const term = usePortalPlan().data?.current;
+  if (!term) return undefined;
+  return term.endsAt ? `${term.planName}, until ${formatDay(term.endsAt)}` : term.planName;
 }
 
 /**
@@ -94,8 +102,13 @@ function PlanBody() {
  */
 export function PlanScreen({ tabBar }: PlanScreenProps) {
   const back = useBackTo("/account");
+  const line = usePlanLine();
   return (
-    <Screen width="split" tabBar={tabBar} header={<ScreenHeader title="Your plan" onBack={back} />}>
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<ScreenHeader size="hero" title="Your plan" subtitle={line} onBack={back} />}
+    >
       <PlanBody />
     </Screen>
   );

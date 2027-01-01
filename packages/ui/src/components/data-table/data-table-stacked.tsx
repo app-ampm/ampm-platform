@@ -32,19 +32,21 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
   const facts = control ? rest.slice(0, -1) : rest;
   const frame = (
     <DataTableRowFrame
-      className="gap-1.5 px-1 py-3.5"
+      className="gap-2 px-3 py-3.5"
       last={last || control !== undefined}
       selected={selected}
       press={rowPress(row, open)}
       label={open.rowAccessibilityLabel?.(row)}
     >
-      {lead ? <View className="pl-2">{lead.render(row)}</View> : null}
-      {facts.map((column) => (
-        <View key={column.key} className="flex-row items-center justify-between gap-3 pl-2">
-          <ColumnHeading header={column.header} internal={column.internal} className="shrink-0" />
-          <View className="min-w-0 shrink items-end">{column.render(row)}</View>
-        </View>
-      ))}
+      {lead ? <View>{lead.render(row)}</View> : null}
+      <View className="flex-row flex-wrap gap-y-2.5">
+        {facts.map((column) => (
+          <View key={column.key} className="w-1/2 gap-0.5 pr-4">
+            <ColumnHeading header={column.header} internal={column.internal} />
+            {column.render(row)}
+          </View>
+        ))}
+      </View>
     </DataTableRowFrame>
   );
   if (!control) return frame;
@@ -59,8 +61,8 @@ function StackedRow<Row>({ row, columns, last, selected, ...open }: StackedRowPr
 }
 
 /**
- * A phone's table: each row a block led by its first column (the record's name, or the event's time),
- * then every other column as a muted label at the left and its value at the right. Nothing runs off
+ * A phone's table (AmClients, AmHotelsTeam): each row a block led by its first column (the record's name, or the event's
+ * time), then every other column as a muted label over its value, two beside each other. A rule over the first and between them. Nothing runs off
  * the screen's edge, where a sideways-scrolling table showed only its first two columns (audit log,
  * configuration). A cell that holds a button of its own is at the block's foot. Internal to the DataTable.
  */
@@ -71,7 +73,7 @@ export function DataTableStacked<Row>({
   ...row
 }: StackedProps<Row>) {
   return (
-    <View testID="data-table-stacked">
+    <View className="border-t border-subtle" testID="data-table-stacked">
       <LongRows
         rows={rows}
         keyExtractor={keyExtractor}

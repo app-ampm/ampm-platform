@@ -108,7 +108,7 @@ function ShowToClients({
         onCheckedChange={(checked) => onChoose(item, { showToClients: checked })}
         disabled={disabled || !item.isShowable}
       />
-      <Text variant="caption" tone="muted">
+      <Text tone="muted" className="text-sm">
         {item.isShowable ? COPY.showHelp : COPY.notShowable}
       </Text>
     </Stack>
@@ -143,9 +143,8 @@ function PhotoChoices({ item, rows, disabled, onChoose, onWriteText }: RowExtras
       ) : null}
       <ShowToClients item={item} disabled={disabled} onChoose={onChoose} />
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="edit"
         onPress={() => onWriteText(item)}
         disabled={disabled}
         testID={`merge-caption-${item.key}`}
@@ -162,16 +161,15 @@ function DescriptionAction({ item, disabled, onWriteText }: RowExtrasProps) {
   return (
     <Stack gap={1}>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="edit"
         onPress={() => onWriteText(item)}
         disabled={disabled}
         testID={`merge-description-${item.key}`}
       >
         {COPY.descriptionAction}
       </Button>
-      <Text variant="caption" tone="muted">
+      <Text tone="muted" className="text-sm">
         {COPY.descriptionHelp}
       </Text>
     </Stack>
@@ -186,6 +184,9 @@ function DescriptionAction({ item, disabled, onWriteText }: RowExtrasProps) {
  *   <MergeRowExtras item={item} rows={preview.rows} disabled={saving} onChoose={…} onWriteText={…} />
  */
 export function MergeRowExtras(props: RowExtrasProps) {
+  const { item } = props;
+  // Nothing of its own to choose: no empty part under the row.
+  if (!isRowItem(item) && item.kind !== "photo") return null;
   return (
     <Stack gap={3}>
       <RowPicker {...props} />

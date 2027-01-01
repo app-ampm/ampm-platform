@@ -20,7 +20,7 @@ jest.mock("expo-router", () => ({
 /**
  * The window, as a store its readers subscribe to: a resize re-renders exactly the components that read
  * the width, as React Native's own hook does (a plain mock would let React Compiler skip the re-render).
- * Its width picks the layout: one column below 1024, Admin-Lead's two columns from there.
+ * Its width picks the layout: one column below 1024, ALead's two columns from there.
  */
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
@@ -65,23 +65,29 @@ const direction = (): string => String(screen.getByTestId("lead-columns").props.
 /** The lead's panels in reading order. */
 const panelOrder = (): unknown[] =>
   screen
-    .getAllByTestId(/^lead-(activity|questionnaire|demo|manage|contact)$/)
+    .getAllByTestId(/^lead-(banner|activity|wishes|questionnaire|demo|contact)$/)
     .map((panel) => panel.props.testID);
 
 beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("LeadDetailScreen layout (Admin-Lead)", () => {
-  it("stacks what happened first below 1024, then the demo, the contact and who looks after it", async () => {
+describe("LeadDetailScreen layout (ALead)", () => {
+  it("stacks what to do next first below 1024, then what happened, the wishes, who they are and the demo", async () => {
     mockWindow.width = 900;
     await renderDetail(leadDetailFetch(leadFixture()));
     await screen.findByTestId("lead-contact");
     expect(direction()).toContain("flex-col");
-    expect(panelOrder()).toEqual(["lead-activity", "lead-demo", "lead-contact", "lead-manage"]);
+    expect(panelOrder()).toEqual([
+      "lead-banner",
+      "lead-activity",
+      "lead-wishes",
+      "lead-contact",
+      "lead-demo",
+    ]);
   });
 
-  it("sets what happened beside the demo, the contact and the owner from 1024", async () => {
+  it("sets what happened beside what to do next, who they are and the demo from 1024", async () => {
     await renderDetail(leadDetailFetch(leadFixture()));
     await screen.findByTestId("lead-contact");
     const columns = screen.getByTestId("lead-columns");
@@ -90,18 +96,19 @@ describe("LeadDetailScreen layout (Admin-Lead)", () => {
     expect(within(main).getByTestId("lead-activity")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("lead-side"))
-        .getAllByTestId(/^lead-(demo|manage|contact)$/)
+        .getAllByTestId(/^lead-(banner|demo|contact)$/)
         .map((panel) => panel.props.testID),
-    ).toEqual(["lead-demo", "lead-contact", "lead-manage"]);
+    ).toEqual(["lead-banner", "lead-contact", "lead-demo"]);
   });
 
-  it("puts the next stage beside the stages, and only the invitation in gold in the header", async () => {
+  it("puts the next stage beside the stages, and the invitation on the card with the next step", async () => {
     await renderDetail(leadDetailFetch(OWNED));
     expect(await screen.findByTestId("lead-unassign")).toBeOnTheScreen();
     const stages = within(screen.getByTestId("lead-stages"));
     expect(stages.getByRole("button", { name: "Move to introduced" })).toBeOnTheScreen();
-    const header = within(screen.getByTestId("lead-header"));
-    expect(header.getByRole("button", { name: "Invite to subscribe" })).toBeOnTheScreen();
+    const next = within(screen.getByTestId("lead-banner"));
+    expect(next.getByText("Plan the next call")).toBeOnTheScreen();
+    expect(next.getByRole("button", { name: "Invite to subscribe" })).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("lead-activity")).getByRole("button", { name: "Add a note" }),
     ).toBeOnTheScreen();
@@ -127,7 +134,7 @@ describe("LeadDetailScreen across 1024", () => {
     expect(direction()).toContain("flex-row");
     await resizeTo(900);
     expect(direction()).toContain("flex-col");
-    expect(panelOrder()[0]).toBe("lead-activity");
+    expect(panelOrder()[0]).toBe("lead-banner");
     expect(screen.getByTestId("lead-activity")).toBe(activity);
     expect(screen.getByTestId("lead-side")).toBe(side);
     expect(screen.getByTestId("activity-summary")).toHaveDisplayValue("Sent three hotels");

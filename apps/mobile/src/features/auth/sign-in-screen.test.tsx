@@ -165,13 +165,13 @@ describe("SignInScreen", () => {
     expect(mockClear).toHaveBeenCalled();
   });
 
-  it("raises the form over the peacock on a phone, the seeded accounts after it", async () => {
+  it("stands the form under the photograph on a phone, the seeded accounts after it", async () => {
     mockWindow.width = 390;
     await renderWithProviders(<SignInScreen />);
     expect(classes(screen.getByTestId("sign-in-frame").props.className)).toContain("flex-col");
-    expect(classes(screen.getByTestId("sign-in-form").props.className)).toContain("on-paper");
+    expect(screen.getByTestId("sign-in-form")).toBeOnTheScreen();
     const accounts = screen.getByTestId("dev-accounts");
-    // A step into the paper sheet, not a night card on it.
+    // A step into the form, not a card of its own on it.
     expect(classes(accounts.props.className)).toContain("bg-surface-inset");
   });
 

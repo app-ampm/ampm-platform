@@ -1,5 +1,5 @@
 import { useStaffDashboard, useStaffEnquiryPipeline } from "@ampm/api-client";
-import { hotelEnquiryStage } from "@ampm/core";
+import { HOTEL_ENQUIRY_OPEN_STAGES, hotelEnquiryStage, type HotelEnquiryStage } from "@ampm/core";
 import { FilterChip, Row, ScrollRow, useLayoutAt } from "@ampm/ui";
 
 import { STAGE_LABEL } from "./enquiry-next-step";
@@ -20,23 +20,25 @@ function WaitingChip({ value, onChange }: FilterProps) {
       label="Waiting on AMPM"
       count={waiting}
       selected={value === "waiting"}
-      icon={value === "waiting" ? "check" : undefined}
       onPress={() => onChange(value === "waiting" ? null : "waiting")}
       testID="enquiry-stage-waiting"
     />
   );
 }
 
+/** At a desk the open stages stand side by side already: a chip is for what has no column, and for the one chosen. */
+const hasChip = (stage: HotelEnquiryStage, value: QueueStage | null, isDesk: boolean): boolean =>
+  !isDesk || stage === value || !HOTEL_ENQUIRY_OPEN_STAGES.includes(stage);
+
 /**
- * The queue's pipeline filter: "All", "Waiting on AMPM" (new enquiries and hotel replies, across stages;
- * the dashboard's card opens it, D-233), then one chip per stage in pipeline order, each with how many
- * enquiries sit there (the counts cover the whole pipeline in the reader's scope, not just the page
- * loaded). A phone scrolls one row of them, with an arrow where some are hidden; from 768 they wrap, so
- * every stage is in sight. The chosen chip is solid peacock with a check, so it never reads by colour
- * alone; until the counts arrive the chips show their names only.
+ * The queue's stage filter: "All", "Waiting on AMPM" (new requests and hotel replies, across stages; the dashboard's card
+ * opens it, D-233), then the stages in pipeline order, each with how many requests sit there (the counts cover the whole
+ * pipeline in the reader's scope, not just the page loaded). At a desk the columns say the open stages, so only what is
+ * done has a chip. A phone scrolls one row of them, with an arrow where some are hidden; from 768 they wrap.
  */
 export function EnquiryStageFilter({ value, onChange }: FilterProps) {
   const isWide = useLayoutAt("md");
+  const isDesk = useLayoutAt("lg");
   const stages = useStaffEnquiryPipeline().data?.stages;
   const total = stages ? Object.values(stages).reduce((sum, count) => sum + count, 0) : undefined;
   const chips = (
@@ -45,22 +47,22 @@ export function EnquiryStageFilter({ value, onChange }: FilterProps) {
         label="All"
         count={total}
         selected={value === null}
-        icon={value === null ? "check" : undefined}
         onPress={() => onChange(null)}
         testID="enquiry-stage-all"
       />
       <WaitingChip value={value} onChange={onChange} />
-      {hotelEnquiryStage.options.map((stage) => (
-        <FilterChip
-          key={stage}
-          label={STAGE_LABEL[stage]}
-          count={stages?.[stage]}
-          selected={value === stage}
-          icon={value === stage ? "check" : undefined}
-          onPress={() => onChange(value === stage ? null : stage)}
-          testID={`enquiry-stage-${stage}`}
-        />
-      ))}
+      {hotelEnquiryStage.options
+        .filter((stage) => hasChip(stage, value, isDesk))
+        .map((stage) => (
+          <FilterChip
+            key={stage}
+            label={STAGE_LABEL[stage]}
+            count={stages?.[stage]}
+            selected={value === stage}
+            onPress={() => onChange(value === stage ? null : stage)}
+            testID={`enquiry-stage-${stage}`}
+          />
+        ))}
     </>
   );
   const named = { accessibilityLabel: STAGES_NAME, testID: "enquiry-stage-filter" } as const;

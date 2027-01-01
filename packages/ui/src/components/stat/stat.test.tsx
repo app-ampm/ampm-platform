@@ -26,7 +26,7 @@ describe("Stat", () => {
     expect(screen.getByLabelText("18 days of discovery left")).toBeOnTheScreen();
   });
 
-  it("sets the number in Rozha One, in the accent for countdowns", async () => {
+  it("sets the number in Cormorant Garamond, in the accent for countdowns", async () => {
     await renderWithProviders(
       <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />,
     );
@@ -38,12 +38,12 @@ describe("Stat", () => {
     expect(String(screen.getByText("days to go").props.className)).toContain("text-muted");
   });
 
-  it("sizes the KPI number at 44 and peacock at display size only", async () => {
+  it("sizes the KPI number and brown at display size only", async () => {
     await renderWithProviders(<Stat label="Ready" value="10 / 10" tone="highlight" />);
     const number = String(screen.getByText("10 / 10").props.className);
     expect(number).toContain(statValueSize.md);
     expect(number).not.toContain("text-6xl");
-    expect(number).toContain("text-highlight");
+    expect(number).toContain("text-accent");
   });
 
   it("strengthens the label and caption when told, for a card in colour", async () => {

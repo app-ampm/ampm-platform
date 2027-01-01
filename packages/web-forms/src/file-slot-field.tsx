@@ -20,7 +20,7 @@ export interface FileSlotFieldProps {
   readonly canAdd: boolean;
   readonly capText: string;
   readonly emptyText?: string | undefined;
-  /** A list of photos (pictures in a grid from 768 wide) or of documents (one column). */
+  /** A list of photos (pictures in a grid from 768 wide) or of documents (rows under a rule). */
   readonly look?: "documents" | "photos" | undefined;
   /** Said politely as files are kept, refused or removed. */
   readonly announcement?: string | undefined;
@@ -57,9 +57,9 @@ function SlotFooter(props: FileSlotFieldProps) {
 }
 
 /**
- * An upload field of the website's forms (D-197; Hotel-3-Section): a fieldset
+ * An upload field of the website's forms (D-197): a fieldset
  * named by its legend, what it takes, its files (each a {@link FileItem}: documents in one column, photos
- * in a grid of two from 768 wide and three from 1024), then the chooser, which gives way to a quiet line
+ * in a grid of two from 768 wide), then the chooser, which gives way to a quiet line
  * at the cap. Presentational: the page sends the files chosen, words every state and decides each press;
  * a polite region says what the page announces. Read-only (ReadOnlyFields), it lists the files only.
  *
@@ -85,12 +85,12 @@ export function FileSlotField(props: FileSlotFieldProps) {
           <ul
             aria-label={legend}
             className={cn(
-              "grid min-w-0 grid-cols-1 gap-3",
-              look === "photos" && "md:grid-cols-2 lg:grid-cols-3",
+              "grid min-w-0 grid-cols-1 gap-4",
+              look === "photos" && "gap-y-7 md:grid-cols-2 md:gap-x-6",
             )}
           >
             {items.map((item) => (
-              <FileItem key={item.key} item={item} />
+              <FileItem key={item.key} item={item} look={look} />
             ))}
           </ul>
         ) : null}

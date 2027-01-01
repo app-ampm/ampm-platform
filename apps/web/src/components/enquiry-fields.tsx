@@ -99,11 +99,26 @@ function bindText({ fields, errors, onText }: FieldGroupProps, key: TextKey) {
   return { id: key, value: fields[key], onChange: onText(key), error: errors[key] };
 }
 
-/** Who they are: their name, and a mobile number of any country, which may be left out. */
+/** Who they are: their name, the email AMPM always needs, and a mobile number of any country, which may be left out. */
 export function IdentityFields(props: FieldGroupProps) {
   return (
     <>
-      <TextField {...bindText(props, "name")} label={COPY.name} required autoComplete="name" />
+      <TextField
+        {...bindText(props, "name")}
+        label={COPY.name}
+        required
+        autoComplete="name"
+        className={fullRowStyles}
+      />
+      <TextField
+        {...bindText(props, "email")}
+        label={COPY.email}
+        required
+        help={props.fields.requestedDemo ? COPY.demoEmailHelp : undefined}
+        type="email"
+        autoComplete="email"
+        placeholder={COPY.emailPlaceholder}
+      />
       <PhoneField
         {...bindText(props, "phone")}
         label={COPY.phone}
@@ -132,7 +147,6 @@ export function WeddingFields({ destinations, ...props }: WeddingFieldsProps) {
         from={{ ...bindText(props, "tentativeDateFrom"), label: COPY.dateFrom }}
         to={{ ...bindText(props, "tentativeDateTo"), label: COPY.dateTo }}
         min={indiaDay(new Date())}
-        className={fullRowStyles}
       />
       <TextField
         {...bindText(props, "guestEstimate")}
@@ -146,19 +160,10 @@ export function WeddingFields({ destinations, ...props }: WeddingFieldsProps) {
   );
 }
 
-/** How AMPM answers: their email, which it always needs, the way they would rather be reached, and anything else to say. */
+/** How AMPM answers, the way they would rather be reached, and anything else to say. */
 export function ReplyFields(props: FieldGroupProps) {
   return (
     <>
-      <TextField
-        {...bindText(props, "email")}
-        label={COPY.email}
-        required
-        help={props.fields.requestedDemo ? COPY.demoEmailHelp : undefined}
-        type="email"
-        autoComplete="email"
-        placeholder={COPY.emailPlaceholder}
-      />
       <ChoiceSegments
         name="contactPreference"
         legend={COPY.contact}
@@ -181,10 +186,11 @@ export function ReplyFields(props: FieldGroupProps) {
 /** The demo request and the marketing consent (AC-01.1/AC-01.2). */
 export function ConsentFields({ fields, onCheck }: FieldGroupProps) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-2">
       <CheckboxField
         id="requestedDemo"
         label={COPY.demo}
+        detail={COPY.demoDetail}
         checked={fields.requestedDemo}
         onChange={onCheck("requestedDemo")}
       />
@@ -233,10 +239,12 @@ export interface FormActionsProps {
   readonly refusal?: string | undefined;
   /** Another form's words (access help, D-230); the enquiry's by default. */
   readonly copy?: FormActionsCopy | undefined;
+  /** As wide as the form at a desk too, where it stands in a narrow column. */
+  readonly isWide?: boolean | undefined;
 }
 
 /**
- * The error notice and the gold "Send request" at the foot of the form. Send is described
+ * The error notice and the gold "Send enquiry" at the foot of the form. Send is described
  * by the bot check's status line, which says why it waits.
  */
 export function FormActions({
@@ -245,6 +253,7 @@ export function FormActions({
   failure,
   refusal,
   copy = ENQUIRY_ACTIONS,
+  isWide = false,
 }: FormActionsProps) {
   const isWaiting = !canSend && !isPending;
   const notice = refusal ?? (failure ? copy.failures[failure] : undefined);
@@ -267,11 +276,11 @@ export function FormActions({
         aria-busy={isPending}
         aria-describedby={BOT_CHECK_STATUS_ID}
         className={cn(
-          buttonStyles({ size: "lg", fullWidth: true, disabled: isWaiting }),
-          "min-h-14.5 md:min-h-16",
+          buttonStyles({ variant: "gold", size: "lg", fullWidth: true, disabled: isWaiting }),
+          !isWide && "md:w-auto md:self-start",
         )}
       >
-        <span className={buttonLabelStyles({ size: "lg", disabled: isWaiting })}>
+        <span className={buttonLabelStyles({ variant: "gold", size: "lg", disabled: isWaiting })}>
           {isPending ? copy.submitting : copy.submit}
         </span>
       </button>
@@ -287,8 +296,8 @@ export interface ThankYouProps {
 }
 
 /**
- * PUB-09 — the confirmation shown after an enquiry (Web-Thanks); a demo opens instead (`DemoOutcome`). "Message us now" opens AMPM's
- * WhatsApp, so it shows only once AMPM has given the number.
+ * PUB-09 — the confirmation shown after an enquiry (AsThanks); a demo opens instead (`DemoOutcome`). "Message us now" opens
+ * AMPM's WhatsApp, so it shows only once AMPM has given the number.
  */
 export function ThankYou({ firstName, request, art }: ThankYouProps) {
   const whatsApp = channelHref("whatsapp");
@@ -300,6 +309,7 @@ export function ThankYou({ firstName, request, art }: ThankYouProps) {
       reachVia={COPY.reachVia}
       purpose={COPY.purpose}
       steps={COPY.steps}
+      stepsTitle={COPY.whileYouWait}
       action={{ label: COPY.destinations, href: "/destinations" }}
       chat={whatsApp ? { label: COPY.chat, href: whatsApp } : undefined}
       art={art}

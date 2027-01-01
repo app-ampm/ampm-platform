@@ -36,6 +36,11 @@ describe("the words of a run of show (D-407, D-408)", () => {
       "The couple’s photos is new",
       "Last song is taken off",
     ]);
+    // By a whole day: the clock alone would say "now 18:30, was 18:30".
+    const [doors] = changes;
+    expect(
+      doors?.kind === "moved" && changeLine({ ...doors, was: "2027-02-12T13:00:00.000Z" }),
+    ).toBe("Doors open is on another day");
     expect(overlaps.map(({ first, second }) => [first.id, second.id])).toEqual([
       [DINNER.id, PHOTOS.id],
     ]);
@@ -51,9 +56,9 @@ describe("the words of a run of show (D-407, D-408)", () => {
   });
 
   it("name the crew's version, to whoever writes the sheet and to the crew", () => {
-    expect(crewWords(SHEET, NOW)).toBe("The crew has version 3, sent 5 Feb, 10:12.");
+    expect(crewWords(SHEET, NOW)).toBe("The crew has version 3, sent 5 February, 10:12.");
     expect(crewWords(HALDI_SHEET, NOW)).toBe("Nothing is sent to the crew yet.");
-    expect(yourVersion(SHEET, NOW)).toBe("Version 3, sent 5 Feb, 10:12 by Priya Manager.");
+    expect(yourVersion(SHEET, NOW)).toBe("Version 3, sent 5 February, 10:12 by Priya Manager.");
     expect(yourVersion(HALDI_SHEET, NOW)).toMatch(/^Nothing is sent yet/);
   });
 

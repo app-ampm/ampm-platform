@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 
 import { DestinationsPage } from "@/features/destinations/destinations-page";
-import { fetchPublicDestinations } from "@/features/destinations/public-destinations";
+import {
+  fetchDestinationDetails,
+  fetchPublicDestinations,
+} from "@/features/destinations/public-destinations";
 
 export const metadata: Metadata = {
   title: "Destinations · AMPM",
@@ -14,5 +17,11 @@ export const dynamic = "force-dynamic";
 
 /** PUB-04, the destinations page (W4): every destination the team marks public (D-241). */
 export default async function Page() {
-  return <DestinationsPage destinations={await fetchPublicDestinations()} />;
+  const destinations = await fetchPublicDestinations();
+  return (
+    <DestinationsPage
+      destinations={destinations}
+      details={await fetchDestinationDetails(destinations ?? [])}
+    />
+  );
 }

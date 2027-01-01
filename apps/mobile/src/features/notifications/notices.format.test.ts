@@ -1,14 +1,7 @@
 import { noticeEmailPath, STAFF_NOTICES } from "@ampm/core";
 
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
-import {
-  groupNotices,
-  isUnread,
-  noticeCopy,
-  noticeIcon,
-  noticeTime,
-  unseenTitle,
-} from "./notices.format";
+import { groupNotices, howManyNew, isUnread, noticeCopy, noticeTime } from "./notices.format";
 
 describe("noticeCopy", () => {
   it("opens the enquiry a status change is about", () => {
@@ -103,7 +96,6 @@ describe("noticeCopy", () => {
       title: "AMPM shared a file with you",
       href: `/portal/wedding/files?wedding=${ENQUIRY_ID}`,
     });
-    expect(noticeIcon(templateKey)).toBe("file");
   });
 
   it.each(["requested", "reminder", "recorded", "settled"])(
@@ -187,42 +179,33 @@ describe("isUnread and noticeTime", () => {
     const now = new Date(2026, 11, 16, 12, 0);
     const at = (day: number, month = 11) => new Date(2026, month, day, 7, 5).toISOString();
     expect(noticeTime(at(16), now)).toBe("07:05");
-    expect(noticeTime(at(15), now)).toBe("15 Dec");
-    expect(noticeTime(at(4, 10), now)).toBe("4 Nov");
+    expect(noticeTime(at(15), now)).toBe("15 December");
+    expect(noticeTime(at(4, 10), now)).toBe("4 November");
   });
 });
 
 describe("the inbox's groups", () => {
-  it("puts what was not seen first, each in the order it came", () => {
+  it("puts what came today first, each in the order it came, seen or not", () => {
+    const now = new Date(2026, 11, 16, 12, 0);
+    const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
     const items = [
-      notice({ id: "a", status: "read" }),
-      notice({ id: "b" }),
-      notice({ id: "c", status: "read" }),
-      notice({ id: "d", status: "sent" }),
+      notice({ id: "a", createdAt: at(16, 9), status: "read" }),
+      notice({ id: "b", createdAt: at(16, 8) }),
+      notice({ id: "c", createdAt: at(15, 23) }),
+      notice({ id: "d", createdAt: at(2, 9), status: "read" }),
     ];
-    const { unseen, earlier } = groupNotices(items);
-    expect(unseen.map(({ id }) => id)).toEqual(["b", "d"]);
-    expect(earlier.map(({ id }) => id)).toEqual(["a", "c"]);
-    expect(groupNotices([])).toEqual({ unseen: [], earlier: [] });
+    const { today, earlier } = groupNotices(items, now);
+    expect(today.map(({ id }) => id)).toEqual(["a", "b"]);
+    expect(earlier.map(({ id }) => id)).toEqual(["c", "d"]);
+    expect(groupNotices([], now)).toEqual({ today: [], earlier: [] });
   });
 
-  it("counts them in words", () => {
-    expect([1, 3, 12].map(unseenTitle)).toEqual([
-      "One you haven’t seen",
-      "Three you haven’t seen",
-      "12 you haven’t seen",
+  it("counts the new ones in words", () => {
+    expect([0, 1, 3, 12].map(howManyNew)).toEqual([
+      "You’ve seen them all",
+      "One is new",
+      "Three are new",
+      "12 are new",
     ]);
-  });
-});
-
-describe("noticeIcon", () => {
-  it("shows what a notice is about, and a bell for one it has no picture for", () => {
-    expect(noticeIcon("enquiry.status_changed")).toBe("hotel");
-    expect(noticeIcon("proposal.shared")).toBe("file");
-    expect(noticeIcon("agreement.sent")).toBe("handshake");
-    expect(noticeIcon("visit.confirmed")).toBe("calendar-check");
-    expect(noticeIcon("booking.step_added")).toBe("list-checks");
-    expect(noticeIcon("subscription.expiring")).toBe("wallet");
-    expect(noticeIcon("something.else")).toBe("bell");
   });
 });

@@ -30,7 +30,7 @@ const answers = { ...workspaceRoutes(), "GET /consultancy-admin/proposals": () =
 
 const open = (initialUrl: string) =>
   renderPages(PAGES, { initialUrl, fetchImpl: routedFetch(answers) });
-const back = () => fireEvent.press(screen.getByLabelText("Back to the enquiry"));
+const back = () => fireEvent.press(screen.getByRole("button", { name: /’s request$/ }));
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
 
 describe("ProposalEditorScreen: leaving", () => {

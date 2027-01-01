@@ -6,7 +6,7 @@ import { StateView, type StateViewProps } from "../state-view";
 export interface OfflineStateProps extends Omit<
   StateViewProps,
   // No announce: OfflineState announces itself politely, and a second announcer would speak twice.
-  "icon" | "iconTone" | "scene" | "title" | "action" | "announce"
+  "icon" | "iconTone" | "title" | "action" | "announce"
 > {
   readonly title?: string | undefined;
   readonly retryLabel?: string | undefined;

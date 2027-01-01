@@ -1,6 +1,5 @@
 import {
-  formatDay,
-  formatShortDay,
+  formatNearDay,
   type VendorOptionItem,
   type VendorProposalItem,
   type VendorQuote,
@@ -56,14 +55,14 @@ const draftWords = ({ presentedAt, vendor }: VendorOptionItem): string =>
 
 function standing(version: VendorProposalItem, option: VendorOptionItem, now: Date): string {
   const { status, shared, answer } = version;
-  const on = answer ? ` on ${formatShortDay(answer.at, now)}` : "";
+  const on = answer ? ` on ${formatNearDay(answer.at, now)}` : "";
   const who = answer?.by.name ?? "The family";
   switch (status) {
     case "draft":
       return draftWords(option);
     case "shared":
       return shared
-        ? `The family has had it since ${formatShortDay(shared.at, now)}, and hasn’t answered yet.`
+        ? `The family has had it since ${formatNearDay(shared.at, now)}, and hasn’t answered yet.`
         : "The family hasn’t answered yet.";
     case "revision_requested":
       return `${who} asked for changes${on}.`;
@@ -84,7 +83,7 @@ function standing(version: VendorProposalItem, option: VendorOptionItem, now: Da
  * Where the newest version stands and what comes next; and, while they decide on another, the price they agreed to.
  *
  * @example
- * versionStanding(versions, option, now); // "Rhea Sharma asked for changes on 19 Dec."
+ * versionStanding(versions, option, now); // "Rhea Sharma asked for changes on 19 December."
  */
 export function versionStanding(
   versions: readonly VendorProposalItem[],
@@ -119,6 +118,27 @@ export function costWords(version: VendorProposalItem): string | null {
   return `Our cost ${costText(cost)}${left}`;
 }
 
+/** The same in rows, for the page of one vendor: what it costs, what that leaves, and the quote it is built on. */
+export interface CostFacts {
+  readonly cost: string;
+  readonly margin: string | null;
+  readonly quote: string | null;
+}
+
+/** Null for who may not know what a price costs AMPM: the server leaves it out of what they read. */
+export function costFacts(version: VendorProposalItem | undefined): CostFacts | null {
+  if (!version || !("cost" in version)) return null;
+  const { cost, margin, marginPercent, quote } = version;
+  return {
+    cost: cost ? costText(cost) : "No cost on it yet",
+    margin:
+      margin && marginPercent !== null
+        ? `${costText(margin)}, ${percentText(marginPercent)}`
+        : null,
+    quote: quote ? `Version ${quote.versionNumber}` : null,
+  };
+}
+
 const QUOTE_CHIP: Readonly<Record<VendorQuote["standing"], Words>> = {
   current: { label: "Latest", tone: "success" },
   ended: { label: "No longer good", tone: "warning" },
@@ -128,10 +148,12 @@ const QUOTE_CHIP: Readonly<Record<VendorQuote["standing"], Words>> = {
 /** Whether a quote can still be counted on, as its chip reads. */
 export const quoteChip = ({ standing: at }: Pick<VendorQuote, "standing">): Words => QUOTE_CHIP[at];
 
-/** When a quote came and how long it is good for: "Came 12 Dec, good until 26 Jan 2027". */
+/** When a quote came and how long it is good for: "Came 12 December, good until 26 January". */
 export function quoteDays({ receivedOn, validUntil }: VendorQuote, now: Date): string {
-  const came = `Came ${formatShortDay(receivedOn, now, { day: "written" })}`;
-  return validUntil ? `${came}, good until ${formatDay(validUntil)}` : came;
+  const came = `Came ${formatNearDay(receivedOn, now, { day: "written" })}`;
+  return validUntil
+    ? `${came}, good until ${formatNearDay(validUntil, now, { day: "written" })}`
+    : came;
 }
 
 /** A quote in a choice of them: "₹4,70,000, version 2". */

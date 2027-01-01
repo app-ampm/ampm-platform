@@ -8,7 +8,7 @@ import { ChatComposer, type ChatComposerProps } from "./chat-composer";
 import { MessageBubble } from "./message-bubble";
 import { TypingIndicator } from "./typing-indicator";
 
-function ComposerStory({ look, sendLabel }: Pick<ChatComposerProps, "look" | "sendLabel">) {
+function ComposerStory({ look }: Pick<ChatComposerProps, "look">) {
   const [draft, setDraft] = useState("");
   return (
     <ChatComposer
@@ -17,7 +17,6 @@ function ComposerStory({ look, sendLabel }: Pick<ChatComposerProps, "look" | "se
       onSend={() => setDraft("")}
       maxLength={4000}
       look={look}
-      sendLabel={sendLabel}
     />
   );
 }
@@ -28,7 +27,7 @@ export const stories = defineStories({
     {
       name: "A thread",
       description:
-        "The reader's own at the right in deep peacock; the other side's at the left, one step in from what it stands on.",
+        "The reader's own in the chosen brown, set in from the left; the other side's a panel, set in from the right.",
       render: () => (
         <Stack gap={3}>
           <MessageBubble mine body="Can we move the menu tasting to Saturday?" meta="Read, 11:42" />
@@ -49,11 +48,10 @@ export const stories = defineStories({
       render: () => <ComposerStory />,
     },
     {
-      name: "On a card: who is writing, and the composer in one pill",
-      description:
-        "From a tablet up, a thread sits on a night card beside the other conversations.",
+      name: "Under a few comments: who is writing, and a field with a named Send",
+      description: "From a tablet up, a thread sits on a panel beside the other conversations.",
       render: () => (
-        <Card tone="night">
+        <Card>
           <Stack gap={4}>
             <MessageBubble
               mine={false}
@@ -66,18 +64,6 @@ export const stories = defineStories({
             <ComposerStory look="pill" />
           </Stack>
         </Card>
-      ),
-    },
-    {
-      name: "The team's answer: a paper card at a desk, a paper footer on a phone",
-      description: "The desk's card holds the tools beside a named Send.",
-      render: () => (
-        <Stack gap={4}>
-          <ComposerStory look="desk" sendLabel="Send to Rohit" />
-          <Card tone="paper">
-            <ComposerStory look="paper" />
-          </Card>
-        </Stack>
       ),
     },
   ],

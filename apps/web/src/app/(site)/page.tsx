@@ -4,9 +4,9 @@ import { fetchPublicDestinations } from "@/features/destinations/public-destinat
 import { HomePage } from "@/features/home/home-page";
 
 export const metadata: Metadata = {
-  title: "AMPM · Weddings, planned end to end",
+  title: "AMPM Management · The wedding intelligence company",
   description:
-    "Find the right hotel with rates we've checked ourselves, hand over the details, and let one team run every function, from the first enquiry to the last departure.",
+    "Wedding architecture, hotel consultancy and destination management: strategy, property intelligence, hospitality and execution together.",
 };
 
 // Matches the layout's per-request rendering so the strict-nonce CSP reaches Next's scripts (D-046).

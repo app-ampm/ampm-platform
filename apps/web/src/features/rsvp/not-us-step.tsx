@@ -1,15 +1,13 @@
 import { useNotOurHousehold } from "@ampm/api-client";
 import { RSVP_FIND_ACTION } from "@ampm/core";
 
-import { FormButton } from "@/components/form/form-button";
-
 import type { OpenInvitation } from "./flow";
 import { useRsvpCopy } from "./rsvp-copy";
 import { NoticeCard } from "./rsvp-notice";
 import { useRsvpSite } from "./rsvp-provider";
-import { RSVP_ROUTES } from "./rsvp-routes";
 import type { KeptSession } from "./rsvp-session";
 import { RsvpShell } from "./rsvp-shell";
+import { StepButtons } from "./step-buttons";
 import { useWhoForm } from "./use-who-form";
 import { WhoFields } from "./who-fields";
 import { WhoButton, WhoCheck } from "./who-parts";
@@ -43,24 +41,18 @@ export function NotUsStep({ invitation, session, onHeld, onBack }: NotUsStepProp
   return (
     <RsvpShell
       step="household"
-      backTo={RSVP_ROUTES.welcome}
       headingId="rsvp-not-us"
       title={copy.who.title}
       lead={copy.who.notUsLead}
       wedding={invitation.wedding}
       form={form}
       foot={
-        <div className="flex flex-col items-center gap-2.5 lg:max-w-lg">
+        <StepButtons onBack={onBack}>
           <WhoButton {...{ botCheck, refused }} {...send} />
-          <span className="flex self-center">
-            <FormButton variant="link" onClick={onBack}>
-              {copy.steps.back}
-            </FormButton>
-          </span>
-        </div>
+        </StepButtons>
       }
     >
-      <div className="flex flex-col gap-4 lg:max-w-lg">
+      <div className="flex max-w-lg flex-col gap-5">
         {refused.notice ? <NoticeCard notice={refused.notice} /> : null}
         <WhoFields errors={refused.errors} />
         <WhoCheck botCheck={botCheck} />

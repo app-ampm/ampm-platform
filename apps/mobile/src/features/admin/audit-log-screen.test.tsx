@@ -29,6 +29,12 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
+/** Picks one kind of deed, from the pill under the title. */
+async function show(name: string): Promise<void> {
+  await fireEvent.press(screen.getByTestId("audit-action"));
+  await fireEvent.press(await screen.findByRole("radio", { name }));
+}
+
 /** What the fixture's event reads as in the table. */
 const DEED = "Changed a colleague’s account";
 
@@ -86,11 +92,13 @@ describe("AuditLogScreen", () => {
     await renderLog(eventsFetch());
     await fireEvent.press(await screen.findByLabelText(/^Someone signed in: changed a colleague/));
     const sheet = within(await screen.findByTestId("audit-event-detail-content"));
-    expect(sheet.getByText("5 Nov 2026, 18:00")).toBeOnTheScreen();
+    expect(sheet.getByText("5 November 2026, 18:00")).toBeOnTheScreen();
     expect(sheet.getByText("staff_user")).toBeOnTheScreen();
     expect(sheet.getByText("203.0.113.4")).toBeOnTheScreen();
-    expect(sheet.getByText("Before")).toBeOnTheScreen();
-    expect(sheet.getByText("After")).toBeOnTheScreen();
+    expect(sheet.getByText("Status: invited")).toBeOnTheScreen();
+    expect(sheet.getByText("Status: active")).toBeOnTheScreen();
+    expect(sheet.getByText("The record before")).toBeOnTheScreen();
+    expect(sheet.getByText("The record after")).toBeOnTheScreen();
   });
 
   it("says when there are no events yet", async () => {
@@ -140,12 +148,12 @@ describe("AuditLogScreen", () => {
     };
     await renderLog(fetchImpl);
     expect(await screen.findByText(DEED)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Removed" }));
+    await show("Removed");
     await waitFor(() => {
       expect(urls.some((url) => url.includes("action=delete"))).toBe(true);
     });
-    expect(screen.getByTestId("audit-action-option-delete")).toBeSelected();
-    await fireEvent.press(screen.getByRole("button", { name: "Signing in" }));
+    expect(within(screen.getByTestId("audit-action")).getByText("Removed")).toBeOnTheScreen();
+    await show("Signing in");
     await waitFor(() => {
       expect(urls.some((url) => url.includes("entityType=session"))).toBe(true);
     });
@@ -165,7 +173,8 @@ describe("AuditLogScreen", () => {
     };
     await renderLog(exportFetch);
     expect(await screen.findByText(DEED)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("audit-action-option-delete"));
+    await show("Removed");
+    await waitFor(() => expect(urls.some((url) => url.includes("action=delete"))).toBe(true));
     await fireEvent.press(screen.getByTestId("audit-export"));
     expect(await screen.findByText("Downloaded 1 row")).toBeOnTheScreen();
     expect(jest.mocked(downloadCsv)).toHaveBeenCalledWith(

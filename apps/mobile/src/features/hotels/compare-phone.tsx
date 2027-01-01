@@ -1,119 +1,180 @@
 import { View } from "react-native";
 
-import { countWord } from "@ampm/core";
-import { Card, Row, Stack, Text, cn } from "@ampm/ui";
+import type { HotelCompareItem } from "@ampm/core";
+import { Button, Card, cn, Text } from "@ampm/ui";
 
-import { CompareAction } from "./compare-action";
-import type { ComparePageProps } from "./compare-screen";
-import { cellSpoken, type CompareCell, type CompareLine } from "./hotel-compare.format";
-import { HotelArch } from "./hotel-photo";
+import {
+  CompareFoot,
+  CompareKey,
+  CompareValue,
+  picturedHotel,
+  type ComparePageProps,
+} from "./compare-parts";
+import {
+  compareWords,
+  ratesDay,
+  type CompareGroup,
+  type CompareLine,
+} from "./hotel-compare.format";
+import { HotelPhoto } from "./hotel-photo";
 
-/** The arches' size by how many stand side by side, so each leaves its neighbours room on a phone. */
-const ARCH_WIDTH: Readonly<Record<number, number>> = { 2: 132, 3: 96, 4: 72 };
+type Hotels = readonly HotelCompareItem[];
 
-function ArchRow({ items, covers }: Pick<ComparePageProps, "items" | "covers">) {
-  const width = ARCH_WIDTH[items.length] ?? 72;
+function PhotoRow({ items, saved }: Pick<ComparePageProps, "items" | "saved">) {
   return (
-    <Row gap={2} align="start">
+    <View className="flex-row gap-2.5">
       {items.map((item) => (
-        <Stack key={item.id} gap={1.5} align="center" className="flex-1">
-          <HotelArch
-            hotel={{ ...item, coverUrl: item.coverUrl ?? covers.get(item.id) ?? null }}
-            width={width}
-            height={Math.round(width * 1.08)}
-            edge="gold"
-          />
-          <Text weight="bold" className="text-center text-sm">
+        <View key={item.id} className="min-w-0 flex-1 gap-2">
+          <HotelPhoto hotel={picturedHotel(item, saved)} className="h-24 w-full rounded" isSmall />
+          <Text
+            variant="heading"
+            accessibilityRole="none"
+            className={cn("font-display-semibold", items.length > 2 ? "text-lg" : "text-xl")}
+          >
             {item.name}
           </Text>
-        </Stack>
+        </View>
       ))}
-    </Row>
-  );
-}
-
-function PhoneCell({
-  hotelName,
-  label,
-  cell,
-}: {
-  readonly hotelName: string;
-  readonly label: string;
-  readonly cell: CompareCell;
-}) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={cellSpoken(hotelName, label, cell)}
-      className={cn(
-        "min-h-9 flex-1 items-center justify-center rounded-full px-1",
-        // The card is paper already. Named here too, or NativeWind makes the cell again once it is best.
-        cell.isBest ? "on-peacock bg-surface" : "on-paper",
-      )}
-    >
-      <Text weight="extrabold" className="text-center text-md tabular-nums">
-        {cell.text}
-      </Text>
     </View>
   );
 }
 
-function PhoneLine({
-  line,
-  names,
-  isFirst,
-}: {
-  readonly line: CompareLine;
-  readonly names: ReadonlyMap<string, string>;
-  readonly isFirst: boolean;
-}) {
+/** What tells each hotel apart, in a sentence or two, for a phone whose table is a long way down. */
+function InShort({ items, groups, guests }: ComparePageProps) {
+  const now = new Date();
+  const said = items
+    .map((item) => ({ item, words: compareWords(item, groups, guests, now) }))
+    .filter(({ words }) => words !== "");
+  if (said.length === 0) return null;
   return (
-    <Stack gap={0} className={cn("py-2", !isFirst && "border-t border-subtle")}>
+    <Card tone="ivory" padding="none" className="px-5 pb-2 pt-5" testID="compare-in-short">
+      <Text variant="heading" className="pb-1.5 font-display-semibold">
+        In short
+      </Text>
+      {said.map(({ item, words }, index) => (
+        <Text key={item.id} className={cn("py-3 text-sm", index > 0 && "border-t border-subtle")}>
+          <Text weight="bold" className="text-sm">{`${item.name}. `}</Text>
+          {words}
+        </Text>
+      ))}
+    </Card>
+  );
+}
+
+function PhoneLine({ line, items }: { readonly line: CompareLine; readonly items: Hotels }) {
+  return (
+    <View className="gap-1.5 border-t border-subtle pb-3.5 pt-3">
       {/* Each cell speaks its own line and hotel, so the heading over them is only for the eye. */}
-      <Text variant="bodySmall" weight="semibold" tone="muted" className="text-center" aria-hidden>
+      <Text variant="caption" tone="muted" aria-hidden>
         {line.label}
       </Text>
-      <Row gap={1} align="stretch">
-        {line.cells.map((cell) => (
-          <PhoneCell
+      <View className="flex-row gap-2.5">
+        {line.cells.map((cell, index) => (
+          <CompareValue
             key={cell.hotelId}
-            hotelName={names.get(cell.hotelId) ?? ""}
+            hotelName={items[index]?.name ?? ""}
             label={line.label}
             cell={cell}
+            look="short"
           />
         ))}
-      </Row>
-    </Stack>
+      </View>
+    </View>
+  );
+}
+
+/** When each hotel's rates were checked, over what it costs. */
+function RatesDays({ items }: { readonly items: Hotels }) {
+  const now = new Date();
+  return (
+    <View className="flex-row gap-2.5 pb-2 pt-1">
+      {items.map((item) => {
+        const day = ratesDay(item, now);
+        return (
+          <Text
+            key={item.id}
+            variant="caption"
+            weight="semibold"
+            tone={day.isOld ? "accent" : "primary"}
+            accessibilityLabel={`${item.name}: ${day.label}`}
+            className="min-w-0 flex-1"
+          >
+            {day.short}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
+function PhoneGroup({ group, items }: { readonly group: CompareGroup; readonly items: Hotels }) {
+  return (
+    <View testID={`compare-${group.key}`}>
+      <Text variant="heading" className="pb-2 text-4xl">
+        {group.title}
+      </Text>
+      {group.key === "costs" ? <RatesDays items={items} /> : null}
+      {group.lines.map((line) => (
+        <PhoneLine key={line.key} line={line} items={items} />
+      ))}
+    </View>
+  );
+}
+
+/** What the family wrote about each, one under another. */
+function PhoneNotes({ items, saved, onEditNote }: ComparePageProps) {
+  return (
+    <View>
+      <Text variant="heading" className="pb-2 text-4xl">
+        Your notes
+      </Text>
+      <View className="border-b border-subtle">
+        {items.map((item) => {
+          const entry = saved.get(item.id);
+          const words = entry?.note ? "Edit" : "Add";
+          return (
+            <View key={item.id} className="flex-row items-center gap-4 border-t border-subtle py-2">
+              <View className="min-w-0 flex-1">
+                <Text weight="semibold" tone="primary" className="text-md">
+                  {item.name}
+                </Text>
+                <Text variant="bodySmall">{entry?.note ?? "Nothing noted yet."}</Text>
+              </View>
+              {entry ? (
+                <Button
+                  variant="link"
+                  accessibilityLabel={`${words}, your note on ${item.name}`}
+                  onPress={() => onEditNote(entry.id)}
+                >
+                  {words}
+                </Button>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
 /**
- * Two to four hotels side by side on a phone (App-Compare): their arches, one paper card with a line for
- * each thing worth weighing and the best of them on deep peacock, and the next step for each.
+ * Two to four hotels side by side on a phone (AmCompare): their pictures, what tells them apart in short, then a line for
+ * each thing worth weighing with the best of them ticked, and the family's own notes. What to do next is in the page's foot.
  */
-export function ComparePhone({ items, covers, lines, enquiries, canAsk }: ComparePageProps) {
-  const names = new Map(items.map((item) => [item.id, item.name]));
+export function ComparePhone(page: ComparePageProps) {
+  const { items, saved, groups, differences } = page;
   return (
-    <Stack gap={3.5} testID="compare-phone">
-      <ArchRow items={items} covers={covers} />
-      <Card tone="paper" padding="none" className="px-2.5 pb-2.5 pt-1.5" testID="compare-card">
-        {lines.map((line, index) => (
-          <PhoneLine key={line.key} line={line} names={names} isFirst={index === 0} />
-        ))}
-      </Card>
-      {canAsk ? (
-        <Row gap={2}>
-          {items.map((item) => (
-            <CompareAction key={item.id} item={item} enquiry={enquiries.get(item.id)} short />
-          ))}
-        </Row>
-      ) : null}
-      <Row gap={2} align="center" justify="center">
-        <View className="h-3.5 w-5.5 rounded-full border border-highlight bg-highlight-deep" />
-        <Text variant="caption" tone="muted">
-          {`Best of the ${countWord(items.length)} on that line`}
-        </Text>
-      </Row>
-    </Stack>
+    <View className="gap-7" testID="compare-phone">
+      <View className="gap-5" testID="compare-card">
+        <PhotoRow items={items} saved={saved} />
+        <InShort {...page} />
+        <CompareKey {...differences} />
+      </View>
+      {groups.map((group) => (
+        <PhoneGroup key={group.key} group={group} items={items} />
+      ))}
+      <PhoneNotes {...page} />
+      <CompareFoot look="short" />
+    </View>
   );
 }

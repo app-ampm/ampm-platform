@@ -45,8 +45,8 @@ describe("chat.format", () => {
     const mine = message({ mine: true, senderType: "client", senderName: "Ananya Mehra" });
     const read = { ...mine, readAt: new Date().toISOString() };
     expect(messageMeta(message({}))).toBe("Ritu, 11:47");
-    expect(messageMeta(mine)).toBe("Sent, 11:47");
-    expect(messageMeta(read)).toBe("Read, 11:47");
+    expect(messageMeta(mine)).toBe("You, 11:47, sent");
+    expect(messageMeta(read)).toBe("You, 11:47, read");
     expect(messageMeta(message({ senderType: "system", senderName: null }))).toBe("AMPM, 11:47");
     expect(spokenSender(message({ mine: true }))).toBe("You said");
     expect(spokenSender(message({}))).toBe("Ritu said");

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { useAddBudgetProposal, useBudgetCategories } from "@ampm/api-client";
-import { clientAmount, formatShortDay, type BudgetProposal } from "@ampm/core";
+import { clientAmount, formatNearDay, type BudgetProposal } from "@ampm/core";
 import { Button, MoneyText, Row, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -20,9 +20,9 @@ export interface FromProposalSheetProps {
   readonly onClose: () => void;
 }
 
-/** "Version 3, accepted 9 Nov". */
+/** "Version 3, accepted 9 November". */
 function acceptedLine({ versionNumber, acceptedAt }: BudgetProposal): string {
-  const when = acceptedAt ? `, accepted ${formatShortDay(acceptedAt, new Date())}` : "";
+  const when = acceptedAt ? `, accepted ${formatNearDay(acceptedAt, new Date())}` : "";
   return `Version ${versionNumber}${when}`;
 }
 
@@ -64,7 +64,7 @@ function ProposalRow({ proposal, isReady, isSending, onPut }: ProposalRowProps) 
         <MoneyText amount={clientAmount(amount.minor)} variant="body" weight="bold" />
       </Row>
       <Button
-        variant="highlight"
+        variant="secondary"
         fullWidth
         disabled={!isReady}
         loading={isSending}

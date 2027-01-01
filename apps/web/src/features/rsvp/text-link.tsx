@@ -17,7 +17,7 @@ export function TextLink({ before, words, href }: TextLinkProps) {
   return (
     <p
       className={cn(
-        textStyles({ variant: "bodySmall", tone: "muted" }),
+        textStyles({ variant: "bodySmall", tone: "body" }),
         "flex flex-wrap items-center gap-x-1.5",
       )}
     >

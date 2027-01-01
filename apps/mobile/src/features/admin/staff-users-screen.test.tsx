@@ -78,37 +78,36 @@ describe("StaffUsersScreen", () => {
     expect(screen.getByRole("header", { name: "People" })).toBeOnTheScreen();
   });
 
-  it("lists each person with their roles and when they were last here, and counts them", async () => {
+  it("lists each person with their roles, their code and when they were last here, and counts who can sign in", async () => {
     await renderList(usersFetch(directory()));
     expect(await screen.findByText("Eva Menon")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "2 people" })).toBeOnTheScreen();
-    const sa = within(screen.getByTestId(`staff-user-row-${STAFF_USER_ID}`));
+    expect(screen.getByText("One person can sign in")).toBeOnTheScreen();
+    const sa = within(screen.getByLabelText(/^Eva Menon: /));
     expect(sa.getByText("Super Admin")).toBeOnTheScreen();
-    expect(sa.getByText("Last here: 2 Nov, 14:00")).toBeOnTheScreen();
-    // Nothing about this account needs a look, so its row carries no chip.
-    expect(sa.queryByText(/Code|Active/)).toBeNull();
-    const sales = within(screen.getByTestId(`staff-user-row-${SECOND_STAFF_USER_ID}`));
+    expect(sa.getByText("2 Nov, 14:00")).toBeOnTheScreen();
+    expect(sa.getByText("On")).toBeOnTheScreen();
+    const sales = within(screen.getByLabelText(/^Imran Qureshi: /));
     expect(sales.getByText(/Sales \/ Relationship Manager/)).toBeOnTheScreen();
     expect(sales.getByText("Turned off")).toBeOnTheScreen();
-    expect(sales.getByText("Last here: Never")).toBeOnTheScreen();
+    expect(sales.getByText("Never")).toBeOnTheScreen();
   });
 
   it("marks someone who still has to set up their code", async () => {
     await renderList(usersFetch([staffUserFixture({ mfaEnabled: false })]));
-    expect(await screen.findByText("Code: Not set up")).toBeOnTheScreen();
+    expect(await screen.findByText("Not set up")).toBeOnTheScreen();
   });
 
   it("gives a colleague's email where the server says nothing of when they were here", async () => {
     const { mfaEnabled: _code, lastLoginAt: _last, ...colleague } = staffUserFixture();
     await renderList(usersFetch([colleague]));
     expect(await screen.findByText("eva@example.com")).toBeOnTheScreen();
-    expect(screen.queryByText(/Last here|Code/)).toBeNull();
+    expect(screen.queryByText(/Last here|code/)).toBeNull();
   });
 
   it("does not count people while more of them wait, and says how many these are", async () => {
     await renderList(usersFetch(directory(), SECOND_STAFF_USER_ID));
     expect(await screen.findByText("These are the newest 2 people.")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "People" })).toBeOnTheScreen();
+    expect(screen.queryByText(/can sign in/)).toBeNull();
   });
 
   it("narrows the list to the words typed, and says when nobody has them", async () => {
@@ -123,13 +122,13 @@ describe("StaffUsersScreen", () => {
 
   it("goes back to the list of settings", async () => {
     await renderList(usersFetch(directory()));
-    await fireEvent.press(await screen.findByRole("button", { name: "All settings" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Settings" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/admin");
   });
 
   it("opens a staff user's record from their row", async () => {
     await renderList(usersFetch(directory()));
-    await fireEvent.press(await screen.findByTestId(`staff-user-row-${SECOND_STAFF_USER_ID}`));
+    await fireEvent.press(await screen.findByLabelText(/^Imran Qureshi: /));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/admin/users/[userId]",
       params: { userId: SECOND_STAFF_USER_ID },
@@ -195,12 +194,7 @@ describe("StaffUsersScreen inviting", () => {
         "/me": () => ok(meFixture()),
       }),
     );
-    expect(
-      await screen.findByText(
-        "The invite to noor@example.con didn’t arrive. Check the address, then send it again.",
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Invite didn’t arrive")).toBeOnTheScreen();
+    expect(await screen.findByText("Invite didn’t arrive")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`invited-resend-${STAFF_USER_ID}`));
     expect(await screen.findByText("Invite sent to noor@example.con")).toBeOnTheScreen();
   });
@@ -245,8 +239,8 @@ describe("StaffUsersScreen for a colleague who can't change people", () => {
     );
     expect(await screen.findByText("Imran Qureshi")).toBeOnTheScreen();
     expect(screen.queryByTestId("invite-staff-open")).toBeNull();
-    expect(screen.queryByTestId("staff-invites")).toBeNull();
-    expect(screen.queryByText("When someone leaves")).toBeNull();
+    expect(screen.queryByText("Send again")).toBeNull();
+    expect(screen.queryByTestId("someone-leaving")).toBeNull();
   });
 });
 
@@ -269,26 +263,26 @@ describe("StaffUsersScreen waiting for people", () => {
         "/me": () => ok(meFixture()),
       }),
     );
-    const panel = within(await screen.findByTestId("staff-invites"));
-    expect(panel.getByText("Waiting for one person")).toBeOnTheScreen();
-    expect(panel.getByText("Invited 1 Oct, hasn’t signed in yet")).toBeOnTheScreen();
-    await fireEvent.press(panel.getByTestId(`invited-resend-${INVITED_ID}`));
+    expect(await screen.findByText("Invited 1 Oct")).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Send again: the invite to Noor Khan" }),
+    );
     expect(await screen.findByText("Invite sent to noor@example.com")).toBeOnTheScreen();
   });
 
   it("opens their page to change what they will be able to open", async () => {
     await renderList(usersFetch([invited]));
-    await fireEvent.press(await screen.findByTestId(`invited-role-${INVITED_ID}`));
+    await fireEvent.press(await screen.findByLabelText(/^Noor Khan: /));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/admin/users/[userId]",
       params: { userId: INVITED_ID },
     });
   });
 
-  it("shows no such card once everyone has signed in", async () => {
+  it("has nothing to send again once everyone has signed in", async () => {
     await renderList(usersFetch(directory()));
     await screen.findByText("Eva Menon");
-    expect(screen.queryByTestId("staff-invites")).toBeNull();
-    expect(screen.getByText("When someone leaves")).toBeOnTheScreen();
+    expect(screen.queryByText("Send again")).toBeNull();
+    expect(screen.getByTestId("someone-leaving")).toBeOnTheScreen();
   });
 });

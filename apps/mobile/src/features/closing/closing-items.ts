@@ -1,12 +1,13 @@
-import { CLOSING_TITLES, formatDay, indiaDay, type ClosingItem, type ClosingKey } from "@ampm/core";
+import { CLOSING_TITLES, NEVER_LEFT_OUT, type ClosingItem, type ClosingKey } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 import { departuresHref } from "@/features/departures/departures.format";
 import { lostPropertyHref } from "@/features/lost-property/lost-property.format";
+import { dayWords } from "@/features/requests/requests.format";
 import { weddingPaymentsHref, weddingVendorsHref } from "@/features/weddings/weddings.format";
 
-/* What each item of a wedding's closing list says (Admin-Closing, TW-45, D-427). Pure words, no fetching. */
+/* What each item of a wedding's closing list says (AClosing, TW-45, D-427). Pure words, no fetching. */
 
 /** Who usually settles it. */
 const WHOSE: Readonly<Record<ClosingKey, string>> = {
@@ -27,41 +28,45 @@ const TO_TICK: Readonly<Partial<Record<ClosingKey, string>>> = {
 };
 
 /** The page an item is settled on; none for the account, which is on this one, or for what no page knows. */
-const PLACES: Readonly<
-  Partial<Record<ClosingKey, { readonly label: string; hrefOf(projectId: string): Href }>>
-> = {
-  departures: { label: "See who is here", hrefOf: departuresHref },
-  lost_and_found: { label: "See what was found", hrefOf: lostPropertyHref },
-  vendors_finished: { label: "Open the vendors", hrefOf: weddingVendorsHref },
-  vendors_paid: { label: "Open the payments", hrefOf: weddingPaymentsHref },
-  last_invoice: { label: "Open the payments", hrefOf: weddingPaymentsHref },
+const PLACES: Readonly<Partial<Record<ClosingKey, (projectId: string) => Href>>> = {
+  departures: departuresHref,
+  lost_and_found: lostPropertyHref,
+  vendors_finished: weddingVendorsHref,
+  vendors_paid: weddingPaymentsHref,
+  last_invoice: weddingPaymentsHref,
 };
 
 export const placeOf = (key: ClosingKey) => PLACES[key];
 export const closingTitle = (key: ClosingKey): string => CLOSING_TITLES[key];
-export const whoseItem = (key: ClosingKey): string => WHOSE[key];
 
 /** Whether its box is ticked: a tick whose records changed since is not one any more. */
 export const isTicked = ({ isTicked: isSet, open }: ClosingItem): boolean => isSet && open === null;
+
+/** Whether the reader may ask to close without it: it is theirs, it is open, and nobody has asked or said yes. */
+export function canAskFor(item: ClosingItem, canSettle: boolean): boolean {
+  const standing = item.exception?.status;
+  const isAnswered = standing === "asked" || standing === "allowed";
+  return canSettle && item.key !== NEVER_LEFT_OUT && !isTicked(item) && !isAnswered;
+}
 
 /**
  * Under an item's name: what of it is still open, or who ticked it and when.
  *
  * @example
- * itemLine(item); // "Meera and Rohan Kapoor haven’t left yet"
+ * itemLine(item, now); // "Meera and Rohan Kapoor haven’t left yet"
  */
-export function itemLine({ key, isTicked: isSet, tickedBy, tickedAt, open }: ClosingItem): string {
+export function itemLine(item: ClosingItem, now: Date): string {
+  const { key, isTicked: isSet, tickedBy, tickedAt, open } = item;
   if (open !== null) return isSet ? `${open}. It was ticked before that.` : open;
-  if (!isSet) return TO_TICK[key] ?? "Nothing of it is open. Somebody can tick it.";
-  const day = tickedAt ? ` on ${formatDay(indiaDay(new Date(tickedAt)))}` : "";
-  return `Ticked by ${tickedBy ?? "the team"}${day}`;
+  if (!isSet) return TO_TICK[key] ?? `Nothing is open. ${WHOSE[key]} can tick it.`;
+  return [tickedBy ?? "The team", tickedAt && dayWords(tickedAt, now)].filter(Boolean).join(", ");
 }
 
 /** Whether an item waits for the Super Admins, or stays open with their leave; null for every other. */
-export function itemChip({
+export function itemMark({
   exception,
 }: Pick<ClosingItem, "exception">): { readonly label: string; readonly tone: StatusTone } | null {
-  if (exception?.status === "asked") return { label: "Waits for an answer", tone: "warning" };
+  if (exception?.status === "asked") return { label: "Waits for an answer", tone: "danger" };
   return exception?.status === "allowed" ? { label: "Stays open", tone: "info" } : null;
 }
 

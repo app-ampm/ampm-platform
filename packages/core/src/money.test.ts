@@ -35,6 +35,11 @@ describe("money", () => {
     expect(formatLongAmount(clientAmount(50_00_000_00))).toBe("₹50 lakh");
     expect(formatLongAmount(clientAmount(62_50_000_00))).toBe("₹62.5 lakh");
     expect(formatLongAmount(clientAmount(95_000_00))).toBe("₹95,000");
+    const [low, high] = [clientAmount(65_00_000_00), clientAmount(80_00_000_00)];
+    expect(formatLongAmount(low, high)).toBe("₹65–80 lakh");
+    expect(formatLongAmount(low, clientAmount(1_20_00_000_00))).toBe("₹65 lakh–1.2 crore");
+    expect(formatLongAmount(low, low)).toBe("₹65 lakh");
+    expect(formatLongAmount(low, null)).toBe("₹65 lakh");
   });
 
   it("refuses fractional minor units", () => {

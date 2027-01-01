@@ -6,7 +6,7 @@ import { Button, DateInput, Stack } from "@ampm/ui";
 
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import { shortDay } from "./tracker.format";
+import { nearDay } from "./tracker.format";
 
 export interface AnswerDayProps {
   readonly approval: StaffApproval;
@@ -40,7 +40,7 @@ function useMoveDay({ approval, onMoved }: AnswerDayProps) {
     const wrong = dayFault(day, now);
     setFault(wrong);
     if (wrong) return;
-    const said = { title: `They have until ${shortDay(day, now)}`, tone: "success" } as const;
+    const said = { title: `They have until ${nearDay(day, now)}`, tone: "success" } as const;
     const show = (error: Error): boolean => {
       const refusal = refusalOf(error);
       setFault(refusal);
@@ -80,7 +80,7 @@ export function AnswerDay(props: AnswerDayProps) {
         testID="answer-by"
       />
       <Button
-        variant="highlight"
+        variant="secondary"
         fullWidth
         disabled={day === props.approval.answerBy}
         loading={isPending}

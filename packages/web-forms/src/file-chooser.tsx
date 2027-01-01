@@ -18,7 +18,10 @@ export interface FileChooserProps {
   readonly describedBy?: string | undefined;
   /** A file is missing or was refused: the keyboard goes here after a send (`useFocusFirstError`). */
   readonly isInvalid?: boolean | undefined;
-  readonly look?: "secondary" | "ghost" | undefined;
+  /** secondary (default) or ghost, or link: quiet underlined words beside a file. */
+  readonly look?: "secondary" | "ghost" | "link" | undefined;
+  /** As wide as the box it stands in, and 48 tall (ARsvpId); as wide as its words and 44 without. */
+  readonly isWide?: boolean | undefined;
   /** An outline before the words ("image" for photos, "upload" for documents). */
   readonly icon?: SiteIconName | undefined;
   /** The files chosen, in the order the browser gave them; nothing when the picker was cancelled. */
@@ -58,7 +61,7 @@ function HiddenInput({
 }
 
 /**
- * A pill button that opens the browser's file picker (Hotel-3-Section): the kit's secondary or ghost button
+ * A pill button that opens the browser's file picker (AHotelForm's files): the kit's secondary, ghost or link button
  * at the 44px size, with the file input itself hidden, so the button looks and is reached like every other.
  *
  *   <FileChooser text="Choose files" accept=".pdf,.pptx" multiple onChoose={(files) => send(files)} />
@@ -72,11 +75,13 @@ export function FileChooser({
   describedBy,
   isInvalid = false,
   look = "secondary",
+  isWide = false,
   icon,
   onChoose,
 }: FileChooserProps) {
   const input = useRef<HTMLInputElement>(null);
-  const words = buttonLabelStyles({ variant: look, size: "sm" });
+  const size = isWide ? "md" : "sm";
+  const words = buttonLabelStyles({ variant: look, size });
   return (
     <>
       <button
@@ -86,7 +91,7 @@ export function FileChooser({
         aria-describedby={describedBy}
         aria-invalid={isInvalid || undefined}
         onClick={() => input.current?.click()}
-        className={cn(buttonStyles({ variant: look, size: "sm" }), "self-start")}
+        className={buttonStyles({ variant: look, size, fullWidth: isWide })}
       >
         {icon ? <SiteIcon name={icon} className={cn(words, "size-4")} /> : null}
         <span className={words}>{text}</span>

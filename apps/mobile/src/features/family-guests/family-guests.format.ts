@@ -1,12 +1,15 @@
-import type {
-  ClientGuestFunction,
-  ClientGuestNumbers,
-  ClientHousehold,
-  ClientHouseholdReply,
+import {
+  listInWords,
+  type ClientGuestFunction,
+  type ClientGuestNumbers,
+  type ClientHousehold,
+  type ClientHouseholdDetail,
+  type ClientHouseholdReply,
 } from "@ampm/core";
-import type { IconName, SharePart, StatusTone } from "@ampm/ui";
 
-import { peopleWords, SIDE_WORDS } from "@/features/guests/guests.format";
+import { householdsWords, peopleWords, SIDE_WORDS } from "@/features/guests/guests.format";
+
+import type { StatusMarkProps } from "@/components/status-mark";
 
 /* The words of a wedding's guests as its own family reads them (CP-31 to CP-33, D-377). No fetching. */
 
@@ -25,7 +28,7 @@ export function guestsHeadline(people: People | undefined): string {
   return people.coming === 1 ? "1 is coming" : `${people.coming} are coming`;
 }
 
-/** Under the bar: "342 people are invited. We’re still waiting to hear from 74." */
+/** Under the title: "342 people are invited. We’re still waiting to hear from 74." */
 export function invitedLine({ invited, waiting }: People): string {
   const asked = invited === 1 ? "1 person is invited" : `${invited} people are invited`;
   return waiting === 0
@@ -33,38 +36,70 @@ export function invitedLine({ invited, waiting }: People): string {
     : `${asked}. We’re still waiting to hear from ${waiting}.`;
 }
 
-/** Everybody who is invited, by what they said. */
-export const replyParts = ({ coming, notComing, waiting }: People): readonly SharePart[] => [
-  {
-    key: "yes",
-    value: coming,
-    tone: "highlight",
-    label: `${coming} yes`,
-    spoken: `${peopleWords(coming)} coming`,
-  },
-  {
-    key: "no",
-    value: notComing,
-    tone: "quiet",
-    label: `${notComing} no`,
-    spoken: `${peopleWords(notComing)} not coming`,
-  },
-  {
-    key: "waiting",
-    value: waiting,
-    tone: "brand",
-    label: `${waiting} to reply`,
-    spoken: `${peopleWords(waiting)} still to reply`,
-  },
-];
-
-type Food = Pick<ClientGuestFunction, "veg" | "nonVeg">;
-
-/** "102 veg, 66 non-veg", or the veg alone where there is little room; null while nobody has said what they eat. */
-export function foodWords({ veg, nonVeg }: Food, isShort: boolean): string | null {
-  if (veg + nonVeg === 0) return null;
-  return isShort ? `${veg} veg` : `${veg} veg, ${nonVeg} non-veg`;
+/** One answer, among everybody who is invited. */
+export interface ReplyPart {
+  readonly key: "yes" | "no" | "waiting";
+  readonly count: number;
+  /** After the figure: "not coming". */
+  readonly words: string;
+  readonly spoken: string;
 }
+
+/** Everybody who is invited, by what they said; an answer nobody gave is left out. */
+export const replyParts = ({ coming, notComing, waiting }: People): readonly ReplyPart[] =>
+  (
+    [
+      { key: "yes", count: coming, words: "coming", spoken: `${peopleWords(coming)} coming` },
+      {
+        key: "no",
+        count: notComing,
+        words: "not coming",
+        spoken: `${peopleWords(notComing)} not coming`,
+      },
+      {
+        key: "waiting",
+        count: waiting,
+        words: "to reply",
+        spoken: `${peopleWords(waiting)} still to reply`,
+      },
+    ] as const
+  ).filter(({ count }) => count > 0);
+
+/** "17 of them are children"; null for none. */
+export const childrenAmong = (count: number): string | null => {
+  if (count === 0) return null;
+  return count === 1 ? "1 of them is a child" : `${count} of them are children`;
+};
+
+/**
+ * Whose guests those who come are, and how many of them are children; null while nobody comes.
+ *
+ * @example
+ * comingFrom(numbers); // "142 from the bride’s side, 109 from the groom’s side. 24 of them are children."
+ */
+export function comingFrom({
+  sides,
+  children,
+}: Pick<ClientGuestNumbers, "sides" | "children">): string | null {
+  const from = [
+    sides.bride > 0 ? `${sides.bride} from the bride’s side` : null,
+    sides.groom > 0 ? `${sides.groom} from the groom’s side` : null,
+    sides.others > 0 ? `${sides.others} from both or neither` : null,
+  ].filter(Boolean);
+  if (from.length === 0) return null;
+  return [from.join(", "), childrenAmong(children)]
+    .filter(Boolean)
+    .map((words) => `${words}.`)
+    .join(" ");
+}
+
+/** "We asked 118 households." */
+export const askedLine = ({ households }: Pick<ClientGuestNumbers, "households">): string =>
+  `We asked ${householdsWords(households)}.`;
+
+/** "102 veg, 66 non-veg"; null while nobody has said what they eat. */
+export const foodWords = ({ veg, nonVeg }: Pick<ClientGuestFunction, "veg" | "nonVeg">) =>
+  veg + nonVeg === 0 ? null : `${veg} veg, ${nonVeg} non-veg`;
 
 /** "21 children"; null for none. */
 export const childrenWords = (count: number): string | null => {
@@ -72,50 +107,73 @@ export const childrenWords = (count: number): string | null => {
   return count === 1 ? "1 child" : `${count} children`;
 };
 
+/** Under a function's bar: "102 veg, 66 non-veg. 21 are children"; null while there is nothing to say of them. */
+export function functionLine(fn: ClientGuestFunction): string | null {
+  const small = fn.children === 1 ? "1 is a child" : `${fn.children} are children`;
+  return [foodWords(fn), fn.children === 0 ? null : small].filter(Boolean).join(". ") || null;
+}
+
 /** A function's bar, read out whole. */
 export const functionSpoken = (fn: ClientGuestFunction): string =>
-  [`${fn.name}: ${peopleWords(fn.coming)} coming`, foodWords(fn, false), childrenWords(fn.children)]
+  [`${fn.name}: ${peopleWords(fn.coming)} coming`, foodWords(fn), childrenWords(fn.children)]
     .filter(Boolean)
     .join(", ");
 
-export interface GuestTile {
-  readonly key: string;
-  readonly count: number;
-  readonly label: string;
-}
+type Standing = Readonly<Record<ClientHouseholdReply, StatusMarkProps>>;
+
+/** What a household said. */
+export const REPLY_CHIPS: Standing = {
+  coming: { label: "Coming", tone: "success" },
+  waiting: { label: "Not yet", tone: "danger" },
+  not_coming: { label: "Can’t come", tone: "neutral" },
+};
+
+/** What one of them said of one function, under its name. */
+export const ANSWER_WORDS: Standing = {
+  coming: { label: "Yes", tone: "success" },
+  waiting: { label: "Not yet", tone: "danger" },
+  not_coming: { label: "No", tone: "neutral" },
+};
+
+type Answers = ClientHouseholdDetail["guests"][number]["answers"];
+
+/** What they said of it; undefined where they are not asked to it. */
+export const answerIn = (answers: Answers, functionId: string): ClientHouseholdReply | undefined =>
+  answers.find(({ id }) => id === functionId)?.reply;
 
 /**
- * The few numbers under the functions: whose guests those who come are, then the children where the bars have no room
- * for them, or how many households were asked where they have.
+ * What somebody said of every function they are asked to.
+ *
+ * @example
+ * answersLine(aarav.answers); // "Coming to Haldi, Sangeet and Wedding. Can’t come to Mehendi"
  */
-export function guestTiles(
-  { sides, children, households }: ClientGuestNumbers,
-  isWide: boolean,
-): readonly GuestTile[] {
-  const from = isWide ? "from the " : "";
-  const childrenOrHouseholds: GuestTile = isWide
-    ? { key: "households", count: households, label: households === 1 ? "household" : "households" }
-    : { key: "children", count: children, label: children === 1 ? "child" : "children" };
-  return [
-    { key: "bride", count: sides.bride, label: `${from}bride’s side` },
-    { key: "groom", count: sides.groom, label: `${from}groom’s side` },
-    ...(sides.others > 0 ? [{ key: "others", count: sides.others, label: "other guests" }] : []),
-    childrenOrHouseholds,
-  ];
+export function answersLine(answers: Answers): string {
+  const said = (reply: ClientHouseholdReply, words: string): string | null => {
+    const names = answers.filter((answer) => answer.reply === reply).map(({ name }) => name);
+    return names.length === 0 ? null : `${words} ${listInWords(names)}`;
+  };
+  const line = [
+    said("coming", "Coming to"),
+    said("not_coming", "Can’t come to"),
+    said("waiting", "Not said yet for"),
+  ].filter(Boolean);
+  return line.join(". ") || "Not asked to a function yet";
 }
 
-export interface ReplyChip {
-  readonly label: string;
-  readonly tone: StatusTone;
-  readonly icon: IconName;
-}
+export type AskedFunction = Pick<Answers[number], "id" | "name">;
 
-/** What a household, or one person of a function, said. */
-export const REPLY_CHIPS: Readonly<Record<ClientHouseholdReply, ReplyChip>> = {
-  coming: { label: "Coming", tone: "success", icon: "check" },
-  waiting: { label: "Not yet", tone: "warning", icon: "clock" },
-  not_coming: { label: "Can’t come", tone: "neutral", icon: "x" },
-};
+/** The functions anybody in a household is asked to, in the order the wedding has them. */
+export function askedFunctions(
+  people: ClientHouseholdDetail["guests"],
+  order: readonly string[],
+): readonly AskedFunction[] {
+  const asked = new Map(
+    people.flatMap(({ answers }) => answers.map(({ id, name }) => [id, { id, name }] as const)),
+  );
+  // One that is not among the wedding's stands after those that are.
+  const place = (id: string): number => (order.includes(id) ? order.indexOf(id) : order.length);
+  return [...asked.values()].sort((one, other) => place(one.id) - place(other.id));
+}
 
 /** Which replies the list shows; `all` for every household. Short, so that the four fit across a phone. */
 export type ReplyPick = ClientHouseholdReply | "all";

@@ -1,35 +1,38 @@
+import { View } from "react-native";
+
 import { useClientFunctions } from "@ampm/api-client";
-import { cn, Row, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { Row, SectionError, Skeleton, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { ProgrammeButtons, type ProgrammeButtonsProps } from "@/features/files/programme-buttons";
 import { functionWhen, standingFunctions } from "@/features/own-weddings/family-function.format";
 
-interface LineProps extends ProgrammeButtonsProps {
+import { wholeProgramme } from "./family-files.format";
+
+interface LineProps extends Omit<ProgrammeButtonsProps, "look" | "calendarLabel"> {
   readonly title: string;
   readonly about: string;
-  readonly isFirst: boolean;
 }
 
-function ProgrammeLine({ title, about, isFirst, ...of }: LineProps) {
-  return (
-    <Row
-      gap={3}
-      justify="between"
-      wrap
-      role="listitem"
-      className={cn("py-3", isFirst ? "pt-0.5" : "border-t border-subtle")}
-    >
-      <Stack gap={0} className="min-w-40 flex-1">
-        <Text weight="extrabold">{title}</Text>
-        <Text tone="muted" className="text-md">
-          {about}
-        </Text>
-      </Stack>
-      <ProgrammeButtons {...of} />
-    </Row>
-  );
-}
+/** The whole of it, or one function: its name and when, and the two ways to keep it. */
+const ProgrammeLine = ({ title, about, ...of }: LineProps) => (
+  <Row
+    gap={4}
+    justify="between"
+    align="center"
+    wrap
+    role="listitem"
+    className="min-h-17 border-t border-subtle py-2.5"
+  >
+    <View className="min-w-36 flex-1">
+      <Text weight="semibold" tone="primary" className="text-md">
+        {title}
+      </Text>
+      <Text className="text-sm">{about}</Text>
+    </View>
+    <ProgrammeButtons {...of} look="link" />
+  </Row>
+);
 
 /**
  * A family's programme to keep, among its files (CP-38, D-339): the whole of it, then each function that still stands,
@@ -41,21 +44,17 @@ export function ProgrammeFiles({ projectId }: { readonly projectId: string }) {
   const { data, isError, error, refetch } = useClientFunctions(projectId);
   if (!data) {
     if (!isError)
-      return <Skeleton className="h-64 w-full rounded-3xl" testID="programme-files-loading" />;
+      return <Skeleton className="h-64 w-full rounded-md" testID="programme-files-loading" />;
     return <SectionError title="Your programme" error={error} onRetry={() => void refetch()} />;
   }
   const functions = standingFunctions(data.items);
   if (functions.length === 0) return null;
   return (
     <Panel title="Your programme" testID="programme-files">
-      <Text tone="muted">
-        Made fresh each time, so what you print or add to your calendar is how it stands today.
-      </Text>
-      <Stack gap={0} role="list">
+      <View role="list" className="border-b border-subtle">
         <ProgrammeLine
-          title="Every function"
-          about={functions.length === 1 ? "One function" : `${functions.length} functions`}
-          isFirst
+          title={wholeProgramme(functions.length)}
+          about="To print, or for your phone’s calendar"
           projectId={projectId}
           functionId={null}
           name="the whole programme"
@@ -66,14 +65,16 @@ export function ProgrammeFiles({ projectId }: { readonly projectId: string }) {
             key={fn.id}
             title={fn.name}
             about={functionWhen(fn)}
-            isFirst={false}
             projectId={projectId}
             functionId={fn.id}
             name={fn.name}
             hasPdf={fn.sharedLines > 0}
           />
         ))}
-      </Stack>
+      </View>
+      <Text className="text-sm">
+        Made fresh each time, so what you print or add to your calendar is how it stands today.
+      </Text>
     </Panel>
   );
 }

@@ -35,13 +35,12 @@ export function ErrorPage(props: ErrorPageProps) {
     <>
       <title>{words.metaTitle}</title>
       <StatusPage
-        scene="hills"
         title={words.title}
         body={words.body}
         actions={
           <>
             <RetryButton onRetry={retry}>{words.retry}</RetryButton>
-            <ButtonLink href={homeHref} variant="secondary" size="xl" fullWidth>
+            <ButtonLink href={homeHref} variant="secondary" size="lg">
               {words.home}
             </ButtonLink>
           </>

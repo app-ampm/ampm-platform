@@ -100,16 +100,14 @@ export const uiCopy = {
     current: "current step",
     upcoming: "not started",
   },
+  dateFit: {
+    yours: (word: string, count: number) => (count === 1 ? "Your night" : `Your ${word} nights`),
+    also: "Would also work",
+    alsoSpoken: "A few days either side would also work.",
+  },
   progress: {
     label: "Progress",
     steps: (filled: number, total: number) => `${filled} of ${total}`,
-  },
-  photo: {
-    // A drawing stands for the place, never for a hotel.
-    illustration: (place: string) => `Illustration of ${place}`,
-  },
-  garland: {
-    count: (done: number, steps: number) => `${done} of ${steps} done`,
   },
   rating: {
     given: (count: number, of: number) => `${count} out of ${of}`,
@@ -160,7 +158,7 @@ export const uiCopy = {
     custom: "Custom range",
     from: "From",
     to: "To",
-    invalidDate: "Enter a whole date, like 12 Feb 2027.",
+    invalidDate: "Enter a whole date, like 12 February 2027.",
     apply: "Apply range",
     orderError: "The end date is before the start date.",
     presets: {

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { Button, Input, OtpInput, Stack, Text, useSignInLayoutMode } from "@ampm/ui";
+import { Button, Input, OtpInput, Stack, Text } from "@ampm/ui";
 
 const TOTP_LENGTH = 6;
 /** The shortest spare code: ten characters, with or without its dash. */
@@ -28,7 +28,7 @@ export function CredentialsForm(props: CredentialsFormProps) {
   };
   const ready = email.trim().length > 0 && password.length > 0;
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <Input
         label="Work email"
         size="lg"
@@ -51,8 +51,9 @@ export function CredentialsForm(props: CredentialsFormProps) {
         onSubmitEditing={submit}
       />
       <Button fullWidth size="lg" loading={pending} disabled={!ready} onPress={submit}>
-        Sign in
+        Continue
       </Button>
+      <Text variant="bodySmall">Next, we’ll ask for the code from your authenticator app.</Text>
       {links}
     </Stack>
   );
@@ -67,14 +68,12 @@ interface CodeFormProps extends FormState {
 
 /** The six-digit authenticator code. The page asks for it, so the cells are named for screen readers only. */
 export function CodeForm({ cta, onSubmit, pending, errorText, onUseSpareCode }: CodeFormProps) {
-  const mode = useSignInLayoutMode();
   const [code, setCode] = useState("");
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <OtpInput
         label="Authenticator code"
         hideLabel
-        look={mode === "phone" ? "boxes" : "field"}
         length={TOTP_LENGTH}
         value={code}
         onChangeText={setCode}
@@ -93,11 +92,11 @@ export function CodeForm({ cta, onSubmit, pending, errorText, onUseSpareCode }: 
       >
         {cta}
       </Button>
-      <Text tone="muted">
+      <Text variant="bodySmall">
         The numbers change every 30 seconds. If one doesn’t work, wait for the next.
       </Text>
       {onUseSpareCode ? (
-        <Button variant="link" size="sm" onPress={onUseSpareCode}>
+        <Button variant="link" size="sm" className="self-start" onPress={onUseSpareCode}>
           I don’t have my phone
         </Button>
       ) : null}
@@ -117,7 +116,7 @@ export function SpareCodeForm({ onSubmit, onBack, pending, errorText }: SpareCod
     onSubmit(code.trim());
   };
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <Input
         label="Spare code"
         size="lg"
@@ -138,7 +137,7 @@ export function SpareCodeForm({ onSubmit, onBack, pending, errorText }: SpareCod
       >
         Sign in
       </Button>
-      <Button variant="link" size="sm" onPress={onBack}>
+      <Button variant="link" size="sm" className="self-start" onPress={onBack}>
         Use my authenticator app instead
       </Button>
     </Stack>

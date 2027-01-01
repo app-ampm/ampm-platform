@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import { useInvitations, useMe } from "@ampm/api-client";
 import type { InvitationListItem, WeddingProjectStaffView } from "@ampm/core";
-import { EmptyState, QueryErrorState, Select, Stack, Text } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Select, Text } from "@ampm/ui";
 
 import { GUESTS_OFF } from "@/features/guests/guests.format";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
@@ -30,7 +30,13 @@ interface WhichProps {
 
 /** Which one goes, when there are several; its name when it is the only one. */
 function Which({ sendable, chosen, onChange }: WhichProps) {
-  if (sendable.length < 2) return <Text tone="muted">{chosen.title}</Text>;
+  if (sendable.length < 2) {
+    return (
+      <Text weight="semibold" tone="primary" className="text-lg">
+        {chosen.title}
+      </Text>
+    );
+  }
   return (
     <Select
       label="What"
@@ -68,18 +74,13 @@ function PickAndSend({ projectId, sendable, opensAt }: PickProps) {
     );
   }
   return (
-    <Stack gap={4.5}>
-      <Text variant="title" accessibilityRole="header">
-        Send to the guests
-      </Text>
-      <Which sendable={sendable} chosen={chosen} onChange={setChosenId} />
-      <NextBatchPanel
-        key={chosen.id}
-        projectId={projectId}
-        invitation={chosen}
-        onSent={(batch) => router.replace(sentBatchHref(projectId, batch.id))}
-      />
-    </Stack>
+    <NextBatchPanel
+      key={chosen.id}
+      projectId={projectId}
+      invitation={chosen}
+      which={<Which sendable={sendable} chosen={chosen} onChange={setChosenId} />}
+      onSent={(batch) => router.replace(sentBatchHref(projectId, batch.id))}
+    />
   );
 }
 
@@ -120,7 +121,7 @@ export interface SendInvitationScreenProps {
 }
 
 /**
- * Sending an invitation the family said yes to (TW-41, Admin-Invitations, D-373): which one, to whom, how and when, with
+ * Sending an invitation the family said yes to (TW-41, ASendInvites, D-373): which one, to whom, how and when, with
  * what it would do before anybody is written to.
  *
  *   <SendInvitationScreen projectId={projectId} invitationId={invitation} tabBar={<AppTabBar />} />
@@ -134,7 +135,7 @@ export function SendInvitationScreen({
     <WeddingPartScreen
       projectId={projectId}
       section="invitations"
-      title="Send to the guests"
+      title="Send the invitations"
       home={weddingInvitationsHref(projectId)}
       backLabel="Back to the invitations"
       signIn={SIGN_IN}

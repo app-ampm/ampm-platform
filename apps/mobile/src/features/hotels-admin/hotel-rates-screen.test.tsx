@@ -98,7 +98,7 @@ describe("HotelRatesScreen", () => {
     expect(within(panel).getByText(/16,000/)).toBeOnTheScreen();
     expect(within(panel).getByText("a night")).toBeOnTheScreen();
     expect(within(panel).getByText("Clients see")).toBeOnTheScreen();
-    expect(within(panel).getByText(/Clients see none of this yet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Clients see none of this yet/)).toBeOnTheScreen();
   });
 
   it("keeps the lines clients never see inside the team's panel, apart from the others", async () => {

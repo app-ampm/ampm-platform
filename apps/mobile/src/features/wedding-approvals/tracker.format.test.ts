@@ -1,13 +1,19 @@
 import {
   answerChip,
+  answeredWords,
   answerLine,
+  askedInFull,
   askedLine,
   changesAsked,
+  decidersLine,
+  kindAndPrice,
   longestWait,
   openKeysLine,
+  outcomeMark,
   remindState,
-  trackerTitle,
+  sentBy,
   waitingCell,
+  waitingFor,
   withFamilyTitle,
 } from "./tracker.format";
 import {
@@ -17,16 +23,47 @@ import {
   PALACE,
   RETREAT,
   TO_CHANGE,
+  VENDOR_PRICE,
 } from "./wedding-approvals.test-utils";
 
 const NOW = new Date("2026-11-06T06:30:00.000Z");
-const COUNTS = { waiting: 0, approved: 0, changesAsked: 0, declined: 0 };
 
-describe("trackerTitle", () => {
-  it("counts what waits, and says when nothing does or nothing was ever asked", () => {
-    expect(trackerTitle({ ...COUNTS, waiting: 4, approved: 9 })).toBe("Four with the client");
-    expect(trackerTitle({ ...COUNTS, declined: 1 })).toBe("Everything is answered");
-    expect(trackerTitle(COUNTS)).toBe("Nothing asked yet");
+describe("the table of what waits", () => {
+  it("says what it is and for how much, who sent it and when, and whose answer is missing", () => {
+    expect(kindAndPrice(PALACE)).toBe("Hotel proposal");
+    expect(kindAndPrice(VENDOR_PRICE)).toBe("Vendor proposal, ₹2,50,000");
+    expect(sentBy(PALACE, NOW)).toBe("Ishaan, 2 November");
+    expect(sentBy({ ...PALACE, requestedAt: NOW.toISOString() }, NOW)).toBe("Ishaan, today");
+    expect(waitingFor(PALACE, NOW)).toBe("By 20 November");
+    expect(waitingFor(RETREAT, NOW)).toBe("For Kabir, by 25 November");
+  });
+});
+
+describe("a row of what they answered", () => {
+  it("names who said yes and when, and has their own words where they want something else", () => {
+    expect(answeredWords(AGREED, NOW)).toEqual({ line: "Kabir, 5 November. Hotel proposal" });
+    expect(outcomeMark(AGREED)).toEqual({ label: "Approved", tone: "success" });
+    expect(answeredWords(TO_CHANGE, NOW)).toEqual({
+      line: "“Sixty rooms, please”",
+      meta: "Ananya. Hotel proposal",
+      day: "5 November",
+    });
+    expect(outcomeMark(TO_CHANGE).label).toBe("Changes asked");
+    expect(outcomeMark({ status: "rejected" }).label).toBe("Said no");
+  });
+});
+
+describe("decidersLine", () => {
+  const both = { ...PALACE, title: "The contract", requiredDecisions: 2 };
+
+  it("says whose yes it takes, by the rule of what they were asked", () => {
+    const either = "Ananya or Kabir. One yes is enough, and we tell the other one.";
+    expect(decidersLine([PALACE])).toBe(either);
+    expect(decidersLine([both])).toBe("Ananya and Kabir both need to say yes.");
+    expect(decidersLine([PALACE, both])).toBe(`${either} The contract needs a yes from both.`);
+    const alone = { ...PALACE, approvers: PALACE.approvers.slice(0, 1) };
+    expect(decidersLine([alone])).toBe("Ananya decides for the family.");
+    expect(decidersLine([])).toBeNull();
   });
 });
 
@@ -97,10 +134,13 @@ describe("the lines of one approval", () => {
     expect(askedLine(PALACE, NOW)).toBe("Asked 2 Nov, to answer by 20 Nov.");
     const reminded = { ...PALACE, remindedAt: "2026-11-05T06:30:00.000Z" };
     expect(askedLine(reminded, NOW)).toBe("Asked 2 Nov, to answer by 20 Nov. Reminded 5 Nov.");
-    expect(answerLine(answered(), NOW)).toBe("Said yes, 5 Nov");
+    expect(askedInFull(reminded, NOW)).toBe(
+      "Asked 2 November, to answer by 20 November. Reminded 5 November.",
+    );
+    expect(answerLine(answered(), NOW)).toBe("Said yes, 5 November");
     const [recorded] = AGREED.answers;
     expect(recorded && answerLine(recorded, NOW)).toBe(
-      "Said yes, 5 Nov. Written down by Priya Manager",
+      "Said yes, 5 November. Written down by Priya Manager",
     );
   });
 

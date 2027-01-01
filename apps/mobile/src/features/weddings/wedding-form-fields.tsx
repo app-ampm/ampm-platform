@@ -2,17 +2,16 @@ import type { useWeddingLeads } from "@ampm/api-client";
 import { indiaDay } from "@ampm/core";
 import {
   Checkbox,
-  Columns,
   DateInput,
   Grid,
   Input,
   InternalPanel,
+  Section,
   Select,
   Stack,
   Text,
 } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { useDestinationOptions } from "@/features/sales/lead-pickers";
 
 import { ComesWithIt } from "./comes-with-it";
@@ -22,6 +21,8 @@ import { withPlace } from "./wedding-form";
 import { ClientPicker, WeddingHotelPicker } from "./wedding-pickers";
 
 const TWO = { base: 1, md: 2, lg: 2 } as const;
+/** A rule closes a part of the form before the next. */
+const PART = "border-b border-subtle pb-9";
 
 interface CardProps {
   readonly form: WeddingForm;
@@ -64,34 +65,36 @@ function DayFields({ draft, patch, errors, isNew }: WeddingFieldsProps & { isNew
   );
 }
 
-/** Whose wedding, what it is called and when (Admin-NewWedding's first card). */
+/** Whose wedding, what it is called and when (AWedNew's "The basics"). */
 function ClientAndDates({ form, isNew }: CardProps) {
   const { fields, onClient } = form;
   const { draft, patch, errors, fieldRef } = fields;
   return (
-    <Panel title="Client and dates" testID="wedding-client-dates">
+    <Section title="The basics" className={PART} testID="wedding-client-dates">
       <Stack gap={4}>
-        {isNew ? (
-          <ClientPicker {...fields} onClient={onClient} />
-        ) : (
-          <ChosenRecord label="Client" name={draft.client?.name ?? ""} testID="wedding-client" />
-        )}
-        <Input
-          label="Name"
-          placeholder="e.g. Ananya & Kabir"
-          value={draft.name}
-          onChangeText={(name) => patch({ name })}
-          helpText="What everyone calls this wedding"
-          errorText={errors.name}
-          maxLength={255}
-          autoCapitalize="words"
-          required
-          ref={fieldRef("name")}
-          testID="wedding-name"
-        />
+        <Grid columns={TWO} gap={4}>
+          {isNew ? (
+            <ClientPicker {...fields} onClient={onClient} />
+          ) : (
+            <ChosenRecord label="Client" name={draft.client?.name ?? ""} testID="wedding-client" />
+          )}
+          <Input
+            label="Name"
+            placeholder="e.g. Ananya & Kabir"
+            value={draft.name}
+            onChangeText={(name) => patch({ name })}
+            helpText="What everyone calls this wedding"
+            errorText={errors.name}
+            maxLength={255}
+            autoCapitalize="words"
+            required
+            ref={fieldRef("name")}
+            testID="wedding-name"
+          />
+        </Grid>
         <DayFields {...fields} isNew={isNew} />
       </Stack>
-    </Panel>
+    </Section>
   );
 }
 
@@ -131,8 +134,8 @@ function PlaceAndGuests({ form, isNew }: CardProps) {
   const { draft, patch, errors } = fields;
   const places = useDestinationOptions();
   return (
-    <Panel title="Place and guests" testID="wedding-place-guests">
-      <Stack gap={4}>
+    <Section title="Where" className={PART} testID="wedding-place-guests">
+      <Grid columns={TWO} gap={4}>
         <Select
           label="Place"
           value={draft.destinationId}
@@ -146,11 +149,11 @@ function PlaceAndGuests({ form, isNew }: CardProps) {
         {isNew ? (
           <WeddingHotelPicker {...fields} />
         ) : (
-          <Text tone="muted">Its hotels are on the wedding’s Hotels tab.</Text>
+          <Text tone="muted">Its hotels are on the wedding’s Hotels page.</Text>
         )}
         <GuestFields {...fields} isNew={isNew} />
-      </Stack>
-    </Panel>
+      </Grid>
+    </Section>
   );
 }
 
@@ -215,48 +218,30 @@ function NotesField({ draft, patch, errors, fieldRef }: WeddingFieldsProps) {
   );
 }
 
-/** What making it sets off, so nobody wonders whether the couple hear of it. */
-function WhatHappensNext() {
-  return (
-    <Panel title="What happens next" tone="night" testID="wedding-next">
-      <Text tone="muted">
-        Whoever runs it is told, and it joins their weddings. The couple see nothing until you
-        invite them.
-      </Text>
-    </Panel>
-  );
-}
-
 export interface WeddingFormFieldsProps extends CardProps {
   /** Whether this person may read and write the wedding's internal notes. */
   readonly hasNotes: boolean;
 }
 
 /**
- * The wedding form's cards (Admin-NewWedding): the client, the name and the dates, then where and for how
- * many, with who runs it and what comes along at the right. On a phone they follow one another in the
- * order `wedding-form.errors.ts` keeps.
+ * What the wedding form asks (AWedNew): the client, the name and the days, then where and for how many, who runs it and
+ * what comes along. They follow one another in the order `wedding-form.errors.ts` keeps.
  *
  *   <WeddingFormFields form={form} isNew hasNotes={false} />
  */
 export function WeddingFormFields({ form, isNew, hasNotes }: WeddingFormFieldsProps) {
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="wedding-form">
-      <Stack key="wedding" gap={4.5}>
-        <ClientAndDates form={form} isNew={isNew} />
-        <PlaceAndGuests form={form} isNew={isNew} />
-        {isNew ? <ComesWithIt form={form} /> : null}
-      </Stack>
-      <Stack key="handling" gap={4.5}>
-        <Panel title="Team" testID="wedding-team">
-          <Stack gap={4}>
-            <LeadField {...form.fields} leads={form.leads} />
-            {isNew ? <AgreementField form={form} /> : null}
-          </Stack>
-        </Panel>
-        {hasNotes ? <NotesField {...form.fields} /> : null}
-        {isNew ? <WhatHappensNext /> : null}
-      </Stack>
-    </Columns>
+    <>
+      <ClientAndDates form={form} isNew={isNew} />
+      <PlaceAndGuests form={form} isNew={isNew} />
+      <Section title="Who runs it" testID="wedding-team">
+        <Grid columns={TWO} gap={4}>
+          <LeadField {...form.fields} leads={form.leads} />
+          {isNew ? <AgreementField form={form} /> : null}
+        </Grid>
+      </Section>
+      {isNew ? <ComesWithIt form={form} /> : null}
+      {hasNotes ? <NotesField {...form.fields} /> : null}
+    </>
   );
 }

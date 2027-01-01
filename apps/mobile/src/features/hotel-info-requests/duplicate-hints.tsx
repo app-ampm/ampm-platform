@@ -1,16 +1,9 @@
 import { useHotelDuplicateHints } from "@ampm/api-client";
 import type { HotelDuplicateHint } from "@ampm/core";
-import {
-  Button,
-  Card,
-  Icon,
-  Row,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-  useDebouncedValue,
-} from "@ampm/ui";
+import { Button, Icon, Row, Skeleton, Stack, Text, useDebouncedValue } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 
 import { hotelStatusLabel, hotelStatusTone } from "../hotels-admin/hotels-admin.format";
 import { duplicateHintReasons } from "./info-requests.format";
@@ -20,21 +13,20 @@ import { LiveRequestWarning } from "./live-request-warning";
 function HintFacts({ hint }: { readonly hint: HotelDuplicateHint }) {
   const place = [hint.destinationName, hint.website].filter(Boolean).join(", ");
   return (
-    <Stack gap={1} className="flex-1">
-      <Row gap={2} align="center" wrap>
-        <Text variant="body">{hint.name}</Text>
-        <StatusChip
+    <Stack gap={1} className="min-w-0 flex-1">
+      <Row className="flex-wrap gap-x-3 gap-y-0.5" align="center">
+        <Text weight="semibold" tone="primary">
+          {hint.name}
+        </Text>
+        <StatusMark
           label={hint.deletedAt ? "Removed" : hotelStatusLabel(hint.status)}
           tone={hint.deletedAt ? "neutral" : hotelStatusTone(hint.status)}
-          size="sm"
         />
       </Row>
-      <Text variant="bodySmall" tone="muted">
+      <Text tone="muted" className="text-sm">
         {place}
       </Text>
-      <Text variant="bodySmall" tone="body">
-        {duplicateHintReasons(hint)}
-      </Text>
+      <Text className="text-sm">{duplicateHintReasons(hint)}</Text>
     </Stack>
   );
 }
@@ -48,13 +40,18 @@ function HintRow({
   readonly onOpenHotel: ((hotelId: string) => void) | undefined;
 }) {
   return (
-    <Row gap={3} align="center" justify="between" testID={`duplicate-hint-${hint.hotelId}`}>
+    <Row
+      gap={4}
+      align="center"
+      justify="between"
+      className="border-t border-subtle py-3"
+      testID={`duplicate-hint-${hint.hotelId}`}
+    >
       <HintFacts hint={hint} />
       {onOpenHotel && !hint.deletedAt ? (
         <Button
-          variant="ghost"
+          variant="link"
           size="sm"
-          iconEnd="arrow-right"
           accessibilityLabel={`Open ${hint.name}`}
           onPress={() => onOpenHotel(hint.hotelId)}
           testID={`duplicate-hint-${hint.hotelId}-open`}
@@ -66,7 +63,7 @@ function HintRow({
   );
 }
 
-/** The hinted hotels, strongest first, on a flat panel. */
+/** The hinted hotels, strongest first. */
 function HintsList({
   hints,
   onOpenHotel,
@@ -75,18 +72,21 @@ function HintsList({
   readonly onOpenHotel: ((hotelId: string) => void) | undefined;
 }) {
   return (
-    <Card tone="flat" padding="sm">
-      <Stack gap={3}>
-        <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
+    <Stack gap={3}>
+      <Row gap={2.5} align="start">
+        <Icon name="alert-circle" tone="accent" size="sm" className="mt-0.5" />
+        <Text accessibilityLiveRegion="polite" className="min-w-0 flex-1 text-md">
           {hints.length === 1
             ? "1 hotel in our list may be this one"
             : `${hints.length} hotels in our list may be this one`}
         </Text>
+      </Row>
+      <RowList>
         {hints.map((hint) => (
           <HintRow key={hint.hotelId} hint={hint} onOpenHotel={onOpenHotel} />
         ))}
-      </Stack>
-    </Card>
+      </RowList>
+    </Stack>
   );
 }
 
@@ -100,9 +100,9 @@ function CatalogueHints({
 }) {
   if (hints.length === 0) {
     return (
-      <Row gap={2} align="center">
-        <Icon name="check-circle" tone="primary" size="sm" />
-        <Text variant="bodySmall" accessibilityLiveRegion="polite">
+      <Row gap={2.5} align="center">
+        <Icon name="check" tone="accent" size="sm" />
+        <Text accessibilityLiveRegion="polite" className="min-w-0 flex-1 text-md">
           No hotel in our list matches so far.
         </Text>
       </Row>
@@ -124,15 +124,16 @@ function HintsBody({
         <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
           Could not check our list for this hotel.
         </Text>
-        <Button variant="ghost" size="sm" onPress={() => void hints.refetch()}>
+        <Button variant="link" size="sm" onPress={() => void hints.refetch()}>
           Try again
         </Button>
       </Row>
     );
   }
-  if (!hints.data) return <Skeleton className="h-12 w-full" testID="duplicate-hints-loading" />;
+  if (!hints.data)
+    return <Skeleton className="h-12 w-full rounded-md" testID="duplicate-hints-loading" />;
   return (
-    <Stack gap={3}>
+    <Stack gap={5}>
       <LiveRequestWarning requests={hints.data.liveRequests} />
       <CatalogueHints hints={hints.data.hints} onOpenHotel={onOpenHotel} />
     </Stack>
@@ -176,7 +177,7 @@ export function DuplicateHints({
   // Idle with no answer: nothing typed reads as a name or an address yet.
   if (hints.fetchStatus === "idle" && !hints.data && !hints.isError) return null;
   return (
-    <Stack gap={2} testID="duplicate-hints">
+    <Stack gap={2.5} testID="duplicate-hints">
       <Text variant="subheading" accessibilityRole="header">
         Already in our list?
       </Text>

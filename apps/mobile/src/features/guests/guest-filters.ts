@@ -12,6 +12,9 @@ import {
 /** Any of them, as a picker's choice. */
 export const ANY = "any";
 
+/** Somebody who has still to say, for at least one function. */
+export const NO_ANSWER_YET = "no_response" satisfies AttendanceStatus;
+
 export interface GuestFilters {
   /** One of AMPM's guest groups. */
   readonly tier: string;

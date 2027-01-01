@@ -9,10 +9,12 @@ import {
   messageChip,
   messageLine,
   openedShare,
+  openedWords,
   reachedHomes,
   sendInvitationHref,
   sentBatchHref,
   waysWords,
+  whoWords,
 } from "./guest-messages.format";
 import {
   AT_HAND,
@@ -30,6 +32,14 @@ const NOON = new Date(2026, 10, 6, 12, 0).toISOString();
 const { counts } = batchFixture();
 
 describe("a batch in words (D-373)", () => {
+  it("says to whom it went, and how many opened it where that is known", () => {
+    expect(whoWords(batchFixture())).toBe("Groom’s side");
+    const who = { side: null, language: null, unansweredOnly: false } as const;
+    expect(whoWords({ who })).toBe("Everybody");
+    expect(openedWords({ opened: 104 })).toBe("104 opened");
+    expect(openedWords({ opened: null })).toBeNull();
+  });
+
   it("is called by what went and to whom", () => {
     expect(batchName(batchFixture())).toBe("Save the date, groom’s side");
     const who = { side: null, language: "hi", unansweredOnly: true } as const;
@@ -37,7 +47,7 @@ describe("a batch in words (D-373)", () => {
   });
 
   it.each([
-    ["scheduled", "Goes 6 Nov at 12:00"],
+    ["scheduled", "Goes 6 November at 12:00"],
     ["sending", "On its way"],
     ["by_hand", "2 to send by hand"],
     ["done", "Sent"],
@@ -64,9 +74,9 @@ describe("a batch in words (D-373)", () => {
 
 describe("one household's message in words", () => {
   it("says to whom, how, by whom and when", () => {
-    expect(messageLine(messageFixture(), NOW)).toBe("Rohan Kapoor. Email, 6 Nov");
+    expect(messageLine(messageFixture(), NOW)).toBe("Rohan Kapoor. Email, 6 November");
     expect(messageLine(AT_HAND, NOW)).toBe("Dev Mehta. WhatsApp by hand");
-    expect(messageLine(BY_AMAN, NOW)).toBe("Dev Mehta. WhatsApp by Aman, 7 Nov");
+    expect(messageLine(BY_AMAN, NOW)).toBe("Dev Mehta. WhatsApp by Aman, 7 November");
     expect(messageLine(FAILED, NOW)).toBe("Sunita Rao. The email came back");
     const nobody: GuestMessage = { ...FAILED, to: null, reason: "no_address" };
     expect(messageLine(nobody, NOW)).toBe("No number or email we can use");

@@ -58,16 +58,30 @@ describe("Sheet by width", () => {
 
   it("slides up from the bottom edge below 768, with the handle and 20 inside", async () => {
     await renderWithProviders(<NoteSheet />);
-    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-3xl", "on-paper", "px-5"]));
+    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-lg", "on-night", "px-5"]));
     expect(JSON.stringify(screen.toJSON())).toContain("bg-field-edge");
   });
 
-  it("is a centred dialog from 768: radius 32, 28 inside and no handle", async () => {
+  it("is a centred dialog from 768: 28 inside and no handle", async () => {
     mockWindow.width = 820;
     await renderWithProviders(<NoteSheet />);
-    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-3xl", "max-w-lg", "px-7"]));
-    expect(panelClasses()).not.toContain("rounded-t-3xl");
+    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-lg", "max-w-lg", "px-7"]));
+    expect(panelClasses()).not.toContain("rounded-t-lg");
     expect(JSON.stringify(screen.toJSON())).not.toContain("bg-field-edge");
+  });
+
+  it("takes more of the window for what is looked at, and is a phone's sheet below 768 all the same", async () => {
+    mockWindow.width = 1440;
+    await renderWithProviders(
+      <Sheet open isWide onClose={() => undefined} title="Photos" testID="sheet">
+        <Text>Pictures</Text>
+      </Sheet>,
+    );
+    expect(panelClasses()).toContain("max-w-5xl");
+    expect(panelClasses()).not.toContain("max-w-lg");
+    await resizeTo(390);
+    expect(panelClasses()).toContain("rounded-t-lg");
+    expect(panelClasses()).not.toContain("max-w-5xl");
   });
 
   it("keeps what was typed when the window crosses 768, both ways", async () => {
@@ -77,7 +91,7 @@ describe("Sheet by width", () => {
     expect(panelClasses()).toContain("max-w-lg");
     expect(screen.getByText("Typed: Lakeview, please")).toBeOnTheScreen();
     await resizeTo(390);
-    expect(panelClasses()).toContain("rounded-t-3xl");
+    expect(panelClasses()).toContain("rounded-t-lg");
     expect(screen.getByDisplayValue("Lakeview, please")).toBeOnTheScreen();
   });
 });

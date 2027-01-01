@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useGiveGuestHelp, useGuestHelpPeople, useMe } from "@ampm/api-client";
 import type { GuestHelpItem } from "@ampm/core";
-import { Button } from "@ampm/ui";
+import { Button, Row } from "@ampm/ui";
 
 import { GiveSheet } from "@/components/give-sheet";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -13,7 +13,8 @@ export interface HelpHolderProps {
 }
 
 /**
- * Taking one that waits, and giving it to somebody else (D-370). It says who looks after it, and stops nobody.
+ * Taking one that waits, and giving it to somebody else (D-370), as quiet links under who has it. It says who looks
+ * after it, and stops nobody.
  *
  *   {canAnswer ? <HelpHolder projectId={projectId} item={item} /> : null}
  */
@@ -29,19 +30,13 @@ export function HelpHolder({ projectId, item }: HelpHolderProps) {
       change(give, readerId, () => ({ title: "It’s yours now", tone: "success" }));
   };
   return (
-    <>
+    <Row gap={5} wrap>
       {item.takenBy?.id === readerId ? null : (
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={give.isPending}
-          onPress={take}
-          testID="help-take"
-        >
+        <Button variant="link" size="sm" loading={give.isPending} onPress={take} testID="help-take">
           {item.takenBy ? "Take it over" : "Take it"}
         </Button>
       )}
-      <Button variant="secondary" size="sm" onPress={() => setIsGiving(true)} testID="help-give">
+      <Button variant="link" size="sm" onPress={() => setIsGiving(true)} testID="help-give">
         Give it to someone
       </Button>
       <GiveSheet
@@ -53,6 +48,6 @@ export function HelpHolder({ projectId, item }: HelpHolderProps) {
         nobody="Nobody else answers this wedding’s guests. Add someone to the wedding’s team first."
         testID="help-give"
       />
-    </>
+    </Row>
   );
 }

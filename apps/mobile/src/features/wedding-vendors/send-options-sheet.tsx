@@ -6,13 +6,14 @@ import {
   type VendorOptionItem,
   type WeddingProjectStaffView,
 } from "@ampm/core";
-import { Button, Callout, Checkbox, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Callout, Checkbox, Row, Sheet, Stack, Text } from "@ampm/ui";
 
+import { useVendorPricePermissions } from "@/features/vendor-prices/use-vendor-price-permissions";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { useTicked, type Ticked } from "@/features/weddings/use-ticked";
 
 import { useVendorOptionPermissions } from "./use-vendor-option-permissions";
-import { daysChip, FAMILY_SEES, vendorsCount, whatFor } from "./vendor-options.format";
+import { daysMark, familySees, vendorsCount, whatFor } from "./vendor-options.format";
 
 export interface SendOptionsSheetProps {
   readonly wedding: WeddingProjectStaffView;
@@ -54,9 +55,11 @@ function Choices({ options, choice: { ticked, tick, isAll, tickAll } }: ChoicesP
   const now = new Date();
   return (
     <View className="gap-1">
-      <Button variant="ghost" size="sm" onPress={tickAll} testID="send-vendors-all">
-        {isAll ? "Untick them all" : "Tick them all"}
-      </Button>
+      <Row>
+        <Button variant="link" size="sm" onPress={tickAll} testID="send-vendors-all">
+          {isAll ? "Untick them all" : "Tick them all"}
+        </Button>
+      </Row>
       {options.map((option) => (
         <Checkbox
           key={option.id}
@@ -65,7 +68,7 @@ function Choices({ options, choice: { ticked, tick, isAll, tickAll } }: ChoicesP
           label={option.vendor.name}
           // One vendor may be offered for two functions: the name alone would be heard twice.
           accessibilityLabel={`${option.vendor.name}, ${option.category.name}, ${whatFor(option, now)}`}
-          description={[option.category.name, whatFor(option, now), daysChip(option)]
+          description={[option.category.name, whatFor(option, now), daysMark(option)?.label]
             .filter(Boolean)
             .join(". ")}
           testID={`send-vendor-${option.id}`}
@@ -104,6 +107,7 @@ const NobodyAnswers = () => (
  */
 export function SendOptionsSheet(props: SendOptionsSheetProps) {
   const { choice, ready, unready, submit, isPending } = useSendOptions(props);
+  const { readsQuotes } = useVendorPricePermissions(props.wedding);
   const { chosen, isAlone } = choice;
   const count = chosen.length;
   const label = isAlone ? `Send ${ready[0]?.vendor.name ?? "it"}` : `Send ${vendorsCount(count)}`;
@@ -127,7 +131,7 @@ export function SendOptionsSheet(props: SendOptionsSheetProps) {
       testID="send-vendors"
     >
       <Stack gap={4}>
-        <Text>{`They can choose or turn down each one from then on. They see ${lowerFirst(FAMILY_SEES)}`}</Text>
+        <Text>{`They can choose or turn down each one from then on. They see ${familySees(readsQuotes)}`}</Text>
         {props.hasApprover ? null : <NobodyAnswers />}
         {ready.length > 1 ? <Choices options={ready} choice={choice} /> : null}
         <Unready options={unready} />
@@ -135,5 +139,3 @@ export function SendOptionsSheet(props: SendOptionsSheetProps) {
     </Sheet>
   );
 }
-
-const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);

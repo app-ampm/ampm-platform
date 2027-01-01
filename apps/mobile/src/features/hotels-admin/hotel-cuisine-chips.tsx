@@ -39,8 +39,8 @@ export interface CuisineChipsProps {
 
 /**
  * The hotel's cuisines as filter chips (D-178): the configured options (`hotel.cuisine_options`), each
- * label the hotel has that they no longer list, and "Other". A chosen chip is solid peacock with a
- * check, so it never reads by colour alone. The hotel's labels show in every state, so the list
+ * label the hotel has that they no longer list, and "Other". A chosen chip carries a check
+ * as well as its colour. The hotel's labels show in every state, so the list
  * loading or failing never hides or drops them; a failed load offers a retry.
  *
  *   <CuisineChips chosen={draft.cuisines} saved={hotel?.cuisines ?? []} onChange={set} />
@@ -53,7 +53,7 @@ export function CuisineChips({ chosen, saved, onChange, error }: CuisineChipsPro
     : distinctLabels(kept);
   return (
     <Stack gap={2} testID="hotel-cuisines">
-      <Text variant="eyebrow" tone="muted">
+      <Text variant="label" tone="primary" className="text-md">
         Cuisines
       </Text>
       <Row gap={2} wrap>

@@ -19,7 +19,7 @@ describe("root layout", () => {
     </RootLayout>,
   );
 
-  it("is the midnight document, rendered per request (D-046)", () => {
+  it("is the obsidian document, rendered per request (D-046)", () => {
     expect(dynamic).toBe("force-dynamic");
     expect(html).toMatch(
       /^<html lang="en" class="font-variables scroll-pt-28"><head><\/head><body class="[^"]*bg-surface[^"]*"><p>Page<\/p><\/body><\/html>$/,

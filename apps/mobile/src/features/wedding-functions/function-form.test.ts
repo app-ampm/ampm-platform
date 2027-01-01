@@ -47,10 +47,10 @@ describe("what the form asks for", () => {
 
   it("keeps to the wedding's days once they are settled", () => {
     const after = draftWith({ day: "2027-02-15" });
-    expect(faults(after)).toEqual({ day: "Choose a day of the wedding: 12–14 Feb 2027" });
+    expect(faults(after)).toEqual({ day: "Choose a day of the wedding: 12 to 14 February 2027" });
     expect(faults(after, weddingFixture({ datesTentative: true }))).toEqual({});
     expect(faults(draftWith({ day: "13/2" }))).toEqual({
-      day: "Enter a whole date, like 12 Feb 2027",
+      day: "Enter a whole date, like 12 February 2027",
     });
   });
 

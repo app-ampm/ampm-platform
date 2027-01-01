@@ -1,83 +1,76 @@
-import { useBudgetLineCosts, useStaffAccess } from "@ampm/api-client";
-import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
-import { Button, InternalPanel, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { useBudgetLineCosts } from "@ampm/api-client";
+import type {
+  BudgetLineFinanceView,
+  BudgetLineInternalView,
+  WeddingProjectStaffView,
+} from "@ampm/core";
+import { InternalPanel, SectionError, Skeleton } from "@ampm/ui";
 
-import { usePageLink } from "@/navigation/use-page-link";
+import { FactRows, type FactRow } from "@/components/fact-rows";
 
-import { costText, percentText, seenWords, SIDE_NAME } from "./budget.format";
-import { LineContract } from "./line-contract";
-import { LineVendors } from "./line-vendors";
+import { costText, percentText } from "./budget.format";
+import { useContractFact } from "./line-contract";
+import { LineSpent } from "./line-spent";
 import type { LineRights } from "./use-budget-permissions";
 
-interface LineOf {
+interface CostFactsProps {
   readonly wedding: WeddingProjectStaffView;
-  readonly line: BudgetLineInternalView;
+  readonly costs: BudgetLineFinanceView;
 }
 
-function Fact({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <Stack>
-      <Text variant="label">{label}</Text>
-      <Text>{value}</Text>
-    </Stack>
-  );
-}
-
-/** What it costs AMPM, what that leaves and who is held to it, asked for apart from the line by someone who may know. */
-function Costs({ wedding, line }: LineOf) {
-  const costs = useBudgetLineCosts(wedding.id, line.id);
-  if (costs.isError) {
-    return (
-      <SectionError title="Our cost" error={costs.error} onRetry={() => void costs.refetch()} />
-    );
-  }
-  if (costs.isPending) return <Skeleton className="h-16 w-full" />;
-  const { cost, margin, marginPercent, contract } = costs.data;
+/** What it costs AMPM, what that leaves, and the contract that pays for it. */
+function CostFacts({ wedding, costs }: CostFactsProps) {
+  const { cost, margin, marginPercent, contract } = costs;
+  const contractFact = useContractFact(wedding, contract);
   const left =
     margin && marginPercent !== null ? `${percentText(marginPercent)}, ${costText(margin)}` : null;
-  return (
-    <>
-      <Fact label="Our cost" value={cost ? costText(cost) : "Nobody has put one on it yet"} />
-      {left ? <Fact label="Margin" value={left} /> : null}
-      {contract ? <LineContract wedding={wedding} contract={contract} /> : null}
-    </>
-  );
+  const items: readonly (FactRow | null)[] = [
+    {
+      key: "cost",
+      label: "Our cost",
+      value: cost ? costText(cost) : "Nobody has put one on it yet",
+    },
+    left ? { key: "margin", label: "Margin", value: left } : null,
+    contractFact,
+  ];
+  return <FactRows items={items.filter((item) => item !== null)} isNarrow />;
 }
 
-/** The enquiry whose proposal the line was made from, for someone who reads enquiries. */
-function OpenEnquiry({ line: { proposal } }: Pick<LineOf, "line">) {
-  const link = usePageLink();
-  const canRead = useStaffAccess().holds("consultancy.enquiries.read");
-  if (!proposal || !canRead) return null;
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      iconEnd="arrow-right"
-      {...link(`/enquiries/${proposal.enquiryId}`)}
-      testID="budget-line-enquiry"
-    >
-      {`Open the proposal, version ${proposal.versionNumber}`}
-    </Button>
-  );
+export interface LineInternalProps {
+  readonly wedding: WeddingProjectStaffView;
+  readonly line: BudgetLineInternalView;
+  readonly rights: LineRights;
 }
 
-export interface LineInternalProps extends LineOf {
-  readonly rights: Pick<LineRights, "readsCost">;
-}
-
-/** What only the team reads of a line: its cost, who it is bought from, whether the family sees it, and notes. */
+/**
+ * What only some of the team know of a line (ALineTeam): its cost and margin, the contract, and what was spent so far.
+ * Whoever may know neither has no panel at all, nor a word that there is one.
+ *
+ *   <LineInternal wedding={wedding} line={line} rights={rights} />
+ */
 export function LineInternal({ wedding, line, rights }: LineInternalProps) {
+  const { readsCost, readsSpent } = rights;
+  const costs = useBudgetLineCosts(wedding.id, line.id, { enabled: readsCost });
+  if (!readsCost && !readsSpent) return null;
   return (
-    <InternalPanel testID="budget-line-internal">
-      <Stack gap={3.5}>
-        {rights.readsCost ? <Costs wedding={wedding} line={line} /> : null}
-        <Fact label="Bought from" value={line.side ? SIDE_NAME[line.side] : "Not said yet"} />
-        <Fact label="Who sees it" value={seenWords(line)} />
-        <Fact label="Notes" value={line.internalNotes ?? "Nothing written yet."} />
-        <OpenEnquiry line={line} />
-        <LineVendors wedding={wedding} line={line} />
-      </Stack>
+    <InternalPanel
+      label="Cost and margin. The family never sees this"
+      className="gap-4 md:p-6"
+      testID="budget-line-internal"
+    >
+      {costs.isError ? (
+        <SectionError title="Our cost" error={costs.error} onRetry={() => void costs.refetch()} />
+      ) : null}
+      {readsCost && costs.isPending ? <Skeleton className="h-24 w-full" /> : null}
+      {costs.data ? <CostFacts wedding={wedding} costs={costs.data} /> : null}
+      {readsSpent ? (
+        <LineSpent
+          projectId={wedding.id}
+          lineId={line.id}
+          cost={costs.data?.cost}
+          rights={rights}
+        />
+      ) : null}
     </InternalPanel>
   );
 }

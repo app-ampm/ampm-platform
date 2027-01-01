@@ -9,25 +9,24 @@ import { Pressable, View, type ViewProps } from "react-native";
 
 import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
-import { useGround } from "../../theme/ground";
 import { pagePress, type PageHref } from "../link/page-press";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
 
 export interface ListItemProps extends Omit<ViewProps, "children"> {
-  /** Manrope 700, on one line unless `titleLines` allows more; in full once the phone's text is large. */
+  /** Manrope 600, on one line unless `titleLines` allows more; in full once the phone's text is large. */
   readonly title: string;
   /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
   readonly titleLines?: 1 | 2 | 3 | undefined;
-  /** Up to two lines under the title, muted, unless `subtitleLines` allows more. */
+  /** Up to two lines under the title, unless `subtitleLines` allows more. */
   readonly subtitle?: string | undefined;
   /** 4 where the subtitle names who or what is waited for, so that none of it is cut. */
   readonly subtitleLines?: 2 | 4 | undefined;
-  /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
+  /** Data under the subtitle, tabular: a price range, dates ("12 to 14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
-   * A thumbnail (PhotoPlaceholder, Image) or an avatar before the text. Decorative: screen readers
+   * A thumbnail (Photo, Image) or an avatar before the text. Decorative: screen readers
    * skip it, since the title already names the row.
    */
   readonly leading?: ReactNode;
@@ -40,13 +39,13 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
    * stay readable (the chat queue).
    */
   readonly footer?: ReactNode;
-  /** A chevron at the end, for rows that open a detail screen. */
+  /** An arrow at the end, for rows that open a page of their own. */
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
   readonly onPress?: (() => void) | undefined;
   /** The page a press opens: with it the row is a link, a real one in a browser. */
   readonly href?: PageHref | undefined;
-  /** `flat` (default) inside a card, `plain` under a rule, `night` or `paper` as a card on the page. */
+  /** `flat` (default) inside a card, `plain` under a rule, `night` as a card on the page. */
   readonly tone?: ListItemTone | undefined;
   readonly accessibilityLabel?: string | undefined;
   readonly className?: string;
@@ -73,7 +72,7 @@ function ListItemText(props: TextBlockProps) {
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="bodySmall" tone="muted" numberOfLines={lines(subtitleLines)}>
+        <Text variant="bodySmall" numberOfLines={lines(subtitleLines)}>
           {subtitle}
         </Text>
       ) : null}
@@ -136,7 +135,7 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
  *   <ListItem
  *     title="Raj Niwas Palace"
  *     subtitle="Udaipur, Lake Pichola"
- *     leading={<PhotoPlaceholder scene="lake" className="h-10 w-12 rounded-sm" />}
+ *     leading={<Photo name="lake" className="h-10 w-12 rounded" />}
  *     trailing={<StatusChip label="Available" tone="success" size="sm" />}
  *     onPress={() => openHotel(hotel.id)}
  *   />
@@ -164,7 +163,7 @@ export const ListItem: ForwardRefExoticComponent<
   },
   ref,
 ) {
-  const look = { tone, pressable: Boolean(onPress), ground: useGround() };
+  const look = { tone, pressable: Boolean(onPress) };
   const classes = cn(listItemStyles(look), className);
   const isStacked = useLargeText();
   const under =
@@ -201,8 +200,8 @@ export const ListItem: ForwardRefExoticComponent<
       ) : null}
       {showChevron ? (
         <Icon
-          name="chevron-right"
-          tone="muted"
+          name="arrow-right"
+          tone="accent"
           size="sm"
           testID={testID ? `${testID}-chevron` : undefined}
         />

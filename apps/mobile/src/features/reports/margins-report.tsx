@@ -1,10 +1,11 @@
 import { useMarginReport, type ReportFilters } from "@ampm/api-client";
 import type { MarginReport, MarginReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { costText, priceText } from "@/features/wedding-budget/budget.format";
 import { weddingBudgetHref } from "@/features/weddings/weddings.format";
 
+import { OwnFigure, Words } from "./cells";
 import { MarginsSummary } from "./margins-summary";
 import { ReportBody } from "./report-body";
 import { isUnderTarget, marginText } from "./report-views";
@@ -18,14 +19,15 @@ function shareText(row: MarginReportRow, target: Target): string {
   return row.uncosted > 0 ? "No cost yet" : "—";
 }
 
-/** The whole table stands in the panel that says who sees it, so no figure needs a box of its own. */
-const amount = (key: string, header: string, text: (row: MarginReportRow) => string) =>
+/** One of AMPM's own figures, behind the lock in its heading. */
+const own = (key: string, header: string, text: (row: MarginReportRow) => string) =>
   ({
     key,
     header,
-    width: 135,
+    width: 145,
     align: "end",
-    render: (row) => <Text className="tabular-nums">{text(row)}</Text>,
+    internal: true,
+    render: (row) => <OwnFigure>{text(row)}</OwnFigure>,
   }) satisfies DataTableColumn<MarginReportRow>;
 
 const columnsFor = (target: Target): readonly DataTableColumn<MarginReportRow>[] => [
@@ -36,11 +38,17 @@ const columnsFor = (target: Target): readonly DataTableColumn<MarginReportRow>[]
     grow: true,
     render: ({ wedding }) => <WeddingCell wedding={wedding} />,
   },
-  amount("approved", "They approved", ({ approved }) => priceText(approved)),
-  amount("cost", "Costs us", ({ cost }) => costText(cost)),
-  amount("spent", "Spent so far", ({ spent }) => costText(spent)),
-  amount("margin", "We keep", ({ margin }) => costText(margin)),
-  amount("percent", "Our margin", (row) => shareText(row, target)),
+  {
+    key: "approved",
+    header: "They approved",
+    width: 135,
+    align: "end",
+    render: ({ approved }) => <Words>{priceText(approved)}</Words>,
+  },
+  own("cost", "Costs us", ({ cost }) => costText(cost)),
+  own("spent", "Spent so far", ({ spent }) => costText(spent)),
+  own("margin", "We keep", ({ margin }) => costText(margin)),
+  own("percent", "Our margin", (row) => shareText(row, target)),
 ];
 
 const wordsOf =
@@ -56,7 +64,7 @@ const wordsOf =
     ].join(", ");
 
 /**
- * What the weddings cost AMPM and leave it (TW-83, §5.16 "Internal cost and margin variance"), inside the panel that
+ * What the weddings cost AMPM and leave it (TW-83, §5.16 "Internal cost and margin variance"), behind the lock that
  * says only the team sees it. The server notes who looked.
  *
  *   <MarginsReport filters={{ weddings: "finished" }} />
@@ -74,9 +82,14 @@ export function MarginsReport({ filters }: { readonly filters: ReportFilters }) 
       wordsOf={wordsOf(target)}
       hrefOf={({ wedding }) => weddingBudgetHref(wedding.id)}
       opensIn="weddings"
-      isInternal
     >
-      {(summary) => <MarginsSummary summary={summary} />}
+      {(summary) => (
+        <MarginsSummary
+          summary={summary}
+          // The least of some of them may not be the least of all.
+          rows={result.hasMore ? [] : result.items}
+        />
+      )}
     </ReportBody>
   );
 }

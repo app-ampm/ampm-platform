@@ -93,7 +93,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     open.mockResolvedValueOnce(SIGNED);
     await renderCheckout(verified);
     await fireEvent.press(await screen.findByRole("button", PAY));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -104,21 +104,22 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     const resume = await screen.findByRole("button", RESUME);
     expect(screen.queryByText("The payment did not go through")).toBeNull();
     await fireEvent.press(resume);
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(2);
   });
 
   it("starts the plan for a bank transfer without opening Razorpay, and can still pay online", async () => {
     open.mockResolvedValueOnce(SIGNED);
     const { startOnline } = await renderCheckout(verified);
-    await fireEvent.press(await screen.findByRole("button", { name: "Pay by bank transfer" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Bank transfer/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Pay by bank transfer" }));
     await fireEvent.press(await screen.findByRole("link", { name: "Ask for the bank details" }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: "/portal/chat/new", params: {} });
     expect(open).not.toHaveBeenCalled();
     // No online payment has been started, so Finance sees the transfer and not an unfinished one (D-305).
     expect(startOnline).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Pay online instead" }));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -142,7 +143,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     expect(screen.queryByRole("button", RESUME)).toBeNull();
     opens(); // Razorpay's webhook, a little later
     await act(() => jest.advanceTimersByTimeAsync(10_000));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
     jest.useRealTimers();
   });
 
@@ -153,7 +154,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
       return Promise.reject(CANCELLED);
     });
     await fireEvent.press(await screen.findByRole("button", PAY));
-    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByTestId("venue-search")).toBeOnTheScreen();
   });
 
   it("opens the plan when only the reply to the confirmation is lost", async () => {
@@ -163,6 +164,6 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
       return failure("internal", 500);
     });
     await fireEvent.press(await screen.findByRole("button", PAY));
-    await waitFor(() => expect(screen.getByText("Where will it happen?")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("venue-search")).toBeOnTheScreen());
   });
 });

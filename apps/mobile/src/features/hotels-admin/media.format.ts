@@ -1,9 +1,11 @@
-import type {
-  MediaAssetView,
-  MediaKind,
-  MediaRightsStatus,
-  MediaScanStatus,
-  MediaVisibility,
+import {
+  capitalised,
+  countWord,
+  type MediaAssetView,
+  type MediaKind,
+  type MediaRightsStatus,
+  type MediaScanStatus,
+  type MediaVisibility,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
@@ -129,6 +131,19 @@ const KIND_NOUN: Record<MediaKind, readonly [string, string]> = {
   image: ["photo", "photos"],
   video: ["video", "videos"],
 };
+
+/**
+ * The heading over a hotel's photos and film.
+ *
+ * @example
+ * mediaHeading(items); // "Five photos and one video"
+ */
+export function mediaHeading(items: readonly MediaAssetView[]): string {
+  const kinds = mediaRightsSummary(items).map(
+    ({ kind, count }) => `${countWord(count)} ${KIND_NOUN[kind][count === 1 ? 0 : 1]}`,
+  );
+  return kinds.length > 0 ? capitalised(kinds.join(" and ")) : "Photos and film";
+}
 
 /**
  * What a summary line says: "41 photos, cleared", or what is owed: "2 photos still need a yes", "One video

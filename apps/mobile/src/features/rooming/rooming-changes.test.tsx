@@ -160,7 +160,7 @@ describe("a room that is opened", () => {
       "To confirm",
       "Rohan Kapoor",
       "Lake-view suite, Lake wing, Second floor",
-      "11–15 Feb 2027, 4 nights",
+      "11 to 15 February 2027, 4 nights",
       "2 of 4",
       "A cot by the window",
     ]) {

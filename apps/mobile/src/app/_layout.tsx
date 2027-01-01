@@ -7,7 +7,7 @@ import { View } from "react-native";
 
 import { ApiProvider } from "@ampm/api-client";
 import { CONTRACT } from "@ampm/core";
-import { AppUpdateContext, ThemeProvider } from "@ampm/ui";
+import { AppUpdateContext, ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { FirstPageAhead } from "@/areas/first-page-ahead";
 import { DayKeeperHost } from "@/features/day-phone/day-keeper-host";
@@ -30,7 +30,6 @@ import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
 import { OfflineFrame } from "@/navigation/offline-frame";
 import { PageInFront } from "@/navigation/page-in-front";
-import { PageToasts } from "@/navigation/page-toasts";
 
 SplashScreen.preventAutoHideAsync();
 reportUncaughtErrors();
@@ -85,11 +84,11 @@ export default function RootLayout() {
       contract={CONTRACT}
       onOutdated={appUpdate.isNeeded}
     >
-      {/* White for the phone's clock over the midnight canvas; the team's light pages say otherwise (AppStack). */}
+      {/* White for the phone's clock over the obsidian canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <OfflineFrame>
-          <PageToasts>
+          <ToastProvider>
             <View className="flex-1" onTouchStart={noteTouch}>
               <FirstPageAhead />
               <DemoBanner />
@@ -97,7 +96,7 @@ export default function RootLayout() {
               {/* Over everything, from the splash screen's picture to the first screen. */}
               <Opening />
             </View>
-          </PageToasts>
+          </ToastProvider>
         </OfflineFrame>
       </ThemeProvider>
     </ApiProvider>

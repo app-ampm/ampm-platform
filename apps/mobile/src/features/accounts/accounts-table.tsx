@@ -1,79 +1,67 @@
 import { coupleSubtitle, type AccountView } from "@ampm/core";
-import {
-  Avatar,
-  DataTable,
-  Row,
-  StatusChip,
-  Text,
-  type DataTableColumn,
-  type PageLink,
-} from "@ampm/ui";
+import { DataTable, Text, useLayoutAt, type DataTableColumn, type PageLink } from "@ampm/ui";
 import { View } from "react-native";
 
 import { TablePanel } from "@/components/table-panel";
 
-import {
-  accountDay,
-  accountRowSummary,
-  accountStatusLabel,
-  accountStatusTone,
-} from "./accounts.format";
+import { accountDay, accountRowSummary, accountStanding } from "./accounts.format";
+import { StatusMark } from "@/components/status-mark";
 
-/** The client with their initials, and the couple under the name unless the account is named after them. */
+/** The client's name, and the couple under it unless the account is named after them. */
 function ClientCell({ account }: { readonly account: AccountView }) {
   const couple = coupleSubtitle(account);
   return (
-    <Row gap={3}>
-      <Avatar name={account.name} tone="highlight" />
-      <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={1}>
-          {account.name}
-        </Text>
-        {couple ? (
-          <Text tone="muted" numberOfLines={1} className="text-md">
-            {couple}
-          </Text>
-        ) : null}
-      </View>
-    </Row>
+    <View>
+      <Text weight="semibold" className="text-md">
+        {account.name}
+      </Text>
+      {couple ? <Text className="text-sm">{couple}</Text> : null}
+    </View>
   );
 }
 
-// The widths add up to 600, inside the card at 768 beside the folded menu, so a tablet shows the whole
-// table without scrolling it sideways; from 1024 the Client column takes the spare width.
+// The widths add up to 600, inside the page at 768 beside the folded menu, so a tablet shows the whole
+// table without scrolling it sideways; the Client column takes the spare width.
 const COLUMNS: DataTableColumn<AccountView>[] = [
   {
     key: "client",
     header: "Client",
-    width: 220,
+    width: 180,
     grow: true,
     render: (account) => <ClientCell account={account} />,
   },
   {
-    key: "status",
-    header: "Status",
-    width: 120,
-    render: (account) => (
-      <StatusChip
-        label={accountStatusLabel(account.status)}
-        tone={accountStatusTone(account.status)}
-        size="sm"
-      />
-    ),
-  },
-  {
     key: "locations",
     header: "Where",
-    width: 130,
-    render: (account) => <Text numberOfLines={2}>{account.preferredLocations ?? "Not given"}</Text>,
+    width: 140,
+    render: (account) => (
+      <Text numberOfLines={2} className="text-md">
+        {account.preferredLocations ?? "Not given"}
+      </Text>
+    ),
   },
   {
     key: "added",
     header: "Client since",
-    width: 130,
-    render: (account) => <Text className="tabular-nums">{accountDay(account.createdAt)}</Text>,
+    width: 165,
+    render: (account) => (
+      <Text className="text-md tabular-nums">{accountDay(account.createdAt)}</Text>
+    ),
+  },
+  {
+    key: "status",
+    header: "Standing",
+    width: 115,
+    render: (account) => <StatusMark {...accountStanding(account.status)} />,
   },
 ];
+
+/** From 1280 the columns stand further apart (AClients), so the names are not alone at the far left. */
+const ROOMY: Readonly<Record<string, number>> = { locations: 260, added: 210, status: 150 };
+const ROOMY_COLUMNS = COLUMNS.map((column) => ({
+  ...column,
+  width: ROOMY[column.key] ?? column.width,
+}));
 
 export interface AccountsTableProps {
   /** The loaded client accounts, newest first. */
@@ -82,14 +70,15 @@ export interface AccountsTableProps {
 }
 
 /**
- * The client accounts as a table on one paper card, from 768 (Admin-Accounts): the client and the couple,
- * the status, the places they like and since when they are a client. A row opens the client's page.
+ * The client accounts as a table on the page, from 768 (AClients): the client and the couple, the places they like,
+ * since when they are a client and how they stand. A row opens the client's page.
  */
 export function AccountsTable({ accounts, linkTo }: AccountsTableProps) {
+  const isRoomy = useLayoutAt("xl");
   return (
     <TablePanel testID="accounts-table">
       <DataTable
-        columns={COLUMNS}
+        columns={isRoomy ? ROOMY_COLUMNS : COLUMNS}
         rows={accounts}
         keyExtractor={(account) => account.id}
         rowLink={(account) => linkTo(account.id)}

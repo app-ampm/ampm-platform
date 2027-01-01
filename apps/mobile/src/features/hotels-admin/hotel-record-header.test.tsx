@@ -84,12 +84,32 @@ describe("HotelRecordHeader (T5)", () => {
 
   it("goes back to the catalogue", async () => {
     await renderHeader("details");
-    await fireEvent.press(screen.getByRole("button", { name: "Back to hotels" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Hotels" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels-admin");
   });
 
-  it("opens what clients see from the record's actions", async () => {
+  it("takes a page's own line in place of the hotel's facts", async () => {
+    await renderAsStaff(
+      "HT",
+      <HotelRecordHeader
+        hotelId={HOTEL_ID}
+        section="rates"
+        hotel={hotelStaffDetailViewFixture()}
+        line="Rates for 1 October 2026 to 31 March 2027"
+      />,
+      destinationsFetch,
+    );
+    expect(screen.getByText("Rates for 1 October 2026 to 31 March 2027")).toBeOnTheScreen();
+    expect(screen.queryByText(/Udaipur/)).toBeNull();
+  });
+
+  it("leaves what clients see to the hotel's own card on its first page", async () => {
     await renderHeader("details");
+    expect(screen.queryByTestId("hotel-preview-as-client")).toBeNull();
+  });
+
+  it("opens what clients see from the record's actions", async () => {
+    await renderHeader("rates");
     await fireEvent.press(screen.getByTestId("hotel-preview-as-client"));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/preview",
@@ -165,7 +185,7 @@ describe("HotelRecordHeader (T5)", () => {
         role,
         <HotelRecordHeader
           hotelId={HOTEL_ID}
-          section="details"
+          section="rates"
           hotel={hotelStaffDetailViewFixture()}
         />,
         destinationsFetch,

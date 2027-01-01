@@ -1,5 +1,5 @@
 import { renderWithProviders, screen } from "../../test/render";
-import { DEEP_PEACOCK, drawSurfaces } from "../../test/surfaces";
+import { GRAPHITE, drawSurfaces } from "../../test/surfaces";
 import { OptionRow } from "./option-row";
 
 describe("OptionRow as a phone draws it", () => {
@@ -14,7 +14,7 @@ describe("OptionRow as a phone draws it", () => {
     const drawn = screen.getByTestId("row");
 
     await view.rerender(row(true));
-    expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: DEEP_PEACOCK });
+    expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: GRAPHITE });
     expect(screen.getByTestId("row") === drawn).toBe(true);
     await view.rerender(row(false));
     expect(screen.getByTestId("row") === drawn).toBe(true);

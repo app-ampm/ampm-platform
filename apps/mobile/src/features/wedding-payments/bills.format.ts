@@ -20,8 +20,8 @@ export const ADD_BILL: Readonly<Record<BudgetSide, string>> = {
 
 /** The heading over the bills, by the sides the reader looks after. */
 export function billsTitle(reads: readonly BudgetSide[]): string {
-  if (reads.length !== 1) return "To hotels and vendors";
-  return reads[0] === "hotel" ? "To hotels" : "To vendors";
+  if (reads.length !== 1) return "Bills we’ve had";
+  return reads[0] === "hotel" ? "Bills from hotels" : "Bills from vendors";
 }
 
 export const billChip = (bill: WeddingBill, now: Date): PaymentChip =>

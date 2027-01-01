@@ -1,22 +1,19 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
-import { formatShortDay, type TaskSummary } from "@ampm/core";
+import type { TaskSummary } from "@ampm/core";
 import {
-  Avatar,
-  Card,
-  FunctionMark,
-  ListItem,
-  Row,
-  StatusChip,
+  cn,
+  focusRingStyles,
+  pagePress,
+  pressableRowStyles,
   Text,
   useLayoutAt,
   type PageLink,
 } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
-
+import { TaskMarks } from "./task-marks";
 import { TaskTick } from "./task-tick";
-import { dueWords, taskFor, taskMarkers, taskSpoken } from "./tasks.format";
+import { taskLine, taskSpoken } from "./tasks.format";
 import type { TaskTickState } from "./use-task-ticks";
 
 export interface TaskLineProps {
@@ -25,157 +22,77 @@ export interface TaskLineProps {
   /** Opens its page. */
   readonly link: PageLink;
   readonly now: Date;
+  /** The reader, whose own tasks say "You" in gold. */
+  readonly readerId: string | undefined;
   /** Whether to say whose it is; a list of the reader's own leaves it out. */
   readonly showsOwner: boolean;
-  /**
-   * In a column of the board by progress, a third of a desk wide: when it is due and who does it go under the
-   * words, and how far along it is goes unsaid, being the column's heading.
-   */
+  /** In a column of the board by progress: how far along it is goes unsaid, being the column's heading. */
   readonly isInColumn?: boolean | undefined;
 }
 
-type PartProps = Pick<TaskLineProps, "task" | "now">;
-
-/** When it is due, in the alert colour once that has passed; when it closed for one that has. */
-function Due({ task, now }: PartProps) {
-  const { closedAt, dueDate } = task;
-  const words = closedAt ? formatShortDay(closedAt, now) : dueWords(task, now);
-  if (!words) return null;
-  const isLate = closedAt === null && dueDate !== null && words.startsWith("Due ");
+/** Who does it: "You" in gold for the reader's own. */
+function Owner({ task, readerId }: Pick<TaskLineProps, "task" | "readerId">) {
+  const isYours = task.owner.id === readerId;
   return (
-    <Text
-      weight={isLate ? "bold" : "semibold"}
-      tone={isLate ? "alert" : "muted"}
-      className="shrink-0 text-md tabular-nums"
-    >
-      {words}
+    <Text weight="semibold" tone={isYours ? "accent" : "body"} className="text-sm">
+      {isYours ? "You" : task.owner.name}
     </Text>
   );
 }
 
-function Markers({ task }: Pick<TaskLineProps, "task">) {
-  const markers = taskMarkers(task);
-  if (markers.length === 0) return null;
+type WordsProps = Omit<TaskLineProps, "tick" | "link"> & { readonly isNarrow: boolean };
+
+function Words({ task, now, readerId, showsOwner, isInColumn, isNarrow }: WordsProps) {
+  const isClosed = task.closedAt !== null || task.status === "completed";
   return (
-    <>
-      {markers.map(({ key, ...chip }) => (
-        <StatusChip key={key} size="sm" {...chip} />
-      ))}
-    </>
-  );
-}
-
-/** Which function it is for, with its name in the line beside it; the space is kept where there is none. */
-function Mark({ task: { function: fn } }: Pick<TaskLineProps, "task">) {
-  if (!fn) return <View className="w-6" />;
-  return <FunctionMark of={functionLook({ key: fn.typeKey }).colour} />;
-}
-
-/** The line of a column: the tick, the words the whole width has room for, and the rest under them. */
-function ColumnRow({ task, tick, link, now, showsOwner }: TaskLineProps) {
-  const markers = taskMarkers(task).filter(({ key }) => key !== "status");
-  return (
-    <Row gap={1} className="border-t border-subtle" testID={`task-${task.id}`}>
-      <TaskTick taskId={task.id} title={task.title} tick={tick} />
-      <ListItem
-        tone="plain"
-        title={task.title}
-        titleLines={3}
-        subtitle={taskFor(task)}
-        footer={
-          <Row gap={2.5} wrap className="shrink">
-            <Due task={task} now={now} />
-            {showsOwner ? <Text className="text-md">{task.owner.name}</Text> : null}
-            {markers.map(({ key, ...chip }) => (
-              <StatusChip key={key} size="sm" {...chip} />
-            ))}
-          </Row>
-        }
-        accessibilityLabel={taskSpoken(task, now)}
-        className="min-w-0 flex-1 border-t-0"
-        testID={`task-${task.id}-open`}
-        {...link}
-      />
-    </Row>
-  );
-}
-
-export interface TaskRowProps extends TaskLineProps {
-  /** Leaves the function's arch out, on a small card where the words need the room. */
-  readonly isCompact?: boolean | undefined;
-  /** On the wedding's own page, where only its function need be said. */
-  readonly isOnItsWedding?: boolean | undefined;
-}
-
-/**
- * A task on a paper card: the tick, the function's arch, the words, the day and who does it.
- *
- *   <TaskRow task={task} tick={tickOf(task)} link={link(taskHref(task.id))} now={now} showsOwner={false} isCompact />
- */
-export function TaskRow(props: TaskRowProps) {
-  const { task, tick, link, now, showsOwner, isCompact = false, isOnItsWedding = false } = props;
-  return (
-    <Row gap={1} className="border-t border-subtle" testID={`task-${task.id}`}>
-      <TaskTick taskId={task.id} title={task.title} tick={tick} />
-      <ListItem
-        tone="plain"
-        title={task.title}
-        titleLines={3}
-        subtitle={isOnItsWedding ? task.function?.name : taskFor(task)}
-        leading={isCompact ? undefined : <Mark task={task} />}
-        trailing={
-          <Row gap={3.5}>
-            <Due task={task} now={now} />
-            {showsOwner ? <Avatar name={task.owner.name} size="sm" tone="highlight" /> : null}
-          </Row>
-        }
-        footer={taskMarkers(task).length > 0 ? <Markers task={task} /> : undefined}
-        accessibilityLabel={taskSpoken(task, now)}
-        className="min-w-0 flex-1 border-t-0"
-        testID={`task-${task.id}-open`}
-        {...link}
-      />
-    </Row>
-  );
-}
-
-/** On a phone: a night card whose tick stands on the function's own colour (Team-Tasks). */
-function TaskTile({ task, tick, link, now, showsOwner }: TaskLineProps) {
-  const { function: fn } = task;
-  return (
-    <Card padding="none" className="flex-row rounded-lg" testID={`task-${task.id}`}>
-      <Card
-        tone={fn ? functionLook({ key: fn.typeKey }).tone : "flat"}
-        padding="none"
-        className="shrink-0 items-center justify-center rounded-none px-1.5"
+    <View className="min-w-0 flex-1 gap-0.5">
+      <Text
+        weight="semibold"
+        tone={isClosed ? "muted" : "primary"}
+        className={cn("text-md", isClosed && "line-through")}
       >
-        <TaskTick taskId={task.id} title={task.title} tick={tick} />
-      </Card>
-      <ListItem
-        tone="night"
-        title={task.title}
-        titleLines={3}
-        subtitle={taskFor(task)}
-        meta={showsOwner ? task.owner.name : undefined}
-        trailing={<Due task={task} now={now} />}
-        footer={taskMarkers(task).length > 0 ? <Markers task={task} /> : undefined}
-        accessibilityLabel={taskSpoken(task, now)}
-        className="min-w-0 flex-1 rounded-none"
-        testID={`task-${task.id}-open`}
-        {...link}
-      />
-    </Card>
+        {task.title}
+      </Text>
+      <Text tone="muted" className="text-sm">
+        {taskLine(task, now)}
+      </Text>
+      <TaskMarks task={task} isInColumn={isInColumn}>
+        {isNarrow && showsOwner ? <Owner task={task} readerId={readerId} /> : null}
+      </TaskMarks>
+    </View>
   );
 }
 
 /**
- * One task of a list: a box to tick it in place, and the rest of the line opens its page.
+ * One task of the tasks' page (ATasks): a box to tick it in place, what it is and for whom, by when, and who does it.
+ * The box is pressed by itself, and the rest of the line opens the task.
  *
- *   <TaskLine task={task} tick={tickOf(task)} link={link(taskHref(task.id))} now={now} showsOwner />
+ *   <TaskLine task={task} tick={tickOf(task)} link={link(taskHref(task.id))} now={now} readerId={me} showsOwner />
  */
-export function TaskLine(props: TaskLineProps) {
-  const isDesk = useLayoutAt("md");
-  const isInColumn = useLayoutAt("lg") && props.isInColumn === true;
-  if (isInColumn) return <ColumnRow {...props} />;
-  return isDesk ? <TaskRow {...props} /> : <TaskTile {...props} />;
+export function TaskLine({ tick, link, ...words }: TaskLineProps) {
+  const { task, now, readerId, showsOwner, isInColumn = false } = words;
+  // A name at the end of the line leaves a phone, or a third of a desk, too little for the words.
+  const isNarrow = !useLayoutAt("md") || isInColumn;
+  return (
+    <View className="flex-row items-center border-t border-subtle" testID={`task-${task.id}`}>
+      <TaskTick taskId={task.id} title={task.title} tick={tick} isAtEdge />
+      <Pressable
+        accessibilityLabel={taskSpoken(task, now)}
+        {...pagePress(link)}
+        className={cn(
+          "min-h-16 min-w-0 flex-1 flex-row items-center gap-4 py-2.5 pl-1.5",
+          pressableRowStyles,
+          focusRingStyles,
+        )}
+        testID={`task-${task.id}-open`}
+      >
+        <Words {...words} isNarrow={isNarrow} />
+        {showsOwner && !isNarrow ? (
+          <View className="max-w-40 shrink-0">
+            <Owner task={task} readerId={readerId} />
+          </View>
+        ) : null}
+      </Pressable>
+    </View>
+  );
 }

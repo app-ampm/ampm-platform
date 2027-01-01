@@ -10,14 +10,7 @@ import {
 } from "@ampm/core";
 import type { IconName, SelectOption, StatusTone } from "@ampm/ui";
 
-import {
-  destinationLabel,
-  holdsLabel,
-  hotelCountLabel,
-  priceRangeAmounts,
-  priceRangeUnit,
-  roomsLabel,
-} from "./hotels.format";
+import { hotelCountLabel, priceRangeAmounts, priceRangeUnit, roomsLabel } from "./hotels.format";
 
 /** The first option of each choice: no place, no number of guests. */
 export const ANY = "any";
@@ -46,15 +39,22 @@ export function weddingDates(wedding: WeddingDetailsView | undefined): string | 
   return from ? formatDayRange(from, wedding.tentativeDateTo ?? from) : null;
 }
 
-/** A card's line under the name: "Udaipur, 5-star, 84 rooms", or where it is when that is all. */
-export function hotelCardLine(hotel: HotelView): string {
-  const facts = [
-    hotel.starCategory ? starsLabel(hotel.starCategory) : null,
-    hotel.totalRooms === null ? null : roomsLabel(hotel.totalRooms),
-  ].filter(Boolean);
-  return facts.length === 0
-    ? destinationLabel(hotel.destination)
-    : [hotel.destination.name, ...facts].join(", ");
+/** What a hotel is in figures, as far as it has said: "420 guests, 84 rooms, 5-star". */
+export function hotelFacts({ summary, totalRooms, starCategory }: HotelView): string {
+  return [
+    summary.capacity ? `${figureText(summary.capacity.max)} guests` : null,
+    totalRooms === null ? null : roomsLabel(totalRooms),
+    starCategory ? starsLabel(starCategory) : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** "Too small for 260", where its largest venue cannot take everyone; null when it can, or nobody has said. */
+export function tooSmall({ capacity }: HotelCardSummary, guests: number | null): string | null {
+  return capacity && guests !== null && capacity.max < guests
+    ? `Too small for ${figureText(guests)}`
+    : null;
 }
 
 /** A chip on a hotel's card. */
@@ -63,19 +63,6 @@ export interface CardChip {
   readonly tone: StatusTone;
   /** Undefined takes the tone's own icon; null leaves it out. */
   readonly icon?: IconName | null | undefined;
-}
-
-/**
- * How many guests the hotel takes, against how many are coming: settled with a tick when they fit, gold
- * and in words when they do not, and the plain number while nobody has said how many.
- */
-export function holdsChip(summary: HotelCardSummary, guests: number | null): CardChip | null {
-  const label = holdsLabel(summary.capacity);
-  if (!label || !summary.capacity) return null;
-  if (guests === null) return { label, tone: "success", icon: null };
-  return summary.capacity.max >= guests
-    ? { label, tone: "success" }
-    : { label: `${label}, too small for ${figureText(guests)}`, tone: "danger" };
 }
 
 /** When AMPM last checked the rate: "Checked 2 Nov", "Old rate, 14 Jun"; null when there is no rate. */
@@ -94,29 +81,31 @@ export function rateChip(
  * A card's price, rate and size as one spoken line: the whole card is one button, which hides what is
  * inside it from a screen reader, so its name carries the same facts (WCAG 1.3.1).
  */
-export function cardSpoken(summary: HotelCardSummary, guests: number | null, now: Date): string {
+export function cardSpoken(hotel: HotelView, guests: number | null, now: Date): string {
+  const { summary } = hotel;
   const price = summary.priceRange;
   const amounts = price ? priceRangeAmounts(price) : null;
   return [
+    hotelFacts(hotel),
+    tooSmall(summary, guests),
     price && amounts
       ? `${formatAmount(amounts.amount)} to ${formatAmount(amounts.amountMax)} ${priceRangeUnit(price.unit)}`
       : "Rates on request",
     rateChip(summary, now)?.label,
-    holdsChip(summary, guests)?.label,
   ]
     .filter(Boolean)
     .join(". ");
 }
 
-/** What the search found, under its title on a phone: "12–14 Feb 2027, 300 guests, 14 hotels". */
-export function foundLine({
-  dates,
-  guests,
-  count,
-}: {
-  readonly dates: string | null;
-  readonly guests: number | undefined;
-  readonly count: string | null;
-}): string {
-  return [dates, guests ? `${figureText(guests)} guests` : null, count].filter(Boolean).join(", ");
+/** What the search is for, after the place on a phone's search field: "19 to 21 Nov, 260 guests". */
+export function searchFor(dates: string | null, guests: number | undefined): string {
+  return [dates, guests ? `${figureText(guests)} guests` : null].filter(Boolean).join(", ");
+}
+
+/** Under the hotel a phone opens on: "13 more in Udaipur", "1 more hotel"; null when it is the only one. */
+export function moreLabel(count: number, hasMore: boolean, place: string | null): string | null {
+  if (count === 0) return hasMore ? `More ${place ? `in ${place}` : "hotels"}` : null;
+  const more = `${count}${hasMore ? "+" : ""} more`;
+  if (place) return `${more} in ${place}`;
+  return `${more} ${count === 1 && !hasMore ? "hotel" : "hotels"}`;
 }

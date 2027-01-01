@@ -2,9 +2,11 @@ import { NO_FUNCTION } from "../wedding-day/place-choice";
 import {
   ownShift,
   rosterLine,
+  rosterNote,
   rosterRows,
   sendWords,
   shiftNews,
+  shiftsAt,
   shiftSpoken,
   otherDay,
   nextFunction,
@@ -17,7 +19,7 @@ import {
   shiftEdits,
   shiftErrors,
 } from "./roster-form";
-import { hoursInWords, rosterWarnings, warningOf } from "./roster-warnings";
+import { clashIds, hoursInWords, rosterWarnings, warningOf } from "./roster-warnings";
 import {
   DESK,
   EVENING,
@@ -50,6 +52,22 @@ describe("the words of a roster (D-410)", () => {
       ["Priya Manager", "Function lead and cars", true],
       ["Kabir Hospitality", "Hospitality desk", false],
     ]);
+  });
+
+  it("has the shifts at a function by whose they are, and those at none apart", () => {
+    const back = shiftFixture({ id: "back", startsAt: "2027-02-13T20:30:00.000Z" });
+    const kabir = shiftFixture({ id: "kabir", person: KABIR });
+    const roster = rosterFixture({ shifts: [DESK, EVENING, kabir, back] });
+    expect(shiftsAt(roster, SANGEET).map(({ id }) => id)).toEqual([EVENING.id, "back", "kabir"]);
+    expect(shiftsAt(roster, null)).toEqual([DESK]);
+  });
+
+  it("counts the shifts beside them, and says who hears of them (ARoster)", () => {
+    expect(rosterNote(rosterFixture())).toEqual({
+      title: "Three shifts, two people",
+      text: "Each of them hears only what is new for them, once you send it. Our rule is 12 hours a day at most.",
+    });
+    expect(rosterNote(rosterFixture({ shifts: [EVENING] })).text).toMatch(/^Everybody has been/);
   });
 
   it("says what is new of a shift, and its day where that is not the function's", () => {
@@ -111,8 +129,8 @@ describe("what a roster warns of (D-409, D-410)", () => {
     const [warning, ...others] = rosterWarnings(rosterFixture());
     expect(others).toEqual([]);
     expect(warning).toMatchObject({
-      title: "Priya works from 07:00 to 01:00 on Saturday 13 February",
-      text: "That’s 18 hours with a break of 2 hours. Our rule is 12.",
+      title: "Priya works 18 hours",
+      text: "From 07:00 to 01:00 on Saturday 13 February, with a break of 2 hours. Our rule is 12.",
       // Kabir is at the desk then.
       relief: { shift: MORNING, person: NISHA },
     });
@@ -130,17 +148,32 @@ describe("what a roster warns of (D-409, D-410)", () => {
     const shifts = [MORNING, early];
     const [clash, long] = rosterWarnings(rosterFixture({ shifts }));
     expect(clash).toMatchObject({
-      title: "Priya Manager is in two places on Saturday 13 February",
-      text: "The Haldi until 14:00, and the Sangeet from 13:00.",
+      title: "Priya is in two places",
+      text: "On Saturday 13 February: the Haldi until 14:00, and the Sangeet from 13:00.",
     });
+    expect([...clashIds(rosterFixture({ shifts }))]).toEqual([MORNING.id, early.id]);
     expect(long?.key).toMatch(/^long-/);
     const elsewhere = [
       { userId: PRIYA.id, startsAt: EVENING.endsAt, endsAt: "2027-02-13T20:30:00.000Z" },
     ];
     const there = [{ ...elsewhere[0]!, startsAt: "2027-02-13T18:30:00.000Z" }];
     const [other] = rosterWarnings(rosterFixture({ shifts: [EVENING], elsewhere: there }));
-    expect(other?.text).toBe("The Sangeet until 01:00, and another wedding from 00:00.");
+    expect(other?.text).toBe(
+      "On Saturday 13 February: the Sangeet until 01:00, and another wedding from 00:00.",
+    );
     expect(other?.shifts).toEqual([EVENING]);
+  });
+
+  it("tells two shifts at one function apart by what they are for", () => {
+    const cars = shiftFixture({
+      id: "cars",
+      role: "transport",
+      startsAt: "2027-02-13T14:30:00.000Z",
+    });
+    const [clash] = rosterWarnings(rosterFixture({ shifts: [EVENING, cars] }));
+    expect(clash?.text).toBe(
+      "On Saturday 13 February: function lead until 01:00, and cars from 20:00.",
+    );
   });
 
   it("looks at a shift while it is typed, in place of the one it changes", () => {

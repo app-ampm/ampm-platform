@@ -1,6 +1,6 @@
 import { useStaffDestinations } from "@ampm/api-client";
-import { hotelStatus, type HotelStaffFreshness } from "@ampm/core";
-import { Button, ScrollRow, Select } from "@ampm/ui";
+import { hotelStatus } from "@ampm/core";
+import { Button, FilterChip, Select } from "@ampm/ui";
 
 import { ListTools } from "@/components/list-tools";
 import type { ListSearch } from "@/components/team-list-header";
@@ -19,14 +19,14 @@ interface FiltersProps {
   readonly filters: CatalogueFilterControls;
 }
 
-interface ChecksProps extends FiltersProps {
+interface ChipsProps extends FiltersProps {
   /** How many hotels have old rates; undefined when the reader's dashboard has no count. */
   readonly oldRates: number | undefined;
 }
 
 /** The search over the hotels, for a phone's header and a desk's row. */
 export const hotelSearch = ({ filters, search }: CatalogueFilterControls): ListSearch => ({
-  label: "Search hotels",
+  label: "Find a hotel",
   words: filters.words,
   onSearch: search,
   testID: "hotels-search",
@@ -50,35 +50,34 @@ function PlacePicker({ filters: { filters, setFilters } }: FiltersProps) {
       ]}
       onChange={(destinationId) => setFilters({ ...filters, destinationId })}
       searchable
-      sheetTitle="Destination"
+      sheetTitle="Place"
       testID="hotels-filter-destination"
     />
   );
 }
 
-/** How well a hotel's facts are kept, each choice with what it means. */
-function ChecksPicker({ filters: { freshness, setFreshness }, oldRates }: ChecksProps) {
+/** How well a hotel's facts are kept, a chip each: every hotel, those with old rates, those never checked. */
+function FreshnessChips({ filters: { freshness, setFreshness }, oldRates }: ChipsProps) {
   return (
-    <Select<HotelStaffFreshness | typeof ANY>
-      look="pill"
-      label="Checks"
-      value={freshness ?? ANY}
-      isOn={freshness !== null}
-      options={[
-        { value: ANY, label: "Any" },
-        ...FRESHNESS_ORDER.map((value) => ({
-          value,
-          label:
-            value === "stale" && oldRates
-              ? `${FRESHNESS_LABELS[value].label} (${oldRates})`
-              : FRESHNESS_LABELS[value].label,
-          description: FRESHNESS_LABELS[value].note,
-        })),
-      ]}
-      onChange={(next) => setFreshness(next === ANY ? null : next)}
-      sheetTitle="How well they are kept"
-      testID="hotels-filter-checks"
-    />
+    <>
+      <FilterChip
+        label="All"
+        selected={freshness === null}
+        onPress={() => setFreshness(null)}
+        testID="hotels-freshness-any"
+      />
+      {FRESHNESS_ORDER.map((value) => (
+        <FilterChip
+          key={value}
+          label={FRESHNESS_LABELS[value].label}
+          count={value === "stale" ? oldRates : undefined}
+          selected={freshness === value}
+          accessibilityHint={FRESHNESS_LABELS[value].note}
+          onPress={() => setFreshness(value)}
+          testID={`hotels-freshness-${value}`}
+        />
+      ))}
+    </>
   );
 }
 
@@ -102,40 +101,32 @@ function StatusPicker({ filters: { filters, setFilters } }: FiltersProps) {
 function ClearButton({ filters: { filters, freshness, clear } }: FiltersProps) {
   if (catalogueFilterCount({ ...filters, words: "" }, freshness) === 0) return null;
   return (
-    <Button variant="ghost" size="sm" icon="x" onPress={clear} testID="hotels-filter-clear">
-      Clear filters
+    <Button variant="link" onPress={clear} testID="hotels-filter-clear">
+      Clear
     </Button>
   );
 }
 
-/** What narrows the hotels on a phone: one row, which moves sideways once what is chosen is long. */
-export function HotelsPhoneFilters(props: ChecksProps) {
-  return (
-    <ScrollRow
-      bleeds
-      contentClassName="gap-2"
-      accessibilityLabel="Which hotels"
-      testID="hotels-filter-row"
-    >
-      <PlacePicker {...props} />
-      <ChecksPicker {...props} />
-      <StatusPicker {...props} />
-      <ClearButton {...props} />
-    </ScrollRow>
-  );
+export interface HotelsToolsProps extends ChipsProps {
+  /** A phone has the search in its header. */
+  readonly hasSearch: boolean;
 }
 
 /**
- * The row over the hotels at a desk, in the team's new look: the search, the place, how well a hotel's facts are kept
- * and its status.
+ * What narrows the hotels (AHotelsTeam): the search across the page, how well a hotel's facts are kept as chips, then
+ * the place and the status.
  *
- *   <HotelsTools filters={filters} oldRates={27} />
+ *   <HotelsTools filters={filters} oldRates={27} hasSearch />
  */
-export function HotelsTools(props: ChecksProps) {
+export function HotelsTools({ hasSearch, ...props }: HotelsToolsProps) {
   return (
-    <ListTools search={hotelSearch(props.filters)} testID="hotels-filter-row">
+    <ListTools
+      search={hasSearch ? hotelSearch(props.filters) : undefined}
+      isRolling={!hasSearch}
+      testID="hotels-filter-row"
+    >
+      <FreshnessChips {...props} />
       <PlacePicker {...props} />
-      <ChecksPicker {...props} />
       <StatusPicker {...props} />
       <ClearButton {...props} />
     </ListTools>

@@ -23,7 +23,7 @@ describe("something a vendor brings", () => {
   });
 
   it("has a whole day, and no time without one", () => {
-    expect(faults({ day: "12 Feb" })).toEqual({ day: "Enter a whole date, like 12 Feb 2027" });
+    expect(faults({ day: "12 Feb" })).toEqual({ day: "Enter a whole date, like 12 February 2027" });
     expect(faults({ day: "2027-02-12", time: "7pm" })).toEqual({
       time: "Enter a time, such as 19:30",
     });

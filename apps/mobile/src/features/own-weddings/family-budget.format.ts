@@ -1,7 +1,7 @@
 import {
   clientAmount,
   formatAmount,
-  formatShortDay,
+  formatNearDay,
   type BudgetLineClientView,
   type ClientBudgetLine,
   type Money,
@@ -79,11 +79,38 @@ export function familyStanding(found: ClientBudgetLine, now: Date): string {
   if (approved) return agreedWords(approved, found);
   const last = asks[0]?.approval;
   if (last?.status === "revision_requested" || last?.status === "rejected") {
-    const on = last.decidedAt ? ` on ${formatShortDay(last.decidedAt, now)}` : "";
+    const on = last.decidedAt ? ` on ${formatNearDay(last.decidedAt, now)}` : "";
     return `You answered${on}. We’re looking at it again, and will come back to you.`;
   }
   if (estimate) return "This is what we’ve planned. We’ll ask you before it’s settled.";
   return showsPlanned
     ? "We’re still working out what this will cost."
     : "We’ll ask you once there’s an amount to agree on.";
+}
+
+/**
+ * What one line comes to, a row for each amount there is.
+ *
+ * @example
+ * lineFigures(found); // Planned ₹22,00,000, Approved ₹18,50,000, Not decided ₹3,50,000
+ */
+export function lineFigures({ line, showsPlanned }: ClientBudgetLine) {
+  const { approved, estimate } = line;
+  const open = estimate ? estimate.minor - (approved?.minor ?? 0) : 0;
+  const isPart = approved !== null && open > 0;
+  return [
+    ...(estimate || showsPlanned
+      ? [
+          {
+            key: "planned",
+            label: "Planned",
+            value: estimate ? priceOf(estimate) : "Not known yet",
+          },
+        ]
+      : []),
+    { key: "approved", label: "Approved", value: approved ? priceOf(approved) : "Not yet" },
+    ...(isPart
+      ? [{ key: "open", label: "Not decided", value: formatAmount(clientAmount(open)) }]
+      : []),
+  ];
 }

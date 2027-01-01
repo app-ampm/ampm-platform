@@ -55,8 +55,9 @@ function Found({ projectId, words, wedding, door }: FoundProps) {
     { keepPreviousData: true },
   );
   if (guests.isError) return <NotRead error={guests.error} onRetry={guests.refetch} />;
-  if (guests.isPending)
-    return <Skeleton className="h-40 w-full rounded-xl" testID="found-loading" />;
+  if (guests.isPending) {
+    return <Skeleton className="h-80 w-full rounded-md" testID="found-loading" />;
+  }
   const homes = foundHomes(guests.items);
   if (homes.length === 0) {
     return (
@@ -98,7 +99,7 @@ function Search({ projectId, wedding }: Pick<FoundProps, "projectId" | "wedding"
   const [words, setWords] = useState("");
   const { door, now } = useDoorNow({ projectId, wedding });
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <SearchField
         autoFocus
         label="Find a guest"
@@ -139,7 +140,7 @@ function OpenBody({ projectId, wedding }: OpenProps) {
     );
   }
   if (!projectId) {
-    return <Skeleton className="h-12 w-full rounded-full" testID="find-guest-loading" />;
+    return <Skeleton className="h-13 w-full rounded" testID="find-guest-loading" />;
   }
   return <Search key={projectId} {...{ projectId, wedding }} />;
 }

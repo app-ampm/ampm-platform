@@ -3,19 +3,24 @@ import type { Href } from "expo-router";
 import {
   ASSISTANCE_REQUEST_MAX_HOTELS,
   capitalised,
+  figureText,
   formatDayRange,
   listInWords,
   type AssistanceRequestInput,
   type AssistanceServiceView,
+  type HotelDetailView,
   type HotelEnquiryClientView,
   type Money,
   serviceKey,
   type ServiceKey,
   type WeddingDetailsView,
 } from "@ampm/core";
-import type { WeddingFunction } from "@ampm/ui";
 
+import { roomTotals } from "../hotels/hotel-answers.format";
 import { EMPTY_REQUEST_DRAFT, toCreateRequest, type NewRequestDraft } from "./new-request.form";
+
+/** A function with a chip of its own on the request page. */
+export type AskedFunction = "mehendi" | "haldi" | "sangeet" | "wedding";
 
 /** The service a new request starts with: the one every plan includes (U-3). */
 export const DEFAULT_SERVICES: readonly ServiceKey[] = ["availability_check"];
@@ -29,7 +34,7 @@ export type RequestTarget =
 export interface AssistanceRequestState {
   readonly target: RequestTarget;
   readonly services: readonly ServiceKey[];
-  readonly functions: readonly WeddingFunction[];
+  readonly functions: readonly AskedFunction[];
   readonly draft: NewRequestDraft;
 }
 
@@ -101,13 +106,22 @@ function rupees(money: Money | null): string {
   return money ? String(Math.round(money.minor / 100)) : "";
 }
 
-/** The functions with a colour of their own, in the order they happen. */
-export const FUNCTION_NAMES: readonly { readonly key: WeddingFunction; readonly name: string }[] = [
+/** The functions with a chip of their own, in the order they happen. */
+export const FUNCTION_NAMES: readonly { readonly key: AskedFunction; readonly name: string }[] = [
   { key: "mehendi", name: "Mehendi" },
   { key: "haldi", name: "Haldi" },
   { key: "sangeet", name: "Sangeet" },
   { key: "wedding", name: "Wedding" },
 ];
+
+const isNamed = (part: string, name: string) => part.toLowerCase() === name.toLowerCase();
+
+/** "sangeet and wedding" is two functions; "Welcome and farewell lunch" is one, in their own words. */
+function asWritten(part: string): readonly string[] {
+  const pieces = part.split(" and ");
+  const isAList = pieces.some((piece) => FUNCTION_NAMES.some(({ name }) => isNamed(piece, name)));
+  return isAList ? pieces : [part];
+}
 
 /**
  * A functions line as the chips it stands for and the words no chip covers.
@@ -116,11 +130,10 @@ export const FUNCTION_NAMES: readonly { readonly key: WeddingFunction; readonly 
  * functionsFrom("Sangeet, wedding, reception"); // { functions: ["sangeet", "wedding"], others: "reception" }
  */
 export function functionsFrom(text: string | null): {
-  readonly functions: WeddingFunction[];
+  readonly functions: AskedFunction[];
   readonly others: string;
 } {
-  const parts = (text ?? "").split(",").map((part) => part.trim());
-  const isNamed = (part: string, name: string) => part.toLowerCase() === name.toLowerCase();
+  const parts = (text ?? "").split(",").flatMap((part) => asWritten(part.trim()));
   return {
     functions: FUNCTION_NAMES.filter(({ name }) => parts.some((part) => isNamed(part, name))).map(
       ({ key }) => key,
@@ -143,15 +156,15 @@ export function functionsText({
 }
 
 export function toggleFunction(
-  functions: readonly WeddingFunction[],
-  key: WeddingFunction,
-): WeddingFunction[] {
+  functions: readonly AskedFunction[],
+  key: AskedFunction,
+): AskedFunction[] {
   return functions.includes(key) ? functions.filter((one) => one !== key) : [...functions, key];
 }
 
 /** What AMPM already knows, so the page opens filled in. */
 export interface KnownRequest {
-  readonly functions: readonly WeddingFunction[];
+  readonly functions: readonly AskedFunction[];
   readonly draft: Partial<NewRequestDraft>;
 }
 
@@ -207,7 +220,7 @@ function isServiceKey(key: string): key is ServiceKey {
 
 /** How a service is offered (U-3): included in the plan, or chargeable once AMPM confirms it. */
 export function serviceNote(service: Pick<AssistanceServiceView, "chargeable">): string {
-  return service.chargeable ? "May be chargeable, AMPM will confirm" : "Included in your plan";
+  return service.chargeable ? "May cost extra" : "Included in your plan";
 }
 
 /**
@@ -252,11 +265,42 @@ export function helpMeChooseMessage(
   return lines.filter((line): line is string => line !== null).join("\n");
 }
 
-/** Whether a request already says more than the dates and the party, so its extra part opens with it. */
-export function saysMore({ services, draft }: AssistanceRequestState): boolean {
-  const isDefault = services.length === 1 && services[0] === DEFAULT_SERVICES[0];
+/** Whether a request already says more than its own questions ask, so its extra fields open with it. */
+export function saysMore({ draft }: Pick<AssistanceRequestState, "draft">): boolean {
   const extras = [draft.functions, draft.budgetMin, draft.budgetMax, draft.contactPreference];
-  return !isDefault || extras.some((value) => value.trim() !== "");
+  return extras.some((value) => value.trim() !== "");
+}
+
+/**
+ * What a hotel being asked can hold, under its name: "Holds up to 420, sleeps 200"; its place when AMPM knows neither.
+ */
+export function askedHotelLine(hotel: HotelDetailView): string {
+  const { capacity } = hotel.summary;
+  const { sleeps } = roomTotals(hotel);
+  const parts = [
+    capacity ? `holds up to ${figureText(capacity.max)}` : null,
+    sleeps === null ? null : `sleeps ${figureText(sleeps)}`,
+  ].filter((part) => part !== null);
+  return parts.length > 0 ? capitalised(parts.join(", ")) : hotel.destination.name;
+}
+
+/** What sending a request sets going, in order (AAsk). */
+export function afterSending(target: RequestTarget): readonly string[] {
+  if (target.kind === "choose")
+    return [
+      "Our hotel team suggests hotels in a chat with you.",
+      "We ask the ones you like about your dates.",
+      "If one suits you, we send a proposal with the full price.",
+    ];
+  const count = target.hotelIds.length;
+  const asked = count === 2 ? "both hotels" : count > 2 ? "every hotel" : "the hotel";
+  return [
+    `We ask ${asked} about your dates.`,
+    `${count > 1 ? "Each" : "The"} answer shows in Enquiries.`,
+    count > 1
+      ? "If one suits you, we send a proposal with the full price."
+      : "If it suits you, we send a proposal with the full price.",
+  ];
 }
 
 /** The hotel enquiries a sent request named, beyond the first: "and 2 other hotels". */

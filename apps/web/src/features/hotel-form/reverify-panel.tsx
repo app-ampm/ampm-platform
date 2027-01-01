@@ -4,7 +4,7 @@ import { cn, textStyles } from "@ampm/ui/styles";
 
 import { CODE_FIELD_ID } from "./code-form";
 import type { IdentityStep } from "./flow";
-import { formCardStyles } from "./form-card.styles";
+import { formPanelStyles } from "./form-card.styles";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { IdentityForms } from "./identity-step";
 import { StepShell } from "./step-shell";
@@ -73,7 +73,7 @@ export function ReverifyPanel({ flow, identity, siteKey }: ReverifyProps) {
   return (
     <section
       aria-labelledby="hf-reverify-heading"
-      className={cn(formCardStyles, "gap-4 border-2.5 border-brand")}
+      className={cn(formPanelStyles, "max-w-3xl gap-6 border border-brand")}
     >
       <h2
         ref={heading}

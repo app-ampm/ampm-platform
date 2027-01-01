@@ -1,6 +1,4 @@
-import { cn, functionLook, focusRingStyles, textStyles } from "@ampm/ui/styles";
-
-import { ArchImage } from "@/components/site/arch-image";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
 import { TakeOff, type ComingProps } from "./coming-cards";
 import { FunctionPill } from "./function-toggle";
@@ -8,24 +6,21 @@ import type { Person, RsvpFunction } from "./people";
 import { useRsvpCopy } from "./rsvp-copy";
 import { dayAndTime } from "./rsvp-format";
 
-/** A function over its column: its drawing, its name and when it starts. */
+/** A function over its column: its name and when it starts. */
 function FunctionHead({ fn }: { readonly fn: RsvpFunction }) {
   const copy = useRsvpCopy();
   return (
-    <th scope="col" className="min-w-32 px-2 pb-4 align-bottom font-normal">
-      <span className="flex flex-col items-center gap-1.5">
-        <ArchImage
-          name={functionLook({ key: fn.kind }).scene}
-          width={96}
-          height={104}
-          edge="gold"
-        />
-        <span className={cn(textStyles({ variant: "heading", align: "center" }), "text-xl")}>
-          {fn.name}
-        </span>
-        <span className={textStyles({ variant: "caption", tone: "muted", align: "center" })}>
-          {dayAndTime(fn, copy)}
-        </span>
+    <th scope="col" className="min-w-32 px-1.5 pb-4 align-bottom font-normal">
+      <span className={cn(textStyles({ variant: "heading", align: "center" }), "block")}>
+        {fn.name}
+      </span>
+      <span
+        className={cn(
+          textStyles({ variant: "caption", tone: "body", align: "center" }),
+          "block pt-1 lg:text-xs",
+        )}
+      >
+        {dayAndTime(fn, copy)}
       </span>
     </th>
   );
@@ -39,16 +34,18 @@ function PersonRow({
   const { coming: copy } = useRsvpCopy();
   const { id, name, ageBand, isBrought, places } = person;
   return (
-    <tr className="border-t border-subtle">
+    <tr className="border-y border-subtle">
       <th scope="row" className="py-3 pr-4 text-left font-normal">
-        <span className={cn(textStyles({ variant: "subheading" }), "block text-lg")}>{name}</span>
-        <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
+        <span className={cn(textStyles({ variant: "subheading" }), "block break-words text-lg")}>
+          {name}
+        </span>
+        <span className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "lg:text-sm")}>
           {copy.ages[ageBand]}
         </span>
         {isBrought ? <TakeOff name={name} onPress={() => onRemove(id)} /> : null}
       </th>
       {places.map(({ fn, isComing }) => (
-        <td key={fn.id} className="px-2 py-3 text-center">
+        <td key={fn.id} className="px-1.5 py-3 text-center">
           {isComing === null ? (
             <span className={textStyles({ tone: "muted" })}>
               <span aria-hidden>–</span>
@@ -68,7 +65,7 @@ function PersonRow({
 }
 
 /**
- * Who comes to what at a desk: a table with a row for each person and a column for each function (Rsvp-Laptop). More
+ * Who comes to what at a desk: a table with a row for each person and a column for each function (ARsvp2). More
  * functions than fit scroll sideways inside it.
  *
  *   <ComingTable people={people} functions={household.functions} onAnswer={answer} onRemove={takeOff} />
@@ -84,15 +81,12 @@ export function ComingTable({
       role="region"
       aria-label={copy.table}
       tabIndex={0}
-      className={cn(
-        "overflow-x-auto rounded-3xl bg-surface-elevated px-7 pb-2 pt-6",
-        focusRingStyles,
-      )}
+      className={cn("overflow-x-auto rounded-sm", focusRingStyles)}
     >
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th scope="col" className="w-36">
+            <th scope="col" className="w-1/5 min-w-28">
               <span className="sr-only">{copy.who}</span>
             </th>
             {functions.map((fn) => (

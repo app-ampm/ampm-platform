@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 import type { VendorProfile } from "@ampm/core";
-import { EmptyState, Screen, ScreenHeader, Stack } from "@ampm/ui";
+import { EmptyState, Screen, ScreenHeader } from "@ampm/ui";
 
 import { FormGate } from "@/components/form-gate";
 import { FormSaveBar } from "@/components/form-save-bar";
@@ -26,18 +26,18 @@ const NOT_FOR_THIS_ROLE = {
 function FormHeader({ vendor }: { readonly vendor: VendorProfile | null }) {
   const back = useBackTo(vendor ? vendorHref(vendor.id) : "/vendors");
   return vendor ? (
-    <ScreenHeader title={`Edit ${vendor.name}`} onBack={back} backLabel="Back to the vendor" />
+    <ScreenHeader title={`Edit ${vendor.name}`} onBack={back} backLabel="The vendor" />
   ) : (
     <ScreenHeader
       title="Add a vendor"
       subtitle="Their name and what they do. The rest can wait."
       onBack={back}
-      backLabel="Back to the vendors"
+      backLabel="All vendors"
     />
   );
 }
 
-/** A vendor being added (`null`) or changed: its cards, and the one button at the foot. */
+/** A vendor being added (`null`) or changed: its parts, and the one button at the foot. */
 function VendorFormPage({ vendor }: { readonly vendor: VendorProfile | null }) {
   const router = useRouter();
   const back = useBackTo(vendor ? vendorHref(vendor.id) : "/vendors");
@@ -63,15 +63,17 @@ function VendorFormPage({ vendor }: { readonly vendor: VendorProfile | null }) {
         />
       }
     >
-      <Stack gap={4.5}>
-        <VendorFormFields form={form} />
-        {vendor && canRemove ? (
-          <RemoveVendorPanel
-            vendor={vendor}
-            onRemoved={() => page.moveOn(() => router.replace("/vendors"))}
-          />
-        ) : null}
-      </Stack>
+      <VendorFormFields
+        form={form}
+        foot={
+          vendor && canRemove ? (
+            <RemoveVendorPanel
+              vendor={vendor}
+              onRemoved={() => page.moveOn(() => router.replace("/vendors"))}
+            />
+          ) : undefined
+        }
+      />
       <UnsavedSheet {...page} />
     </Screen>
   );
@@ -86,7 +88,7 @@ function EditVendor({ vendorId }: { readonly vendorId: string }) {
       vendorId={vendorId}
       title="Edit vendor"
       home={vendorHref(vendorId)}
-      backLabel="Back to the vendor"
+      backLabel="The vendor"
     >
       {(vendor) =>
         canEdit ? (
@@ -94,9 +96,7 @@ function EditVendor({ vendorId }: { readonly vendorId: string }) {
         ) : (
           <Screen
             width="wide"
-            header={
-              <ScreenHeader title="Edit vendor" onBack={back} backLabel="Back to the vendor" />
-            }
+            header={<ScreenHeader title="Edit vendor" onBack={back} backLabel="The vendor" />}
           >
             <EmptyState {...NOT_FOR_THIS_ROLE} testID="vendor-not-editable" />
           </Screen>

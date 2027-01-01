@@ -13,7 +13,7 @@ const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
  * The public site's configuration, read once (code.md). Next inlines `NEXT_PUBLIC_*` at build time.
  *
  * - `NEXT_PUBLIC_API_URL`: the API the enquiry form posts to (and the CSP's connect-src).
- * - `NEXT_PUBLIC_PORTAL_URL`: the client portal (the Expo web export) that "Client sign-in" opens at
+ * - `NEXT_PUBLIC_PORTAL_URL`: the client portal (the Expo web export) that "Client login" opens at
  *   its `/sign-in`; locally the Expo dev server on 8082.
  * - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the Cloudflare Turnstile widget the enquiry form draws, whose
  *   token is the enquiry's bot check. Public by design (it names the widget, the secret stays with the

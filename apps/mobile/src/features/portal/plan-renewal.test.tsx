@@ -55,23 +55,19 @@ const withPlan = (me: typeof ME_LOCKED, plan: PortalPlan, receipts: unknown[] = 
   });
 
 describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
-  it("shows the plan's end on the home, with the banner's Renew leading to the plan page", async () => {
+  it("shows the plan's end on the home, with Renew leading to the plan page", async () => {
     await renderPortal(withPlan(ME_SUBSCRIBER, ENDING));
-    expect(await screen.findByText("Your plan ends on 10 Jan 2027")).toBeOnTheScreen();
-    expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Your plan ends on 10 January/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Renew your plan" }));
-    expect(mockPush).toHaveBeenCalledWith("/portal/plan");
-    await fireEvent.press(screen.getByTestId("manage-plan-link"));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/plan");
   });
 
   it("offers the plans to renew with on the plan page, beside the receipts", async () => {
     await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, ENDING, [RECEIPT]));
     expect(await screen.findByTestId("plan-renew")).toBeOnTheScreen();
-    expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();
-    expect(await screen.findByText("Plan, paid online, 10 Jan 2026")).toBeOnTheScreen();
-    // The banner on the plan page has no Renew of its own: the plans are right there.
-    expect(screen.queryByRole("link", { name: "Renew your plan" })).toBeNull();
+    expect(await screen.findByText("Renew for ₹50,000")).toBeOnTheScreen();
+    expect(screen.getByText(/^Your plan (ends|ended) on 10 January/)).toBeOnTheScreen();
+    expect(await screen.findByText("Plan, paid online, 10 January 2026")).toBeOnTheScreen();
   });
 
   it("shows a client without a plan the way to one, over the empty receipts", async () => {
@@ -84,8 +80,8 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
   it("shows a paid renewal as the next term and offers no second Renew", async () => {
     const renewed: PortalPlan = { current: ENDING.current, next: RENEWAL, renewable: false };
     await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, renewed));
-    expect(await screen.findByText("Next term")).toBeOnTheScreen();
-    expect(screen.getByText("Your plan is renewed")).toBeOnTheScreen();
+    expect(await screen.findByText("Your plan is renewed")).toBeOnTheScreen();
+    expect(screen.getByText(/^The new term starts on 10 January 2027/)).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-renew")).toBeNull();
     expect(
       await screen.findByText("No payments yet. Your receipts show here once you pay."),
@@ -99,10 +95,9 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
       renewable: true,
     };
     await renderPortal(withPlan(ME_LOCKED, ended, [RECEIPT]));
-    expect(await screen.findByText("Your plan ended. Everything is still here.")).toBeOnTheScreen();
+    expect(await screen.findByText("Your plan has ended")).toBeOnTheScreen();
+    expect(screen.getByText(/Nothing you saved is lost\.$/)).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Renew for ₹50,000" })).toBeOnTheScreen();
-    expect(screen.getByText("Another month, from the day you pay.")).toBeOnTheScreen();
-    expect(screen.queryByTestId("activation-steps")).toBeNull();
     expect(await screen.findByTestId(`receipt-${RECEIPT.id}`)).toBeOnTheScreen();
   });
 
@@ -135,7 +130,11 @@ describe("Renewing with a wedding not confirmed yet (Q2, D-218)", () => {
 
   it.each([
     ["the page of an ended plan", "Renew for ₹50,000", (api: typeof fetch) => renderPortal(api)],
-    ["the plan page", "Pay ₹50,000", (api: typeof fetch) => renderWithApi(<PlanScreen />, api)],
+    [
+      "the plan page",
+      "Renew for ₹50,000",
+      (api: typeof fetch) => renderWithApi(<PlanScreen />, api),
+    ],
   ])("asks for it before the payment on %s", async (_page, pay, open) => {
     await open(unconfirmed(ME_ENDED, ENDED_PLAN));
     expect(await screen.findByTestId("wedding-form")).toBeOnTheScreen();

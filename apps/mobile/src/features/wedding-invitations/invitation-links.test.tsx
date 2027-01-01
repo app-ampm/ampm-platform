@@ -52,7 +52,7 @@ it("opens from what was asked, there and where they asked for changes", async ()
   await renderWithApi(page, trackerApi(priyasMe(), [ASKED]).fetch);
   const changes = within(await screen.findByTestId("changes-asked"));
   await fireEvent.press(changes.getByRole("link", { name: "Add version 2" }));
-  await fireEvent.press(within(screen.getByTestId("approvals-table")).getByText(WITH_FAMILY.title));
+  await fireEvent.press(screen.getByTestId(`approval-${ASKED.id}`));
   const open = await screen.findByTestId("approval-open-record");
   expect(open).toHaveTextContent("Open the invitation");
   await fireEvent.press(open);

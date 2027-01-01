@@ -1,10 +1,10 @@
 import { useClientRooms } from "@ampm/api-client";
-import { SectionError, ShareBar, Stack, Text } from "@ampm/ui";
+import { SectionError, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
-import { hasRooms, kindRows, roomlessLines, roomParts, roomsLine } from "./family-rooms.format";
+import { hasRooms, kindRows, roomlessLines, roomsLine } from "./family-rooms.format";
 
 /**
  * How many of the wedding's rooms are given out, and of which kind, for its family (CP-31, Q7, D-385). Only to read, and
@@ -17,19 +17,17 @@ export function FamilyRooms({ projectId }: { readonly projectId: string }) {
   if (isError) return <SectionError title="Rooms" error={error} onRetry={() => void refetch()} />;
   const numbers = data?.numbers;
   if (!numbers || !hasRooms(numbers)) return null;
-  const parts = roomParts(numbers);
   return (
     <Panel title="Rooms" testID="family-rooms">
-      {parts.length > 0 ? <ShareBar hasShortWords parts={parts} testID="rooms-share" /> : null}
-      <Text>{roomsLine(numbers)}</Text>
-      <FactRows items={kindRows(numbers.kinds)} />
-      <Stack gap={1}>
-        {roomlessLines(numbers).map((line) => (
-          <Text key={line} tone="muted">
-            {line}
-          </Text>
-        ))}
-      </Stack>
+      <Text tone="primary" className="text-md">
+        {roomsLine(numbers)}
+      </Text>
+      {numbers.kinds.length > 0 ? <FactRows items={kindRows(numbers.kinds)} /> : null}
+      {roomlessLines(numbers).map((line) => (
+        <Text key={line} className="text-sm">
+          {line}
+        </Text>
+      ))}
     </Panel>
   );
 }

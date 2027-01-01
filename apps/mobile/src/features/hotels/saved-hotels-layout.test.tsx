@@ -59,9 +59,10 @@ beforeEach(() => {
 describe("SavedHotelsScreen's arrangement", () => {
   it.each([
     [390, [1, 1]],
-    [768, [1, 1]],
-    [1440, [2]],
-  ])("sets the cards at %i as the search does", async (width, expected) => {
+    [768, [2]],
+    // The third place is kept empty, so a card is no wider for being one of two.
+    [1440, [3]],
+  ])("sets the cards at %i in as many columns as fit a note", async (width, expected) => {
     mockWindow.width = width;
     await show();
     await screen.findByTestId("saved-grid");
@@ -91,7 +92,7 @@ describe("SavedHotelsScreen across 1024", () => {
 
     await resizeTo(to);
     // The cards really moved, yet the sheet and its draft held.
-    expect(rows()).toEqual(to < 1024 ? [1, 1] : [2]);
+    expect(rows()).toEqual(to < 1024 ? [2] : [3]);
     expect(screen.getByLabelText("Your note")).toHaveDisplayValue("Great lawn");
     expect(screen.getByText("Your note on The Lake Pavilion")).toBeOnTheScreen();
   });
@@ -102,14 +103,13 @@ describe("SavedHotelsScreen across 1024", () => {
   ])("keeps the picks to compare from %i to %i", async (from, to) => {
     mockWindow.width = from;
     await show();
-    await fireEvent.press(await screen.findByRole("button", { name: "Compare" }));
-    await fireEvent.press(screen.getByTestId(`compare-select-${HOTEL_ID}`));
+    await screen.findByRole("button", { name: "Compare both" });
+    await fireEvent.press(screen.getByTestId(`compare-select-${HAVELI.id}`));
 
     await resizeTo(to);
-    expect(rows()).toEqual(to < 1024 ? [1, 1] : [2]);
-    expect(screen.getByRole("button", { name: "Cancel" })).toBeOnTheScreen();
-    expect(screen.getByTestId(`compare-select-${HOTEL_ID}`)).toBeChecked();
-    expect(screen.getByTestId(`compare-select-${HAVELI.id}`)).not.toBeChecked();
-    expect(screen.getByText("1 selected")).toBeOnTheScreen();
+    expect(rows()).toEqual(to < 768 ? [1, 1] : [3]);
+    expect(screen.getByTestId(`compare-select-${HOTEL_ID}`)).toBeSelected();
+    expect(screen.getByTestId(`compare-select-${HAVELI.id}`)).not.toBeSelected();
+    expect(screen.getByTestId("saved-compare")).toBeDisabled();
   });
 });

@@ -42,13 +42,13 @@ export function ProposalLineEditor(props: ProposalLineEditorProps) {
   const testID = `proposal-line-${props.position}`;
   if (props.line.clientVisible === false) {
     return (
-      <InternalPanel testID={testID}>
+      <InternalPanel className="rounded-md p-5 md:p-6" testID={testID}>
         <LineBody {...props} />
       </InternalPanel>
     );
   }
   return (
-    <Card tone="flat" padding="none" className="rounded-lg px-4 py-3.5 md:px-5" testID={testID}>
+    <Card tone="night" padding="none" className="rounded-md p-5 md:p-6" testID={testID}>
       <LineBody {...props} />
     </Card>
   );
@@ -57,8 +57,8 @@ export function ProposalLineEditor(props: ProposalLineEditorProps) {
 function LineBody(props: ProposalLineEditorProps) {
   const { position, line, isDisabled, onChange } = props;
   return (
-    <Stack gap={3}>
-      <Text weight="extrabold" tone="primary">{`Line ${position}`}</Text>
+    <Stack gap={4}>
+      <Text weight="semibold" tone="primary">{`Line ${position}`}</Text>
       <WhatItIs {...props} />
       <WhatItCosts {...props} />
       <ChoiceSegments
@@ -68,7 +68,6 @@ function LineBody(props: ProposalLineEditorProps) {
         selected={visibilityOf(line.clientVisible)}
         onSelect={(visibility) => onChange({ clientVisible: visibility === "client" })}
         disabled={isDisabled}
-        className="bg-surface"
         testID={fieldId(position, "visibility")}
       />
       <LineButtons {...props} />
@@ -79,9 +78,9 @@ function LineBody(props: ProposalLineEditorProps) {
 /** Folds the line once it is whole, or takes it off the proposal. */
 function LineButtons({ position, isDisabled, onDone, onRemove }: ProposalLineEditorProps) {
   return (
-    <Row gap={2} wrap align="center">
+    <Row gap={5} wrap align="center">
       <Button
-        variant="highlight"
+        variant="secondary"
         size="sm"
         disabled={isDisabled || onDone === undefined}
         accessibilityLabel={`Done with line ${position}`}
@@ -90,9 +89,8 @@ function LineButtons({ position, isDisabled, onDone, onRemove }: ProposalLineEdi
         Done
       </Button>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="trash"
         disabled={isDisabled}
         accessibilityLabel={`Remove line ${position}`}
         onPress={onRemove}

@@ -3,7 +3,7 @@ import { Linking } from "react-native";
 
 import { useGuestHandMessage, useSettleGuestMessage } from "@ampm/api-client";
 import {
-  formatShortDay,
+  formatNearDay,
   isAppError,
   type GuestHandMessage,
   type GuestHandOutcome,
@@ -43,7 +43,7 @@ function OpenOrCopy({ phone, text }: GuestHandMessage) {
   };
   return (
     <Stack gap={2}>
-      <Row gap={2} wrap>
+      <Row gap={2.5} wrap>
         {url ? (
           <Button icon="message" onPress={open} testID="hand-open">
             Open WhatsApp
@@ -82,7 +82,7 @@ function ToSend({ projectId, message, isOpen }: OneProps & { readonly isOpen: bo
       <Stack gap={3}>
         <Text>
           {`${message.to ?? message.household.name}, `}
-          <Text weight="bold" selectable>
+          <Text weight="semibold" tone="primary" selectable>
             {hand.data.phone}
           </Text>
         </Text>
@@ -109,7 +109,7 @@ function ToSend({ projectId, message, isOpen }: OneProps & { readonly isOpen: bo
 /** What somebody said came of it. */
 function Settled({ status, sentBy, sentAt }: GuestMessage) {
   const who = sentBy?.name ?? "Somebody of the team";
-  const when = sentAt ? ` on ${formatShortDay(sentAt, new Date())}` : "";
+  const when = sentAt ? ` on ${formatNearDay(sentAt, new Date())}` : "";
   return (
     <Text>
       {status === "failed" ? `${who} found that the number is wrong.` : `${who} sent it${when}.`}
@@ -155,7 +155,7 @@ function Outcomes(props: OutcomesProps) {
     );
   }
   return (
-    <Row gap={2} wrap>
+    <Row gap={5} wrap>
       <Button
         variant="secondary"
         icon="check"
@@ -166,7 +166,7 @@ function Outcomes(props: OutcomesProps) {
         I sent it
       </Button>
       <Button
-        variant="ghost"
+        variant="link"
         disabled={isPending}
         onPress={() => say("wrong_number")}
         testID="hand-wrong"

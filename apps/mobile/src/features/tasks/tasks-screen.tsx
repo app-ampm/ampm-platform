@@ -92,7 +92,7 @@ function TaskPages({ asked, counts, isDone }: BodyProps & { readonly isDone: boo
   const showsOwner = asked.who === "everyone";
   const isSearching = asked.search !== "";
   return (
-    <Stack gap={4.5}>
+    <Stack gap={6}>
       {isDone ? (
         <TaskGroup
           title="Done"
@@ -155,11 +155,12 @@ function OpenTasks({ tabBar, ...start }: TasksScreenProps) {
       projectId={projectId}
       view={view}
       onView={setView}
+      words={asked.search}
       onNew={canCreate ? () => setIsAdding(true) : undefined}
     />
   );
   return (
-    <Screen width="wide" tabBar={tabBar} header={header}>
+    <Screen width="wide" tabBar={tabBar} header={header} contentClassName="gap-7 lg:gap-9">
       <TasksBody view={view} asked={asked} counts={shown?.counts} />
       <TaskSheet
         task={null}
@@ -195,7 +196,7 @@ export interface TasksScreenProps {
 }
 
 /**
- * TW-70, what the team has to do (Admin-Tasks, Team-Tasks): by the day each is due, by how far along it is, or
+ * TW-70, what the team has to do (ATasks): by the day each is due, by how far along it is, or
  * what is done; everyone's or the reader's own; one wedding's or all of them. Each is ticked in place and opens
  * its own page. Someone sees the tasks of the weddings they are on, and their own.
  *

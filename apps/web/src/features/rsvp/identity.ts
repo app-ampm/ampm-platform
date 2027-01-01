@@ -37,6 +37,9 @@ export function askedForIdentity(household: RsvpHousehold): readonly AskedPerson
   });
 }
 
+/** The name the kinds of ID share as radios. */
+export const IDENTITY_KIND = "rsvp-identity-kind";
+
 /** An ID as it is filled in. It is held by the open page alone: nothing of it is kept in the tab. */
 export interface IdentityForm extends IdentityDraft {
   /** Whose it is; empty until somebody is chosen. */

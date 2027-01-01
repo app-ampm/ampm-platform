@@ -4,16 +4,12 @@ import { announcementText, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import type { PageHref } from "../link/page-press";
-import type { SceneName } from "../../lib/scenes";
-import { useGround } from "../../theme/ground";
-import type { Ground } from "../../theme/ground.types";
-import { ArchImage } from "../arch-image";
 import { Button, type ButtonVariant } from "../button";
 import { Card, type CardTone } from "../card";
 import { Icon, type IconName, type IconTone } from "../icon";
 import { Row } from "../layout";
 import { Text } from "../text";
-import { STATE_PICTURE, stateViewStyles } from "./state-view.styles";
+import { stateViewStyles } from "./state-view.styles";
 
 /** Plain unless the state's action is the screen's one gold action (the screen decides). */
 export type StateActionVariant = "primary" | "secondary";
@@ -28,11 +24,9 @@ export interface StateAction {
 }
 
 export interface StateViewProps extends ViewProps {
-  /** Drawn at 40 for a state that isn't an empty list: no signal, a lock, a failed load. */
+  /** A small mark over the title, in gold: nothing here, no match, no signal, a lock. */
   readonly icon?: IconName | undefined;
   readonly iconTone?: IconTone | undefined;
-  /** The picture in the arch over an empty state; it takes the icon's place. */
-  readonly scene?: SceneName | undefined;
   readonly title: string;
   readonly description?: string | undefined;
   readonly action?: StateAction | undefined;
@@ -43,8 +37,8 @@ export interface StateViewProps extends ViewProps {
    * both, through role alert on the web, a live region on Android and useAnnounce on iOS.
    */
   readonly announce?: boolean | undefined;
-  /** `paper` (default) on the page; `flat` for a state inside another card. */
-  readonly tone?: Extract<CardTone, "night" | "flat" | "paper"> | undefined;
+  /** `night` (default) on the page; `flat` for a state inside another card. */
+  readonly tone?: Extract<CardTone, "night" | "flat"> | undefined;
   readonly className?: string;
 }
 
@@ -60,23 +54,19 @@ function announceProps(announce: boolean): AnnounceProps {
     : { accessibilityRole: "alert" };
 }
 
-/** What the card's own main button is: solid midnight on paper, an outline inside another card. */
-function plainVariant(tone: StateViewProps["tone"], ground: Ground): ButtonVariant {
-  if (tone !== "paper") return "secondary";
-  // On a light page the night button is a light one.
-  return ground === "day" ? "ink" : "night";
-}
+/** What the state's own main button is: a panel's own on the page, an outline inside another card. */
+const plainVariant = (tone: StateViewProps["tone"]): ButtonVariant =>
+  tone === "flat" ? "secondary" : "night";
 
 type StateActionsProps = Pick<StateViewProps, "action" | "secondaryAction" | "tone">;
 
 function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
-  const ground = useGround();
   if (!action && !secondaryAction) return null;
   return (
     <Row gap={2.5} wrap className="mt-1">
       {action ? (
         <Button
-          variant={action.variant === "primary" ? "primary" : plainVariant(tone, ground)}
+          variant={action.variant === "primary" ? "primary" : plainVariant(tone)}
           onPress={action.onPress}
           href={action.href}
           loading={action.loading ?? false}
@@ -99,23 +89,9 @@ function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
   );
 }
 
-/** What the arch stands on, by the card's tone. */
-const BEHIND = { paper: "surface", night: "elevated", flat: "inset" } as const;
-
-type StateMarkProps = Pick<StateViewProps, "scene" | "icon" | "iconTone"> & {
-  readonly tone: keyof typeof BEHIND;
-};
-
-function StateMark({ scene, icon, iconTone, tone }: StateMarkProps) {
-  if (scene) {
-    return <ArchImage scene={scene} edge="gold" behind={BEHIND[tone]} {...STATE_PICTURE} />;
-  }
-  return icon ? <Icon name={icon} size="2xl" tone={iconTone ?? "primary"} /> : null;
-}
-
 /**
- * The shape behind EmptyState, ErrorState and OfflineState: a paper card with a picture in the arch or
- * a large icon, a headline that says what is true, one sentence, and a way forward. With `announce`, the
+ * The shape behind EmptyState, ErrorState and OfflineState: a panel with a small gold icon,
+ * a headline that says what is true, one sentence, and a way forward. With `announce`, the
  * title and description are spoken when the view appears.
  *
  *   <StateView icon="lock" title="Finance isn't part of your role" description="Ask a Super Admin." />
@@ -123,13 +99,12 @@ function StateMark({ scene, icon, iconTone, tone }: StateMarkProps) {
 export function StateView({
   icon,
   iconTone,
-  scene,
   title,
   description,
   action,
   secondaryAction,
   announce = false,
-  tone = "paper",
+  tone = "night",
   className,
   ...rest
 }: StateViewProps) {
@@ -139,7 +114,9 @@ export function StateView({
   );
   return (
     <Card tone={tone} padding="none" className={cn(stateViewStyles, className)} {...rest}>
-      <StateMark scene={scene} icon={icon} iconTone={iconTone} tone={tone} />
+      {icon ? (
+        <Icon name={icon} size="lg" tone={iconTone ?? "accent"} testID={`state-icon-${icon}`} />
+      ) : null}
       {/* One group around the title and description, so the web alert and the Android live
           region speak what useAnnounce says on iOS: the title too, description or not. */}
       <View className="gap-2.5 self-stretch" {...announceProps(announce)}>

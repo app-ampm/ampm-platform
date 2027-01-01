@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { Button, Input, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { oversizeFileNotice } from "./hotel-import.format";
@@ -15,17 +13,11 @@ function ChooseCsv({
 }) {
   return (
     <Row gap={2} align="center" wrap>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="upload"
-        onPress={onPress}
-        testID="hotel-import-choose"
-      >
+      <Button variant="secondary" icon="upload" onPress={onPress} testID="hotel-import-choose">
         Choose a file
       </Button>
       {fileName ? (
-        <Text weight="bold" className="shrink">
+        <Text weight="semibold" tone="primary" className="shrink">
           {fileName}
         </Text>
       ) : null}
@@ -36,6 +28,9 @@ function ChooseCsv({
 export interface ImportContentInputProps {
   readonly content: string;
   readonly setContent: (value: string) => void;
+  /** The chosen file's name; null for pasted rows, or once a file's rows are edited. */
+  readonly fileName: string | null;
+  readonly setFileName: (name: string | null) => void;
   /** Beside the side column on a desktop, the box shows a screenful of rows (a prop, not a new box). */
   readonly tall: boolean;
 }
@@ -44,10 +39,15 @@ export interface ImportContentInputProps {
  * Choose a `.csv` on the web, or paste the CSV directly (works on every platform). A file over the cap
  * is not read, and the screen says so.
  *
- *   <ImportContentInput content={content} setContent={setContent} tall={isDesktop} />
+ *   <ImportContentInput content={content} setContent={setContent} fileName={name} setFileName={setName} tall />
  */
-export function ImportContentInput({ content, setContent, tall }: ImportContentInputProps) {
-  const [fileName, setFileName] = useState<string | null>(null);
+export function ImportContentInput({
+  content,
+  setContent,
+  fileName,
+  setFileName,
+  tall,
+}: ImportContentInputProps) {
   const toast = useToast();
   const choose = (): void => {
     void pickCsvFile().then((picked) => {
@@ -61,7 +61,7 @@ export function ImportContentInput({ content, setContent, tall }: ImportContentI
     });
   };
   return (
-    <Stack gap={2}>
+    <Stack gap={4}>
       <ChooseCsv fileName={fileName} onPress={choose} />
       <Input
         label="Or paste its rows"

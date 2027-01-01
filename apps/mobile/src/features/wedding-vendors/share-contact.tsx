@@ -76,18 +76,12 @@ export function ShareContact({ projectId, option, contact, canShare }: ShareCont
   const canBeRung = contact.phone !== null || contact.email !== null;
   return (
     <Stack gap={2.5}>
-      <Text tone="muted">
+      <Text tone="muted" className="text-sm">
         {isShared ? "The family sees this contact too." : "Only the team sees this."}
       </Text>
       {canShare && (canBeRung || isShared) ? (
         <Row>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={isShared ? "eye-off" : "eye"}
-            onPress={() => setAsking(true)}
-            testID="share-contact"
-          >
+          <Button variant="link" size="sm" onPress={() => setAsking(true)} testID="share-contact">
             {isShared ? "Stop showing the family" : "Show it to the family"}
           </Button>
         </Row>

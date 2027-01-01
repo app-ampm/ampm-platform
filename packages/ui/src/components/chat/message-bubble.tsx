@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { Text } from "../text";
-import { bubbleColumnStyles, bubbleRowStyles, bubbleStyles } from "./chat.styles";
+import { bubbleRowStyles, bubbleStyles } from "./chat.styles";
 
 export interface MessageBubbleProps {
   readonly body: string;
-  /** The reader's own message: at the right, in peacock. */
+  /** The reader's own message: the chosen brown, set in from the left. */
   readonly mine: boolean;
-  /** The line under it: the time and its state for one's own ("Read, 11:42"), the sender's otherwise. */
+  /** Under its words: the time and its state for one's own ("Read, 11:42"), the sender's otherwise. */
   readonly meta?: string | undefined;
   /** Who it is from, as an `Avatar` before the other side's bubble; decoration beside `spokenSender`. */
   readonly avatar?: ReactNode;
@@ -18,8 +18,8 @@ export interface MessageBubbleProps {
 }
 
 /**
- * One chat message (CP-42 P9 and C8, TW-98): the reader's own at the right, the other side's at the
- * left, each with its meta line. Read as one element: who said it, what, and the meta.
+ * One chat message (CP-42 P9 and C8, TW-98): the reader's own set in from the left, the other side's
+ * from the right, each with its meta line. Read as one element: who said it, what, and the meta.
  *
  *   <MessageBubble mine body="Can we move the tasting to Saturday?" meta="Read, 11:42" />
  *   <MessageBubble mine={false} body="Saturday works." meta="Ritu, 11:47" spokenSender="Ritu said" />
@@ -42,14 +42,12 @@ export function MessageBubble({
       testID={testID}
     >
       {avatar && !mine ? <View aria-hidden>{avatar}</View> : null}
-      <View className={bubbleColumnStyles({ mine })}>
-        <View className={bubbleStyles({ mine })}>
-          <Text variant="body" tone="primary" className="text-md md:text-base">
-            {body}
-          </Text>
-        </View>
+      <View className={bubbleStyles({ mine })}>
+        <Text tone="primary" className="text-md">
+          {body}
+        </Text>
         {meta ? (
-          <Text variant="caption" weight="medium" tone="muted" className="tabular-nums">
+          <Text tone={mine ? "body" : "muted"} className="text-xs tabular-nums">
             {meta}
           </Text>
         ) : null}

@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   listInWords,
   type BudgetCorrection,
   type BudgetLineHistory,
@@ -65,7 +65,7 @@ export function standingWords(line: Line, now: Date): string {
   const { status, estimate, asked, approved } = line;
   if (status === "proposed" && asked) {
     const before = approved ? ` ${priceText(approved)} stands until they say yes.` : "";
-    return `They were asked about ${priceText(asked.amount)} on ${formatShortDay(asked.askedAt, now)}, and are deciding.${before}`;
+    return `They were asked about ${priceText(asked.amount)} on ${formatNearDay(asked.askedAt, now)}, and are deciding.${before}`;
   }
   if (line.vendorsAsked.length > 0) return choosingWords(line);
   if (approved) return approvedWords(line);
@@ -113,19 +113,18 @@ export function askChip(approval: StaffApproval, now: Date): AnswerChip {
     : answerChip(approval, now);
 }
 
-/** "Version 2, asked 3 Nov by Ishaan Verma"; a vendor's price begins with whose it was. */
-export function askWords(approval: StaffApproval, now: Date): string {
-  const { recordType, title, versionNumber, requestedAt, requestedBy } = approval;
-  const asked = `asked ${formatShortDay(requestedAt, now)} by ${requestedBy.name}`;
+/** "Version 2, asked by Ishaan Verma"; a vendor's price begins with whose it was. */
+export function askWords(approval: StaffApproval): string {
+  const { recordType, title, versionNumber, requestedBy } = approval;
+  const asked = `asked by ${requestedBy.name}`;
   return recordType === "vendor_proposal"
     ? `${title}, version ${versionNumber}, ${asked}`
     : `Version ${versionNumber}, ${asked}`;
 }
 
-/** "By Farah Ali, 9 Nov". */
-export function correctionWords({ by, at }: BudgetCorrection, now: Date): string {
-  return `By ${by ?? "someone at AMPM"}, ${formatShortDay(at, now)}`;
-}
+/** "By Farah Ali". */
+export const correctionWords = ({ by }: Pick<BudgetCorrection, "by">): string =>
+  `By ${by ?? "someone at AMPM"}`;
 
 /** What each question over a line asks before it is done, and says once it is. */
 export type LineVerb = "take_back" | "hide" | "remove";

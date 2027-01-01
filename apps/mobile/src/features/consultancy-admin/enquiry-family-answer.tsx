@@ -1,5 +1,7 @@
 import { useProposalApproval } from "@ampm/api-client";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { answerChip, askedLine } from "@/features/wedding-approvals/tracker.format";
 import { weddingApprovalsHref } from "@/features/weddings/weddings.format";
@@ -21,10 +23,10 @@ export function EnquiryFamilyAnswer({ proposalId }: EnquiryFamilyAnswerProps) {
   if (!approval) return null;
   const now = new Date();
   return (
-    <Stack gap={2} className="border-t border-subtle pt-3" testID="enquiry-family-answer">
+    <Stack gap={2} className="border-y border-subtle py-3" testID="enquiry-family-answer">
       <Row gap={3} justify="between" align="center" wrap>
         <Text weight="bold">{`The family of ${approval.wedding.name}`}</Text>
-        <StatusChip {...answerChip(approval, now)} size="sm" wraps />
+        <StatusMark {...answerChip(approval, now)} />
       </Row>
       <Text tone="muted">{askedLine(approval, now)}</Text>
       <Button

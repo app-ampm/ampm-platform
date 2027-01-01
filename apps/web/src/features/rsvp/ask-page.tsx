@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { textStyles } from "@ampm/ui/styles";
-import { ChoiceSegments, TextAreaField, type ChoiceOption } from "@ampm/web-forms";
+import { ChoiceSegments, TextAreaField } from "@ampm/web-forms";
 import { guestAnswerBy, type GuestAnswerBy } from "@ampm/core";
 
 import { WaitButton } from "@/components/form/wait-button";
-import { StepHeading } from "@/components/form/step-heading";
 import { ButtonLink } from "@/components/site/button-link";
 
 import { ContactCard } from "./contact-card";
@@ -19,12 +17,6 @@ import { RsvpShell } from "./rsvp-shell";
 import { StepButtons } from "./step-buttons";
 import { useAskForm, type AskForm } from "./use-ask-form";
 
-const ICONS = {
-  whatsapp: "message-circle",
-  call: "phone",
-  email: "mail",
-} as const satisfies Record<GuestAnswerBy, ChoiceOption["icon"]>;
-
 /** Where the page came from: what was sent, or the check before it. */
 const cameFrom = ({ sentAt }: HouseholdPageProps["household"]): string =>
   sentAt === null ? RSVP_ROUTES.check : RSVP_ROUTES.done;
@@ -33,12 +25,13 @@ const cameFrom = ({ sentAt }: HouseholdPageProps["household"]): string =>
 function Asked({ household, by }: Pick<HouseholdPageProps, "household"> & { by: GuestAnswerBy }) {
   const { ask } = useRsvpCopy();
   return (
-    <PictureSheet city={household.wedding.city} headingId="rsvp-asked" align="start">
-      <StepHeading id="rsvp-asked" title={ask.sentTitle} />
-      <p className={textStyles({ tone: "body" })}>{ask.sent[by]}</p>
-      <ButtonLink href={cameFrom(household)} variant="secondary">
-        {ask.back}
-      </ButtonLink>
+    <PictureSheet picture="arches" headingId="rsvp-asked" title={ask.sentTitle} lead={ask.sent[by]}>
+      <div className="flex w-full max-w-full flex-col lg:w-80">
+        <ButtonLink href={cameFrom(household)} size="lg" fullWidth>
+          {ask.back}
+        </ButtonLink>
+      </div>
+      <ContactCard contact={household.contact} isSecondWay />
     </PictureSheet>
   );
 }
@@ -51,7 +44,7 @@ function AskFields({ household, asking, set, refused }: FieldsProps) {
   const { ask } = useRsvpCopy();
   const ways = guestAnswerBy.options.filter((way) => way !== "email" || household.canEmail);
   return (
-    <div className="flex flex-col gap-4 lg:max-w-lg">
+    <div className="flex max-w-2xl flex-col gap-5.5">
       <TextAreaField
         id="rsvp-message"
         label={ask.message}
@@ -64,7 +57,7 @@ function AskFields({ household, asking, set, refused }: FieldsProps) {
         name="rsvp-answer-by"
         legend={ask.answerBy}
         look="outline"
-        options={ways.map((value) => ({ value, label: ask.ways[value], icon: ICONS[value] }))}
+        options={ways.map((value) => ({ value, label: ask.ways[value] }))}
         value={asking.answerBy}
         onChange={({ target }) => set({ answerBy: target.value as GuestAnswerBy })}
       />
@@ -83,7 +76,6 @@ function Ask({ household, sessionToken, onSent }: AskProps) {
   const isSent = household.sentAt !== null;
   return (
     <RsvpShell
-      backTo={cameFrom(household)}
       headingId="rsvp-ask"
       title={isSent ? ask.changedTitle : ask.title}
       lead={isSent ? ask.changedLead : ask.lead}
@@ -115,7 +107,7 @@ function Asking(props: HouseholdPageProps) {
   return <Ask {...props} onSent={setBy} />;
 }
 
-/** GR-09, a message to the RSVP team (Rsvp-Correction): what has changed, or a question before the reply. */
+/** GR-09, a message to the RSVP team (ARsvpHelp, ARsvpSent): what has changed, or a question before the reply. */
 export function RsvpAskPage() {
   return <HouseholdGate reply="either">{(props) => <Asking {...props} />}</HouseholdGate>;
 }

@@ -1,7 +1,15 @@
 import type { HotelEnquiryEventClientView } from "@ampm/core";
 
 import { ENQUIRY, ENQUIRY_DETAIL } from "./consultancy.fixtures";
-import { askedFor, enquiryHistory, enquiryLine, isSettled, latestMessage } from "./enquiry.format";
+import {
+  askedFor,
+  enquiryHistory,
+  enquiryLine,
+  isSettled,
+  latestMessage,
+  statusSentences,
+  stayLine,
+} from "./enquiry.format";
 
 const NOW = new Date("2026-12-21T06:30:00.000Z");
 const inr = (minor: number) => ({ minor, currency: "INR" as const });
@@ -19,16 +27,18 @@ const event = (
 
 describe("an enquiry in a line", () => {
   it("leaves the year out while it can only mean the coming one", () => {
-    expect(enquiryLine(ENQUIRY, NOW)).toBe("12–14 Feb, 300 guests, 80 rooms");
+    expect(enquiryLine(ENQUIRY, NOW)).toBe("12 to 14 February, 300 guests, 80 rooms");
     const later = { ...ENQUIRY, dateFrom: "2028-02-12", dateTo: "2028-02-14" };
-    expect(enquiryLine(later, NOW)).toBe("12–14 Feb 2028, 300 guests, 80 rooms");
+    expect(enquiryLine(later, NOW)).toBe("12 to 14 February 2028, 300 guests, 80 rooms");
   });
 
   it("says one of each, and nothing of rooms nobody named", () => {
     expect(enquiryLine({ ...ENQUIRY, guestEstimate: 1, roomsRequired: 1 }, NOW)).toBe(
-      "12–14 Feb, 1 guest, 1 room",
+      "12 to 14 February, 1 guest, 1 room",
     );
-    expect(enquiryLine({ ...ENQUIRY, roomsRequired: null }, NOW)).toBe("12–14 Feb, 300 guests");
+    expect(enquiryLine({ ...ENQUIRY, roomsRequired: null }, NOW)).toBe(
+      "12 to 14 February, 300 guests",
+    );
   });
 
   it("settles once booked or closed, not while the client still decides", () => {
@@ -76,6 +86,23 @@ describe("what has happened to it", () => {
   });
 });
 
+describe("the words under an enquiry's name", () => {
+  it("writes the stay in full on its own page", () => {
+    expect(stayLine(ENQUIRY_DETAIL)).toBe("12 to 14 February 2027, for 300 guests");
+  });
+
+  it("sets the first sentence of where it stands apart from the rest", () => {
+    expect(statusSentences("They have your dates. Your visit is booked.")).toEqual({
+      first: "They have your dates.",
+      rest: "Your visit is booked.",
+    });
+    expect(statusSentences("Booked for your dates.")).toEqual({
+      first: "Booked for your dates.",
+      rest: "",
+    });
+  });
+});
+
 describe("what the client asked for", () => {
   const rows = (patch: Partial<typeof ENQUIRY_DETAIL>, help: readonly string[] = []) =>
     askedFor({ ...ENQUIRY_DETAIL, ...patch }, help);
@@ -92,16 +119,15 @@ describe("what the client asked for", () => {
     ]);
     expect(all).toContainEqual({
       key: "dates",
-      label: "Dates",
-      title: "12–14 Feb 2027",
-      detail: "These can move by a few days",
+      label: "Nights",
+      value: "12 to 14 February 2027, and you can move by a few days",
     });
     expect(all).toContainEqual({
       key: "help",
       label: "Help with",
-      title: "Check availability, negotiate rates",
+      value: "Check availability, negotiate rates",
     });
-    expect(all).toContainEqual({ key: "note", label: "Your note", title: "Two wheelchairs." });
+    expect(all).toContainEqual({ key: "note", label: "Your note", value: "Two wheelchairs." });
   });
 
   it("writes the budget as a range, or the one amount they gave", () => {
@@ -109,7 +135,7 @@ describe("what the client asked for", () => {
       rows({
         budgetMin: budgetMin === null ? null : inr(budgetMin),
         budgetMax: budgetMax === null ? null : inr(budgetMax),
-      }).find(({ key }) => key === "budget")?.title;
+      }).find(({ key }) => key === "budget")?.value;
     expect(budget(50_000_000, 80_000_000)).toBe("₹5,00,000 to ₹8,00,000");
     expect(budget(80_000_000, 80_000_000)).toBe("₹8,00,000");
     expect(budget(50_000_000, null)).toBe("₹5,00,000");

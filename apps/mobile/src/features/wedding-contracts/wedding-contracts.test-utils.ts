@@ -8,6 +8,7 @@ import type {
 } from "@ampm/core";
 
 import { ok, type Route } from "../../test/api";
+import { PRICES, QUOTES } from "../vendor-prices/vendor-prices.test-utils";
 import {
   budgetApi,
   BUDGET,
@@ -17,6 +18,7 @@ import {
   LINES,
   rupees,
 } from "../wedding-budget/wedding-budget.test-utils";
+import { WEDDING_VENDORS } from "../wedding-vendors/wedding-vendors.test-utils";
 import {
   CLIENT_ID,
   ENQUIRY_ID,
@@ -148,6 +150,9 @@ export function contractsApi(
       [`${CONTRACTS}/client`]: (init) => ok(init?.method === "POST" ? PLANNING : { items: client }),
       [`${CONTRACTS}/suppliers`]: (init) =>
         ok(init?.method === "POST" ? WITH_FLORIST : { items: suppliers }),
+      [QUOTES]: () => ok({ items: [] }),
+      [PRICES]: () => ok({ items: [] }),
+      [WEDDING_VENDORS]: () => ok({ items: [], approvers: [] }),
       ...Object.fromEntries(each),
       ...routes,
     },

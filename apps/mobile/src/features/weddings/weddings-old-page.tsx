@@ -6,7 +6,6 @@ import { LoadMore, Screen, Stack, useLayoutAt } from "@ampm/ui";
 import { RequestsDoor } from "@/features/wedding-requests/requests-door";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { WeddingCards } from "./wedding-cards";
 import { WeddingsHeader } from "./weddings-header";
 import { WeddingsEmpty, WeddingsStates } from "./weddings-states";
 import { WeddingsTable } from "./weddings-table";
@@ -14,8 +13,8 @@ import { weddingHref } from "./weddings.format";
 import { hasNone, weddingsQuery, type WeddingsView } from "./weddings-views";
 
 /**
- * The weddings before the team's new look (Admin-Weddings, Team-Weddings), the nearest first: a table from 768 and
- * picture cards on a phone, each opening its wedding. It goes with the switch.
+ * The weddings before the team's new look (Admin-Weddings, Team-Weddings), the nearest first: a table, each row opening its
+ * wedding. It goes with the switch.
  *
  *   <WeddingsOldPage tabBar={<AppTabBar />} />
  */
@@ -29,7 +28,6 @@ export function WeddingsOldPage({ tabBar }: { readonly tabBar?: ReactNode }) {
   const weddings = useWeddings(weddingsQuery(view, { search, userId: me?.principal.userId }), {
     keepPreviousData: true,
   });
-  const List = isPhone ? WeddingCards : WeddingsTable;
   return (
     <Screen
       width="wide"
@@ -48,7 +46,10 @@ export function WeddingsOldPage({ tabBar }: { readonly tabBar?: ReactNode }) {
         }
       >
         <Stack gap={4.5}>
-          <List weddings={weddings.items} linkTo={(projectId) => link(weddingHref(projectId))} />
+          <WeddingsTable
+            weddings={weddings.items}
+            linkTo={(projectId) => link(weddingHref(projectId))}
+          />
           <LoadMore
             hasMore={weddings.hasMore}
             loading={weddings.isLoadingMore}

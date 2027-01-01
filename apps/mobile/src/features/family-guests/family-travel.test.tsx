@@ -45,9 +45,8 @@ it("says how many come on which day, and how many are here", async () => {
   await show();
   const card = within(await screen.findByTestId("family-travel"));
   expect(card.getByRole("header", { name: "When they come" })).toBeOnTheScreen();
-  expect(card.getByLabelText("7 people here")).toBeOnTheScreen();
   expect(card.getByText("7 people are here. 4 are still to come.")).toBeOnTheScreen();
-  expect(card.getByLabelText("Fri 12 Feb: 4 come, 1 goes home")).toBeOnTheScreen();
+  expect(card.getByLabelText("Friday 12: 4 come, 1 goes home")).toBeOnTheScreen();
   expect(card.getByText(/^240 people haven’t said yet/)).toBeOnTheScreen();
 });
 
@@ -63,7 +62,7 @@ it("has a household's journeys on its sheet", async () => {
   expect(await sheet.findByText("How they travel")).toBeOnTheScreen();
   expect(sheet.getByText("Not said yet")).toBeOnTheScreen();
   expect(
-    sheet.getByLabelText(/^Coming, flight from Mumbai: Thursday 11 February, 10:40, Meera/),
+    sheet.getByLabelText(/^They come Thursday 11 February, 10:40 am: Flight from Mumbai. Meera/),
   ).toBeOnTheScreen();
 });
 

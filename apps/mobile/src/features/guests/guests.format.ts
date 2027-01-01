@@ -107,6 +107,10 @@ export const needsWords = (
 export const householdLine = ({ name, guests }: GuestListItem["household"]): string =>
   `${name}, ${peopleWords(guests)}`;
 
+/** "Kapoor family, bride’s side". */
+export const householdOnSide = ({ name, side }: GuestListItem["household"]): string =>
+  `${name}, ${SIDE_WORDS[side].long.toLowerCase()}`;
+
 /** The functions somebody is asked to: "Haldi, Sangeet"; "none yet" for nobody's. */
 export const askedWords = (invitedTo: readonly GuestInvited[]): string =>
   invitedTo.length === 0 ? "No functions yet" : invitedTo.map(({ name }) => name).join(", ");
@@ -126,8 +130,9 @@ export function guestRowSummary(guest: GuestListItem, weddingName?: string): str
     .join(". ");
 }
 
-export const guestsTitle = (counts: GuestCounts | undefined): string =>
-  counts ? guestsWords(counts.guests) : "Guests";
+/** How many the list holds: "342 guests in 118 households"; undefined until they are counted. */
+export const listStanding = (counts: GuestCounts | undefined): string | undefined =>
+  counts && `${guestsWords(counts.guests)} in ${householdsWords(counts.households)}`;
 
 /** How many guests are on a side, or on all of them. */
 export function countOfSide(counts: GuestCounts | undefined, side: GuestSide | null) {
@@ -141,6 +146,10 @@ export function guestRoleWords(guest: Guest): string | null {
   const words = [isPrimary ? "Main contact" : null, relationToCouple, ageWords(guest)];
   return words.filter(Boolean).join(", ") || null;
 }
+
+/** Whom AMPM writes to; the first of them where nobody is marked so. */
+export const mainContact = ({ guests }: Pick<Household, "guests">): Guest | undefined =>
+  guests.find(({ isPrimary }) => isPrimary) ?? guests[0];
 
 /** "Bride’s side, 4 people". */
 export const householdSubtitle = ({ side, guests, tier }: Household): string =>

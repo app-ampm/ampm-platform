@@ -72,11 +72,11 @@ describe("ProposalAcceptScreen", () => {
   it("asks about this hotel, these dates and this price, and says what a yes sets going", async () => {
     await show(acceptApi(SHARED_PROPOSAL, { [`${ENQUIRY_PATH}/milestones`]: ok(page([DEPOSIT])) }));
     expect(await screen.findByText("Book The Lake Pavilion?")).toBeOnTheScreen();
-    expect(
-      await screen.findByText("12–14 Feb 2027, for ₹70,50,000 before taxes"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText(/^12 to 14 February 2027, for /)).toHaveTextContent(
+      "12 to 14 February 2027, for ₹70,50,000 before taxes",
+    );
     expect(screen.getByText("80 rooms, on these terms")).toBeOnTheScreen();
-    expect(await screen.findByText("By 15 Jan")).toBeOnTheScreen();
+    expect(await screen.findByText("By 15 January")).toBeOnTheScreen();
     expect(screen.getByText("You pay the deposit, ₹10,00,000")).toBeOnTheScreen();
     expect(screen.getByText("Your answer stands")).toBeOnTheScreen();
   });
@@ -158,7 +158,7 @@ describe("ProposalAcceptScreen", () => {
     expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 
-  it("asks the same on one wide card at a desk", async () => {
+  it("asks the same beside the hotel at a desk", async () => {
     mockWindow.width = 1440;
     await show(acceptApi());
     expect(await screen.findByText("Book The Lake Pavilion?")).toBeOnTheScreen();

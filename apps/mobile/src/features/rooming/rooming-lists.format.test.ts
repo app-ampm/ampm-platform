@@ -45,9 +45,9 @@ describe("the words of a hotel's list (AC-30.4, D-385)", () => {
   it("names the last one given and who took one", () => {
     expect(givenListWords(listFixture(), NOW)).toBeNull();
     expect(givenListWords(listFixture({ given: [GIVEN] }), NOW)).toBe(
-      "12 rooms, 31 guests on 2 Feb, to Reservations",
+      "12 rooms, 31 guests on 2 February, to Reservations",
     );
-    expect(takenWords(TAKEN, NOW)).toBe("Asha Nair downloaded the list on 1 Feb.");
+    expect(takenWords(TAKEN, NOW)).toBe("Asha Nair downloaded the list on 1 February.");
   });
 
   it("says what is left off it, and what the hotel has to be told", () => {

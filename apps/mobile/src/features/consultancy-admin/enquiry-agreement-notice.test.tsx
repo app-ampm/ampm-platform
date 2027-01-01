@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { agreementFixture, ENQUIRY_ID, ok, pageOf, renderWithApi } from "./commercial.fixtures";
 import { EnquiryAgreementNotice } from "./enquiry-agreement-notice";
+import { EnquiryAgreementWaiting } from "./enquiry-agreement-waiting";
 
 const LIST = `GET /crm/service-agreements?hotelEnquiryId=${ENQUIRY_ID}`;
 
@@ -36,5 +37,27 @@ describe("EnquiryAgreementNotice", () => {
     // The list has been read and settled (React Query resolves before the next assertion's tick).
     await waitFor(() => expect(sent).toHaveLength(1));
     await waitFor(() => expect(screen.queryByTestId("enquiry-agreement-notice")).toBeNull());
+  });
+});
+
+describe("EnquiryAgreementWaiting", () => {
+  const show = (statuses: ReadonlyArray<"draft" | "sent" | "accepted">) =>
+    renderWithApi(<EnquiryAgreementWaiting enquiryId={ENQUIRY_ID} callName="Ananya" />, {
+      [LIST]: () => ok(pageOf(statuses.map((status) => agreementFixture({ status })))),
+    });
+
+  it("says the paid work waits while the client has not accepted its fee", async () => {
+    await show(["sent"]);
+    expect(
+      await screen.findByText(
+        "Ananya hasn’t accepted the Rate negotiation agreement yet. Wait for their yes.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("says nothing of a draft, nor once it is accepted", async () => {
+    const sent = await show(["draft", "accepted"]);
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByTestId("enquiry-agreement-waiting")).toBeNull());
   });
 });

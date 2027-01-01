@@ -3,7 +3,7 @@ import { variants } from "./variants";
 const chip = variants("rounded-full px-3 py-1 text-sm", {
   variants: {
     tone: {
-      settled: "bg-highlight-deep text-highlight-deep-ink",
+      settled: "bg-highlight text-highlight-ink",
       waiting: "bg-waiting text-waiting-ink",
     },
     size: { sm: "px-2 text-xs", md: "px-3" },
@@ -17,14 +17,14 @@ const classes = (value: string) => value.split(" ").sort();
 describe("variants", () => {
   it("applies the defaults", () => {
     expect(classes(chip())).toEqual(
-      classes("rounded-full px-3 py-1 text-sm bg-highlight-deep text-highlight-deep-ink"),
+      classes("rounded-full px-3 py-1 text-sm bg-highlight text-highlight-ink"),
     );
   });
 
   it("merges a variant's classes over the base instead of stacking them", () => {
     const result = chip({ size: "sm" });
     expect(classes(result)).toEqual(
-      classes("rounded-full px-2 py-1 text-xs bg-highlight-deep text-highlight-deep-ink"),
+      classes("rounded-full px-2 py-1 text-xs bg-highlight text-highlight-ink"),
     );
     expect(result).not.toContain("px-3");
     expect(result).not.toContain("text-sm");

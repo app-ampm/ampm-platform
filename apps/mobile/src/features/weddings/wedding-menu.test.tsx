@@ -199,7 +199,7 @@ describe("the list, from 1280", () => {
     await open({ window: "desktop", routes: gone });
     const pages = within(screen.getByTestId("team-pages"));
     expect(pages.getByRole("link", { name: "All weddings" })).toBeOnTheScreen();
-    expect(pages.getByRole("link", { name: "New wedding" })).toBeOnTheScreen();
+    expect(pages.getByRole("link", { name: "Start a wedding" })).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-pages")).toBeNull();
   });
 });
@@ -221,7 +221,8 @@ describe("on a phone", () => {
 
   it("names the wedding on another page, with the way back to it and the row of the others", async () => {
     await open({ window: "phone", section: "people" });
-    expect(screen.getByRole("header", { name: "Ananya & Kabir" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "People and settings" })).toBeOnTheScreen();
+    expect(screen.getByText("Ananya & Kabir, 12 to 14 February 2027")).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-page-tiles")).toBeNull();
     const row = within(screen.getByTestId("pages-row"));
     expect(row.getByRole("link", { name: "People" })).toBeSelected();
@@ -230,7 +231,7 @@ describe("on a phone", () => {
       pathname: "/weddings/[projectId]",
       params: { projectId: WEDDING_ID },
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Back to the wedding" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ananya & Kabir" }));
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 });

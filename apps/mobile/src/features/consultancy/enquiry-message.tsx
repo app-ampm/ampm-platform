@@ -1,58 +1,65 @@
 import { View } from "react-native";
 
-import { formatShortDay, type HotelEnquiryEventClientView } from "@ampm/core";
-import { Avatar, Card, Row, Text } from "@ampm/ui";
+import { formatNearDay, type HotelEnquiryEventClientView } from "@ampm/core";
+import { Text, useLayoutAt } from "@ampm/ui";
 
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { useIsChatClient } from "@/navigation/client-chat";
 
 import { latestMessage } from "./enquiry.format";
 
 /** The API names no author on an enquiry's events, so each is AMPM's. */
 const AUTHOR = "AMPM";
 
+const NOTHING_YET = "Anything you want to know about this hotel, or to tell us? We answer here.";
+
 export interface EnquiryMessageProps {
-  readonly enquiryId: string;
   readonly events: readonly HotelEnquiryEventClientView[];
+  /** What a reply is about; left out for staff previewing the client's view (D-236). */
+  readonly enquiryId?: string | undefined;
 }
 
-const writtenOn = (event: HotelEnquiryEventClientView): string =>
-  `${AUTHOR}, ${formatShortDay(event.occurredAt, new Date())}`;
-
-/** What AMPM last wrote about it, on a phone (App-Enquiry). Nothing until there is something to read. */
-export function EnquiryBubble({ events }: Pick<EnquiryMessageProps, "events">) {
-  const event = latestMessage(events);
-  if (!event?.summary) return null;
+/** AMPM's initial in a ring of gold. */
+function AmpmMark() {
   return (
-    <Row gap={2.5} align="start" testID="enquiry-message">
-      <Avatar name={AUTHOR} size="sm" tone="highlight" />
-      <View className="flex-1 gap-1.5 rounded-lg rounded-tl-sm bg-surface-elevated px-3.5 py-3">
-        <Text className="text-md">{event.summary}</Text>
-        <Text tone="muted" className="text-xs">
-          {writtenOn(event)}
-        </Text>
-      </View>
-    </Row>
+    <View
+      aria-hidden
+      className="h-11 w-11 items-center justify-center rounded-full border border-brand md:h-12 md:w-12"
+    >
+      <Text variant="quote" tone="accent" className="text-xl" maxFontSizeMultiplier={1.3}>
+        A
+      </Text>
+    </View>
   );
 }
 
-/** The same at a desk (Portal-Enquiry), with the way to ask something back. */
-export function EnquiryMessageCard({ enquiryId, events }: EnquiryMessageProps) {
+/**
+ * What AMPM last wrote about an enquiry, in its own voice, with the way to write back (AProposal). Before it has
+ * written, only a client who can chat has something here to press.
+ */
+export function EnquiryMessage({ events, enquiryId }: EnquiryMessageProps) {
+  const isDesk = useLayoutAt("lg");
+  const canReply = useIsChatClient(enquiryId !== undefined) && enquiryId !== undefined;
   const event = latestMessage(events);
+  if (!event && !canReply) return null;
   return (
-    <Card className="gap-3.5 rounded-3xl md:px-7 md:py-5.5" testID="enquiry-message">
-      <Row gap={3.5} align="start">
-        <Avatar name={AUTHOR} size="lg" tone="highlight" />
-        <View className="min-w-0 flex-1 gap-0.5">
-          <Text weight="semibold" className="text-lg">
-            {event?.summary ??
-              "Anything you want to know about this hotel, or to tell us? We answer here."}
-          </Text>
-          <Text tone="muted" className="text-md">
-            {event ? writtenOn(event) : AUTHOR}
-          </Text>
-        </View>
-      </Row>
-      <AskAmpmButton about={{ enquiryId }} label="Ask AMPM something" className="ml-16" />
-    </Card>
+    <View className="flex-row items-start gap-3.5 md:gap-5" testID="enquiry-message">
+      <AmpmMark />
+      <View className="min-w-0 flex-1 items-start gap-2.5">
+        <Text variant="quote" className="text-xl md:text-2xl">
+          {event?.summary ?? NOTHING_YET}
+        </Text>
+        <Text tone="muted" className="text-sm">
+          {event ? `${AUTHOR}, ${formatNearDay(event.occurredAt, new Date())}` : AUTHOR}
+        </Text>
+        {canReply ? (
+          <AskAmpmButton
+            about={{ enquiryId }}
+            look={isDesk ? "secondary" : "link"}
+            label={event ? "Reply" : "Ask AMPM something"}
+          />
+        ) : null}
+      </View>
+    </View>
   );
 }

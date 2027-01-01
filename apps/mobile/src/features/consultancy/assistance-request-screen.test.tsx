@@ -2,7 +2,7 @@ import { uiCopy } from "@ampm/ui";
 
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { conversation, CONVERSATION_ID } from "../chat/chat.fixtures";
 import { clientMe, hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
 import { AssistanceRequestScreen, type AssistanceRequestStart } from "./assistance-request-screen";
@@ -97,7 +97,10 @@ describe("AssistanceRequestScreen", () => {
   it("asks about the chosen hotel on one page and sends one request", async () => {
     const calls: FakeCall[] = [];
     await renderAsk(FOR_ONE, askApi({}, calls));
-    expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
+    const card = within(await screen.findByTestId("request-side"));
+    expect(card.getByText("You’re asking one hotel")).toBeOnTheScreen();
+    expect(await card.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(card.getByText("We ask the hotel about your dates.")).toBeOnTheScreen();
     expect(send()).toBeDisabled();
     // Nothing on the empty form looks filled in.
     expect(screen.getByTestId("request-first-night")).toHaveProp("placeholder", "Choose a date");
@@ -109,10 +112,8 @@ describe("AssistanceRequestScreen", () => {
     await fireEvent.press(screen.getByTestId("request-function-sangeet"));
     await fireEvent.changeText(screen.getByTestId("request-question"), "Is the lawn free?");
 
-    // The rest is folded away until it is wanted.
-    await fireEvent.press(screen.getByTestId("request-more"));
     expect(await screen.findByText("Included in your plan")).toBeOnTheScreen();
-    expect(screen.getByText("May be chargeable, AMPM will confirm")).toBeOnTheScreen();
+    expect(screen.getByText("May cost extra")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("checkbox", { name: "Negotiate rates" }));
 
     await fireEvent.press(send());
@@ -141,7 +142,7 @@ describe("AssistanceRequestScreen", () => {
     const calls: FakeCall[] = [];
     await renderAsk(FOR_ONE, askApi({ [LIST]: ok(page([ENQUIRY])) }, calls));
     await waitFor(() =>
-      expect(screen.getByTestId("request-first-night")).toHaveDisplayValue("12 Feb 2027"),
+      expect(screen.getByTestId("request-first-night")).toHaveDisplayValue("12 February 2027"),
     );
     expect(screen.getByTestId("request-guests")).toHaveDisplayValue("300");
     expect(screen.getByTestId("request-function-wedding")).toBeSelected();
@@ -199,7 +200,7 @@ describe("AssistanceRequestScreen", () => {
       ),
     );
     await fillWedding();
-    await fireEvent.press(screen.getByRole("button", { name: "Ask other hotels too" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ask another hotel" }));
     await fireEvent.press(await screen.findByTestId(`request-hotel-${OTHER_HOTEL_ID}`));
     await fireEvent.press(send());
     await waitFor(() =>
@@ -226,7 +227,7 @@ describe("AssistanceRequestScreen", () => {
       { target: { kind: "choose", destinationId: DESTINATION_ID } },
       askApi(chat, calls),
     );
-    expect(await screen.findByText("Hotels in Udaipur")).toBeOnTheScreen();
+    expect(await screen.findByText("Help with choosing")).toBeOnTheScreen();
     await fillWedding();
     // Nothing to keep for later: the chat is the request.
     expect(screen.queryByTestId("request-save-draft")).toBeNull();
@@ -255,9 +256,9 @@ describe("AssistanceRequestScreen", () => {
     };
     const api = askApi({ [`GET /consultancy/enquiries/${ENQUIRY_ID}`]: ok(draft) });
     await renderAsk({ target: { kind: "hotels", hotelIds: [] }, draftId: ENQUIRY_ID }, api);
-    expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
+    const card = within(await screen.findByTestId("request-side"));
+    expect(await card.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByDisplayValue("90")).toBeOnTheScreen();
-    // It asks for more than the usual, so that part stands open.
     expect(await screen.findByRole("checkbox", { name: "Negotiate rates" })).toBeChecked();
   });
 

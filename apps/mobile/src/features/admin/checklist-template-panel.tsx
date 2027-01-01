@@ -22,6 +22,7 @@ import { ListSaveBar } from "./list-save-bar";
 import { rowActions } from "./ordered-list";
 import { OrderedRow } from "./ordered-row";
 import { TemplateCheckSheet } from "./template-check-sheet";
+import { useTellUnsaved, type WorkingListProps } from "./use-tell-unsaved";
 
 type Items = readonly ChecklistTemplateItem[];
 
@@ -54,13 +55,13 @@ function useWorkingItems(saved: Items) {
 /** Which line is open: its place in the list, or one more. */
 type Target = number | "new" | null;
 
-interface TemplateProps {
+interface TemplateProps extends WorkingListProps {
   readonly template: ChecklistTemplate;
-  readonly canEdit: boolean;
 }
 
-function Template({ template, canEdit }: TemplateProps) {
+function Template({ template, canEdit, onUnsaved }: TemplateProps) {
   const copy = useWorkingItems(template.items);
+  useTellUnsaved(copy.isChanged, onUnsaved);
   const { items, setItems } = copy;
   const [target, setTarget] = useState<Target>(null);
   const keep = (item: ChecklistTemplateItem): void => {
@@ -73,7 +74,7 @@ function Template({ template, canEdit }: TemplateProps) {
     rowActions({ items, setItems, index, onEdit: () => setTarget(index) });
   return (
     <>
-      <View accessibilityRole="list">
+      <View accessibilityRole="list" className="border-b border-subtle">
         {items.map((item, index) => (
           <OrderedRow
             key={item.title}
@@ -109,22 +110,22 @@ function Template({ template, canEdit }: TemplateProps) {
 }
 
 /**
- * The checks every function starts from (Admin-Lists, TW-74, D-404). A function keeps the list it was given: a change
+ * The checks every function starts from (ALists, TW-74, D-404). A function keeps the list it was given: a change
  * here is for those that get theirs afterwards. Not there while the wedding day is switched off.
  *
  *   <ChecklistTemplatePanel canEdit={canEdit} />
  */
-export function ChecklistTemplatePanel({ canEdit }: Pick<TemplateProps, "canEdit">) {
+export function ChecklistTemplatePanel(props: WorkingListProps) {
   const isOn = isFeatureOn(useMe().data, WEDDING_DAY_FEATURE);
   const { data, isPending, isError, refetch } = useChecklistTemplate({ enabled: isOn });
   if (!isOn) return null;
   return (
     <Panel title="Checks before a function" testID="checklist-template-panel">
-      <Text tone="muted">
+      <Text className="text-md">
         What has to be right before any function goes live. Functions that have their checks already
         keep them as they are.
       </Text>
-      {data ? <Template template={data} canEdit={canEdit} /> : null}
+      {data ? <Template template={data} {...props} /> : null}
       {isPending ? <Skeleton className="h-11 w-full rounded-lg" /> : null}
       {isError && !data ? (
         <ErrorState title="We couldn’t open this list" onRetry={() => void refetch()} />

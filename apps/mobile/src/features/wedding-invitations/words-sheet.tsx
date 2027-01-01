@@ -95,7 +95,13 @@ export function WordsSheet(props: WordsTarget) {
       onClose={onClose}
       title={version ? `Version ${number}` : `Add version ${number}`}
       footer={
-        <Button fullWidth loading={form.isPending} onPress={form.submit} testID="words-submit">
+        <Button
+          size="lg"
+          fullWidth
+          loading={form.isPending}
+          onPress={form.submit}
+          testID="words-submit"
+        >
           {version ? "Save" : `Start version ${number}`}
         </Button>
       }

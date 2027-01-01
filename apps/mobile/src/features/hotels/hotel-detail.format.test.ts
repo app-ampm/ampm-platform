@@ -1,18 +1,10 @@
 import type { HotelRoomClientView, HotelVenueClientView, MediaGalleryItem } from "@ampm/core";
 
-import {
-  accessLines,
-  foodFacts,
-  photoGroups,
-  profileVerifiedLabel,
-  roomKindLine,
-  venueDetailLines,
-} from "./hotel-detail.format";
-import { hotelMapUrl, roomMetaLine } from "./hotels.format";
+import { photoGroups, profileVerifiedLabel, publishedArea } from "./hotel-detail.format";
+import { hotelMapUrl } from "./hotels.format";
 import {
   detailFixture,
   NO_ACCESS,
-  NO_FOOD,
   PHOTO_EXTRAS,
   ROOM_EXTRAS,
   VENUE_EXTRAS,
@@ -57,66 +49,11 @@ const photo = (id: string, subjectId: string | null): MediaGalleryItem => ({
   webUrl: "https://media.test/w.jpg",
 });
 
-describe("rooms and venues in the hotel's units", () => {
-  it("counts a room category in its noun and leads with the published sq ft", () => {
-    const cottage = { ...ROOM, unitType: "cottage" as const, sizeSqft: 484 };
-    expect(roomMetaLine(cottage)).toBe("8 cottages, sleeps 3, 484 sq ft (45 m²)");
-    expect(
-      roomKindLine({ ...cottage, viewLabel: "Garden view", bedConfiguration: "Twin beds" }),
-    ).toBe("Cottage, Garden view, Twin beds");
-    expect(roomKindLine(ROOM)).toBe("");
-  });
-
-  it("lists a venue's dimensions, pre-function area, other layouts and notes", () => {
-    const lawn = {
-      ...VENUE,
-      lengthM: 40,
-      widthM: 25,
-      prefunctionAreaSqft: 1_000,
-      prefunctionAreaSqm: 93,
-      otherLayouts: [{ layout: "Cluster", max: 300 }],
-      capacityNotes: "600 to 650 floating",
-    };
-    expect(venueDetailLines(lawn)).toEqual([
-      "40 × 25 m",
-      "Pre-function area 1,000 sq ft (93 m²)",
-      "Also seats: Cluster up to 300",
-      "600 to 650 floating",
-    ]);
-    expect(venueDetailLines(VENUE)).toEqual([]);
-  });
-});
-
-describe("getting there and food", () => {
-  it("gives only the parts the hotel gave", () => {
-    const access = {
-      ...NO_ACCESS,
-      locality: "Synthetic Ghat",
-      city: "Udaipur",
-      state: "Rajasthan",
-      postalCode: "313001",
-      airportName: "Synthetic Airport",
-      airportDistanceKm: 22.5,
-      airportDriveMinutes: 40,
-      cityCentreDriveMinutes: 10,
-    };
-    expect(accessLines(access)).toEqual([
-      { label: "Locality", text: "Synthetic Ghat, Udaipur, Rajasthan 313001" },
-      { label: "Airport", text: "Synthetic Airport, 22.5 km, 40 min drive" },
-      { label: "City centre", text: "10 min drive" },
-    ]);
-    expect(accessLines(NO_ACCESS)).toEqual([]);
-  });
-
-  it("never reads an unanswered food question as no", () => {
-    const food = {
-      ...NO_FOOD,
-      cuisines: ["Indian"],
-      hasSeparateVegKitchen: true,
-      servesAlcohol: false,
-    };
-    expect(foodFacts(food)).toEqual(["Indian", "Separate vegetarian kitchen", "No alcohol"]);
-    expect(foodFacts({ ...NO_FOOD, isPureVegetarian: false })).toEqual([]);
+describe("publishedArea", () => {
+  it("leads with the published square feet, and gives the one the hotel gave", () => {
+    expect(publishedArea(250, 2691)).toBe("2,691 sq ft (250 m²)");
+    expect(publishedArea(1200, null)).toBe("1,200 m²");
+    expect(publishedArea(null, null)).toBeNull();
   });
 });
 
@@ -131,7 +68,7 @@ describe("the map link, the verification and the photo groups", () => {
 
   it("dates the verification, and says nothing when never verified", () => {
     expect(profileVerifiedLabel("2026-12-01T06:30:00.000Z")).toBe(
-      "Details checked by AMPM on 1 Dec 2026",
+      "Details checked by AMPM on 1 December 2026",
     );
     expect(profileVerifiedLabel(null)).toBeNull();
   });

@@ -1,59 +1,19 @@
 import { View } from "react-native";
 
-import { shortDayOfWeek, type CalendarEntry } from "@ampm/core";
-import { Card, cn, Row, Stack, Text } from "@ampm/ui";
+import type { CalendarEntry } from "@ampm/core";
+import { cn } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { entryHref } from "./calendar.format";
 import type { CalendarPeriod } from "./calendar-period";
+import { DayNumber } from "./day-number";
 import { EntryChip } from "./entry-chip";
 
 export interface WeekColumnsProps {
   readonly period: CalendarPeriod;
   readonly today: string;
   readonly entriesOn: (day: string) => readonly CalendarEntry[];
-}
-
-interface DayColumnProps extends Pick<WeekColumnsProps, "today"> {
-  readonly day: string;
-  readonly entries: readonly CalendarEntry[];
-}
-
-/** "Fri 6": the month is in the page's title. */
-const nameOf = (day: string): string => shortDayOfWeek(day).replace(/ \w+$/, "");
-
-function DayColumn({ day, entries, today }: DayColumnProps) {
-  const link = usePageLink();
-  const isToday = day === today;
-  return (
-    <Stack gap={2} className="min-w-0 flex-1" testID={`day-${day}`}>
-      <Text
-        variant="data"
-        tone={isToday ? "accent" : "muted"}
-        accessibilityRole="header"
-        className="px-2"
-      >
-        {isToday ? `${nameOf(day)}, today` : nameOf(day)}
-      </Text>
-      <Card
-        padding="none"
-        className={cn(
-          "min-h-96 flex-1 gap-1.5 rounded border-2 p-1.5 md:rounded",
-          isToday ? "border-accent" : "border-transparent",
-        )}
-      >
-        {entries.map((entry) => (
-          <EntryChip
-            key={`${entry.kind} ${entry.id}`}
-            entry={entry}
-            today={today}
-            link={link(entryHref(entry))}
-          />
-        ))}
-      </Card>
-    </Stack>
-  );
 }
 
 /**
@@ -63,13 +23,31 @@ function DayColumn({ day, entries, today }: DayColumnProps) {
  *   <WeekColumns period={period} today={today} entriesOn={entriesOn} />
  */
 export function WeekColumns({ period, today, entriesOn }: WeekColumnsProps) {
+  const link = usePageLink();
   return (
-    <View testID="calendar-week">
-      <Row gap={2} align="stretch">
-        {period.weeks.flat().map((day) => (
-          <DayColumn key={day} day={day} entries={entriesOn(day)} today={today} />
-        ))}
-      </Row>
+    <View className="flex-row border-t border-subtle" testID="calendar-week">
+      {period.weeks.flat().map((day, index) => (
+        <View
+          key={day}
+          className={cn(
+            "min-h-112 min-w-0 flex-1 gap-3.5 px-2 pb-4 pt-3.5",
+            index > 0 && "border-l border-subtle",
+          )}
+          testID={`day-${day}`}
+        >
+          <DayNumber day={day} today={today} />
+          <View className="gap-2">
+            {entriesOn(day).map((entry) => (
+              <EntryChip
+                key={`${entry.kind} ${entry.id}`}
+                entry={entry}
+                today={today}
+                link={link(entryHref(entry))}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }

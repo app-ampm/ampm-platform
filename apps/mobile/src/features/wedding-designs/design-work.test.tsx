@@ -172,7 +172,7 @@ describe("with the family", () => {
       versions: [versionFixture({ versionNumber: 3 }), WAITING_VERSION],
     };
     const api = await open(design);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 3" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 3, / }));
     await press("design-share");
     expect(await screen.findByText(/It takes the place of version 2/)).toBeOnTheScreen();
     await press("share-version-submit");

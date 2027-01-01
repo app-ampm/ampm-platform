@@ -1,9 +1,9 @@
 import {
   destinationPlace,
+  destinationRegion,
   destinationRowSummary,
-  destinationsTitle,
+  destinationsNote,
   hotelCountLabel,
-  onWebsiteNote,
   searchDestinations,
 } from "./destinations.format";
 import { destinationListItemFixture } from "./hotels-admin.test-utils";
@@ -33,19 +33,27 @@ describe("destinationRowSummary", () => {
   });
 });
 
-describe("the page's title and note", () => {
-  const shown = destinationListItemFixture({ publicVisible: true });
-  const hidden = destinationListItemFixture({ publicVisible: false });
+describe("the page's note", () => {
+  const shown = destinationListItemFixture({ publicVisible: true, hotelCount: 3 });
+  const hidden = destinationListItemFixture({ publicVisible: false, hotelCount: 0 });
 
-  it("counts the places, and says how many the website has", () => {
-    expect(destinationsTitle(undefined)).toBe("Destinations");
-    expect(destinationsTitle([shown])).toBe("1 destination");
-    expect(destinationsTitle([shown, hidden])).toBe("2 destinations");
-    expect(onWebsiteNote([])).toBeUndefined();
-    expect(onWebsiteNote([hidden])).toBe("None is on the website yet");
-    expect(onWebsiteNote([shown, shown])).toBe("All are on the website");
-    expect(onWebsiteNote([shown, hidden])).toBe("One is on the website");
-    expect(onWebsiteNote([shown, shown, hidden])).toBe("Two are on the website");
+  it("counts the places and their hotels, and says how many the website has", () => {
+    expect(destinationsNote(undefined)).toBeUndefined();
+    expect(destinationsNote([])).toBeUndefined();
+    expect(destinationsNote([hidden])).toBe("One place, 0 hotels. None is on the website yet.");
+    expect(destinationsNote([shown, shown])).toBe("Two places, 6 hotels. All are on the website.");
+    expect(destinationsNote([shown, hidden])).toBe("Two places, 3 hotels. One is on the website.");
+  });
+});
+
+describe("destinationRegion", () => {
+  it("says a name once, and the country only outside India", () => {
+    const at = (region: string | null, state: string | null, country = "India") =>
+      destinationRegion({ region, state, country });
+    expect(at("Mewar", "Rajasthan")).toBe("Mewar, Rajasthan");
+    expect(at("Goa", "Goa")).toBe("Goa");
+    expect(at("Bali", null, "Indonesia")).toBe("Bali, Indonesia");
+    expect(at(null, null)).toBe("—");
   });
 });
 

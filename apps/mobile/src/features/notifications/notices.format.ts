@@ -4,11 +4,10 @@ import {
   capitalised,
   clockTime,
   countWord,
-  formatShortDay,
+  formatNearDay,
   relativeDay,
   type NotificationView,
 } from "@ampm/core";
-import type { IconName } from "@ampm/ui";
 
 import { DESIGN_NOTICES } from "./design-notices.format";
 import { FILE_NOTICES } from "./file-notices.format";
@@ -273,63 +272,36 @@ export function isUnread(notice: NotificationView): boolean {
   return notice.status !== "read";
 }
 
-/** When it came: the time today, the day before that ("4 Nov"). */
+/** When it came: the time today, the day before that ("4 November"). */
 export function noticeTime(createdAt: string, now: Date): string {
   return relativeDay(createdAt, now) === "Today"
     ? clockTime(createdAt)
-    : formatShortDay(createdAt, now);
+    : formatNearDay(createdAt, now);
 }
 
-/** What a notice is about, from the first word of its key: "proposal.shared" is about a proposal. */
-const ICONS: Readonly<Record<string, IconName>> = {
-  enquiry: "hotel",
-  proposal: "file",
-  agreement: "handshake",
-  visit: "calendar-check",
-  booking: "list-checks",
-  subscription: "wallet",
-  crm: "users",
-  lead: "user-plus",
-  hotel: "hotel",
-  payment: "rupee",
-  wedding: "heart",
-  approval: "check-circle",
-  request: "inbox",
-  budget: "wallet",
-  vendor: "truck",
-  design: "image",
-  invitation: "mail",
-  menu: "utensils",
-  file: "file",
-  task: "list-checks",
-};
-
-/** The icon on a notice's tile; a bell for one the app has no picture for. */
-export function noticeIcon(templateKey: string): IconName {
-  return ICONS[templateKey.split(".")[0] ?? ""] ?? "bell";
-}
-
-/** The notices still to see, and the ones already seen. */
+/** What came today, and what came before it. */
 export interface NoticeGroups {
-  readonly unseen: readonly NotificationView[];
+  readonly today: readonly NotificationView[];
   readonly earlier: readonly NotificationView[];
 }
 
 /**
- * The inbox as App-Notifications reads it: what the person has not seen first, then the rest, each in the
- * API's newest-first order.
+ * The inbox as AAlerts reads it: today's under one title and the rest under another, each in the API's newest-first
+ * order.
  *
  * @example
- * groupNotices(items).unseen.length; // 3
+ * groupNotices(items, new Date()).today.length; // 2
  */
-export function groupNotices(notices: readonly NotificationView[]): NoticeGroups {
+export function groupNotices(notices: readonly NotificationView[], now: Date): NoticeGroups {
+  const isToday = ({ createdAt }: NotificationView) => relativeDay(createdAt, now) === "Today";
   return {
-    unseen: notices.filter(isUnread),
-    earlier: notices.filter((notice) => !isUnread(notice)),
+    today: notices.filter(isToday),
+    earlier: notices.filter((notice) => !isToday(notice)),
   };
 }
 
-/** "Three you haven’t seen", "One you haven’t seen". */
-export function unseenTitle(count: number): string {
-  return `${capitalised(countWord(count))} you haven’t seen`;
+/** Under the page's title: "Two are new", "One is new", or that they have seen them all. */
+export function howManyNew(unread: number): string {
+  if (unread === 0) return "You’ve seen them all";
+  return `${capitalised(countWord(unread))} ${unread === 1 ? "is" : "are"} new`;
 }

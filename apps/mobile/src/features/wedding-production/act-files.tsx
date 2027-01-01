@@ -28,11 +28,11 @@ function FileRow(props: ActFilesProps & { readonly file: ArtistFile }) {
   return (
     <Row gap={2} testID={`act-file-${id}`}>
       <View className="min-w-0 flex-1">
-        <Text weight="bold" numberOfLines={2}>
+        <Text weight="semibold" numberOfLines={2} className="text-md">
           {title}
         </Text>
         {isRider ? (
-          <Text tone="muted" className="text-md">
+          <Text tone="muted" className="text-sm">
             Their rider
           </Text>
         ) : null}

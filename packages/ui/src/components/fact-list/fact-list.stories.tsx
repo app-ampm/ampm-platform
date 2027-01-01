@@ -12,12 +12,24 @@ export const stories = defineStories({
   title: "FactList",
   stories: [
     {
-      name: "On paper",
+      name: "On ivory",
       description: "Each fact beside what it is about; a rule between them.",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <FactList items={CHANGES} />
         </Card>
+      ),
+    },
+    {
+      name: "Its labels in gold: what a yes sets going, in order",
+      render: () => (
+        <FactList
+          labelTone="accent"
+          items={[
+            { key: "now", label: "Now", title: "AMPM books it with the hotel" },
+            { key: "then", label: "Then", title: "You follow each step here" },
+          ]}
+        />
       ),
     },
     {

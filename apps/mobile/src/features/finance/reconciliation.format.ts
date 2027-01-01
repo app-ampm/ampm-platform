@@ -1,5 +1,6 @@
 import {
   formatDay,
+  formatNearDay,
   type ReconciliationItemKind,
   type ReconciliationItemStatus,
   type ReconciliationItemView,
@@ -67,10 +68,13 @@ export function kindCaption(kind: ReconciliationItemKind): string {
   return KIND_CAPTION[kind];
 }
 
-/** One still open needs Finance; a sorted or cleared one is history. */
+/** Whether it waits for Finance: money that has not reached the bank waits for the payment company. */
+export const isForFinance = (kind: ReconciliationItemKind): boolean => kind !== "not_settled";
+
+/** One still open is somebody's to see to; a sorted or cleared one is history. */
 export function itemTone(item: Pick<ReconciliationItemView, "status" | "kind">): StatusTone {
   if (item.status !== "open") return "neutral";
-  return item.kind === "differs" ? "danger" : "warning";
+  return isForFinance(item.kind) ? "danger" : "warning";
 }
 
 /** Whose money it is: the client, else what the payment company called it. */
@@ -112,8 +116,8 @@ export function itemReference(item: ReconciliationItemView): string {
 
 /** When it was found, or how it ended. */
 export function itemWhen(item: ReconciliationItemView): string {
-  if (item.status === "open") return `Found on ${formatDay(item.detectedAt)}`;
-  const day = item.resolvedAt ? ` on ${formatDay(item.resolvedAt)}` : "";
+  if (item.status === "open") return `Found on ${formatNearDay(item.detectedAt, new Date())}`;
+  const day = item.resolvedAt ? ` on ${formatNearDay(item.resolvedAt, new Date())}` : "";
   if (item.status === "cleared") return `Cleared${day}`;
   return `Sorted${day}${item.resolvedByName ? ` by ${item.resolvedByName}` : ""}`;
 }

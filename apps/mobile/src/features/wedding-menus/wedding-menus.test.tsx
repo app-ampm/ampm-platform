@@ -62,17 +62,19 @@ describe("the Menus tab (TW-35, D-379)", () => {
   it.each([1440, 390])("shows where each stands, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, menusApi(leadMe()).fetch);
-    expect(await screen.findByRole("header", { name: "Menus" })).toBeOnTheScreen();
-    expect(screen.getByText("4 menus, 1 with the family, 1 they said yes to")).toBeOnTheScreen();
+    expect(
+      await screen.findByText(/\. 4 menus, 1 with the family, 1 they said yes to$/),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Menus" })).toBeOnTheScreen();
     for (const text of ["Wedding dinner", "With the family", "7 dishes, 251 coming"]) {
       expect(card(WITH_FAMILY).getByText(text)).toBeOnTheScreen();
     }
     expect(card(AGREED).getByText("Approved 4 Nov")).toBeOnTheScreen();
-    expect(card(DRAFTED).getByText("Sangeet, Sat 13 Feb")).toBeOnTheScreen();
+    expect(card(DRAFTED).getByText("Sangeet, Saturday 13 February")).toBeOnTheScreen();
     expect(card(NOT_WRITTEN).getByText("Nobody has written it yet.")).toBeOnTheScreen();
   });
 
-  it("opens one from its card", async () => {
+  it("opens one from its panel", async () => {
     await renderWithApi(page, menusApi(leadMe()).fetch);
     await press(`menu-${AGREED.id}`);
     expect(mockPush).toHaveBeenLastCalledWith(hrefOf(AGREED.id));

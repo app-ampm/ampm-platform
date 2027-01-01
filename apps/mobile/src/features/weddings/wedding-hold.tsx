@@ -44,6 +44,7 @@ export function HoldPanel({ wedding: { hold } }: WeddingHoldProps) {
   return (
     <Panel title="Why it’s on hold" testID="wedding-hold-panel">
       <FactRows
+        isNarrow
         items={[
           {
             key: "hold-reason",

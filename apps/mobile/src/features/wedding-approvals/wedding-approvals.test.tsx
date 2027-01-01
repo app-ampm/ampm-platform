@@ -1,9 +1,6 @@
-import { pickFile } from "@ampm/ui";
-
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
-import { ASK } from "../wedding-budget/wedding-budget.test-utils";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import {
   priyasMe,
@@ -17,15 +14,12 @@ import {
 import {
   AGREED,
   ANANYA,
-  answered,
-  APPROVALS_PATH,
   KABIR,
   PALACE,
   RETREAT,
   STANDING_PATH,
   TO_CHANGE,
   trackerApi,
-  VENDOR_PRICE,
 } from "./wedding-approvals.test-utils";
 
 const mockPush = jest.fn();
@@ -39,8 +33,6 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-jest.mock("@ampm/ui", () => ({ ...jest.requireActual("@ampm/ui"), pickFile: jest.fn() }));
-
 const page = <WeddingScreen projectId={WEDDING_ID} section="approvals" />;
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const EVERY = [PALACE, RETREAT, AGREED, TO_CHANGE];
@@ -53,24 +45,42 @@ beforeEach(() => {
   setToday(TODAY);
   mockWindow.width = 1440;
   mockPush.mockClear();
-  jest.mocked(pickFile).mockReset();
 });
 
 describe("the Approvals tab (TW-43, D-318)", () => {
   it.each([1440, 390])("shows what waits, then what they said, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, trackerApi(priyasMe(), EVERY).fetch);
-    expect(await screen.findByText("Two with the client")).toBeOnTheScreen();
-    const list = within(screen.getByTestId(width > 700 ? "approvals-table" : "approvals-rows"));
-    for (const chip of ["Chase", "Waiting for Kabir", "Yes, from Kabir", "Changes asked"]) {
-      expect(list.getByText(chip)).toBeOnTheScreen();
+    const waiting = within(await screen.findByTestId("approvals-table"));
+    for (const words of [
+      "Raj Niwas Palace",
+      "Version 3",
+      "Ishaan, 2 November",
+      "4 days",
+      "By 20 November",
+      "For Kabir, by 25 November",
+    ]) {
+      expect(waiting.getByText(words)).toBeOnTheScreen();
     }
-    expect(screen.getByText("“Sixty rooms, please”")).toBeOnTheScreen();
-    await press("approvals-view-decided");
-    expect(screen.queryByText("Raj Niwas Palace")).toBeNull();
-    expect(screen.getAllByText("Gulmohar House").length).toBeGreaterThan(0);
-    await press("approvals-view-waiting");
-    expect(screen.queryByText("Gulmohar House")).toBeNull();
+    expect(waiting.queryByText("Gulmohar House")).toBeNull();
+    const answers = within(screen.getByTestId("approvals-answered"));
+    for (const words of [
+      /^Gulmohar House, version/,
+      "Approved",
+      /^Haveli Suryagarh, version/,
+      "Changes asked",
+      "“Sixty rooms, please”",
+    ]) {
+      expect(answers.getByText(words)).toBeOnTheScreen();
+    }
+    expect(answers.queryByText(/Raj Niwas Palace/)).toBeNull();
+  });
+
+  it("says whose yes it takes", async () => {
+    await renderWithApi(page, trackerApi(priyasMe(), [PALACE]).fetch);
+    expect(await screen.findByTestId("approvals-who-decides")).toHaveTextContent(
+      /Ananya or Kabir\. One yes is enough/,
+    );
   });
 
   it("reminds them of everything in one press, and says who heard", async () => {
@@ -91,9 +101,11 @@ describe("the Approvals tab (TW-43, D-318)", () => {
 
   it("opens one with who has answered and what shows it, and the enquiry it is worked on", async () => {
     await renderWithApi(page, trackerApi(priyasMe(), [AGREED]).fetch);
-    await fireEvent.press(await screen.findByText("Gulmohar House"));
+    await fireEvent.press(await screen.findByText(/^Gulmohar House, version/));
     const kabir = within(await screen.findByTestId(`answer-${KABIR.id}`));
-    expect(kabir.getByText("Said yes, 5 Nov. Written down by Priya Manager")).toBeOnTheScreen();
+    expect(
+      kabir.getByText("Said yes, 5 November. Written down by Priya Manager"),
+    ).toBeOnTheScreen();
     expect(kabir.getByText("“On a call, 5 Nov at noon”")).toBeOnTheScreen();
     expect(kabir.getByText("Open their message")).toBeOnTheScreen();
     expect(screen.queryByTestId("record-answer-start")).toBeNull();
@@ -103,7 +115,7 @@ describe("the Approvals tab (TW-43, D-318)", () => {
 
   it("shows an empty tab and what puts something on it", async () => {
     await renderWithApi(page, trackerApi(priyasMe(), [], { key: "not_asked" }).fetch);
-    expect((await screen.findAllByText("Nothing asked yet")).length).toBe(2);
+    expect(await screen.findByText("Nothing asked yet")).toBeOnTheScreen();
     expect(screen.queryByTestId("approvals-remind")).toBeNull();
     expect(screen.queryByTestId("approvals-record")).toBeNull();
   });
@@ -114,141 +126,6 @@ describe("the Approvals tab (TW-43, D-318)", () => {
     });
     await renderWithApi(page, api.fetch);
     expect(await screen.findByRole("button", { name: /Try again/ })).toBeOnTheScreen();
-  });
-});
-
-describe("writing an answer down for someone (AC-06.6)", () => {
-  it("records a yes given on a call, with whose it is and how it came", async () => {
-    const path = `${APPROVALS_PATH}/${PALACE.id}/decision`;
-    const yes = { ...PALACE, status: "approved", answers: [answered()] };
-    const api = trackerApi(priyasMe(), [PALACE], { routes: { [path]: () => ok(yes) } });
-    await renderWithApi(page, api.fetch);
-    await press("approvals-record");
-    await press("record-answer-submit");
-    expect(await screen.findByText("Choose who told you")).toBeOnTheScreen();
-    expect(written(api)).toEqual([]);
-
-    await press("answer-who");
-    await fireEvent.press(await screen.findByRole("radio", { name: /Ananya/ }));
-    await fireEvent.changeText(screen.getByTestId("answer-note"), " On a call at noon ");
-    await fireEvent.press(await screen.findByRole("button", { name: "Record Ananya’s yes" }));
-    expect(await screen.findByText("Ananya’s yes is written down")).toBeOnTheScreen();
-    expect(written(api)).toMatchObject([
-      {
-        path,
-        body: { approverUserId: ANANYA.id, decision: "approved", comment: "On a call at noon" },
-      },
-    ]);
-  });
-
-  it("keeps their message first, then names it, and doesn't send it twice", async () => {
-    const letter = new Blob(["%PDF-1.4"]);
-    jest.mocked(pickFile).mockResolvedValue({
-      file: letter,
-      mimeType: "application/pdf",
-      sizeBytes: 2_400_000,
-      name: "letter.pdf",
-    });
-    const at = `${APPROVALS_PATH}/${RETREAT.id}`;
-    const answers = [
-      failure("conflict", 409, "Look again"),
-      ok({ ...RETREAT, status: "approved" }),
-    ];
-    const api = trackerApi(priyasMe(), [RETREAT], {
-      routes: {
-        [`${at}/evidence`]: () => ok({ documentId: AGREED.id }),
-        [`${at}/decision`]: () => answers.shift() ?? failure("internal", 500),
-      },
-    });
-    await renderWithApi(page, api.fetch);
-    await press("approvals-record");
-    expect(await screen.findByText("Kabir Malhotra is the one still to answer.")).toBeOnTheScreen();
-    await press("answer-file");
-    expect(await screen.findByText(/^letter\.pdf/)).toBeOnTheScreen();
-    await press("record-answer-submit");
-    expect(await screen.findByText("Look again")).toBeOnTheScreen();
-    await press("record-answer-submit");
-    expect(await screen.findByText("Kabir’s yes is written down")).toBeOnTheScreen();
-    expect(written(api).map(({ path }) => path)).toEqual([
-      `${at}/evidence`,
-      `${at}/decision`,
-      `${at}/decision`,
-    ]);
-    expect(written(api)[2]?.body).toMatchObject({ evidenceDocumentId: AGREED.id });
-  });
-
-  it("asks which one they answered where more than one waits", async () => {
-    await renderWithApi(page, trackerApi(priyasMe(), [PALACE, RETREAT]).fetch);
-    await press("approvals-record");
-    await press("record-answer-submit");
-    expect(await screen.findByText("Choose what they answered")).toBeOnTheScreen();
-    await press("answer-approval");
-    await fireEvent.press(await screen.findByRole("radio", { name: /Bagh Mahal/ }));
-    expect(await screen.findByText("Kabir Malhotra is the one still to answer.")).toBeOnTheScreen();
-  });
-});
-
-describe("what was asked", () => {
-  it("opens the line of the budget they were asked about, for how much (D-323)", async () => {
-    await renderWithApi(page, trackerApi(priyasMe(), [ASK]).fetch);
-    await fireEvent.press(await screen.findByText(ASK.title));
-    const open = await screen.findByTestId("approval-open-record");
-    // In the table, and over it in the sheet.
-    expect(screen.getAllByText("Budget, ₹10,00,000, version 1, from Ishaan")).toHaveLength(2);
-    expect(open).toHaveTextContent("Open the budget line");
-    await fireEvent.press(open);
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/weddings/[projectId]/budget/[lineId]",
-      params: { projectId: WEDDING_ID, lineId: ASK.opens.entityId },
-    });
-  });
-
-  it("opens the vendor whose price it was, there and where they asked for changes (D-332)", async () => {
-    const vendorPage = {
-      pathname: "/weddings/[projectId]/vendors/[optionId]",
-      params: { projectId: WEDDING_ID, optionId: VENDOR_PRICE.opens.entityId },
-    };
-    await renderWithApi(page, trackerApi(priyasMe(), [VENDOR_PRICE]).fetch);
-    const changes = within(await screen.findByTestId("changes-asked"));
-    expect(changes.getByText("“Without the album”")).toBeOnTheScreen();
-    await fireEvent.press(changes.getByRole("link", { name: "Write version 2" }));
-    const table = within(screen.getByTestId("approvals-table"));
-    await fireEvent.press(table.getByText(VENDOR_PRICE.title));
-    const open = await screen.findByTestId("approval-open-record");
-    expect(open).toHaveTextContent("Open the vendor");
-    await fireEvent.press(open);
-    expect(mockPush.mock.calls).toEqual([[vendorPage], [vendorPage]]);
-  });
-});
-
-describe("moving the day to answer by", () => {
-  it("saves another day, and shows why the server refuses one", async () => {
-    const path = `${APPROVALS_PATH}/${PALACE.id}`;
-    const late = "The offer ends before that day. Choose an earlier one";
-    const answers = [
-      failure("validation_failed", 422, "Validation failed", [{ path: "answerBy", message: late }]),
-      ok({ ...PALACE, answerBy: "2026-11-24" }),
-    ];
-    const api = trackerApi(priyasMe(), [PALACE], {
-      routes: { [path]: () => answers.shift() ?? failure("internal", 500) },
-    });
-    await renderWithApi(page, api.fetch);
-    await fireEvent.press(await screen.findByText("Raj Niwas Palace"));
-    await press("answer-by-change");
-    const field = await screen.findByTestId("answer-by");
-    const type = async (day: string) => {
-      await fireEvent.changeText(field, day);
-      await fireEvent(field, "blur");
-      await press("answer-by-move");
-    };
-    await type("1 Dec 2026");
-    expect(await screen.findByText(late)).toBeOnTheScreen();
-    await type("24 Nov 2026");
-    expect(await screen.findByText("They have until 24 Nov")).toBeOnTheScreen();
-    expect(written(api).map(({ body }) => body)).toEqual([
-      { answerBy: "2026-12-01" },
-      { answerBy: "2026-11-24" },
-    ]);
   });
 });
 
@@ -287,7 +164,7 @@ describe("moving a wedding on (matrix §7)", () => {
 describe("who may do what", () => {
   it("lets the creative team read, and chase nobody while the wedding is on hold", async () => {
     await renderWithApi(page, trackerApi(priyasMe(), EVERY, { wedding: HELD }).fetch);
-    expect(await screen.findByText("Two with the client")).toBeOnTheScreen();
+    expect(await screen.findByTestId("approvals-table")).toBeOnTheScreen();
     expect(screen.queryByTestId("approvals-remind")).toBeNull();
     expect(screen.queryByTestId("approvals-record")).toBeNull();
     await fireEvent.press(screen.getByText("Raj Niwas Palace"));

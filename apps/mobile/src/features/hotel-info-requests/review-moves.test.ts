@@ -1,4 +1,4 @@
-import { canRemoveContributor, hasSubmission, reviewActionsFor } from "./review-moves";
+import { canRemoveContributor, hasSubmission, reviewActionsFor, reviewStep } from "./review-moves";
 
 describe("reviewActionsFor", () => {
   it("offers claim, request changes and reject on a submitted request", () => {
@@ -68,5 +68,20 @@ describe("hasSubmission", () => {
   it("is false for an open or revoked request", () => {
     expect(hasSubmission("open")).toBe(false);
     expect(hasSubmission("revoked")).toBe(false);
+  });
+});
+
+describe("reviewStep", () => {
+  it("counts from the hotel to our list, past the last step once it is there", () => {
+    expect(reviewStep("open")).toBe(0);
+    expect(reviewStep("changes_requested")).toBe(0);
+    expect(reviewStep("submitted")).toBe(1);
+    expect(reviewStep("in_review")).toBe(2);
+    expect(reviewStep("merged")).toBe(4);
+  });
+
+  it("has no step for a form that goes no further", () => {
+    expect(reviewStep("rejected")).toBeNull();
+    expect(reviewStep("revoked")).toBeNull();
   });
 });

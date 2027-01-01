@@ -2,7 +2,9 @@ import {
   changeHref,
   closedWords,
   commentMeta,
+  dueOnPage,
   fileFacts,
+  headLine,
   linkedLine,
   stepsDone,
   taskBand,
@@ -33,6 +35,21 @@ describe("the words of a task's page", () => {
     });
   });
 
+  it("says when it is due in full, and who does it by then", () => {
+    const task = taskDetailFixture({ dueDate: "2026-11-09", dueTime: "14:00" });
+    expect(dueOnPage(task)).toBe("Monday 9 November 2026 at 14:00");
+    expect(dueOnPage({ dueDate: null, dueTime: null })).toBeNull();
+    const by = "by Monday 9 November at 14:00.";
+    expect(headLine(task, undefined)).toBe(`Ananya & Kabir, Mehendi. Priya Manager does it, ${by}`);
+    expect(headLine(task, task.owner.id)).toBe(`Ananya & Kabir, Mehendi. You do it, ${by}`);
+    const undated = { ...task, wedding: null, dueDate: null, dueTime: null };
+    expect(headLine(undated, task.owner.id)).toBe("AMPM. You do it.");
+    // Once it is closed, who has to do it is over.
+    expect(headLine({ ...task, closedAt: "2026-11-05T09:00:00.000Z" }, undefined)).toBe(
+      "Ananya & Kabir, Mehendi",
+    );
+  });
+
   it("counts the steps that are done, and says nothing of none", () => {
     expect(stepsDone([])).toBeUndefined();
     expect(stepsDone([stepFixture({ isDone: true }), stepFixture()])).toBe("1 of 2");
@@ -53,7 +70,7 @@ describe("the words of a task's page", () => {
   });
 
   it("says who does the other task, and by when", () => {
-    expect(linkedLine(linkedFixture())).toBe("Zoya Creative, due Fri 6 Nov");
+    expect(linkedLine(linkedFixture())).toBe("Zoya Creative, due Friday 6 November");
     expect(linkedLine(linkedFixture({ dueDate: null }))).toBe("Zoya Creative");
   });
 });
@@ -76,7 +93,7 @@ describe("the one thing to know first", () => {
     expect(taskBand(taskDetailFixture(), NOW)).toBeNull();
     expect(closedWords(taskDetailFixture())).toBeNull();
     expect(closedWords(taskDetailFixture({ status: "cancelled", closedAt }))).toBe(
-      "Cancelled on 5 Nov 2026",
+      "Cancelled on 5 November 2026",
     );
   });
 
@@ -84,7 +101,7 @@ describe("the one thing to know first", () => {
     const done = linkedFixture({ status: "completed" });
     const holdsUp = [linkedFixture(), linkedFixture(), done];
     const band = taskBand(taskDetailFixture({ ...late, links: { waitsFor: [], holdsUp } }), NOW);
-    expect(band?.text).toBe("It was due on Wed 4 Nov. Two other tasks wait for it.");
+    expect(band?.text).toBe("It was due on Wednesday 4 November. Two other tasks wait for it.");
   });
 
   it("names what it waits for while that is one, and counts them otherwise", () => {

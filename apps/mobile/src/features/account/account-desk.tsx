@@ -1,24 +1,16 @@
-import { View } from "react-native";
+import type { ReactNode } from "react";
+import { Linking, View } from "react-native";
 
-import { useNotificationPreferences, usePortalPlan } from "@ampm/api-client";
+import { usePortalPlan } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
-import {
-  Avatar,
-  Button,
-  Card,
-  Columns,
-  FactList,
-  Link,
-  Row,
-  SectionError,
-  Skeleton,
-  Stack,
-  Text,
-} from "@ampm/ui";
+import { Avatar, Button, ListItem, Row, SectionError, Text, type PageLink } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
+import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { SentCard } from "@/features/day-phone/sent-card";
-import { channelsLine, topicCopy } from "@/features/notifications/preferences.format";
+import { TellMeAbout } from "@/features/notifications/tell-me-about";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
 import { hasTeamLook } from "@/navigation/team-look";
@@ -33,47 +25,16 @@ function You({ me }: { readonly me: MeResponse }) {
   const line = personLine(me);
   return (
     <Panel title="You" testID="person">
-      <Row gap={4} align="center">
-        <Avatar name={me.principal.name} size="2xl" />
+      <Row gap={4} align="center" className="pb-2">
+        <Avatar name={me.principal.name} size="xl" />
         <View className="min-w-0 flex-1">
-          <Text weight="extrabold" className="text-xl">
+          <Text variant="subheading" accessibilityRole="none">
             {me.principal.name}
           </Text>
-          {line ? <Text tone="muted">{line}</Text> : null}
+          {line ? <Text className="text-md">{line}</Text> : null}
         </View>
       </Row>
-      <FactList items={contactFacts(me)} />
-    </Panel>
-  );
-}
-
-/** What AMPM tells them about and how, as it is set now, with the way to change it. */
-function TellMeAbout() {
-  const link = usePageLink();
-  const { data, error, refetch } = useNotificationPreferences();
-  if (error)
-    return <SectionError title="Tell me about" error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Skeleton className="h-48 w-full rounded-3xl" testID="topics-loading" />;
-  return (
-    <Panel title="Tell me about" testID="topics">
-      <View>
-        {data.topics.map(({ topic, channels }, index) => (
-          <View key={topic} className={index > 0 ? "border-t border-subtle py-2.5" : "pb-2.5"}>
-            <Text weight="bold">{topicCopy(topic).label}</Text>
-            <Text tone="muted" className="text-md">
-              {channelsLine(channels)}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <Button
-        variant="secondary"
-        size="sm"
-        {...link("/account/notification-preferences")}
-        testID="account-preferences"
-      >
-        Change what we send you
-      </Button>
+      <FactRows isNarrow items={contactFacts(me)} />
     </Panel>
   );
 }
@@ -87,59 +48,71 @@ function PlanSection({ me }: { readonly me: MeResponse }) {
   if (!data) return null;
   return (
     <Panel title="Hotel discovery" testID="account-plan">
-      <FactList items={planFacts(data, me)} />
-      <Button variant="secondary" size="sm" {...link("/portal/plan")} testID="account-plan-open">
+      <FactRows isNarrow items={planFacts(data, me)} />
+      <Button
+        variant="secondary"
+        fullWidth
+        {...link("/portal/plan")}
+        className="mt-3"
+        testID="account-plan-open"
+      >
         Your plan and receipts
       </Button>
     </Panel>
   );
 }
 
+const outTo = (url: string) => () => void Linking.openURL(url);
+
 /** The two texts, the way to ask for one’s own data, and the way out. */
 function SmallPrint({ isClient }: { readonly isClient: boolean }) {
   const signOut = useSignOut();
+  const link = usePageLink();
+  const row = (
+    title: string,
+    press: Partial<PageLink> & Pick<PageLink, "onPress">,
+    isPage = true,
+  ): ReactNode => (
+    <ListItem
+      key={title}
+      tone="plain"
+      title={title}
+      showChevron={isPage}
+      accessibilityRole={isPage ? "link" : "button"}
+      {...press}
+    />
+  );
   return (
-    <Card className="flex-row flex-wrap items-center gap-x-6.5 rounded-2xl md:px-6 md:py-4">
-      <Link href={PRIVACY_URL} external variant="standalone">
-        Privacy
-      </Link>
-      <Link href={TERMS_URL} external variant="standalone">
-        Terms
-      </Link>
-      {isClient ? (
-        <Link href="/portal/chat/new" variant="standalone">
-          Ask for my data
-        </Link>
-      ) : null}
-      {showsTrialScreens() ? (
-        <Link href="/gallery" variant="standalone">
-          Component gallery
-        </Link>
-      ) : null}
-      <Button variant="link" size="sm" onPress={signOut} className="self-center">
-        Sign out
-      </Button>
-    </Card>
+    <RowList>
+      {row("Privacy notice", { onPress: outTo(PRIVACY_URL) })}
+      {row("Terms", { onPress: outTo(TERMS_URL) })}
+      {isClient ? row("Ask for my data", link("/portal/chat/new")) : null}
+      {showsTrialScreens() ? row("Component gallery", link("/gallery")) : null}
+      {row("Sign out", { onPress: signOut }, false)}
+    </RowList>
   );
 }
 
-/** The account from 768 (Portal-Account): the person and their weddings beside what they are told and pay for. */
+/** The account from 768 (after ASettings and APlan): the person, their weddings and plan beside what they are told. */
 export function AccountDesk({ me }: { readonly me: MeResponse }) {
   const isClient = me.principal.type === "client";
   // The team's new menu lists the weddings by name; the card has only the role in each.
   const hasWeddingsCard = me.principal.type === "staff" && !hasTeamLook(me);
   return (
-    <Columns ratios={[1, 1]} gap={5.5} align="start" testID="account-columns">
-      <Stack gap={5.5}>
-        <You me={me} />
-        <SentCard />
-        {isClient ? <PlanSection me={me} /> : null}
-        {hasWeddingsCard ? <WeddingsCard memberships={me.memberships} /> : null}
-      </Stack>
-      <Stack gap={5.5}>
-        <TellMeAbout />
-        <SmallPrint isClient={isClient} />
-      </Stack>
-    </Columns>
+    <PageColumns
+      look={isClient ? "wide" : "close"}
+      isSideFirst
+      main={<TellMeAbout look="page" />}
+      side={
+        <>
+          <You me={me} />
+          <SentCard />
+          {isClient ? <PlanSection me={me} /> : null}
+          {hasWeddingsCard ? <WeddingsCard memberships={me.memberships} /> : null}
+        </>
+      }
+      foot={<SmallPrint isClient={isClient} />}
+      testID="account-columns"
+    />
   );
 }

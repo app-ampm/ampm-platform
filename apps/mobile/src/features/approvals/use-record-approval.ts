@@ -22,6 +22,7 @@ export function useRecordApproval({
 }: RecordOfWedding): ClientApproval | null | undefined {
   const isAsked = typeof projectId === "string";
   const approvals = useClientApprovals({ recordType, recordId }, { enabled: isAsked });
-  if (projectId === undefined || (isAsked && approvals.isPending)) return undefined;
+  const isFirstRead = approvals.isPending && !approvals.hasFailed;
+  if (projectId === undefined || (isAsked && isFirstRead)) return undefined;
   return approvals.items[0] ?? null;
 }

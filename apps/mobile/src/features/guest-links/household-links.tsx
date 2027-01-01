@@ -1,24 +1,15 @@
 import { useState } from "react";
 
 import { useGuestLinks } from "@ampm/api-client";
-import type { GuestLink, GuestLinkState } from "@ampm/core";
-import {
-  EmptyState,
-  LoadMore,
-  QueryErrorState,
-  SegmentedControl,
-  Skeleton,
-  Stack,
-  StatusChip,
-} from "@ampm/ui";
+import type { GuestLinkState } from "@ampm/core";
+import { EmptyState, FilterChip, LoadMore, QueryErrorState, Stack, useLayoutAt } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { RowList } from "@/components/row-list";
+import { ListTools } from "@/components/list-tools";
+import { TableLoading } from "@/features/hotels-admin/table-card";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { linkChip, linkName, openedWords } from "./guest-links.format";
-import { LinkRow } from "./link-row";
-import { LinkSheet } from "./link-sheet";
+import { linkName } from "./guest-links.format";
+import { LinksTable } from "./links-table";
 
 const STATES = [
   { value: "open", label: "Open" },
@@ -32,52 +23,44 @@ const NONE: Readonly<Record<GuestLinkState, string>> = {
   stopped: "Nobody has stopped a link.",
 };
 
+type Links = ReturnType<typeof useGuestLinks>;
+
+/** The links of one state, a line each, and the way to more. */
+function LinkLines({ projectId, links }: { readonly projectId: string; readonly links: Links }) {
+  const lines = links.items.map((link) => ({
+    key: link.id,
+    title: linkName(link),
+    link,
+    testID: `link-${link.id}`,
+  }));
+  return (
+    <Stack gap={4.5}>
+      <LinksTable
+        projectId={projectId}
+        heading="Household"
+        lines={lines}
+        testID="household-links"
+      />
+      <LoadMore
+        hasMore={links.hasMore}
+        loading={links.isLoadingMore}
+        failed={links.loadMoreError}
+        onLoadMore={links.loadMore}
+        testID="home-links-more"
+      />
+    </Stack>
+  );
+}
+
 interface ListProps {
   readonly projectId: string;
   readonly state: GuestLinkState;
 }
 
-interface RowsProps {
-  readonly projectId: string;
-  readonly links: readonly GuestLink[];
-}
-
-function LinkRows({ projectId, links }: RowsProps) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const now = new Date();
-  return (
-    <>
-      <RowList>
-        {links.map((link) => {
-          const title = linkName(link);
-          const line = openedWords(link, now);
-          const chip = linkChip(link, now);
-          return (
-            <LinkRow
-              key={link.id}
-              title={title}
-              line={line}
-              spoken={[title, line, chip.label].join(". ")}
-              end={<StatusChip {...chip} size="sm" />}
-              onPress={() => setOpenId(link.id)}
-              testID={`link-${link.id}`}
-            />
-          );
-        })}
-      </RowList>
-      <LinkSheet
-        projectId={projectId}
-        link={links.find(({ id }) => id === openId) ?? null}
-        onClose={() => setOpenId(null)}
-      />
-    </>
-  );
-}
-
 function LinkList({ projectId, state }: ListProps) {
   const goToSignIn = useGoToSignIn();
   const links = useGuestLinks(projectId, { kind: "household", state });
-  if (links.isPending) return <Skeleton className="h-56 w-full" testID="home-links-loading" />;
+  if (links.isPending) return <TableLoading testID="home-links-loading" />;
   if (links.isError) {
     return (
       <QueryErrorState
@@ -98,37 +81,31 @@ function LinkList({ projectId, state }: ListProps) {
       />
     );
   }
-  return (
-    <Stack gap={3}>
-      <LinkRows projectId={projectId} links={links.items} />
-      <LoadMore
-        hasMore={links.hasMore}
-        loading={links.isLoadingMore}
-        failed={links.loadMoreError}
-        onLoadMore={links.loadMore}
-        testID="home-links-more"
-      />
-    </Stack>
-  );
+  return <LinkLines projectId={projectId} links={links} />;
 }
 
 /**
- * The households' own links (TW-54), those that open first: how often each was opened, and until when it opens.
+ * The households' own links (TW-54, ALinks), those that open first: how often each was opened, and until when it works.
  *
  *   <HouseholdLinks projectId={projectId} />
  */
 export function HouseholdLinks({ projectId }: { readonly projectId: string }) {
   const [state, setState] = useState<GuestLinkState>("open");
+  const isPhone = !useLayoutAt("md");
   return (
-    <Panel title="Household links" testID="household-links">
-      <SegmentedControl
-        accessibilityLabel="Which links"
-        options={STATES}
-        value={state}
-        onChange={(value) => setState(STATES.find((each) => each.value === value)?.value ?? "open")}
-        testID="home-links-state"
-      />
+    <Stack gap={4}>
+      <ListTools isRolling={isPhone}>
+        {STATES.map(({ value, label }) => (
+          <FilterChip
+            key={value}
+            label={label}
+            selected={value === state}
+            onPress={() => setState(value)}
+            testID={`home-links-${value}`}
+          />
+        ))}
+      </ListTools>
       <LinkList key={state} projectId={projectId} state={state} />
-    </Panel>
+    </Stack>
   );
 }

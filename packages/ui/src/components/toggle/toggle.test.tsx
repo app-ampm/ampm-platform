@@ -97,16 +97,16 @@ describe("Toggle", () => {
     expect(screen.getByRole("switch", { name: "Show to clients" })).toBeOnTheScreen();
   });
 
-  it("is deep peacock when on and the field edge when off, with the same knob", async () => {
+  it("is gold when on and the field edge when off, with a knob that reads on each", async () => {
     await renderWithProviders(<Harness label="Remember this device" />);
     expect(classes(screen.getByTestId("remember-track").props.className)).toContain(
       "bg-field-edge",
     );
     await fireEvent.press(screen.getByRole("switch"));
-    expect(classes(screen.getByTestId("remember-track").props.className)).toContain(
-      "bg-highlight-deep",
+    expect(classes(screen.getByTestId("remember-track").props.className)).toContain("bg-brand");
+    expect(knobClasses("remember")).toEqual(
+      expect.arrayContaining(classes(toggleKnobStyles({ on: true }))),
     );
-    expect(knobClasses("remember")).toEqual(expect.arrayContaining(classes(toggleKnobStyles)));
   });
 
   it("starts the knob at the end when the switch is on", async () => {
@@ -140,11 +140,11 @@ describe("Toggle", () => {
 
   it("draws the track and knob from the tokens, with the ring on keyboard focus", () => {
     expect(classes(toggleTrackStyles({ on: true }))).toEqual(
-      expect.arrayContaining(["bg-highlight-deep", "h-8", "w-13", "rounded-full"]),
+      expect.arrayContaining(["bg-brand", "h-8", "w-13", "rounded-full"]),
     );
     expect(classes(toggleTrackStyles({ on: false }))).toContain("bg-field-edge");
     expect(classes(toggleTrackStyles())).toContain("web:group-focus-visible:shadow-halo");
-    expect(classes(toggleKnobStyles)).toEqual(expect.arrayContaining(["h-6", "w-6"]));
+    expect(classes(toggleKnobStyles())).toEqual(expect.arrayContaining(["h-6", "w-6"]));
     expect(TOGGLE_KNOB_TRAVEL).toBe(10);
   });
 });

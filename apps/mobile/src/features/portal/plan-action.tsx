@@ -1,15 +1,19 @@
-import { Button, Callout, Stack, Text, cn } from "@ampm/ui";
+import { useState } from "react";
+
+import { Button, Callout, Link, Stack, Text } from "@ampm/ui";
+
+import { TERMS_URL } from "@/lib/site-links";
 
 import { AskAmpmButton } from "../chat/ask-ampm-button";
+import { PayWays, type PayWay } from "./pay-ways";
 import type { PlanPurchase } from "./use-plan-purchase";
 
 export interface PlanActionProps {
   readonly purchase: PlanPurchase;
-  /** What the gold button says: "Pay ₹50,000", "Renew for ₹50,000". */
+  /** What the button says: "Pay ₹50,000", "Renew for ₹50,000". */
   readonly label: string;
-  /** primary: the screen's one gold action (a lone plan); secondary when several plans compete. */
-  readonly variant?: "primary" | "secondary" | undefined;
-  readonly noteClassName?: string | undefined;
+  /** `choice` (default) asks how to pay first; `button` renews at once, with the bank transfer as a link under it. */
+  readonly look?: "choice" | "button" | undefined;
 }
 
 /**
@@ -68,42 +72,64 @@ function TransferWaiting({ purchase }: { readonly purchase: PlanPurchase }) {
   );
 }
 
-/** Pay for the plan, with the terms under the button; once it is started, finish the payment. */
-export function PlanAction({
-  purchase,
-  label,
-  variant = "primary",
-  noteClassName,
-}: PlanActionProps) {
-  if (purchase.phase !== "idle") return <PendingPayment purchase={purchase} />;
+/** What paying means, under every button that does. */
+function PayTerms() {
+  return (
+    <Text className="text-sm">
+      By paying you accept the{" "}
+      <Link href={TERMS_URL} external textVariant="bodySmall">
+        terms
+      </Link>
+      . It can’t be refunded, and it doesn’t renew by itself.
+    </Text>
+  );
+}
+
+type PayProps = Pick<PlanActionProps, "purchase" | "label">;
+
+function PayByChoice({ purchase, label }: PayProps) {
+  const [way, setWay] = useState<PayWay>("online");
+  const isOnline = way === "online";
+  return (
+    <Stack gap={4.5}>
+      <PayWays value={way} onChange={setWay} />
+      <Button
+        fullWidth
+        size="lg"
+        loading={purchase.subscribing}
+        onPress={isOnline ? purchase.subscribe : purchase.payByTransfer}
+        testID="plan-pay"
+      >
+        {isOnline ? label : "Pay by bank transfer"}
+      </Button>
+      <PayTerms />
+    </Stack>
+  );
+}
+
+function PayAtOnce({ purchase, label }: PayProps) {
   return (
     <Stack gap={3.5}>
       <Button
         fullWidth
         size="lg"
-        variant={variant}
         loading={purchase.subscribing}
         onPress={purchase.subscribe}
-        className="min-h-14.5"
+        testID="plan-pay"
       >
         {label}
       </Button>
-      <Text
-        variant="bodySmall"
-        tone="muted"
-        align="center"
-        className={cn("md:text-left", noteClassName)}
-      >
-        Secure payment by Razorpay. It can’t be refunded, and it won’t renew by itself.
-      </Text>
-      <Button
-        variant="link"
-        disabled={purchase.subscribing}
-        onPress={purchase.payByTransfer}
-        className="self-center md:self-start"
-      >
+      <PayTerms />
+      <Button variant="link" disabled={purchase.subscribing} onPress={purchase.payByTransfer}>
         Pay by bank transfer
       </Button>
     </Stack>
   );
+}
+
+/** Paying for a plan on its ivory card, with the terms under the one button; once it is started, finishing the payment. */
+export function PlanAction({ purchase, label, look = "choice" }: PlanActionProps) {
+  if (purchase.phase !== "idle") return <PendingPayment purchase={purchase} />;
+  const Pay = look === "choice" ? PayByChoice : PayAtOnce;
+  return <Pay purchase={purchase} label={label} />;
 }

@@ -1,6 +1,6 @@
 import { useWeddingDetails } from "@ampm/api-client";
 import { formatDayRange, type WeddingDetailsView } from "@ampm/core";
-import { Card, Link, PhotoPlaceholder, Row, Stack, Text, sceneFor } from "@ampm/ui";
+import { Card, Link, Photo, Stack, Text, placePhoto } from "@ampm/ui";
 
 const REACH: Record<NonNullable<WeddingDetailsView["contactPreference"]>, string> = {
   whatsapp: "WhatsApp",
@@ -8,7 +8,7 @@ const REACH: Record<NonNullable<WeddingDetailsView["contactPreference"]>, string
   email: "email",
 };
 
-/** "12–14 Feb 2027, Udaipur or Jaipur": when and where, as far as they are known. */
+/** "12 to 14 February 2027, Udaipur or Jaipur": when and where, as far as they are known. */
 export function whenAndWhere(details: WeddingDetailsView): string {
   const { tentativeDateFrom: from, tentativeDateTo: to, preferredLocations } = details;
   const when = from ? formatDayRange(from, to ?? from) : "Dates to be decided";
@@ -23,51 +23,40 @@ export function coupleNames(
   return [details.brideName, details.groomName].filter(Boolean).join(joiner);
 }
 
-export interface WeddingSummaryProps {
-  /** A heading over it, on a desk's payment page: "1. Is this right?". */
-  readonly title?: string | undefined;
-  readonly className?: string | undefined;
-}
-
 /**
  * The client's confirmed wedding details at a glance (CP-11, D-218), with the way to change them.
  * Nothing until they are confirmed: before that the step itself is on the page.
  */
-export function WeddingSummary({ title, className }: WeddingSummaryProps) {
+export function WeddingSummary() {
   const details = useWeddingDetails().data;
   if (!details || details.confirmedAt === null) return null;
   return (
-    <Card tone="paper" className={className} testID="wedding-summary">
-      <Stack gap={4}>
-        {title ? <Text variant="heading">{title}</Text> : null}
-        <Row gap={3.5}>
-          <PhotoPlaceholder
-            scene={sceneFor(details.preferredLocations ?? "")}
-            className="h-16 w-14 rounded md:h-18 md:w-20"
-          />
-          <Stack gap={1} className="flex-1">
-            <Text variant="heading" className="text-xl md:text-2xl">
-              {coupleNames(details)}
-            </Text>
-            <Text variant="bodySmall" tone="muted">
-              {whenAndWhere(details)}
-            </Text>
-            {details.contactPreference ? (
-              <Text variant="bodySmall" tone="muted">
-                {`We’ll reach you by ${REACH[details.contactPreference]}`}
-              </Text>
-            ) : null}
-          </Stack>
-          <Link
-            href="/portal/wedding/details"
-            variant="standalone"
-            accessibilityLabel="Edit your wedding details"
-            testID="edit-wedding-link"
-          >
-            Edit
-          </Link>
-        </Row>
+    <Card
+      padding="none"
+      className="flex-row items-center gap-4 p-5 md:px-8 md:py-7"
+      testID="wedding-summary"
+    >
+      <Photo
+        name={placePhoto(details.preferredLocations ?? "")}
+        className="h-13 w-16 rounded md:h-15.5 md:w-21"
+      />
+      <Stack className="min-w-0 flex-1">
+        <Text variant="subheading">{coupleNames(details)}</Text>
+        <Text variant="bodySmall">{whenAndWhere(details)}</Text>
+        {details.contactPreference ? (
+          <Text variant="bodySmall" tone="muted">
+            {`We’ll reach you by ${REACH[details.contactPreference]}`}
+          </Text>
+        ) : null}
       </Stack>
+      <Link
+        href="/portal/wedding/details"
+        variant="standalone"
+        accessibilityLabel="Edit your wedding details"
+        testID="edit-wedding-link"
+      >
+        Edit
+      </Link>
     </Card>
   );
 }

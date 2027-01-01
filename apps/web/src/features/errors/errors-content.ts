@@ -1,14 +1,14 @@
 /*
- * The words of the site's not-found and error pages (Web-NotFound; the error page takes its frame), in
+ * The words of the site's not-found and error pages (AsLost; the error page takes its frame), in
  * one place until the public site's i18n arrives.
  */
 
 export const NOT_FOUND_CONTENT = {
   metaTitle: "Page not found · AMPM",
-  title: "We can’t find that page",
-  body: "It may have moved, or the link may be missing a letter.",
-  home: "Go to the home page",
-  destinations: "See destinations",
+  title: "This page has moved on.",
+  body: "The address may have changed, or been typed a little differently.",
+  home: "Go to the homepage",
+  ask: "Ask us",
 } as const;
 
 /** The error page's words; the guest pages have theirs in each of their languages. */

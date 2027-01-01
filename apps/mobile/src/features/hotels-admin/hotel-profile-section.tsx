@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Card, Stack, Text } from "@ampm/ui";
+import { Stack, Text } from "@ampm/ui";
 
 export interface ProfileSectionProps {
   /** The section's heading, read as a header: "Location and access". */
@@ -12,27 +12,26 @@ export interface ProfileSectionProps {
 }
 
 /**
- * A titled group of fields inside a sheet: a flat card with a subheading, then its fields stacked. The
- * room and venue forms group theirs this way; on a page, the hotel's own form uses `HotelFormCard`.
+ * A titled group of fields inside a sheet: a hairline, a heading, then its fields stacked on the sheet
+ * itself. The room and venue forms group theirs this way; on a page, the hotel's own form uses
+ * `HotelFormSection`.
  *
  *   <ProfileSection title="The room" testID="room-identity">…fields…</ProfileSection>
  */
 export function ProfileSection({ title, description, children, testID }: ProfileSectionProps) {
   return (
-    <Card tone="flat" padding="sm" testID={testID}>
-      <Stack gap={4}>
-        <Stack gap={1}>
-          <Text variant="subheading" accessibilityRole="header">
-            {title}
+    <Stack gap={4} className="border-t border-subtle pb-2 pt-4" testID={testID}>
+      <Stack gap={1}>
+        <Text variant="subheading" tone="primary" className="text-xl" accessibilityRole="header">
+          {title}
+        </Text>
+        {description ? (
+          <Text variant="bodySmall" tone="muted">
+            {description}
           </Text>
-          {description ? (
-            <Text variant="bodySmall" tone="muted">
-              {description}
-            </Text>
-          ) : null}
-        </Stack>
-        {children}
+        ) : null}
       </Stack>
-    </Card>
+      {children}
+    </Stack>
   );
 }

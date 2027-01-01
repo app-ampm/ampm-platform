@@ -1,5 +1,4 @@
 import {
-  capitalised,
   dayOfWeek,
   indiaClock,
   longDays,
@@ -62,6 +61,14 @@ const spansOf = ({ shifts, elsewhere }: WeddingRoster): WorkSpan[] => [
   ...elsewhere,
 ];
 
+/** The wedding's own shifts whose person is somewhere else at the same time. */
+export const clashIds = (roster: WeddingRoster): ReadonlySet<string> =>
+  new Set(
+    twoPlaces(spansOf(roster)).flatMap(({ first, second }) =>
+      shiftsOf(roster, [first, second]).map(({ id }) => id),
+    ),
+  );
+
 /** Whether these spans leave their person in one place at a time, on days within the limit. */
 const isFair = (spans: readonly WorkSpan[], limit: number): boolean =>
   twoPlaces(spans).length === 0 && longDays(spans, limit).length === 0;
@@ -98,18 +105,22 @@ const nameOf = ({ shifts, people }: WeddingRoster, userId: string): string =>
   "Somebody";
 
 function clash(roster: WeddingRoster, { userId, first, second }: TwoPlaces): RosterWarning {
-  const place = (span: WorkSpan): string => {
-    const [shift] = shiftsOf(roster, [span]);
-    return shift ? placeOf(shift, roster.functions) : "another wedding";
+  const shifts = shiftsOf(roster, [first, second]);
+  const isOnePlace = shifts.length === 2 && shifts[0]?.functionId === shifts[1]?.functionId;
+  const place = ({ id }: WorkSpan): string => {
+    const shift = shifts.find((it) => it.id === id);
+    if (!shift) return "another wedding";
+    // Twice at one function: what for tells them apart.
+    return placeOf(isOnePlace ? { ...shift, functionId: null } : shift, roster.functions);
   };
-  const until = `${capitalised(place(first))} until ${indiaClock(first.endsAt)}`;
+  const until = `${place(first)} until ${indiaClock(first.endsAt)}`;
   const from = `${place(second)} from ${indiaClock(second.startsAt)}`;
   const day = dayOfWeek(shiftDay(second.startsAt));
   return {
     key: `clash-${userId}-${first.startsAt}-${second.startsAt}`,
-    title: `${nameOf(roster, userId)} is in two places on ${day}`,
-    text: `${until}, and ${from}.`,
-    shifts: shiftsOf(roster, [first, second]),
+    title: `${firstNameOf(nameOf(roster, userId))} is in two places`,
+    text: `On ${day}: ${until}, and ${from}.`,
+    shifts,
     relief: null,
   };
 }
@@ -117,7 +128,7 @@ function clash(roster: WeddingRoster, { userId, first, second }: TwoPlaces): Ros
 function longOne(roster: WeddingRoster, long: LongDay): RosterWarning {
   const { userId, day, from, until, workedMinutes, breakMinutes } = long;
   const total = hoursInWords(workedMinutes + breakMinutes);
-  const rest = breakMinutes > 0 ? ` with a break of ${hoursInWords(breakMinutes)}` : "";
+  const rest = breakMinutes > 0 ? `, with a break of ${hoursInWords(breakMinutes)}` : "";
   const theirs = roster.shifts.filter(
     ({ person, startsAt, status }) =>
       person.id === userId && shiftDay(startsAt) === day && status !== "cancelled",
@@ -125,8 +136,8 @@ function longOne(roster: WeddingRoster, long: LongDay): RosterWarning {
   const times = `${indiaClock(from)} to ${indiaClock(until)}`;
   return {
     key: `long-${userId}-${day}`,
-    title: `${firstNameOf(nameOf(roster, userId))} works from ${times} on ${dayOfWeek(day)}`,
-    text: `That’s ${total}${rest}. Our rule is ${roster.longestDayHours}.`,
+    title: `${firstNameOf(nameOf(roster, userId))} works ${total}`,
+    text: `From ${times} on ${dayOfWeek(day)}${rest}. Our rule is ${roster.longestDayHours}.`,
     shifts: theirs,
     relief: reliefFor(roster, long),
   };

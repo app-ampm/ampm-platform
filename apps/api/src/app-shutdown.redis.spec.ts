@@ -59,7 +59,7 @@ async function startRequestInFlight(server: Server): Promise<() => Promise<strin
 /**
  * The API and the worker must leave nothing open once Nest's shutdown has run. In the container node is
  * PID 1, which ignores the SIGTERM Nest re-raises after its hooks, so the process ends only when no
- * handle is left: on 20 Nov 2026 the rate-limit store's Redis client was one, and every stop ended in
+ * handle is left: on 20 November 2026 the rate-limit store's Redis client was one, and every stop ended in
  * Docker's SIGKILL (exit 137). This boots the real application against Redis and PostgreSQL, so it runs
  * where both are configured (CI's Redis step, which has DATABASE_URL) and is skipped by the unit run.
  */

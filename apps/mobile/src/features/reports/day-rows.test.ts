@@ -52,7 +52,7 @@ describe("what a row of the reports on running and closing weddings says (D-430)
     const text = (closing: typeof CLOSING_ROW.closing) => closingText({ ...CLOSING_ROW, closing });
     expect(text({ left: 4, closedOn: null })).toBe("4 left");
     expect(text({ left: 0, closedOn: null })).toBe("Ready to close");
-    expect(text({ left: 0, closedOn: "2027-03-02" })).toBe("Closed 2 Mar 2027");
+    expect(text({ left: 0, closedOn: "2027-03-02" })).toBe("Closed 2 March 2027");
     expect(text(null)).toBe("Not yet");
     expect(accountRowChip(CLOSING_ROW).label).toBe("Waits for a yes");
   });

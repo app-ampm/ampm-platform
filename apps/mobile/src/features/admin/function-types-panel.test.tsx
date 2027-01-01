@@ -55,7 +55,7 @@ describe("FunctionTypesPanel (TW-93, D-344)", () => {
     await renderWithApi(<FunctionTypesPanel canEdit />, kindsApi([]));
     expect(await screen.findByRole("button", { name: "Haldi" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Pool party, no longer offered")).toBeOnTheScreen();
-    expect(screen.getByText(/^A dashed one is no longer offered/)).toBeOnTheScreen();
+    expect(screen.getByText("No longer offered")).toBeOnTheScreen();
   });
 
   it("adds one, once it has a name", async () => {

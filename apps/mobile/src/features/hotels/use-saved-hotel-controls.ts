@@ -1,7 +1,14 @@
 import { useState } from "react";
 
 import { useUnsaveHotel } from "@ampm/api-client";
-import { formatDay, type SavedHotelView } from "@ampm/core";
+import {
+  capitalised,
+  countWord,
+  formatDay,
+  HOTEL_COMPARE_MAX,
+  listInWords,
+  type SavedHotelView,
+} from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { destinationLabel } from "./hotels.format";
@@ -53,4 +60,20 @@ export function useSavedNoteEditor(): SavedNoteEditor {
 export function savedHotelLabel(item: SavedHotelView): string {
   const { hotel } = item;
   return `${hotel.name} in ${destinationLabel(hotel.destination)}, saved ${formatDay(item.savedAt)}`;
+}
+
+/** Under the title: "Three hotels, in Udaipur and Jaipur. Compare up to four."; undefined while there is none. */
+export function savedLine(
+  items: readonly SavedHotelView[],
+  hasMore: boolean,
+  canCompare: boolean,
+): string | undefined {
+  if (items.length === 0) return undefined;
+  const places = [...new Set(items.map(({ hotel }) => hotel.destination.name))];
+  const count = hasMore
+    ? `${items.length}+ hotels`
+    : `${capitalised(countWord(items.length))} ${items.length === 1 ? "hotel" : "hotels"}`;
+  const where = places.length > 2 ? `${countWord(places.length)} places` : listInWords(places);
+  const compare = canCompare ? ` Compare up to ${countWord(HOTEL_COMPARE_MAX)}.` : "";
+  return `${count}, in ${where}.${compare}`;
 }

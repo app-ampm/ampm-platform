@@ -22,45 +22,46 @@ export interface FactRowsProps {
   readonly items: readonly FactRow[];
   /** The label over the fact, for a narrow panel (Admin-Inbox's side card). */
   readonly isStacked?: boolean | undefined;
+  /** Shorter labels, for facts on a panel at the side (AClient, ARateCard). */
+  readonly isNarrow?: boolean | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
 
 interface FactLineProps {
   readonly item: FactRow;
-  readonly isFirst: boolean;
   readonly isStacked: boolean;
+  readonly isNarrow: boolean;
 }
 
-function FactLine({ item, isFirst, isStacked }: FactLineProps) {
+function FactLine({ item, isStacked, isNarrow }: FactLineProps) {
   const { label, value, detail, isCopied, trailing, below } = item;
   return (
-    <View
-      role="listitem"
-      className={cn("gap-2 py-2.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
-      testID={`fact-${item.key}`}
-    >
+    <View role="listitem" className="gap-2 border-t border-subtle py-3" testID={`fact-${item.key}`}>
       <View className="flex-row items-center gap-3">
         <View
           accessible
           accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
             .filter(Boolean)
             .join(", ")}
-          className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-3.5")}
+          className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-5")}
         >
           <Text
-            weight="semibold"
             tone="muted"
-            className={cn("text-md", isStacked ? "" : "w-24 shrink-0 md:w-28")}
+            className={cn(
+              "text-md",
+              !isStacked && "w-28 shrink-0",
+              !isStacked && !isNarrow && "md:w-40",
+            )}
           >
             {label}
           </Text>
           <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
-            <Text weight="bold" selectable={isCopied}>
+            <Text tone="primary" className="text-md" selectable={isCopied}>
               {value ?? "—"}
             </Text>
             {detail ? (
-              <Text tone="muted" className="text-md">
+              <Text variant="bodySmall" className="lg:text-sm">
                 {detail}
               </Text>
             ) : null}
@@ -74,17 +75,27 @@ function FactLine({ item, isFirst, isStacked }: FactLineProps) {
 }
 
 /**
- * Facts one under another with a line between: a quiet label at the left, the fact in bold beside it
- * (Admin-Account's "Hotel discovery", Admin-Lead's "About"). Each reads as one element ("Paid: …").
+ * Facts one under another, ruled above, between and below: a quiet label at the left, the fact beside it
+ * (APlan's "Hotel discovery", ALead's "What he wants"). Each reads as one element ("Paid: …").
  * What has happened, by date, is a `FactList` instead.
  *
  *   <FactRows items={[{ key: "email", label: "Email", value: lead.email }]} />
  */
-export function FactRows({ items, isStacked = false, className, testID }: FactRowsProps) {
+export function FactRows({
+  items,
+  isStacked = false,
+  isNarrow = false,
+  className,
+  testID,
+}: FactRowsProps) {
   return (
-    <View accessibilityRole="list" className={cn("flex-col", className)} testID={testID}>
-      {items.map((item, index) => (
-        <FactLine key={item.key} item={item} isFirst={index === 0} isStacked={isStacked} />
+    <View
+      accessibilityRole="list"
+      className={cn("flex-col border-b border-subtle", className)}
+      testID={testID}
+    >
+      {items.map((item) => (
+        <FactLine key={item.key} {...{ item, isStacked, isNarrow }} />
       ))}
     </View>
   );

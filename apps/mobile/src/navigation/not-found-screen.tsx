@@ -14,7 +14,7 @@ export const NOT_FOUND_COPY = {
  * Any address the app has no route for (expo-router's `+not-found`): a mistyped or out-of-date link,
  * or a page that moved. Back returns to where the person came from, when there is somewhere to go;
  * "Go to home" opens the entry route, which sends each person to their own home (their first
- * workspace area, the portal, or sign-in). The pearl compass, not the gold of an error: nothing
+ * workspace area, the portal, or sign-in). The ivory compass, not the gold of an error: nothing
  * failed, the address just leads nowhere.
  *
  *   export default function NotFoundRoute() {

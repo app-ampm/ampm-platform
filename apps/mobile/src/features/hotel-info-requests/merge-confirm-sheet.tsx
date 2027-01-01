@@ -78,9 +78,7 @@ export function MergeConfirmSheet({ requestId, item, onClose }: MergeConfirmShee
     >
       <Stack gap={4}>
         {item ? (
-          <Text variant="bodySmall" tone="body">
-            {`${mergeItemTitle(item)}: ${mergeValueText(item.incoming)}`}
-          </Text>
+          <Text tone="primary">{`${mergeItemTitle(item)}: ${mergeValueText(item.incoming)}`}</Text>
         ) : null}
         <SegmentedControl
           accessibilityLabel={COPY.methodLabel}

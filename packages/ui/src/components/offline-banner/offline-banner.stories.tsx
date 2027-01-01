@@ -11,7 +11,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Updates queued",
-      description: "A paper pill: the screen keeps working and the queue syncs later.",
+      description: "A panel: the screen keeps working and the queue syncs later.",
       render: () => <OfflineBanner queuedCount={3} />,
     },
     { name: "One update queued", render: () => <OfflineBanner queuedCount={1} /> },

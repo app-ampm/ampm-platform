@@ -6,7 +6,7 @@ import {
   clientAmount,
   countWord,
   formatAmount,
-  formatShortDay,
+  formatNearDay,
   indiaDate,
   listInWords,
   type ApprovalRecordType,
@@ -98,12 +98,12 @@ export function recordedFor(approval: ClientApproval, readerId: string): string 
 }
 
 const written = (day: string, now: Date): string =>
-  formatShortDay(day, now, { day: "written" }).replaceAll(" ", "\u00A0");
+  formatNearDay(day, now, { day: "written" }).replaceAll(" ", "\u00A0");
 
 /** A calendar day in India, so many days from today. */
 const day = (now: Date, later = 0): string => indiaDate(now, later).toISOString().slice(0, 10);
 
-/** The day to answer by as it is said today, "13 Nov" or "tomorrow", and whether it is behind us. */
+/** The day to answer by as it is said today, "13 November" or "tomorrow", and whether it is behind us. */
 function dueDay(answerBy: string, now: Date): { readonly isPast: boolean; readonly name: string } {
   const soon = { [day(now)]: "today", [day(now, 1)]: "tomorrow" }[answerBy];
   return { isPast: answerBy < day(now), name: soon ?? written(answerBy, now) };
@@ -113,7 +113,7 @@ function dueDay(answerBy: string, now: Date): { readonly isPast: boolean; readon
  * When an answer is wanted by, for the chip on what waits. Nothing closes on the day, so a past one only says so.
  *
  * @example
- * dueLabel("2026-11-13", now); // "By 13 Nov"
+ * dueLabel("2026-11-13", now); // "By 13 November"
  */
 export function dueLabel(answerBy: string, now: Date): string {
   const { isPast, name } = dueDay(answerBy, now);
@@ -124,7 +124,7 @@ export function dueLabel(answerBy: string, now: Date): string {
  * The home's gold card for the soonest thing that needs the reader's yes, and how many wait behind it.
  *
  * @example
- * stepWords(approval, 2, now).label; // "Needs your answer by 13 Nov"
+ * stepWords(approval, 2, now).label; // "Needs your answer by 13 November"
  */
 export function stepWords(approval: ClientApproval, others: number, now: Date) {
   const { isPast, name } = dueDay(approval.answerBy, now);
@@ -186,7 +186,7 @@ export const approvalHref = (approval: ClientApproval): Href | null =>
  * Under the buttons: when an answer is wanted, what a yes does, and who else can give it.
  *
  * @example
- * decideNote(approval, me, now); // "Please answer by 13 Nov. Your yes locks this version. Either you or Kabir can decide."
+ * decideNote(approval, me, now); // "Please answer by 13 November. Your yes locks this version. Either you or Kabir can decide."
  */
 export function decideNote(approval: ClientApproval, readerId: string, now: Date): string {
   const { answerBy, requiredDecisions, answers, amount } = approval;
@@ -253,6 +253,8 @@ export function approvalsLine(waiting: readonly ClientApproval[], readerId: stri
   const order = waiting.length > 1 ? " The soonest comes first." : "";
   const others = othersToAnswer(first, readerId);
   const isOneWedding = waiting.every(({ wedding }) => wedding.id === first.wedding.id);
+  if (!waiting.some(({ canDecide }) => canDecide) && (!isOneWedding || others.length === 0))
+    return "Someone else answers these. You can still look at each.";
   if (!isOneWedding || others.length === 0)
     return waiting.length > 1 ? `Look at each, then tell us.${order}` : "Look at it, then tell us.";
   if (!first.canDecide) return `${capitalised(eitherOf(others))} can still decide.${order}`;

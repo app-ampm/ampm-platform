@@ -7,7 +7,6 @@ import { isAppError, type HotelDocumentView, type RateCardView } from "@ampm/cor
 import {
   Button,
   Callout,
-  Columns,
   ConfirmSheet,
   EmptyState,
   QueryErrorState,
@@ -17,6 +16,7 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { DocumentLibrary, type DocumentLibraryProps } from "./document-library";
@@ -76,8 +76,8 @@ function useFbCard() {
 function DocumentsLoading() {
   return (
     <Stack gap={4.5} testID="documents-loading">
-      <Skeleton className="h-10 w-full rounded-full" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-9 w-40 rounded-md" />
+      <Skeleton className="h-64 w-full rounded-md" />
     </Stack>
   );
 }
@@ -195,20 +195,25 @@ export function HotelDocumentsScreen({ hotelId, tabBar }: HotelDocumentsScreenPr
       tabBar={tabBar}
       header={<DocumentsHeader hotelId={hotelId} onUpload={onUpload} />}
     >
-      <Columns ratios={[2.2, 1]} gap={4.5} align="start" testID="documents-split">
-        <Stack key="main" gap={4.5}>
-          {card.started ? <StartedCardCallout card={card.started} hotelId={hotelId} /> : null}
-          <DocumentsBody
-            hotelId={hotelId}
-            documents={documents}
-            permissions={permissions}
-            onReplace={upload.start}
-            onDelete={removal.setDeleting}
-            onStartCard={card.start}
-          />
-        </Stack>
-        <DocumentsGuidePanel key="side" count={documents.data?.length} />
-      </Columns>
+      <PageColumns
+        look="close"
+        ratio={1.9}
+        main={
+          <>
+            {card.started ? <StartedCardCallout card={card.started} hotelId={hotelId} /> : null}
+            <DocumentsBody
+              hotelId={hotelId}
+              documents={documents}
+              permissions={permissions}
+              onReplace={upload.start}
+              onDelete={removal.setDeleting}
+              onStartCard={card.start}
+            />
+          </>
+        }
+        side={<DocumentsGuidePanel count={documents.data?.length} />}
+        testID="documents-split"
+      />
       <DocumentSheets hotelId={hotelId} upload={upload} removal={removal} card={card} />
     </Screen>
   );
@@ -225,7 +230,7 @@ function DocumentsHeader({
 }) {
   const hotel = useStaffHotel(hotelId);
   const upload = onUpload ? (
-    <Button variant="primary" size="sm" icon="upload" onPress={onUpload} testID="documents-upload">
+    <Button onPress={onUpload} testID="documents-upload">
       Upload
     </Button>
   ) : undefined;

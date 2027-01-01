@@ -12,13 +12,13 @@ describe("ListItem", () => {
       <ListItem
         title="Bagh Mahal Retreat"
         subtitle="Asked the property on 4 Nov"
-        meta="12–14 Feb 2027 · 300 GUESTS"
+        meta="12 to 14 February 2027 · 300 GUESTS"
         testID="row"
       />,
     );
     expect(screen.getByText("Bagh Mahal Retreat").props.numberOfLines).toBe(1);
-    expect(screen.getByText("Asked the property on 4 Nov").props.className).toContain("text-muted");
-    expect(screen.getByText("12–14 Feb 2027 · 300 GUESTS").props.className).toContain(
+    expect(screen.getByText("Asked the property on 4 Nov").props.className).toContain("text-body");
+    expect(screen.getByText("12 to 14 February 2027 · 300 GUESTS").props.className).toContain(
       "tabular-nums",
     );
     expect(screen.queryByRole("button")).toBeNull();
@@ -116,7 +116,7 @@ describe("ListItem", () => {
     expect(pressable).toContain("min-h-touch");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
     expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/8");
-    expect(listItemStyles({ tone: "paper" })).toContain("on-paper");
+    expect(listItemStyles({ tone: "night" })).toContain("bg-surface-elevated");
     expect(listItemStyles({ tone: "night" })).toContain("on-night");
     expect(listItemStyles()).toContain("flex");
   });

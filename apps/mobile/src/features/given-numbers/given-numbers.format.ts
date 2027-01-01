@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   platesSince,
   type DietaryPreference,
   type FunctionGivenNumbers,
@@ -72,8 +72,8 @@ export function numbersStanding({
   };
 }
 
-/** "40 on 12 Feb, to The hotel, banquets". */
+/** When and whom, where the number stands over it: "12 February, to The hotel, banquets". */
 export const givenWords = (
-  { plates, givenAt, givenTo }: Pick<GivenNumbers, "plates" | "givenAt" | "givenTo">,
+  { givenAt, givenTo }: Pick<GivenNumbers, "givenAt" | "givenTo">,
   now: Date,
-): string => `${plates.guests} on ${formatShortDay(givenAt, now)}, to ${givenTo}`;
+): string => `${formatNearDay(givenAt, now)}, to ${givenTo}`;

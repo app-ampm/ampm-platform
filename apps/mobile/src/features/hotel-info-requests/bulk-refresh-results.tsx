@@ -4,6 +4,8 @@ import { View } from "react-native";
 import { formatDay, type HotelInfoRequestBulkItem } from "@ampm/core";
 import { Button, Callout, copyText, Stack, Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
+
 import { bulkLineText, bulkSummaryText } from "./bulk-refresh.format";
 
 type Created = Extract<HotelInfoRequestBulkItem, { outcome: "created" }>;
@@ -14,7 +16,7 @@ function CreatedLine({ item }: { readonly item: Created }) {
   const copy = async (): Promise<void> => setCopied((await copyText?.(item.link.url)) ?? false);
   return (
     <Stack gap={2} testID={`bulk-line-${item.hotelId}`}>
-      <Text variant="label">
+      <Text weight="semibold" tone="primary">
         {item.hotelName}, {item.reference}
       </Text>
       <View className="rounded bg-surface-inset px-3.5 py-3">
@@ -22,14 +24,13 @@ function CreatedLine({ item }: { readonly item: Created }) {
           {item.link.url}
         </Text>
       </View>
-      <Text variant="bodySmall" tone="muted">
+      <Text tone="muted" className="text-sm">
         It works until {formatDay(item.link.expiresAt)}. {bulkLineText(item)}
       </Text>
       {copyText ? (
         <Button
           variant="secondary"
           size="sm"
-          icon="copy"
           onPress={() => void copy()}
           accessibilityLabel={`Copy the link for ${item.hotelName}`}
           testID={`bulk-copy-${item.hotelId}`}
@@ -50,8 +51,10 @@ function CreatedLine({ item }: { readonly item: Created }) {
 function SkippedLine({ item }: { readonly item: HotelInfoRequestBulkItem }) {
   return (
     <Stack gap={1} testID={`bulk-line-${item.hotelId}`}>
-      <Text variant="label">{item.hotelName ?? "A hotel no longer in our list"}</Text>
-      <Text variant="bodySmall" tone="muted">
+      <Text weight="semibold" tone="primary">
+        {item.hotelName ?? "A hotel no longer in our list"}
+      </Text>
+      <Text tone="muted" className="text-sm">
         {bulkLineText(item)}
       </Text>
     </Stack>
@@ -74,18 +77,20 @@ export function BulkRefreshResults({ items }: BulkRefreshResultsProps) {
   const anyLink = items.some((item) => item.outcome === "created");
   return (
     <Stack gap={4} testID="bulk-results">
-      <Text variant="heading">{bulkSummaryText(items)}</Text>
+      <Text>{bulkSummaryText(items)}</Text>
       {anyLink ? (
         <Callout kind="warning" title="You see these links only now">
           We keep no copy. Copy any that were not emailed before you close. For a lost one, make a
           new link from its form.
         </Callout>
       ) : null}
-      {items.map((item) => (
-        <View key={item.hotelId} className="rounded border border-subtle p-3">
-          {item.outcome === "created" ? <CreatedLine item={item} /> : <SkippedLine item={item} />}
-        </View>
-      ))}
+      <RowList>
+        {items.map((item) => (
+          <View key={item.hotelId} className="border-t border-subtle py-4">
+            {item.outcome === "created" ? <CreatedLine item={item} /> : <SkippedLine item={item} />}
+          </View>
+        ))}
+      </RowList>
     </Stack>
   );
 }

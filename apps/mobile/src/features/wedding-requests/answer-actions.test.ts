@@ -1,35 +1,44 @@
 import type { ClientRequestMove } from "@ampm/core";
 
-import { answerActions, answerLabel, whoDecides, wordsMissing } from "./answer-actions";
+import { answerActions, sendLabel, whoDecides, wordsMissing } from "./answer-actions";
 import { ANSWERED, COST, PARKING_TAKEN, readOnly, SONGS } from "./wedding-requests.test-utils";
 
-const labels = (moves: readonly ClientRequestMove[], canWrite = true) => {
-  const { main, others } = answerActions({
-    can: { ...PARKING_TAKEN.can, canWrite, moves: [...moves] },
-  });
-  return [main?.label ?? null, others.map(({ label }) => label)];
-};
+type Standing = Parameters<typeof answerActions>[0]["status"];
 
-describe("the buttons under an answer (§7, D-321)", () => {
-  it("puts what settles it first, then the rest in one order", () => {
-    expect(labels(PARKING_TAKEN.can.moves)).toEqual([
-      "Send this answer",
-      ["Ask them something", "Just write to them"],
+const labels = (status: Standing, moves: readonly ClientRequestMove[]) =>
+  answerActions({ status, can: { ...PARKING_TAKEN.can, moves: [...moves] } }).map(
+    ({ label }) => label,
+  );
+
+describe("what is next once the words are sent (§7, D-321)", () => {
+  it("answers a question first, and says a change is done", () => {
+    expect(labels("under_review", PARKING_TAKEN.can.moves)).toEqual([
+      "Answer it",
+      "Ask them something",
+      "We’re checking",
     ]);
-    expect(labels(SONGS.can.moves)).toEqual([
+    expect(labels("accepted", ["implemented"])).toEqual(["Mark it done", "Just write to them"]);
+  });
+
+  it("never says yes or no to a change unless it is chosen", () => {
+    expect(labels("under_review", SONGS.can.moves)).toEqual([
+      "We’re checking",
       "Say yes",
-      ["Ask them something", "Just write to them", "Say no"],
+      "Ask them something",
+      "Say no",
     ]);
-    expect(labels(["implemented"])).toEqual(["Mark it done", ["Just write to them"]]);
   });
 
-  it("lets writing to them stand out where nothing settles it yet", () => {
-    expect(labels(["under_review"])).toEqual(["Send it to them", ["Look at it again"]]);
-    expect(labels(ANSWERED.can.moves)).toEqual(["Send it to them", ["Close it"]]);
+  it("just writes to them where nothing settles it", () => {
+    expect(labels("clarification_requested", ["under_review"])).toEqual([
+      "Just write to them",
+      "Look at it again",
+    ]);
+    expect(labels("answered", ANSWERED.can.moves)).toEqual(["Just write to them", "Close it"]);
   });
 
   it("offers a reader nothing", () => {
-    expect(answerActions(readOnly(SONGS))).toEqual({ main: null, others: [] });
+    expect(answerActions(readOnly(SONGS))).toEqual([]);
   });
 
   it("asks for words only where the family has to read some", () => {
@@ -40,9 +49,9 @@ describe("the buttons under an answer (§7, D-321)", () => {
     expect(wordsMissing("closed")).toBeNull();
   });
 
-  it("calls the box an answer only where one can be given", () => {
-    expect(answerLabel(answerActions(PARKING_TAKEN).main)).toBe("Your answer");
-    expect(answerLabel(answerActions(ANSWERED).main)).toBe("Write to them");
+  it("says on the button who reads the words, or what it does without any", () => {
+    const named = answerActions({ status: "answered", can: { ...SONGS.can, moves: ["closed"] } });
+    expect(named.map((action) => sendLabel(action, "Rhea"))).toEqual(["Send to Rhea", "Close it"]);
   });
 
   it("says who decides a change to someone who has it and may not", () => {

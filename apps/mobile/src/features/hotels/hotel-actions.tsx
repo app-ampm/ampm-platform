@@ -12,7 +12,7 @@ import {
   type EntitlementModule,
   type HotelView,
 } from "@ampm/core";
-import { Button, useToast } from "@ampm/ui";
+import { Button, FilterChip, useToast } from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -70,21 +70,19 @@ const savedLabel = (isSaved: boolean, hotelName?: string): string =>
 
 export interface SaveButtonProps {
   readonly hotel: HotelView;
-  /**
-   * Fills its bar or card: `flex-1`, `self-stretch`.
-   */
+  /** Fills its bar or card: `flex-1`, `self-stretch`. */
   readonly className?: string | undefined;
 }
 
 /**
- * The save as the page's one main action, for an account that may keep a list but not ask about dates.
- * Saved, it turns peacock; pressing it again removes the hotel.
+ * The save as the page's one gold button, for an account that may keep a list but not ask about dates. Saved, it is
+ * brown with a gold line, as anything chosen is; pressing it again removes the hotel.
  */
 export function SaveButton({ hotel, className }: SaveButtonProps) {
   const { isSaved, toggle } = useSavedToggle(hotel);
   return (
     <Button
-      variant={isSaved ? "highlight" : "primary"}
+      variant={isSaved ? "here" : "primary"}
       icon="heart"
       iconFilled={isSaved}
       onPress={toggle}
@@ -95,25 +93,39 @@ export function SaveButton({ hotel, className }: SaveButtonProps) {
   );
 }
 
+/** The same toggle as a quiet pill beside the page's links to its parts, where asking is the gold button. */
+export function SaveChip({ hotel }: Pick<SaveButtonProps, "hotel">) {
+  const { isSaved, toggle } = useSavedToggle(hotel);
+  return (
+    <FilterChip
+      kind="filter"
+      icon="heart"
+      iconFilled={isSaved}
+      label={savedLabel(isSaved)}
+      selected={isSaved}
+      onPress={toggle}
+      testID="hotel-save"
+    />
+  );
+}
+
 export interface SaveHeartButtonProps {
   readonly hotel: HotelView;
   /** In a list, the spoken name says which hotel. */
   readonly namedLabel?: boolean;
-  /** `sm` over a picture, `lg` beside the name on a paper card, where only an outline shows. */
-  readonly size?: "sm" | "lg";
 }
 
 /**
- * The same toggle as the heart over a picture: a pearl circle, gold with a filled heart once the hotel is
- * saved. On a result card (B12) pass
+ * The same toggle as the heart over a picture: a dark circle, brown with a gold line and a filled heart once the hotel
+ * is saved. On a result card (B12) pass
  * `namedLabel` so the accessible name carries the hotel, since the list repeats the control (WCAG 2.4.4).
  */
-export function SaveHeartButton({ hotel, namedLabel = false, size = "sm" }: SaveHeartButtonProps) {
+export function SaveHeartButton({ hotel, namedLabel = false }: SaveHeartButtonProps) {
   const { isSaved, toggle } = useSavedToggle(hotel);
   return (
     <Button
-      variant={isSaved ? "primary" : size === "lg" ? "secondary" : "paper"}
-      size={size}
+      variant={isSaved ? "here" : "night"}
+      size="sm"
       icon="heart"
       iconFilled={isSaved}
       accessibilityLabel={savedLabel(isSaved, namedLabel ? hotel.name : undefined)}
@@ -127,6 +139,9 @@ export interface AskAboutDatesButtonProps {
   readonly hotel: Pick<HotelView, "id">;
   /** "Ask about my dates", or the dates themselves where there is room. */
   readonly label: string;
+  /** `md` beside a second button, else 56 tall. */
+  readonly size?: "md" | "lg" | undefined;
+  readonly testID?: string | undefined;
   /** Fills its bar or card: `flex-1`, `self-stretch`. */
   readonly className?: string | undefined;
 }
@@ -135,38 +150,56 @@ export interface AskAboutDatesButtonProps {
  * The hotel page's one main action for an account that may ask: it opens an enquiry about this hotel
  * (CP-07), and AMPM's hotel team checks the dates.
  */
-export function AskAboutDatesButton({ hotel, label, className }: AskAboutDatesButtonProps) {
+export function AskAboutDatesButton({
+  hotel,
+  label,
+  size = "lg",
+  className,
+  testID = "hotel-ask",
+}: AskAboutDatesButtonProps) {
   const link = usePageLink();
   return (
     <Button
-      size="lg"
+      size={size}
       {...link(`/portal/requests/new?hotelId=${hotel.id}`)}
       className={className}
-      testID="hotel-ask"
+      testID={testID}
     >
       {label}
     </Button>
   );
 }
 
+export interface CompareButtonProps {
+  readonly hotel: HotelView;
+  /** Only "Compare", beside a phone's main button. */
+  readonly isShort?: boolean | undefined;
+}
+
 /**
- * "Compare my three": the saved hotels side by side (CP-06, the compare takes only saved ones), or the
+ * "Compare with two saved": the saved hotels side by side (CP-06, the compare takes only saved ones), or the
  * list to pick from when there are too many. Only once this hotel is saved with another beside it.
  */
-export function CompareButton({ hotel }: { readonly hotel: HotelView }) {
+export function CompareButton({ hotel, isShort = false }: CompareButtonProps) {
   const link = usePageLink();
   const savedIds = useSavedHotelIds();
   const saved = useSavedHotels();
   const count = savedIds.ids.size;
   if (!savedIds.ids.has(hotel.id) || count < HOTEL_COMPARE_MIN) return null;
+  const label =
+    count > HOTEL_COMPARE_MAX
+      ? "Compare saved hotels"
+      : `Compare with ${countWord(count - 1)} saved`;
   return (
     <Button
       variant="secondary"
+      size={isShort ? "lg" : "md"}
+      className={isShort ? "px-4.5" : ""}
       {...link(compareHref(saved.items))}
-      className="self-stretch"
+      accessibilityLabel={label}
       testID="hotel-compare"
     >
-      {count > HOTEL_COMPARE_MAX ? "Compare saved hotels" : `Compare my ${countWord(count)}`}
+      {isShort ? "Compare" : label}
     </Button>
   );
 }
@@ -175,7 +208,10 @@ export interface RequestForHotelsButtonProps {
   readonly hotelIds: readonly string[];
   /** "Ask about all three". */
   readonly label: string;
-  readonly size?: "sm" | "md";
+  /** The page's one gold button (ACompare), across a phone's foot. */
+  readonly isMain?: boolean | undefined;
+  readonly className?: string | undefined;
+  readonly testID?: string | undefined;
 }
 
 /**
@@ -185,7 +221,9 @@ export interface RequestForHotelsButtonProps {
 export function RequestForHotelsButton({
   hotelIds,
   label,
-  size = "md",
+  isMain = false,
+  className,
+  testID = "compare-request",
 }: RequestForHotelsButtonProps) {
   const link = usePageLink();
   const { canRequest } = useHotelPagePermissions();
@@ -193,10 +231,10 @@ export function RequestForHotelsButton({
   const params = { hotelIds: hotelIds.join(",") };
   return (
     <Button
-      variant="secondary"
-      size={size}
+      variant={isMain ? "primary" : "secondary"}
       {...link({ pathname: "/portal/requests/new", params })}
-      testID="compare-request"
+      className={className}
+      testID={testID}
     >
       {label}
     </Button>
@@ -204,27 +242,19 @@ export function RequestForHotelsButton({
 }
 
 /**
- * No hotel yet (CP-03 → CP-07, W5 slice 5c): the request wizard opens on "help me choose" in this
- * destination, which becomes a chat with the Hotel team. Only for an account that may ask.
+ * No hotel yet (CP-03 → CP-07, W5 slice 5c): the request wizard opens on "help me choose" in this destination, which
+ * becomes a chat with the Hotel team. On an ivory card, for an account that may ask.
  */
-export function HelpMeChooseButton({
-  destinationId,
-  fullWidth = false,
-}: {
-  readonly destinationId: string;
-  readonly fullWidth?: boolean;
-}) {
+export function HelpMeChooseButton({ destinationId }: { readonly destinationId: string }) {
   const link = usePageLink();
-  const { canRequest } = useHotelPagePermissions();
-  if (!canRequest) return null;
   return (
     <Button
-      variant="secondary"
+      size="lg"
       {...link({ pathname: "/portal/requests/new", params: { destinationId } })}
-      fullWidth={fullWidth}
+      fullWidth
       testID="destination-help-choose"
     >
-      Ask AMPM about this place
+      Ask AMPM
     </Button>
   );
 }

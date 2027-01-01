@@ -1,6 +1,8 @@
 import type { WeddingDetailsView } from "@ampm/core";
 
 import {
+  afterSending,
+  askedHotelLine,
   functionsFrom,
   functionsText,
   helpMeChooseMessage,
@@ -12,6 +14,7 @@ import {
   requestReady,
   saysMore,
   serviceNames,
+  serviceNote,
   stateFromDraft,
   toAssistanceRequest,
   toggleFunction,
@@ -19,7 +22,7 @@ import {
   toggleService,
   type AssistanceRequestState,
 } from "./assistance-request.form";
-import { ENQUIRY } from "./consultancy.fixtures";
+import { ENQUIRY, HOTEL } from "./consultancy.fixtures";
 import { EMPTY_REQUEST_DRAFT } from "./new-request.form";
 
 const DRAFT = {
@@ -99,6 +102,11 @@ describe("the functions", () => {
       functions: ["sangeet", "wedding"],
       others: "reception",
     });
+    expect(functionsFrom("Mehendi, sangeet and wedding")).toEqual({
+      functions: ["mehendi", "sangeet", "wedding"],
+      others: "",
+    });
+    expect(functionsFrom("Welcome and farewell lunch").others).toBe("Welcome and farewell lunch");
     expect(functionsFrom(null)).toEqual({ functions: [], others: "" });
   });
 
@@ -182,10 +190,37 @@ describe("the services", () => {
     ]);
   });
 
-  it("open with the page only when the request says more than the usual", () => {
+  it("say which of them may cost extra", () => {
+    expect(serviceNote({ chargeable: true })).toBe("May cost extra");
+    expect(serviceNote({ chargeable: false })).toBe("Included in your plan");
+  });
+});
+
+describe("the budget and the other functions", () => {
+  it("stand open only when the request already says something there", () => {
     expect(saysMore(STATE)).toBe(false);
-    expect(saysMore({ ...STATE, services: ["availability_check", "negotiation"] })).toBe(true);
     expect(saysMore({ ...STATE, draft: { ...DRAFT, budgetMax: "800000" } })).toBe(true);
+  });
+});
+
+describe("the hotels being asked", () => {
+  it("are named with what each can hold, or its place when AMPM knows neither", () => {
+    const capacity = { min: 80, max: 420 };
+    const known = { ...HOTEL, summary: { ...HOTEL.summary, capacity } };
+    expect(askedHotelLine(known)).toBe("Holds up to 420");
+    expect(askedHotelLine(HOTEL)).toBe("Udaipur");
+  });
+
+  it("are asked one, two or more at a time", () => {
+    const ask = (...hotelIds: string[]) => afterSending({ kind: "hotels", hotelIds });
+    expect(ask("a")[0]).toBe("We ask the hotel about your dates.");
+    expect(ask("a", "b")).toEqual([
+      "We ask both hotels about your dates.",
+      "Each answer shows in Enquiries.",
+      "If one suits you, we send a proposal with the full price.",
+    ]);
+    expect(ask("a", "b", "c")[0]).toBe("We ask every hotel about your dates.");
+    expect(afterSending({ kind: "choose", destinationId: null })[0]).toMatch(/in a chat with you/);
   });
 });
 
@@ -204,7 +239,7 @@ describe("the words that go with it", () => {
     };
     const message = helpMeChooseMessage("Jaipur", state, ["Check availability"]);
     expect(message).toContain("Please help me choose a hotel in Jaipur.");
-    expect(message).toContain("Dates: 14–16 Feb 2099, can move by a few days");
+    expect(message).toContain("Dates: 14 to 16 February 2099, can move by a few days");
     expect(message).toContain("Functions: Sangeet");
     expect(message).toContain("Help with: Check availability");
     expect(message).not.toContain("Budget");

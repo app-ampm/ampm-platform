@@ -61,7 +61,7 @@ describe("the list", () => {
     await renderWithApi(page, deliveryApi(priyasMe()).fetch);
     const teaser = await row(TEASER.id);
     expect(teaser.getByText("A film for the invitation")).toBeOnTheScreen();
-    expect(teaser.getByText("Sangeet. Due Wed 4 Nov 2026 at 18:00")).toBeOnTheScreen();
+    expect(teaser.getByText("Sangeet. Due Wed 4 November 2026 at 18:00")).toBeOnTheScreen();
     expect(teaser.getByText("Under way")).toBeOnTheScreen();
     expect(teaser.getByText("Two days late")).toBeOnTheScreen();
     expect(teaser.getByText("One minute, with music.")).toBeOnTheScreen();
@@ -140,7 +140,9 @@ describe("who may do what", () => {
     const finished = { at: "2026-11-05T06:30:00.000Z", by: KABIR };
     const done = { ...AT_WORK, status: "completed" as const };
     await renderWithApi(page, deliveryApi(priyasMe(), done, { items: every, finished }).fetch);
-    expect(await screen.findByText("Finished on 5 Nov, as Kabir Malhotra said.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Finished on 5 November, as Kabir Malhotra said."),
+    ).toBeOnTheScreen();
     expect(await buttons(TEASER.id)).toEqual([]);
     expect(screen.queryByTestId("deliverable-add")).toBeNull();
   });

@@ -7,7 +7,7 @@ import { TimeInput } from "./time-input";
 function StartsStory() {
   const [time, setTime] = useState("19:30");
   return (
-    <Card tone="paper">
+    <Card>
       <TimeInput label="Starts" value={time} onChange={setTime} />
     </Card>
   );
@@ -24,7 +24,7 @@ export const stories = defineStories({
     {
       name: "A mistake",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <TimeInput
             label="Ends"
             value="late"
@@ -37,7 +37,7 @@ export const stories = defineStories({
     {
       name: "Disabled",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <TimeInput label="Ends" value="23:00" onChange={() => undefined} disabled />
         </Card>
       ),

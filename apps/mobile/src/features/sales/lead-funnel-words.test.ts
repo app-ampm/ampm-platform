@@ -53,7 +53,7 @@ describe("lead funnel words (Admin-Reports)", () => {
   it("says which days the numbers cover", () => {
     expect(rangeInWords({})).toBe("Every lead we have had");
     expect(rangeInWords({ from: "2026-10-09T00:00:00.000Z", to: "2026-11-08T10:00:00.000Z" })).toBe(
-      "9 Oct 2026 to 8 Nov 2026",
+      "9 October 2026 to 8 November 2026",
     );
   });
 });

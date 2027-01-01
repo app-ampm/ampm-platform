@@ -101,7 +101,6 @@ export interface SaidDraft {
   readonly title: string;
   readonly description: string;
   readonly place: string;
-  readonly isShownToFamily: boolean;
 }
 
 export const draftFromIncident = (incident: Incident | null): SaidDraft => ({
@@ -110,7 +109,6 @@ export const draftFromIncident = (incident: Incident | null): SaidDraft => ({
   title: incident?.title ?? "",
   description: incident?.description ?? "",
   place: incident?.functionId ?? NO_FUNCTION,
-  isShownToFamily: incident?.isShownToFamily ?? false,
 });
 
 const saidBody = ({ place, title, description, ...plain }: SaidDraft) => ({

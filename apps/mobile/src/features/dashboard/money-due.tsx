@@ -1,13 +1,12 @@
 import { View } from "react-native";
 
 import { capitalised, clientAmount, countWord, type PaymentsViews } from "@ampm/core";
-import { InternalPanel, MoneyText, SectionError, Text } from "@ampm/ui";
+import { InternalPanel, MoneyText, Section, SectionError, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { PanelMore } from "@/components/panel-more";
 import { costText } from "@/features/wedding-budget/budget.format";
 import { owedSums } from "@/features/wedding-payments/owed.format";
 
-import { PanelMore } from "@/components/panel-more";
 import type { HomeMoney, HomePart } from "./use-team-home";
 
 const paymentsOf = (count: number): string =>
@@ -39,7 +38,7 @@ function Amount({ label, minor, note, isLate = false }: AmountProps) {
 function FamiliesOwe({ views: { late, soon } }: { readonly views: PaymentsViews }) {
   if (late.count + soon.count === 0) return null;
   return (
-    <View className="flex-row flex-wrap gap-4">
+    <View className="flex-row flex-wrap gap-6 border-y border-subtle py-4">
       {late.count > 0 ? (
         <Amount label="Late" minor={late.owed.minor} note={paymentsOf(late.count)} isLate />
       ) : null}
@@ -55,7 +54,7 @@ function ToPay({ views }: { readonly views: PaymentsViews }) {
   if (views.late.count + views.soon.count === 0) return null;
   const { both, late } = owedSums(views);
   return (
-    <InternalPanel className="mt-1" testID="home-to-pay">
+    <InternalPanel testID="home-to-pay">
       <Text variant="label">To pay hotels and vendors, in the next 30 days</Text>
       <Text variant="heading" accessibilityRole="none">
         {costText(both)}
@@ -75,13 +74,13 @@ export function MoneyDue({ part: { data, error, retry } }: { part: HomePart<Home
   if (error) return <SectionError title="Money due" error={error} onRetry={retry} />;
   const { families, suppliers } = data;
   return (
-    <Panel
+    <Section
       title="Money due"
       trailing={<PanelMore label="Payments" href="/finance/weddings" testID="home-money-all" />}
       testID="home-money"
     >
       {families ? <FamiliesOwe views={families} /> : null}
       {suppliers ? <ToPay views={suppliers} /> : null}
-    </Panel>
+    </Section>
   );
 }

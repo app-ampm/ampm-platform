@@ -127,7 +127,7 @@ describe("the form for money that moved", () => {
       "That day is still to come",
     );
     expect(checkPaid(DRAFT, { earliest: "2026-11-06" }, NOW).paidOn).toBe(
-      "It can’t be before 6 Nov 2026",
+      "It can’t be before 6 November 2026",
     );
   });
 

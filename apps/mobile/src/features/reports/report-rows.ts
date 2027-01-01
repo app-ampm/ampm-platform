@@ -1,6 +1,7 @@
 import {
   clientAmount,
   formatAmount,
+  formatNearDay,
   formatShortDay,
   VEG_DIETS,
   type AnswerReportRow,
@@ -34,6 +35,10 @@ export function openText(open: number, late: number, none: string): string {
 /** What is due next on a wedding, its day first so that a long title never hides it: "4 Jan: Book the band". */
 export const nextText = ({ next }: ProgressReportRow, now: Date): string =>
   next ? `${formatShortDay(next.day, now)}: ${next.title}` : "Nothing with a day";
+
+/** The same, as it is read out: "4 January: Book the band". */
+export const nextWords = ({ next }: ProgressReportRow, now: Date): string =>
+  next ? `${formatNearDay(next.day, now)}: ${next.title}` : "nothing with a day";
 
 /** Where one question to a family stands. */
 export function answerRowChip({ status, isLate }: AnswerReportRow): RowChip {

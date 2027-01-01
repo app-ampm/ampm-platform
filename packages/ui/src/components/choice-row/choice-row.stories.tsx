@@ -15,33 +15,20 @@ export const stories = defineStories({
     {
       name: "row, in a phone's search card",
       render: () => (
-        <Card tone="paper" padding="sm" className="gap-1">
-          <Select
-            look="row"
-            label="Place"
-            leadingIcon="map-pin"
-            value="udaipur"
-            options={PLACES}
-            onChange={noop}
-          />
-          <ChoiceRow icon="calendar" label="Dates" value="12–14 Feb 2027" onPress={noop} />
-          <ChoiceRow icon="users" label="Guests" value="About 300" onPress={noop} />
+        <Card tone="ivory" padding="none" className="flex-row flex-wrap p-2">
+          <Select look="row" label="Where" value="udaipur" options={PLACES} onChange={noop} />
+          <ChoiceRow label="Nights" value="12 to 14 February 2027" onPress={noop} />
+          <ChoiceRow label="Guests" value="About 300" onPress={noop} />
         </Card>
       ),
     },
     {
       name: "bar, in a desk's search bar",
       render: () => (
-        <Card tone="paper" padding="none" className="flex-row items-center p-2">
-          <ChoiceRow look="bar" icon="map-pin" label="Place" value="Udaipur" onPress={noop} />
-          <ChoiceRow
-            look="bar"
-            icon="calendar"
-            label="Dates"
-            value="12–14 Feb 2027"
-            onPress={noop}
-          />
-          <ChoiceRow look="bar" icon="users" label="Guests" value="About 300" onPress={noop} />
+        <Card tone="ivory" padding="none" className="flex-row items-center p-2">
+          <ChoiceRow look="bar" label="Where" value="Udaipur" onPress={noop} />
+          <ChoiceRow look="bar" label="Nights" value="12 to 14 February 2027" onPress={noop} />
+          <ChoiceRow look="bar" label="Guests" value="About 300" onPress={noop} />
         </Card>
       ),
     },

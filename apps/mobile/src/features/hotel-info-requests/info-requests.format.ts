@@ -1,6 +1,5 @@
 import {
   formatDay,
-  formatShortDay,
   HOTEL_FORM_SECTION_KEYS,
   isLiveHotelInfoRequestStatus,
   type HotelDuplicateHint,
@@ -34,7 +33,7 @@ const STATUS_LABEL: Record<HotelInfoRequestStatus, string> = {
   revoked: "Stopped",
 };
 
-/** Pale gold while the hotel has it, gold when it is the team's turn, peacock once it is in the list. */
+/** Pale gold while the hotel has it, gold when it is the team's turn, brown once it is in the list. */
 const STATUS_TONE: Record<HotelInfoRequestStatus, StatusTone> = {
   open: "warning",
   submitted: "danger",
@@ -78,30 +77,6 @@ export function requestChip(
 /** "4 of 7": the sections the hotel has done. */
 export function sectionsText(request: Pick<HotelInfoRequestSummaryView, "sectionsDone">): string {
   return `${request.sectionsDone} of ${FORM_SECTIONS}`;
-}
-
-/** Under a form's chip in the list: that its link has ended, else when anything last changed. */
-export function activityText(request: HotelInfoRequestSummaryView, now: Date): string {
-  if (isLinkExpired(request)) return `Link ended ${formatShortDay(request.expiresAt, now)}`;
-  return `Changed ${formatShortDay(request.lastActivityAt, now)}`;
-}
-
-/** The hotel's place, and that it is not in the list yet: "Udaipur, a new hotel". */
-export function requestPlace(request: HotelInfoRequestSummaryView): string {
-  const isNew = request.target === "new" && request.hotelId === null;
-  return [request.destinationName, isNew ? "a new hotel" : null].filter(Boolean).join(", ");
-}
-
-/** Under a hotel's name on a phone: "Udaipur, first form"; a test says so. */
-export function requestUnderName(request: HotelInfoRequestSummaryView): string {
-  const kind = infoRequestKindLabel(request.kind).toLowerCase();
-  return [requestPlace(request), kind, request.isTest ? "a test" : null].filter(Boolean).join(", ");
-}
-
-/** How a form stands on a phone: "To read, changed 20 Dec", "Not started, link ended 20 Dec". */
-export function requestStanding(request: HotelInfoRequestSummaryView, now: Date): string {
-  const activity = activityText(request, now);
-  return `${requestChip(request).label}, ${activity.charAt(0).toLowerCase()}${activity.slice(1)}`;
 }
 
 const PHOTO_PERMISSION_LABEL: Record<HotelReviewPhotoPermission, string> = {

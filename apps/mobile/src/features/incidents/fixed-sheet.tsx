@@ -2,11 +2,12 @@ import { useState } from "react";
 
 import { useMoveIncident } from "@ampm/api-client";
 import { INCIDENT_TEXT_MAX, type DayFunction, type Incident } from "@ampm/core";
-import { Button, FactList, Input, Sheet, Stack, Text } from "@ampm/ui";
+import { FactList, Input, Sheet, Stack, Text } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -64,23 +65,23 @@ function Footer({ fixed }: { readonly fixed: Fixed }) {
   const { canReopen, canClose, isBack, isPending } = fixed;
   if (isBack) {
     return (
-      <Button fullWidth loading={isPending} onPress={fixed.reopen} testID="incident-back-save">
+      <DayButton fullWidth loading={isPending} onPress={fixed.reopen} testID="incident-back-save">
         Open it again
-      </Button>
+      </DayButton>
     );
   }
   if (!canReopen && !canClose) return null;
   return (
     <Stack gap={2}>
       {canClose ? (
-        <Button fullWidth loading={isPending} onPress={fixed.close} testID="incident-close">
+        <DayButton fullWidth loading={isPending} onPress={fixed.close} testID="incident-close">
           Close it
-        </Button>
+        </DayButton>
       ) : null}
       {canReopen ? (
-        <Button fullWidth variant="ghost" onPress={fixed.askBack} testID="incident-back">
+        <DayButton fullWidth variant="ghost" onPress={fixed.askBack} testID="incident-back">
           It’s back
-        </Button>
+        </DayButton>
       ) : null}
     </Stack>
   );

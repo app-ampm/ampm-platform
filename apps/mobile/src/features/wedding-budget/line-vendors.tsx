@@ -7,7 +7,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 const OPTIONS_READ = "vendors.vendor_assignments_client_decisions.read";
 
-export interface LineVendorsProps {
+export interface LineVendorsOf {
   readonly wedding: WeddingProjectStaffView;
   readonly line: BudgetLineInternalView;
 }
@@ -18,21 +18,28 @@ function vendorsOf({ vendorProposal, vendorsAsked }: BudgetLineInternalView) {
   return [...vendorsAsked, ...(vendorProposal?.isStanding && !isAsked ? [vendorProposal] : [])];
 }
 
-/** The way to each of them, where the price is written and changed; for someone who reads the wedding's vendors. */
-export function LineVendors({ wedding, line }: LineVendorsProps) {
+/** Those vendors, and whether this person reads the wedding's vendors and so opens them. */
+export function useLineVendors({ wedding, line }: LineVendorsOf) {
+  return { vendors: vendorsOf(line), mayOpen: useMayOnWedding()(OPTIONS_READ)(wedding) };
+}
+
+export interface VendorLinkProps {
+  readonly wedding: WeddingProjectStaffView;
+  readonly vendor: { readonly optionId: string; readonly vendorName: string };
+}
+
+/** The way to one of them, where its price is written and changed. */
+export function VendorLink({ wedding, vendor: { optionId, vendorName } }: VendorLinkProps) {
   const link = usePageLink();
-  const mayRead = useMayOnWedding()(OPTIONS_READ)(wedding);
-  if (!mayRead) return null;
-  return vendorsOf(line).map(({ optionId, vendorName }) => (
+  return (
     <Button
-      key={optionId}
-      variant="secondary"
+      variant="link"
       size="sm"
-      iconEnd="arrow-right"
       {...link(weddingVendorHref(wedding.id, optionId))}
+      accessibilityLabel={`Open ${vendorName}`}
       testID={`budget-line-vendor-${optionId}`}
     >
-      {`Open ${vendorName}`}
+      Open
     </Button>
-  ));
+  );
 }

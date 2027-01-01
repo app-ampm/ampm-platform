@@ -1,95 +1,100 @@
-import { useClientRequestCounts, useClientRequests } from "@ampm/api-client";
+import { View } from "react-native";
+
 import type { ClientRequest } from "@ampm/core";
 import {
   EmptyState,
+  Icon,
   ListItem,
   LoadMore,
   QueryErrorState,
+  Row,
+  Section,
   SectionError,
   Skeleton,
   Stack,
-  StatusChip,
   Text,
   type EmptyStateProps,
 } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
+import { WaitingWords } from "@/components/waiting-words";
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
-import { RequestPicture } from "./request-picture";
-import { requestChip, requestHref, requestLine, shortAskedLine } from "./requests.format";
-
-type Requests = ReturnType<typeof useClientRequests>;
+import {
+  askedLine,
+  isWaitingForThem,
+  requestHref,
+  requestLine,
+  rowStanding,
+  settledLine,
+} from "./requests.format";
+import type { Asked, Requests } from "./use-asked";
 
 interface RowProps {
   readonly request: ClientRequest;
   /** The family has more than one wedding, so each says which it is for. */
   readonly hasMany: boolean;
-  readonly isFirst: boolean;
+  readonly isSettled: boolean;
 }
 
-/** A phone's card: what they asked, where it stands, and when (App-Requests). */
-function RequestCard({ request, hasMany }: RowProps) {
-  const link = usePageLink();
-  const when = shortAskedLine(request, useReaderId(), new Date());
+/** At a row's end: where it stands, and when it was asked, or settled. */
+function RowEnd({ request, isSettled }: Omit<RowProps, "hasMany">) {
+  const readerId = useReaderId();
+  const now = new Date();
+  const words = rowStanding(request);
   return (
-    <ListItem
-      tone="night"
-      title={request.title}
-      titleLines={2}
-      leading={<RequestPicture request={request} className="h-14.5 w-14.5 rounded" />}
-      footer={
-        <>
-          <StatusChip {...requestChip(request)} />
-          <Text tone="muted" className="self-center text-md">
-            {hasMany ? `${when}, ${request.wedding.name}` : when}
+    <Row gap={4} align="center">
+      <View className="items-end gap-0.5">
+        {isWaitingForThem(request) ? (
+          <WaitingWords>{words}</WaitingWords>
+        ) : (
+          <Text tone="primary" className="text-sm">
+            {words}
           </Text>
-        </>
-      }
-      {...link(requestHref(request.id))}
-      testID={`request-${request.id}`}
-    />
+        )}
+        <Text tone="muted" className="text-xs">
+          {isSettled ? settledLine(request, now) : askedLine(request, readerId, now)}
+        </Text>
+      </View>
+      <Icon name="arrow-right" size="sm" tone="accent" />
+    </Row>
   );
 }
 
-/** A desk's line on the paper card (Portal-Requests). */
-function RequestRow({ request, hasMany, isFirst }: RowProps) {
+function RequestRow({ request, hasMany, isSettled }: RowProps) {
   const link = usePageLink();
-  const line = requestLine(request, useReaderId(), new Date());
+  const line = requestLine(request);
   return (
     <ListItem
       tone="plain"
       title={request.title}
-      titleLines={2}
+      // Its name is the family's own first words, and a phone's row is narrow.
+      titleLines={3}
       subtitle={hasMany ? `${request.wedding.name}. ${line}` : line}
-      leading={<RequestPicture request={request} className="h-14 w-16 rounded" />}
-      trailing={<StatusChip {...requestChip(request)} />}
+      trailing={<RowEnd request={request} isSettled={isSettled} />}
       {...link(requestHref(request.id))}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`request-${request.id}`}
     />
   );
 }
 
-interface PagesProps {
+interface RowsProps {
   readonly requests: Requests;
   readonly hasMany: boolean;
-  /** Nothing stands over them on the card. */
-  readonly isFirst?: boolean | undefined;
+  readonly isSettled?: boolean;
   readonly testID: string;
 }
 
-function Pages({ requests, hasMany, isFirst = false, testID }: PagesProps) {
-  const { isDesktop } = useWindowClass();
-  const Item = isDesktop ? RequestRow : RequestCard;
+function RequestRows({ requests, hasMany, isSettled = false, testID }: RowsProps) {
   return (
     <>
-      {requests.items.map((request, index) => (
-        <Item key={request.id} {...{ request, hasMany }} isFirst={isFirst && index === 0} />
-      ))}
+      <RowList>
+        {requests.items.map((request) => (
+          <RequestRow key={request.id} {...{ request, hasMany, isSettled }} />
+        ))}
+      </RowList>
       <LoadMore
         hasMore={requests.hasMore}
         loading={requests.isLoadingMore}
@@ -101,10 +106,19 @@ function Pages({ requests, hasMany, isFirst = false, testID }: PagesProps) {
   );
 }
 
+const Open = ({ open, hasMany }: Pick<Asked, "open"> & Pick<RowsProps, "hasMany">) => (
+  <Section title="Open" testID="requests-open">
+    {open.items.length === 0 ? (
+      <Text tone="muted">Nothing is waiting. What you asked before is settled.</Text>
+    ) : (
+      <RequestRows requests={open} hasMany={hasMany} testID="requests-more-open" />
+    )}
+  </Section>
+);
+
 /** What is settled, which is there to look back at: failing to load it takes nothing else away. */
-function Settled({ settled, hasMany }: { readonly settled: Requests; readonly hasMany: boolean }) {
-  const { isDesktop } = useWindowClass();
-  if (settled.isPending) return <Skeleton className="h-24 w-full rounded-xl" />;
+function Settled({ settled, hasMany }: Pick<Asked, "settled"> & Pick<RowsProps, "hasMany">) {
+  if (settled.isPending) return <Skeleton className="h-32 w-full rounded-md" />;
   if (settled.isError) {
     return (
       <SectionError
@@ -116,71 +130,41 @@ function Settled({ settled, hasMany }: { readonly settled: Requests; readonly ha
   }
   if (settled.items.length === 0) return null;
   return (
-    <>
-      <Text
-        weight="bold"
-        tone="muted"
-        accessibilityRole="header"
-        className={isDesktop ? "pt-4 text-md" : "pt-1.5"}
-      >
-        Settled
-      </Text>
-      <Pages requests={settled} hasMany={hasMany} testID="requests-more-settled" />
-    </>
+    <Section title="Settled" testID="requests-settled">
+      <RequestRows requests={settled} hasMany={hasMany} isSettled testID="requests-more-settled" />
+    </Section>
   );
 }
 
-function RequestsLoading() {
-  return (
-    <Stack gap={3} testID="requests-loading" accessible accessibilityLabel="Loading your requests">
-      {["first", "second", "third"].map((key) => (
-        <Skeleton key={key} className="h-24 w-full rounded-xl" />
-      ))}
-    </Stack>
-  );
-}
-
-/** "2 open", over a desk's card. */
-function OpenCount() {
-  const open = useClientRequestCounts().data?.open ?? 0;
-  if (open === 0) return null;
-  return (
-    <Text weight="bold" tone="muted" className="tabular-nums" testID="requests-open">
-      {`${open} open`}
-    </Text>
-  );
-}
-
-const isEmpty = ({ items, isPending, isError }: Requests): boolean =>
-  !isPending && !isError && items.length === 0;
-
-/** What to ask for, before they have. */
-const NothingAsked = ({ ask }: Pick<RequestListProps, "ask">) => (
-  <EmptyState
-    title="Nothing asked yet"
-    description="More shade at the haldi, a copy of an invoice, a question about the hotel: ask here, and see where it stands."
-    action={ask}
-    testID="requests-empty"
-  />
+const RequestsLoading = () => (
+  <Stack
+    gap={9}
+    testID="requests-loading"
+    accessible
+    accessibilityRole="progressbar"
+    accessibilityLabel="Loading your requests"
+  >
+    <Skeleton className="h-52 w-full rounded-md" />
+    <Skeleton className="h-32 w-full rounded-md" />
+  </Stack>
 );
 
 export interface RequestListProps {
+  readonly asked: Asked;
   readonly hasMany: boolean;
   /** The way to the first one, where the form is not beside the list. */
   readonly ask?: EmptyStateProps["action"] | undefined;
 }
 
 /**
- * What the family has asked AMPM (CP-36): what is open, the ones that wait for them first, then what is settled.
- * Cards on a phone, lines on one paper card at a desk.
+ * What the family has asked AMPM (CP-36, ARequests): what is open, the ones that wait for them first, then what is
+ * settled, a ruled row each.
  *
- *   <RequestList hasMany={weddings.length > 1} ask={{ label: "Ask for something", onPress }} />
+ *   <RequestList asked={useAsked()} hasMany={weddings.length > 1} ask={{ label: "Ask for something", onPress }} />
  */
-export function RequestList({ hasMany, ask }: RequestListProps) {
-  const { isDesktop } = useWindowClass();
+export function RequestList({ asked, hasMany, ask }: RequestListProps) {
   const goToSignIn = useGoToSignIn();
-  const open = useClientRequests({ state: "open" });
-  const settled = useClientRequests({ state: "settled" });
+  const { open, settled, isNone } = asked;
   if (open.isPending) return <RequestsLoading />;
   if (open.isError) {
     return (
@@ -193,20 +177,19 @@ export function RequestList({ hasMany, ask }: RequestListProps) {
       />
     );
   }
-  if (isEmpty(open) && isEmpty(settled)) return <NothingAsked ask={ask} />;
-  const pages = (
+  if (isNone)
+    return (
+      <EmptyState
+        title="Nothing asked yet"
+        description="More shade at the haldi, a copy of an invoice, a question about the hotel: ask here, and see where it stands."
+        action={ask}
+        testID="requests-empty"
+      />
+    );
+  return (
     <>
-      {open.items.length === 0 ? (
-        <Text tone="muted">Nothing is waiting. What you asked before is settled.</Text>
-      ) : null}
-      <Pages requests={open} hasMany={hasMany} isFirst testID="requests-more-open" />
+      <Open open={open} hasMany={hasMany} />
       <Settled settled={settled} hasMany={hasMany} />
     </>
-  );
-  if (!isDesktop) return <Stack gap={2.5}>{pages}</Stack>;
-  return (
-    <Panel title="What you’ve asked" trailing={<OpenCount />} testID="requests-asked">
-      <Stack>{pages}</Stack>
-    </Panel>
   );
 }

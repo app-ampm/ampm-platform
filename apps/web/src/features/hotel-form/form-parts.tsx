@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "@/components/form/form-button";
 import {
@@ -9,12 +9,13 @@ import {
 
 import type { StepNotice } from "./flow";
 import { HOTEL_FORM_COPY as COPY } from "./hotel-form-copy";
+import { NoticeBox } from "./notice-box";
 
 export { FormButton } from "@/components/form/form-button";
 
 /*
  * The small pieces every step of the hotel form shares: its buttons, the notice that carries a refusal,
- * and the help line. Plain DOM with the kit's recipes (festival-night.md §5).
+ * and the help line. Plain DOM with the kit's recipes (docs/design/dusk.md).
  */
 
 /**
@@ -27,21 +28,23 @@ export function WaitButton(props: Omit<WaitButtonProps, "waitWords">) {
 }
 
 /**
- * A refusal or a reason to ask again, on gold, announced as it appears. A changed privacy notice
+ * A refusal or a reason to ask again, inside a gold line, announced as it appears. A changed privacy notice
  * adds the way on: reloading the page (the link stays in the tab).
  *
  *   <FormNotice notice={state.notice} />
  */
 export function FormNotice({ notice }: { readonly notice: StepNotice }) {
   return (
-    <div role="alert" className={cn(calloutStyles({ look: "needs" }), "flex-col")}>
-      <p className={textStyles({ variant: "body", tone: "primary" })}>{notice.message}</p>
-      {notice.isReload ? (
-        <FormButton variant="secondary" onClick={() => window.location.reload()}>
-          {COPY.errors.reload}
-        </FormButton>
-      ) : null}
-    </div>
+    <NoticeBox look="needs">
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p className={textStyles({ variant: "body", tone: "primary" })}>{notice.message}</p>
+        {notice.isReload ? (
+          <FormButton variant="secondary" onClick={() => window.location.reload()}>
+            {COPY.errors.reload}
+          </FormButton>
+        ) : null}
+      </div>
+    </NoticeBox>
   );
 }
 

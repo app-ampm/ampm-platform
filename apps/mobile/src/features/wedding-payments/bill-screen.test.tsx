@@ -35,7 +35,7 @@ const at = ({ id }: WeddingBill): string => `${BILLS}/${id}`;
 async function show(bill: WeddingBill, me: MeResponse = weddingsMe(["FA"])) {
   const api = paymentsApi(me, { bills: [bill] });
   await renderWithApi(<BillScreen projectId={WEDDING_ID} billId={bill.id} />, api.fetch);
-  await screen.findByTestId("bill-status");
+  await screen.findByTestId("fact-standing");
   return api;
 }
 
@@ -61,9 +61,9 @@ describe("one hotel's or vendor's bill (TW-81, D-325)", () => {
     const money = await inside("bill-money");
     expect(money.getByText("Only the team sees this")).toBeOnTheScreen();
     expect(
-      money.getByText("₹60,000 of it is paid. ₹60,000 was due on 3 Nov 2026."),
+      money.getByText("₹60,000 of it is paid. ₹60,000 was due on 3 November 2026."),
     ).toBeOnTheScreen();
-    expect(money.getByText("₹60,000 on 30 Oct 2026")).toBeOnTheScreen();
+    expect(money.getByText("₹60,000 on 30 October 2026")).toBeOnTheScreen();
   });
 
   it("leads to the line of the budget it is spent on", async () => {

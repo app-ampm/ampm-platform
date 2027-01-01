@@ -24,6 +24,8 @@ interface LoadedPreset {
   theme: {
     colors: Record<string, string>;
     fontFamily: Record<string, string[]>;
+    fontSize: Record<string, [string, { lineHeight: string }]>;
+    screens: Record<string, string>;
     opacity: Record<string, string>;
     extend: { letterSpacing: Record<string, string> };
   };
@@ -53,8 +55,8 @@ describe("contrast", () => {
     expect(contrastPairs.filter((pair) => pair.min !== undefined)).toEqual([]);
   });
 
-  it("checks every text strength on all three surfaces, on night, on day and on paper", () => {
-    for (const scope of ["on-night", "on-day", "on-paper"] as const)
+  it("checks every text strength on all three surfaces, on night and on ivory", () => {
+    for (const scope of ["on-night", "on-ivory"] as const)
       for (const text of ["primary", "body", "muted", "accent", "alert"] as const)
         for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
           expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text, on }));
@@ -67,25 +69,19 @@ describe("contrast", () => {
     }
   });
 
-  it("checks a card on both of the pages it can stand on", () => {
-    for (const ground of ["on-night", "on-day"] as const)
-      for (const scope of ["on-paper", "on-gold", "on-sangeet"] as const)
-        expect(scopePairs()).toContainEqual(expect.objectContaining({ ground, scope }));
-  });
-
-  it("keeps the words of the team's light pages at 5.1:1 or better", () => {
+  it("keeps the words of a page at 5.1:1 or better", () => {
     const words = scopePairs().filter(
       ({ scope, text, on }) =>
-        scope === "on-day" && isOneOf(textColors, text) && isOneOf(surfaceColors, on),
+        scope === "on-night" && isOneOf(textColors, text) && isOneOf(surfaceColors, on),
     );
     expect(words).toHaveLength(textColors.length * surfaceColors.length);
     for (const { text, on, ratio } of words)
       expect(ratio, `${text} on ${on}`).toBeGreaterThanOrEqual(5.1);
   });
 
-  it("keeps the words of what is off readable, on night, on day and on paper", () => {
+  it("keeps the words of what is off readable, on night and on ivory", () => {
     const strength = Number(opacity["70"]);
-    for (const scope of ["on-night", "on-day", "on-paper"] as const)
+    for (const scope of ["on-night", "on-ivory"] as const)
       for (const on of surfaceColors) {
         const { primary, [on]: ground } = surfaceScopes[scope] as Record<string, Hex>;
         if (!primary || !ground) throw new Error(`${scope} has no ${on}`);
@@ -105,50 +101,36 @@ describe("contrast", () => {
   });
 });
 
-describe("Festival Night palette", () => {
+describe("Dusk palette", () => {
   it("ignores the system's scheme: both hold the same value", () => {
     for (const token of Object.values(colors)) expect(token.light).toBe(token.dark);
   });
 
-  it("draws the main surfaces, inks and functions straight from the palette", () => {
-    const fromPalette = ["surface", "surface-elevated", "primary", "brand", "highlight"] as const;
-    for (const name of fromPalette) expect(PALETTE).toContain(colors[name].dark);
-    for (const name of ["mehendi", "haldi", "sangeet", "wedding"] as const)
-      expect(colors[`function-${name}`].dark).toBe(palette[name]);
+  it("draws every colour but the food marks straight from the palette", () => {
+    for (const [name, token] of Object.entries(colors))
+      if (!["food-veg", "food-non-veg"].includes(name)) expect(PALETTE).toContain(token.dark);
   });
 
-  it("keeps the function colours out of every status and error token", () => {
-    const functions = new Set<string>([
-      palette.mehendi,
-      palette.haldi,
-      palette.sangeet,
-      palette.wedding,
-    ]);
-    const used = Object.entries(colors)
-      .filter(([name, token]) => !name.startsWith("function-") && functions.has(token.dark))
-      .map(([name]) => name);
-    expect(used).toEqual([]);
+  it("makes the main button of an ivory card dark, and gold everywhere else on the page", () => {
+    expect(surfaceScopes["on-ivory"].brand).toBe(palette.obsidian);
+    expect(colors.brand.dark).toBe(palette.gold);
   });
 
   it("draws a card's keyboard ring in the page's own colours", () => {
     const channels = (hex: Hex) =>
       [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ");
-    for (const [ring, ground] of [
-      ["halo-night", "on-night"],
-      ["halo-day", "on-day"],
-    ] as const) {
-      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].surface ?? "#000000"));
-      expect(shadows[ring]).toContain(channels(surfaceScopes[ground].focus ?? "#000000"));
-    }
+    const page = surfaceScopes["on-night"];
+    expect(shadows["halo-night"]).toContain(channels(page.surface));
+    expect(shadows["halo-night"]).toContain(channels(page.focus));
   });
 
   it("undoes any scope with on-night", () => {
     for (const [name, token] of Object.entries(colors)) {
-      // The track is one step in from what it lies on, and a night card is already a step up.
+      // The track is one step in from what it lies on, and a panel is already a step up.
       if (name === "track") continue;
       expect(surfaceScopes["on-night"]).toHaveProperty(name, token.dark);
     }
-    expect(surfaceScopes["on-night"].track).toBe(palette.nightEdge);
+    expect(surfaceScopes["on-night"].track).toBe(palette.panelIn);
   });
 
   it("gives the spacing steps in pixels for layout maths", async () => {
@@ -174,9 +156,9 @@ describe("generate", () => {
     expect(preset.theme.colors).not.toHaveProperty("blue");
     expect(preset.theme.colors).not.toHaveProperty("gold");
     expect(preset.theme.opacity["16"]).toBe("0.16");
-    expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.1em");
-    expect(preset.theme.fontFamily.display?.[0]).toBe("RozhaOne-Regular");
-    expect(preset.theme.fontFamily.quote?.[0]).toBe("GildaDisplay-Regular");
+    expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.06em");
+    expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
+    expect(preset.theme.fontFamily.display?.[0]).toBe("CormorantGaramond-Medium");
     expect(preset.plugins).toHaveLength(2);
   });
 
@@ -193,27 +175,41 @@ describe("generate", () => {
   it("emits the web preset with next/font variables and the web variant", () => {
     const preset = loadPreset(outputs.webPreset);
     expect(preset.theme.fontFamily.display?.[0]).toBe(
-      `var(${webFontVariables.display}, Rozha One)`,
+      `var(${webFontVariables.display}, Cormorant Garamond)`,
     );
     expect(preset.theme.fontFamily["sans-semibold"]?.[0]).toBe(
       `var(${webFontVariables.sans}, Manrope)`,
     );
-    // Hindi, on the guest pages: Manrope draws no Devanagari, and Rozha One's is a file of its own.
+    // Hindi, on the guest pages: neither Manrope nor Cormorant Garamond draws Devanagari.
     expect(preset.theme.fontFamily.sans?.[1]).toBe(`var(${webFontVariables.hindi}, Manrope)`);
     expect(preset.theme.fontFamily.display?.[1]).toBe(
-      `var(${webFontVariables.devanagari}, Rozha One)`,
+      `var(${webFontVariables.devanagari}, Cormorant Garamond)`,
     );
     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
     expect(outputs.webPreset).toContain('addVariant("web", "&")');
     expect(preset.plugins).toHaveLength(4);
   });
 
+  it("follows a browser's text size in the layout's steps, and holds the largest sizes at 1.3 of theirs", () => {
+    const { theme } = loadPreset(outputs.webPreset);
+    expect(theme.screens).toEqual({ md: "48rem", lg: "64rem", xl: "80rem" });
+    expect(theme.fontSize["4xl"]?.[0]).toBe("2.25rem");
+    expect(theme.fontSize["5xl"]).toEqual([
+      "min(2.625rem, 54.6px)",
+      { lineHeight: "min(2.75rem, 57.2px)" },
+    ]);
+    // A phone's own limits stand in the kit's Text, and its steps are in points.
+    const phone = loadPreset(outputs.preset).theme;
+    expect(phone.screens).toEqual({ md: "768px", lg: "1024px", xl: "1280px" });
+    expect(phone.fontSize["5xl"]).toEqual(["2.625rem", { lineHeight: "2.75rem" }]);
+  });
+
   it("puts the same variables on :root and .dark:root", () => {
     expect(outputs.preset).toContain(`"${DARK_ROOT_SELECTOR}": {`);
     expect(outputs.css).toMatch(/^:root \{/m);
     expect(outputs.css).toContain(`${DARK_ROOT_SELECTOR} {`);
-    expect(outputs.css).toContain("--color-surface: 14 21 52;");
-    expect(outputs.css).toContain("--color-highlight: 23 150 143;");
+    expect(outputs.css).toContain("--color-surface: 21 21 21;");
+    expect(outputs.css).toContain("--color-highlight: 74 68 58;");
     expect(outputs.css).toContain("color-scheme: dark;");
   });
 
@@ -223,9 +219,9 @@ describe("generate", () => {
       expect(outputs.preset).toContain(`".${scope}": {`);
       expect(outputs.webPreset).toContain(`".${scope}": {`);
     }
-    const paper = /\.on-paper \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
-    expect(paper).toContain("--color-surface: 241 235 221;");
-    expect(paper).toContain("--color-primary: 14 21 52;");
+    const paper = /\.on-ivory \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
+    expect(paper).toContain("--color-surface: 245 240 231;");
+    expect(paper).toContain("--color-primary: 21 21 21;");
     expect(paper.split(";").filter((line) => line.trim() && !line.includes("--color-"))).toEqual(
       [],
     );

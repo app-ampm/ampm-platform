@@ -25,7 +25,7 @@ function Tools({ state }: Pick<VendorsToolbarProps, "state">) {
   return (
     <Row gap={2}>
       <Button
-        variant={state.areFiltersOpen || filterCount > 0 ? "paper" : "night"}
+        variant={state.areFiltersOpen || filterCount > 0 ? "here" : "night"}
         size="sm"
         icon="sliders"
         accessibilityLabel={filtersLabel(filterCount)}
@@ -35,7 +35,7 @@ function Tools({ state }: Pick<VendorsToolbarProps, "state">) {
       />
       {canEdit ? (
         <Button
-          variant={isPicking ? "paper" : "night"}
+          variant={isPicking ? "here" : "night"}
           size="sm"
           icon="list-checks"
           accessibilityLabel={isPicking ? "Stop picking vendors" : "Pick several vendors"}

@@ -1,7 +1,10 @@
-import { useMarkCheck } from "@ampm/api-client";
-import type { ReadinessCheck } from "@ampm/core";
-import { Checkbox, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Pressable, View } from "react-native";
 
+import { useMarkCheck, useMe } from "@ampm/api-client";
+import type { ReadinessCheck } from "@ampm/core";
+import { Checkbox, cn, focusRingStyles, Icon, pressableRowStyles, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 import { DoorButtons } from "@/features/wedding-day/door-buttons";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -52,6 +55,8 @@ function DoneBox({
       checked={isDone}
       disabled={!canMark || mark.isPending || status === "not_applicable"}
       onCheckedChange={onTick}
+      // The box is in line with the title over the list, and its 44 reach past it.
+      className="-ml-2.5 shrink-0"
       testID={`check-${id}-tick`}
     />
   );
@@ -67,51 +72,78 @@ function Doors({ projectId, check, may, doors }: CheckRowProps) {
     { key: "change", label: "Change", onPress: doors.onChange },
     ...moves,
   ];
-  return <DoorButtons doors={all} testID={`check-${check.id}`} className="pb-3 pl-14" />;
+  return <DoorButtons doors={all} testID={`check-${check.id}`} className="pb-4 pl-10" />;
 }
 
+/** What it is, whose and by when, and what is in its way. */
+function Words({ check, lines }: Pick<CheckRowProps, "check"> & { readonly lines: string[] }) {
+  return (
+    <View className="min-w-0 flex-1 gap-0.5">
+      <Text weight="semibold" tone="primary" className="text-md">
+        {check.title}
+      </Text>
+      {lines.map((line) => (
+        <Text key={line} className="text-sm">
+          {line}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** Its marks at the end of the line, under one another: most checks have none. */
+const Marks = ({ markers }: { readonly markers: ReturnType<typeof checkMarkers> }) => (
+  <View className="shrink-0 items-end gap-1">
+    {markers.map(({ key, label, tone }) => (
+      <StatusMark key={key} label={label} tone={tone} />
+    ))}
+  </View>
+);
+
+const ROW = "min-h-16 min-w-0 flex-1 flex-row items-center gap-4 py-2.5 pl-1.5";
+
 /**
- * One check: a box to mark it done in place, and the rest of the line shows what else can be done about it.
+ * One check (AReady): a box to mark it done in place, and the rest of the line shows what else can be done about it.
  *
  *   <CheckRow projectId={projectId} check={check} now={now} may={may} isOpen={isOpen} onToggle={toggle} doors={doors} />
  */
 export function CheckRow(props: CheckRowProps) {
   const { projectId, check, now, may, isOpen, onToggle } = props;
-  const said = [
+  const readerId = useMe().data?.principal.userId;
+  const lines = [
+    checkFacts(check, now, readerId),
     check.blockedReason ? `Stuck: ${check.blockedReason}` : null,
     exceptionLine(check.exception, now),
   ].filter((line) => line !== null);
   const markers = checkMarkers(check, now);
+  const said = [check.title, ...lines, ...markers.map(({ label }) => label)].join(", ");
+  const words = (
+    <>
+      <Words check={check} lines={lines} />
+      <Marks markers={markers} />
+    </>
+  );
   return (
-    <Stack className="border-t border-subtle" testID={`check-${check.id}`}>
-      <Row gap={1}>
+    <View className="border-t border-subtle" testID={`check-${check.id}`}>
+      <View className="flex-row items-center">
         <DoneBox projectId={projectId} check={check} may={may} />
-        <ListItem
-          tone="plain"
-          title={check.title}
-          titleLines={3}
-          subtitle={checkFacts(check, now)}
-          trailing={
-            markers.length > 0 ? (
-              <Row gap={1.5} wrap className="shrink justify-end">
-                {markers.map(({ key, ...chip }) => (
-                  <StatusChip key={key} size="sm" {...chip} />
-                ))}
-              </Row>
-            ) : undefined
-          }
-          onPress={may.canMark ? onToggle : undefined}
-          aria-expanded={may.canMark ? isOpen : undefined}
-          className="min-w-0 flex-1 border-t-0"
-          testID={`check-${check.id}-open`}
-        />
-      </Row>
-      {said.map((line) => (
-        <Text key={line} className="pb-2 pl-14 text-md">
-          {line}
-        </Text>
-      ))}
+        {may.canMark ? (
+          <Pressable
+            role="button"
+            aria-expanded={isOpen}
+            accessibilityLabel={said}
+            onPress={onToggle}
+            className={cn(ROW, pressableRowStyles, focusRingStyles)}
+            testID={`check-${check.id}-open`}
+          >
+            {words}
+            <Icon name={isOpen ? "chevron-up" : "chevron-down"} size="sm" tone="accent" />
+          </Pressable>
+        ) : (
+          <View className={ROW}>{words}</View>
+        )}
+      </View>
       {isOpen ? <Doors {...props} /> : null}
-    </Stack>
+    </View>
   );
 }

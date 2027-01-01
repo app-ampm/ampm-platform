@@ -1,8 +1,6 @@
 import type { WeddingRoster } from "@ampm/core";
-import { EmptyState, Text } from "@ampm/ui";
+import { EmptyState, ListItem, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
-import { PhoneRow } from "@/components/phone-row";
 import { RowList } from "@/components/row-list";
 
 import { ownShift, shiftTimes } from "./roster.format";
@@ -20,7 +18,7 @@ export function OwnShifts({ roster: { shifts, functions } }: OwnShiftsProps) {
   if (shifts.length === 0) {
     return (
       <EmptyState
-        icon="clock"
+        icon="calendar"
         title="You have no times here yet"
         description="They are here, and on your calendar, once they are sent to you."
         testID="roster-own-none"
@@ -28,29 +26,31 @@ export function OwnShifts({ roster: { shifts, functions } }: OwnShiftsProps) {
     );
   }
   return (
-    <Panel title="Your times" testID="roster-own">
+    <Section title="Your times" titleClassName="lg:text-3xl" testID="roster-own">
       <RowList>
-        {shifts.map((shift, index) => {
+        {shifts.map((shift) => {
           const { title, detail, notes } = ownShift(shift, functions);
           const times = shiftTimes(shift);
           return (
-            <PhoneRow
+            <ListItem
               key={shift.id}
+              tone="plain"
               title={title}
-              detail={detail}
-              standing={notes}
+              subtitle={detail}
+              subtitleLines={4}
+              {...(notes ? { footer: <Text className="text-md">{notes}</Text> } : {})}
               trailing={
-                <Text weight="extrabold" className="tabular-nums">
+                <Text tone="primary" className="text-md tabular-nums">
                   {times}
                 </Text>
               }
-              label={[`${title}, ${times}`, detail, notes].filter(Boolean).join(". ")}
-              isFirst={index === 0}
+              accessible
+              accessibilityLabel={[`${title}, ${times}`, detail, notes].filter(Boolean).join(". ")}
               testID={`own-${shift.id}`}
             />
           );
         })}
       </RowList>
-    </Panel>
+    </Section>
   );
 }

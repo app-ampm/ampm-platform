@@ -17,6 +17,8 @@ import { ROOMS_MODEL } from "./rooms.form";
 import { RoomsSection } from "./rooms-section";
 import { SectionScreen } from "./section-screen";
 import { useSectionEditor } from "./use-section-editor";
+import { venuePlansOf } from "./venue-plan";
+import { VenuePlans } from "./venue-plans";
 import { VENUES_MODEL } from "./venues.form";
 import { VenuesSection } from "./venues-section";
 
@@ -61,8 +63,15 @@ function RoomsHost({ site, draft, reverify }: SectionHostProps) {
 
 function VenuesHost({ site, draft, reverify }: SectionHostProps) {
   const editor = useSectionEditor("venues", VENUES_MODEL, site, draft);
+  const plans = venuePlansOf(editor.fields.rows);
   return (
-    <SectionScreen sectionKey="venues" draft={draft} editor={editor} reverify={reverify}>
+    <SectionScreen
+      sectionKey="venues"
+      draft={draft}
+      editor={editor}
+      reverify={reverify}
+      aside={plans.length > 0 ? <VenuePlans plans={plans} /> : undefined}
+    >
       <VenuesSection editor={editor} caps={draft.caps} site={site} draft={draft} />
     </SectionScreen>
   );

@@ -73,9 +73,10 @@ describe("what is new of a flight on its day (D-390)", () => {
 });
 
 describe("who is on a flight", () => {
-  it("names a family alone on it, and counts several", () => {
+  it("names the families on it, and counts them once there are many", () => {
     expect(whoWords(trip(RAO_FLIGHT))).toBe("Rao family, 2");
-    expect(whoWords(BOTH)).toBe("3 people, 2 households");
+    expect(whoWords(BOTH)).toBe("Rao family and Joshi family, 3");
+    expect(whoWords(trip(RAO_FLIGHT, JOSHI_FLIGHT, TRAIN))).toBe("Rao family and 2 more homes, 4");
     expect(whoWords(trip())).toBe("");
   });
 
@@ -102,7 +103,7 @@ describe("who is on a flight", () => {
 
   it("is read out whole", () => {
     expect(tripSummary(BOTH)).toBe(
-      "10:40. 6E 2131 from Mumbai. 3 people, 2 households. Pickup for 2. Lata Joshi is not coming",
+      "10:40. 6E 2131 from Mumbai. Rao family and Joshi family, 3. Pickup for 2. Lata Joshi is not coming",
     );
     expect(tripSummary(trip(TRAIN))).toBe("No time yet. Train 12963 from Delhi. Iyer, 1");
     expect(tripSummary(trip())).toBe("");

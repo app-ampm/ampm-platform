@@ -7,34 +7,30 @@ import { Button, Text } from "@ampm/ui";
 
 import { DemoContactSheet } from "@/areas/demo";
 import { TopStripFrame } from "@/navigation/top-strip-frame";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useIsDemoProspect } from "./use-is-demo-prospect";
 
-/** DM-01's persistent strip: this is a demo, and AMPM is one press away on every portal screen. */
+/** DM-01's persistent strip (ADemo): this is a demo, and AMPM is one press away on every portal screen. */
 function DemoAccountStrip({ onTalk }: { readonly onTalk: () => void }) {
-  const { isWide } = useWindowClass();
   const insets = useSafeAreaInsets();
   return (
     <View
       // The inset is the device's own measure, so it is a style, not a class (styling.md).
       style={{ paddingTop: insets.top }}
-      className="bg-surface px-4.5 md:px-0"
+      className="bg-highlight"
+      role="region"
+      aria-label="About this demo"
       testID="demo-account-strip"
     >
-      <View className="on-gold my-2 flex-row items-center gap-2.5 rounded bg-surface py-2.5 pl-4 pr-2.5 md:my-0 md:justify-center md:gap-4.5 md:rounded-none md:py-1.5">
-        <Text
-          variant="label"
-          weight={isWide ? "bold" : "extrabold"}
-          tone="primary"
-          className="flex-1 md:flex-none"
-        >
-          {isWide
-            ? "This is a demo AMPM set up for you. Nothing here is booked."
-            : "This is a demo AMPM set up for you"}
+      <View className="flex-row items-center justify-between gap-4 px-5 py-2 md:px-8 lg:px-10">
+        <Text tone="primary" className="flex-1 text-sm">
+          <Text tone="primary" weight="bold" className="text-sm">
+            This is a demo.
+          </Text>
+          {" Nothing here is booked."}
         </Text>
-        <Button size="sm" onPress={onTalk} testID="demo-account-talk">
-          Talk to us
+        <Button variant="link" onPress={onTalk} testID="demo-account-talk">
+          Talk to AMPM
         </Button>
       </View>
     </View>

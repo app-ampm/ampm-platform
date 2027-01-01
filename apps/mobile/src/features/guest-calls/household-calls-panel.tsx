@@ -2,10 +2,9 @@ import { useState } from "react";
 
 import { useHouseholdCalls } from "@ampm/api-client";
 import { formatDay, type Household } from "@ampm/core";
-import { Button, Text } from "@ampm/ui";
+import { Button, Section, Text, useLayoutAt } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 
@@ -21,9 +20,8 @@ function WriteCall({ household: { id, name, projectId } }: HouseholdCallsPanelPr
   return (
     <>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
-        icon="phone"
         onPress={() => setWriting(true)}
         testID="household-call-write"
       >
@@ -47,11 +45,12 @@ function WriteCall({ household: { id, name, projectId } }: HouseholdCallsPanelPr
 export function HouseholdCallsPanel({ household }: HouseholdCallsPanelProps) {
   const { calls: may } = useGuestPermissions();
   const calls = useHouseholdCalls(household.projectId, household.id);
+  const isPhone = !useLayoutAt("md");
   const now = new Date();
   return (
-    <PartGate title="Calls" query={calls} testID="household-calls">
+    <PartGate title="Calls" query={calls} testID="household-calls" isPlain>
       {({ items }) => (
-        <Panel
+        <Section
           title="Calls"
           trailing={may.canWrite ? <WriteCall household={household} /> : undefined}
           testID="household-calls"
@@ -60,6 +59,7 @@ export function HouseholdCallsPanel({ household }: HouseholdCallsPanelProps) {
             <Text tone="muted">Nobody called them yet.</Text>
           ) : (
             <FactRows
+              isStacked={isPhone}
               items={items.map((call) => ({
                 key: call.id,
                 label: formatDay(call.calledAt),
@@ -67,7 +67,7 @@ export function HouseholdCallsPanel({ household }: HouseholdCallsPanelProps) {
               }))}
             />
           )}
-        </Panel>
+        </Section>
       )}
     </PartGate>
   );

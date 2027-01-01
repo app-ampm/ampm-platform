@@ -55,7 +55,7 @@ export function draftFromDeliverable({ target, functionId }: DeliverableSource):
 
 function dayError({ day, time }: DeliverableDraft): string | undefined {
   if (day.trim() === "") return dueFault(null, textOrNull(time))?.message;
-  return isIsoDate(day) ? undefined : "Enter a whole date, like 12 Feb 2027";
+  return isIsoDate(day) ? undefined : "Enter a whole date, like 12 February 2027";
 }
 
 /** What is wrong with a draft. A day that has gone is fine: it may be written down after it came. */

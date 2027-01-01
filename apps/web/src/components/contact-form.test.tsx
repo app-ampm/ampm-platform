@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ContactIntro } from "./contact/contact-intro";
+import { ContactAside } from "./contact/contact-aside";
+import { CONTACT_HEADING_ID } from "./contact/contact-ids";
 import { ENQUIRY_COPY } from "./contact/enquiry-copy";
 import { ContactForm } from "./contact-form";
 import { ThankYou } from "./enquiry-fields";
@@ -20,13 +21,13 @@ function inputWith(html: string, ...attributes: string[]): string {
   );
 }
 
-const { title, lead, note } = ENQUIRY_COPY;
 const ART = <span>Peacock</span>;
 
 function renderForm(initialRequestedDemo: boolean, isChatAnchor = true): string {
   return renderToStaticMarkup(
     <ContactForm
-      intro={<ContactIntro title={title} lead={lead} note={note} channels={[]} />}
+      intro={<h1 id={CONTACT_HEADING_ID}>{ENQUIRY_COPY.title}</h1>}
+      aside={<ContactAside channels={[]} />}
       receivedArt={ART}
       destinations={["Udaipur", "Goa"]}
       initialRequestedDemo={initialRequestedDemo}
@@ -36,11 +37,13 @@ function renderForm(initialRequestedDemo: boolean, isChatAnchor = true): string 
 }
 
 describe("contact form", () => {
-  it("lays the intro beside a form named by the page heading", () => {
+  it("stands under the page's opening, named by its own heading, with what happens next beside it", () => {
     const html = renderForm(false);
-    expect(html).toMatch(/<h1 [^>]*id="contact-heading"[^>]*>Tell us about the wedding<\/h1>/);
-    expect(html).toMatch(/<form id="chat" novalidate="" aria-labelledby="contact-heading"/i);
-    expect(html).toContain("we send you a code, and it opens straight away.");
+    expect(html).toMatch(/<h1 [^>]*id="contact-heading"[^>]*>Start a conversation\.<\/h1>/);
+    expect(html).toMatch(/<form id="chat" novalidate="" aria-labelledby="enquiry-heading"/i);
+    expect(html).toMatch(/<h2 [^>]*id="enquiry-heading"[^>]*>Your enquiry<\/h2>/);
+    expect(html).toContain(">What happens next</h2>");
+    expect(html).toContain("We send you a code, and the demo opens straight away.");
     // The thanks and its drawing wait until AMPM has the request.
     expect(html).not.toContain("Peacock");
   });
@@ -70,10 +73,10 @@ describe("contact form", () => {
       "Your name",
       "Mobile number",
       "Where are you thinking of?",
-      "Rough dates",
-      "About how many guests?",
+      "Approximate dates",
+      "Guest count",
       "How should we reach you?",
-      "Anything else we should know?",
+      "Anything else?",
     ])
       expect(html).toContain(label);
     expect(html).toContain(">+91</span>");
@@ -84,7 +87,7 @@ describe("contact form", () => {
       expect(inputWith(html, `value="${value}"`)).not.toContain('checked=""');
     // "Any" sends no preference, and lets a visitor take a mis-tapped channel back.
     expect(inputWith(html, 'name="contactPreference"', 'value=""')).toContain('checked=""');
-    expect(html).toMatch(/<button type="submit"[^>]*><span[^>]*>Send request<\/span>/);
+    expect(html).toMatch(/<button type="submit"[^>]*><span[^>]*>Send enquiry<\/span>/);
   });
 
   it("puts the bot check between the consent and Send, which waits for its token (PUB-06)", () => {
@@ -121,11 +124,11 @@ describe("request received", () => {
         art={ART}
       />,
     );
-    expect(html).toMatch(/<h1 [^>]*tabindex="-1"[^>]*>We’ve got it, Ananya. Thank you.<\/h1>/);
+    expect(html).toMatch(/<h1 [^>]*tabindex="-1"[^>]*>Thank you, Ananya.<\/h1>/);
     expect(html).toContain("Peacock");
     expect(html).toContain("We have your enquiry. Someone from AMPM will call you on ");
     expect(html).toContain(">+91 98765 43210</span> to fill in the rest.");
-    expect(html.match(/<li /g)).toHaveLength(2);
+    expect(html.match(/<dt /g)).toHaveLength(ENQUIRY_COPY.steps.length);
     expect(html).toMatch(/href="\/destinations"[^>]*><span[^>]*>Look at destinations<\/span>/);
     // "Message us now" waits for a WhatsApp number to open.
     expect(html).not.toContain("Message us now");
@@ -141,7 +144,6 @@ describe("request received", () => {
     );
     expect(html).toContain("We have your enquiry. Someone from AMPM will email you at ");
     expect(html).toContain(">rhea@example.com</span> to fill in the rest.");
-    expect(html.match(/<li /g)).toHaveLength(2);
   });
 
   it("names WhatsApp when that was the way chosen", () => {

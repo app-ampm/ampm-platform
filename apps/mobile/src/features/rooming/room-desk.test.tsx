@@ -4,7 +4,7 @@ import { failure, ok, type Route } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, pressWhenReady as press, screen } from "../../test/render";
 import { renderWithApi, WEDDING_ID, written } from "../guests/guests.test-utils";
-import { HouseholdRoomsPanel } from "./household-rooms-panel";
+import { HouseholdRoomsPart } from "./household-rooms-part";
 import { RoomingScreen } from "./rooming-screen";
 import { BOARD, boardFixture, FULL, LAKE, roomingApi, teamMe } from "./rooming.test-utils";
 
@@ -54,7 +54,7 @@ function deskApi(me: MeResponse, first: RoomOnBoard, refuses?: Route) {
 
 const showHome = async (role: Parameters<typeof teamMe>[0], room: RoomOnBoard) => {
   const api = deskApi(onTheDay(role), room);
-  await renderWithApi(<HouseholdRoomsPanel household={KAPOORS} canWrite />, api.fetch);
+  await renderWithApi(<HouseholdRoomsPart household={KAPOORS} canWrite />, api.fetch);
   return api;
 };
 const sent = (api: Awaited<ReturnType<typeof showHome>>) =>
@@ -113,7 +113,7 @@ describe("a household at the hotel's desk (TW-56, D-423)", () => {
     const api = deskApi(onTheDay("HL"), FULL, () =>
       failure("validation_failed", 400, "Validation failed", [{ path: "number", message: taken }]),
     );
-    await renderWithApi(<HouseholdRoomsPanel household={KAPOORS} canWrite />, api.fetch);
+    await renderWithApi(<HouseholdRoomsPart household={KAPOORS} canWrite />, api.fetch);
     await press(`desk-check-in-${FULL.id}`);
     await press("check-in-save");
     expect(await screen.findByText(taken)).toBeOnTheScreen();
@@ -133,7 +133,7 @@ describe("a household at the hotel's desk (TW-56, D-423)", () => {
 
   it("has no buttons while the wedding day is switched off", async () => {
     const api = deskApi(teamMe("HL"), FULL);
-    await renderWithApi(<HouseholdRoomsPanel household={KAPOORS} canWrite />, api.fetch);
+    await renderWithApi(<HouseholdRoomsPart household={KAPOORS} canWrite />, api.fetch);
     expect(await screen.findByText("Room 211, confirmed")).toBeOnTheScreen();
     expect(screen.queryByTestId(`desk-check-in-${FULL.id}`)).toBeNull();
   });

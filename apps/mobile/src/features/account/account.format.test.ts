@@ -29,7 +29,7 @@ describe("personLine", () => {
 
 describe("contactFacts", () => {
   it("shows how AMPM reaches them, and says plainly what is missing", () => {
-    expect(contactFacts(DEMO).map(({ label, title }) => [label, title])).toEqual([
+    expect(contactFacts(DEMO).map(({ label, value }) => [label, value])).toEqual([
       ["Mobile", "+91 98765 43210"],
       ["Email", "Not on your account yet"],
     ]);
@@ -38,11 +38,11 @@ describe("contactFacts", () => {
 
 describe("planFacts", () => {
   const hotels = (current: typeof NO_PLAN.current) =>
-    planFacts({ ...NO_PLAN, current }, CLIENT).find(({ key }) => key === "search")?.title;
+    planFacts({ ...NO_PLAN, current }, CLIENT).find(({ key }) => key === "search")?.value;
 
   it("says how long the hotels are open, or where the plan stands", () => {
-    expect(hotels(TERM)).toBe("Open until 10 Jan 2027");
-    expect(hotels({ ...TERM, status: "expired" })).toBe("Ended on 10 Jan 2027");
+    expect(hotels(TERM)).toBe("Open until 10 January 2027");
+    expect(hotels({ ...TERM, status: "expired" })).toBe("Ended on 10 January 2027");
     expect(hotels({ ...TERM, status: "cancelled", endsAt: null })).toBe("Ended");
     expect(hotels({ ...TERM, status: "suspended" })).toBe("Paused");
     expect(hotels({ ...TERM, endsAt: null })).toBe("Open");
@@ -51,10 +51,10 @@ describe("planFacts", () => {
 
   it("keeps what is open apart from what can only be read", () => {
     const facts = planFacts({ ...NO_PLAN, current: TERM }, CLIENT);
-    expect(facts.find(({ key }) => key === "open")?.title).toBe(
+    expect(facts.find(({ key }) => key === "open")?.value).toBe(
       "Hotel discovery, Hotel assistance",
     );
-    expect(facts.find(({ key }) => key === "read")?.title).toBe("Saved hotels");
+    expect(facts.find(({ key }) => key === "read")?.value).toBe("Saved hotels");
     const none = planFacts(NO_PLAN, { ...CLIENT, entitlements: STAFF.entitlements });
     expect(none.map(({ key }) => key)).toEqual(["search"]);
   });

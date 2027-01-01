@@ -72,14 +72,16 @@ describe("a section's page", () => {
         m[1],
         m[2]?.replace(/<[^>]+>/g, ""),
       ]);
-    // Past the seven sections' own list, which a desk shows beside the page.
-    expect(links(screen(editorAt(ROOMS))).slice(HOTEL_FORM_SECTION_KEYS.length)).toEqual([
-      ["/hotel-form/overview", "Back to the overview"],
+    // Before the seven sections' own list, which a desk shows beside the page.
+    const own = (html: string) => links(html).slice(0, -HOTEL_FORM_SECTION_KEYS.length);
+    expect(own(screen(editorAt(ROOMS)))).toEqual([
+      ["/hotel-form/overview", "All sections"],
       ["/hotel-form/sections/venues", "Next: Venues"],
+      ["/hotel-form/overview", "Back to the overview"],
     ]);
     expect(
-      links(screen(editorAt({ noLongerOffered: "" }), DRAFT, "fact_sheet_media")).at(-1),
-    ).toEqual(["/hotel-form/review", "Check and send"]);
+      own(screen(editorAt({ noLongerOffered: "" }), DRAFT, "fact_sheet_media")),
+    ).toContainEqual(["/hotel-form/review", "Check and send"]);
   });
 
   it("lists the seven sections beside it, each with its status, and marks the one on screen", () => {
@@ -159,7 +161,7 @@ describe("a colleague's save", () => {
     const html = screen(editorAt(ROOMS, { save: { kind: "conflict", theirs } }));
     expect(html).toMatch(/<section role="alert" aria-labelledby="hf-conflict-heading"/);
     expect(html).toContain(
-      `A colleague saved this section at ${timeOfDay(EDITED_AT)} on 26 Nov 2026`,
+      `A colleague saved this section at ${timeOfDay(EDITED_AT)} on 26 November 2026`,
     );
     expect(html).toContain("Ravi Kumar saved it after you opened it.");
     expect(buttonsIn(html)).toEqual(["Keep mine", "Take theirs"]);

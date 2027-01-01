@@ -1,33 +1,43 @@
 import {
   clientAmount,
+  dayOfWeek,
   formatAmount,
-  formatShortDay,
+  formatNearDay,
   type DishMark,
   type MenuCourses,
   type MenuDetail,
+  type MenuDish,
   type MenuListItem,
   type MenuVersion,
 } from "@ampm/core";
 
 import { goneLine, type ComparedVersion } from "@/features/menus/compared-version";
-import { dishCount, dishesWords, functionWords, markName } from "@/features/menus/menu-look";
+import {
+  dishCount,
+  dishesWords,
+  foodName,
+  functionWords,
+  markName,
+  type ServedAt,
+} from "@/features/menus/menu-look";
 import type { ShareBlocker } from "@/features/shown-versions/share-blocker";
 import {
   PUT_AWAY,
   TEAM_ONLY,
   versionChip,
   versionName,
-  versionStanding,
   type Chip,
+  type TeamVersion,
 } from "@/features/shown-versions/version.format";
 import type { RecordNoun } from "@/features/shown-versions/version-moves";
+import { versionStands } from "@/features/wedding-designs/designs.format";
 
 /* What the team reads about a wedding's menus (TW-35, D-379). No fetching. */
 
 /** What the sheets that ask before a move call it. */
 export const MENU_NOUN: RecordNoun = { name: "menu", parts: "its dishes" };
 
-/** Where a menu stands, as its card's chip reads: what its current version says, unless it is put away. */
+/** Where a menu stands, as the mark on its panel reads: what its current version says, unless it is put away. */
 export function menuChip(
   { status, current }: Pick<MenuListItem, "status" | "current">,
   now: Date,
@@ -36,22 +46,45 @@ export function menuChip(
   return current ? versionChip(current, now) : TEAM_ONLY;
 }
 
+/** "Sangeet, Saturday 13 February"; one that is off says so instead of its day. */
+export const servedWords = (fn: ServedAt): string =>
+  fn.isOff ? functionWords(fn) : `${fn.name}, ${dayOfWeek(fn.date)}`;
+
 const given = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
+/** "Shared 6 November by Ritu" */
+const sharedBy = ({ at, by }: NonNullable<TeamVersion["shared"]>, now: Date): string =>
+  `Shared ${formatNearDay(at, now)} by ${given(by.name)}`;
+
 /**
- * The line of words on a menu's card: who shared which version and when, or what the family said of it.
+ * Where a version stands with the family, in the panel beside its dishes.
  *
  * @example
- * menuLine(menu, now); // "Shared 5 Nov by Ishaan, version 1."
+ * familyWords(version, now); // "Shared 6 November by Ritu. They have until 13 November."
+ */
+export function familyWords(version: TeamVersion, now: Date): string {
+  const { status, shared, answerBy } = version;
+  if (status !== "shared" || !shared) return `${versionStands(version, now)}.`;
+  const until = answerBy
+    ? ` They have until ${formatNearDay(answerBy, now, { day: "written" })}.`
+    : "";
+  return `${sharedBy(shared, now)}.${until}`;
+}
+
+/**
+ * The line of words on a menu's panel: who shared which version and when, or what the family said of it.
+ *
+ * @example
+ * menuLine(menu, now); // "Shared 5 November by Ishaan, version 1."
  */
 export function menuLine({ current }: Pick<MenuListItem, "current">, now: Date): string {
   if (!current) return "Nobody has written it yet.";
   const { status, summary, answer, shared, versionNumber } = current;
   if (status === "draft") return summary ?? `Version ${versionNumber} is being written.`;
   if (status === "shared" && shared) {
-    return `Shared ${formatShortDay(shared.at, now)} by ${given(shared.by.name)}, version ${versionNumber}.`;
+    return `${sharedBy(shared, now)}, version ${versionNumber}.`;
   }
-  return answer?.comment ? `“${answer.comment}”` : versionStanding(current, now);
+  return answer?.comment ? `“${answer.comment}”` : `${versionStands(current, now)}.`;
 }
 
 /** "14 dishes, 251 coming": what is on it, and for how many as they answered so far; null while neither is known. */
@@ -66,11 +99,11 @@ export function sizeWords({
   return words.length > 0 ? words.join(", ") : null;
 }
 
-/** A card as a screen reader says it, once. */
+/** A panel as a screen reader says it, once. */
 export const menuSpoken = (menu: MenuListItem, now: Date): string =>
   [
     menu.title,
-    functionWords(menu.function),
+    servedWords(menu.function),
     versionName(menu),
     menuChip(menu, now).label,
     sizeWords(menu),
@@ -96,19 +129,32 @@ export function menusStanding(menus: readonly Pick<MenuListItem, "status">[]): s
  * What a version changes about the one before it; null for a first one.
  *
  * @example
- * changesLine(compared); // "3 changes since version 1, marked in gold. No longer on it: Cut fruit."
+ * changesLine(compared); // "3 changes since version 1. No longer on it: Cut fruit."
  */
 export function changesLine(compared: ComparedVersion): string | null {
   const { since, count } = compared;
   if (since === null) return null;
   const words = [
-    count > 0
-      ? `${count} ${count === 1 ? "change" : "changes"} since version ${since}, marked in gold.`
-      : null,
+    count > 0 ? `${count} ${count === 1 ? "change" : "changes"} since version ${since}.` : null,
     goneLine(compared),
   ].filter(Boolean);
   return words.length > 0 ? words.join(" ") : `The same dishes as version ${since}.`;
 }
+
+/** In a sentence, but for the one that is a name. */
+const markInWords = (mark: DishMark): string =>
+  mark === "jain" ? markName(mark) : markName(mark).toLowerCase();
+
+/** Whom a dish suits, and what they are told of it: "Veg, Jain, contains nuts". */
+export const suitsWords = ({ food, marks }: Pick<MenuDish, "food" | "marks">): string =>
+  [foodName(food), ...marks.map(markInWords)].join(", ");
+
+/** What is in a dish and where it is cooked: "Six waters. Live counter"; null when neither is said. */
+export const madeWords = ({
+  description,
+  isLiveCounter,
+}: Pick<MenuDish, "description" | "isLiveCounter">): string | null =>
+  [description, isLiveCounter ? "Live counter" : null].filter(Boolean).join(". ") || null;
 
 /** What keeps a menu's draft from the family, as the server decides it; null when nothing does. */
 export function shareBlocker(

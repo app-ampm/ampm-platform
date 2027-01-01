@@ -1,5 +1,6 @@
 import { View, type ViewProps } from "react-native";
 
+import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
 import {
   alignClass,
@@ -28,11 +29,14 @@ export function Row({
   className,
   ...rest
 }: RowProps) {
+  // Large text: no wider than its place, so that what doesn't fit goes to the next line.
+  const isHeld = useLargeText() && wrap;
   return (
     <View
       className={cn(
         "flex-row",
         wrap && "flex-wrap",
+        isHeld && "max-w-full",
         gapClass[gap],
         alignClass[align],
         justifyClass[justify],

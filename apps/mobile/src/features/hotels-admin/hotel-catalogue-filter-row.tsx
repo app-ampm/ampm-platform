@@ -35,7 +35,7 @@ const STATUS_OPTIONS = [
 
 type ChipsProps = Pick<HotelCatalogueFilterRowProps, "freshness" | "onFreshness" | "oldRates">;
 
-/** How well a hotel's facts are kept: one chip each, the chosen one in cream. */
+/** How well a hotel's facts are kept: one chip each, the chosen one in brown. */
 function FreshnessChips({ freshness, onFreshness, oldRates }: ChipsProps) {
   return (
     <Row gap={2} wrap testID="hotels-freshness">

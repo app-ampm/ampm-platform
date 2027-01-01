@@ -1,33 +1,31 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn, focusRingStyles, linkLabelStyles } from "@ampm/ui/styles";
 
+import { RowWords, ruleStyles, type RowWordsProps } from "./line-list";
 import { useRsvpCopy } from "./rsvp-copy";
 
-export interface EditRowProps {
+export interface EditRowProps extends RowWordsProps {
   readonly href: string;
-  /** An icon and the words beside it. */
-  readonly children: ReactNode;
 }
 
 /**
- * A part of the reply on the check before it is sent, and the way back to it (Rsvp-6-Review).
+ * A part of the reply on the check before it is sent, and the way back to it (ARsvpReview).
  *
- *   <EditRow href={RSVP_ROUTES.meals}><SiteIcon name="utensils" /><span>What everyone eats</span></EditRow>
+ *   <EditRow href={RSVP_ROUTES.meals} title="What everyone eats" />
  */
-export function EditRow({ href, children }: EditRowProps) {
+export function EditRow({ href, ...words }: EditRowProps) {
   const { check } = useRsvpCopy();
   return (
-    <li className="border-b border-subtle last:border-b-0">
+    <li className={ruleStyles}>
       <Link
         href={href}
-        className={cn("flex min-h-14 items-center gap-3.5 rounded-sm py-2", focusRingStyles)}
+        className={cn("flex min-h-15.5 items-center gap-4 rounded-sm py-2.5", focusRingStyles)}
       >
-        {children}
+        <RowWords {...words} />
         <span
           className={cn(
             linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" }),
-            "ml-auto shrink-0",
+            "shrink-0",
           )}
         >
           {check.edit}

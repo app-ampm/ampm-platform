@@ -48,7 +48,7 @@ function spokenLabel(
 /**
  * The phone's tab bar, for the client app (Home, Hotels, Enquiries, Wedding, More) and the team app
  * (their first four areas and More). Presentational: it shows `activeKey` and reports presses; the app
- * owns navigation. Every tab has an icon and a label; the open one sits in a peacock pill, a locked one
+ * owns navigation. Every tab has an icon and a label; the open one sits in a brown pill, a locked one
  * shows a lock and stays pressable, and counts are gold.
  *
  *   <TabBar

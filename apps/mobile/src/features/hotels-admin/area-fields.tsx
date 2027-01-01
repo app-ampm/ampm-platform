@@ -2,6 +2,7 @@ import type { RefCallback } from "react";
 
 import { Input } from "@ampm/ui";
 
+import { FieldPair } from "./field-pair";
 import { DERIVED_SQM_HINT, isSqmDerived, shownSqm, type AreaRules } from "./hotel-area.form";
 import type { FieldNode } from "./use-field-focus";
 
@@ -21,6 +22,8 @@ export interface AreaFieldsProps {
   readonly sqm: AreaFieldBinding;
   readonly sqft: AreaFieldBinding;
   readonly rules: AreaRules;
+  /** The two boxes beside each other from a tablet up, on a page with room for them. */
+  readonly isPair?: boolean | undefined;
   readonly sqmTestID: string;
   readonly sqftTestID: string;
 }
@@ -40,11 +43,12 @@ export function AreaFields({
   sqm,
   sqft,
   rules,
+  isPair = false,
   sqmTestID,
   sqftTestID,
 }: AreaFieldsProps) {
   const derived = isSqmDerived(sqft.value);
-  return (
+  const boxes = (
     <>
       <Input
         label={sqmLabel}
@@ -68,4 +72,5 @@ export function AreaFields({
       />
     </>
   );
+  return isPair ? <FieldPair>{boxes}</FieldPair> : boxes;
 }

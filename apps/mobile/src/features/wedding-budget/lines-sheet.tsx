@@ -173,7 +173,6 @@ export function LinesSheet(props: LinesSheetProps) {
       title={words.title}
       footer={
         <Button
-          variant="highlight"
           fullWidth
           icon={shown === "ask" ? "send" : "eye"}
           disabled={isNone || size?.isBlocked}

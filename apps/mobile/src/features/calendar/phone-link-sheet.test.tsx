@@ -50,7 +50,7 @@ describe("the calendar on one's own phone (D-341)", () => {
   it("never shows one made before: it can be ended or replaced", async () => {
     const { api, onClose } = await open("2026-11-01T06:30:00.000Z");
     expect(await screen.findByTestId("calendar-link-standing")).toHaveTextContent(
-      /You made your link on 1 Nov 2026/,
+      /You made your link on 1 November 2026/,
     );
     expect(screen.queryByTestId("calendar-link-url")).toBeNull();
     await press("calendar-link-end");

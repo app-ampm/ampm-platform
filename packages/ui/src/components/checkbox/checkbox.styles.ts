@@ -18,19 +18,19 @@ export const checkboxRowStyles = variants(
 );
 
 /**
- * The 26 box at radius 9: deep peacock with a pearl tick when ticked, a 2.5 line when not. An error turns
+ * The 22 box: gold with a dark tick when ticked, a line when not. An error turns
  * the line the alert colour; the web adds a hover tint and the ring on keyboard focus.
  */
 export const checkboxBoxStyles = variants(
   [
-    "flex h-6.5 w-6.5 items-center justify-center rounded-sm border-2.5",
+    "flex h-5.5 w-5.5 items-center justify-center rounded-xs border-1.5",
     "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
     groupFocusRingStyles,
   ],
   {
     variants: {
       checked: {
-        true: "border-highlight-deep bg-highlight-deep",
+        true: "border-brand bg-brand",
         false: "border-strong bg-transparent",
       },
       invalid: { true: "border-alert", false: "" },
@@ -38,7 +38,7 @@ export const checkboxBoxStyles = variants(
     },
     compoundVariants: [
       { checked: false, disabled: false, className: "web:group-hover:bg-primary/8" },
-      { checked: true, disabled: false, className: "web:group-hover:bg-highlight-deep/90" },
+      { checked: true, disabled: false, className: "web:group-hover:bg-brand/90" },
     ],
     defaultVariants: { checked: false, invalid: false, disabled: false },
   },

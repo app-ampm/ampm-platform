@@ -11,12 +11,13 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ConsoleQueueRow } from "./console-queue-row";
-import { longestWaitFirst, queueQuery, type ConsoleView } from "./console.format";
+import { type ConsoleView } from "./console-address";
+import { longestWaitFirst, queueQuery } from "./console.format";
 
 /** What each view says when it has nothing. */
 const EMPTY: Readonly<Record<ConsoleView, { readonly title: string; readonly text: string }>> = {
@@ -38,39 +39,37 @@ const NOT_FOUND = {
 function QueueLoading() {
   return (
     <Stack gap={2.5} testID="console-queue-loading">
-      <Skeleton className="h-28 w-full rounded-xl" />
-      <Skeleton className="h-28 w-full rounded-xl" />
-      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-20 w-full" />
+      <Skeleton className="h-20 w-full" />
+      <Skeleton className="h-20 w-full" />
     </Stack>
   );
 }
 
 type Conversations = ReturnType<typeof useConversations>;
 
-interface QueueCardsProps extends ConsoleQueueProps {
+interface QueueRowsProps extends ConsoleQueueProps {
   readonly conversations: Conversations;
 }
 
-/** The chats as cards, the longest wait first where people wait, then the rest on request. */
-function QueueCards({ conversations, view, words, openId, linkTo }: QueueCardsProps) {
-  const { isDesktop } = useWindowClass();
+/** The chats as rows, the longest wait first where people wait, then the rest on request. */
+function QueueRows(props: QueueRowsProps) {
+  const { conversations, view, words, openId, isBeside = false, linkTo } = props;
   const alertMinutes = useChatConsole().data?.unassignedAlertMinutes ?? 15;
   const now = new Date();
   const isWaiting = view === "waiting" && !words;
   const shown = isWaiting ? longestWaitFirst(conversations.items) : conversations.items;
   return (
-    <Stack gap={2.5}>
-      {shown.map((conversation, index) => (
-        <ConsoleQueueRow
-          key={conversation.id}
-          conversation={conversation}
-          now={now}
-          alertMinutes={alertMinutes}
-          isOpen={conversation.id === openId}
-          isRaised={isDesktop ? conversation.id === openId : isWaiting && index === 0}
-          linkTo={linkTo}
-        />
-      ))}
+    <Stack gap={4}>
+      <RowList>
+        {shown.map((conversation) => (
+          <ConsoleQueueRow
+            key={conversation.id}
+            {...{ conversation, now, alertMinutes, linkTo }}
+            isOpen={isBeside ? conversation.id === openId : undefined}
+          />
+        ))}
+      </RowList>
       <LoadMore
         hasMore={conversations.hasMore}
         loading={conversations.isLoadingMore}
@@ -79,7 +78,7 @@ function QueueCards({ conversations, view, words, openId, linkTo }: QueueCardsPr
         testID="console-load-more"
       />
       {isWaiting && shown.length > 1 ? (
-        <Text weight="semibold" tone="muted" className="px-3 text-sm">
+        <Text tone="muted" className="text-xs">
           Longest wait first
         </Text>
       ) : null}
@@ -91,7 +90,9 @@ export interface ConsoleQueueProps {
   readonly view: ConsoleView;
   /** Whom it is searched for; while it is, it shows every chat that names them, whichever view is open. */
   readonly words: string;
-  /** The conversation open beside the queue, on paper in it. */
+  /** Whether a chat opens beside the queue, as at a desk, not in its place. */
+  readonly isBeside?: boolean | undefined;
+  /** The one that is open beside it. */
   readonly openId?: string | undefined;
   readonly linkTo: (id: string) => PageLink;
 }
@@ -121,11 +122,11 @@ function QueueBody(props: ConsoleQueueProps) {
       />
     );
   }
-  return <QueueCards {...props} conversations={conversations} />;
+  return <QueueRows {...props} conversations={conversations} />;
 }
 
 /**
- * The inbox's queue (Admin-Inbox, Team-Inbox): one card a chat, with a search for one client's above them.
+ * The queue of the chats (AConsole): a row each, with a search for one client's above them.
  * Kept current by the chat socket while it shows. The search is in the address, as the view is, so it holds
  * while chats open beside it.
  *
@@ -136,7 +137,7 @@ export function ConsoleQueue(props: ConsoleQueueProps) {
   const { words } = props;
   useChatInboxLive();
   return (
-    <Stack gap={3}>
+    <Stack gap={5}>
       <SearchField
         label="Search the chats"
         hint="Client or subject"

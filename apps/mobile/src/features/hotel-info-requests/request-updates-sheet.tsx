@@ -93,16 +93,17 @@ function HotelChoices({
     <Stack gap={3}>
       <Input
         label="Find a hotel"
+        placeholder="Find a hotel"
         leadingIcon="search"
         value={state.search}
         onChangeText={state.setSearch}
         testID="request-updates-search"
       />
-      <Text variant="bodySmall" tone="muted" accessibilityLiveRegion="polite">
+      <Text tone="muted" accessibilityLiveRegion="polite" className="text-md">
         {chosenText(state.chosen.length)}
       </Text>
       {shown.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
+        <Text className="text-md">
           No hotel on the page matches. Load more on the list, or change the search.
         </Text>
       ) : null}

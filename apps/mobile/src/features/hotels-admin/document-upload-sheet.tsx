@@ -71,7 +71,7 @@ function FileField({
   const choose = useUnsavedField(file, onChoose);
   return (
     <Stack gap={2}>
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="primary" className="text-md">
         File
       </Text>
       <Row gap={3} align="center" justify="between">
@@ -87,7 +87,6 @@ function FileField({
         <Button
           variant="secondary"
           size="sm"
-          icon="paperclip"
           accessibilityLabel={file ? "Change the chosen file" : "Choose a file"}
           onPress={choose}
           testID="document-upload-choose"

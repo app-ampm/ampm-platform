@@ -29,6 +29,11 @@ export const SECTIONS_COPY = {
     noLongerOffered: REFRESH_NO_LONGER_OFFERED,
     noLongerOfferedHelp: "For example a restaurant that closed, or a hall with a new name.",
   },
+  /** Beside the venues: their plans, drawn as a family's hotel page draws them. */
+  plans: {
+    heading: "How families will see it",
+    caption: "Drawn from your measurements. A dashed line is open to the air.",
+  },
   save: {
     idle: "Your answers save as you type.",
     saving: "Saving…",

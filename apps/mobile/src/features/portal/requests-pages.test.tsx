@@ -60,15 +60,19 @@ beforeEach(() => {
 describe("what the family has asked", () => {
   it("shows where each one stands on a phone, and what is settled under them", async () => {
     await showAs(<RequestsPage />, { requests: [NEEDS_REPLY, REQUEST, CLOSED] });
-    expect(await screen.findByRole("header", { name: "Your requests" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Requests" })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Requests" })).toBeSelected();
     const asked = await screen.findByTestId(`request-${NEEDS_REPLY.id}`);
-    expect(within(asked).getByText("Needs your reply")).toBeOnTheScreen();
-    expect(within(asked).getByText("Kabir, 18 Dec")).toBeOnTheScreen();
+    expect(within(asked).getByText("Answer this")).toBeOnTheScreen();
+    expect(within(asked).getByText("Kabir, 18 December")).toBeOnTheScreen();
+    expect(within(asked).getByText("The hotel. Ritu asked you something")).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId(`request-${REQUEST.id}`)).getByText("today"),
+      within(screen.getByTestId(`request-${REQUEST.id}`)).getByText("Asked today"),
     ).toBeOnTheScreen();
     expect(await screen.findByRole("header", { name: "Settled" })).toBeOnTheScreen();
-    expect(screen.getByText("Answered")).toBeOnTheScreen();
+    const settled = within(screen.getByTestId(`request-${CLOSED.id}`));
+    expect(settled.getByText("Answered")).toBeOnTheScreen();
+    expect(settled.getByText("5 December")).toBeOnTheScreen();
     await fireEvent.press(asked);
     expect(mockPush).toHaveBeenCalledWith(`/portal/wedding/requests/${NEEDS_REPLY.id}`);
     await fireEvent.press(screen.getByTestId("requests-new"));
@@ -99,9 +103,10 @@ describe("what the family has asked", () => {
       requests: [NEEDS_REPLY],
       extra: { "POST /client-requests": () => jsonResponse({ data: REQUEST }) },
     });
-    expect(await screen.findByText("1 open")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Open" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Ask for something" })).toBeOnTheScreen();
     expect(screen.queryByTestId("requests-new")).toBeNull();
-    expect(screen.getByText("Kabir, 18 Dec. Ritu asked you something")).toBeOnTheScreen();
+    expect(screen.getByText("Kabir, 18 December")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByText("Guests"));
     await fireEvent.changeText(
       screen.getByTestId("request-words"),
@@ -216,15 +221,16 @@ describe("one request", () => {
       },
     });
     expect(await screen.findByRole("header", { name: "Parking for sixty cars" })).toBeOnTheScreen();
-    expect(screen.getByText("Request 29, The hotel")).toBeOnTheScreen();
-    expect(screen.getByTestId("request-status")).toHaveTextContent("Needs your reply");
-    expect(screen.getByText("Asked by Kabir, 18 Dec")).toBeOnTheScreen();
+    expect(screen.getByText("Request 29, about the hotel")).toBeOnTheScreen();
+    expect(screen.getByText("Answer this")).toBeOnTheScreen();
+    expect(screen.getByLabelText("1. Asked. 18 December, by Kabir")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^2\. Needs your reply\. Ritu needs to know/)).toBeOnTheScreen();
     expect(screen.getByText("Is there parking for sixty cars at the hotel?")).toBeOnTheScreen();
     expect(await screen.findByText("None, they all drive.")).toBeOnTheScreen();
     expect(screen.getByText("Ritu, yesterday")).toBeOnTheScreen();
     // Kabir's own to take back.
     expect(screen.queryByTestId("request-withdraw")).toBeNull();
-    await fireEvent.changeText(screen.getByPlaceholderText("Reply to Ritu"), "Two by coach.");
+    await fireEvent.changeText(screen.getByPlaceholderText("Write to Ritu"), "Two by coach.");
     await fireEvent.press(screen.getByRole("button", { name: /Send/ }));
     await waitFor(() =>
       expect(sent).toEqual([
@@ -235,7 +241,7 @@ describe("one request", () => {
       ]),
     );
     await waitFor(() =>
-      expect(screen.getByPlaceholderText("Reply to Ritu")).toHaveProp("value", ""),
+      expect(screen.getByPlaceholderText("Write to Ritu")).toHaveProp("value", ""),
     );
   });
 
@@ -270,10 +276,10 @@ describe("one request", () => {
     await showAs(<RequestPage requestId={REQUEST.id} />, { requests: [REQUEST] });
     const panel = await screen.findByTestId("request-standing");
     expect(within(panel).getByRole("header", { name: "Where it stands" })).toBeOnTheScreen();
-    expect(within(panel).getByLabelText("Number: 31")).toBeOnTheScreen();
-    expect(within(panel).getByLabelText("About: Sangeet")).toBeOnTheScreen();
-    expect(within(panel).getByLabelText("With: Your AMPM team")).toBeOnTheScreen();
-    expect(screen.getByText("Asked by you, today")).toBeOnTheScreen();
+    expect(within(panel).getByLabelText("1. Asked. Today, by you")).toBeOnTheScreen();
+    expect(within(panel).getByLabelText(/^2\. With your AMPM team/)).toBeOnTheScreen();
+    expect(screen.getByText("Request 31, about Sangeet")).toBeOnTheScreen();
+    expect(screen.queryByText("Answer this")).toBeNull();
     expect(await screen.findByPlaceholderText("Write to Ritu")).toBeOnTheScreen();
   });
 

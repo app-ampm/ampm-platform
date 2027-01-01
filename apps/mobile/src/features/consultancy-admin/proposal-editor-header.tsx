@@ -1,38 +1,49 @@
-import { formatMoment } from "@ampm/core";
+import { capitalised, formatDayRange, formatMoment } from "@ampm/core";
 import { Button, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
-import { stayLine } from "./enquiry-signal";
+import { enquiryClientTitle, proposalTitle } from "./consultancy-admin.format";
 import type { ProposalEditorProps } from "./proposal-editor";
-import { ProposalMainAction, type ProposalMainActionProps } from "./proposal-main-action";
+import type { ProposalMainActionProps } from "./proposal-main-action";
 
 export interface ProposalEditorHeaderProps
   extends ProposalMainActionProps, Pick<ProposalEditorProps, "preview"> {
   readonly onBack: () => void;
 }
 
-/** "The Lake Pavilion, 31 Mar – 2 Apr 2027, 180 guests. Draft saved 7 Dec 2026, 09:41." */
+/** "Menon family, The Lake Pavilion, 31 March to 2 April 2027. Draft saved 7 December 2026, 09:41." */
 function subtitleOf({ enquiry, proposal }: ProposalMainActionProps): string {
-  const where = [enquiry.hotelName, stayLine(enquiry)].filter(Boolean).join(", ");
+  const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
+  const where = [enquiryClientTitle(enquiry), enquiry.hotelName, stay].filter(Boolean).join(", ");
   const saved = proposal ? `Draft saved ${formatMoment(proposal.updatedAt)}` : "Not saved yet";
   return `${where}. ${saved}.`;
 }
 
-/** Who the proposal is for and the stay it is about, with the client's own view and, at a desk, the save. */
+/** Which version it is and who for, with the client's own view of the request and, at a desk, the save. */
 export function ProposalEditorHeader({ onBack, preview, ...action }: ProposalEditorHeaderProps) {
   const isWide = useLayoutAt("md");
-  const { callName } = action;
+  const { callName, proposal, editor } = action;
   return (
     <ScreenHeader
-      title={`Proposal for ${callName}`}
+      title={proposal ? proposalTitle(proposal) : "A new proposal"}
       subtitle={subtitleOf(action)}
       onBack={onBack}
-      backLabel="Back to the enquiry"
+      backLabel={capitalised(`${callName}’s request`)}
       actions={
         <>
-          <Button variant="secondary" size={isWide ? "lg" : "sm"} icon="eye" {...preview}>
-            {`See what ${callName} sees`}
+          <Button variant="secondary" {...preview}>
+            {`See it as ${callName}`}
           </Button>
-          {isWide ? <ProposalMainAction {...action} /> : null}
+          {isWide ? (
+            <Button
+              variant="secondary"
+              loading={editor.isSaving}
+              disabled={!editor.canSave || !editor.isChanged}
+              onPress={editor.save}
+              accessibilityLabel={proposal ? "Save changes" : "Save the draft"}
+            >
+              Save
+            </Button>
+          ) : null}
         </>
       }
       testID="proposal-header"

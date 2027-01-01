@@ -1,14 +1,15 @@
 import type { MeResponse } from "@ampm/core";
 import { Text } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { SentCard } from "@/features/day-phone/sent-card";
 import { missingAreas } from "@/features/help/help.format";
 import { hasTeamLook } from "@/navigation/team-look";
-import { SignOutButton } from "@/navigation/sign-out-button";
+import { useTeamWaiting } from "@/navigation/use-team-waiting";
 
-import { MoreLinks } from "./more-links";
+import { MoreRow, SignOutRow, type MoreLink } from "./more-links";
 import { PersonHeading } from "./person-heading";
-import { PlaceTiles } from "./place-tiles";
+import { PlaceRow, placesInMenu } from "./place-rows";
 import {
   accountLinks,
   HELP,
@@ -19,26 +20,47 @@ import {
 } from "./use-more-links";
 import { WeddingsCard } from "./weddings-card";
 
+const rowsOf = (links: readonly MoreLink[]) =>
+  links.map((link) => <MoreRow key={link.title} link={link} />);
+
 function ClientPages({ me }: { readonly me: MeResponse }) {
   return (
+    <RowList>
+      {rowsOf([...useClientLinks(me), ...usePlanLink(me), ...accountLinks()])}
+      <SignOutRow />
+    </RowList>
+  );
+}
+
+/** The areas of the old menu, for whoever still has that. */
+function AreaPages({ me }: { readonly me: MeResponse }) {
+  return (
     <>
-      <MoreLinks links={useClientLinks(me)} />
-      <MoreLinks links={[...usePlanLink(me), ...accountLinks()]} />
+      <RowList>
+        {rowsOf([...useStaffLinks(me), HELP, ...accountLinks()])}
+        <SignOutRow />
+      </RowList>
+      {/* The new menu lists the weddings by name; the card has only the role in each. */}
+      <WeddingsCard memberships={me.memberships} />
     </>
   );
 }
 
-function AreaLinks({ me }: { readonly me: MeResponse }) {
-  return <MoreLinks links={useStaffLinks(me)} />;
-}
-
-/** The rest of the team's new menu: the places as tiles, and the notices. */
-function PlaceLinks({ me }: { readonly me: MeResponse }) {
+/** The places of the team's menu that the tabs have no room for, then the person's own pages. */
+function PlacePages({ me }: { readonly me: MeResponse }) {
+  const waiting = useTeamWaiting(me);
   return (
-    <>
-      <PlaceTiles me={me} />
-      <MoreLinks links={useNoticesLinks()} />
-    </>
+    <RowList>
+      {placesInMenu(me).map((place) => (
+        <PlaceRow
+          key={place.key}
+          place={place}
+          waiting={place.key === "settings" ? 0 : (waiting.in(place).badge ?? 0)}
+        />
+      ))}
+      {rowsOf([...useNoticesLinks(), HELP, ...accountLinks()])}
+      <SignOutRow />
+    </RowList>
   );
 }
 
@@ -46,27 +68,19 @@ function StaffPages({ me }: { readonly me: MeResponse }) {
   const missing = missingAreas(me);
   return (
     <>
-      {hasTeamLook(me) ? <PlaceLinks me={me} /> : <AreaLinks me={me} />}
-      <MoreLinks links={[HELP, ...accountLinks()]} />
-      {/* The new menu lists the weddings by name; the card has only the role in each. */}
-      {hasTeamLook(me) ? null : <WeddingsCard memberships={me.memberships} />}
-      {missing ? (
-        <Text variant="bodySmall" tone="muted">
-          {missing}
-        </Text>
-      ) : null}
+      {hasTeamLook(me) ? <PlacePages me={me} /> : <AreaPages me={me} />}
+      {missing ? <Text className="text-md">{missing}</Text> : null}
     </>
   );
 }
 
-/** More on a phone (App-More, Team-More), or Menu for whoever has the team's new one: the person, the pages the tabs have no room for, and the way out. */
+/** More on a phone (AmMore), or Menu for whoever has the team's new one: the person, the pages the tabs have no room for, and the way out. */
 export function AccountPhone({ me }: { readonly me: MeResponse }) {
   return (
     <>
       <PersonHeading me={me} />
       <SentCard />
       {me.principal.type === "staff" ? <StaffPages me={me} /> : <ClientPages me={me} />}
-      <SignOutButton />
     </>
   );
 }

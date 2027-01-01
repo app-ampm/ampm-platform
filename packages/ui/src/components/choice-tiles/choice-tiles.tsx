@@ -42,7 +42,7 @@ interface TileProps<Value extends string> {
 
 function Tile<Value extends string>({ tile, isChosen, onPress, testID }: TileProps<Value>) {
   const { label, hint, icon } = tile;
-  const ink = isChosen ? "text-surface" : "text-primary";
+  const ink = isChosen ? "text-highlight-ink" : "text-primary";
   return (
     <Pressable
       role="radio"
@@ -53,7 +53,7 @@ function Tile<Value extends string>({ tile, isChosen, onPress, testID }: TilePro
       testID={testID}
     >
       {icon ? <Icon name={icon} size="md" tone="inherit" className={ink} /> : null}
-      <Text weight="bold" numberOfLines={1} className={`text-sm ${ink}`}>
+      <Text weight="semibold" numberOfLines={1} className={`text-sm ${ink}`}>
         {label}
       </Text>
       {hint ? (

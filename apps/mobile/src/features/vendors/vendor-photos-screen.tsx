@@ -52,16 +52,16 @@ function Photos({ vendor, canWrite, manager }: PhotosProps) {
         title="No photos yet"
         description={
           canWrite
-            ? "Add photos and videos of their work. Until then, families see a drawing of what they do."
-            : "The Vendor Coordinator adds them. Until then, families see a drawing of what they do."
+            ? "Add photos and videos of their work. Until then, families see their name on a plain panel."
+            : "The Vendor Coordinator adds them. Until then, families see their name on a plain panel."
         }
         testID="vendor-photos-empty"
       />
     );
   }
   return (
-    <Stack gap={4.5}>
-      <Text tone="muted">
+    <Stack gap={6}>
+      <Text className="text-md">
         Families see one once AMPM may use it and it is set to Clients. The first one added comes
         first.
       </Text>
@@ -130,10 +130,10 @@ function PhotosHeader({ vendor, onAdd }: PhotosHeaderProps) {
       title="Photos of their work"
       subtitle={vendor.name}
       onBack={back}
-      backLabel="Back to the vendor"
+      backLabel="The vendor"
       actions={
         onAdd ? (
-          <Button variant="primary" size="sm" icon="plus" onPress={onAdd} testID="media-add">
+          <Button onPress={onAdd} testID="media-add">
             Add a photo or video
           </Button>
         ) : undefined
@@ -165,7 +165,7 @@ function PhotosPage({
         <EmptyState
           icon="lock"
           title="Not available for your role"
-          description="The Vendor Coordinator keeps these. “See what families see” shows the ones they may."
+          description="The Vendor Coordinator keeps these. “See it as a family” shows the ones they may."
           testID="vendor-photos-closed"
         />
       )}
@@ -192,7 +192,7 @@ export function VendorPhotosScreen({ vendorId, tabBar }: VendorPhotosScreenProps
       vendorId={vendorId}
       title="Photos of their work"
       home={vendorHref(vendorId)}
-      backLabel="Back to the vendor"
+      backLabel="The vendor"
       tabBar={tabBar}
     >
       {(vendor) => <PhotosPage vendor={vendor} tabBar={tabBar} />}

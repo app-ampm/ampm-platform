@@ -1,4 +1,12 @@
-import { floorsOf, fullWords, roomOption, roomsFor, wingsOf } from "./room-groups";
+import {
+  floorsOf,
+  fullWords,
+  kindsOf,
+  kindWords,
+  roomOption,
+  roomsFor,
+  wingsOf,
+} from "./room-groups";
 import {
   boardFixture,
   EMPTY,
@@ -24,6 +32,14 @@ describe("the rooms by wing and floor", () => {
     ]);
     const plain = boardFixture({ rooms: [roomFixture({ wing: null })] });
     expect(wingsOf(plain).map(({ label }) => label)).toEqual(["Other rooms"]);
+  });
+
+  it("stand by their kind in a wing, with how many sleep in one where that is known", () => {
+    const kinds = kindsOf([FULL, STEP_FREE, EMPTY]);
+    expect(kinds.map(({ label }) => label)).toEqual(["Lake-view suite", "Heritage room"]);
+    expect(kinds.map(kindWords)).toEqual(["2 rooms, sleeps 3", "1 room, sleeps 2"]);
+    const category = { ...FULL.category, sleeps: null };
+    expect(kindsOf([{ ...FULL, category }]).map(kindWords)).toEqual(["1 room"]);
   });
 
   it("go from the ground up, whatever the floors are called", () => {

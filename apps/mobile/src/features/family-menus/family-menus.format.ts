@@ -1,19 +1,19 @@
 import {
-  capitalised,
-  countWord,
   dayOfWeek,
+  listInWords,
   type ClientMenuDetail,
   type ClientMenuItem,
   type ClientMenuVersion,
+  type ComparedDish,
 } from "@ampm/core";
 
-import { goneLine, type ComparedVersion } from "@/features/menus/compared-version";
+import type { ComparedVersion } from "@/features/menus/compared-version";
 import { dishesWords, functionWords } from "@/features/menus/menu-look";
 import {
   cardChip,
   cardLine,
   given,
-  standingsHeadline,
+  standingsLine,
 } from "@/features/shown-versions/shown-version.format";
 import type { Chip } from "@/features/shown-versions/version.format";
 
@@ -25,11 +25,11 @@ export const MENU_NOT_HERE = {
   description: "We may have taken it back, or the link is an old one.",
 } as const;
 
-export const MENUS_LINE = "Read every dish. Nothing is ordered until you say yes.";
+const MENUS_LINE = "Read every dish. Nothing is ordered until you say yes.";
 
-/** What heads the page: "One to decide and one settled". */
-export const menusHeadline = (menus: readonly Pick<ClientMenuItem, "standing">[]): string =>
-  standingsHeadline(menus, "Your menus");
+/** Under the title: "One to decide and one settled. Read every dish. Nothing is ordered until you say yes." */
+export const menusLine = (menus: readonly Pick<ClientMenuItem, "standing">[]): string =>
+  standingsLine(menus, MENUS_LINE);
 
 /** Where nothing is asked any more, for the function no longer goes ahead. */
 export const FUNCTION_OFF: Chip = { label: "Called off", tone: "neutral", icon: "x-circle" };
@@ -55,28 +55,68 @@ export const fromWords = ({
 }: Pick<ClientMenuVersion, "versionNumber" | "shared">): string =>
   `Version ${versionNumber}, from ${given(shared.by.name)}`;
 
-/** "Sunday 14 February"; that it is off, for a function that is. */
-export const servedOn = ({ date, isOff }: ClientMenuDetail["function"]): string =>
+/** When it is served, for a function that still goes ahead: "Sunday 14 February"; that it is off, for one that doesn't. */
+const servedOn = ({ date, isOff }: ClientMenuDetail["function"]): string =>
   isOff ? "Called off" : dayOfWeek(date);
+
+/** "Sangeet, Saturday 13 February", on its card. */
+export const forWords = (fn: ClientMenuDetail["function"]): string => `${fn.name}, ${servedOn(fn)}`;
+
+/**
+ * Under a menu's name: its day, and the function it is for where the name doesn't say so already.
+ *
+ * @example
+ * menuLine(menu); // "Sunday 14 February, for Reception"
+ */
+export function menuLine({ title, function: fn }: Pick<ClientMenuDetail, "title" | "function">) {
+  const isSaid = title.toLowerCase().includes(fn.name.toLowerCase());
+  return isSaid ? servedOn(fn) : `${servedOn(fn)}, for ${fn.name}`;
+}
 
 /** How many have said they come so far; null until AMPM shows the family who comes, and while nobody has. */
 export const comingWords = (coming: number | null): string | null =>
   coming ? `${coming.toLocaleString("en-IN")} coming so far` : null;
 
-/**
- * How many dishes the version marks (App-Menu); null for the first they were shown, and where dishes only went.
- *
- * @example
- * markedLine(compared); // "Three changes, marked in gold"
- */
-export function markedLine({ since, count, gone }: ComparedVersion): string | null {
-  if (since === null) return null;
-  if (count === 0) return gone.length > 0 ? null : `The same dishes as version ${since}`;
-  return `${capitalised(countWord(count))} ${count === 1 ? "change" : "changes"}, marked in gold`;
+/** The names of its dishes that `is` picks, in the order they are read. */
+const dishesThat = ({ courses }: ComparedVersion, is: (dish: ComparedDish) => boolean): string[] =>
+  courses.flatMap(({ dishes }) => dishes.filter(is)).map(({ dish }) => dish.name);
+
+/** What a version changed: "Added", and the dishes that were. */
+export interface MenuChange {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
 }
 
-/** What the version changes, in the order it is read: how much is marked, then what is no longer there. */
-export const changeLines = (compared: ComparedVersion): readonly string[] =>
-  compared.since === null
-    ? []
-    : [markedLine(compared), goneLine(compared)].filter((line) => line !== null);
+/**
+ * What the version changed of the one they were shown before it (AMenu); empty where every dish is as it was.
+ *
+ * @example
+ * menuChanges(compared); // [{ key: "added", label: "Added", value: "Pani puri" }, …]
+ */
+export function menuChanges(compared: ComparedVersion): readonly MenuChange[] {
+  const rows = [
+    { key: "added", label: "Added", names: dishesThat(compared, (it) => it.change === "new") },
+    {
+      key: "changed",
+      label: "Changed",
+      names: dishesThat(compared, (it) => it.change === "changed"),
+    },
+    { key: "gone", label: "Taken out", names: compared.gone.map(({ name }) => name) },
+  ];
+  return rows
+    .filter(({ names }) => names.length > 0)
+    .map(({ key, label, names }) => ({ key, label, value: listInWords(names) }));
+}
+
+/**
+ * Which of its dishes have nuts; null while none does.
+ *
+ * @example
+ * nutsLine(compared); // "Gulkand kulfi and badam halwa contain nuts."
+ */
+export function nutsLine(compared: ComparedVersion): string | null {
+  const names = dishesThat(compared, ({ dish }) => dish.marks.includes("contains_nuts"));
+  if (names.length === 0) return null;
+  return `${listInWords(names)} ${names.length === 1 ? "contains" : "contain"} nuts.`;
+}

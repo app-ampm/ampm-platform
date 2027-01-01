@@ -1,5 +1,3 @@
-import { uiCopy } from "@ampm/ui";
-
 import { fireEvent, screen, within } from "../../test/render";
 import {
   detailFixture,
@@ -36,12 +34,14 @@ describe("EnquiryActivity", () => {
     await renderActivity([HOTEL_WORDS, CLIENT_WORDS]);
     const team = await screen.findByTestId(`activity-${HOTEL_WORDS.id}`);
     expect(within(team).getByText(RATE)).toBeOnTheScreen();
-    expect(within(team).getByText(uiCopy.internalPanel.label)).toBeOnTheScreen();
-    expect(within(team).queryByText("The client sees this")).toBeNull();
+    expect(
+      within(team).getByText(/^What the hotel told us\. .+ never sees this$/),
+    ).toBeOnTheScreen();
+    expect(within(team).queryByText(/^To /)).toBeNull();
     const client = screen.getByTestId(`activity-${CLIENT_WORDS.id}`);
     expect(within(client).getByText(NEWS)).toBeOnTheScreen();
-    expect(within(client).getByText("The client sees this")).toBeOnTheScreen();
-    expect(within(client).queryByText(uiCopy.internalPanel.label)).toBeNull();
+    expect(within(client).getByText(/^To /)).toBeOnTheScreen();
+    expect(within(client).queryByText(/never sees this/)).toBeNull();
     expect(within(client).queryByText(RATE)).toBeNull();
   });
 
@@ -61,8 +61,29 @@ describe("EnquiryActivity", () => {
   it("says when nothing has happened yet", async () => {
     await renderActivity([]);
     expect(
-      await screen.findByText("Nothing yet. Hotel replies, notes and status changes appear here."),
+      await screen.findByText(
+        "Nothing more yet. Hotel replies, notes and status changes appear here.",
+      ),
     ).toBeOnTheScreen();
+  });
+
+  it("says of what merely happened who can see it, on a line of its own", async () => {
+    const moved = eventFixture({ eventType: "status_change", summary: null, internalOnly: true });
+    await renderActivity([moved]);
+    const line = await screen.findByTestId(`activity-${moved.id}`);
+    expect(within(line).getByText(/never sees this$/)).toBeOnTheScreen();
+  });
+
+  it("ends with what the client asked, which is never the team's side", async () => {
+    const enquiry = detailFixture({ events: [HOTEL_WORDS], notesClient: "Is the lawn free?" });
+    await renderWithApi(
+      <EnquiryActivity enquiry={enquiry} />,
+      routedFetch({ "GET /me": () => ok(hotelTeamMeFixture()) }),
+    );
+    const note = await screen.findByTestId("enquiry-client-note");
+    expect(within(note).getByText("Is the lawn free?")).toBeOnTheScreen();
+    await choose("Team only");
+    expect(screen.queryByTestId("enquiry-client-note")).toBeNull();
   });
 
   it("says when one side has nothing to show", async () => {

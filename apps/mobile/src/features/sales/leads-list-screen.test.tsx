@@ -67,7 +67,7 @@ beforeEach(() => {
   mockReplace.mockClear();
 });
 
-/** Opens a stage on a phone, by its tile. */
+/** Opens a stage on a phone, by its chip. */
 const openStage = async (status: string): Promise<void> => {
   await fireEvent.press(await screen.findByTestId(`leads-stage-${status}`));
 };
@@ -88,7 +88,8 @@ describe("LeadsListScreen on a phone (Team-Leads)", () => {
     // It answers the pointer, in a narrow window on a computer.
     expect(card).toHaveProp("className", expect.stringContaining("web:hover:bg-primary/5"));
     const row = within(card);
-    expect(row.getByText("Udaipur or Goa, Dec 2027, 250 guests")).toBeOnTheScreen();
+    expect(row.getByText("Udaipur or Goa, December 2027, 250 guests")).toBeOnTheScreen();
+    expect(row.getByText("Give it to someone")).toBeOnTheScreen();
     expect(row.getByText("Came in today")).toBeOnTheScreen();
     expect(row.getByText("Asked for a demo")).toBeOnTheScreen();
     expect(row.getByText("Maybe a duplicate")).toBeOnTheScreen();
@@ -96,7 +97,7 @@ describe("LeadsListScreen on a phone (Team-Leads)", () => {
     expect(screen.getByTestId(`lead-${LEAD_ID}-whatsapp`)).toBeOnTheScreen();
   });
 
-  it("shows who comes next under the stage, and opens a stage from its tile", async () => {
+  it("shows who comes next under the stage, and opens a stage from its chip", async () => {
     await renderList(leadsFetch(pipelineWithClosed()));
     expect(await screen.findByText("Next stage, joined")).toBeOnTheScreen();
     expect(screen.getByTestId(`lead-row-${SECOND_LEAD_ID}`)).toBeOnTheScreen();
@@ -107,11 +108,13 @@ describe("LeadsListScreen on a phone (Team-Leads)", () => {
     expect(screen.queryByText("Rohit Malhotra")).toBeNull();
   });
 
-  it("has a tile only for a stage that holds leads, and no board, list or filters open", async () => {
+  it("has a chip only for a stage that holds leads, and no board, list or filters open", async () => {
     await renderList(leadsFetch(pipelineWithClosed()));
     await screen.findByTestId("leads-stages");
-    const tiles = screen.getAllByTestId(/^leads-stage-/).map((tile) => tile.props.testID);
-    expect(tiles).toEqual(["leads-stage-new", "leads-stage-converted", "leads-stage-closed"]);
+    const chips = screen
+      .getAllByTestId(/^leads-stage-(?!.*-pill$)/)
+      .map((chip) => chip.props.testID);
+    expect(chips).toEqual(["leads-stage-new", "leads-stage-converted", "leads-stage-closed"]);
     expect(screen.queryByTestId("leads-view")).toBeNull();
     expect(screen.queryByTestId("leads-filter-row")).toBeNull();
     expect(screen.queryByTestId("leads-board")).toBeNull();

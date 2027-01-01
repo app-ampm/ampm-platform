@@ -18,10 +18,11 @@ const { isOurPackage, placeOf } = require(join(APP, "metro/package-names.js"));
 
 /**
  * AMPM's own source in the first file, in KB as written. Raise it only for something every visitor needs: the last 40 are
- * what every page does since D-462 to D-470: a request that gives up, an app too old for the server, refreshing, the way
- * back after signing in, and the page read aloud or used from a keyboard.
+ * what every page does since D-462 to D-470 (a request that gives up, an app too old for the server, refreshing, the way
+ * back after signing in, and the page read aloud or used from a keyboard) and the 20 after them the photograph and the
+ * wordmark the sign-in page opens on (D-478).
  */
-const MOST_KB = 815;
+const MOST_KB = 835;
 
 /** A browser's own edition of a file comes before the phones'. */
 const ENDINGS = [".web.tsx", ".web.ts", ".tsx", ".ts", "/index.web.ts", "/index.tsx", "/index.ts"];

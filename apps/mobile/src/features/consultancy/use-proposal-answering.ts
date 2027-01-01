@@ -11,6 +11,8 @@ import {
 import { useReaderId } from "@/features/approvals/use-reader-id";
 import { useRecordApproval } from "@/features/approvals/use-record-approval";
 
+import { isExpiredForDecision } from "./proposal.format";
+
 export interface ProposalAnswering {
   /** What the wedding's family was asked about this version; null for one the client answers alone. */
   readonly approval: ClientApproval | null | undefined;
@@ -58,4 +60,21 @@ export function useProposalAnswering({
     answeredBy: answeredBy(approval, readerId) || "You",
     recordedFor: recordedFor(approval, readerId),
   };
+}
+
+/**
+ * Whether the reader can answer it now: it waits for an answer, within its days, and theirs is wanted. Never before
+ * there is a proposal.
+ */
+export function useCanAnswer(
+  proposal: HotelProposalClientView | undefined,
+  isReadOnly: boolean,
+): boolean {
+  const { approval, turn } = useProposalAnswering({
+    id: proposal?.id ?? "",
+    enquiryId: proposal?.enquiryId ?? "",
+  });
+  if (!proposal) return false;
+  const isOpen = proposal.status === "shared" && !isExpiredForDecision(proposal, new Date());
+  return isOpen && !isReadOnly && approval !== undefined && !turn;
 }

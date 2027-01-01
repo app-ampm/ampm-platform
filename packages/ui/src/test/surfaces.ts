@@ -32,16 +32,16 @@ const SURFACES = [
   ]),
 ].join("\n");
 
-export const MIDNIGHT = rgb(colors.surface.dark);
-export const NIGHT_CARD = rgb(colors["surface-elevated"].dark);
-export const PEARL = rgb(colors.primary.dark);
+export const OBSIDIAN = rgb(colors.surface.dark);
+export const PANEL = rgb(colors["surface-elevated"].dark);
+export const IVORY = rgb(colors.primary.dark);
 export const GOLD = rgb(colors.brand.dark);
-export const PEACOCK = rgb(colors.highlight.dark);
-export const DEEP_PEACOCK = rgb(colors["highlight-deep"].dark);
+export const BROWN = rgb(colors.highlight.dark);
+export const GRAPHITE = rgb(colors.subtle.dark);
 
 /**
  * Runs NativeWind's own code in this test file, where the others read class names: for how it treats a
- * surface that comes and goes. A view that names none at first (`on-paper`, `on-peacock`…) and then does
+ * surface that comes and goes. A view that names none at first (`on-ivory`, `on-graphite`…) and then does
  * is thrown away and made again, so VoiceOver loses its place on it. In a development build NativeWind
  * prints a warning about it with every prop, which stops on a red screen; a test would run out of memory
  * on it, so this one runs as a store build does. Undone by `jest.restoreAllMocks()`.

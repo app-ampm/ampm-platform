@@ -3,12 +3,13 @@ import type { WeddingDetailsView } from "@ampm/core";
 import { hotelFixture, summaryFixture } from "./hotels.test-utils";
 import {
   cardSpoken,
-  foundLine,
   guestOptions,
-  holdsChip,
-  hotelCardLine,
+  hotelFacts,
+  moreLabel,
   rateChip,
+  searchFor,
   showHotelsLabel,
+  tooSmall,
   weddingDates,
 } from "./search.format";
 
@@ -62,8 +63,8 @@ describe("the number of guests to search for", () => {
 
 describe("weddingDates", () => {
   it("reads the dates as the client gave them, one day or several", () => {
-    expect(weddingDates(wedding("2027-02-12", "2027-02-14"))).toBe("12–14 Feb 2027");
-    expect(weddingDates(wedding("2027-02-12", null))).toBe("12 Feb 2027");
+    expect(weddingDates(wedding("2027-02-12", "2027-02-14"))).toBe("12 to 14 February 2027");
+    expect(weddingDates(wedding("2027-02-12", null))).toBe("12 February 2027");
   });
 
   it("is nothing while they have not decided, or the wedding has not loaded", () => {
@@ -80,42 +81,38 @@ describe("what a search found", () => {
     expect(showHotelsLabel({ count: 50, hasMore: true })).toBe("Show 50+ hotels");
   });
 
-  it("says when, for how many and how many hotels, only what is known", () => {
-    expect(foundLine({ dates: "12–14 Feb 2027", guests: 300, count: "14 hotels" })).toBe(
-      "12–14 Feb 2027, 300 guests, 14 hotels",
-    );
-    expect(foundLine({ dates: null, guests: 1200, count: null })).toBe("1,200 guests");
-    expect(foundLine({ dates: null, guests: undefined, count: null })).toBe("");
+  it("says after the place when and for how many, only what is known", () => {
+    expect(searchFor("19 to 21 Nov", 260)).toBe("19 to 21 Nov, 260 guests");
+    expect(searchFor(null, 1200)).toBe("1,200 guests");
+    expect(searchFor(null, undefined)).toBe("");
+  });
+
+  it("counts the others under the hotel a phone opens on", () => {
+    expect(moreLabel(13, false, "Udaipur")).toBe("13 more in Udaipur");
+    expect(moreLabel(49, true, null)).toBe("49+ more hotels");
+    expect(moreLabel(1, false, null)).toBe("1 more hotel");
+    expect(moreLabel(0, true, null)).toBe("More hotels");
+    expect(moreLabel(0, false, "Udaipur")).toBeNull();
   });
 });
 
 describe("a hotel card's facts", () => {
-  it("lines up the place, the stars and the rooms, or says fully where it is", () => {
-    expect(hotelCardLine(hotelFixture())).toBe("Udaipur, 5-star, 84 rooms");
-    expect(hotelCardLine(hotelFixture({ starCategory: "5 star deluxe" }))).toBe(
-      "Udaipur, 5-star deluxe, 84 rooms",
+  it("gives the guests, the rooms and the stars, only as far as the hotel said", () => {
+    expect(hotelFacts(hotelFixture())).toBe("900 guests, 84 rooms, 5-star");
+    expect(hotelFacts(hotelFixture({ starCategory: "Heritage" }))).toBe(
+      "900 guests, 84 rooms, Heritage",
     );
-    expect(hotelCardLine(hotelFixture({ starCategory: "Heritage" }))).toBe(
-      "Udaipur, Heritage, 84 rooms",
-    );
-    expect(hotelCardLine(hotelFixture({ starCategory: null }))).toBe("Udaipur, 84 rooms");
-    expect(hotelCardLine(hotelFixture({ starCategory: null, totalRooms: null }))).toBe(
-      "Udaipur, Rajasthan",
-    );
+    const silent = { starCategory: null, totalRooms: null };
+    expect(
+      hotelFacts(hotelFixture({ ...silent, summary: summaryFixture({ capacity: null }) })),
+    ).toBe("");
   });
 
-  it("says in words, not only in colour, whether the guests fit", () => {
-    expect(holdsChip(summaryFixture(), null)).toEqual({
-      label: "Holds 900",
-      tone: "success",
-      icon: null,
-    });
-    expect(holdsChip(summaryFixture(), 900)).toEqual({ label: "Holds 900", tone: "success" });
-    expect(holdsChip(summaryFixture(), 1000)).toEqual({
-      label: "Holds 900, too small for 1,000",
-      tone: "danger",
-    });
-    expect(holdsChip(summaryFixture({ capacity: null }), 300)).toBeNull();
+  it("says in words when not everyone fits, and nothing when they do or nobody has said", () => {
+    expect(tooSmall(summaryFixture(), 1000)).toBe("Too small for 1,000");
+    expect(tooSmall(summaryFixture(), 900)).toBeNull();
+    expect(tooSmall(summaryFixture(), null)).toBeNull();
+    expect(tooSmall(summaryFixture({ capacity: null }), 300)).toBeNull();
   });
 
   it("dates the rate, and calls an old one old", () => {
@@ -127,11 +124,11 @@ describe("a hotel card's facts", () => {
   });
 
   it("speaks the same facts, with no amount for rates on request (AC-04)", () => {
-    expect(cardSpoken(summaryFixture(), null, NOW)).toBe(
-      "₹18,000 to ₹24,000 a night. Checked 2 Nov. Holds 900",
+    expect(cardSpoken(hotelFixture(), null, NOW)).toBe(
+      "900 guests, 84 rooms, 5-star. ₹18,000 to ₹24,000 a night. Checked 2 Nov",
     );
-    expect(cardSpoken(ON_REQUEST, 1000, NOW)).toBe(
-      "Rates on request. Holds 900, too small for 1,000",
+    expect(cardSpoken(hotelFixture({ summary: ON_REQUEST }), 1000, NOW)).toBe(
+      "900 guests, 84 rooms, 5-star. Too small for 1,000. Rates on request",
     );
   });
 });

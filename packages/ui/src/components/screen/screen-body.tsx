@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ScrollView,
   View,
@@ -17,6 +17,7 @@ import {
 import { ScrollMovesProvider, useScrollMoves } from "../long-rows/scroll-moves";
 import { usePullToRefresh } from "./pull-to-refresh";
 import type { ScreenEdges } from "./screen.styles";
+import { ScrollPlaceContext } from "./scroll-place";
 import { useFollowEnd } from "./use-follow-end";
 
 /** A part's test ID, after the screen's own. */
@@ -82,7 +83,7 @@ export interface ScreenBodyProps {
 /**
  * The scroll view (or a plain view) inside the top and side safe areas. A page that opens on a picture
  * scrolls under the phone's clock and battery, which are white: once it has moved, a strip of the night
- * stands behind them, so a paper card passing beneath never hides them. A browser has no such strip.
+ * stands behind them, so an ivory card passing beneath never hides them. A browser has no such strip.
  */
 export function ScreenBody({
   scroll,
@@ -96,11 +97,13 @@ export function ScreenBody({
 }: ScreenBodyProps) {
   const isUnderClock = scroll && edges === "bleed" && insets.top > 0;
   const clock = usePastTop(insets.top);
+  const above = isUnderClock ? insets.top : 0;
   const { scrollRef, typedForm, onScroll, ...typedField } = useTypedFieldOnPage({
     isInset: scrollProps.automaticallyAdjustKeyboardInsets,
-    above: isUnderClock ? insets.top : 0,
+    above,
   });
   const { moves, onScroll: tellRows } = useScrollMoves();
+  const place = useMemo(() => ({ scroll: scrollRef, above }), [above, scrollRef]);
   const follow = useFollowEnd(scrollRef, followKey, typedField);
   const refreshControl = usePullToRefresh(edges === "bleed" ? insets.top : 0);
   const spacer =
@@ -118,7 +121,9 @@ export function ScreenBody({
       {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll, tellRows)}
     >
       <TypedFormContext value={typedForm}>
-        <ScrollMovesProvider value={moves}>{children}</ScrollMovesProvider>
+        <ScrollMovesProvider value={moves}>
+          <ScrollPlaceContext value={place}>{children}</ScrollPlaceContext>
+        </ScrollMovesProvider>
       </TypedFormContext>
       {spacer}
     </ScrollView>

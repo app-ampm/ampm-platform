@@ -41,7 +41,7 @@ function Who({ form }: FieldsProps) {
   const { shown, people, others, draft, toggle, words, errors, fieldRef } = form;
   return (
     <Stack gap={1} role="group" aria-label={words.guestIds}>
-      <Text weight="extrabold">{shown?.household.name}</Text>
+      <Text weight="semibold">{shown?.household.name}</Text>
       {people.map((person, at) => (
         <Checkbox
           key={person.guestId}
@@ -166,7 +166,7 @@ function Fields({ form }: FieldsProps) {
     );
   }
   if (!isReady && form.people.length === 0) {
-    return <Skeleton className="h-80 w-full rounded-xl" testID="journey-loading" />;
+    return <Skeleton className="h-80 w-full rounded-md" testID="journey-loading" />;
   }
   return (
     <Stack gap={4}>

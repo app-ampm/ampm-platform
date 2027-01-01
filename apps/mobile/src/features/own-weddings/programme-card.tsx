@@ -1,124 +1,75 @@
-import { dayOfWeek, spokenSpan, type ClientFunction } from "@ampm/core";
-import { ArchImage, Card, Icon, Row, Stack, StatusChip, Text, cn, useBreakpoint } from "@ampm/ui";
+import { View } from "react-native";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
+import { dayOfWeek, spokenSpan, type ClientFunction } from "@ampm/core";
+import { Card, cn, functionPhoto, Icon, Photo, Text } from "@ampm/ui";
+
 import { functionStatus, guestWords } from "@/features/wedding-functions/functions.format";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import {
   decideWords,
   familyFunctionHref,
   functionSpoken,
-  functionWhen,
   standingWords,
 } from "./family-function.format";
 
-/** The drawing at the right of a phone's card (App-Programme), and at the left of a desk's row (Portal-Wedding). */
-const PHONE_ARCH = { width: 124, height: 118 } as const;
-/** On a phone too narrow for that beside "Thu 22 Apr, 7:30 pm" on one line. */
-const NARROW_ARCH = { width: 84, height: 80 } as const;
-const FULL_SIZE_FROM = 360;
-const DESK_ARCH = { width: 98, height: 107 } as const;
-
 interface FunctionProps {
   readonly fn: ClientFunction;
-  /** What is designed for it and waits for the family's answer, by its name (App-Programme). */
+  /** What is designed for it and waits for the family's answer, by its name. */
   readonly toDecide?: string | undefined;
 }
 
-/** Its name, struck through once it is off (AC-07.4). */
-function Name({ fn, className }: FunctionProps & { readonly className: string }) {
-  return (
-    <Text
-      variant="heading"
-      className={cn(className, fn.status === "cancelled" && "text-muted line-through")}
-    >
-      {fn.name}
-    </Text>
-  );
-}
+const isOff = ({ status }: ClientFunction): boolean => status === "cancelled";
 
-/** Something of it to decide, or whether it is going ahead: an icon with its words, never the card's colour alone. */
-function Standing({ fn, toDecide }: FunctionProps) {
+/** Its name, struck through once it is off (AC-07.4), then the day, the time and the place. */
+function NameAndDay({ fn }: Pick<FunctionProps, "fn">) {
+  const place = fn.venue?.name ?? (isOff(fn) ? null : "Venue to come");
   return (
-    <Row gap={2}>
-      <Icon name={toDecide ? "stamp" : functionStatus(fn).icon} size="sm" />
-      <Text weight="bold" className="flex-1">
-        {toDecide ? decideWords(toDecide) : standingWords(fn)}
+    <View>
+      <Text
+        variant="heading"
+        className={cn("text-4xl lg:text-5xl", isOff(fn) && "text-muted line-through")}
+      >
+        {fn.name}
       </Text>
-    </Row>
+      <Text tone={isOff(fn) ? "muted" : "primary"} className="pt-2 text-md">
+        {dayOfWeek(fn.functionDate)}
+      </Text>
+      <Text tone={isOff(fn) ? "muted" : "primary"} className="text-md">
+        {[spokenSpan(fn), place].filter(Boolean).join(", ")}
+      </Text>
+    </View>
   );
 }
 
-function PhoneRow({ fn, toDecide }: FunctionProps) {
-  const { width } = useBreakpoint();
-  const isOff = fn.status === "cancelled";
+/** What it looks like, and what to wear to it. */
+function Theme({ fn: { theme, dressCode } }: Pick<FunctionProps, "fn">) {
+  if (!theme && !dressCode) return null;
   return (
-    <Row gap={2} align="stretch" className="min-h-32 grow">
-      <Stack gap={0} className="min-w-0 flex-1 py-3.5 pl-4">
-        <Text weight="bold">{functionWhen(fn)}</Text>
-        {/* iOS sets Rozha One high in its line: moved down to stand clear of the date over it. */}
-        <Name fn={fn} className="ios:top-1 text-3xl" />
-        {isOff ? null : <Text weight="semibold">{fn.venue?.name ?? "Venue to come"}</Text>}
-        <Stack className="mt-auto pt-2">
-          <Standing fn={fn} toDecide={toDecide} />
-        </Stack>
-      </Stack>
-      {isOff ? null : (
-        <ArchImage
-          scene={functionLook(fn.type).scene}
-          className="mr-3 mt-3.5 self-end"
-          {...(width < FULL_SIZE_FROM ? NARROW_ARCH : PHONE_ARCH)}
-        />
+    <View>
+      {theme ? <Text className="text-sm">{theme}</Text> : null}
+      {dressCode ? <Text className="text-sm">{`Wear: ${dressCode}`}</Text> : null}
+    </View>
+  );
+}
+
+/** At its foot: for how many, and whether it is going ahead. */
+function Foot({ fn }: Pick<FunctionProps, "fn">) {
+  const isSettled = fn.status === "confirmed";
+  return (
+    <View className="mt-auto flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-subtle pt-3">
+      {fn.guestEstimate === null || isOff(fn) ? null : (
+        <Text weight="semibold" tone="primary" className="text-sm">
+          {guestWords(fn.guestEstimate)}
+        </Text>
       )}
-    </Row>
-  );
-}
-
-function DeskStanding({ fn, toDecide }: FunctionProps) {
-  if (fn.status === "cancelled") return <Standing fn={fn} />;
-  const { label, icon } = functionStatus(fn);
-  return (
-    <>
-      {fn.guestEstimate === null ? null : (
-        <Row gap={2}>
-          <Icon name="users" size="sm" />
-          <Text weight="bold">{guestWords(fn.guestEstimate)}</Text>
-        </Row>
-      )}
-      {/* On a function's own colour every chip is the plain one: the settled green is some functions' own. */}
-      <StatusChip label={label} icon={icon} tone="info" />
-      {toDecide ? <Text weight="semibold">{decideWords(toDecide)}</Text> : null}
-    </>
-  );
-}
-
-function DeskRow({ fn, toDecide }: FunctionProps) {
-  const isOff = fn.status === "cancelled";
-  return (
-    <Row gap={5} className="p-4.5 pr-6">
-      <ArchImage
-        scene={functionLook(fn.type).scene}
-        edge={isOff ? "none" : "pearl"}
-        behind={isOff ? "elevated" : "surface"}
-        className={cn(isOff && "opacity-45")}
-        {...DESK_ARCH}
-      />
-      <Stack gap={1} className="min-w-0 flex-1">
-        <Name fn={fn} className="text-3xl lg:text-4xl" />
-        {fn.theme ? <Text weight="semibold">{fn.theme}</Text> : null}
-      </Stack>
-      <Stack gap={0} className="min-w-0 flex-1">
-        <Text weight="bold">{dayOfWeek(fn.functionDate)}</Text>
-        <Text>{spokenSpan(fn)}</Text>
-        <Text>{fn.venue?.name ?? (isOff ? "" : "Venue to come")}</Text>
-      </Stack>
-      <Stack gap={2} className="w-36 items-start">
-        <DeskStanding fn={fn} toDecide={toDecide} />
-      </Stack>
-      <Icon name="chevron-right" />
-    </Row>
+      <View className="shrink flex-row items-center gap-1.5">
+        {isSettled ? <Icon name="check" size="sm" tone="accent" /> : null}
+        <Text tone={isSettled ? "primary" : "muted"} className="shrink text-sm">
+          {isOff(fn) ? standingWords(fn) : functionStatus(fn).label}
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -127,27 +78,39 @@ export interface ProgrammeCardProps extends FunctionProps {
 }
 
 /**
- * One function on the family's programme (CP-22), in its own colour, opening its page: a card with the
- * drawing at its right on a phone (App-Programme), one long row at a desk (Portal-Wedding). One that is off
- * has lost its colour, and says so with the date.
+ * One of the family's functions (CP-22, AFunctions), opening its page: its photograph, over the words on a phone and
+ * beside them from 768, when and where it is, what to wear, and for how many. One that is off has its name struck through
+ * and says since when.
  *
  *   <ProgrammeCard projectId={wedding.id} fn={sangeet} />
  */
 export function ProgrammeCard({ projectId, fn, toDecide }: ProgrammeCardProps) {
   const link = usePageLink();
-  const { isWide } = useWindowClass();
   const guests = fn.guestEstimate === null ? null : guestWords(fn.guestEstimate);
   return (
     <Card
       padding="none"
-      tone={fn.status === "cancelled" ? "night" : functionLook(fn.type).tone}
       {...link(familyFunctionHref(projectId, fn.id))}
       accessibilityLabel={[functionSpoken(fn), guests, toDecide && decideWords(toDecide)]
         .filter(Boolean)
         .join(", ")}
+      className="grow overflow-hidden rounded-md md:flex-row"
       testID={`programme-${fn.id}`}
     >
-      {isWide ? <DeskRow {...{ fn, toDecide }} /> : <PhoneRow {...{ fn, toDecide }} />}
+      <Photo
+        name={functionPhoto(fn.type.key)}
+        className={cn("h-48 w-full md:h-auto md:min-h-72 md:w-5/12", isOff(fn) && "opacity-45")}
+      />
+      <View className="min-w-0 gap-2.5 p-5 md:flex-1 md:px-7 md:py-6.5">
+        <NameAndDay fn={fn} />
+        {isOff(fn) ? null : <Theme fn={fn} />}
+        {toDecide ? (
+          <Text weight="semibold" tone="accent" className="text-sm">
+            {decideWords(toDecide)}
+          </Text>
+        ) : null}
+        <Foot fn={fn} />
+      </View>
     </Card>
   );
 }

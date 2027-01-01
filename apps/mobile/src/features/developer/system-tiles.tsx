@@ -1,8 +1,8 @@
 import { View } from "react-native";
 
-import { Card, Grid, Icon, Stack, StatusChip, Text, cn } from "@ampm/ui";
+import { Card, Grid, Icon, Section, Stack, Text, cn } from "@ampm/ui";
 
-import { ListPart } from "@/components/list-part";
+import { StatusMark } from "@/components/status-mark";
 
 import type { Known } from "./knowledge";
 import { standingOf, SYSTEM_WORDS, SYSTEMS, type System } from "./systems";
@@ -25,14 +25,10 @@ function Tile({ system, isOpen, known, now, onOpen }: TileProps) {
   const standing = standingOf(system, known, now);
   return (
     <Card
-      tone={isOpen ? "paper" : "night"}
       selected={isOpen}
       padding="none"
       // The open one has a line round it: the others keep its room, so that nothing moves when another is opened.
-      className={cn(
-        "min-h-32 flex-1 justify-between gap-3 rounded-xl p-4 md:rounded-xl",
-        !isOpen && "border-2 border-transparent",
-      )}
+      className={cn("min-h-32 flex-1 justify-between gap-3 p-5", !isOpen && "border border-subtle")}
       onPress={() => onOpen(system)}
       accessibilityLabel={`${name}: ${standing.label.toLowerCase()}`}
       accessibilityState={{ selected: isOpen }}
@@ -40,13 +36,13 @@ function Tile({ system, isOpen, known, now, onOpen }: TileProps) {
       testID={`developer-open-${system}`}
     >
       <Stack gap={2} align="start">
-        <Icon name={icon} size="md" />
-        <Text weight="extrabold" className="text-lg">
+        <Icon name={icon} size="md" tone="accent" />
+        <Text weight="semibold" className="text-lg">
           {name}
         </Text>
       </Stack>
       <View className="flex-row">
-        <StatusChip {...standing} size="sm" />
+        <StatusMark {...standing} />
       </View>
     </Card>
   );
@@ -55,7 +51,7 @@ function Tile({ system, isOpen, known, now, onOpen }: TileProps) {
 /** The four things this tab watches, each with how it stands; pressing one opens it. */
 export function SystemTiles({ known, now, open, onOpen }: SystemTilesProps) {
   return (
-    <ListPart title="Open one to see all of it" testID="developer-systems">
+    <Section title="What this page watches" testID="developer-systems">
       <Grid columns={{ base: 2, md: 4, lg: 4 }} gap={3} narrowest={150}>
         {SYSTEMS.map((system) => (
           <Tile
@@ -68,6 +64,6 @@ export function SystemTiles({ known, now, open, onOpen }: SystemTilesProps) {
           />
         ))}
       </Grid>
-    </ListPart>
+    </Section>
   );
 }

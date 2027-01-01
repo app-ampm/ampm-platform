@@ -4,8 +4,8 @@
 @tailwind utilities;
 
 /*
- * Web export: Festival Night is dark only, Gilda Display ships one weight (the browser must never fake a
- * bold), and the page behind the screens is the midnight canvas through the tokens' variables.
+ * Web export: Dusk is dark only, Cormorant Garamond ships two weights (the browser must never fake a bold),
+ * and the page behind the screens is the obsidian canvas through the tokens' variables.
  */
 @layer base {
   html {
@@ -14,6 +14,9 @@
   }
   body {
     background-color: rgb(var(--color-surface));
+    /* As on the website: light letters on a dark page look a weight heavier without it. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   /* A page's title takes the focus when the page opens, to be read out; it does nothing, so it shows no ring. */
   h1[tabindex="-1"] {

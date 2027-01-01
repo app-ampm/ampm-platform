@@ -54,12 +54,16 @@ beforeEach(() => {
 describe("ChatConsoleScreen (TW-98)", () => {
   it("counts who waits, marks the one nobody has taken in time, and switches views", async () => {
     await renderWithApi(<ChatConsoleScreen view="active" />, consoleApi(staff(["SM"]), []));
-    expect(await screen.findByText("One waiting")).toBeOnTheScreen();
-    expect(await screen.findByText("Late after 15 minutes with nobody on it")).toBeOnTheScreen();
+    expect(
+      await screen.findByText(
+        "One is waiting for an answer. Late after 15 minutes with nobody on it",
+      ),
+    ).toBeOnTheScreen();
     expect(await screen.findByText("30 min")).toBeOnTheScreen();
     expect(screen.getByText("Is March free?")).toBeOnTheScreen();
-    expect(screen.getByText("Answered")).toBeOnTheScreen();
-    expect(screen.getAllByText("No owner").length).toBeGreaterThan(0);
+    expect(screen.getByText("Late")).toBeOnTheScreen();
+    expect(screen.getByText(/Answered\. /)).toBeOnTheScreen();
+    expect(screen.getAllByText(/No owner$/).length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByTestId("console-views-mine"));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ view: "mine" });
     await fireEvent.press(screen.getByTestId("console-views-waiting"));
@@ -86,7 +90,7 @@ describe("ChatConsoleScreen (TW-98)", () => {
       consoleApi(staff(["SM"]), [], "ok", nobody),
     );
     expect(await screen.findByText("Everyone has an answer")).toBeOnTheScreen();
-    expect(screen.getByText("Nobody’s waiting")).toBeOnTheScreen();
+    expect(screen.getByText(/^Nobody’s waiting for an answer/)).toBeOnTheScreen();
   });
 
   it.each([
@@ -101,7 +105,7 @@ describe("ChatConsoleScreen (TW-98)", () => {
     const api = consoleApi(staff(["VC"]), [], "ok", nothing);
     await renderWithApi(<ChatConsoleScreen view={view} />, api);
     expect(await screen.findByText(title)).toBeOnTheScreen();
-    expect(await screen.findByText("Nobody’s waiting")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Nobody’s waiting for an answer/)).toBeOnTheScreen();
   });
 
   it("keeps whom the queue is searched for in the address", async () => {
@@ -152,7 +156,7 @@ describe("ChatConversationScreen (TW-98)", () => {
       <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" isFromInbox />,
       consoleApi(staff(["SM"]), []),
     );
-    await fireEvent.press(await screen.findByLabelText("Back to the inbox"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Inbox" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/inbox");
   });
 
@@ -203,16 +207,15 @@ describe("ChatConversationScreen (TW-98)", () => {
     expect(mockRouter.setParams).toHaveBeenCalledWith({ id: OTHER_ID });
   });
 
-  it("fills a saved reply from its sheet at a desk, and sends it", async () => {
+  it("fills a saved reply over the field at a desk, and sends it", async () => {
     mockWindow.width = 1440;
     const writes: string[] = [];
     await renderWithApi(
       <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" />,
       consoleApi(staff(["SM"]), writes),
     );
-    await fireEvent.press(await screen.findByTestId("console-saved-replies"));
-    await fireEvent.press(await screen.findByTestId("console-saved-0"));
-    await fireEvent.press(screen.getByRole("button", { name: "Send reply" }));
+    await fireEvent.press(await screen.findByTestId("console-canned-0"));
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     await waitFor(() =>
       expect(writes).toContain(`POST ${THREAD}/messages {"body":"Could you share your dates?"}`),
     );

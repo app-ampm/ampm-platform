@@ -37,7 +37,7 @@ const SUBMITTED_AT = "2026-11-03T09:12:00.000Z";
 export const HOTEL_NAME = "The Lake Pavilion";
 export const CLIENT_NAME = "Ananya Sharma";
 
-/** A submitted enquiry for 12–14 Feb 2027, 300 guests, nobody on the team holding it yet. */
+/** A submitted enquiry for 12 to 14 Feb 2027, 300 guests, nobody on the team holding it yet. */
 export function enquiryFixture(
   overrides: Partial<HotelEnquiryStaffView> = {},
 ): HotelEnquiryStaffView {

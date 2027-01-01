@@ -7,6 +7,12 @@ import type { WeddingVerb } from "@/features/weddings/wedding-moves";
 
 import { openKeysLine } from "./tracker.format";
 
+/** Whether the wedding is with the client and nothing the family still has to decide holds it back. */
+export const mayGetReady = (
+  { status }: Pick<WeddingProjectStaffView, "status">,
+  standing: WeddingApprovalStanding,
+): boolean => status === "approvals" && openKeys(standing).length === 0;
+
 export interface ReadyBandProps {
   readonly wedding: WeddingProjectStaffView;
   readonly standing: WeddingApprovalStanding;
@@ -14,7 +20,7 @@ export interface ReadyBandProps {
 }
 
 /**
- * Whether a wedding that is with the client may move on to getting ready (matrix §7, D-318): the gold band
+ * Whether a wedding that is with the client may move on to getting ready (matrix §7, D-318): the ivory band
  * with the way on once its key approvals are in, or what is still to come. Nothing at any other time.
  *
  *   <ReadyBand wedding={wedding} standing={standing} onMove={setVerb} />
@@ -22,11 +28,10 @@ export interface ReadyBandProps {
 export function ReadyBand({ wedding, standing, onMove }: ReadyBandProps) {
   const canMove = useWeddingPermissions().movesOf(wedding).includes("get-ready");
   if (wedding.status !== "approvals") return null;
-  const open = openKeys(standing);
-  if (open.length > 0) {
+  if (!mayGetReady(wedding, standing)) {
     return (
-      <Callout kind="awaiting-confirmation" title="It can’t start getting ready yet">
-        {openKeysLine(open)}
+      <Callout kind="info" title="It can’t start getting ready yet">
+        {openKeysLine(openKeys(standing))}
       </Callout>
     );
   }

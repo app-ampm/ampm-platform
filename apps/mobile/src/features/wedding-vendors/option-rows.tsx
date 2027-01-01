@@ -1,20 +1,19 @@
-import type { VendorOptionItem } from "@ampm/core";
-import { InternalFigure, ListItem, StatusChip, Text } from "@ampm/ui";
-
-import { RowList } from "@/components/row-list";
 import { View } from "react-native";
 
+import type { VendorOptionItem } from "@ampm/core";
+import { InternalFigure, ListItem, Text } from "@ampm/ui";
+
+import { RowList } from "@/components/row-list";
 import {
   figuresSummary,
   versionChip,
   type PriceFigures,
 } from "@/features/vendor-prices/vendor-prices.format";
-import { VendorCover } from "@/features/vendors/vendor-cover";
 import { costText, percentText, priceText } from "@/features/wedding-budget/budget.format";
 import { weddingVendorHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { OptionMarks } from "./option-marks";
+import { OptionNotes, OptionStanding } from "./option-marks";
 import { optionSummary, whatFor } from "./vendor-options.format";
 
 export interface OptionRowsProps {
@@ -24,55 +23,72 @@ export interface OptionRowsProps {
   readonly figuresOf?: ((optionId: string) => PriceFigures) | undefined;
 }
 
-/** What the family would pay and where that stands; and, boxed, what the vendor asks and what that leaves AMPM. */
-function Amounts({ version, quote }: PriceFigures) {
+export interface PriceAndStandingProps extends Pick<PriceFigures, "version"> {
+  /** It stands at the end of its row. */
+  readonly isAtEnd?: boolean;
+}
+
+/** What the family would pay, over where that price stands with them. */
+export function PriceAndStanding({ version, isAtEnd = false }: PriceAndStandingProps) {
+  if (!version) return null;
+  return (
+    <View className={isAtEnd ? "items-end" : "items-start"}>
+      <Text weight="semibold" tone="primary" className="text-md tabular-nums">
+        {priceText(version.amount)}
+      </Text>
+      <Text tone="muted" className="text-sm">
+        {versionChip(version).label}
+      </Text>
+    </View>
+  );
+}
+
+/** Boxed, what the vendor asks and what that leaves AMPM: nothing for who may not know either. */
+export function OwnFigures({ version, quote }: PriceFigures) {
   const margin = version && "cost" in version ? version.marginPercent : null;
   return (
     <>
-      {version ? (
-        <View className="w-full flex-row flex-wrap items-center gap-2">
-          <Text weight="bold">{`Client pays ${priceText(version.amount)}`}</Text>
-          <StatusChip {...versionChip(version)} size="sm" />
-        </View>
-      ) : null}
       {quote ? <InternalFigure>{`They ask ${costText(quote.amount)}`}</InternalFigure> : null}
       {margin === null ? null : <InternalFigure>{`${percentText(margin)} margin`}</InternalFigure>}
     </>
   );
 }
 
-/** Vendors of a wedding, each a way to its page: what it is for, where it stands, and what it would cost. */
+/** A vendor and its prices, as a screen reader says them. */
+export function spokenOption(option: VendorOptionItem, figures: PriceFigures | undefined): string {
+  return [optionSummary(option, new Date()), figures && figuresSummary(figures)]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** Vendors of a wedding, each a way to its page: what it is for, where it stands, and what it would cost (AmVendors). */
 export function OptionRows({ projectId, options, figuresOf }: OptionRowsProps) {
   const link = usePageLink();
   const now = new Date();
   return (
     <RowList>
-      {options.map((option, index) => {
+      {options.map((option) => {
         const figures = figuresOf?.(option.id);
-        const spoken = [optionSummary(option, now), figures && figuresSummary(figures)];
         return (
           <ListItem
             key={option.id}
             tone="plain"
-            leading={
-              <VendorCover
-                vendor={{ ...option.vendor, primaryCategory: option.category }}
-                className="h-13 w-16 rounded-lg"
-              />
-            }
             title={option.vendor.name}
             titleLines={2}
             subtitle={whatFor(option, now)}
             footer={
               <>
-                <OptionMarks option={option} size="sm" />
-                {figures ? <Amounts {...figures} /> : null}
+                <OptionStanding option={option} />
+                <OptionNotes option={option} />
+                {figures ? <OwnFigures {...figures} /> : null}
               </>
             }
-            showChevron
+            trailing={
+              figures?.version ? <PriceAndStanding version={figures.version} isAtEnd /> : undefined
+            }
+            trailingAlign="start"
             {...link(weddingVendorHref(projectId, option.id))}
-            accessibilityLabel={spoken.filter(Boolean).join(", ")}
-            className={index === 0 ? "border-t-0" : undefined}
+            accessibilityLabel={spokenOption(option, figures)}
             testID={`option-${option.id}`}
           />
         );

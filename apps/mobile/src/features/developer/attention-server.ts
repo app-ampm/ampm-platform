@@ -112,7 +112,7 @@ function waiting(report: ServerReport, board: UpdatesBoard): Found {
   const { waitingCount, checks, weddingLive, latest } = report;
   if (!waitingCount || !latest || isUpToDate(report) || checks === "failed") return null;
   if (board.current && isOfTheServer(board.current)) return null;
-  const about = { key: "waiting", icon: "clock", to: "live", isPassing: true } as const;
+  const about = { key: "waiting", icon: "alert-circle", to: "live", isPassing: true } as const;
   const newest = `The newest is “${latest.subject}”.`;
   const changes = changesWord(waitingCount);
   const isOne = waitingCount === 1;

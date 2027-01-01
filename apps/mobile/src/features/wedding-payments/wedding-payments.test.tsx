@@ -1,6 +1,6 @@
 import type { MeResponse } from "@ampm/core";
 
-import { failure } from "../../test/api";
+import { failure, heldBack } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { onBothWeddings } from "../tasks/tasks.test-utils";
@@ -55,38 +55,44 @@ beforeEach(() => {
 
 describe("a wedding's payments (Admin-Invoices, TW-81, TW-82, D-325)", () => {
   it.each([1440, 390])(
-    "show its milestones, what was sent and what is next, at %i",
+    "show its milestones, each with its invoice, and what is next, at %i",
     async (width) => {
       mockWindow.width = width;
       await renderWithApi(page, paymentsApi(weddingsMe(["SA"])).fetch);
       expect(await screen.findByText("₹10,00,000 invoiced, ₹5,00,000 paid.")).toBeOnTheScreen();
-      const cards = await inside("milestone-cards");
-      for (const words of ["₹5,00,000", "Paid 1 Nov", "₹10,00,000", "Due 1 Dec", "The rest"]) {
-        expect(cards.getByText(words)).toBeOnTheScreen();
+      const parts = await inside("milestones-table");
+      for (const words of ["₹5,00,000", "Paid 1 Nov", "₹10,00,000", "1 Dec", "The rest"]) {
+        expect(parts.getByText(words)).toBeOnTheScreen();
       }
-      const sent = await inside("sent-invoices");
-      expect(sent.getByText(INVOICE.number)).toBeOnTheScreen();
-      expect(sent.getByText(/bank transfer with AMPM-2026-001 as the reference/)).toBeOnTheScreen();
+      expect(parts.getByText(INVOICE.number)).toBeOnTheScreen();
+      expect(parts.getByText("With the family")).toBeOnTheScreen();
+      expect((await inside("how-they-pay")).getByText("AMPM-2026-001")).toBeOnTheScreen();
       const next = await inside("next-invoice");
-      expect(next.getByText(REST.name)).toBeOnTheScreen();
-      expect(next.getByText("The Sharma wedding")).toBeOnTheScreen();
+      expect(next.getByText(`The rest for “${REST.name}”.`)).toBeOnTheScreen();
     },
   );
 
-  it("opens a milestone from its card and from its invoice", async () => {
+  it("keeps a bill that is being written down when the milestones arrive after it", async () => {
+    const { fetch, arrive } = heldBack(paymentsApi(weddingsMe(["SA"])).fetch, PAYMENTS);
+    await renderWithApi(page, fetch);
+    await press("bill-add-hotel");
+    await type("invoice-number", "GP/71");
+    expect(screen.queryByTestId("milestones-table")).toBeNull();
+    arrive();
+    expect(await screen.findByTestId("milestones-table")).toBeOnTheScreen();
+    expect(screen.getByTestId("invoice-number")).toHaveDisplayValue("GP/71");
+  });
+
+  it("opens a milestone from its row", async () => {
     await renderWithApi(page, paymentsApi(weddingsMe(["FA"])).fetch);
-    await press(`milestone-card-${ASKED.id}`);
-    const address = {
+    const parts = await inside("milestones-table");
+    await fireEvent.press(
+      parts.getByLabelText(`${ASKED.name}, invoice ${INVOICE.number}, ₹10,00,000, Due 1 Dec`),
+    );
+    expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/weddings/[projectId]/payments/[milestoneId]",
       params: { projectId: WEDDING_ID, milestoneId: ASKED.id },
-    };
-    expect(mockPush).toHaveBeenLastCalledWith(address);
-    mockPush.mockClear();
-    const sent = await inside("sent-invoices");
-    await fireEvent.press(
-      sent.getByLabelText(`Invoice ${INVOICE.number}, ${ASKED.name}, ₹10,00,000, Due 1 Dec`),
-    );
-    expect(mockPush).toHaveBeenLastCalledWith(address);
+    });
   });
 
   it("starts from the first milestone, which a wedding has none of", async () => {
@@ -117,7 +123,7 @@ describe("a wedding's payments (Admin-Invoices, TW-81, TW-82, D-325)", () => {
     const milestones = [HELD, ASKED, { ...PLANNED, invoice }];
     await renderWithApi(page, paymentsApi(weddingsMe(["FA"]), { milestones }).fetch);
     const next = await inside("next-invoice");
-    expect(next.getByText(DRAFT_INVOICE.number)).toBeOnTheScreen();
+    expect(next.getByText(new RegExp(`Invoice ${DRAFT_INVOICE.number}`))).toBeOnTheScreen();
     expect(next.getByText(open)).toBeOnTheScreen();
     expect(next.queryByTestId(gone)).toBeNull();
   });
@@ -159,10 +165,10 @@ describe("what the family has paid, where the wedding itself is read", () => {
   it("stands on the overview, with what comes next", async () => {
     const api = paymentsApi(weddingsMe(["FA"]));
     await renderWithApi(<WeddingScreen projectId={WEDDING_ID} section="overview" />, api.fetch);
-    const paid = await inside("wedding-paid");
+    const paid = await inside("wedding-payments-link");
     expect(paid.getByText("₹5,00,000")).toBeOnTheScreen();
-    expect(paid.getByText("Of ₹15,00,000 in milestones.")).toBeOnTheScreen();
-    expect(paid.getByText(/₹10,00,000 is owed by 1 Dec 2026/)).toBeOnTheScreen();
+    expect(paid.getByText(/^Of ₹15,00,000 asked for/)).toBeOnTheScreen();
+    expect(paid.getByText(/₹10,00,000 is owed by 1 December 2026/)).toBeOnTheScreen();
   });
 
   it("stands beside what they approved on the budget", async () => {
@@ -184,14 +190,14 @@ describe("what the family has paid, where the wedding itself is read", () => {
 describe("whose payments each role reads and writes (permission-matrix §5.2, §5.7)", () => {
   const there = (testIDs: readonly string[]) =>
     testIDs.filter((testID) => screen.queryByTestId(testID) !== null);
-  const HALVES = ["milestone-cards", "wedding-bills"];
+  const HALVES = ["milestones-table", "wedding-bills"];
   const VERBS = ["milestone-add", "next-invoice", "bill-add-hotel", "bill-add-vendor"];
 
   it.each<[string, MeResponse, readonly string[], readonly string[]]>([
     ["the Super Admin", weddingsMe(["SA"]), HALVES, VERBS],
     ["Finance", weddingsMe(["FA"]), HALVES, VERBS],
     ["their Project Manager", onBothWeddings(), HALVES, []],
-    ["Sales", weddingsMe(["SM"]), ["milestone-cards"], []],
+    ["Sales", weddingsMe(["SM"]), ["milestones-table"], []],
     ["the hotel team", weddingsMe(["HT"]), ["wedding-bills"], ["bill-add-hotel"]],
     [
       "the vendor team, on it",
@@ -206,7 +212,7 @@ describe("whose payments each role reads and writes (permission-matrix §5.2, §
     await waitFor(() => expect(there(HALVES)).toEqual(halves));
     expect(there(VERBS)).toEqual(verbs);
     const asked = api.sent.map(({ path }) => path);
-    expect(asked.includes(PAYMENTS)).toBe(halves.includes("milestone-cards"));
+    expect(asked.includes(PAYMENTS)).toBe(halves.includes("milestones-table"));
     expect(asked.includes(BILLS)).toBe(halves.includes("wedding-bills"));
   });
 
@@ -229,7 +235,7 @@ describe("what hotels and vendors ask for", () => {
     expect(await bills.findByText("₹4,20,000 asked for, ₹60,000 paid")).toBeOnTheScreen();
     expect(
       bills.getByLabelText(
-        "Marigold Lane, invoice ML-88, From 20 Oct 2026, for Flowers, we pay ₹1,20,000, Three days late",
+        "Marigold Lane, invoice ML-88, From 20 October 2026, for Flowers, we pay ₹1,20,000, Three days late",
       ),
     ).toBeOnTheScreen();
     await press(`bill-${FLORIST_BILL.id}`);
@@ -243,7 +249,7 @@ describe("what hotels and vendors ask for", () => {
     const api = paymentsApi(weddingsMe(["HT"]), { bills: [PALACE_BILL] });
     await renderWithApi(page, api.fetch);
     const bills = await inside("wedding-bills");
-    expect(bills.getByRole("header", { name: "To hotels" })).toBeOnTheScreen();
+    expect(bills.getByRole("header", { name: "Bills from hotels" })).toBeOnTheScreen();
   });
 
   it("is written down with who it is from and the line it is spent on", async () => {

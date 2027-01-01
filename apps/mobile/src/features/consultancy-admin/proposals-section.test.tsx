@@ -109,13 +109,6 @@ describe("ProposalsSection: versions and states", () => {
     expect(within(earlier).getByText(/^Replaced by a later version\./)).toBeOnTheScreen();
   });
 
-  it("opens the client's own page of the enquiry, with or without a proposal", async () => {
-    await renderProposals(() => ok(pageOf([])));
-    await screen.findByText(/^None yet\./);
-    await fireEvent.press(screen.getByRole("link", { name: "See what Ananya sees" }));
-    expect(mockPush).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}/preview`);
-  });
-
   it("holds the paper while the proposals load", async () => {
     await renderProposals(pending);
     expect(screen.getByTestId("proposals-loading")).toBeOnTheScreen();

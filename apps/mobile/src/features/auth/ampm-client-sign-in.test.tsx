@@ -106,7 +106,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
       "/auth/client/sign-in": () => ok(GRANT),
     });
     await renderScreen(api);
-    const remember = screen.getByRole("switch", { name: /Remember this device/ });
+    const remember = screen.getByRole("checkbox", { name: /Remember this device/ });
     expect(remember.props.accessibilityState).toMatchObject({ checked: false });
     await fireEvent.press(remember);
     await sendCode();
@@ -171,7 +171,9 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(api);
     await sendCode();
     await fireEvent.changeText(await screen.findByLabelText("Verification code"), "135790");
-    await waitFor(() => expect(screen.getByRole("button", { name: "Verify" })).toBeBusy());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Verify and sign in" })).toBeBusy(),
+    );
     expect(screen.getByRole("button", { name: "Change what you sign in with" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send a new code" })).toBeDisabled();
   });
@@ -256,12 +258,10 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(authFetch({}));
     await fireEvent.changeText(screen.getByPlaceholderText(HINT), MOBILE);
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
-    expect(
-      screen.getByText("For the AMPM team. Clients sign in with their mobile or email."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("For people who work at AMPM.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Work email")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Client sign-in" }));
+    await fireEvent.press(screen.getByRole("button", { name: "I’m a client" }));
     expect(screen.getByPlaceholderText(HINT).props.value).toBe(MOBILE);
   });
 });
@@ -277,14 +277,14 @@ describe("AMPM's own client sign-in: the wait before another code", () => {
 
     const waiting = await screen.findByRole("button", { name: "Send a new code in 30 seconds" });
     expect(waiting).toBeDisabled();
-    expect(screen.getByText("Resend 0:30")).toBeOnTheScreen();
+    expect(screen.getByText("Resend in 0:30")).toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTime(30_000));
     const ready = screen.getByRole("button", { name: "Send a new code" });
     expect(ready).toBeEnabled();
     await fireEvent.press(ready);
 
-    expect(await screen.findByText("Resend 0:30")).toBeOnTheScreen();
+    expect(await screen.findByText("Resend in 0:30")).toBeOnTheScreen();
     expect(api.calls.map((call) => call.path)).toEqual(["/auth/client/code", "/auth/client/code"]);
   });
 });

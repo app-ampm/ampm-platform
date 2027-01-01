@@ -70,7 +70,7 @@ export const stories = defineStories({
       name: "In a search: a card's row and a bar's field",
       description: "The label stands over the value; the options open the same way.",
       render: () => (
-        <Card tone="paper" className="gap-3">
+        <Card className="gap-3">
           <Select
             look="row"
             label="Place"

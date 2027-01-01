@@ -1,91 +1,51 @@
-import Link from "next/link";
-
 import { cn, textStyles } from "@ampm/ui/styles";
 
 import {
-  Artwork,
+  ABOUT_HREF,
   ButtonLink,
-  DEMO_HREF,
+  HOTEL_CONSULTANCY_HREF,
+  PhotoOpening,
   SectionHeading,
-  siteColumnStyles,
-  siteGutterStyles,
-  textLinkStyles,
 } from "@/components/site";
 
+import { HOME_COPY } from "./home-content";
 import { HERO_HEADING_ID } from "./home-ids";
 
-const PALACE = "A lake palace at night, lamps lit in its windows";
+/** The tree and the palace across the water, clear of the words at the left (Main). */
+const FRAME = { left: 72, top: 50 } as const;
 
-/** The stars behind the top bar and the heading. */
-function Sky() {
-  return (
-    <Artwork
-      name="sky-wide"
-      lazy={false}
-      // Absolute: the sky lies behind the whole opening, from the top of the page.
-      className="absolute inset-x-0 top-0 hidden h-auto w-full md:block"
-    />
-  );
-}
-
-/**
- * The palace on its lake, edge to edge, with the moon over it. From a desk it stands behind the lower
- * half of the words, so the drawing's empty sky is where they are read.
- */
-function Palace() {
-  return (
-    <div className="relative mt-3 md:-mt-14 lg:-mt-64 xl:-mt-80">
-      {/* Absolute: the moon hangs in the drawing's sky, half off the edge on a phone. */}
-      <span
-        aria-hidden
-        className="absolute -right-11 -top-16 size-36 rounded-full bg-primary md:-top-40 md:right-10 lg:-top-20 lg:size-40 xl:-top-36 xl:right-20 xl:size-52"
-      />
-      <Artwork
-        name="home-front"
-        label={PALACE}
-        lazy={false}
-        className="relative h-80 w-full object-bottom md:hidden"
-      />
-      <Artwork
-        name="wide-front"
-        label={PALACE}
-        lazy={false}
-        className="relative hidden h-auto w-full md:block"
-      />
-    </div>
-  );
-}
-
-/**
- * The opening of the home page: the heading across the night sky, what AMPM does in one line, the demo
- * request and the destinations, over the palace on its lake.
- */
+/** The opening of the home page: who AMPM is, at the foot of the lake at dusk, and the two ways to read on. */
 export function Hero() {
   return (
-    <section
-      aria-labelledby={HERO_HEADING_ID}
-      // Pulled up under the top bar, so the stars run behind it.
-      className="relative -mt-20 overflow-hidden pt-20 lg:-mt-24 lg:pt-24"
-    >
-      <Sky />
-      <div className={cn("relative z-raised pt-4 md:pt-10 xl:pt-13", siteGutterStyles)}>
-        <div className={cn(siteColumnStyles, "items-start gap-4 md:gap-6.5")}>
-          <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-5xl text-5.5xl">
-            Weddings, planned end to end
-          </SectionHeading>
-          <p className={cn(textStyles({ weight: "semibold" }), "max-w-xs text-lg md:text-xl")}>
-            Find the right hotel with rates we’ve checked ourselves, then let one team run every
-            function.
+    <PhotoOpening
+      photo="hero"
+      frame={FRAME}
+      headingId={HERO_HEADING_ID}
+      layout="stacked"
+      isTall
+      heading={
+        <div className="flex flex-col gap-4 md:gap-6">
+          {/* Ivory, not the board's gold: small words on a photograph need the contrast. */}
+          <p className={textStyles({ variant: "caption", weight: "semibold" })}>
+            {HOME_COPY.company}
           </p>
-          <ButtonLink href={DEMO_HREF} size="xl">
-            Request a demo
-          </ButtonLink>
-          <Link href="/destinations" className={cn(textLinkStyles("primary"), "hidden md:flex")}>
-            Explore destinations
-          </Link>
+          <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-4xl">
+            {HOME_COPY.title}
+          </SectionHeading>
         </div>
+      }
+    >
+      <p className={cn(textStyles({ tone: "body" }), "max-w-lg text-lg lg:text-lg")}>
+        {HOME_COPY.lead}
+      </p>
+      <div className="flex w-full flex-col items-start gap-3.5 md:flex-row md:flex-wrap">
+        <ButtonLink href={ABOUT_HREF} size="lg">
+          {HOME_COPY.discover}
+        </ButtonLink>
+        <ButtonLink href={HOTEL_CONSULTANCY_HREF} variant="secondary" size="lg">
+          {HOME_COPY.exploreConsultancy}
+        </ButtonLink>
       </div>
-      <Palace />
-    </section>
+    </PhotoOpening>
   );
 }

@@ -46,25 +46,26 @@ describe("NotificationTemplatesScreen", () => {
   it("shows skeletons while the templates load", async () => {
     await renderScreen(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("notification-templates-loading")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Messages we send" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Message texts" })).toBeOnTheScreen();
   });
 
-  it("lists each message with how it goes out and when, and counts them by group", async () => {
+  it("lists each message under its group, with how it goes out and when", async () => {
     await renderScreen(templatesFetch());
-    const list = within(await screen.findByTestId("notification-templates-table"));
+    const list = within(await screen.findByTestId("message-groups"));
     expect(list.getByText("Invite to the team")).toBeOnTheScreen();
     expect(list.getByText("Email. When you invite a colleague")).toBeOnTheScreen();
     // A message the list of names does not know still reads, from its own key.
     expect(list.getByText("Booking reminder")).toBeOnTheScreen();
     expect(list.getByText("Text message and phone alert")).toBeOnTheScreen();
-    expect(within(screen.getByTestId("template-area-all")).getByText("2")).toBeOnTheScreen();
+    expect(list.getByRole("header", { name: "Signing in" })).toBeOnTheScreen();
     // No plan message in these, so there is no group for them.
-    expect(screen.queryByTestId("template-area-plans")).toBeNull();
+    expect(list.queryByRole("header", { name: "Plans" })).toBeNull();
   });
 
   it("narrows the list to one group", async () => {
     await renderScreen(templatesFetch());
-    await fireEvent.press(await screen.findByTestId("template-area-accounts"));
+    await fireEvent.press(await screen.findByTestId("template-areas"));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Signing in/ }));
     expect(screen.getByTestId("template-row-staff.invite")).toBeOnTheScreen();
     expect(screen.queryByTestId("template-row-booking.reminder")).toBeNull();
   });
@@ -72,17 +73,17 @@ describe("NotificationTemplatesScreen", () => {
   it("shows the first message beside the list, and the one pressed after that", async () => {
     await renderScreen(templatesFetch());
     const open = () => within(screen.getByTestId("notification-template-detail"));
-    await screen.findByTestId("notification-templates-table");
-    expect(open().getByRole("header", { name: "Booking reminder" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("template-row-staff.invite"));
+    await screen.findByTestId("message-groups");
     expect(open().getByRole("header", { name: "Invite to the team" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("template-row-booking.reminder"));
+    expect(open().getByRole("header", { name: "Booking reminder" })).toBeOnTheScreen();
   });
 
   it("switches between the ways one message goes out", async () => {
     await renderScreen(templatesFetch());
     await fireEvent.press(await screen.findByTestId("template-row-booking.reminder"));
     expect(screen.getByText("Your site visit is on [date].")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("tab", { name: "Phone alert" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Phone alert" }));
     expect(screen.getByText("Tomorrow at [time].")).toBeOnTheScreen();
   });
 
@@ -91,8 +92,7 @@ describe("NotificationTemplatesScreen", () => {
     await fireEvent.press(await screen.findByTestId("template-row-staff.invite"));
     expect(await screen.findByText("Your AMPM invitation")).toBeOnTheScreen();
     expect(screen.getByText("Hi [name], activate at [activation link].")).toBeOnTheScreen();
-    expect(screen.getByText("AMPM fills in")).toBeOnTheScreen();
-    expect(screen.getByText("activation link")).toBeOnTheScreen();
+    expect(screen.getByText(/^AMPM fills in: .*activation link\.$/)).toBeOnTheScreen();
     // The email's page stays folded away until somebody asks for it.
     expect(screen.queryByText(/<p>/)).toBeNull();
     await fireEvent.press(screen.getByTestId("template-html"));
@@ -158,7 +158,7 @@ describe("NotificationTemplatesScreen", () => {
   it("opens a message on a sheet where there is no room beside the list", async () => {
     mockWindow.width = 390;
     await renderScreen(templatesFetch());
-    await screen.findByTestId("notification-templates-table");
+    await screen.findByTestId("message-groups");
     expect(screen.queryByTestId("notification-template-detail-content")).toBeNull();
     await fireEvent.press(screen.getByTestId("template-row-staff.invite"));
     const sheet = within(await screen.findByTestId("notification-template-detail-content"));

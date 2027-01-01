@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { StatusChip, Text } from "@ampm/ui";
+import { Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { Panel } from "@/components/panel";
 
 import type { Known } from "./knowledge";
@@ -20,12 +21,10 @@ export function SystemPanel({ system, known, now, children }: SystemPanelProps) 
   return (
     <Panel
       title={name}
-      trailing={<StatusChip {...standingOf(system, known, now)} />}
+      trailing={<StatusMark {...standingOf(system, known, now)} />}
       testID={`developer-${system}`}
     >
-      <Text tone="muted" className="max-w-3xl">
-        {about}
-      </Text>
+      <Text className="max-w-3xl text-md">{about}</Text>
       {children}
     </Panel>
   );

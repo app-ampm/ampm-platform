@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { useGiveRoomingList } from "@ampm/api-client";
 import type { HotelRoomingList, TakenRoomingList } from "@ampm/core";
-import { Button, Input, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Input, Row, Stack, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { CAN_SAVE_FILES } from "@/features/admin/download-file";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -79,13 +80,15 @@ function ListFacts({ list, isNamed }: Pick<HotelListPartProps, "list" | "isNamed
         </Text>
       ) : null}
       <Row gap={2.5} wrap>
-        <Text weight="bold">{sizeWords(list.now)}</Text>
-        <StatusChip {...{ tone, label }} className="self-center" />
+        <Text weight="semibold" tone="primary">
+          {sizeWords(list.now)}
+        </Text>
+        <StatusMark {...{ tone, label }} />
       </Row>
       {given ? <Text tone="muted">{`Given: ${given}`}</Text> : null}
       {detail ? <Text>{detail}</Text> : null}
       {listNotes(list).map((note) => (
-        <Text key={note} tone="muted">
+        <Text key={note} className="text-md">
           {note}
         </Text>
       ))}
@@ -107,7 +110,6 @@ function TakeButton({ projectId, list, isQuiet }: TakeProps) {
     <Button
       fullWidth
       variant={isQuiet ? "secondary" : "primary"}
-      icon="download"
       loading={isTaking}
       onPress={() => take(list.hotel.id)}
       testID="list-take"

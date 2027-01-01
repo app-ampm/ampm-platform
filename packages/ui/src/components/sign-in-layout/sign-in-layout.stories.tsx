@@ -10,7 +10,6 @@ import { Stack } from "../layout";
 import { OtpInput } from "../otp-input";
 import { Stepper } from "../stepper";
 import { SignInLayout } from "./sign-in-layout";
-import { useSignInLayoutMode } from "./use-sign-in-layout-mode";
 
 const noop = () => undefined;
 
@@ -20,7 +19,7 @@ const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 function Frame({ children }: { readonly children: ReactNode }) {
   return (
     <SafeAreaInsetsContext.Provider value={NO_INSETS}>
-      <View className="h-96 overflow-hidden rounded-2xl">{children}</View>
+      <View className="h-96 overflow-hidden rounded-lg">{children}</View>
     </SafeAreaInsetsContext.Provider>
   );
 }
@@ -44,15 +43,9 @@ function MobileForm() {
 }
 
 function CodeForm() {
-  const mode = useSignInLayoutMode();
   return (
     <Stack gap={5}>
-      <OtpInput
-        hideLabel
-        look={mode === "phone" ? "boxes" : "field"}
-        value="482"
-        onChangeText={noop}
-      />
+      <OtpInput hideLabel value="482" onChangeText={noop} />
       <Button fullWidth size="lg" disabled>
         Continue
       </Button>
@@ -64,7 +57,7 @@ export const stories = defineStories({
   title: "SignInLayout",
   stories: [
     {
-      name: "A client: the lake beside the form, the peacock over a paper sheet on a phone",
+      name: "A client: the lake beside the form, the picture over the form on a phone",
       render: () => (
         <Frame>
           <SignInLayout
@@ -90,7 +83,7 @@ export const stories = defineStories({
             audience="team"
             title="Add AMPM to your phone"
             subtitle="Scan this with an authenticator app, then type the six numbers it shows."
-            steps={
+            above={
               <Stepper
                 orientation="inline"
                 current={1}

@@ -1,35 +1,39 @@
-import { View } from "react-native";
-
 import type { ClientVendorOption } from "@ampm/core";
-import { Card, Stack, Text } from "@ampm/ui";
+import { CheckList, Section, Text } from "@ampm/ui";
 
 import { placeLine } from "./family-vendors.format";
-import { VendorPhoto } from "./vendor-photo";
+import { priceOn, type Offer } from "./family-works";
 
 /**
- * Who a vendor is and what they would do for this wedding, as AMPM tells the family (CP-27).
+ * What a vendor would do for this wedding, and what the price that stands holds (AVendorOffer).
+ *
+ *   <WhatYouGet offer={offer} />
+ */
+export function WhatYouGet({ offer }: { readonly offer: Offer }) {
+  const { description, inclusions = [] } = priceOn(offer) ?? {};
+  return (
+    <Section title="What you get" testID="vendor-gets">
+      <Text>{offer.option.scopeText}</Text>
+      {description ? <Text>{description}</Text> : null}
+      {inclusions.length > 0 ? (
+        <CheckList items={inclusions} size="lg" testID="vendor-price-inclusions" />
+      ) : null}
+    </Section>
+  );
+}
+
+/**
+ * Who a vendor is, as AMPM tells the family (CP-27); nothing while there are no words for them.
  *
  *   <VendorAbout option={offer.option} />
  */
-export function VendorAbout({ option }: { readonly option: ClientVendorOption }) {
-  const { vendor, scopeText, standing } = option;
-  const place = placeLine(option.vendor);
+export function VendorAbout({ option: { vendor } }: { readonly option: ClientVendorOption }) {
+  const place = placeLine(vendor);
+  if (!vendor.description && !place) return null;
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="overflow-hidden rounded-xl md:rounded-3xl"
-      testID="vendor-about"
-    >
-      <VendorPhoto option={option} showsPick={standing === "open"} className="h-52 md:h-80" />
-      <View className="gap-4 p-4.5 md:p-7">
-        {vendor.description ? <Text>{vendor.description}</Text> : null}
-        <Stack gap={1}>
-          <Text variant="label">For your wedding</Text>
-          <Text>{scopeText}</Text>
-        </Stack>
-        {place ? <Text tone="muted">{place}</Text> : null}
-      </View>
-    </Card>
+    <Section title="About them" testID="vendor-about">
+      {vendor.description ? <Text>{vendor.description}</Text> : null}
+      {place ? <Text className="text-md">{place}</Text> : null}
+    </Section>
   );
 }

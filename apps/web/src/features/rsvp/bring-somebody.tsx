@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ChoiceSegments, TextField } from "@ampm/web-forms";
-import { textStyles } from "@ampm/ui/styles";
+import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
 import {
   guestAgeBand,
   RSVP_ADDED_NAME_MAX,
@@ -10,6 +10,7 @@ import {
 
 import { FormButton } from "@/components/form/form-button";
 
+import { PlusButton } from "./plus-button";
 import { useRsvpCopy } from "./rsvp-copy";
 import { withBrought, withoutBrought, type Brought } from "./rsvp-draft";
 import { useRsvpSite } from "./rsvp-provider";
@@ -76,7 +77,7 @@ function BringForm(props: BringFormProps) {
   const { somebody, set, error, form } = useBringForm(props);
   const ages = guestAgeBand.options.map((value) => ({ value, label: coming.ages[value] }));
   return (
-    <form {...form} noValidate className="flex flex-col gap-4 rounded-lg bg-surface-elevated p-4">
+    <form {...form} noValidate className="flex flex-col gap-5 pt-2">
       <TextField
         id="rsvp-bring-name"
         label={copy.name}
@@ -95,20 +96,22 @@ function BringForm(props: BringFormProps) {
         value={somebody.ageBand}
         onChange={({ target }) => set({ ageBand: target.value as GuestAgeBand })}
       />
-      <div className="flex gap-3">
-        <FormButton type="submit" variant="secondary">
-          {copy.add}
-        </FormButton>
-        <FormButton variant="ghost" onClick={props.onClose}>
+      <div className="flex gap-2.5">
+        <FormButton variant="secondary" onClick={props.onClose}>
           {copy.cancel}
         </FormButton>
+        <span className="flex flex-1 flex-col lg:w-48 lg:flex-none">
+          <FormButton type="submit" variant="secondary" isWide>
+            {copy.add}
+          </FormButton>
+        </span>
       </div>
     </form>
   );
 }
 
 /**
- * Whom the household may still bring (GR-02, AC-10.4), under who is coming. A household that may bring nobody sees
+ * Whom the household may still bring (GR-02, AC-10.4, ARsvpAdd), under who is coming. A household that may bring nobody sees
  * nothing of it; the server holds the number, whatever this page shows.
  *
  *   <BringSomebody {...bringing} />
@@ -122,18 +125,26 @@ export function BringSomebody({ mayAdd, left, line, bring }: BringingProps) {
     line.current?.focus();
   };
   return (
-    <div className="flex flex-col items-start gap-3 lg:max-w-lg">
-      <p ref={line} tabIndex={-1} className={`${textStyles({ tone: "body" })} outline-none`}>
+    <div
+      className={
+        isOpen
+          ? cn(cardStyles({ padding: "none" }), "gap-2 px-5 py-5 md:p-8")
+          : "flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-subtle pt-3 lg:-mt-6 lg:border-t-0"
+      }
+    >
+      {isOpen ? <h2 className={textStyles({ variant: "heading" })}>{copy.open}</h2> : null}
+      {/* One line in both, so the focus it takes after a change stays on it. */}
+      <p
+        ref={line}
+        tabIndex={-1}
+        className={cn(textStyles({ tone: "body" }), "text-md outline-none")}
+      >
         {left > 0 ? copy.left(left) : copy.full}
       </p>
       {left <= 0 ? null : isOpen ? (
-        <div className="w-full">
-          <BringForm bring={bring} onClose={close} />
-        </div>
+        <BringForm bring={bring} onClose={close} />
       ) : (
-        <FormButton variant="secondary" onClick={() => setOpen(true)}>
-          {copy.open}
-        </FormButton>
+        <PlusButton onClick={() => setOpen(true)}>{copy.open}</PlusButton>
       )}
     </div>
   );

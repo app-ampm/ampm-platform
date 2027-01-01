@@ -102,10 +102,10 @@ export const costWords = (cost: ClientRequestCost | null): string | null =>
 export const isPromised = ({ status, cost }: StaffClientRequestDetail): boolean =>
   cost !== null && status === "accepted";
 
-/** Under the cost: how far it goes, and what comes next. */
+/** Under the cost: how far it goes, and what comes next; nothing before anybody has said it. */
 export function costDetail(request: StaffClientRequestDetail): string | undefined {
   const { cost, status } = request;
-  if (!cost) return "Say it before you say yes, if it changes the budget";
+  if (!cost) return undefined;
   if (isPromised(request)) {
     return `Plan it into ${cost.line.title} on the budget, and ask the family there.`;
   }

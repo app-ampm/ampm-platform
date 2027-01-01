@@ -1,7 +1,7 @@
 import {
   formatAmount,
   formatDayRange,
-  formatShortDay,
+  formatNearDay,
   clientAmount,
   fullestNight,
   internalAmount,
@@ -43,7 +43,7 @@ const peopleWords = (people: number): string => (people === 1 ? "1 person" : `${
 export const statusLook = (block: RoomBlock): Look =>
   roomsKept(block) === 0 ? { label: "Given back", tone: "neutral" } : STATUS_LOOK[block.status];
 
-/** Which nights: "11–14 Feb 2027, 3 nights", from the day they arrive to the one they leave. */
+/** Which nights: "11 to 14 Feb 2027, 3 nights", from the day they arrive to the one they leave. */
 export const stayLine = (stay: Stay): string =>
   `${formatDayRange(stay.checkIn, stay.checkOut)}, ${nightsWords(nightsOf(stay))}`;
 
@@ -68,16 +68,26 @@ export function sleepsLine(block: RoomBlock): string | null {
   return `Sleeps ${sleeps} each, ${peopleWords(sleeps * kept)}`;
 }
 
-export function releaseLook({ by, standing }: RoomRelease, now: Date): Look {
-  const day = formatShortDay(by, now);
-  if (standing === "past") return { label: `Give-back day passed, ${day}`, tone: "danger" };
-  return { label: `Give back by ${day}`, tone: standing === "soon" ? "warning" : "neutral" };
+/**
+ * The day by which the rest goes back, and what there is to say of it as it nears.
+ *
+ * @example
+ * releaseFact({ by: "2027-01-12", standing: "soon" }, now); // { day: "12 January", look: { label: "Soon", … } }
+ */
+export function releaseFact(
+  { by, standing }: RoomRelease,
+  now: Date,
+): { readonly day: string; readonly look: Look | null } {
+  const day = formatNearDay(by, now, { day: "written" });
+  if (standing === "past") return { day, look: { label: "That day has passed", tone: "danger" } };
+  return { day, look: standing === "soon" ? { label: "Soon", tone: "warning" } : null };
 }
 
-export const familyRateLine = (rate: Money): string =>
-  `The family pays ${formatAmount(clientAmount(rate.minor, rate.currency))} a room a night`;
-export const ourRateLine = (rate: Money): string =>
-  `AMPM pays ${formatAmount(internalAmount(rate.minor, rate.currency))} a room a night`;
+/** What one costs a night: the family, or AMPM itself where the reader may see it. */
+export const familyRateWords = (rate: Money): string =>
+  `${formatAmount(clientAmount(rate.minor, rate.currency))} a room a night`;
+export const ourRateWords = (rate: Money): string =>
+  `${formatAmount(internalAmount(rate.minor, rate.currency))} a room a night`;
 
 /**
  * What a wedding has on its fullest night, over the page: rooms on other nights are not more rooms.

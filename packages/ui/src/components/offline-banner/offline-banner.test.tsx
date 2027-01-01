@@ -51,10 +51,10 @@ describe("OfflineBanner", () => {
     expect(screen.getByText("Nothing is lost.")).toBeOnTheScreen();
   });
 
-  it("is a paper pill with a bold title and a quieter second line", async () => {
+  it("is a line round a bold title and a quieter second line", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={3} testID="banner" />);
     const pill = classes(screen.getByTestId("banner").props.className);
-    expect(pill).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    expect(pill).toEqual(expect.arrayContaining(["on-night", "border-strong", "bg-surface"]));
     const title = classes(screen.getByText("3 updates saved on this phone").props.className);
     expect(title).toEqual(expect.arrayContaining(["font-sans-bold", "text-primary"]));
     const body = classes(screen.getByText(uiCopy.offlineBanner.description).props.className);

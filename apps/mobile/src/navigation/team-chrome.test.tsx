@@ -145,7 +145,7 @@ describe("the team's new menu in the frame", () => {
     expect(places.getByRole("link", { name: "Inbox, 5 waiting" })).toBeOnTheScreen();
     const pages = within(screen.getByTestId("team-pages"));
     expect(pages.getByRole("link", { name: "Everything, 5 waiting" })).toBeSelected();
-    expect(pages.queryByRole("link", { name: /requests/ })).toBeNull();
+    expect(pages.queryByRole("link", { name: /Families/ })).toBeNull();
   });
 
   it("says what waits, on the place and on the page it is about", async () => {
@@ -155,7 +155,7 @@ describe("the team's new menu in the frame", () => {
     const pages = within(screen.getByTestId("team-pages"));
     expect(pages.getByRole("link", { name: "Chats, 3 waiting" })).toBeOnTheScreen();
     expect(pages.getByRole("link", { name: "Families’ requests, 1 waiting" })).toBeSelected();
-    expect(pages.getByRole("link", { name: "Enquiries" })).toBeOnTheScreen();
+    expect(pages.getByRole("link", { name: "Hotel requests" })).toBeOnTheScreen();
   });
 
   it("draws no places on a phone, and the pages in a row over the page", async () => {

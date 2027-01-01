@@ -23,9 +23,10 @@ export function ReadinessLines({ lines, testID }: ReadinessLinesProps) {
           <Icon
             name={line.isDone ? "check-circle" : "alert-circle"}
             size="sm"
+            tone="accent"
             label={line.isDone ? "Done" : "To do"}
           />
-          <Text variant="bodySmall" tone={line.isDone ? "muted" : "body"}>
+          <Text tone={line.isDone ? "muted" : "primary"} className="min-w-0 flex-1 text-md">
             {line.label}
           </Text>
         </Row>

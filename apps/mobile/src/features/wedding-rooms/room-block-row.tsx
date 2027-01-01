@@ -1,15 +1,16 @@
 import { View } from "react-native";
 
 import { roomsKept, type Money, type RoomBlock } from "@ampm/core";
-import { Button, cn, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Columns, InternalPanel, Row, Stack, Text, useLayoutAt } from "@ampm/ui";
 
-import { InternalHint } from "@/features/hotels-admin/internal-hint";
+import { FactRows, type FactRow } from "@/components/fact-rows";
+import { StatusMark } from "@/components/status-mark";
 
 import {
-  familyRateLine,
+  familyRateWords,
   keptLine,
-  ourRateLine,
-  releaseLook,
+  ourRateWords,
+  releaseFact,
   sleepsLine,
   statusLook,
   stayLine,
@@ -20,37 +21,37 @@ export interface RoomBlockRowProps {
   /** What AMPM pays for one; left out for whoever may not read it. */
   readonly ourRate?: Money | null | undefined;
   readonly now: Date;
-  readonly isFirst: boolean;
   /** Each is left out where the reader may not do it. */
   readonly onChange?: (() => void) | undefined;
   readonly onGiveBack?: (() => void) | undefined;
   readonly onSetOurRate?: (() => void) | undefined;
 }
 
-/** What is known of them, a line each: how many, for which nights, for whom and at what price. */
-function Facts({ block }: Pick<RoomBlockRowProps, "block">) {
-  const sleeps = sleepsLine(block);
-  return (
-    <View>
-      <Text weight="bold">{keptLine(block)}</Text>
-      <Text>{stayLine(block)}</Text>
-      {sleeps ? <Text tone="muted">{sleeps}</Text> : null}
-      {block.familyRate ? <Text tone="muted">{familyRateLine(block.familyRate)}</Text> : null}
-    </View>
-  );
+/** Where the word about a day stands: at the row's end, or on a phone, where that leaves no room, under it. */
+type MarkPlace = "trailing" | "below";
+
+/** By when the rest goes back, with a word once that is near or gone by. */
+function releaseRows({ release }: RoomBlock, now: Date, place: MarkPlace): readonly FactRow[] {
+  if (!release) return [];
+  const { day, look } = releaseFact(release, now);
+  const mark = look ? { [place]: <StatusMark {...look} /> } : {};
+  return [{ key: "release", label: "Give back by", value: day, ...mark }];
 }
 
-/** What the team alone reads: AMPM's own rate, for those who may, and its notes. */
-function TeamFacts({ block, ourRate }: Pick<RoomBlockRowProps, "block" | "ourRate">) {
-  if (!ourRate && !block.notes) return null;
-  return (
-    <Stack gap={1} testID={`rooms-${block.id}-team`}>
-      <InternalHint text="Only the team sees this" />
-      {ourRate ? <Text>{ourRateLine(ourRate)}</Text> : null}
-      {block.notes ? <Text>{block.notes}</Text> : null}
-    </Stack>
-  );
-}
+/** What is known of them: how many and for whom, for which nights, by when the rest goes back and at what price. */
+const factsOf = (block: RoomBlock, now: Date, place: MarkPlace): readonly FactRow[] => [
+  {
+    key: "rooms",
+    label: "Held",
+    value: keptLine(block),
+    detail: sleepsLine(block) ?? undefined,
+  },
+  { key: "nights", label: "Nights", value: stayLine(block) },
+  ...releaseRows(block, now, place),
+  ...(block.familyRate
+    ? [{ key: "family", label: "The family pays", value: familyRateWords(block.familyRate) }]
+    : []),
+];
 
 interface RowButtonProps {
   readonly label: string;
@@ -68,6 +69,7 @@ function RowButton({ label, spoken, onPress, isQuiet = false, testID }: RowButto
     <Button
       variant={isQuiet ? "link" : "secondary"}
       size="sm"
+      className="self-start"
       onPress={onPress}
       accessibilityLabel={spoken}
       testID={testID}
@@ -77,10 +79,33 @@ function RowButton({ label, spoken, onPress, isQuiet = false, testID }: RowButto
   );
 }
 
-function Actions({ block, ourRate, onChange, onGiveBack, onSetOurRate }: RoomBlockRowProps) {
-  const { name } = block.category;
-  if (!onChange && !onSetOurRate) return null;
+/** What the team alone reads: AMPM's own rate, for those who may, and its notes. */
+function TeamFacts({ block, ourRate, onSetOurRate }: RoomBlockRowProps) {
+  if (!ourRate && !block.notes && !onSetOurRate) return null;
   const rateWords = ourRate ? "Change AMPM’s rate" : "Add AMPM’s rate";
+  return (
+    <InternalPanel className="md:px-7 md:py-5" testID={`rooms-${block.id}-team`}>
+      {ourRate ? (
+        <FactRows
+          isNarrow
+          items={[{ key: "our-rate", label: "We pay", value: ourRateWords(ourRate) }]}
+        />
+      ) : null}
+      {block.notes ? <Text className="text-md">{block.notes}</Text> : null}
+      <RowButton
+        label={rateWords}
+        spoken={`${rateWords} for ${block.category.name}`}
+        onPress={onSetOurRate}
+        isQuiet
+        testID={`rooms-${block.id}-our-rate`}
+      />
+    </InternalPanel>
+  );
+}
+
+function Actions({ block, onChange, onGiveBack }: RoomBlockRowProps) {
+  const { name } = block.category;
+  if (!onChange) return null;
   return (
     <Row gap={2} wrap>
       <RowButton
@@ -95,47 +120,35 @@ function Actions({ block, ourRate, onChange, onGiveBack, onSetOurRate }: RoomBlo
         onPress={roomsKept(block) > 0 ? onGiveBack : undefined}
         testID={`rooms-${block.id}-give-back`}
       />
-      <RowButton
-        label={rateWords}
-        spoken={`${rateWords} for ${name}`}
-        onPress={onSetOurRate}
-        isQuiet
-        testID={`rooms-${block.id}-our-rate`}
-      />
     </Row>
   );
 }
 
 /**
  * Rooms of one kind held at a hotel (TW-55): how far the hotel has gone, how many are left and for which nights, when
- * the rest go back, and what can be done about them.
+ * the rest go back, and what can be done about them; beside it, locked, what only the team reads.
  *
- *   <RoomBlockRow block={block} now={now} isFirst onChange={() => setChanging(block)} />
+ *   <RoomBlockRow block={block} now={now} onChange={() => setChanging(block)} />
  */
 export function RoomBlockRow(props: RoomBlockRowProps) {
-  const { block, ourRate, now, isFirst } = props;
-  const status = statusLook(block);
-  const release = block.release && releaseLook(block.release, now);
+  const { block, now } = props;
+  const { id, category } = block;
+  const markPlace = useLayoutAt("md") ? "trailing" : "below";
   return (
-    <Stack
-      gap={3}
-      className={cn("py-3.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
-      testID={`rooms-${block.id}`}
-    >
-      <Stack gap={1.5}>
-        <Text weight="extrabold" className="text-lg">
-          {block.category.name}
-        </Text>
-        <Row gap={2} wrap>
-          <StatusChip label={status.label} tone={status.tone} />
-          {release ? (
-            <StatusChip label={release.label} tone={release.tone} icon="calendar" wraps />
-          ) : null}
-        </Row>
-      </Stack>
-      <Facts block={block} />
-      <TeamFacts block={block} ourRate={ourRate} />
-      <Actions {...props} />
-    </Stack>
+    <View testID={`rooms-${id}`}>
+      <Columns ratios={[1.8, 1]} gap={12} stackedGap={4.5} align="start">
+        <Stack gap={3.5}>
+          <Row gap={4} align="center" justify="between" wrap>
+            <Text variant="heading" aria-level={3} className="min-w-36 flex-1 text-xl md:text-2xl">
+              {category.name}
+            </Text>
+            <StatusMark {...statusLook(block)} />
+          </Row>
+          <FactRows items={factsOf(block, now, markPlace)} />
+          <Actions {...props} />
+        </Stack>
+        <TeamFacts {...props} />
+      </Columns>
+    </View>
   );
 }

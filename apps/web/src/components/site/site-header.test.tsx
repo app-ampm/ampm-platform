@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./site-header";
 
 /**
- * The top bar (Web-Home, WebM-Home) rendered to static markup, as the server sends it: every link's destination
- * and the phone menu's closed state. Opening the menu is browser behaviour (Playwright, later).
+ * The top bar (Main, AwMain) rendered to static markup, as the server sends it: every link's destination and the phone
+ * menu's closed state. Opening the menu is browser behaviour (e2e/site-pages.spec.ts).
  */
 function hrefsIn(html: string): string[] {
   return [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? "");
@@ -13,32 +13,37 @@ function hrefsIn(html: string): string[] {
 
 describe("site header", () => {
   const html = renderToStaticMarkup(<SiteHeader />);
+  const nav = /<nav aria-label="Main".*?<\/nav>/.exec(html)?.[0] ?? "";
 
-  it("links the five pages in the boards' order", () => {
-    const pages = hrefsIn(html).filter((href) =>
-      ["/how-it-works", "/destinations", "/services", "/about", "/contact"].includes(href),
-    );
-    expect(pages).toEqual(["/how-it-works", "/destinations", "/services", "/about", "/contact"]);
+  it("links the pages in the board's order, without those that have nothing real to show yet", () => {
+    const pages = hrefsIn(nav).filter((href) => href !== "/");
+    expect(pages.slice(0, 5)).toEqual([
+      "/about",
+      "/hotel-consultancy",
+      "/expertise",
+      "/destinations",
+      "/ampmverse",
+    ]);
+    expect(html).not.toMatch(/\/our-work|\/insights/);
   });
 
-  it("opens client sign-in on the portal's sign-in (NEXT_PUBLIC_PORTAL_URL, local by default)", () => {
+  it("opens client login on the portal's sign-in (NEXT_PUBLIC_PORTAL_URL, local by default)", () => {
     expect(html).toContain('href="http://localhost:8082/sign-in"');
-    expect(html).toContain(">Client sign-in<");
+    expect(html).toContain(">Client login<");
   });
 
-  it("sends both demo actions to the contact page's demo request", () => {
-    const demo = hrefsIn(html).filter((href) => href === "/contact?type=demo");
-    // The desktop "Request a demo" and the phone bar's "Demo" pill.
-    expect(demo).toHaveLength(2);
-    expect(html).toContain('aria-label="Request a demo"');
+  it("has the free demo at every width, and one way to start a conversation", () => {
+    expect(html).toContain('href="/contact?type=demo"');
+    expect(html).toContain(">Free demo<");
+    expect(html).toMatch(/href="\/contact"[^>]*><span[^>]*>Start a conversation<\/span>/);
   });
 
   it("links the wordmark home", () => {
-    expect(html).toMatch(/<a(?=[^>]*aria-label="AMPM home")(?=[^>]*href="\/")[^>]*>AMPM<\/a>/);
+    expect(html).toMatch(/<a(?=[^>]*aria-label="AMPM Management, home")(?=[^>]*href="\/")/);
   });
 
   it("names the navigation and renders the phone menu closed", () => {
-    expect(html).toContain('<nav aria-label="Main"');
+    expect(nav).not.toBe("");
     expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="site-menu"/);
     // The panel is portalled in the browser only, never in the server markup.
     expect(html).not.toContain('role="dialog"');

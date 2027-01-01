@@ -13,13 +13,13 @@ import {
 
 export interface TextProps extends NativeTextProps {
   /**
-   * Family and size: hero, display, title, heading and stat in Rozha One; body, label, eyebrow and data
-   * in Manrope; wordmark and quote in Gilda Display; greeting for Devanagari greetings only.
+   * Family and size: hero, display, title, heading, stat, wordmark and quote in Cormorant Garamond;
+   * body, label, eyebrow and data in Manrope; greeting for Devanagari greetings only.
    */
   readonly variant?: TextVariant | undefined;
   /** Defaults to `primary` for headings and values, `body` for reading, `muted` for captions and eyebrows. */
   readonly tone?: TextTone | undefined;
-  /** Applies to the Manrope variants; Rozha One and Gilda Display have one weight. */
+  /** Applies to the Manrope variants; the display sizes have the weight they are drawn in. */
   readonly weight?: TextWeight | undefined;
   readonly align?: TextAlign | undefined;
   readonly className?: string;
@@ -49,9 +49,14 @@ const CAPPED_VARIANTS: ReadonlySet<TextVariant> = new Set(["hero", "display", "t
 const TABULAR_VARIANTS: ReadonlySet<TextVariant> = new Set(["data", "mono"]);
 const TABULAR_CLASS = /(^|\s)tabular-nums(\s|$)/;
 const TABULAR_STYLE = { fontVariant: ["tabular-nums" as const] };
+/** Cormorant Garamond's own digits hang below the line; the display sizes ask for the ones that stand on it. */
+const LINING_STYLE = { fontVariant: ["lining-nums" as const] };
+const BOTH_STYLE = { fontVariant: ["lining-nums" as const, "tabular-nums" as const] };
 
-function isTabular(variant: TextVariant, className: string | undefined): boolean {
-  return TABULAR_VARIANTS.has(variant) || TABULAR_CLASS.test(className ?? "");
+function digitsOf(variant: TextVariant, className: string | undefined) {
+  const isTabular = TABULAR_VARIANTS.has(variant) || TABULAR_CLASS.test(className ?? "");
+  if (SINGLE_WEIGHT_VARIANTS.has(variant)) return isTabular ? BOTH_STYLE : LINING_STYLE;
+  return isTabular ? TABULAR_STYLE : undefined;
 }
 
 /**
@@ -75,6 +80,7 @@ export function Text({
 }: TextProps) {
   const role = accessibilityRole ?? (HEADING_LEVELS.has(variant) ? "header" : undefined);
   const resolvedTone = tone ?? DEFAULT_TONE[variant] ?? "primary";
+  const digits = digitsOf(variant, className);
   const resolvedWeight = SINGLE_WEIGHT_VARIANTS.has(variant) ? "normal" : weight;
   return (
     <NativeText
@@ -85,7 +91,7 @@ export function Text({
         textStyles({ variant, tone: resolvedTone, weight: resolvedWeight, align }),
         className,
       )}
-      style={isTabular(variant, className) ? [TABULAR_STYLE, style] : style}
+      style={digits ? [digits, style] : style}
       {...rest}
     />
   );

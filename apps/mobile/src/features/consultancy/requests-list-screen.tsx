@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 
 import { useHotelEnquiries } from "@ampm/api-client";
-import type { HotelEnquiryClientView } from "@ampm/core";
 import {
   Button,
   EmptyState,
@@ -21,30 +21,29 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ASKING_CLOSED } from "./consultancy.format";
-import { EnquiryPaperCard, EnquiryRow } from "./enquiry-card";
+import { EnquiryCard } from "./enquiry-card";
 import { isSettled } from "./enquiry.format";
 import { ReadOnlyNote } from "./read-only-note";
 import { useIsReadOnly } from "./use-is-read-only";
 import { answerFirst } from "../portal/next-step";
+import { useEnquiryStatus } from "../portal/use-enquiry-status";
 
 type Enquiries = ReturnType<typeof useHotelEnquiries>;
 
 /**
- * On a phone, the way to a new one from the list; a desk has the hotel pages beside it. Left out where
- * the page says what stands in the way (no plan, or one that ended; no connection): the new one would
- * say it again.
+ * The way to a new one: beside the title at a desk, at the list's foot on a phone (AEnquiries). Left out where the
+ * page says what stands in the way (no plan, or one that ended; no connection): the new one would say it again.
  */
-function NewEnquiry() {
+function AskAnother({ isWide }: { readonly isWide: boolean }) {
   const link = usePageLink();
   return (
     <Button
-      size="sm"
-      icon="plus"
+      variant="secondary"
+      fullWidth={!isWide}
       {...link("/portal/requests/new")}
-      accessibilityLabel="New enquiry"
       testID="request-new"
     >
-      New
+      Ask another hotel
     </Button>
   );
 }
@@ -67,35 +66,38 @@ function NoEnquiries() {
 
 function EnquiriesLoading() {
   return (
-    <Stack gap={3} testID="requests-loading">
-      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
-      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
-      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
+    <Stack gap={5} testID="requests-loading">
+      <Skeleton className="h-96 w-full md:h-72" />
+      <Skeleton className="h-48 w-full" />
+      <Skeleton className="h-48 w-full" />
     </Stack>
   );
 }
 
-function EnquiryCards({ items }: { readonly items: readonly HotelEnquiryClientView[] }) {
-  const { isWide } = useWindowClass();
-  const Item = isWide ? EnquiryPaperCard : EnquiryRow;
-  return items.map((enquiry) => <Item key={enquiry.id} enquiry={enquiry} />);
-}
-
 /** What needs their answer, what else still moves, then what is settled, under a word that says so. */
 function EnquiryList({ enquiries }: { readonly enquiries: Enquiries }) {
-  const { isWide } = useWindowClass();
-  const moving = enquiries.items.filter((enquiry) => !isSettled(enquiry));
-  const open = answerFirst(moving, new Date());
+  const { isDue } = useEnquiryStatus();
+  const now = new Date();
+  const open = answerFirst(
+    enquiries.items.filter((enquiry) => !isSettled(enquiry)),
+    now,
+  );
   const settled = enquiries.items.filter(isSettled);
+  // One ivory card a page: the one whose answer is wanted first.
+  const lead = open.find((enquiry) => isDue(enquiry, now));
   return (
-    <Stack gap={isWide ? 4.5 : 2.5}>
-      <EnquiryCards items={open} />
+    <View className="gap-3.5 md:gap-5">
+      {open.map((enquiry) => (
+        <EnquiryCard key={enquiry.id} enquiry={enquiry} isLead={enquiry === lead} />
+      ))}
       {settled.length > 0 ? (
-        <Text weight="bold" tone="muted" accessibilityRole="header" className="pt-2 text-md">
+        <Text variant="heading" className="pt-4.5 md:pt-7 lg:text-4xl">
           Settled
         </Text>
       ) : null}
-      <EnquiryCards items={settled} />
+      {settled.map((enquiry) => (
+        <EnquiryCard key={enquiry.id} enquiry={enquiry} />
+      ))}
       <LoadMore
         hasMore={enquiries.hasMore}
         loading={enquiries.isLoadingMore}
@@ -103,7 +105,7 @@ function EnquiryList({ enquiries }: { readonly enquiries: Enquiries }) {
         onLoadMore={enquiries.loadMore}
         testID="requests-load-more"
       />
-    </Stack>
+    </View>
   );
 }
 
@@ -126,9 +128,8 @@ function EnquiriesBody({ enquiries }: { readonly enquiries: Enquiries }) {
 }
 
 /**
- * CP-08 (Portal-Enquiries, and App-Requests' list on a phone): the hotels the client has asked about,
- * each with how far it has come and what to do next. A top-level screen: the app's route supplies the
- * tab bar.
+ * CP-08 (AEnquiries): the hotels the client has asked about, each with how far it has come and what to do next. A
+ * top-level screen: the app's route supplies the tab bar.
  */
 export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { isWide } = useWindowClass();
@@ -136,25 +137,25 @@ export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
   const isReadOnly = useIsReadOnly();
   // On no wedding in particular: the wedding on hold their access hangs on, where there is one.
   const stop = useWeddingStops()(null);
-  const hasNew = !isWide && !enquiries.isError && !isReadOnly;
+  const canAsk = !enquiries.isError && !isReadOnly;
+  // With none yet, the page's own button is the way to the hotels.
+  const hasSome = enquiries.isPending || enquiries.items.length > 0;
   return (
     <Screen
-      width="split"
+      width="wide"
       tabBar={tabBar}
       header={
-        <Stack gap={5}>
-          <ScreenHeader
-            size="display"
-            titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
-            title="My enquiries"
-            subtitle={isWide ? "We chase the hotels. You see where each one stands." : undefined}
-            trailing={hasNew ? <NewEnquiry /> : undefined}
-          />
-        </Stack>
+        <ScreenHeader
+          size="hero"
+          title="My enquiries"
+          subtitle="We speak to the hotels. You see where each one stands."
+          actions={canAsk && isWide && hasSome ? <AskAnother isWide /> : undefined}
+        />
       }
     >
       <ReadOnlyNote stop={stop} />
       <EnquiriesBody enquiries={enquiries} />
+      {canAsk && !isWide && hasSome ? <AskAnother isWide={false} /> : null}
     </Screen>
   );
 }

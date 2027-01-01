@@ -28,36 +28,62 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
+const mockWindow = { width: 1440 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 1, fontScale: 1 }),
+}));
+
 const page = <RosterPage wedding={weddingFixture()} />;
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const type = async (testID: string, text: string) =>
   fireEvent.changeText(await screen.findByTestId(testID), text);
+const showAt = (id: string) => press(`roster-functions-${id}`);
 const choose = async (testID: string, name: string) => {
   await press(testID);
   await fireEvent.press(await screen.findByRole("radio", { name: new RegExp(`^${name}`) }));
 };
 
-beforeEach(() => setToday(THE_WEEK_BEFORE));
+beforeEach(() => {
+  mockWindow.width = 1440;
+  setToday(THE_WEEK_BEFORE);
+});
 
 describe("the roster for those who write it (TW-72, D-409, D-410)", () => {
-  it("has each person's times at each function, and what is new to them", async () => {
+  it.each([1440, 390])("has who is at each function and what is new, at %i wide", async (width) => {
+    mockWindow.width = width;
     await renderWithApi(page, rosterApi(dayMe("PM")).fetch);
-    expect(await screen.findByText("Two people over one day")).toBeOnTheScreen();
-    const table = within(screen.getByTestId("roster-table"));
-    expect(table.getByText("Function lead")).toBeOnTheScreen();
-    expect(table.getAllByText("Haldi, Fri").length).toBeGreaterThan(0);
-    const desk = within(screen.getByTestId(`shift-${DESK.id}`));
-    expect(desk.getByText("09:00 to 17:00")).toBeOnTheScreen();
-    expect(desk.getByText("Sat 13 Feb. Not sent yet")).toBeOnTheScreen();
+    expect(await screen.findByText(/, .*2027\. Two people over one day$/)).toBeOnTheScreen();
+    await showAt(SANGEET.id);
     expect(screen.getByLabelText("Priya Manager, the Sangeet, 16:00 to 01:00")).toBeOnTheScreen();
+    const sangeet = within(screen.getByTestId("roster-table"));
+    expect(sangeet.getByText("Function lead")).toBeOnTheScreen();
+    expect(sangeet.getByText("Saturday 13 February, 19:30. Lakeside Lawn")).toBeOnTheScreen();
+    await showAt("none");
+    const desk = within(screen.getByTestId(`shift-${DESK.id}`));
+    expect(desk.getByText(/Sat 13 Feb. Not sent yet/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Kabir Hospitality, .*09:00 to 17:00/)).toBeOnTheScreen();
     expect(screen.getByTestId("roster-to-everyone")).toBeOnTheScreen();
+  });
+
+  it.each([1440, 390])("marks both shifts of somebody in two places, at %i wide", async (width) => {
+    mockWindow.width = width;
+    const early = { ...EVENING, startsAt: "2027-02-13T07:30:00.000Z" };
+    const roster = rosterFixture({ shifts: [MORNING, early] });
+    await renderWithApi(page, rosterApi(dayMe("PM"), roster).fetch);
+    const card = within(await screen.findByTestId("roster-warning"));
+    expect(card.getByText("Priya is in two places")).toBeOnTheScreen();
+    for (const { id } of [HALDI, SANGEET]) {
+      await showAt(id);
+      expect(screen.getByLabelText(/^Priya Manager, .*Two places at once$/)).toBeOnTheScreen();
+    }
   });
 
   it("gives a shift of a long day to somebody who is free, with one press", async () => {
     const api = rosterApi(dayMe("HL"));
     await renderWithApi(page, api.fetch);
     const band = within(await screen.findByTestId("roster-warning"));
-    expect(band.getByText(/That’s 18 hours/)).toBeOnTheScreen();
+    expect(band.getByText("Priya works 18 hours")).toBeOnTheScreen();
     await fireEvent.press(band.getByText("Give the Haldi to Nisha"));
     await waitFor(() => expect(written(api)).toHaveLength(1));
     expect(written(api)[0]).toMatchObject({
@@ -71,6 +97,7 @@ describe("the roster for those who write it (TW-72, D-409, D-410)", () => {
   it("puts somebody on a shift from where they are off, and says what is wrong with it as typed", async () => {
     const api = rosterApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
+    await showAt(SANGEET.id);
     await press(`off-${KABIR.id}-${SANGEET.id}`);
     await press("roster-shift-save");
     expect((await screen.findAllByText("Enter a time, such as 16:00")).length).toBe(2);
@@ -114,6 +141,7 @@ describe("the roster for those who write it (TW-72, D-409, D-410)", () => {
   it("asks in the same sheet before it takes somebody off", async () => {
     const api = rosterApi(dayMe("PM"));
     await renderWithApi(page, api.fetch);
+    await showAt(SANGEET.id);
     await press(`shift-${EVENING.id}`);
     await press("roster-shift-off");
     expect(await screen.findByText("Take Priya Manager off the Sangeet?")).toBeOnTheScreen();
@@ -133,8 +161,9 @@ describe("the roster for those who write it (TW-72, D-409, D-410)", () => {
     const off = { ...EVENING, status: "cancelled", isToTell: true } as const;
     const api = rosterApi(dayMe("PM"), rosterFixture({ shifts: [off, DESK] }));
     await renderWithApi(page, api.fetch);
-    const pill = within(await screen.findByTestId(`shift-${off.id}`));
-    expect(pill.getByText("Was 16:00 to 01:00")).toBeOnTheScreen();
+    await showAt(SANGEET.id);
+    const line = within(await screen.findByTestId(`shift-${off.id}`));
+    expect(line.getByText(/Was 16:00 to 01:00/)).toBeOnTheScreen();
     await press(`shift-${off.id}`);
     await press("roster-shift-back");
     await waitFor(() => expect(written(api)[0]?.body).toEqual({ status: "planned", version: 2 }));

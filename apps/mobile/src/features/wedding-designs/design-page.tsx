@@ -1,24 +1,23 @@
 import { useState } from "react";
 
-import { useAddDesignNote, useDesignNotes, type DesignVersionOf } from "@ampm/api-client";
 import type { DesignDetail, DesignVersion, WeddingProjectStaffView } from "@ampm/core";
 import { currentVersionOf } from "@ampm/policy";
-import { Callout, Columns, Stack } from "@ampm/ui";
+import { Button, Callout } from "@ampm/ui";
 
-import { TeamNotes } from "@/components/team-notes";
 import { VersionMoveSheet } from "@/features/shown-versions/version-move-sheet";
 import { isVersionMove } from "@/features/shown-versions/version-moves";
 import { draftOf } from "@/features/shown-versions/version.format";
+import { WeddingHead } from "@/features/weddings/wedding-head";
 import { weddingDesignsHref } from "@/features/weddings/weddings.format";
 
-import type { DesignAsking } from "./design-buttons";
-import { DesignBrief, DesignFacts, PutAwayNote } from "./design-facts";
+import { PutAwayNote } from "./design-facts";
 import { DesignSheet } from "./design-sheet";
-import { DESIGN_NOUN } from "./designs.format";
+import { DesignVersionParts, type DesignVersionProps } from "./design-version";
+import { DESIGN_NOUN, designStands } from "./designs.format";
+import { canStartAnother, nextStep, startLabel, type DesignAsking } from "./next-step";
 import { ShareDesignSheet } from "./share-design-sheet";
 import { useDesignPermissions } from "./use-design-permissions";
 import { useDesignMoves } from "./use-design-writes";
-import { VersionPanel, type VersionPanelProps } from "./version-panel";
 import { WordsSheet } from "./words-sheet";
 
 export interface DesignPageProps {
@@ -26,32 +25,32 @@ export interface DesignPageProps {
   readonly design: DesignDetail;
 }
 
-interface NotesProps {
-  readonly of: DesignVersionOf;
-  readonly versionNumber: number;
-  readonly canWrite: boolean;
-}
-
-/** What the team says among itself about the version that is looked at, before the family sees it and after. */
-function VersionNotes({ of, versionNumber, canWrite }: NotesProps) {
-  const notes = useDesignNotes(of);
-  const add = useAddDesignNote(of);
+/** Its name, where the version that is looked at stands, and the way to the next where the page's card doesn't ask for it. */
+function DesignHead({ wedding, design, version, rights, onAsk }: DesignVersionProps) {
+  const given = { design, version, rights, isAsked: false };
+  const canStart = canStartAnother(given) && nextStep(given) !== "start";
   return (
-    <TeamNotes
-      notes={notes}
-      {...(canWrite ? { add } : {})}
-      label={`Notes on version ${versionNumber}, for the team`}
-      keptAs={`design-note-${of.versionId}`}
-      testID="design-note"
+    <WeddingHead
+      wedding={wedding}
+      section="designs"
+      record={design.title}
+      line={designStands(design, version, new Date())}
+      actions={
+        canStart ? (
+          <Button variant="secondary" onPress={() => onAsk("start")} testID="design-start">
+            {startLabel(design)}
+          </Button>
+        ) : undefined
+      }
     />
   );
 }
 
-function DesignParts(props: VersionPanelProps) {
-  const { wedding, design, version, rights, onAsk } = props;
-  const of = { projectId: wedding.id, designId: design.id };
+function DesignParts(props: DesignVersionProps) {
+  const { wedding, design, rights } = props;
   return (
-    <Stack gap={4.5}>
+    <>
+      <DesignHead {...props} />
       {design.status === "archived" ? (
         <PutAwayNote projectId={wedding.id} design={design} canBringBack={rights.canBringBack} />
       ) : null}
@@ -60,22 +59,8 @@ function DesignParts(props: VersionPanelProps) {
           Nothing goes to the family, and they answer nothing, until it goes on.
         </Callout>
       ) : null}
-      <VersionPanel {...props} />
-      <Columns ratios={[1, 1]} gap={4.5} align="start">
-        <Stack gap={4.5}>
-          <DesignFacts {...{ design, rights, onAsk }} />
-          <DesignBrief design={design} />
-        </Stack>
-        {version && rights.canReadNotes ? (
-          <VersionNotes
-            key={version.id}
-            of={{ ...of, versionId: version.id }}
-            versionNumber={version.versionNumber}
-            canWrite={rights.canWriteNotes}
-          />
-        ) : null}
-      </Columns>
-    </Stack>
+      <DesignVersionParts {...props} />
+    </>
   );
 }
 
@@ -115,7 +100,7 @@ function DesignSheets({ wedding, design, version, asking, onClose, onStarted }: 
 }
 
 /**
- * One design of a wedding (Admin-Designs): the version it stands at until another is chosen, what it is, and what the
+ * One design of a wedding (ADesignTeam): the version it stands at until another is chosen, what it is, and what the
  * team says of it.
  *
  *   <DesignPage wedding={wedding} design={design} />

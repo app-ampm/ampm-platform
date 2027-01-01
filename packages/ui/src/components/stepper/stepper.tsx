@@ -3,7 +3,14 @@ import { View, type ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { BarStep, HorizontalStep, InlineStep, VerticalStep, type StepView } from "./stepper-step";
+import {
+  BarStep,
+  HorizontalStep,
+  InlineStep,
+  RuleStep,
+  VerticalStep,
+  type StepView,
+} from "./stepper-step";
 import {
   stepperStyles,
   type StepConnectorState,
@@ -42,12 +49,15 @@ export interface StepperProps extends Omit<ViewProps, "children"> {
   readonly current: number;
   /**
    * `horizontal` (the default) for a status strip, `vertical` for a timeline with details and content,
-   * `inline` for the numbered steps over a form, `bars` for a record's progress on its card in a list.
+   * `inline` for the numbered steps over a form, `bars` for a record's progress on its card in a list, `rules` for a
+   * job of a few pages, across the whole of it (AGuestImport).
    */
   readonly orientation?: StepperOrientation | undefined;
   readonly stateLabels?: Partial<StepperStateLabels> | undefined;
-  /** `bars` only: false when there are too many steps to name under each; the names are still read. */
+  /** `bars` and `rules` only: false where the names have no room, as on a phone; they are still read. */
   readonly hasLabels?: boolean | undefined;
+  /** `bars` only, on an ivory card: where it stands now is filled, as ivory has no gold line. */
+  readonly isNowFilled?: boolean | undefined;
   readonly className?: string;
 }
 
@@ -73,7 +83,7 @@ function stepViews(
   steps: ReadonlyArray<StepperStep>,
   current: number,
   words: StepperStateLabels,
-  { testID, isLabelled }: { readonly testID: string | undefined; readonly isLabelled: boolean },
+  { testID, ...look }: Pick<StepView, "testID" | "isLabelled" | "isNowFilled">,
 ): StepView[] {
   const states = stepStates(steps, current);
   return steps.map((step, index) => {
@@ -91,7 +101,7 @@ function stepViews(
       before: index === 0 ? "none" : connector(states[index - 1]),
       after: index === steps.length - 1 ? "none" : connector(state),
       isLast: index === steps.length - 1,
-      isLabelled,
+      ...look,
       testID: testID ? `${testID}-step-${step.key}` : undefined,
     };
   });
@@ -102,12 +112,12 @@ const STEP = {
   vertical: VerticalStep,
   inline: InlineStep,
   bars: BarStep,
+  rules: RuleStep,
 } as const;
 
 /**
  * The status stepper of enquiries and requests (submitted → checking → available → proposal shared →
- * decision): done steps peacock with a check, the current step gold, upcoming steps a
- * ring, joined by hairlines that turn peacock behind the person. Each step reads as one element,
+ * decision): done steps brown with a tick, the current step gold, the rest a line. Each step reads as one element,
  * "Checking, done" or "Proposal shared, current step"; the colour never carries the state alone.
  *
  *   <Stepper
@@ -121,7 +131,8 @@ const STEP = {
  *     ]}
  *   />
  *   <Stepper orientation="vertical" current={1} steps={milestones} />
- *   <Stepper orientation="bars" current={2} steps={enquirySteps} />
+ *   <Stepper orientation="bars" current={2} steps={enquirySteps} hasLabels={isDesk} />
+ *   <Stepper orientation="rules" current={1} steps={importSteps} hasLabels={!isPhone} />
  *   <Stepper orientation="inline" current={1} steps={[{ key: "password", label: "Password" }, …]} />
  */
 export function Stepper({
@@ -130,12 +141,17 @@ export function Stepper({
   orientation = "horizontal",
   stateLabels,
   hasLabels = true,
+  isNowFilled = false,
   className,
   testID,
   ...rest
 }: StepperProps) {
   const words: StepperStateLabels = { ...uiCopy.stepper, ...stateLabels };
-  const views = stepViews(steps, current, words, { testID, isLabelled: hasLabels });
+  const views = stepViews(steps, current, words, {
+    testID,
+    isLabelled: hasLabels,
+    isNowFilled,
+  });
   const Step = STEP[orientation];
   return (
     <View

@@ -31,7 +31,7 @@ export interface FamilyWork {
   readonly standing: WorkStanding;
   /** Whom they chose; null until they have. */
   readonly chosen: Offer | null;
-  /** Those they can still choose, whoever is on their shortlist first. */
+  /** Those they can still choose, each in its place whatever they say of it: none moves under their thumb. */
   readonly open: readonly Offer[];
   /** Those they said no to. */
   readonly declined: readonly Offer[];
@@ -44,6 +44,10 @@ export const priceOn = ({ versions }: Offer): ClientVendorProposal | null =>
 /** The price that waits for their yes, if one does. */
 export const waitingPrice = ({ versions }: Offer): ClientVendorProposal | null =>
   versions.find(({ standing }) => standing === "waiting") ?? null;
+
+/** Whether the reader has something to say to a vendor: to its price while one waits, and before that to the vendor. */
+export const isAsked = (offer: Offer): boolean =>
+  waitingPrice(offer)?.approval.canDecide ?? offer.option.canDecide;
 
 /** Whether a price that waits is past its last day, so only a new one can be agreed. */
 export const hasPriceEnded = ({ standing, validUntil }: ClientVendorProposal, now: Date): boolean =>
@@ -71,7 +75,7 @@ function workOf(key: string, offers: readonly Offer[]): FamilyWork | null {
     function: at,
     standing: standingOf(chosen, open),
     chosen,
-    open: [...open].sort((a, b) => Number(isShortlisted(b)) - Number(isShortlisted(a))),
+    open,
     declined: standingAt("declined"),
   };
 }
@@ -139,20 +143,4 @@ const TO_COMPARE = 2;
 export function comparedOffers({ open }: Pick<FamilyWork, "open">): readonly Offer[] {
   const shortlist = open.filter(isShortlisted);
   return shortlist.length >= TO_COMPARE ? shortlist : open;
-}
-
-/** The card a phone shows: the one last looked at, else the first not on the shortlist yet. */
-export const cardOf = ({ open }: Pick<FamilyWork, "open">, optionId: string): Offer | undefined =>
-  open.find(({ option }) => option.id === optionId) ??
-  open.find((offer) => !isShortlisted(offer)) ??
-  open[0];
-
-/** Which card comes after an answer about this one: the next not on the shortlist, back round to the first. */
-export function cardAfter(
-  { open }: Pick<FamilyWork, "open">,
-  { option }: Offer,
-): Offer | undefined {
-  const at = open.findIndex((offer) => offer.option.id === option.id);
-  const round = [...open.slice(at + 1), ...open.slice(0, Math.max(at, 0))];
-  return round.find((offer) => !isShortlisted(offer));
 }

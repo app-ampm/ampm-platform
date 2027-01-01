@@ -6,13 +6,15 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { SaveHeartButton } from "./hotel-actions";
 import { HotelCard } from "./hotel-card";
-import { HOTEL_CARD_COLUMNS, HotelCardsLoading } from "./hotel-cards-loading";
+import { HOTEL_CARD_COLUMNS, HOTEL_TILE_COLUMNS, HotelCardsLoading } from "./hotel-cards-loading";
 import {
   CompareBar,
   HotelCompareCheckbox,
   type HotelCompareSelection,
 } from "./hotel-compare-select";
+import { HotelSmallTile } from "./hotel-small-tile";
 import { DISCOVERY_SIGN_IN, destinationLabel } from "./hotels.format";
+import { moreLabel } from "./search.format";
 import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelResultsProps {
@@ -27,6 +29,10 @@ export interface HotelResultsProps {
   /** With filters on, the empty state offers to clear them, not just "try another search". */
   readonly filtersActive?: boolean | undefined;
   readonly onClearFilters?: (() => void) | undefined;
+  /** `tiles` on a phone's search, whose first hotel stands over them: the rest, two beside each other. */
+  readonly look?: "cards" | "tiles" | undefined;
+  /** The place the search is on, for the words over the tiles. */
+  readonly place?: string | null | undefined;
 }
 
 /**
@@ -37,7 +43,7 @@ export function HotelResults(props: HotelResultsProps) {
   const { hotels } = props;
   const goToSignIn = useGoToSignIn();
   const planNeeded = usePlanNeeded();
-  if (hotels.isPending) return <HotelCardsLoading testID="hotels-loading" />;
+  if (hotels.isPending) return <HotelCardsLoading testID="hotels-loading" look={props.look} />;
   if (hotels.isError)
     return (
       <QueryErrorState
@@ -78,33 +84,85 @@ function NothingFound({
 
 /** Compare saves before it opens, so comparing adds the picks to the saved hotels: say so plainly. */
 function CompareNote() {
-  return <Text tone="muted">Hotels you compare are added to your saved hotels.</Text>;
+  return <Text>Hotels you compare are added to your saved hotels.</Text>;
+}
+
+/** The hotels as picks for the side by side: 2 to 4 of them (B12b). */
+function ComparePicks({ hotels, picks }: ListProps & { readonly picks: HotelCompareSelection }) {
+  return (
+    <>
+      <CompareNote />
+      <Grid columns={HOTEL_CARD_COLUMNS} gap={3} testID="hotels-grid">
+        {hotels.items.map((hotel) => (
+          <ComparePick key={hotel.id} hotel={hotel} compare={picks} />
+        ))}
+      </Grid>
+    </>
+  );
+}
+
+type ListProps = Pick<HotelResultsProps, "hotels">;
+type HotelCardsProps = Pick<HotelResultsProps, "hotels" | "linkTo" | "guests" | "canSave">;
+
+function HotelCards({ hotels, linkTo, guests, canSave }: HotelCardsProps) {
+  return (
+    <Grid columns={HOTEL_CARD_COLUMNS} gap={5} testID="hotels-grid">
+      {hotels.items.map((hotel) => (
+        <HotelCard
+          key={hotel.id}
+          hotel={hotel}
+          guests={guests}
+          {...linkTo(hotel.id)}
+          action={canSave ? <SaveHeartButton hotel={hotel} namedLabel /> : null}
+        />
+      ))}
+    </Grid>
+  );
+}
+
+/** Everything after the first hotel, which a phone's page opens on. */
+function OtherHotels({
+  hotels,
+  linkTo,
+  guests,
+  canSave,
+  place = null,
+}: HotelCardsProps & Pick<HotelResultsProps, "place">) {
+  const others = hotels.items.slice(1);
+  const label = moreLabel(others.length, hotels.hasMore, place);
+  if (!label) return null;
+  return (
+    <>
+      <Text variant="bodySmall">{label}</Text>
+      <Grid columns={HOTEL_TILE_COLUMNS} gap={3} testID="hotels-grid">
+        {others.map((hotel) => (
+          <HotelSmallTile
+            key={hotel.id}
+            hotel={hotel}
+            guests={guests}
+            {...linkTo(hotel.id)}
+            action={canSave ? <SaveHeartButton hotel={hotel} namedLabel /> : null}
+          />
+        ))}
+      </Grid>
+    </>
+  );
 }
 
 /**
- * The found hotels as cards, or as picks while comparing (2 to 4 open side by side, B12b), with "Load
- * more" under them for the next page (B10).
+ * The found hotels as cards, or as picks while comparing, with "Load more" under them for the next page (B10).
  */
-function HotelResultList({ hotels, linkTo, guests, canSave, compare }: HotelResultsProps) {
+function HotelResultList({ compare, look = "cards", place, ...cards }: HotelResultsProps) {
+  const { hotels } = cards;
   const picks = compare?.comparing ? compare : null;
+  const Cards = look === "tiles" ? OtherHotels : HotelCards;
   return (
-    <Stack gap={3.5}>
-      {picks ? <CompareNote /> : null}
-      <Grid columns={HOTEL_CARD_COLUMNS} gap={3.5} testID="hotels-grid">
-        {hotels.items.map((hotel) =>
-          picks ? (
-            <ComparePick key={hotel.id} hotel={hotel} compare={picks} />
-          ) : (
-            <HotelCard
-              key={hotel.id}
-              hotel={hotel}
-              guests={guests}
-              {...linkTo(hotel.id)}
-              action={canSave ? <SaveHeartButton hotel={hotel} namedLabel /> : null}
-            />
-          ),
-        )}
-      </Grid>
+    <Stack gap={look === "tiles" ? 3.5 : 5}>
+      {picks ? (
+        <ComparePicks hotels={hotels} picks={picks} />
+      ) : (
+        <Cards {...cards} hotels={hotels} place={place} />
+      )}
       <LoadMore
         hasMore={hotels.hasMore}
         loading={hotels.isLoadingMore}

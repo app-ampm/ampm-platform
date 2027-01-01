@@ -31,12 +31,14 @@ const WHEN = [
   { value: "later", label: "At a time" },
 ] as const;
 
-/** Who, how, in which language and when: the four of the board. */
+const TWO = { base: 1, md: 2, lg: 2 } as const;
+
+/** Who, how, in which language and when. */
 function FourChoices({ form, invitation }: FieldsProps) {
   const { draft, patch } = form;
   const ways = waysOf(invitation).map((value) => ({ value, label: CHANNEL_WORDS[value] }));
   return (
-    <Grid columns={{ base: 1, md: 2, xl: 4 }} gap={4}>
+    <Grid columns={TWO} gap={4}>
       <Select
         label="Who"
         value={draft.side}
@@ -77,7 +79,7 @@ function LaterFields({ form }: Pick<FieldsProps, "form">) {
   const said = (value: string, fault: string | undefined) => (value === "" ? undefined : fault);
   return (
     // The same columns as the four above, so that these stand under the first two.
-    <Grid columns={{ base: 1, md: 2, xl: 4 }} gap={4}>
+    <Grid columns={TWO} gap={4}>
       <DateInput
         label="Day"
         value={draft.day}
@@ -119,7 +121,7 @@ function OthersRead({ form }: Pick<FieldsProps, "form">) {
 }
 
 /**
- * What somebody chooses for the next batch (Admin-Invitations): who, how, in which language and when, and who is left out.
+ * What somebody chooses for the next batch (ASendInvites): who, how, in which language and when, and who is left out.
  *
  *   <NextBatchFields form={form} invitation={invitation} />
  */

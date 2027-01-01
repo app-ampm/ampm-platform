@@ -133,7 +133,9 @@ export function RideFormSheet(props: RideFormTarget) {
           maxLength={NOTES_MAX}
           testID="ride-notes"
         />
-        {ride ? <Text tone="muted">Saving says that you looked at everybody in it.</Text> : null}
+        {ride ? (
+          <Text className="text-md">Saving says that you looked at everybody in it.</Text>
+        ) : null}
       </Stack>
     </Sheet>
   );

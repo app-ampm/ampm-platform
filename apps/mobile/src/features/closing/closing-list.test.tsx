@@ -7,6 +7,7 @@ import { dayMe } from "../wedding-readiness/readiness.test-utils";
 import { renderWithApi, weddingFixture, written } from "../weddings/weddings.test-utils";
 import {
   closingApi,
+  itemFixture,
   leaveFixture,
   LIST,
   listFixture,
@@ -52,10 +53,12 @@ describe("what is settled before a wedding is closed (TW-45, D-427)", () => {
     await show(listFixture(extra, { settled: 1 }));
     expect((await inItem("departures")).getByText(STILL_HERE)).toBeOnTheScreen();
     const vendors = await inItem("vendors_finished");
-    expect(vendors.getByText("Ticked by Hanna Dsouza on 19 Feb 2027")).toBeOnTheScreen();
+    expect(vendors.getByText("Hanna Dsouza, yesterday")).toBeOnTheScreen();
     expect(screen.getByTestId("closing-count")).toHaveTextContent("1 of 8");
     const photos = await inItem("photos_delivered");
     expect(photos.getByText("Tick it once they have them")).toBeOnTheScreen();
+    const found = await inItem("lost_and_found");
+    expect(found.getByText("Nothing is open. Hospitality can tick it.")).toBeOnTheScreen();
   });
 
   it("ticks one nothing is open of, and not one that waits for something", async () => {
@@ -66,7 +69,7 @@ describe("what is settled before a wedding is closed (TW-45, D-427)", () => {
       { method: "PUT", path: `${LIST}/feedback_asked`, body: { isTicked: true, version: 1 } },
     ]);
     const asked = await inItem("feedback_asked");
-    expect(await asked.findByText(/Ticked by Hanna Dsouza/)).toBeOnTheScreen();
+    expect(await asked.findByText(/^Hanna Dsouza, /)).toBeOnTheScreen();
   });
 
   it("counts a tick as open again once something came after it", async () => {
@@ -81,7 +84,6 @@ describe("what is settled before a wedding is closed (TW-45, D-427)", () => {
 
   it("leads to where an item is settled", async () => {
     await show(listFixture({ departures: { open: STILL_HERE } }));
-    await press("closing-departures-open");
     await press("closing-departures-place");
     expect(mockPush).toHaveBeenCalledWith(
       expect.objectContaining({ pathname: "/guests/departures" }),
@@ -108,10 +110,11 @@ describe("closing with something open (AC-15.6, D-427)", () => {
 
   it("is asked for with why and what happens instead", async () => {
     const api = await show(listFixture(FOUND));
-    await press("closing-lost_and_found-open");
-    await press("closing-lost_and_found-ask");
+    await press("closing-ask-open");
     await press("closing-ask-send");
-    expect(await screen.findByText("Say why it can’t be settled")).toBeOnTheScreen();
+    expect(await screen.findByText("Choose which one")).toBeOnTheScreen();
+    expect(screen.getByText("Say why it can’t be settled")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "What was found is given back" }));
     await type("closing-ask-reason", " Nobody has claimed it ");
     await type("closing-ask-cover", "The hotel keeps it");
     await press("closing-ask-send");
@@ -124,15 +127,29 @@ describe("closing with something open (AC-15.6, D-427)", () => {
 
   it("is never asked for about the final account", async () => {
     await show(listFixture({ final_account: { open: "The final account isn’t approved yet" } }));
-    const account = await inItem("final_account");
-    await fireEvent.press(account.getByTestId("closing-final_account-open"));
-    expect(screen.queryByTestId("closing-final_account-ask")).toBeNull();
+    await press("closing-ask-open");
+    expect(await screen.findByTestId("closing-ask-item")).toBeOnTheScreen();
+    expect(screen.queryByRole("radio", { name: /final account/ })).toBeNull();
+  });
+
+  it("starts from what was said before, where only one can be asked about", async () => {
+    const refused = leaveFixture({ status: "refused", answer: "Ask the hotel first" });
+    const others = { ...settledList(), settled: 7 };
+    const items = others.items.map((item) =>
+      item.key === "lost_and_found" ? itemFixture(item.key, { exception: refused }) : item,
+    );
+    await show({ ...others, items });
+    const words = "One thing is open. Settle it, or ask a Super Admin if it can stay open.";
+    expect(await screen.findByText(words)).toBeOnTheScreen();
+    await press("closing-ask-open");
+    expect(await screen.findByText(/without “What was found is given back”/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("closing-ask-item")).toBeNull();
+    expect(screen.getByDisplayValue("Nobody has claimed it")).toBeOnTheScreen();
   });
 
   it("is answered by a Super Admin, with why", async () => {
     const asked = { ...FOUND.lost_and_found, exception: leaveFixture(), version: 2 };
     const api = await show(listFixture({ lost_and_found: asked }), { role: "SA" });
-    await press("closing-lost_and_found-open");
     await press("closing-lost_and_found-yes");
     await type("closing-answer-reason", "Fine by me");
     await press("closing-answer-confirm");
@@ -148,10 +165,11 @@ describe("closing with something open (AC-15.6, D-427)", () => {
   it("waits for the answer with whoever asked, who can take it back", async () => {
     const asked = { ...FOUND.lost_and_found, exception: leaveFixture() };
     await show(listFixture({ lost_and_found: asked }));
-    await press("closing-lost_and_found-open");
+    expect(await screen.findByText("Don’t ask after all")).toBeOnTheScreen();
     expect(screen.queryByTestId("closing-lost_and_found-yes")).toBeNull();
-    expect(screen.queryByTestId("closing-lost_and_found-ask")).toBeNull();
-    expect(screen.getByText("Don’t ask after all")).toBeOnTheScreen();
+    await press("closing-ask-open");
+    expect(await screen.findByTestId("closing-ask-item")).toBeOnTheScreen();
+    expect(screen.queryByRole("radio", { name: "What was found is given back" })).toBeNull();
   });
 });
 
@@ -159,6 +177,9 @@ describe("closing a wedding (AC-15.5, D-427)", () => {
   it("is locked while something is left, and closes once everything is settled", async () => {
     await show(listFixture());
     expect(await screen.findByTestId("closing-locked")).toBeDisabled();
+    expect(await screen.findByText(/^Eight things are open\. Settle them, or ask/)).toBeTruthy();
+    const after = within(screen.getByTestId("closing-after"));
+    expect(after.getByText("Until 20 May 2027, if you close it today")).toBeOnTheScreen();
     await screen.unmount();
     const api = await show(settledList());
     await press("closing-close");
@@ -170,8 +191,9 @@ describe("closing a wedding (AC-15.5, D-427)", () => {
   it("opens again with a Super Admin's reason alone", async () => {
     const closed = listFixture({}, { settled: 8, closedOn: "2027-02-19", readUntil: "2027-05-19" });
     await show(closed, { status: "closed" });
-    expect(await screen.findByText("Closed on 19 Feb 2027")).toBeOnTheScreen();
-    expect(screen.getByText("Until 19 May 2027")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Closed on: 19 February 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Reads and downloads it until 19 May 2027")).toBeOnTheScreen();
+    expect(screen.queryByTestId("closing-after")).toBeNull();
     expect(screen.getByText("Settled before it was closed")).toBeOnTheScreen();
     expect(screen.queryByText("Before you can close")).toBeNull();
     expect(screen.queryByTestId("closing-reopen")).toBeNull();

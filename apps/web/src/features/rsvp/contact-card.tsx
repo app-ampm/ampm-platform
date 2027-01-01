@@ -13,7 +13,7 @@ export interface ContactCardProps {
 }
 
 /**
- * The RSVP team's number as a card to press (Rsvp-Problem), with the hours somebody answers. Without a number it says
+ * The RSVP team's number as a ruled row to press (ARsvpGone), with the hours somebody answers. Without a number it says
  * whom else to ask.
  *
  *   <ContactCard contact={phase.contact} />
@@ -25,21 +25,20 @@ export function ContactCard({ contact, isSecondWay = false }: ContactCardProps) 
     <a
       href={telOf(contact.phone)}
       className={cn(
-        "flex w-full items-center gap-3.5 rounded-xl bg-surface-elevated px-4.5 py-3.5 text-left",
+        "flex min-h-17 w-full items-center gap-4 border-y border-subtle py-2.5 hover:bg-primary/5 active:bg-primary/8",
         focusRingStyles,
       )}
     >
-      <span className="on-peacock flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-primary">
-        <SiteIcon name="phone" />
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className={textStyles({ variant: "subheading" })}>
+      <SiteIcon name="phone" className="text-accent" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn(textStyles({ variant: "subheading" }), "text-md")}>
           {isSecondWay ? help.orCall : help.callTeam}
         </span>
-        <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
+        <span className={textStyles({ variant: "bodySmall", tone: "body" })}>
           {[formatPhone(contact.phone), contact.hours].filter((part) => part !== null).join(", ")}
         </span>
       </span>
+      <SiteIcon name="arrow-right" className="size-4.5 text-accent" />
     </a>
   );
 }
@@ -51,13 +50,12 @@ export function HelpLink({ contact }: { readonly contact: RsvpContact | null }) 
   return (
     <a
       href={telOf(contact.phone)}
-      className={cn(
-        linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" }),
-        focusRingStyles,
-        "flex min-h-touch items-center self-center rounded-sm",
-      )}
+      className={cn("flex min-h-touch items-center gap-3 rounded-sm", focusRingStyles)}
     >
-      {help.call}
+      <SiteIcon name="phone" className="size-4.5 text-accent" />
+      <span className={cn(linkLabelStyles({ variant: "standalone" }), "no-underline")}>
+        {help.call}
+      </span>
     </a>
   );
 }

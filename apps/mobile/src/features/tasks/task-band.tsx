@@ -2,40 +2,71 @@ import type { TaskDetail } from "@ampm/core";
 import { Button, Callout } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
+import { NotePanel } from "@/components/note-panel";
 
 import { closedWords, taskBand, waitsWords, type TaskBandWords } from "./task-page.format";
 
-export interface TaskBandProps {
-  readonly task: TaskDetail;
-  /** Opens the form, to give it to someone else; left out for a reader who may not. */
+/** What a reader may do about what is said first; left out where they may not. */
+export interface BandDoors {
+  /** Opens the form, to give it to someone else. */
   readonly onEdit: (() => void) | undefined;
-  /** Says it is moving again; left out for a reader who may not. */
+  /** Says it is moving again. */
   readonly onResume: (() => void) | undefined;
 }
 
-function BandAction({ about, onEdit, onResume }: Omit<TaskBandProps, "task"> & TaskBandWords) {
+export interface TaskBandProps extends BandDoors {
+  readonly task: TaskDetail;
+}
+
+interface BandAction {
+  readonly label: string;
+  readonly onPress: () => void;
+  readonly testID: string;
+}
+
+/** The button that answers it, for a reader who may; undefined where there is nothing for them to press. */
+export function bandAction(
+  about: TaskBandWords["about"] | undefined,
+  { onEdit, onResume }: BandDoors,
+): BandAction | undefined {
   if (about === "nobody" && onEdit) {
-    return (
-      <Button variant="ink" onPress={onEdit} testID="task-give">
-        Choose someone
-      </Button>
-    );
+    return { label: "Choose someone", onPress: onEdit, testID: "task-give" };
   }
-  if (about !== "stuck" || !onResume) return null;
+  if (about === "stuck" && onResume) {
+    return { label: "It’s moving again", onPress: onResume, testID: "task-resume" };
+  }
+  return undefined;
+}
+
+function Band({ band, ...doors }: BandDoors & { readonly band: TaskBandWords }) {
+  const { about, icon, title, text } = band;
+  const action = bandAction(about, doors);
+  const testID = `task-band-${about}`;
+  if (!action) return <NotePanel icon={icon} title={title} text={text} testID={testID} />;
+  const { label, ...press } = action;
   return (
-    <Button variant="ink" onPress={onResume} testID="task-resume">
-      It’s moving again
-    </Button>
+    <ActionBanner
+      icon={icon}
+      title={title}
+      action={
+        <Button variant="ink" {...press}>
+          {label}
+        </Button>
+      }
+      testID={testID}
+    >
+      {text}
+    </ActionBanner>
   );
 }
 
 /**
- * The first thing to know about a task (Admin-Task): that nobody has it, that it is stuck and why, how late it
- * is, what it waits for, or when it closed. Nothing for one that is simply still to do.
+ * The first thing to know about a task: that nobody has it or that it is stuck, on ivory with the button that settles
+ * it, how late it is, what it waits for, or when it closed. Nothing for one that is simply still to do.
  *
  *   <TaskBand task={task} onEdit={edit} onResume={resume} />
  */
-export function TaskBand({ task, onEdit, onResume }: TaskBandProps) {
+export function TaskBand({ task, ...doors }: TaskBandProps) {
   const closed = closedWords(task);
   if (closed) {
     return (
@@ -50,16 +81,7 @@ export function TaskBand({ task, onEdit, onResume }: TaskBandProps) {
   const waits = waitsWords(task);
   return (
     <>
-      {band ? (
-        <ActionBanner
-          icon={band.icon}
-          title={band.title}
-          action={<BandAction {...band} onEdit={onEdit} onResume={onResume} />}
-          testID={`task-band-${band.about}`}
-        >
-          {band.text}
-        </ActionBanner>
-      ) : null}
+      {band ? <Band band={band} {...doors} /> : null}
       {waits ? (
         <Callout kind="info" title={waits} testID="task-waits">
           It can be started and finished once that is done.

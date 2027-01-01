@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Dimensions } from "react-native";
 
 import { uiCopy } from "../../copy";
-import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
+import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { SegmentedControl } from "./segmented-control";
 import { stripArrowStyles } from "./segmented-control.styles";
 import { centredScrollX, hiddenEdges, pagedScrollX } from "./use-scroll-strip";
@@ -34,12 +35,31 @@ describe("a scrolling strip", () => {
     expect(strip).toHaveProp("accessibilityRole", "tablist");
     expect(strip).toHaveProp("horizontal", true);
     expect(classes(strip.props.className)).toEqual(
-      expect.arrayContaining(["rounded-full", "native:overflow-hidden"]),
+      expect.arrayContaining(["rounded-md", "native:overflow-hidden"]),
     );
     // In a browser a plain overflow-hidden turns off the scroll view's own sideways scrolling, and a
     // phone could not reach a hotel's Rates tab.
     expect(classes(strip.props.className)).not.toContain("overflow-hidden");
     expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
+  });
+
+  it("scrolls any strip once the text is large, rather than cut its words", async () => {
+    const strip = (
+      <SegmentedControl
+        accessibilityLabel="Hotel sections"
+        options={HOTEL_TABS}
+        value="rates"
+        onChange={() => {}}
+        testID="tabs"
+      />
+    );
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    const { rerender } = await renderWithProviders(strip);
+    expect(screen.getByTestId("tabs")).not.toHaveProp("horizontal");
+    await act(() => Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } }));
+    await rerender(strip);
+    expect(screen.getByTestId("tabs")).toHaveProp("horizontal", true);
+    await act(() => Dimensions.set(sizes));
   });
 
   it("shows an arrow only at an end that hides segments", async () => {
@@ -97,7 +117,7 @@ describe("a scrolling strip", () => {
   });
 
   it("covers a tab's corners at the strip's end, where there is no track to round them", () => {
-    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-full");
+    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-md");
     const end = classes(stripArrowStyles({ variant: "tabs", side: "end" }));
     expect(end).toEqual(expect.arrayContaining(["rounded-l-full", "bg-surface"]));
     expect(end).not.toContain("rounded-full");

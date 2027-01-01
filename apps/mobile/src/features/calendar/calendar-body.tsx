@@ -1,9 +1,8 @@
 import { useState } from "react";
 
 import type { CalendarEntry } from "@ampm/core";
-import { EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Section, Skeleton, Stack, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -27,9 +26,9 @@ interface ShownProps {
 /** The list of one day on the page itself: the one chosen on a phone, today's at a desk. */
 function DayPanel({ day, state: { today }, entriesOn }: ShownProps & { readonly day: string }) {
   return (
-    <Panel title={dayTitle(day, today)} className="gap-1" testID="calendar-day-panel">
+    <Section title={dayTitle(day, today)} testID="calendar-day-panel">
       <DayEntries entries={entriesOn(day)} today={today} />
-    </Panel>
+    </Section>
   );
 }
 
@@ -38,7 +37,7 @@ function DeskMonth({ state, entriesOn }: ShownProps) {
   const { period, today } = state;
   const [openDay, setOpenDay] = useState<string | null>(null);
   return (
-    <Stack gap={4.5}>
+    <Stack gap={12}>
       <MonthGrid period={period} today={today} entriesOn={entriesOn} onOpen={setOpenDay} />
       {isWithin(today, period) ? (
         <DayPanel day={today} state={state} entriesOn={entriesOn} />
@@ -56,7 +55,7 @@ function DeskMonth({ state, entriesOn }: ShownProps) {
 function PhoneMonth({ state, entriesOn }: ShownProps) {
   const { period, today, day, onDay } = state;
   return (
-    <Stack gap={3.5}>
+    <Stack gap={8}>
       <MonthPicker {...{ period, today, day, entriesOn, onDay }} />
       <DayPanel day={day} state={state} entriesOn={entriesOn} />
     </Stack>
@@ -106,8 +105,15 @@ export function CalendarBody({ state }: { readonly state: CalendarState }) {
       />
     );
   }
-  if (!entries) return <Skeleton className="h-96 w-full rounded-xl" testID="calendar-loading" />;
+  if (!entries) return <Skeleton className="h-96 w-full rounded-md" testID="calendar-loading" />;
   const shown = { state, entriesOn: byDay(entries) };
-  if (period.view === "week") return <Week {...shown} isDesk={isDesktop} />;
-  return isDesktop ? <DeskMonth {...shown} /> : <PhoneMonth {...shown} />;
+  const Month = isDesktop ? DeskMonth : PhoneMonth;
+  return (
+    <Stack gap={5}>
+      {period.view === "week" ? <Week {...shown} isDesk={isDesktop} /> : <Month {...shown} />}
+      <Text className="text-md">
+        Ivory is a function. Nothing is added here: each thing opens where it’s looked after.
+      </Text>
+    </Stack>
+  );
 }

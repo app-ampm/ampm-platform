@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import type * as ReactModule from "react";
 
-import { act, fireEvent, screen, waitFor } from "../../test/render";
+import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   CLIENT_NAME,
   ENQUIRY_ID,
-  HOTEL_NAME,
   SECOND_ENQUIRY_ID,
   detailFixture,
   eventFixture,
@@ -24,16 +23,7 @@ const mockRouter = {
   setParams: jest.fn(),
   dismissTo: jest.fn(),
 };
-jest.mock("expo-router", () => {
-  const react = jest.requireActual<typeof ReactModule>("react");
-  return {
-    useRouter: () => mockRouter,
-    // The screen under test is the focused one: its focus effect runs as an effect does.
-    useFocusEffect: function useMockFocusEffect(effect: () => void) {
-      react.useEffect(effect, [effect]);
-    },
-  };
-});
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 /**
  * The window, as a store its readers subscribe to: a resize re-renders exactly the components that
@@ -64,16 +54,14 @@ async function resizeTo(width: number): Promise<void> {
   });
 }
 
-/** The composition did switch: the queue beside the enquiry from 1024, the way back below it. */
-async function expectDesktop(): Promise<void> {
-  expect(await screen.findByTestId("enquiry-queue-panel")).toBeOnTheScreen();
-  expect(screen.queryByLabelText("Back to enquiries")).toBeNull();
+/** The composition did switch: the steps have their names in the bar from 768; on a phone they are only read out. */
+async function stepName(): Promise<string> {
+  const bar = within(await screen.findByTestId("enquiry-pipeline"));
+  return String(bar.getByText("New").props.className);
 }
 
-async function expectPhone(): Promise<void> {
-  expect(await screen.findByLabelText("Back to enquiries")).toBeOnTheScreen();
-  expect(screen.queryByTestId("enquiry-queue-panel")).toBeNull();
-}
+const expectDesktop = async () => expect(await stepName()).not.toContain("sr-only");
+const expectPhone = async () => expect(await stepName()).toContain("sr-only");
 
 const EVENTS = [
   eventFixture({ eventType: "hotel_response", summary: "The lawn is free on the 13th." }),
@@ -89,12 +77,11 @@ async function renderDetail(width: number): Promise<void> {
   mockWindow.width = width;
   const routes = workspaceRoutes(detailFixture({ events: EVENTS }));
   await renderWithApi(<StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} />, routedFetch(routes));
-  await screen.findAllByText(HOTEL_NAME);
   await screen.findByText("Open client account");
 }
 
 /** Opens one of the enquiry's tabs. */
-async function openTab(name: "Enquiry" | "Booking" | "Activity"): Promise<void> {
+async function openTab(name: "The request" | "Booking"): Promise<void> {
   await fireEvent.press(await screen.findByRole("tab", { name }));
 }
 
@@ -159,12 +146,11 @@ describe("The open enquiry across 1024", () => {
 
   it("keeps the open tab and the thread's switch where they were set, both ways", async () => {
     await renderDetail(1440);
-    await openTab("Activity");
-    await fireEvent.press(screen.getByRole("tab", { name: "Team only" }));
+    await fireEvent.press(await screen.findByRole("tab", { name: "Team only" }));
     expect(screen.queryByText("The lawn is free on the 13th.")).toBeNull();
     await resizeTo(390);
     await expectPhone();
-    expect(screen.getByRole("tab", { name: "Activity" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "The request" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Team only" })).toBeSelected();
     expect(screen.getByText("15% off for 60 rooms.")).toBeOnTheScreen();
     expect(screen.queryByText("The lawn is free on the 13th.")).toBeNull();
@@ -178,30 +164,28 @@ describe("The open enquiry across 1024", () => {
 describe("The open enquiry as a route", () => {
   it("keeps a hotel's reply being added while an iPad turns: 1440 → 820 → 1440", async () => {
     await renderDetail(1440);
-    await openTab("Activity");
-    await fireEvent.press(await screen.findByRole("button", { name: "Add to activity" }));
+    await screen.findByTestId("activity-team-words");
     await fireEvent.changeText(screen.getByTestId("activity-team-words"), "Free, net rate 18,000");
     await resizeTo(820);
-    await expectPhone();
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue("Free, net rate 18,000");
     await resizeTo(1440);
     await expectDesktop();
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue("Free, net rate 18,000");
   });
 
-  it("opens the first enquiry's page when the queue's page widens past 1024", async () => {
+  it("turns the queue from stages one under another into columns when it widens past 1024", async () => {
     mockWindow.width = 820;
     await renderWithApi(<StaffEnquiriesListScreen />, routedFetch(workspaceRoutes()));
     expect(await screen.findByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("enquiry-queue-board")).toBeNull();
     await resizeTo(1180);
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`),
-    );
+    expect(await screen.findByTestId("enquiry-queue-board")).toBeOnTheScreen();
+    expect(screen.getByText(CLIENT_NAME)).toBeOnTheScreen();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
-  it("changes the open enquiry in place beside the queue, starting its pane afresh", async () => {
+  it("starts afresh when the address changes to another request on the same page", async () => {
     mockWindow.width = 1440;
     const second = detailFixture({
       id: SECOND_ENQUIRY_ID,
@@ -212,31 +196,27 @@ describe("The open enquiry as a route", () => {
       ...workspaceRoutes(),
       [`GET /consultancy-admin/enquiries/${SECOND_ENQUIRY_ID}`]: () => ok(second),
     };
-    // Open the second first, so its record is cached when the selection comes back to it: the
-    // pane then has its data at once, and only its key keeps the first one's draft from following.
-    await renderWithApi(<SelectionHarness startId={SECOND_ENQUIRY_ID} />, routedFetch(routes));
+    // Open the second first, so its record is cached when the address comes back to it: the
+    // page then has its data at once, and only its key keeps the first one's draft from following.
+    await renderWithApi(<AddressHarness startId={SECOND_ENQUIRY_ID} />, routedFetch(routes));
     expect(await screen.findByTestId("enquiry-request-card")).toHaveTextContent(/Engagement lunch/);
-    await fireEvent.press(screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`));
-    expect(mockRouter.setParams).toHaveBeenCalledWith({ id: ENQUIRY_ID });
+    await act(() => mockRouter.setParams({ id: ENQUIRY_ID }));
     await waitFor(() =>
       expect(screen.getByTestId("enquiry-request-card")).toHaveTextContent(/Sangeet, wedding/),
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Add a team note" }));
     await fireEvent.changeText(screen.getByTestId("internal-note-text"), "GM away until Monday");
-    await fireEvent.press(screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`));
-    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ id: SECOND_ENQUIRY_ID });
-    expect(mockRouter.push).not.toHaveBeenCalled();
+    await act(() => mockRouter.setParams({ id: SECOND_ENQUIRY_ID }));
     await waitFor(() =>
       expect(screen.getByTestId("enquiry-request-card")).toHaveTextContent(/Engagement lunch/),
     );
-    expect(screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`)).toBeSelected();
     // The first enquiry's unsaved note does not follow into the second.
     expect(screen.queryByTestId("internal-note-text")).toBeNull();
   });
 });
 
-/** An enquiry's route whose id the queue's `setParams` changes, as the router does. */
-function SelectionHarness({ startId }: { readonly startId: string }) {
+/** A request's route whose id `setParams` changes, as the router does. */
+function AddressHarness({ startId }: { readonly startId: string }) {
   const [id, setId] = useState(startId);
   useEffect(() => {
     mockRouter.setParams.mockImplementation((params: { readonly id: string }) => setId(params.id));

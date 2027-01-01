@@ -4,7 +4,7 @@ import { Button } from "@ampm/ui";
 
 import { useOpenLink } from "@/features/hotels-admin/use-open-link";
 
-/** Opens the PDF of the invoice AMPM sent, the main step of a payment that waits (App-Budget). */
+/** Opens the PDF of the invoice AMPM sent, beside the way to pay it (ABudget). */
 export function GetInvoice({
   milestone: { id, invoice },
 }: {
@@ -15,11 +15,10 @@ export function GetInvoice({
   if (!invoice) return null;
   return (
     <Button
-      icon="download"
+      variant="link"
       loading={link.isPending}
       onPress={open}
       accessibilityLabel={`Get the invoice, ${invoice.number}`}
-      className="grow"
       testID="payment-get-invoice"
     >
       Get the invoice

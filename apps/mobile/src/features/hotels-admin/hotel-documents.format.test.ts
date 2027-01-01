@@ -46,9 +46,11 @@ describe("documentGroups", () => {
 
 describe("a version's line", () => {
   it("names the kind, the size and the day, with a version only once there are two", () => {
-    expect(versionFacts(documentVersionFixture())).toBe("PDF, 1.2 MB, added 3 Oct 2026");
-    expect(documentMeta(hotelDocumentFixture())).toBe("Version 2, PDF, 2.4 MB, added 12 Nov 2026");
-    expect(documentMeta(factSheetFixture())).toBe("PowerPoint, 5 MB, added 12 Nov 2026");
+    expect(versionFacts(documentVersionFixture())).toBe("PDF, 1.2 MB, added 3 October 2026");
+    expect(documentMeta(hotelDocumentFixture())).toBe(
+      "Version 2, PDF, 2.4 MB, added 12 November 2026",
+    );
+    expect(documentMeta(factSheetFixture())).toBe("PowerPoint, 5 MB, added 12 November 2026");
   });
 
   it("reads Office kinds by their program, and anything unknown as a file", () => {

@@ -82,7 +82,7 @@ function CollapsedContent({ item, active }: { item: NavRailItem; active: boolean
   return (
     <>
       <View className={navRailCollapsedPillStyles({ active })} collapsable={false}>
-        <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
+        <Icon name={item.icon} tone={active ? "accent" : "body"} />
         {/* Absolute: the count rides the pill's corner, clear of the icon. */}
         {hasBadge(item) ? (
           <DrawnBadge count={item.badge} active={false} className={navRailCollapsedBadgeStyles} />
@@ -105,22 +105,17 @@ function CollapsedContent({ item, active }: { item: NavRailItem; active: boolean
 function ExpandedContent({ item, active }: { item: NavRailItem; active: boolean }) {
   return (
     <>
-      <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
+      <Icon name={item.icon} tone={active ? "accent" : "body"} />
       <Text
         weight="bold"
-        tone={active ? "onHighlight" : "primary"}
+        tone={active ? "primary" : "body"}
         numberOfLines={2}
         className="flex-1 leading-5"
       >
         {item.label}
       </Text>
       {item.count !== undefined ? (
-        <Text
-          variant="data"
-          weight="semibold"
-          tone={active ? "onHighlight" : "muted"}
-          className="text-md"
-        >
+        <Text variant="data" weight="semibold" tone="muted" className="text-md">
           {String(item.count)}
         </Text>
       ) : null}

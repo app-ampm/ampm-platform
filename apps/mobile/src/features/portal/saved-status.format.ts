@@ -1,4 +1,4 @@
-import { formatShortDay, type HotelEnquiryClientView, type HotelEnquiryOutcome } from "@ampm/core";
+import { formatNearDay, type HotelEnquiryClientView, type HotelEnquiryOutcome } from "@ampm/core";
 
 import type { Badge } from "../consultancy/consultancy.format";
 import { endedLine } from "../consultancy/proposal.format";
@@ -27,7 +27,7 @@ const CLOSED: Readonly<Record<HotelEnquiryOutcome, SavedStatus>> = {
 
 const AVAILABLE = { label: "Available", tone: "success" } as const;
 /** Gold, for what needs the client; a green tick would say that it is done. */
-const PROPOSAL = { label: "Proposal", tone: "danger", icon: "clock" } as const;
+const PROPOSAL = { label: "Proposal", tone: "danger", icon: "alert-circle" } as const;
 const ASKED = { label: "Asked hotel", tone: "warning" } as const;
 
 /** A proposal that waited for an answer their plan no longer lets them give: theirs to read, not gold. */
@@ -37,23 +37,35 @@ export const PROPOSAL_TO_READ: SavedStatus = {
 };
 
 function askedLine(submittedAt: string | null, now: Date): string {
-  return submittedAt ? `We asked on ${formatShortDay(submittedAt, now)}.` : "We’re asking them.";
+  const checking = "The hotel is checking your dates.";
+  return submittedAt ? `${checking} We asked on ${formatNearDay(submittedAt, now)}.` : checking;
 }
 
-/** The day to answer by, "5 Jan", held together where the line breaks. */
+/** The day to answer by, "5 January", held together where the line breaks. */
 const answerDay = (answerBy: string, now: Date): string =>
-  formatShortDay(answerBy, now, { day: "written" }).replaceAll(" ", "\u00A0");
+  formatNearDay(answerBy, now, { day: "written" }).replaceAll(" ", "\u00A0");
 
 /**
  * What to say of an enquiry that needs the client's answer; null where none is due, be it answered, with
  * the hotel, or past its last day.
  *
- *   answerDue(enquiry, new Date()) // "Needs your answer by 5 Jan"
+ *   answerDue(enquiry, new Date()) // "Needs your answer by 5 January"
  */
 export function answerDue(enquiry: HotelEnquiryClientView, now: Date): string | null {
   if (!isAnswerDue(enquiry, now)) return null;
   const { answerBy } = enquiry;
   return answerBy ? `Needs your answer by ${answerDay(answerBy, now)}` : "Needs your answer";
+}
+
+/**
+ * The same in the two words a row has room for, in gold at its end; null where no answer is due.
+ *
+ *   dueWords(enquiry, new Date()) // "By 5 January"
+ */
+export function dueWords(enquiry: HotelEnquiryClientView, now: Date): string | null {
+  if (!isAnswerDue(enquiry, now)) return null;
+  const { answerBy } = enquiry;
+  return answerBy ? `By ${answerDay(answerBy, now)}` : "Needs your answer";
 }
 
 /** A proposal nobody has answered: the day to decide by, or that the day is over (D-282). */
@@ -123,11 +135,4 @@ export function latestByHotel(
     if (!known || known.createdAt < enquiry.createdAt) latest.set(enquiry.hotelId, enquiry);
   }
   return latest;
-}
-
-/** "Your hotel", "Your two", "Your three": how the boards head the hotels a client has kept. */
-export function yourHotelsTitle(count: number): string {
-  if (count === 2) return "Your two";
-  if (count === 3) return "Your three";
-  return count === 1 ? "Your hotel" : "Your hotels";
 }

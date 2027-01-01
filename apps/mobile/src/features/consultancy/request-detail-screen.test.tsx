@@ -43,6 +43,12 @@ beforeEach(() => {
   setToday("2026-12-21T06:30:00.000Z");
 });
 
+const FIRST_ID = "018f0000-0000-7000-8000-0000000000c2";
+
+/** A day is held together where its line breaks. */
+const spaced = (line: string) =>
+  line.replace(/(\d+ \w+(?: \d{4})?)$/, (day) => day.replaceAll(" ", "\u00A0"));
+
 describe("RequestDetailScreen", () => {
   it("shows the loading skeleton while the enquiry is pending", async () => {
     await renderDetail(() => new Promise<Response>(() => {}));
@@ -53,12 +59,12 @@ describe("RequestDetailScreen", () => {
   it("titles the enquiry with its hotel, and says how far it has come", async () => {
     await renderDetail(enquiryApi());
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
-    const standing = within(screen.getByTestId("enquiry-standing"));
-    expect(standing.getByLabelText("Your enquiry, 4 of 5 done")).toBeOnTheScreen();
-    expect(
-      standing.getByText("They have your dates. Read the proposal and decide by 20 Nov 2099."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February 2027, for 300 guests")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Your yes, current step")).toBeOnTheScreen();
+    const due = within(screen.getByTestId("enquiry-due"));
+    expect(due.getByText(spaced("Needs your answer by 20 November 2099"))).toBeOnTheScreen();
+    // The gold line says it all: no second sentence under it.
+    expect(screen.queryByTestId("enquiry-standing")).toBeNull();
   });
 
   it("shows what AMPM last wrote, what was asked for, and what has happened", async () => {
@@ -66,9 +72,9 @@ describe("RequestDetailScreen", () => {
     const summary = "The lawn is free on the 13th and holds 350 for a sangeet.";
     const message = within(await screen.findByTestId("enquiry-message"));
     expect(message.getByText(summary)).toBeOnTheScreen();
-    expect(message.getByText("AMPM, 3 Nov")).toBeOnTheScreen();
+    expect(message.getByText("AMPM, 3 November")).toBeOnTheScreen();
     const asked = within(screen.getByTestId("enquiry-about"));
-    expect(asked.getByText("12–14 Feb 2027")).toBeOnTheScreen();
+    expect(asked.getByText("12 to 14 February 2027")).toBeOnTheScreen();
     expect(asked.getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     const soFar = within(screen.getByTestId("enquiry-activity"));
     expect(soFar.getByText("Hotel responded")).toBeOnTheScreen();
@@ -92,17 +98,17 @@ describe("RequestDetailScreen", () => {
     await renderDetail(enquiryApi());
     const paper = within(await screen.findByTestId(`proposal-${PROPOSAL_ID}`));
     expect(paper.getByRole("header", { name: "Proposal, version 2" })).toBeOnTheScreen();
-    expect(paper.getByText("Valid to 20 Nov 2099")).toBeOnTheScreen();
+    expect(paper.getByText("Price held until 20 November 2099")).toBeOnTheScreen();
     expect(paper.getByText("Rooms, 3 nights")).toBeOnTheScreen();
     expect(paper.getByText("₹46,80,000")).toBeOnTheScreen();
     expect(paper.getByText("₹70,50,000")).toBeOnTheScreen();
-    expect(paper.getByText("Before taxes")).toBeOnTheScreen();
+    expect(paper.getByText("Before taxes.")).toBeOnTheScreen();
   });
 
   it("accepts on a page of its own: one press here decides nothing (D-250)", async () => {
     const calls: FakeCall[] = [];
     await renderDetail(enquiryApi({}, calls));
-    await fireEvent.press(await screen.findByRole("link", { name: "Accept proposal" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Accept this proposal" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]/accept",
       params: { id: PROPOSAL_ID },
@@ -118,12 +124,14 @@ describe("RequestDetailScreen", () => {
     await fireEvent.press(screen.getByTestId("proposal-changes-sheet-confirm"));
     expect(screen.getByText("Tell us what you’d like changed.")).toBeOnTheScreen();
     expect(calls.some((call) => call.route === DECISION)).toBe(false);
+    expect(screen.getByText("The price is held until 20 November 2099")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Fewer rooms" }));
     await fireEvent.changeText(screen.getByTestId("proposal-changes-note"), "Ten rooms fewer ");
     await fireEvent.press(screen.getByTestId("proposal-changes-sheet-confirm"));
     await waitFor(() =>
       expect(calls).toContainEqual({
         route: DECISION,
-        body: { decision: "revision_requested", note: "Ten rooms fewer" },
+        body: { decision: "revision_requested", note: "Fewer rooms.\nTen rooms fewer" },
       }),
     );
     // A press while a decision is in flight is ignored, so wait for the first one to settle.
@@ -145,29 +153,30 @@ describe("RequestDetailScreen", () => {
     expect(await screen.findByText("Your answer didn’t reach us. Try again.")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-changes-note").props.value).toBe("Ten rooms fewer");
     await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("link", { name: "Accept proposal" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Accept this proposal" })).toBeEnabled();
   });
 
-  it("leads to the comments once the client has asked for changes, on the version's own page", async () => {
+  it("says what was asked once the client has asked for changes, with its comments still open", async () => {
     const asked = { ...SHARED_PROPOSAL, status: "revision_requested" as const };
     await renderDetail(
       enquiryApi({ [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([asked])) }),
     );
     expect(await screen.findByTestId("proposal-answered")).toBeOnTheScreen();
-    expect(screen.queryByRole("link", { name: "Accept proposal" })).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Open the comments" }));
-    expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: "/portal/proposals/[id]",
-      params: { id: PROPOSAL_ID },
-    });
+    expect(screen.queryByRole("link", { name: "Accept this proposal" })).toBeNull();
+    expect(await screen.findByTestId("proposal-comment-field")).toBeOnTheScreen();
   });
 
-  it("opens the version's own page for its comments", async () => {
-    await renderDetail(enquiryApi());
-    await fireEvent.press(await screen.findByTestId(`open-proposal-${PROPOSAL_ID}`));
+  it("opens an earlier version on its own page", async () => {
+    const first = { ...SHARED_PROPOSAL, id: FIRST_ID, versionNumber: 1, status: "superseded" };
+    await renderDetail(
+      enquiryApi({
+        [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([SHARED_PROPOSAL, first])),
+      }),
+    );
+    await fireEvent.press(await screen.findByTestId(`version-${FIRST_ID}`));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
-      params: { id: PROPOSAL_ID },
+      params: { id: FIRST_ID },
     });
   });
 
@@ -188,7 +197,6 @@ describe("RequestDetailScreen", () => {
       }),
     );
     expect(await screen.findByText("Sangeet, wedding, reception")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.queryByTestId("proposal-loading")).toBeNull());
     expect(screen.queryByText("We couldn’t load the proposal")).toBeNull();
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
@@ -301,16 +309,16 @@ describe("RequestDetailScreen", () => {
         }),
       }),
     );
-    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(await screen.findByText("The Lake Pavilion is booked")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiry-withdraw")).toBeNull();
   });
 
   it("goes back from its header, or to the enquiries when nothing is behind", async () => {
     await renderDetail(() => new Promise<Response>(() => {}));
-    await fireEvent.press(screen.getByRole("button", { name: "Back to my enquiries" }));
+    await fireEvent.press(screen.getByRole("button", { name: "My enquiries" }));
     expect(mockRouter.back).toHaveBeenCalled();
     mockRouter.canGoBack.mockReturnValueOnce(false);
-    await fireEvent.press(screen.getByRole("button", { name: "Back to my enquiries" }));
+    await fireEvent.press(screen.getByRole("button", { name: "My enquiries" }));
     expect(mockRouter.replace).toHaveBeenCalledWith("/portal/requests");
   });
 });

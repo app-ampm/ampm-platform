@@ -33,9 +33,9 @@ const RATIOS = [1.6, 1];
 /** Placeholders in the shape of the page: who comes first, the figures, and the parts below. */
 function HomeLoading() {
   return (
-    <Stack gap={5} testID="home-loading">
-      <Skeleton className="h-48 w-full rounded-xl md:rounded-2xl" />
-      <Skeleton className="h-24 w-full rounded" />
+    <Stack gap={9} testID="home-loading">
+      <Skeleton className="h-48 w-full rounded-md" />
+      <Skeleton className="h-24 w-full rounded-md" />
       <BelowLoading />
     </Stack>
   );
@@ -43,9 +43,9 @@ function HomeLoading() {
 
 function BelowLoading() {
   return (
-    <Columns ratios={RATIOS} testID="home-below-loading">
-      <Skeleton className="h-64 w-full rounded-xl md:rounded-3xl" />
-      <Skeleton className="h-64 w-full rounded-xl md:rounded-3xl" />
+    <Columns ratios={RATIOS} gap={12} testID="home-below-loading">
+      <Skeleton className="h-64 w-full rounded-md" />
+      <Skeleton className="h-64 w-full rounded-md" />
     </Columns>
   );
 }
@@ -97,7 +97,7 @@ function Opening({ home }: { readonly home: Home }) {
   if (isOnWeddings && hasTasks) {
     if (first.length === 0) return <YoursToday />;
     return (
-      <Columns ratios={RATIOS}>
+      <Columns ratios={RATIOS} gap={6}>
         <YoursToday className="grow" />
         <FirstThings things={first} isNarrow />
       </Columns>
@@ -153,15 +153,15 @@ function Below({ home, me, now }: BelowProps) {
     const inOrder = home.isOnWeddings
       ? [ahead, late, waiting, money]
       : [yours, waiting, ahead, late, money];
-    return inOrder.some(Boolean) ? <Stack gap={4.5}>{inOrder}</Stack> : null;
+    return inOrder.some(Boolean) ? <Stack gap={9}>{inOrder}</Stack> : null;
   }
   const isMain = ahead !== null || late !== null || money !== null;
   const isSide = yours !== null || waiting !== null;
   if (!isMain && !isSide) return null;
   return (
-    <Columns ratios={isMain ? RATIOS : [1]} align="start">
-      {isMain ? <Stack gap={4.5}>{[ahead, late, money]}</Stack> : null}
-      {isSide ? <Stack gap={4.5}>{[yours, waiting]}</Stack> : null}
+    <Columns ratios={isMain ? RATIOS : [1]} gap={12} align="start">
+      {isMain ? <Stack gap={12}>{[ahead, late, money]}</Stack> : null}
+      {isSide ? <Stack gap={9}>{[yours, waiting]}</Stack> : null}
     </Columns>
   );
 }
@@ -193,7 +193,7 @@ export function TeamHome({ me }: { readonly me: MeResponse }) {
   }
   if (home.isNobodys) return <NothingYet hasRole={me.roles.length > 0} />;
   return (
-    <Stack gap={5} testID="team-home">
+    <Stack gap={9} testID="team-home">
       <Missing home={home} />
       <WeddingsToday part={home.today} now={now} />
       <Opening home={home} />

@@ -17,6 +17,11 @@ describe("sitemap.xml (D-241)", () => {
     expect(urls).toHaveLength(SITE_PAGES.length + 2);
     expect(urls).toContain("http://localhost:3417/");
     expect(urls).toContain("http://localhost:3417/how-it-works");
+    expect(urls).toContain("http://localhost:3417/hotel-consultancy");
+    // Its address before the Dusk look, which now leads to /expertise.
+    expect(urls).not.toContain("http://localhost:3417/services");
+    // Nothing real to show there yet, so search engines are not sent there.
+    expect(urls.some((url) => /our-work|insights/.test(url))).toBe(false);
     expect(urls.slice(-2)).toEqual([
       "http://localhost:3417/destinations/coorg",
       "http://localhost:3417/destinations/goa",

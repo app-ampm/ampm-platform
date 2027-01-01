@@ -22,7 +22,7 @@ function GalleryLink() {
 /**
  * The development-only ways in after the client's form: the demo prospect, the seeded accounts and the
  * gallery link. Each is a card of its own, quieter than the client form: a step into the paper
- * sheet on a phone, a night card beside the picture.
+ * sheet on a phone, a panel beside the picture.
  */
 export function DevSignInShortcuts(session: DevSignInShortcutsProps) {
   const mode = useSignInLayoutMode();

@@ -149,7 +149,7 @@ function AttachButton({
   const hasContract = milestone.documentId !== null;
   return (
     <Button
-      variant={hasContract ? "ghost" : "highlight"}
+      variant={hasContract ? "link" : "secondary"}
       size="sm"
       icon="paperclip"
       loading={attach.pending}

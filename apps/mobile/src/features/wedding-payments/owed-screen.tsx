@@ -1,15 +1,7 @@
 import { use, type ReactNode } from "react";
 
 import { useMe } from "@ampm/api-client";
-import {
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton } from "@ampm/ui";
 
 import { useFinanceHome } from "@/features/finance/use-finance-home";
 import { ReportsDoor } from "@/features/reports/reports-door";
@@ -19,19 +11,21 @@ import { TeamLookContext, useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { LatePaymentCard } from "./late-payment-card";
-import { OwedClients } from "./owed-clients";
-import { OwedFigures } from "./owed-figures";
-import { OwedSuppliers } from "./owed-suppliers";
-import { useOwedPermissions } from "./use-owed-permissions";
+import { OwedPage } from "./owed-page";
+import { useOwedPermissions, type OwedPermissions } from "./use-owed-permissions";
+
+/** Only what the reader finds on the page: whoever does not read what AMPM owes is not told that it is there. */
+function subtitleOf({ readsClients, readsSuppliers }: OwedPermissions): string | undefined {
+  if (readsClients && readsSuppliers) return "From families, and to hotels and vendors";
+  if (readsClients) return "What families pay, over every wedding";
+  return readsSuppliers ? "What we owe hotels and vendors" : undefined;
+}
 
 function OwedBody() {
   const me = useMe();
   const goToSignIn = useGoToSignIn();
   const { isOff, canOpen, readsClients, readsSuppliers } = useOwedPermissions();
-  const isNewLook = use(TeamLookContext) !== null;
-  const isPhone = !useLayoutAt("md");
-  if (me.isPending) return <Skeleton className="h-72 w-full rounded-3xl" testID="owed-loading" />;
+  if (me.isPending) return <Skeleton className="h-72 w-full rounded-md" testID="owed-loading" />;
   if (me.isError) {
     return (
       <QueryErrorState
@@ -44,18 +38,11 @@ function OwedBody() {
   }
   if (isOff) return <EmptyState {...WEDDINGS_OFF} testID="owed-off" />;
   if (!canOpen) return <EmptyState icon="lock" title="Payments aren’t part of your role" />;
-  return (
-    <Stack gap={isNewLook ? 8 : 4.5}>
-      {isNewLook && isPhone && readsClients ? <LatePaymentCard /> : null}
-      <OwedFigures readsClients={readsClients} readsSuppliers={readsSuppliers} />
-      {readsClients ? <OwedClients /> : null}
-      {readsSuppliers ? <OwedSuppliers /> : null}
-    </Stack>
-  );
+  return <OwedPage readsClients={readsClients} readsSuppliers={readsSuppliers} />;
 }
 
 /**
- * The payments of every wedding (Admin-Payments, TW-82, D-325): what clients owe AMPM and, for those who may
+ * The payments of every wedding (ADue, TW-82, D-325): what clients owe AMPM and, for those who may
  * know, what AMPM owes hotels and vendors, what is late first. Someone on some weddings sees those alone.
  *
  *   <OwedScreen tabBar={<AppTabBar />} />
@@ -66,6 +53,7 @@ export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const isNewLook = use(TeamLookContext) !== null;
   const home = useFinanceHome();
   const back = useBackTo(home);
+  const permissions = useOwedPermissions();
   return (
     <Screen
       width="wide"
@@ -73,7 +61,7 @@ export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
       header={
         <ScreenHeader
           title="Wedding payments"
-          subtitle="What’s coming in, and what’s to be paid"
+          subtitle={subtitleOf(permissions)}
           onBack={isListed ? undefined : back}
         />
       }

@@ -41,11 +41,12 @@ export function useRoles() {
  * The source for both assigning a role to a staff user and the roles-and-permissions viewer, because a
  * staff user may hold either kind. Super-Admin only, server-enforced.
  */
-export function useAssignableRoles() {
+export function useAssignableRoles({ enabled = true }: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<RoleView[]>({
     queryKey: ASSIGNABLE_ROLES_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/admin/roles/assignable", roleList, signal),
+    enabled,
   });
 }
 

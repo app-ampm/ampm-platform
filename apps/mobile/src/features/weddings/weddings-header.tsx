@@ -7,7 +7,6 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useWeddingPermissions } from "./use-wedding-permissions";
-import { weddingsTitle } from "./weddings.format";
 import { weddingsViews, type WeddingsView } from "./weddings-views";
 
 const SEARCH_LABEL = "Name, place or code";
@@ -26,10 +25,10 @@ function NewWeddingButton({ isWide }: { readonly isWide: boolean }) {
       size={isWide ? "md" : "sm"}
       icon="plus"
       {...link("/weddings/new")}
-      accessibilityLabel="New wedding"
+      accessibilityLabel="Start a wedding"
       testID="weddings-new"
     >
-      {isWide ? "New wedding" : undefined}
+      {isWide ? "Start a wedding" : undefined}
     </Button>
   );
 }
@@ -80,7 +79,7 @@ export function WeddingsHeader({ onSearch, ...views }: WeddingsHeaderProps) {
   return (
     <Stack gap={4.5}>
       <ScreenHeader
-        title={isMeKnown && !reachesAll ? "My weddings" : weddingsTitle(views.counts)}
+        title={isMeKnown && !reachesAll ? "My weddings" : "Weddings"}
         subtitle="The nearest comes first"
         trailing={isWide ? undefined : create}
         actions={

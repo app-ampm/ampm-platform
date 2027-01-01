@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useCreateRole, useUpdateRole } from "@ampm/api-client";
 import type { RoleView } from "@ampm/core";
-import { Button, Input, Sheet, Stack, useToast } from "@ampm/ui";
+import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { CapabilityPicker } from "./capability-picker";
 
@@ -11,28 +11,40 @@ interface RoleDraft {
   readonly capabilityIds: readonly string[];
 }
 
-/** Edit starts from the role's current name and capabilities; create starts empty. */
-function draftFromRole(role: RoleView | null): RoleDraft {
-  return role
-    ? { name: role.name, capabilityIds: role.capabilities.map((capability) => capability.id) }
-    : { name: "", capabilityIds: [] };
+/**
+ * A change starts from the role as it is, and a new one empty or with what another role opens. What only a built-in
+ * role may hold is not carried over: the server would refuse it.
+ */
+function draftFrom(role: RoleView | null, copyOf: RoleView | undefined): RoleDraft {
+  const rights = role?.capabilities ?? copyOf?.capabilities ?? [];
+  const carried = role ? rights : rights.filter(({ isEscalationLocked }) => !isEscalationLocked);
+  return { name: role?.name ?? "", capabilityIds: carried.map(({ id }) => id) };
+}
+
+export interface RoleEditSheetProps {
+  readonly open: boolean;
+  /** The custom role being edited, or null to create a new one. */
+  readonly role: RoleView | null;
+  /** What a new one starts from: another role's rights, to be changed before it is saved. */
+  readonly copyOf?: RoleView | undefined;
+  readonly onClose: () => void;
 }
 
 /** The create/edit form's state, validation and submission; kept out of the view so each stays small. */
-function useRoleForm(open: boolean, role: RoleView | null, onClose: () => void) {
+function useRoleForm({ open, role, copyOf, onClose }: RoleEditSheetProps) {
   const toast = useToast();
   const create = useCreateRole();
   const update = useUpdateRole();
-  const [draft, setDraft] = useState<RoleDraft>(() => draftFromRole(role));
+  const [draft, setDraft] = useState<RoleDraft>(() => draftFrom(role, copyOf));
   const [showErrors, setShowErrors] = useState(false);
   // Re-seed the draft each time the sheet opens, so a new role starts clean and changing one shows its
   // current name and permissions.
   useEffect(() => {
     if (open) {
-      setDraft(draftFromRole(role));
+      setDraft(draftFrom(role, copyOf));
       setShowErrors(false);
     }
-  }, [open, role]);
+  }, [open, role, copyOf]);
   const name = draft.name.trim();
   const pending = create.isPending || update.isPending;
   const onError = (): void =>
@@ -58,25 +70,15 @@ function useRoleForm(open: boolean, role: RoleView | null, onClose: () => void) 
   };
 }
 
-export interface RoleEditSheetProps {
-  readonly open: boolean;
-  /** The custom role being edited, or null to create a new one. */
-  readonly role: RoleView | null;
-  readonly onClose: () => void;
-}
-
 /**
  * Adds a role of the team's own, or changes one (D-036): its name, and what it can open. The server makes
  * the role's key and refuses a permission only the built-in roles may hold.
  *
  *   <RoleEditSheet open={open} role={editing} onClose={close} />
  */
-export function RoleEditSheet({ open, role, onClose }: RoleEditSheetProps) {
-  const { draft, setName, setCapabilities, nameError, pending, submit } = useRoleForm(
-    open,
-    role,
-    onClose,
-  );
+export function RoleEditSheet(props: RoleEditSheetProps) {
+  const { open, role, copyOf, onClose } = props;
+  const { draft, setName, setCapabilities, nameError, pending, submit } = useRoleForm(props);
   return (
     <Sheet
       open={open}
@@ -91,6 +93,9 @@ export function RoleEditSheet({ open, role, onClose }: RoleEditSheetProps) {
       }
     >
       <Stack gap={4}>
+        {copyOf ? (
+          <Text>{`It starts with what a ${copyOf.name} can open. Change what should differ.`}</Text>
+        ) : null}
         <Input
           label="What it’s called"
           required

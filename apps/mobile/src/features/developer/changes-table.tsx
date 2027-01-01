@@ -26,7 +26,7 @@ function columnsFor<Change extends VersionInfo>(
   return [
     {
       ...{ key: "what", header: "Change", width: 220, grow: true },
-      render: ({ subject }) => <Text weight="bold">{subject}</Text>,
+      render: ({ subject }) => <Text weight="semibold">{subject}</Text>,
     },
     ...(state ? [{ key: "state", width: 140, ...state }] : []),
     {

@@ -27,7 +27,7 @@ import { intOrNull, numberToText, textOrNull, wholeNumberError } from "./hotel-f
 function isoDateError(value: string): string | undefined {
   const trimmed = value.trim();
   if (trimmed === "") return undefined;
-  return isIsoDate(trimmed) ? undefined : "Enter a whole date, like 12 Feb 2027";
+  return isIsoDate(trimmed) ? undefined : "Enter a whole date, like 12 February 2027";
 }
 
 // --- Rate cards ---

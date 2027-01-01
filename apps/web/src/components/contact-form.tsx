@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useSubmitEnquiry } from "@ampm/api-client";
-import { useFocusFirstError } from "@ampm/web-forms";
+import { cn, textStyles } from "@ampm/ui/styles";
+import { LineFields, useFocusFirstError } from "@ampm/web-forms";
 
 import { env } from "@/env";
 import { ANALYTICS_EVENTS, trackEvent } from "@/features/analytics/track-event";
@@ -12,12 +13,12 @@ import { useDemoRequest } from "@/features/demo-request/use-demo-request";
 
 import { BotCheckField } from "./bot-check/bot-check-field";
 import { useBotCheck } from "./bot-check/use-bot-check";
-import { BOT_CHECK_ID, CHAT_ANCHOR_ID, CONTACT_HEADING_ID } from "./contact/contact-ids";
+import { BOT_CHECK_ID, CHAT_ANCHOR_ID, ENQUIRY_HEADING_ID } from "./contact/contact-ids";
 import type { ReceivedRequest } from "./contact/contact-request";
 import {
-  formCardStyles,
+  formAsideStyles,
   formGridStyles,
-  formIntroStyles,
+  formGroundStyles,
   formLayoutStyles,
 } from "./contact/contact.styles";
 import { ENQUIRY_COPY } from "./contact/enquiry-copy";
@@ -36,6 +37,7 @@ import {
   type FormFields,
 } from "./enquiry-fields";
 import { sendFailureOf, submitStep } from "./enquiry-payload";
+import { SectionHeading } from "./site/section-heading";
 
 /*
  * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1). An enquiry goes to
@@ -46,19 +48,26 @@ import { sendFailureOf, submitStep } from "./enquiry-payload";
  */
 
 export interface ContactFormProps {
-  /** The page's left column (heading, channels), rendered on the server; the form lays the page out. */
+  /** How the page opens (its photograph and heading), rendered on the server; the thanks takes its place. */
   readonly intro: ReactNode;
-  /** The drawing beside the thanks, rendered on the server too. */
+  /** What stands beside the form: AMPM's channels and what happens next. */
+  readonly aside: ReactNode;
+  /** The photograph behind the thanks, rendered on the server too. */
   readonly receivedArt: ReactNode;
   /** The names of the destinations the team marks public, for the place's pills (D-241). */
   readonly destinations: readonly string[];
   /** Opens on the demo request: the page was reached through `/contact?type=demo`. */
   readonly initialRequestedDemo: boolean;
-  /** The place a destination page's "Plan … with AMPM" wrote in (`/contact?destination=Udaipur`), or "". */
-  readonly initialDestination?: string | undefined;
+  /** What a link wrote in: a destination page's place, or the home page's first questions. */
+  readonly prefilled?: PrefilledEnquiry | undefined;
   /** The form is where "Chat with AMPM" lands while AMPM's channels have no addresses. */
   readonly isChatAnchor: boolean;
 }
+
+/** The answers a link to the page may carry: the wedding, never the person. */
+export type PrefilledEnquiry = Partial<
+  Pick<FormFields, "destinationText" | "guestEstimate" | "tentativeDateFrom" | "tentativeDateTo">
+>;
 
 /** The contact page's enquiry form and its confirmation, wired to the API through a scoped provider. */
 export function ContactForm(props: ContactFormProps) {
@@ -76,16 +85,16 @@ interface Received {
 }
 
 /**
- * The form's state. A demo link followed while the page is open (the bar's "Request a demo" on
+ * The form's state. A demo link followed while the page is open (the bar's "Free demo" on
  * /contact) ticks the demo request and brings the form back, keeping what was typed:
  * React's pattern for state that follows a prop. A code already sent keeps its place: the bar's button must
  * not take away the field it is to be typed in.
  */
-function useEnquiryState(initialRequestedDemo: boolean, initialDestination: string) {
+function useEnquiryState(initialRequestedDemo: boolean, prefilled: PrefilledEnquiry | undefined) {
   const [fields, setFields] = useState<FormFields>({
     ...EMPTY,
+    ...prefilled,
     requestedDemo: initialRequestedDemo,
-    destinationText: initialDestination,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [received, setReceived] = useState<Received | null>(null);
@@ -102,10 +111,10 @@ function useEnquiryState(initialRequestedDemo: boolean, initialDestination: stri
  * The handlers: fields change as typed; submit validates with the shared schema, then posts with the
  * bot check's token.
  */
-function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: string) {
+function useEnquiryForm(initialRequestedDemo: boolean, prefilled: PrefilledEnquiry | undefined) {
   const { fields, setFields, errors, setErrors, received, setReceived } = useEnquiryState(
     initialRequestedDemo,
-    initialDestination,
+    prefilled,
   );
   const formRef = useFocusFirstError(errors);
   const submit = useSubmitEnquiry();
@@ -159,30 +168,34 @@ function AfterSend({
 }
 
 /**
- * The page body (Web-Contact): the intro beside the paper form from 1024 and above it below that; once
- * it was sent, the demo's code or the confirmation (Web-Thanks) takes the page's place.
+ * The page body (AsContact): how it opens, then the ivory form with what happens next beside it; once it was sent, the
+ * demo's code or the confirmation (AsThanks) takes the page's place.
  */
 function EnquiryForm({
   intro,
+  aside,
   receivedArt,
   destinations,
   initialRequestedDemo,
-  initialDestination = "",
+  prefilled,
   isChatAnchor,
 }: ContactFormProps) {
-  const form = useEnquiryForm(initialRequestedDemo, initialDestination);
+  const form = useEnquiryForm(initialRequestedDemo, prefilled);
   const chatId = isChatAnchor ? CHAT_ANCHOR_ID : undefined;
   if (form.received || form.demo.state.step !== "form")
     return (
-      <div id={chatId}>
+      <div id={chatId} className="flex grow flex-col">
         <AfterSend form={form} art={receivedArt} />
       </div>
     );
   return (
-    <div className={formLayoutStyles}>
-      <div className={formIntroStyles}>{intro}</div>
-      <EnquiryCard form={form} destinations={destinations} chatId={chatId} />
-    </div>
+    <>
+      {intro}
+      <div className={formLayoutStyles}>
+        <EnquiryCard form={form} destinations={destinations} chatId={chatId} />
+        <div className={formAsideStyles}>{aside}</div>
+      </div>
+    </>
   );
 }
 
@@ -206,7 +219,7 @@ function SendActions({ form }: { readonly form: EnquiryFormState }) {
   );
 }
 
-/** The paper card: the fields, the demo and the news, and the bot check above Send. */
+/** The enquiry on ivory: the wedding first, then who asks, the demo and the news, and the bot check above Send. */
 function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
   const { formRef, groupProps, onSubmit, botCheck } = form;
   return (
@@ -215,14 +228,17 @@ function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
       id={chatId}
       noValidate
       onSubmit={onSubmit}
-      aria-labelledby={CONTACT_HEADING_ID}
-      className={formCardStyles}
+      aria-labelledby={ENQUIRY_HEADING_ID}
+      className={formGroundStyles}
     >
-      <div className={formGridStyles}>
-        <IdentityFields {...groupProps} />
-        <WeddingFields {...groupProps} destinations={destinations} />
-        <ReplyFields {...groupProps} />
-      </div>
+      <SectionHeading id={ENQUIRY_HEADING_ID}>{ENQUIRY_COPY.form}</SectionHeading>
+      <LineFields>
+        <div className={formGridStyles}>
+          <WeddingFields {...groupProps} destinations={destinations} />
+          <IdentityFields {...groupProps} />
+          <ReplyFields {...groupProps} />
+        </div>
+      </LineFields>
       <ConsentFields {...groupProps} />
       <BotCheckField
         id={BOT_CHECK_ID}
@@ -232,11 +248,16 @@ function EnquiryCard({ form, destinations, chatId }: EnquiryCardProps) {
         onRetry={botCheck.reset}
       />
       <SendActions form={form} />
-      <PrivacyLine
-        text={ENQUIRY_COPY.privacy}
-        linkLabel={ENQUIRY_COPY.privacyLink}
-        newTab={ENQUIRY_COPY.newTab}
-      />
+      <div className="flex flex-col gap-1">
+        <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }))}>
+          {ENQUIRY_COPY.needed}
+        </p>
+        <PrivacyLine
+          text={ENQUIRY_COPY.privacy}
+          linkLabel={ENQUIRY_COPY.privacyLink}
+          newTab={ENQUIRY_COPY.newTab}
+        />
+      </div>
     </form>
   );
 }

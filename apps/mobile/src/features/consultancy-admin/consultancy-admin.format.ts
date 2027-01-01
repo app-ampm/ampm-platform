@@ -196,17 +196,32 @@ export function enquiryClientTitle(
 }
 
 /**
- * The queue's title: how many enquiries wait on AMPM, "Seven to answer". Until that is known (or for a
- * role without the count), the page's plain name.
+ * How many requests wait on AMPM: "Seven to answer". Nothing until that is known, or for a role without the count.
  */
-export function queueTitle(waiting: number | undefined): string {
-  if (waiting === undefined) return "Enquiries";
+export function waitingLine(waiting: number | undefined): string | undefined {
+  if (waiting === undefined) return undefined;
   return waiting === 0 ? "Nothing to answer" : `${capitalised(countWord(waiting))} to answer`;
+}
+
+/**
+ * The line under the queue's title: what waits, which its cards say in ivory, and how much is open. "Two to answer, in
+ * ivory. Nine open, four with nobody on them yet."
+ */
+export function queueLine(
+  waiting: number | undefined,
+  pipeline: Pipeline | undefined,
+): string | undefined {
+  const toAnswer = waitingLine(waiting);
+  const parts = [
+    waiting ? `${toAnswer}, in ivory` : toAnswer,
+    pipeline ? pipelineLine(pipeline) : undefined,
+  ].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(". ")}.` : undefined;
 }
 
 type Pipeline = Pick<HotelEnquiryPipelineView, "stages" | "unassignedOpen">;
 
-/** The line under it, from the whole pipeline: "Nine open, four with nobody on them yet". */
+/** How much is open, from the whole pipeline: "Nine open, four with nobody on them yet". */
 export function pipelineLine({ stages, unassignedOpen }: Pipeline): string {
   const open = HOTEL_ENQUIRY_OPEN_STAGES.reduce((sum, stage) => sum + stages[stage], 0);
   if (open === 0) return "No enquiry is open";

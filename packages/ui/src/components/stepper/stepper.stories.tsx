@@ -67,8 +67,26 @@ export const stories = defineStories({
       render: () => <Stepper orientation="bars" steps={ENQUIRY} current={2} />,
     },
     {
+      name: "Bars: the current one filled, on the page's ivory card",
+      render: () => <Stepper orientation="bars" steps={ENQUIRY} current={4} isNowFilled />,
+    },
+    {
       name: "Bars without names, for more steps than a phone has room for",
       render: () => <Stepper orientation="bars" steps={ENQUIRY} current={2} hasLabels={false} />,
+    },
+    {
+      name: "Rules: a job of a few pages (importing guests)",
+      render: () => (
+        <Stepper
+          orientation="rules"
+          current={1}
+          steps={[
+            { key: "file", label: "Choose a file" },
+            { key: "match", label: "Match columns" },
+            { key: "add", label: "Add them" },
+          ]}
+        />
+      ),
     },
     {
       name: "Vertical: booking milestones",

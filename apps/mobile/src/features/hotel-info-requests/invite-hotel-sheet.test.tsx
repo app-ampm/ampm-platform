@@ -178,7 +178,7 @@ describe("InviteHotelSheet", () => {
     await waitFor(() => expect(api.hintQueries).toEqual(["?name=The+Desert+Fort"]));
     expect(await screen.findByText("2 hotels in our list may be this one")).toBeOnTheScreen();
     expect(screen.getByText("Same name")).toBeOnTheScreen();
-    expect(screen.getByText("Same web address, Removed 1 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Same web address, Removed 1 November 2026")).toBeOnTheScreen();
     expect(screen.queryByTestId(`duplicate-hint-${DELETED.hotelId}-open`)).toBeNull();
     await fireEvent.press(screen.getByTestId(`duplicate-hint-${HINT.hotelId}-open`));
     expect(onClose).toHaveBeenCalled();

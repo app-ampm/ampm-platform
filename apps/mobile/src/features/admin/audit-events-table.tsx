@@ -1,9 +1,9 @@
-import { use } from "react";
+import { View } from "react-native";
 
 import type { AuditEventView } from "@ampm/core";
-import { Avatar, DataTable, Row, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Text, type DataTableColumn } from "@ampm/ui";
 
-import { TeamLookContext } from "@/navigation/team-look";
+import { TablePanel } from "@/components/table-panel";
 
 import {
   auditChanged,
@@ -12,103 +12,82 @@ import {
   auditWho,
   type AuditPeople,
 } from "./audit-log.format";
-import { AuditPhoneList } from "./audit-phone-list";
-import { TableCard } from "./table-card";
 import { whenLabel } from "./when.format";
 
-function WhoCell({
-  event,
-  people,
-}: {
-  readonly event: AuditEventView;
-  readonly people: AuditPeople;
-}) {
-  const who = auditWho(event, people);
-  const name = event.actorUserId ? people.names.get(event.actorUserId) : undefined;
+interface CellProps {
+  readonly children: string;
+  readonly lines?: number | undefined;
+}
+
+function Cell({ children, lines = 2 }: CellProps) {
   return (
-    <Row gap={2.5}>
-      {name ? <Avatar name={name} size="sm" tone={who === "You" ? "brand" : "highlight"} /> : null}
-      <Text weight="bold" numberOfLines={2} className="min-w-0 shrink">
-        {who}
-      </Text>
-    </Row>
+    <Text numberOfLines={lines} className="text-md">
+      {children}
+    </Text>
   );
 }
 
-interface ColumnOptions {
-  readonly people: AuditPeople;
-  readonly now: Date;
-  readonly isDesktop: boolean;
-}
-
-// The widths add up to 600, inside the card at 768 beside the folded menu; a desk has room for more of
-// what changed.
-function columnsFor({ people, now, isDesktop }: ColumnOptions): DataTableColumn<AuditEventView>[] {
-  return [
-    {
-      key: "when",
-      header: "When",
-      width: isDesktop ? 160 : 130,
-      render: (event) => (
-        <Text tone="muted" weight="bold" className="text-md">
+// The widths leave room for the open event beside the table at 1280.
+const columnsFor = (people: AuditPeople, now: Date): DataTableColumn<AuditEventView>[] => [
+  {
+    key: "when",
+    header: "When",
+    width: 155,
+    render: (event) => (
+      <View testID={`audit-row-${event.id}`}>
+        <Text weight="semibold" tone="primary" className="text-md tabular-nums">
           {whenLabel(event.occurredAt, now)}
         </Text>
-      ),
-    },
-    {
-      key: "who",
-      header: "Who",
-      width: isDesktop ? 200 : 160,
-      render: (event) => <WhoCell event={event} people={people} />,
-    },
-    {
-      key: "what",
-      header: "What they did",
-      width: isDesktop ? 200 : 170,
-      grow: true,
-      render: (event) => <Text numberOfLines={2}>{auditDeed(event)}</Text>,
-    },
-    {
-      key: "detail",
-      header: "What changed",
-      width: isDesktop ? 240 : 140,
-      render: (event) => (
-        <Text numberOfLines={3} className="text-md">
-          {auditChanged(event) ?? "—"}
-        </Text>
-      ),
-    },
-  ];
-}
+      </View>
+    ),
+  },
+  {
+    key: "who",
+    header: "Who",
+    width: 130,
+    render: (event) => <Cell>{auditWho(event, people)}</Cell>,
+  },
+  {
+    key: "what",
+    header: "What they did",
+    width: 130,
+    grow: true,
+    render: (event) => <Cell lines={3}>{auditDeed(event)}</Cell>,
+  },
+  {
+    key: "detail",
+    header: "What changed",
+    width: 136,
+    render: (event) => <Cell lines={3}>{auditChanged(event) ?? "—"}</Cell>,
+  },
+];
 
 export interface AuditEventsTableProps {
   /** What happened, newest first. */
   readonly events: readonly AuditEventView[];
   readonly people: AuditPeople;
   readonly onOpen: (event: AuditEventView) => void;
+  /** The event open beside the table. */
+  readonly openId: string | undefined;
 }
 
 /**
- * What everyone did, newest first (Admin-History): when, who, what they did and which details changed. A
- * row opens the whole record.
+ * What everyone did, newest first (AHistory, AmHistory): when, who, what they did and which details changed. A row opens
+ * the event.
  *
- *   <AuditEventsTable events={page.items} people={people} onOpen={setSelected} />
+ *   <AuditEventsTable events={page.items} people={people} onOpen={pick} openId={beside?.id} />
  */
-export function AuditEventsTable({ events, people, onOpen }: AuditEventsTableProps) {
-  const isNewLook = use(TeamLookContext) !== null;
-  const isWide = useLayoutAt("md");
-  const isDesktop = useLayoutAt("lg");
-  if (isNewLook && !isWide)
-    return <AuditPhoneList events={events} people={people} onOpen={onOpen} />;
+export function AuditEventsTable({ events, people, onOpen, openId }: AuditEventsTableProps) {
   return (
-    <TableCard testID="audit-table">
+    <TablePanel testID="audit-table">
       <DataTable
-        columns={columnsFor({ people, now: new Date(), isDesktop })}
+        columns={columnsFor(people, new Date())}
         rows={events}
         keyExtractor={(event) => event.id}
         onRowPress={onOpen}
         rowAccessibilityLabel={(event) => auditEventSummary(event, people)}
+        selectedKey={openId}
       />
-    </TableCard>
+    </TablePanel>
   );
 }

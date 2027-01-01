@@ -2,15 +2,13 @@ import {
   clientAmount,
   formatAmount,
   formatDay,
-  formatLongAmount,
-  formatShortAmount,
+  formatNearDay,
+  isPaymentLate,
   stillOwed,
   type ClientBudget,
   type FamilyMilestone,
   type FamilyPayments,
-  type Money,
 } from "@ampm/core";
-import type { SharePart } from "@ampm/ui";
 
 /*
  * What a family's budget comes to, taken with what they pay (CP-24, D-326): the headline, the bar in four parts, and
@@ -42,59 +40,83 @@ function sumsOf(
   };
 }
 
-const long = (minor: number): string => formatLongAmount(clientAmount(minor));
-const short = (minor: number): string => formatShortAmount(clientAmount(minor));
 const full = (minor: number): string => formatAmount(clientAmount(minor));
 
-export interface MoneyHeadline {
-  /** "₹50 lakh paid" */
+export interface BudgetHeadline {
+  /** "₹1,34,00,000", the page's own title. */
   readonly title: string;
-  /** "of ₹1.34 crore planned"; null while nothing is planned or agreed. */
-  readonly of: string | null;
+  /** "Your whole budget. ₹50,00,000 is paid."; null while nothing is planned or agreed. */
+  readonly line: string | null;
 }
 
 /**
- * What it comes to in one sentence. The whole is the plan, or what they approved once that is more; and what is
+ * What it comes to, over the page. The whole is the plan, or what they approved once that is more; and what is
  * paid stands alone where neither is as much.
  *
  * @example
- * moneyHeadline(budget, payments); // { title: "₹50 lakh paid", of: "of ₹1.34 crore planned" }
+ * budgetHeadline(budget, payments).line; // "Your whole budget. ₹50,00,000 is paid."
  */
-export function moneyHeadline(
+export function budgetHeadline(
   budget: Pick<ClientBudget, "total" | "showsPlanned">,
   payments: Pick<FamilyPayments, "milestones">,
-): MoneyHeadline {
+): BudgetHeadline {
   const { paid, approved, planned } = sumsOf(budget, payments);
   const whole = Math.max(planned, approved);
-  const title = paid > 0 ? `${long(paid)} paid` : "Nothing paid yet";
-  if (whole === 0 || whole < paid) return { title, of: null };
-  return { title, of: `of ${long(whole)} ${planned >= approved ? "planned" : "approved"}` };
+  if (whole === 0 || whole < paid)
+    return { title: paid > 0 ? `${full(paid)} paid` : "Your budget", line: null };
+  const what = planned >= approved ? "Your whole budget" : "What you’ve approved so far";
+  return {
+    title: full(whole),
+    line: `${what}. ${paid > 0 ? `${full(paid)} is paid` : "Nothing is paid yet"}.`,
+  };
 }
 
-const part = (key: string, name: string, value: number, tone: SharePart["tone"]): SharePart => ({
-  key,
-  value,
-  tone,
-  // Written as the headline above writes it, so one amount never reads as two.
-  label: `${name}, ${long(value)}`,
-  spoken: `${name}, ${full(value)}`,
-});
+/** Gold what is paid, ivory what is asked for, grey what is approved for later, an outline what is still open. */
+export type MoneyPartTone = "paid" | "due" | "later" | "open";
 
-/** The same in four parts that never count a rupee twice: paid, due now, approved beyond that, and not decided. */
+export interface MoneyPart {
+  readonly tone: MoneyPartTone;
+  readonly label: string;
+  /** In paise, as every amount: how wide its part of the bar is. */
+  readonly value: number;
+}
+
+/** "Due by 5 January" while one day holds for all of it and hasn’t passed. */
+function dueLabel(milestones: readonly FamilyMilestone[], now: Date): string {
+  const asked = milestones.filter(({ status }) => status === "invoiced");
+  const days = new Set(asked.map(({ dueDate }) => dueDate));
+  const [day] = days;
+  const isOne = days.size === 1 && !asked.some((milestone) => isPaymentLate(milestone, now));
+  return isOne && day ? `Due by ${formatNearDay(day, now)}` : "Due now";
+}
+
+/**
+ * The same in parts that never count a rupee twice: paid, due, approved beyond that, and not decided. One there is
+ * nothing of is left out.
+ */
 export function moneyParts(
   budget: Pick<ClientBudget, "total" | "showsPlanned">,
   payments: Pick<FamilyPayments, "milestones">,
-): readonly SharePart[] {
+  now: Date,
+): readonly MoneyPart[] {
   const { paid, due, approved, planned } = sumsOf(budget, payments);
   const asked = paid + due;
-  // All of what they approved while nothing was asked for; from then on only the rest of it, which is less.
-  const later = Math.max(0, approved - asked);
-  return [
-    part("paid", "Paid", paid, "highlight"),
-    part("due", "Due now", due, "brand"),
-    part("approved", asked > 0 ? "To pay later" : "Approved", later, "quiet"),
-    part("open", "Not decided", Math.max(0, planned - Math.max(approved, asked)), "empty"),
+  const parts: readonly MoneyPart[] = [
+    { tone: "paid", label: "Paid", value: paid },
+    { tone: "due", label: dueLabel(payments.milestones, now), value: due },
+    {
+      tone: "later",
+      // All of what they approved while nothing was asked for; from then on only the rest of it, which is less.
+      label: asked > 0 ? "Approved, to pay later" : "Approved",
+      value: Math.max(0, approved - asked),
+    },
+    {
+      tone: "open",
+      label: "Not decided",
+      value: Math.max(0, planned - Math.max(approved, asked)),
+    },
   ];
+  return parts.filter(({ value }) => value > 0);
 }
 
 /** The payment that waits for them: the first with an invoice, before one they have said is paid. */
@@ -134,42 +156,43 @@ export function familyAccount(milestones: readonly FamilyMilestone[]): FamilyAcc
 
 type CategorySum = ClientBudget["byCategory"][number];
 
-export interface CategoryShare {
-  /** How long its bar is, from 0 to 1, beside the others'. */
-  readonly value: number;
-  /** How much of its own plan is approved, from 0 to 1; beside the others where they don't see the plan. */
-  readonly ofOwn: number;
-  /** Where its planned amount stands on the same scale; absent where they don't see it. */
-  readonly mark: number | undefined;
-  /** "₹14,20,000 approved of ₹24,00,000 planned" */
-  readonly words: string;
+export interface CategoryWords {
+  /** At the end of its row: what is planned for it, or what they approved where they don’t see the plan. */
+  readonly amount: string;
+  /** Under its name: "₹9,80,000 not decided", "Approved". */
+  readonly standing: string;
+  /** "₹14,20,000 approved of ₹24,00,000 planned", for a screen reader. */
+  readonly spoken: string;
 }
 
 /**
- * How far each category has come: measured against the largest, so that a longer bar is more money (Portal-Budget),
- * and against its own plan (App-Budget).
+ * How one category stands, in its row.
+ *
+ * @example
+ * categoryWords(sum, true).standing; // "₹9,80,000 not decided"
  */
-export function categoryShares({
-  byCategory,
-  showsPlanned,
-}: Pick<ClientBudget, "byCategory" | "showsPlanned">): (sum: CategorySum) => CategoryShare {
-  const most = Math.max(
-    1,
-    ...byCategory.map(({ planned, approved }) =>
-      Math.max(approved.minor, showsPlanned ? planned.minor : 0),
-    ),
-  );
-  return ({ planned, approved }) => ({
-    value: approved.minor / most,
-    ofOwn: approved.minor / (showsPlanned ? Math.max(1, planned.minor) : most),
-    mark: showsPlanned ? planned.minor / most : undefined,
-    words: [
-      approved.minor > 0 ? `${full(approved.minor)} approved` : "nothing approved yet",
-      ...(showsPlanned ? [`of ${full(planned.minor)} planned`] : []),
-    ].join(" "),
-  });
+export function categoryWords(
+  { planned, approved }: CategorySum,
+  showsPlanned: boolean,
+): CategoryWords {
+  const isAgreed = approved.minor > 0;
+  const said = isAgreed ? `${full(approved.minor)} approved` : "nothing approved yet";
+  if (!showsPlanned)
+    return {
+      amount: isAgreed ? full(approved.minor) : "Not yet",
+      standing: isAgreed ? "Approved" : "Nothing approved yet",
+      spoken: said,
+    };
+  const open = planned.minor - approved.minor;
+  // Agreed at more than was planned: the amount beside it is the smaller one, so this says the other.
+  const settled = open === 0 ? "Approved" : `${full(approved.minor)} approved`;
+  return {
+    amount: planned.minor > 0 ? full(planned.minor) : "No amount yet",
+    standing: isAgreed
+      ? open > 0
+        ? `${full(open)} not decided`
+        : settled
+      : "Nothing approved yet",
+    spoken: `${said} of ${full(planned.minor)} planned`,
+  };
 }
-
-/** An amount short enough for a column, "₹14.2 L", or that there is none yet. */
-export const shortOr = ({ minor }: Money, none: string): string =>
-  minor > 0 ? short(minor) : none;

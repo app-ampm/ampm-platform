@@ -3,8 +3,8 @@ import {
   clientAmount,
   countWord,
   formatAmount,
+  formatNearDay,
   formatShortAmount,
-  formatShortDay,
   listInWords,
   type ClientVendorOption,
   type ClientVendorProposal,
@@ -53,11 +53,11 @@ export function workName(work: FamilyWork, works: readonly FamilyWork[]): string
   return isAlone || !work.function ? work.category.name : workLine(work);
 }
 
-/** Over a phone's cards: "Who takes the photos?" */
+/** Over those to choose from: "Who takes the photos?" */
 export const whoQuestion = ({ category }: Pick<FamilyWork, "category">): string =>
   `Who ${doing(category.name)}?`;
 
-/** Over the cards side by side at a desk: "Choose who takes the photos". */
+/** Over the page they are compared on: "Choose who takes the photos". */
 export const chooseTitle = ({ category }: Pick<FamilyWork, "category">): string =>
   `Choose who ${doing(category.name)}`;
 
@@ -67,10 +67,14 @@ type ForWhat = Pick<ClientVendorOption, "category" | "function">;
 export const workLine = ({ category, function: at }: ForWhat): string =>
   `${category.name}, ${at ? at.name : WHOLE_WEDDING.toLowerCase()}`;
 
-/** What it is for alone, under a title that says the work: "For the whole wedding", "For Sangeet, 13 Feb". */
+/** Under a vendor's name: what they are for, and that AMPM would choose them while there is a choice. */
+export const vendorAbout = (option: ClientVendorOption): string =>
+  `${workLine(option)}.${option.isPick && option.standing === "open" ? " Our pick for you." : ""}`;
+
+/** What it is for alone, under a title that says the work: "For the whole wedding", "For Sangeet, 13 February". */
 export const forLine = ({ function: at }: Pick<ForWhat, "function">, now: Date): string =>
   at
-    ? `For ${at.name}, ${formatShortDay(at.functionDate, now)}`
+    ? `For ${at.name}, ${formatNearDay(at.functionDate, now)}`
     : `For ${WHOLE_WEDDING.toLowerCase()}`;
 
 const plural = (count: number, one: string, many: string): string =>
@@ -108,20 +112,20 @@ function priceRange(offers: readonly Offer[]): string | null {
 
 type Chip = Pick<StatusChipProps, "label" | "tone" | "icon">;
 
-/** "By 20 Nov", for the chip over the cards; null while no day was asked for. */
+/** "By 20 November", or "Was due 20 November"; null while no day was asked for. */
 export function chooseBy(work: Pick<FamilyWork, "open" | "chosen">, now: Date): string | null {
   const day = answerDay(work);
   return day ? dueLabel(day, now) : null;
 }
 
-/** "Choose by 20 Nov"; only "Choose" while no day was asked for, or once it is behind them. */
+/** "Choose by 20 November"; only "Choose" while no day was asked for, or once it is behind them. */
 function chooseChip(work: FamilyWork, now: Date): Chip {
   const by = chooseBy(work, now);
   const label = by?.startsWith("By ") ? `Choose by ${by.slice(3)}` : "Choose";
   return { label, tone: "danger", icon: "stamp" };
 }
 
-/** Where one kind of work stands, for its tile (Portal-Vendors). */
+/** Where one kind of work stands, for what waits on their home. */
 export function workWords(
   work: FamilyWork,
   now: Date,
@@ -147,7 +151,7 @@ export function workWords(
   };
 }
 
-/** Where one vendor stands with them, as its chip reads. */
+/** Where one vendor stands with them, in the words on its page. */
 export function standingChip({ standing, answer }: ClientVendorOption): Chip {
   switch (standing) {
     case "open":
@@ -165,7 +169,7 @@ export function standingChip({ standing, answer }: ClientVendorOption): Chip {
   }
 }
 
-/** Who answered about a vendor and when, "Kabir chose them on 2 Nov"; the reader is "You". */
+/** Who answered about a vendor and when, "Kabir chose them on 2 November"; the reader is "You". */
 export function answerLine(
   { answer }: Pick<ClientVendorOption, "answer">,
   readerId: string,
@@ -180,7 +184,7 @@ export function answerLine(
   const { decidedBy, decidedAt, recordedByAmpm } = answer;
   const who = decidedBy.id === readerId ? "You" : (decidedBy.name.trim().split(/\s+/)[0] ?? "");
   const byHand = recordedByAmpm ? " AMPM wrote it down." : "";
-  return `${who} ${did} on ${formatShortDay(decidedAt, now)}.${byHand}`;
+  return `${who} ${did} on ${formatNearDay(decidedAt, now)}.${byHand}`;
 }
 
 /** Where a vendor is and how far they go: "From Jaipur. They cover: Rajasthan." */
@@ -200,7 +204,7 @@ export const vendorPitch = ({ vendor, scopeText }: ClientVendorOption): string =
 /** What became of an earlier price, or of the last one while no price stands. */
 export function priceStory(price: ClientVendorProposal, now: Date): string {
   const last = price.approval.answers.at(-1);
-  const on = formatShortDay(last?.decidedAt ?? price.sharedAt, now);
+  const on = formatNearDay(last?.decidedAt ?? price.sharedAt, now);
   switch (price.standing) {
     case "accepted":
       return `Agreed on ${on}.`;
@@ -213,7 +217,7 @@ export function priceStory(price: ClientVendorProposal, now: Date): string {
     case "withdrawn":
       return "AMPM took it back.";
     case "waiting":
-      return `Shared on ${formatShortDay(price.sharedAt, now)}.`;
+      return `Shared on ${formatNearDay(price.sharedAt, now)}.`;
   }
 }
 

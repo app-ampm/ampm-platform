@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { ArchImage, Button, Card, Text, useLayoutAt } from "@ampm/ui";
+import { Button, Card, Text } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -11,19 +11,9 @@ export interface AttentionCardProps {
   readonly card: DashboardCard | undefined;
 }
 
-/** The garden in its arch: whole at a desk, smaller beside a phone's words. */
-function GardenArch({ edge }: { readonly edge: "gold" | "pearl" }) {
-  const isWide = useLayoutAt("md");
-  return isWide ? (
-    <ArchImage scene="garden" width={170} height={184} edge={edge} />
-  ) : (
-    <ArchImage scene="garden" width={92} height={106} edge={edge} />
-  );
-}
-
 /**
- * The first card of the day (Admin-Home): gold with the one thing that needs someone now and the button
- * that opens it, or deep peacock when nothing is waiting.
+ * The first card of the day on the home without the team's new look: ivory with the one thing that needs someone now and the button
+ * that opens it, or a panel when nothing is waiting.
  *
  *   <AttentionCard card={cards.find(({ key }) => key === attention)} />
  */
@@ -31,17 +21,16 @@ export function AttentionCard({ card }: AttentionCardProps) {
   const link = usePageLink();
   return (
     <Card
-      tone={card ? "gold" : "peacock"}
-      className="flex-1 flex-row items-center gap-4 p-5 md:min-h-56 md:gap-5 md:px-7 md:py-6"
+      tone={card ? "ivory" : "night"}
+      padding="none"
+      className="flex-1 flex-row items-center gap-4 p-5 md:min-h-56 md:gap-5 md:px-8 md:py-7"
       testID={card ? `dashboard-card-${card.key}` : "dashboard-all-answered"}
     >
       <View className="min-w-0 flex-1 gap-2.5">
         <Text variant="heading" accessibilityRole="header" className="text-2xl md:text-4xl">
           {card?.title ?? "Everyone has an answer"}
         </Text>
-        <Text weight="semibold" className="md:text-lg">
-          {card ? `${card.detail}.` : "No family is waiting on us right now."}
-        </Text>
+        <Text>{card ? `${card.detail}.` : "No family is waiting on us right now."}</Text>
         {card ? (
           <Button
             variant="ink"
@@ -53,7 +42,6 @@ export function AttentionCard({ card }: AttentionCardProps) {
           </Button>
         ) : null}
       </View>
-      <GardenArch edge={card ? "gold" : "pearl"} />
     </Card>
   );
 }

@@ -1,35 +1,40 @@
 import { Pressable, View } from "react-native";
 import type { Href } from "expo-router";
 
-import { formatShortDay, type HotelEnquiryClientView } from "@ampm/core";
+import type { HotelEnquiryClientView } from "@ampm/core";
 import {
   Button,
   Card,
   cn,
   focusRingStyles,
-  Row,
-  StatusChip,
+  pagePress,
   Stepper,
   Text,
   useLargeText,
-  pagePress,
+  useLayoutAt,
 } from "@ampm/ui";
 
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
 import { isWaitingOnClient } from "../portal/next-step";
-import { useEnquiryStatus, type EnquiryStatus } from "../portal/use-enquiry-status";
-import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
-import { enquiryLine } from "./enquiry.format";
+import { useEnquiryStatus } from "../portal/use-enquiry-status";
+import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
+import { enquiryLine, isSettled, statusSentences } from "./enquiry.format";
 import { HotelStandIn } from "./hotel-stand-in";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
 import { useIsReadOnly } from "./use-is-read-only";
 
 export interface EnquiryCardProps {
   readonly enquiry: HotelEnquiryClientView;
+  /** The page's one ivory card: the enquiry whose answer is wanted first. */
+  readonly isLead?: boolean | undefined;
+}
+
+interface PartProps {
+  readonly enquiry: HotelEnquiryClientView;
+  readonly isLead: boolean;
 }
 
 interface EnquiryAction {
@@ -59,18 +64,20 @@ function enquiryAction(enquiry: HotelEnquiryClientView, isReadOnly: boolean): En
   };
 }
 
-/** The one thing to do about it: gold while an answer is due. */
-function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
+/** The one thing to do about it: dark on the ivory card, an outline on the others, a phone's as wide as its card. */
+function ActionButton({ enquiry, isLead, name }: PartProps & { readonly name: string }) {
   const link = usePageLink();
-  const { isDue } = useEnquiryStatus();
+  const isWide = useLayoutAt("md");
   const stop = useWeddingStops()(enquiry.projectId);
   const action = enquiryAction(enquiry, useIsReadOnly() || stop !== null);
   return (
     <Button
-      variant={isDue(enquiry, new Date()) ? "primary" : "secondary"}
+      variant={isLead ? "primary" : "secondary"}
+      size={isLead && !isWide ? "lg" : "md"}
+      fullWidth={!isWide}
       {...link(action.href)}
       accessibilityLabel={`${action.label}, ${name}`}
-      className="shrink-0 lg:self-center"
+      className="md:shrink-0"
       testID={`request-action-${enquiry.id}`}
     >
       {action.label}
@@ -78,123 +85,160 @@ function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly na
   );
 }
 
-/** The hotel's name, which opens the enquiry, over what was asked of it. */
-function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
+/** The hotel's name, which opens the enquiry. */
+function HotelName({ enquiry, isLead, name }: PartProps & { readonly name: string }) {
   const link = usePageLink();
   return (
-    <View>
-      <Pressable
-        {...pagePress(link(`/portal/requests/${enquiry.id}`))}
-        className={cn("group self-start rounded-sm", focusRingStyles)}
+    <Pressable
+      {...pagePress(link(`/portal/requests/${enquiry.id}`))}
+      accessibilityLabel={`${name}, ${enquiryLine(enquiry, new Date())}`}
+      className={cn(
+        "group min-h-touch justify-center self-start rounded-sm md:min-h-0",
+        focusRingStyles,
+      )}
+      testID={`request-open-${enquiry.id}`}
+    >
+      <Text
+        variant="heading"
+        className={cn(
+          "web:group-hover:underline",
+          isLead ? "font-display-semibold text-4xl lg:text-5.5xl" : "text-2xl md:text-4xl",
+        )}
       >
+        {name}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Where it stands in a sentence or two, the first of them the stronger. */
+function Standing({ enquiry, isLead }: PartProps) {
+  const { statusOf } = useEnquiryStatus();
+  const { first, rest } = statusSentences(statusOf(enquiry, new Date()).line);
+  const isWide = useLayoutAt("md");
+  return (
+    <View className="min-w-0 md:flex-1">
+      <Text className={cn("text-sm md:text-md", isLead && "text-md lg:text-lg")}>
         <Text
-          variant="heading"
-          accessibilityRole="header"
-          className="text-3xl web:group-hover:text-accent"
+          weight="bold"
+          tone="primary"
+          className={cn("text-sm md:text-md", isLead && "text-md lg:text-lg")}
         >
-          {name}
+          {first}
         </Text>
-      </Pressable>
-      <Text tone="muted">{enquiryLine(enquiry, new Date())}</Text>
+        {rest ? `${isWide ? "\n" : " "}${rest}` : ""}
+      </Text>
     </View>
   );
 }
 
-/** One enquiry at a desk (Portal-Enquiries): the hotel, how far it has come, and what to do about it. */
-export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
-  const { isDesktop } = useWindowClass();
-  const { hotel, isReading, name } = useEnquiryHotel(enquiry);
-  const { statusOf } = useEnquiryStatus();
+function Progress({ enquiry, isLead }: PartProps) {
+  // The names need the width of a desk; on a phone and a tablet the bars stand for them.
+  const hasLabels = useLayoutAt("lg");
   const step = enquiryStep(enquiry);
-  const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
+  if (step === null || step < 0 || isSettled(enquiry)) return null;
   return (
-    <Card
-      tone="paper"
-      className="flex-row items-center gap-6 p-4.5 pr-6.5 md:p-4.5 md:pr-6.5"
-      testID={`request-${enquiry.id}`}
-    >
-      {hotel ? (
-        <HotelPhoto hotel={hotel} className="h-36 w-48 shrink-0 rounded-lg" />
-      ) : (
-        <HotelStandIn isReading={isReading} className="h-36 w-48 shrink-0 rounded-lg" />
-      )}
-      <View className="min-w-0 flex-1 gap-3">
-        <EnquiryName enquiry={enquiry} name={name} />
-        {step === null || step < 0 ? null : (
-          <Stepper orientation="bars" steps={ENQUIRY_STEPS} current={step} />
-        )}
-        <Text weight="bold" className="text-lg">
-          {statusOf(enquiry, new Date()).line}
-        </Text>
-        {/* On a tablet held upright the steps need the width a button at the right would take. */}
-        {isDesktop ? null : button}
-      </View>
-      {isDesktop ? button : null}
-    </Card>
+    <Stepper
+      orientation="bars"
+      steps={ENQUIRY_STEPS}
+      current={step}
+      hasLabels={hasLabels}
+      isNowFilled={isLead}
+    />
   );
 }
 
-interface RowStanding extends Badge {
-  /** The day it last moved, left out where the label has the day that matters. */
-  readonly moved: string | null;
+function Picture({
+  enquiry,
+  className,
+}: { readonly className: string } & Pick<PartProps, "enquiry">) {
+  const { hotel, isReading } = useEnquiryHotel(enquiry);
+  if (!hotel) return <HotelStandIn isReading={isReading} className={className} />;
+  return <HotelPhoto hotel={hotel} className={className} isSmall />;
 }
 
-/** Where a phone's row says it stands: in gold the day it needs their answer by, or its status. */
-function rowStanding(
-  enquiry: HotelEnquiryClientView,
-  { statusOf, dueLine }: EnquiryStatus,
-  now: Date,
-): RowStanding {
-  const due = dueLine(enquiry, now);
-  const { chip } = statusOf(enquiry, now);
-  return {
-    ...chip,
-    label: due ?? chip.label,
-    moved: due ? null : formatShortDay(enquiry.updatedAt, now),
-  };
+/** At a desk: the picture down the card's left side, and what can be done at the right. */
+function DeskCard({ enquiry, isLead }: PartProps) {
+  const { name } = useEnquiryHotel(enquiry);
+  const part = { enquiry, isLead };
+  return (
+    <>
+      <Picture
+        enquiry={enquiry}
+        className={cn("shrink-0 self-stretch", isLead ? "w-64 lg:w-80 xl:w-96" : "w-52 lg:w-64")}
+      />
+      <View
+        className={cn(
+          "min-w-0 flex-1 justify-center gap-5",
+          isLead ? "min-h-72 p-6 lg:px-9 lg:py-8" : "min-h-40 px-6 py-5.5 lg:px-7",
+        )}
+      >
+        <View className="gap-1.5">
+          <HotelName {...part} name={name} />
+          <Text className="text-sm">{enquiryLine(enquiry, new Date())}</Text>
+        </View>
+        <Progress {...part} />
+        <View className="flex-row flex-wrap items-center gap-x-7 gap-y-4">
+          <Standing {...part} />
+          <ActionButton {...part} name={name} />
+        </View>
+      </View>
+    </>
+  );
+}
+
+/** On a phone: the lead's picture across the card, a small one beside the name on the others, over it in large text. */
+function PhoneCard({ enquiry, isLead }: PartProps) {
+  const { name } = useEnquiryHotel(enquiry);
+  const isLargeText = useLargeText();
+  const part = { enquiry, isLead };
+  if (isLead)
+    return (
+      <>
+        <Picture enquiry={enquiry} className="h-48 w-full" />
+        <View className="gap-4 p-5">
+          <View>
+            <HotelName {...part} name={name} />
+            <Text className="text-sm">{enquiryLine(enquiry, new Date())}</Text>
+          </View>
+          <Progress {...part} />
+          <Standing {...part} />
+          <ActionButton {...part} name={name} />
+        </View>
+      </>
+    );
+  return (
+    <View className="gap-3.5 p-4">
+      <View className={cn("gap-3.5", !isLargeText && "flex-row")}>
+        <Picture enquiry={enquiry} className="h-24 w-24 shrink-0 rounded" />
+        <View className={cn("min-w-0 gap-1", !isLargeText && "flex-1")}>
+          <HotelName {...part} name={name} />
+          <Standing {...part} />
+        </View>
+      </View>
+      <Progress {...part} />
+      <ActionButton {...part} name={name} />
+    </View>
+  );
 }
 
 /**
- * One enquiry on a phone (App-Requests' list): the hotel, where it stands, and the day it last moved, or
- * in gold the day it needs their answer by.
+ * One enquiry (AEnquiries): the hotel, how far it has come, where it stands in words and what to do about it. The one
+ * whose answer is wanted first is the page's ivory card; the rest are panels.
+ *
+ *   <EnquiryCard enquiry={enquiry} isLead={enquiry === lead} />
  */
-export function EnquiryRow({ enquiry }: EnquiryCardProps) {
-  const link = usePageLink();
-  const { hotel, isReading, name } = useEnquiryHotel(enquiry);
-  // Large text runs on instead of being cut: two hotels may share their first word.
-  const lines = useLargeText() ? undefined : 1;
-  const now = new Date();
-  const { moved, ...chip } = rowStanding(enquiry, useEnquiryStatus(), now);
-  const line = enquiryLine(enquiry, now);
-  const updated = formatShortDay(enquiry.updatedAt, now);
+export function EnquiryCard({ enquiry, isLead = false }: EnquiryCardProps) {
+  const isWide = useLayoutAt("md");
+  const Layout = isWide ? DeskCard : PhoneCard;
   return (
     <Card
-      {...link(`/portal/requests/${enquiry.id}`)}
-      accessibilityLabel={`${name}, ${chip.label}, ${line}, updated ${updated}`}
-      className="min-h-20 flex-row items-center gap-3 p-2.5 pr-3.5"
+      tone={isLead ? "ivory" : "night"}
+      padding="none"
+      className="overflow-hidden md:flex-row"
       testID={`request-${enquiry.id}`}
     >
-      {hotel ? (
-        <HotelPhoto hotel={hotel} className="h-16 w-14 shrink-0 rounded" />
-      ) : (
-        <HotelStandIn isReading={isReading} className="h-16 w-14 shrink-0 rounded" />
-      )}
-      <View className="min-w-0 flex-1 gap-1">
-        <Text weight="extrabold" numberOfLines={lines}>
-          {name}
-        </Text>
-        <Text variant="bodySmall" tone="muted" numberOfLines={lines}>
-          {line}
-        </Text>
-        <Row gap={2} align="center" wrap>
-          <StatusChip {...chip} wraps />
-          {moved ? (
-            <Text variant="bodySmall" tone="muted">
-              {moved}
-            </Text>
-          ) : null}
-        </Row>
-      </View>
+      <Layout enquiry={enquiry} isLead={isLead} />
     </Card>
   );
 }

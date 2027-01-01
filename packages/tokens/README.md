@@ -1,8 +1,8 @@
 # @ampm/tokens
 
-The only place theme values exist (`.claude/rules/styling.md`). The values are **Festival Night**
-(`docs/design/festival-night.md`): midnight, peacock, gold and pearl with their solid supports, four
-function colours, Rozha One with Manrope. Plain TypeScript data in `src/`: colours, the surface scopes and
+The only place theme values exist (`.claude/rules/styling.md`). The values are **Dusk**
+(`docs/design/dusk.md`): obsidian, warm ivory, champagne gold and graphite with their steps, Cormorant
+Garamond with Manrope. Plain TypeScript data in `src/`: colours, the surface scopes and
 the contrast pairs, opacity steps, spacing, radii, type scale and fonts, shadows, motion, breakpoints,
 stacking order, and the logo's own colours.
 
@@ -20,22 +20,20 @@ runs it before any task that needs it):
 - `tokens.css` — the CSS variables, for the rare context without Tailwind.
 
 Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step
-(`bg-overlay/70`, `text-primary/70`). The steps in `opacity.ts` are the whole tint vocabulary. Festival
-Night follows no light or dark setting: both schemes hold the same values. Pages stand on night, and the team's own
-on the light `on-day` (D-352), which is a scope like a card's.
+(`bg-overlay/70`, `text-primary/70`). The steps in `opacity.ts` are the whole tint vocabulary. Dusk
+follows no light or dark setting: both schemes hold the same values. Every page stands on obsidian.
 
 A coloured card re-points the variables for everything inside it. `surfaceScopes` in `colors.ts` holds one
-set of overrides for each card (`on-paper`, `on-gold`, `on-peacock`, one for each function, and `on-night`
-to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
-pair in `contrastPairs` (`contrast-pairs.ts`) is under 4.5:1 on night, on day or inside any scope.
+set of overrides for each card (`on-ivory`, `on-gold`, `on-graphite`, and `on-night` to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
+pair in `contrastPairs` (`contrast-pairs.ts`) is under 4.5:1 on the page or inside any scope.
 
 A part that takes one of these only in some states also carries `scope-ready` (`scopeReady` in `colors.ts`)
 in every state. It changes no colour; without it NativeWind makes the view again when the first scope arrives.
 
 ```tsx
 import { breakpoints, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
-<View className="on-paper rounded-3xl bg-surface p-7">
-  <Text className="font-display text-2xl text-primary" /> {/* midnight, by itself */}
+<View className="on-ivory rounded-lg bg-surface p-7">
+  <Text variant="heading" /> {/* obsidian, by itself */}
   <Text className="font-sans-medium text-sm text-muted" />
 </View>;
 ```

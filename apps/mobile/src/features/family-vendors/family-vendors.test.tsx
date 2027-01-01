@@ -2,7 +2,7 @@ import { setAccessToken } from "@/lib/session";
 
 import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { chooseVendorHref, familyVendorHref } from "../own-weddings/own-wedding.format";
 import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { ME_DEMO } from "../portal/portal.fixtures";
@@ -19,14 +19,13 @@ import {
   OLD_LENS,
   ownPath,
   PHOTOGRAPHERS,
-  PHOTOGRAPHY,
   PHOTOGRAPHY_WORK,
   SLOW_LIGHT,
   VENDORS_PATH,
   type VendorsShown,
 } from "./family-vendors.fixtures";
 
-/* The vendors AMPM sent a family, at a desk and on a phone (CP-26, AC-08.1, AC-08.4, D-333). */
+/* The vendors AMPM sent a family, a card each at every width (CP-26, AC-08.1, AC-08.4, D-333). */
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () =>
@@ -48,6 +47,12 @@ async function show(shown: VendorsShown = {}) {
   return api;
 }
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
+const cardOf = async ({ id }: { readonly id: string }) =>
+  within(await screen.findByTestId(`vendor-card-${id}`));
+/** Presses one card's own answer. */
+const answer = async (option: { readonly id: string }, testID: string) =>
+  fireEvent.press((await cardOf(option)).getByTestId(testID));
+const LUMEN_DECISION = `/approvals/${LUMEN_PRICE.approval.id}/decision`;
 const onlyLooks = EVERY_OPTION.map((option) => ({ ...option, canDecide: false }));
 
 beforeEach(() => {
@@ -57,70 +62,53 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-describe("at a desk", () => {
-  beforeEach(() => {
-    mockWindow.width = 1280;
-  });
-
-  it("has a tile for each kind of work, and what is left to do over them", async () => {
-    await show();
-    expect(
-      await screen.findByRole("header", { name: "One settled, one to choose" }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("AMPM works with every vendor for you. You only choose.")).toBeTruthy();
-    expect(screen.getByText("Three to choose from, ₹4.5 L")).toBeOnTheScreen();
-    expect(screen.getByText(/^Choose by 29.Dec$/)).toBeOnTheScreen();
-    expect(screen.getByText("Marigold Lane")).toBeOnTheScreen();
-    expect(screen.getByText("We’re booking them")).toBeOnTheScreen();
-  });
-
-  it("opens those of one work side by side, and whom they chose on a page of their own", async () => {
-    await show();
-    await press(`vendor-work-${PHOTOGRAPHY.id}`);
-    expect(mockPush).toHaveBeenLastCalledWith(chooseVendorHref(OWN_WEDDING.id, PHOTOGRAPHY_WORK));
-    await press(`vendor-work-${DECOR.id}`);
-    expect(mockPush).toHaveBeenLastCalledWith(familyVendorHref(OWN_WEDDING.id, MARIGOLD.id));
-  });
-
-  it("opens the only one there is on its own page", async () => {
-    await show({ options: [SLOW_LIGHT], prices: [] });
-    await press(`vendor-work-${PHOTOGRAPHY.id}`);
-    expect(mockPush).toHaveBeenLastCalledWith(familyVendorHref(OWN_WEDDING.id, SLOW_LIGHT.id));
-  });
-});
-
-describe("on a phone", () => {
-  it("shows a card at a time, with the price and the way to their page", async () => {
+describe("those to choose from", () => {
+  it.each([390, 1280])("have a card each under their question, at %i wide", async (width) => {
+    mockWindow.width = width;
     await show();
     expect(await screen.findByRole("header", { name: "Who takes the photos?" })).toBeOnTheScreen();
-    expect(screen.getByText("Lumen and Lace")).toBeOnTheScreen();
-    expect(screen.getByText("1 of 3")).toBeOnTheScreen();
-    expect(screen.getByText("₹4,50,000")).toBeOnTheScreen();
-    expect(screen.getByText("Our pick")).toBeOnTheScreen();
-    await press("vendor-card-open");
+    expect(
+      screen.getByText(
+        /^Three for the whole wedding\. See their work, then choose one by 29.December\. Everything goes/,
+      ),
+    ).toBeOnTheScreen();
+    for (const { id } of PHOTOGRAPHERS)
+      expect(screen.getByTestId(`vendor-card-${id}`)).toBeOnTheScreen();
+    const lumen = await cardOf(LUMEN);
+    for (const text of ["Our pick", "₹4,50,000", "The wedding in photographs"])
+      expect(lumen.getByText(text)).toBeOnTheScreen();
+    const slow = await cardOf(SLOW_LIGHT);
+    expect(slow.getByText("Portraits of both families.")).toBeOnTheScreen();
+    expect(slow.getByText("We’ll ask you about the price once we have it.")).toBeOnTheScreen();
+    expect(slow.queryByText("Our pick")).toBeNull();
+    await press(`vendor-open-${LUMEN.id}`);
     expect(mockPush).toHaveBeenLastCalledWith(familyVendorHref(OWN_WEDDING.id, LUMEN.id));
   });
 
-  it("turns the cards both ways, round and round", async () => {
-    await show();
-    await press("vendor-card-back");
-    expect(await screen.findByText("Old Lens")).toBeOnTheScreen();
-    await press("vendor-card-next");
-    await press("vendor-card-next");
-    expect(await screen.findByText("Slow Light Studio")).toBeOnTheScreen();
-    expect(screen.getByText("Portraits of both families.")).toBeOnTheScreen();
-  });
-
-  it("puts one on the shortlist, and brings the next", async () => {
+  it("puts one on the shortlist, and leaves each in its place", async () => {
     const after = [answeredBy(LUMEN, "shortlisted"), SLOW_LIGHT, OLD_LENS];
     const { sent } = await show({ options: PHOTOGRAPHERS, after });
-    await press("vendor-shortlist");
+    await answer(LUMEN, "vendor-shortlist");
     expect(await screen.findByText("Lumen and Lace is on your shortlist.")).toBeOnTheScreen();
     expect(sent).toEqual([
       { path: `${ownPath(LUMEN)}/decision`, body: { decision: "shortlisted" } },
     ]);
-    expect(await screen.findByText("Slow Light Studio")).toBeOnTheScreen();
-    expect(await screen.findByText("One on your shortlist")).toBeOnTheScreen();
+    const lumen = await cardOf(LUMEN);
+    expect(await lumen.findByText("On your shortlist")).toBeOnTheScreen();
+    expect(lumen.queryByTestId("vendor-shortlist")).toBeNull();
+    expect((await cardOf(SLOW_LIGHT)).getByTestId("vendor-shortlist")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["everybody", PHOTOGRAPHERS, "Compare them side by side"],
+    [
+      "the shortlist once it has two",
+      [answeredBy(LUMEN, "shortlisted"), answeredBy(OLD_LENS, "shortlisted"), SLOW_LIGHT],
+      "Compare your shortlist",
+    ],
+  ])("has the way to compare %s", async (_whom, options, words) => {
+    await show({ options });
+    expect(await screen.findByTestId("vendor-compare")).toHaveTextContent(words);
     await press("vendor-compare");
     expect(mockPush).toHaveBeenLastCalledWith(chooseVendorHref(OWN_WEDDING.id, PHOTOGRAPHY_WORK));
   });
@@ -128,19 +116,19 @@ describe("on a phone", () => {
   it("says no only on the second press, with why if they like", async () => {
     const after = [answeredBy(LUMEN, "declined"), SLOW_LIGHT, OLD_LENS];
     const { sent } = await show({ options: PHOTOGRAPHERS, after });
-    await press("vendor-decline");
+    await answer(LUMEN, "vendor-decline");
     expect(await screen.findByText("Say no to Lumen and Lace?")).toBeOnTheScreen();
     expect(screen.getByText(/^They leave your list, and any price of theirs/)).toBeOnTheScreen();
     expect(sent).toEqual([]);
     await press("vendor-decline-sheet-confirm");
     expect(await screen.findByText("You said no to Lumen and Lace.")).toBeOnTheScreen();
     expect(sent[0]?.body).toEqual({ decision: "declined", comment: null });
-    expect(await screen.findByText("1 of 2")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByTestId(`vendor-card-${LUMEN.id}`)).toBeNull());
   });
 
   it("sends why with it where they wrote it", async () => {
     const { sent } = await show();
-    await press("vendor-decline");
+    await answer(LUMEN, "vendor-decline");
     await fireEvent.changeText(await screen.findByTestId("vendor-decline-why"), " Too loud ");
     await press("vendor-decline-sheet-confirm");
     await waitFor(() =>
@@ -153,31 +141,45 @@ describe("on a phone", () => {
     ["it was lost", failure("internal", 500), /^Your answer didn’t reach us\. Try again\.$/],
   ])("says why an answer did not count, when %s", async (_what, refusal, words) => {
     await show({ extra: { [`POST ${ownPath(LUMEN)}/decision`]: () => refusal } });
-    await press("vendor-shortlist");
+    await answer(LUMEN, "vendor-shortlist");
     expect(await screen.findByText(words)).toBeOnTheScreen();
     expect(screen.getByText("Lumen and Lace")).toBeOnTheScreen();
   });
 
-  it("shows another work from its chip, with whom they chose for it", async () => {
+  it("chooses one of several from its card", async () => {
+    const { sent } = await show();
+    await press(`choose-${LUMEN.id}`);
+    await press(`choose-sheet-${LUMEN.id}-confirm`);
+    await waitFor(() => expect(sent.map(({ path }) => path)).toEqual([LUMEN_DECISION]));
+  });
+
+  it("shows another work from its chip, which says where it stands, with whom they chose for it", async () => {
     await show();
+    expect(
+      await screen.findByRole("button", { name: "Photography, 3 to choose from" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Décor, chosen" })).toBeOnTheScreen();
     await press(`vendor-chip-${DECOR.id}`);
     expect(await screen.findByTestId("vendor-chosen")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "One settled, one to choose" })).toBeOnTheScreen();
+    expect(screen.getByText("AMPM works with every vendor for you. You only choose.")).toBeTruthy();
+    expect(screen.getByText("We’re booking them")).toBeOnTheScreen();
     await press("vendor-chosen-open");
     expect(mockPush).toHaveBeenLastCalledWith(familyVendorHref(OWN_WEDDING.id, MARIGOLD.id));
   });
 
   it("chooses the only one there is, once they are sure", async () => {
     const { sent } = await show({ options: [LUMEN], prices: [LUMEN_PRICE] });
+    await screen.findByTestId(`vendor-card-${LUMEN.id}`);
+    for (const testID of ["vendor-shortlist", "vendor-compare", "vendors-none"])
+      expect(screen.queryByTestId(testID)).toBeNull();
     await press(`choose-${LUMEN.id}`);
     expect(await screen.findByText("Choose Lumen and Lace?")).toBeOnTheScreen();
     await press(`choose-sheet-${LUMEN.id}-confirm`);
     expect(
       await screen.findByText("You chose Lumen and Lace. We’ll take it from here."),
     ).toBeOnTheScreen();
-    expect(sent).toEqual([
-      { path: `/approvals/${LUMEN_PRICE.approval.id}/decision`, body: { decision: "approved" } },
-    ]);
+    expect(sent).toEqual([{ path: LUMEN_DECISION, body: { decision: "approved" } }]);
   });
 
   it("says AMPM looks again, and what they told us was missing", async () => {
@@ -209,7 +211,7 @@ describe("who can't choose", () => {
       weddings: [{ ...OWN_WEDDING, status: "on_hold", holdMessage: null }],
     });
     expect(await screen.findByText("Your wedding is on hold")).toBeOnTheScreen();
-    expect(await screen.findByTestId("vendor-card")).toBeOnTheScreen();
+    expect(await screen.findByTestId(`vendor-card-${LUMEN.id}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("vendors-others")).toBeNull();
   });
 });

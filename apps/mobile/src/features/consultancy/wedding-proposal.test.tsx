@@ -104,7 +104,7 @@ describe("the proposal's page", () => {
     await read([onProposal(APPROVAL)]);
     expect(await screen.findByTestId("proposal-accept")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-decide-note")).toHaveTextContent(
-      /Please answer by 29.Dec\. Your yes locks this version\. Either you or Kabir can decide\./,
+      /Please answer by 29.December\. Your yes locks this version\. Either you or Kabir can decide\./,
     );
   });
 
@@ -130,7 +130,7 @@ describe("the proposal's page", () => {
     };
     await read([onProposal(APPROVAL), earlier]);
     const versions = within(await screen.findByTestId("proposal-versions"));
-    expect(await versions.findByText(/Kabir asked for changes on 21.Dec/)).toBeOnTheScreen();
+    expect(await versions.findByText(/Kabir asked for changes on 21.December/)).toBeOnTheScreen();
     await fireEvent.press(versions.getByRole("link", { name: /^Version 1, Kabir asked/ }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
@@ -169,21 +169,24 @@ describe("the page before a yes", () => {
 });
 
 describe("the family's enquiries", () => {
+  const lead = () => screen.getByTestId(`request-${ENQUIRY_ID}`);
+
   it("names the day AMPM asked for, not the offer's last one", async () => {
     await renderWithApi(<RequestsListScreen />, api([onProposal(APPROVAL)]));
-    expect(await screen.findByText(/Needs your answer by 29.Dec/)).toBeOnTheScreen();
+    await waitFor(() => expect(lead()).toHaveTextContent(/decide by 29.December/));
   });
 
   it("names the offer's last day once the one AMPM asked for has passed", async () => {
     const late = onProposal({ ...APPROVAL, answerBy: "2026-12-20" });
     await renderWithApi(<RequestsListScreen />, api([late]));
-    expect(await screen.findByText(/Needs your answer by/)).toBeOnTheScreen();
-    expect(screen.queryByText(/20.Dec/)).toBeNull();
+    expect(await screen.findByText("They have your dates.")).toBeOnTheScreen();
+    expect(lead()).toHaveTextContent(/decide by 20.November.2099/);
   });
 
   it("is not in gold for one who has said yes", async () => {
     await renderWithApi(<RequestsListScreen />, api([YOU_SAID_YES]));
-    expect(await screen.findByText("Waiting for Kabir")).toBeOnTheScreen();
-    expect(screen.queryByText(/Needs your answer/)).toBeNull();
+    expect(await screen.findByText("You said yes.")).toBeOnTheScreen();
+    expect(lead()).toHaveTextContent(/We’re waiting for Kabir to say yes too./);
+    expect(lead().props.className).not.toContain("on-ivory");
   });
 });

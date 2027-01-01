@@ -4,18 +4,12 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useMe, useStaffAccess, useStaffUser } from "@ampm/api-client";
 import { formatDay, type StaffUserView } from "@ampm/core";
-import {
-  Button,
-  Columns,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Stack,
-  StatusChip,
-} from "@ampm/ui";
+import { Button, QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { PageColumns } from "@/components/page-columns";
 import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import {
@@ -35,8 +29,8 @@ import { StaffUserRoles } from "./staff-user-roles";
 function signInFacts(user: StaffUserView): readonly FactRow[] {
   if (!hasSignIn(user)) return [];
   return [
-    { key: "last-here", label: "Last here", value: lastHereLabel(user.lastLoginAt, new Date()) },
     { key: "code", label: "Sign-in code", value: signInCodeLabel(user) },
+    { key: "last-here", label: "Last here", value: lastHereLabel(user.lastLoginAt, new Date()) },
   ];
 }
 
@@ -44,6 +38,7 @@ function personFacts(user: StaffUserView): readonly FactRow[] {
   return [
     { key: "email", label: "Email", value: user.email },
     { key: "phone", label: "Phone", value: user.phone },
+    { key: "account", label: "Account", value: userStatusLabel(user) },
     ...signInFacts(user),
     { key: "added", label: "Added", value: formatDay(user.createdAt) },
   ];
@@ -66,7 +61,6 @@ function AboutThem({
           <Button
             variant="secondary"
             size="sm"
-            icon="edit"
             onPress={() => setEditing(true)}
             testID="edit-staff-open"
           >
@@ -76,7 +70,7 @@ function AboutThem({
       }
       testID="staff-user-card"
     >
-      <FactRows items={personFacts(user)} />
+      <FactRows isNarrow items={personFacts(user)} />
       <EditStaffSheet user={user} open={editing} onClose={() => setEditing(false)} />
     </Panel>
   );
@@ -103,23 +97,32 @@ function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) 
   }
   // Every staff role may read a colleague; only a role that may change them is offered the changes.
   if (!canChange) return <AboutThem user={user.data} />;
-  // Columns keeps the same tree at every width, so a role change still saving (its boxes held) carries
-  // on when the window crosses 1024.
+  // The columns keep the same tree at every width, so a role change still saving (its boxes held) carries on when the
+  // window crosses 1024.
   return (
-    <Columns ratios={[1, 1]} align="start" testID="staff-user-columns">
-      <AboutThem user={user.data} canEdit />
-      <Stack gap={4.5}>
-        <StaffUserRoles user={user.data} />
-        <StaffUserActions user={user.data} />
-      </Stack>
-    </Columns>
+    <PageColumns
+      look="close"
+      main={<StaffUserRoles user={user.data} />}
+      side={
+        <>
+          <AboutThem user={user.data} canEdit />
+          <StaffUserActions user={user.data} />
+        </>
+      }
+      testID="staff-user-columns"
+    />
   );
 }
 
+/** The state of an account nobody can use as it is; one that is in use says nothing. */
+function Standing({ user }: { readonly user: StaffUserView }) {
+  if (user.status === "active") return null;
+  return <StatusMark label={userStatusLabel(user)} tone={userStatusTone(user)} />;
+}
+
 /**
- * One person of the team (Admin-People): their name with the state of the account after it and their
- * roles under it, then how to reach them (and Edit) beside what they can open and what can be done about
- * their sign-in, stacked below 1024. Only a role that may change people is offered any of the changes.
+ * One person of the team (after APeople): their name and roles, then what they can open beside how to reach them (and
+ * Edit) and what can be done about their sign-in. Only a role that may change people is offered any of the changes.
  *
  *   <StaffUserDetailScreen userId={id} />
  */
@@ -131,11 +134,9 @@ export function StaffUserDetailScreen({ userId }: { readonly userId: string }) {
     <ScreenHeader
       testID="staff-user-header"
       onBack={() => router.dismissTo("/admin/users")}
-      backLabel="Everyone"
+      backLabel="People"
       title={data?.name ?? "Your team"}
-      badge={
-        data ? <StatusChip label={userStatusLabel(data)} tone={userStatusTone(data)} /> : undefined
-      }
+      badge={data ? <Standing user={data} /> : undefined}
       subtitle={data ? roleSummary(data) : undefined}
     />
   );

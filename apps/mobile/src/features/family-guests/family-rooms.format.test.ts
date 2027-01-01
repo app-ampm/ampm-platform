@@ -3,7 +3,6 @@ import {
   householdRoomRows,
   kindRows,
   roomlessLines,
-  roomParts,
   roomsLine,
 } from "./family-rooms.format";
 import { KAPOOR_ROOMS, ROOM_NUMBERS } from "./family-guests.fixtures";
@@ -17,16 +16,6 @@ describe("what a family reads of its guests' rooms (CP-31, CP-32, D-385)", () =>
     expect(hasRooms(rooms(0, 2))).toBe(true);
   });
 
-  it("draws the rooms only while some are given out and some are left", () => {
-    expect(roomParts(rooms(120, 96)).map(({ label }) => label)).toEqual([
-      "96 given out",
-      "24 left",
-    ]);
-    expect(roomParts(rooms(120, 0))).toEqual([]);
-    // More than were held: some were booked room by room.
-    expect(roomParts(rooms(10, 12))).toEqual([]);
-  });
-
   it.each([
     [
       { held: 120, given: 0, guests: 0, children: 0 },
@@ -34,14 +23,16 @@ describe("what a family reads of its guests' rooms (CP-31, CP-32, D-385)", () =>
     ],
     [
       { held: 120, given: 96, guests: 231, children: 12 },
-      "96 rooms are given out, for 231 people. 12 children are among them.",
+      "96 of 120 given out, to 231 people. 12 of them are children.",
     ],
     [
       { held: 1, given: 1, guests: 3, children: 1 },
-      "1 room is given out, for 3 people. 1 child is among them.",
+      "1 of 1 given out, to 3 people. 1 of them is a child.",
     ],
     // Kept for the couple, with nobody in it yet.
-    [{ held: 9, given: 1, guests: 0, children: 0 }, "1 room is given out."],
+    [{ held: 9, given: 1, guests: 0, children: 0 }, "1 of 9 given out."],
+    // More than were held: some were booked room by room.
+    [{ held: 10, given: 12, guests: 20, children: 0 }, "12 rooms given out, to 20 people."],
   ])("says how far they are: %o", (numbers, line) => {
     expect(roomsLine(numbers)).toBe(line);
   });
@@ -73,9 +64,8 @@ describe("what a family reads of its guests' rooms (CP-31, CP-32, D-385)", () =>
     expect(householdRoomRows(KAPOOR_ROOMS.rooms)).toEqual([
       {
         key: KAPOOR_ROOMS.rooms[0]?.id,
-        label: "Lake-view suite, The Lake Pavilion",
-        value: "Meera Kapoor, Rohan Kapoor",
-        detail: "11–15 Feb 2027, 4 nights",
+        title: "Lake-view suite, The Lake Pavilion",
+        line: "Meera Kapoor and Rohan Kapoor. 11 to 15 February 2027, 4 nights",
       },
     ]);
   });

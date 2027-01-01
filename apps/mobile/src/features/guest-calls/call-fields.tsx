@@ -19,7 +19,7 @@ function LaterFields({ form }: { readonly form: CallForm }) {
         required
         testID="call-again-on"
       />
-      <Row gap={2} wrap>
+      <Row gap={5} wrap>
         <Button
           disabled={!keepLater}
           loading={isPending}
@@ -29,7 +29,7 @@ function LaterFields({ form }: { readonly form: CallForm }) {
           Save the day
         </Button>
         <Button
-          variant="ghost"
+          variant="link"
           disabled={isPending}
           onPress={() => patch({ again: null })}
           testID="call-later-back"
@@ -41,17 +41,40 @@ function LaterFields({ form }: { readonly form: CallForm }) {
   );
 }
 
-/** Keeps what they said; or that nobody spoke with us, or that it was the wrong person. */
-function Outcomes({ form, saveLabel }: { readonly form: CallForm; readonly saveLabel: string }) {
-  const { keepAnswer, keepLost, askLater, isPending } = form;
+/** That nobody spoke with us, that they want us later, or that it was the wrong person. */
+function OtherOutcomes({ form }: { readonly form: CallForm }) {
+  const { keepLost, askLater, isPending } = form;
   const others = [
     { key: "no-answer", label: "No answer", onPress: () => keepLost("no_answer") },
     { key: "later", label: "Call back later", onPress: askLater },
     { key: "wrong", label: "Wrong number", onPress: () => keepLost("wrong_number") },
   ];
   return (
-    <Stack gap={3}>
+    <Row gap={4} justify="between" wrap role="group" accessibilityLabel="Or what came of the call">
+      {others.map(({ key, label, onPress }) => (
+        <Button
+          key={key}
+          variant="link"
+          size="sm"
+          disabled={isPending}
+          onPress={onPress}
+          testID={`call-${key}`}
+        >
+          {label}
+        </Button>
+      ))}
+    </Row>
+  );
+}
+
+/** Keeps what they said, or what else came of the call. */
+function Outcomes({ form, saveLabel }: { readonly form: CallForm; readonly saveLabel: string }) {
+  const { keepAnswer, isPending } = form;
+  return (
+    <Stack gap={2.5}>
       <Button
+        size="lg"
+        fullWidth
         disabled={!keepAnswer}
         loading={isPending}
         onPress={keepAnswer ?? undefined}
@@ -59,33 +82,20 @@ function Outcomes({ form, saveLabel }: { readonly form: CallForm; readonly saveL
       >
         {saveLabel}
       </Button>
-      <Row gap={2} wrap role="group" accessibilityLabel="Or what came of the call">
-        {others.map(({ key, label, onPress }) => (
-          <Button
-            key={key}
-            variant="secondary"
-            size="sm"
-            disabled={isPending}
-            onPress={onPress}
-            testID={`call-${key}`}
-          >
-            {label}
-          </Button>
-        ))}
-      </Row>
+      <OtherOutcomes form={form} />
     </Stack>
   );
 }
 
 export interface CallFieldsProps {
   readonly household: Household;
-  /** What the gold button says: it also goes to the next one from the list. */
+  /** What the main button says: it also goes to the next one from the list. */
   readonly saveLabel: string;
   readonly onSaved: () => void;
 }
 
 /**
- * Writes one call down (Admin-Calls): whether they come and to which, what else they told us, and what came of it. Give
+ * Writes one call down (ACalls): whether they come and to which, what else they told us, and what came of it. Give
  * it a `key` for each household.
  *
  *   <CallFields key={household.id} household={household} saveLabel="Save" onSaved={close} />

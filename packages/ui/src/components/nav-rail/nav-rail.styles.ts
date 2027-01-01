@@ -1,11 +1,11 @@
 import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
 
-/** `card` beside night pages; `surface`, midnight itself, beside the team's light ones. */
-const RAIL_TONE = { card: "bg-surface-elevated", surface: "bg-surface" } as const;
+/** `card` has a rule at its edge; `surface` has none, for the places, which stand beside a list with its own. */
+const RAIL_TONE = { card: "border-r border-subtle bg-surface", surface: "bg-surface" } as const;
 
 /**
- * The admin workspace's menu (docs/design/festival-night.md §5): a night card 268 wide from the top of
+ * The admin workspace's menu (docs/design/dusk.md §4): 268 wide, from the top of
  * the window to the bottom, with no gap round it. Collapsed (768 to 1199) it is 80 wide: each icon
  * with its short name under it.
  */
@@ -45,14 +45,14 @@ export const navRailDividerStyles = variants("my-3 h-px bg-surface-inset", {
 
 const PRESSED = "web:transition-colors web:duration-base web:motion-reduce:transition-none";
 const ROW = [
-  "flex flex-row items-center rounded-full border border-transparent",
+  "flex flex-row items-center rounded border border-transparent",
   PRESSED,
   focusRingStyles,
 ].join(" ");
 
 /**
- * One area of the menu: a pill row 46 tall with an icon and a label; the open one is peacock with
- * midnight text. Collapsed, it is 56 tall with its name under the icon, whose pill carries the fill
+ * One area of the menu: a pill row 46 tall with an icon and a label; the open one is brown with
+ * ivory text. Collapsed, it is 56 tall with its name under the icon, whose pill carries the fill
  * (`navRailCollapsedPillStyles`). The website can reuse the recipe on a link, so it also sets `flex`.
  */
 export const navRailItemStyles = variants(ROW, {
@@ -64,7 +64,7 @@ export const navRailItemStyles = variants(ROW, {
     },
   },
   compoundVariants: [
-    { collapsed: false, active: true, className: "bg-highlight" },
+    { collapsed: false, active: true, className: "bg-surface-inset" },
     {
       collapsed: false,
       active: false,
@@ -74,13 +74,13 @@ export const navRailItemStyles = variants(ROW, {
   defaultVariants: { active: false, collapsed: false },
 });
 
-/** The 52 by 32 pill behind a folded area's icon: peacock on the open one, as on a phone's tab. */
+/** The 52 by 32 pill behind a folded area's icon: one step in on the open one, as on a phone's tab. */
 export const navRailCollapsedPillStyles = variants(
-  ["relative flex h-8 w-13 items-center justify-center rounded-full", PRESSED],
+  ["relative flex h-8 w-13 items-center justify-center rounded", PRESSED],
   {
     variants: {
       active: {
-        true: "bg-highlight",
+        true: "bg-surface-inset",
         false: "group-active:bg-surface-inset web:group-hover:bg-surface-inset",
       },
     },

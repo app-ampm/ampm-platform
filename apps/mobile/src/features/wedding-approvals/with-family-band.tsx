@@ -27,7 +27,7 @@ function OpenBand({ wedding, onMove }: WithFamilyBandProps) {
   }
   return (
     <ActionBanner
-      icon="clock"
+      icon="alert-circle"
       title={withFamilyTitle(standing.counts.waiting)}
       action={
         <Button variant="ink" {...link(weddingApprovalsHref(wedding.id))} testID="wedding-to-chase">

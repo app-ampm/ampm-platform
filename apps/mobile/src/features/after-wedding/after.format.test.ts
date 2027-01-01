@@ -1,16 +1,20 @@
-import { afterThatDay, howLongItStays, whatItWas } from "./after.format";
+import { OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
+import { closedLine, untilTitle, whenItWas, whereItWent } from "./after.format";
 
 describe("the words of a wedding that is over (D-428)", () => {
-  it("says how many days it was, and its functions once they are known", () => {
-    const dates = { dateFrom: "2027-02-12", dateTo: "2027-02-14" };
-    expect(whatItWas(dates, 4)).toBe("Three days and four functions.");
-    expect(whatItWas(dates, undefined)).toBe("Three days.");
-    expect(whatItWas({ ...dates, dateTo: "2027-02-12" }, 1)).toBe("One day and one function.");
+  it("says when and where it was, and that it stays", () => {
+    expect(whenItWas(OWN_WEDDING)).toBe(
+      "Raj Niwas Palace, 12 to 14 February 2027. Everything from it stays here.",
+    );
   });
 
-  it("says until when it is read only once AMPM has closed it", () => {
-    expect(howLongItStays(null)).toBe("Everything from it stays here.");
-    expect(howLongItStays("2027-05-14")).toBe("Everything from it stays here until 14 May 2027.");
-    expect(afterThatDay("2027-05-14")).toMatch(/^After 14 May 2027 .* before then\.$/);
+  it("says when AMPM closed it, and until when it is read", () => {
+    const now = new Date("2027-03-02T06:30:00.000Z");
+    expect(closedLine("2027-03-01")).toBe("AMPM closed it on 1 March 2027.");
+    expect(closedLine(null)).toBe("AMPM has closed it.");
+    expect(untilTitle("2027-06-01", now)).toBe("You can read everything until 1 June");
+    expect(whereItWent("2027-06-01")).toMatch(
+      /^You could open your wedding here until 1 June 2027/,
+    );
   });
 });

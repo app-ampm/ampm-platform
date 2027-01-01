@@ -3,7 +3,6 @@ import { useState, type ReactNode } from "react";
 import { useAccounts, type CursorListResult } from "@ampm/api-client";
 import type { AccountView, ClientAccountStatus } from "@ampm/core";
 import {
-  Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
@@ -24,13 +23,11 @@ import { AccountsTable } from "./accounts-table";
 
 function AccountsLoading() {
   return (
-    <Card tone="paper" padding="lg" testID="accounts-loading">
-      <Stack gap={4}>
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </Stack>
-    </Card>
+    <Stack gap={3} testID="accounts-loading">
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-14 w-full rounded-md" />
+    </Stack>
   );
 }
 
@@ -47,7 +44,7 @@ function AccountsLoaded({ accounts, linkTo }: BodyProps) {
   // window crossing 768 shows the same accounts in the other form.
   const isTable = useLayoutAt("md");
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       {isTable ? (
         <AccountsTable accounts={accounts.items} linkTo={linkTo} />
       ) : (
@@ -60,7 +57,7 @@ function AccountsLoaded({ accounts, linkTo }: BodyProps) {
         onLoadMore={accounts.loadMore}
         testID="accounts-load-more"
       />
-      <Text tone="muted">
+      <Text tone="muted" className="text-sm">
         An account opens when you invite a lead. When a month ends, the client keeps reading what
         they saved.
       </Text>
@@ -107,8 +104,8 @@ export interface AccountsListScreenProps {
 }
 
 /**
- * The client accounts (Admin-Accounts), newest first: a search and the status chips over a table, or
- * rows on a phone, each opening the client's page. Staff with CRM access read it; the server refuses the
+ * The client accounts (AClients), newest first: a search and the status chips over a table, or rows on
+ * a phone, each opening the client's page. Staff with CRM access read it; the server refuses the
  * rest.
  *
  *   <AccountsListScreen tabBar={<AppTabBar />} />

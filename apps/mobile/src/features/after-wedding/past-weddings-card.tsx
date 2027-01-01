@@ -15,13 +15,13 @@ export function PastWeddingsCard() {
   const weddings = usePastWeddings().data?.items ?? [];
   if (weddings.length === 0) return null;
   return (
-    <Card tone="paper" className="gap-4" testID="past-weddings">
+    <Card padding="none" className="gap-4 p-5 md:px-8 md:py-7" testID="past-weddings">
       {weddings.map(({ id, name, readUntil }) => (
         <Stack key={id} gap={1.5}>
           <Text variant="heading" accessibilityRole="header">
             {name}
           </Text>
-          <Text tone="muted">{whereItWent(readUntil)}</Text>
+          <Text className="text-md">{whereItWent(readUntil)}</Text>
         </Stack>
       ))}
       <Row>

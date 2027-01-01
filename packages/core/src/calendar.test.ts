@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   addDays,
+  daysBetween,
   addMonths,
   dayInFull,
   dayOfWeek,
@@ -20,7 +21,7 @@ describe("readDay", () => {
   it("reads a day however it is written, the day before the month", () => {
     for (const text of [
       "2027-02-14",
-      " 14 Feb 2027 ",
+      " 14 February 2027 ",
       "14 february 2027",
       "14th Feb, 2027",
       "14-Feb-2027",
@@ -39,7 +40,7 @@ describe("readDay", () => {
       "",
       "14 Feb",
       "14 Feb 27",
-      "31 Feb 2027",
+      "31 February 2027",
       "14/13/2027",
       "14 Foo 2027",
       "soon",
@@ -117,6 +118,12 @@ describe("the weeks of the team's calendar", () => {
     const most = Math.max(...months.map((month) => monthInWeeks(month).length));
     expect(most * 7).toBe(CALENDAR_DAYS_MOST);
   });
+});
+
+it("counts the days from one to another, over a month's end and back", () => {
+  expect(daysBetween("2027-02-12", "2027-02-14")).toBe(2);
+  expect(daysBetween("2028-02-28", "2028-03-01")).toBe(2);
+  expect(daysBetween("2027-03-01", "2027-02-28")).toBe(-1);
 });
 
 describe("addDays", () => {

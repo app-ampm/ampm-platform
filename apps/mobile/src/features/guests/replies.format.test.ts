@@ -17,10 +17,10 @@ describe("where a guest's reply stands", () => {
       "they come to some",
       ["attending", "not_attending", "no_response"],
       "Coming to 1 of 3",
-      "success",
+      "info",
     ],
-    ["they are not sure", ["tentative", "no_response"], "Maybe", "warning"],
-    ["one is still open", ["not_attending", "no_response"], "Not replied", "warning"],
+    ["they are not sure", ["tentative", "no_response"], "Maybe", "danger"],
+    ["one is still open", ["not_attending", "no_response"], "Not replied", "danger"],
     ["they can't", ["not_attending", "not_attending"], "Can’t come", "neutral"],
   ] as const)("when %s", (_when, statuses, label, tone) => {
     expect(replyLook(statuses.map((status) => ({ status })))).toMatchObject({ label, tone });

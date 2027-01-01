@@ -1,6 +1,7 @@
 import type { ClientApproval } from "@ampm/core";
 import { ConfirmSheet } from "@ampm/ui";
 
+import type { AnswerLook } from "@/features/approvals/answer-look";
 import { alsoSeenBy, neededAfterYours } from "@/features/approvals/approvals.format";
 import { ApprovePanel } from "@/features/approvals/approve-panel";
 import { useReaderId } from "@/features/approvals/use-reader-id";
@@ -9,7 +10,13 @@ import { useKeptFlag } from "@/lib/kept-state";
 import { sureOfVersion } from "./shown-version.format";
 import { useVersionAnswer } from "./use-version-answer";
 
-export interface VersionAnswersProps {
+/** How the answers stand, and whether they say by when and who else can: the page may say so itself. */
+export interface AnswersLook {
+  readonly look?: AnswerLook | undefined;
+  readonly hasNote?: boolean | undefined;
+}
+
+export interface VersionAnswersProps extends AnswersLook {
   readonly version: { readonly id: string; readonly versionNumber: number };
   /** What they are asked about it. */
   readonly approval: ClientApproval;
@@ -56,7 +63,7 @@ function SureSheet({ version, approval, yes, testID, ...sheet }: SureSheetProps)
  *   <VersionAnswers version={version} approval={approval} yes={{ … }} changes={{ … }} no={{ … }} testID="design" />
  */
 export function VersionAnswers(props: VersionAnswersProps) {
-  const { version, approval, yes, changes, no, testID } = props;
+  const { version, approval, yes, changes, no, look, hasNote, testID } = props;
   const readerId = useReaderId();
   const { pending, send } = useVersionAnswer(approval);
   const [isSure, setIsSure] = useKeptFlag(`approve-${approval.id}`);
@@ -67,7 +74,7 @@ export function VersionAnswers(props: VersionAnswersProps) {
         recordId={version.id}
         approval={approval}
         readerId={readerId}
-        yes={{ label: yes.label, onPress: () => setIsSure(true) }}
+        yes={{ label: yes.label, short: "Approve", onPress: () => setIsSure(true) }}
         changes={{
           description: `${changes.next} ${alsoSeenBy(approval, readerId)}`.trim(),
           placeholder: changes.placeholder,
@@ -79,6 +86,8 @@ export function VersionAnswers(props: VersionAnswersProps) {
           isSending: pending === "rejected",
           onSend: (onDone, why) => send("rejected", why, onDone),
         }}
+        look={look}
+        hasNote={hasNote}
         testID={testID}
       />
       <SureSheet

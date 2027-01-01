@@ -3,7 +3,7 @@ import { Animated } from "react-native";
 
 // NativeWind registers the React Native primitives only. Without this, the classes on an
 // Animated.View are dropped on the web (react-native-web renders it straight to a div): the TabBar's
-// sliding pill lost its peacock fill and its absolute position, and the Skeleton shimmer and the Toast
+// sliding pill lost its brown fill and its absolute position, and the Skeleton shimmer and the Toast
 // frame lost theirs.
 cssInterop(Animated.View, { className: "style" });
 

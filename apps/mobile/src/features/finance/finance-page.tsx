@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 
-import { Button, Screen, Stack, useLayoutAt } from "@ampm/ui";
+import { Button, Screen, useLayoutAt } from "@ampm/ui";
 
 import { TeamListHeader } from "@/components/team-list-header";
 
@@ -34,15 +35,13 @@ function PlansActions({
     <>
       {canExport ? (
         <Button
-          variant={isWide ? "secondary" : "night"}
-          size={isWide ? "md" : "sm"}
+          variant="secondary"
           icon="download"
-          accessibilityLabel={isWide ? undefined : "Download"}
           loading={exporting}
           onPress={onExport}
           testID="finance-export"
         >
-          {isWide ? "Download" : undefined}
+          Download
         </Button>
       ) : null}
       {isWide && canRecord ? (
@@ -53,7 +52,7 @@ function PlansActions({
 }
 
 /**
- * The payments of clients' plans in the team's new look (D-363): which plans to show, whoever has not paid first, then
+ * The payments of clients' plans (ALedger, D-363): which plans to show, whoever has not paid first, then
  * the money that has come in. The area's other pages are in the menu.
  *
  *   <FinancePage tabBar={<AppTabBar />} initialTab="awaiting" />
@@ -75,11 +74,11 @@ export function FinancePage({ tabBar, initialTab }: FinancePageProps) {
       }
     >
       <FinanceGate canRun={canRun}>
-        <Stack gap={8}>
+        <View className="gap-9 lg:gap-12">
           <FinancePlans {...plans} onRecord={actions.canRecord ? actions.onRecord : undefined} />
           {/* Sales reads what clients owe but not the ledger: it is left out, not greyed out (W-5). */}
           {canReadLedger ? <FinancePayments /> : null}
-        </Stack>
+        </View>
       </FinanceGate>
       <RecordPaymentSheet
         subscriptionId={recording?.subscriptionId ?? null}

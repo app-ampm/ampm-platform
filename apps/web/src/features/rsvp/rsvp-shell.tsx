@@ -1,77 +1,56 @@
 import type { FormEventHandler, ReactNode, RefObject } from "react";
-import Link from "next/link";
-import { cn, focusRingStyles, sceneFor, textStyles, type ArtName } from "@ampm/ui/styles";
-import { SiteIcon } from "@ampm/web-forms";
+import { cn, textStyles } from "@ampm/ui/styles";
 import type { RsvpWedding } from "@ampm/core";
 
 import { StepHeading } from "@/components/form/step-heading";
-import { Artwork } from "@/components/site/artwork";
-import { Garland } from "@/components/site/garland";
+import { ProgressSteps } from "@/components/site/progress-steps";
 
+import { CoupleName } from "./couple-name";
 import { useRsvpCopy } from "./rsvp-copy";
-import { placeOf, weddingDays } from "./rsvp-format";
 import { stepPlace, type RsvpStep } from "./rsvp-routes";
-
-/** Beside the page at a desk (Rsvp-Laptop): whose wedding, where and when, over the place at night. */
-export function WeddingPanel({ wedding }: { readonly wedding: RsvpWedding }) {
-  const copy = useRsvpCopy();
-  const place = [placeOf(wedding), weddingDays(wedding, copy.locale)].filter(Boolean).join(", ");
-  return (
-    <aside className="on-night sticky top-0 hidden h-screen w-112 shrink-0 flex-col justify-between overflow-hidden bg-surface text-primary lg:flex">
-      <div className="flex flex-col gap-3 px-11 pt-13">
-        <p lang="hi" className={textStyles({ variant: "greeting", tone: "accent" })}>
-          {copy.greeting}
-        </p>
-        <p className={cn(textStyles({ variant: "display" }), "text-balance lg:text-6xl")}>
-          {wedding.name}
-        </p>
-        <p className={cn(textStyles({ weight: "semibold" }), "text-pretty")}>{place}</p>
-      </div>
-      <Artwork name={sceneFor(wedding.city)} lazy={false} className="min-h-0 w-full" />
-    </aside>
-  );
-}
+import { WeddingPanel } from "./wedding-panel";
 
 interface TopProps {
   /** Its place among the steps; a page beside them has none. */
   readonly step?: RsvpStep | undefined;
-  readonly backTo: string;
   /** Whose reply it is, at a desk. */
   readonly household?: string | undefined;
   readonly wedding: RsvpWedding;
 }
 
-/** The way back, and how far along the reply is. */
-function StepTop({ step: name, backTo, household, wedding }: TopProps) {
+/** Whose wedding it is, on a phone, and how far along the reply is: "Step 3 of 7", in words and as a line. */
+function StepTop({ step: name, household, wedding }: TopProps) {
   const { steps } = useRsvpCopy();
   const place = name && stepPlace(name, wedding);
-  const quiet = cn(textStyles({ variant: "label", tone: "muted" }), "shrink-0");
+  const quiet = textStyles({ variant: "bodySmall", tone: "body" });
+  const said = place && steps.spoken(place.step, place.of);
   return (
-    <div className="flex min-h-touch items-center gap-2 lg:gap-4">
-      <Link
-        href={backTo}
-        aria-label={steps.back}
+    <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-3.5">
+      <p
         className={cn(
-          "-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full lg:hidden",
-          focusRingStyles,
+          textStyles({ variant: "heading" }),
+          "min-w-0 max-w-full flex-auto break-words text-2xl lg:hidden",
         )}
       >
-        <SiteIcon name="arrow-right" className="size-6 rotate-180" />
-      </Link>
-      {place ? (
+        <CoupleName name={wedding.name} isOneLine />
+      </p>
+      {place && said ? (
         <>
-          <Garland
+          <p aria-hidden className={cn(quiet, "shrink-0 lg:order-2 lg:text-sm")}>
+            {said}
+          </p>
+          <ProgressSteps
+            look="line"
             steps={place.of}
             done={place.step}
-            label={steps.spoken(place.step, place.of)}
-            className="h-auto min-w-0 max-w-64 flex-1"
+            label={said}
+            className="w-full lg:order-1 lg:w-56"
           />
-          <p aria-hidden className={cn(quiet, "ml-auto lg:ml-0")}>
-            {steps.count(place.step, place.of)}
-          </p>
         </>
       ) : null}
-      {household ? <p className={cn(quiet, "ml-auto hidden lg:block")}>{household}</p> : null}
+      {household ? (
+        <p className={cn(quiet, "order-3 ml-auto hidden lg:block lg:text-sm")}>{household}</p>
+      ) : null}
     </div>
   );
 }
@@ -85,44 +64,42 @@ export interface StepForm {
 export interface RsvpShellProps extends TopProps {
   readonly headingId: string;
   readonly title: string;
-  readonly lead?: string | undefined;
-  /** A drawing beside the heading (Rsvp-4-Meals). */
-  readonly picture?: ArtName | undefined;
+  readonly lead?: ReactNode;
   readonly form?: StepForm | undefined;
   readonly children: ReactNode;
-  /** The step's one action; it stays at the foot of a phone. */
+  /** The way back and the step's one action; they stay at the foot of a phone. */
   readonly foot: ReactNode;
 }
 
 const PAGE = "flex min-w-0 flex-1 flex-col";
+const COLUMN = "mx-auto w-full max-w-3xl px-5 md:px-10 lg:mx-0 lg:max-w-none xl:px-18";
 
 /**
- * One step of a guest's reply (Rsvp-2-Household, Rsvp-3-Coming, Rsvp-Laptop): how far along it is, the heading, what
- * is asked, and one action.
+ * One step of a guest's reply (ARsvp2, AmRsvp2): how far along it is, the heading, what is asked, the way back and one
+ * action, beside the place and the couple's names at a desk.
  *
- *   <RsvpShell step="coming" backTo={RSVP_ROUTES.household} title="Who’s coming to what?" …>
+ *   <RsvpShell step="coming" title="Who’s coming to what?" foot={<StepButtons …>} …>
  */
 export function RsvpShell(props: RsvpShellProps) {
-  const { headingId, title, lead, picture, form, children, foot, ...top } = props;
+  const { headingId, title, lead, form, children, foot, ...top } = props;
   const page = (
     <section aria-labelledby={headingId} className={PAGE}>
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-5 pb-6 pt-5 lg:max-w-none lg:flex-none lg:gap-5.5 lg:px-14 lg:pt-12">
+      <div className={cn(COLUMN, "flex flex-1 flex-col pb-6 pt-5 md:pt-10 lg:flex-none lg:pt-12")}>
         <StepTop {...top} />
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
-            <StepHeading id={headingId} title={title} />
-            {lead ? <p className={textStyles({ tone: "muted" })}>{lead}</p> : null}
-          </div>
-          {picture ? (
-            <Artwork name={picture} lazy={false} className="size-24 shrink-0 rounded-full" />
+        <div className="flex min-w-0 flex-col gap-2.5 pt-6 lg:gap-3 lg:pt-10">
+          <StepHeading id={headingId} title={title} className="lg:text-6xl" />
+          {lead ? (
+            <p className={cn(textStyles({ tone: "body" }), "max-w-xl text-md lg:text-lg")}>
+              {lead}
+            </p>
           ) : null}
         </div>
-        {children}
-      </div>
-      <div className="sticky bottom-0 border-t-1.5 border-subtle bg-surface lg:static lg:border-t-0">
-        <div className="mx-auto flex w-full max-w-xl flex-col px-5 pb-6 pt-3.5 lg:max-w-none lg:px-14 lg:pb-12 lg:pt-0">
-          {foot}
+        <div className="flex min-w-0 max-w-4xl flex-col gap-5 pt-5.5 lg:gap-6 lg:pt-8">
+          {children}
         </div>
+      </div>
+      <div className="sticky bottom-0 border-t border-subtle bg-surface lg:static lg:border-t-0">
+        <div className={cn(COLUMN, "flex flex-col pb-6 pt-3.5 lg:pb-14 lg:pt-2")}>{foot}</div>
       </div>
     </section>
   );

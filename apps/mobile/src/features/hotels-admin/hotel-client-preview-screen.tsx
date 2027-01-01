@@ -2,7 +2,7 @@ import { useHotelClientPreview } from "@ampm/api-client";
 import type { HotelClientPreview } from "@ampm/core";
 import { Callout, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
-import { HotelPage, type HotelPageProps } from "@/features/hotels/hotel-detail-screen";
+import { HotelPage, type HotelPageProps } from "@/features/hotels/hotel-page";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
@@ -24,8 +24,8 @@ function PreviewNotice({ preview }: { readonly preview: HotelClientPreview }) {
 function PreviewLoading() {
   return (
     <Stack gap={4} testID="hotel-preview-loading">
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
+      <Skeleton className="h-80 w-full rounded-md" />
+      <Skeleton className="h-40 w-full rounded-md" />
     </Stack>
   );
 }
@@ -47,8 +47,9 @@ export function HotelClientPreviewScreen({ hotelId }: { readonly hotelId: string
         permissions={NO_ACTIONS}
         guests={null}
         dates={null}
+        asked={null}
         onBack={onBack}
-        upLink={{ label: "Back to the team’s page", onPress: onBack }}
+        upLink={{ label: "The team’s page", onPress: onBack }}
         banner={banner}
       />
     );
@@ -56,9 +57,7 @@ export function HotelClientPreviewScreen({ hotelId }: { readonly hotelId: string
   return (
     <Screen
       width="content"
-      header={
-        <ScreenHeader title="What clients see" onBack={onBack} backLabel="Back to the hotel" />
-      }
+      header={<ScreenHeader title="What clients see" onBack={onBack} backLabel="The hotel" />}
     >
       {preview.isError ? (
         <QueryErrorState

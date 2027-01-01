@@ -90,16 +90,24 @@ const LONG_STEPS = [
   { rupees: 1_00_000, word: " lakh" },
 ] as const;
 
+function longParts(value: ClientAmount): { readonly digits: string; readonly word: string } {
+  const rupees = value.minor / 100;
+  const step = LONG_STEPS.find((candidate) => rupees >= candidate.rupees);
+  if (!step) return { digits: formatAmount(value).replace("₹", ""), word: "" };
+  const digits = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+  return { digits: digits.format(rupees / step.rupees), word: step.word };
+}
+
 /**
- * A client amount as it is said: "₹1.34 crore", "₹50 lakh", and in full below a lakh. It is rounded to two decimals,
- * so the full figure (`formatAmount`) must be on the same page or spoken.
+ * A client amount or range as it is said: "₹1.34 crore", "₹65–80 lakh", and in full below a lakh. It is rounded to two
+ * decimals, so the full figure (`formatAmount`) must be on the same page or spoken.
  *
  *   formatLongAmount(clientAmount(1_34_00_000_00)) // "₹1.34 crore"
  */
-export function formatLongAmount(value: ClientAmount): string {
-  const rupees = value.minor / 100;
-  const step = LONG_STEPS.find((candidate) => rupees >= candidate.rupees);
-  if (!step) return formatAmount(value);
-  const digits = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
-  return `₹${digits.format(rupees / step.rupees)}${step.word}`;
+export function formatLongAmount(value: ClientAmount, valueMax?: ClientAmount | null): string {
+  const low = longParts(value);
+  if (!valueMax || valueMax.minor === value.minor) return `₹${low.digits}${low.word}`;
+  const high = longParts(valueMax);
+  const lowWord = low.word === high.word ? "" : low.word;
+  return `₹${low.digits}${lowWord}–${high.digits}${high.word}`;
 }

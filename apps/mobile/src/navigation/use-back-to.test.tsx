@@ -26,6 +26,24 @@ import { renderPages } from "../test/router";
 
 const ID = "018f0000-0000-7000-8000-0000000000f1";
 
+/** The pages whose way back is a link in words over the title; everywhere else it is the arrow, "Back". */
+const IN_WORDS: Readonly<Record<string, string>> = {
+  "hotels/compare": "Saved hotels",
+  "hotels/destinations/[id]": "All places",
+};
+
+/** The team's pages whose way back names the page it goes to (AEnquiry, ALead, AClient). */
+const NAMED: Readonly<Record<string, string>> = {
+  "enquiries/[id]/preview": "The request",
+  "hotels-admin/[hotelId]/preview": "The hotel",
+  "hotels-admin/requests/[requestId]": "Hotel forms",
+  "leads/[id]": "Leads",
+  "leads/accounts/[accountId]": "Clients",
+  "leads/accounts/index": "Leads",
+  "leads/saved-hotels": "Clients",
+  "leads/subscriptions/[subscriptionId]": "Clients",
+};
+
 /** A page, its route, an address it opens at, and the page it belongs to. */
 const PAGES = [
   ["account/notification-preferences", NotificationPreferences, "", "/account"],
@@ -58,7 +76,12 @@ describe("the way back of a page opened by its address", () => {
       { initialUrl: address + query },
     );
     expect(app.getPathname()).toBe(address);
-    await fireEvent.press(screen.getByRole("button", { name: /^Back/ }));
+    const words = IN_WORDS[route];
+    await fireEvent.press(
+      words
+        ? screen.getByRole("link", { name: words })
+        : screen.getByRole("button", { name: NAMED[route] ?? /^Back/ }),
+    );
     expect(app.getPathname()).toBe(home);
   });
 });

@@ -21,9 +21,9 @@ function totalLabel(lines: readonly ProposalLine[]): string {
 function LineRow({ line }: { readonly line: ProposalLine }) {
   const units = [rateItemLabel(line.itemType), lineUnits(line)].filter(Boolean).join(", ");
   return (
-    <Row gap={3} align="center" className="min-h-12 border-t border-subtle py-2">
+    <Row gap={3} align="center" className="min-h-16 border-t border-subtle py-2.5">
       <Stack gap={0} className="min-w-0 flex-1">
-        <Text weight="bold" tone="primary">
+        <Text weight="semibold" tone="primary" className="text-md">
           {line.description}
         </Text>
         <Text tone="muted" className="text-sm">
@@ -33,14 +33,14 @@ function LineRow({ line }: { readonly line: ProposalLine }) {
       <MoneyText
         amount={clientAmount(line.totalAmount.minor, line.totalAmount.currency)}
         variant="body"
-        weight="extrabold"
+        weight="semibold"
       />
     </Row>
   );
 }
 
 /**
- * What the client pays, line by line, over the total (Admin-Enquiries' "Proposal, draft 1"). Only the
+ * What the client pays, line by line, over the total ("Proposal, draft 1"). Only the
  * lines the client sees: client amounts, so `MoneyText`. What it costs AMPM stands apart, in an
  * `InternalPanel` (`ProposalInternal`).
  */
@@ -60,8 +60,8 @@ export function ProposalLinesTable({ proposal, payer }: ProposalLinesTableProps)
       {lines.map((line) => (
         <LineRow key={line.id} line={line} />
       ))}
-      <Row gap={3} align="center" className="min-h-14 border-t-2 border-strong py-2">
-        <Text weight="bold" tone="primary" className="min-w-0 flex-1">
+      <Row gap={3} align="center" className="min-h-16 border-y border-strong py-2.5">
+        <Text weight="semibold" tone="primary" className="min-w-0 flex-1 text-md">
           {totalLabel(lines)}
         </Text>
         <MoneyText amount={clientAmount(minor, currency)} variant="heading" />

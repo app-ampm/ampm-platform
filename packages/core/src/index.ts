@@ -124,28 +124,14 @@ export type {
   HotelRowMatch,
 } from "./hotel-row-match";
 
-export {
-  addDays,
-  addMonths,
-  dayInFull,
-  dayOfWeek,
-  monthInWeeks,
-  monthOf,
-  monthsAfter,
-  monthTitle,
-  monthWeeks,
-  readDay,
-  shortDayOfWeek,
-  weekFrom,
-  WEEKDAY_NAMES,
-} from "./calendar";
-export type { CalendarMonth } from "./calendar";
+export * from "./calendar";
 export { BACKUP_KEPT_DAYS } from "./backups";
 export {
   clockTime,
   formatDay,
   formatDayRange,
   formatMoment,
+  formatNearDay,
   formatShortDay,
   hasDayPassed,
   passedWeddingDate,
@@ -156,6 +142,7 @@ export {
   indiaDay,
   relativeDay,
   formatShortDayRange,
+  withShortMonths,
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
 export { clientRequestTitle } from "./client-request-title";
@@ -300,8 +287,7 @@ export {
 
 export * from "./offline";
 
-export { createI18n, en } from "./i18n";
-export type { Locale } from "./i18n";
+export { createI18n, en, type Locale } from "./i18n";
 
 export {
   isLockedOn,

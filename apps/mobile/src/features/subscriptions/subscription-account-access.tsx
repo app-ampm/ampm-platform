@@ -14,7 +14,7 @@ export interface SubscriptionAccountAccessProps {
  *   {canPause ? <SubscriptionAccountAccess standing={standing} /> : null}
  */
 export function SubscriptionAccountAccess({ standing }: SubscriptionAccountAccessProps) {
-  if (standing.isPending) return <Skeleton className="h-40 w-full rounded-3xl" />;
+  if (standing.isPending) return <Skeleton className="h-40 w-full rounded-md" />;
   if (standing.isError) {
     return (
       <SectionError

@@ -27,7 +27,7 @@ export interface ClientArea {
   readonly also?: readonly string[] | undefined;
   /**
    * Not open yet (Wedding until AMPM plans one for them, Enquiries until the plan holds them). It still opens
-   * a page: the one that shows what is inside and who to ask (docs/design/festival-night.md §8).
+   * a page: the one that shows what is inside and who to ask (docs/design/behaviour.md).
    */
   readonly locked?: boolean | undefined;
 }
@@ -102,7 +102,7 @@ const FAMILY_DESK_AREAS: readonly ClientArea[] = [...FAMILY_FIRST, REQUESTS_AREA
  */
 export const CHAT_AREA: ClientArea = {
   key: "chat",
-  label: "Chat with AMPM",
+  label: "Messages",
   icon: "message",
   href: "/portal/chat",
 };

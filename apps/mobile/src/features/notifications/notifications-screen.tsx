@@ -9,45 +9,43 @@ import {
 import type { NotificationView } from "@ampm/core";
 import {
   Button,
-  Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
-  Row,
   Screen,
   ScreenHeader,
+  Section,
   Skeleton,
   Stack,
-  Text,
 } from "@ampm/ui";
 
-import { BackLink } from "@/components/back-link";
+import { PageColumns } from "@/components/page-columns";
+import { RowList } from "@/components/row-list";
 import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
-import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { NoticeRow } from "./notice-row";
 import { EVERYTHING, NoneLikeIt, NoticesPick, shownQuery, type NoticesShown } from "./notices-pick";
-import { groupNotices, unseenTitle } from "./notices.format";
+import { groupNotices, howManyNew } from "./notices.format";
 import { PushOfferCard } from "./push/push-offer-card";
+import { TellMeAbout } from "./tell-me-about";
 
 type Inbox = ReturnType<typeof useOwnNotifications>;
 
-/** "Mark all read", while something is unread; it refreshes the list and the badge. */
+/** While something is unread, wherever it stands in the list; it refreshes the list and the badge. */
 function MarkAllRead() {
   const markAll = useMarkAllNotificationsRead();
   return (
     <Button
-      variant="link"
-      size="sm"
+      variant="secondary"
       loading={markAll.isPending}
       onPress={() => markAll.mutate()}
       testID="notices-mark-all"
     >
-      Mark all read
+      Mark all as read
     </Button>
   );
 }
@@ -55,31 +53,19 @@ function MarkAllRead() {
 interface NoticeGroupProps {
   readonly title: string;
   readonly notices: readonly NotificationView[];
-  readonly isCard: boolean;
-  readonly action?: ReactNode;
 }
 
-/** One group under its line: cards on a phone, ruled rows at a desk. */
-function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
+/** One group under its title. */
+function NoticeGroup({ title, notices }: NoticeGroupProps) {
   if (notices.length === 0) return null;
   return (
-    <Stack gap={isCard ? 3 : 1}>
-      <Row
-        gap={3}
-        align="center"
-        justify="between"
-        wrap
-        className={action ? "min-h-touch" : undefined}
-      >
-        <Text variant="bodySmall" weight="bold" tone="muted" accessibilityRole="header">
-          {title}
-        </Text>
-        {action}
-      </Row>
-      {notices.map((notice, index) => (
-        <NoticeRow key={notice.id} notice={notice} isCard={isCard} isFirst={index === 0} />
-      ))}
-    </Stack>
+    <Section title={title}>
+      <RowList>
+        {notices.map((notice) => (
+          <NoticeRow key={notice.id} notice={notice} />
+        ))}
+      </RowList>
+    </Section>
   );
 }
 
@@ -88,31 +74,13 @@ interface ShownProps {
   readonly shown: NoticesShown;
 }
 
-/**
- * What they have not seen, then the rest, then Load more; on one paper card at a desk. The count and "Mark all read" are
- * about every notice, so one kind alone has neither.
- */
-function Notices({ inbox, shown }: ShownProps) {
-  const isOneKind = shownQuery(shown).topic !== undefined;
-  const { isWide } = useWindowClass();
-  const unread = useOwnUnreadCount().data?.unread ?? 0;
-  const { unseen, earlier } = groupNotices(inbox.items);
-  // What is still unread may be further down than what has loaded: it can be cleared all the same.
-  const isFurtherDown = unseen.length === 0 && unread > 0 && !isOneKind;
-  const list = (
-    <Stack gap={isWide ? 5 : 3}>
-      <NoticeGroup
-        title={isOneKind ? "Not seen yet" : unseenTitle(Math.max(unread, unseen.length))}
-        notices={unseen}
-        isCard={!isWide}
-        action={isOneKind ? undefined : <MarkAllRead />}
-      />
-      <NoticeGroup
-        title="Earlier"
-        notices={earlier}
-        isCard={!isWide}
-        action={isFurtherDown ? <MarkAllRead /> : undefined}
-      />
+/** What came today, then the rest, then Load more. */
+function Notices({ inbox }: Pick<ShownProps, "inbox">) {
+  const { today, earlier } = groupNotices(inbox.items, new Date());
+  return (
+    <>
+      <NoticeGroup title="Today" notices={today} />
+      <NoticeGroup title="Earlier" notices={earlier} />
       <LoadMore
         hasMore={inbox.hasMore}
         loading={inbox.isLoadingMore}
@@ -120,21 +88,19 @@ function Notices({ inbox, shown }: ShownProps) {
         onLoadMore={inbox.loadMore}
         testID="notices-load-more"
       />
-    </Stack>
+    </>
   );
-  return isWide ? (
-    <Card tone="paper" className="rounded-3xl md:px-7 md:pb-5 md:pt-4">
-      {list}
-    </Card>
-  ) : (
-    list
-  );
+}
+
+/** Whether the reader is one of the team, whose page is as close as the team's others. */
+function useIsStaff(): boolean {
+  const me = useMe().data;
+  return me ? audienceOf(me.principal.type) === "staff" : false;
 }
 
 /** The empty inbox, in the reader's own terms. */
 function NoNotices() {
-  const me = useMe();
-  const isStaff = me.data ? audienceOf(me.data.principal.type) === "staff" : false;
+  const isStaff = useIsStaff();
   return (
     <EmptyState
       title="Nothing new yet"
@@ -154,9 +120,9 @@ function NoticesBody({ inbox, shown }: ShownProps) {
   if (inbox.isPending) {
     return (
       <Stack gap={3} testID="notices-loading">
-        <Skeleton className="h-20 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-17 w-full" />
+        <Skeleton className="h-17 w-full" />
+        <Skeleton className="h-17 w-full" />
       </Stack>
     );
   }
@@ -173,66 +139,75 @@ function NoticesBody({ inbox, shown }: ShownProps) {
   if (inbox.items.length === 0) {
     return shown === EVERYTHING ? <NoNotices /> : <NoneLikeIt shown={shown} />;
   }
-  return <Notices inbox={inbox} shown={shown} />;
+  return <Notices inbox={inbox} />;
 }
 
-/** The notices with the pick of which to show over them, once there are any. */
-function ShownNotices() {
-  const [shown, setShown] = useState<NoticesShown>(EVERYTHING);
-  const inbox = useOwnNotifications(shownQuery(shown));
+interface HeadProps {
+  readonly isStaff: boolean;
+  readonly pick: ReactNode;
+  /** The count and "Mark all as read" are about every notice, so one kind alone has neither. */
+  readonly isOneKind: boolean;
+}
+
+/** The title with how many are new, which to show, and the way to have seen them all. */
+function Head({ isStaff, pick, isOneKind }: HeadProps) {
+  const { isWide } = useWindowClass();
+  const back = useBackTo("/account");
+  const isListed = useIsListed(false);
+  const unread = useOwnUnreadCount().data?.unread;
+  const canClear = !isOneKind && unread !== undefined && unread > 0;
   return (
-    <>
-      {shown !== EVERYTHING || inbox.items.length > 0 ? (
-        <Row>
-          <NoticesPick shown={shown} onPick={setShown} />
-        </Row>
-      ) : null}
-      <NoticesBody inbox={inbox} shown={shown} />
-    </>
+    <ScreenHeader
+      size={isStaff ? "title" : "display"}
+      title="Notifications"
+      subtitle={unread === undefined ? undefined : howManyNew(unread)}
+      onBack={isWide && isListed ? undefined : back}
+      backLabel={isWide ? "Your account" : undefined}
+      actions={
+        pick || canClear ? (
+          <>
+            {pick}
+            {canClear ? <MarkAllRead /> : null}
+          </>
+        ) : undefined
+      }
+    />
   );
 }
 
 /**
- * CP-39's notifications (App-Notifications; W2 slice 2b, D-210; staff too, D-250): what the person has not
- * seen, then what came earlier, newest first, or one kind of it alone. Opening one marks it read and goes to what it is about; "Mark
- * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count; the
- * gear opens CP-39's other half, how each topic reaches them (D-212).
+ * CP-39's notifications (AAlerts, and AInbox for the team; W2 slice 2b, D-210, D-250): what came today, then what came
+ * earlier, newest first with a gold dot on what is not seen, or one kind of it alone. Opening one marks it read and goes
+ * to what it is about. Beside them how each topic reaches the person (D-212). At `/account/notifications`, under More,
+ * which carries the unread count.
  */
 export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const link = usePageLink();
-  const { isWide } = useWindowClass();
-  const settings = (
-    <Button
-      variant="night"
-      size={isWide ? "md" : "sm"}
-      icon="settings"
-      {...link("/account/notification-preferences")}
-      accessibilityLabel="Choose what we send you"
-      testID="notices-preferences"
-    >
-      {isWide ? "Choose what we send you" : undefined}
-    </Button>
-  );
-  const back = useBackTo("/account");
-  const isListed = useIsListed(false);
+  const isStaff = useIsStaff();
+  const [shown, setShown] = useState<NoticesShown>(EVERYTHING);
+  const inbox = useOwnNotifications(shownQuery(shown));
+  const hasPick = shown !== EVERYTHING || inbox.items.length > 0;
   return (
     <Screen
-      width="content"
+      width="wide"
       tabBar={tabBar}
       header={
-        <Stack gap={3}>
-          {isWide && !isListed ? <BackLink label="Your account" onPress={back} /> : null}
-          <ScreenHeader
-            size={isWide ? "display" : "title"}
-            title="What’s new"
-            onBack={isWide ? undefined : back}
-            trailing={settings}
-          />
-        </Stack>
+        <Head
+          isStaff={isStaff}
+          isOneKind={shownQuery(shown).topic !== undefined}
+          pick={hasPick ? <NoticesPick shown={shown} onPick={setShown} /> : null}
+        />
       }
     >
-      <PushOfferCard />
-      <ShownNotices />
+      <PageColumns
+        look={isStaff ? "close" : "wide"}
+        main={<NoticesBody inbox={inbox} shown={shown} />}
+        side={
+          <>
+            <PushOfferCard />
+            <TellMeAbout />
+          </>
+        }
+      />
     </Screen>
   );
 }

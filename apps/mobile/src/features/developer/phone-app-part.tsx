@@ -1,6 +1,7 @@
 import type { PhoneApp, ServerReport } from "@ampm/core";
-import { StatusChip, Text } from "@ampm/ui";
+import { Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Fold } from "@/components/fold";
 import { ChangesTable } from "./changes-table";
@@ -47,8 +48,7 @@ function factsOf({ app, report, now }: PhoneAppPartProps): readonly FactRow[] {
     {
       ...{ key: "app", label: "App", value: appNumber(build) ?? "Made" },
       detail: `Made ${build.madeAt ? whenIn(build.madeAt, now) : "earlier"}${fromVersion(build.commit)}`,
-      trailing:
-        isBehind === false ? <StatusChip label="Up to date" tone="success" size="sm" /> : undefined,
+      trailing: isBehind === false ? <StatusMark label="Up to date" tone="success" /> : undefined,
     },
     {
       ...{

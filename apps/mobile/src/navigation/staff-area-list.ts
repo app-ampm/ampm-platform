@@ -48,7 +48,7 @@ const SETTINGS_PAGES: readonly StaffPage[] = [
 ];
 
 /**
- * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
+ * The admin workspace areas that exist today, in the menu's order (docs/design/behaviour.md):
  * what is waiting on AMPM first, then the rest. Weddings and Vendors show once the weddings' switch is on, and
  * Guests once its own is on as well.
  * Hiding an area is a convenience: the server still refuses what a role may not read.
@@ -85,8 +85,8 @@ export const STAFF_AREAS: readonly StaffArea[] = [
   },
   {
     key: "enquiries",
-    label: "Enquiries",
-    tabLabel: "Enquiries",
+    label: "Hotel requests",
+    tabLabel: "Requests",
     // Not the board's bell, which every person reads as their notices.
     icon: "clipboard",
     href: "/enquiries",
@@ -123,7 +123,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     permission: "hotels.hotel_media_rights_status.update",
     pages: [
       { label: "All hotels", href: "/hotels-admin", permission: null },
-      { label: "Destinations", href: "/hotels-admin/destinations", permission: null },
+      { label: "Places", href: "/hotels-admin/destinations", permission: null },
       {
         label: "Rates to check",
         href: "/hotels-admin/verifications",
@@ -153,7 +153,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     pages: [
       { label: "All weddings", href: "/weddings", permission: null },
       {
-        label: "New wedding",
+        label: "Start a wedding",
         href: "/weddings/new",
         permission: "projects.wedding_projects.create",
       },

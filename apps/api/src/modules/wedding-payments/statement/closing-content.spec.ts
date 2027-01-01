@@ -31,7 +31,7 @@ describe("a family's closing statement (AC-15.4)", () => {
       { label: "Paid", value: "₹7,00,000" },
       { label: "Left to pay", value: "₹3,00,000" },
     ]);
-    expect(about).toContain("What your wedding came to, as it stood on 10 Jan 2027");
+    expect(about).toContain("What your wedding came to, as it stood on 10 January 2027");
     expect(foot).toContain("not an invoice");
   });
 

@@ -114,7 +114,7 @@ function FormFooter({ form }: { readonly form: ShiftForm }) {
         {shift ? "Save" : "Put them on it"}
       </Button>
       {shift ? (
-        <Button fullWidth variant="ghost" onPress={ask} testID="roster-shift-off">
+        <Button fullWidth variant="link" onPress={ask} testID="roster-shift-off">
           Take them off
         </Button>
       ) : null}
@@ -135,7 +135,7 @@ function AskFooter({ form }: { readonly form: ShiftForm }) {
       >
         Take them off
       </Button>
-      <Button fullWidth variant="ghost" onPress={form.keep} testID="roster-shift-off-no">
+      <Button fullWidth variant="link" onPress={form.keep} testID="roster-shift-off-no">
         Keep them on it
       </Button>
     </Stack>

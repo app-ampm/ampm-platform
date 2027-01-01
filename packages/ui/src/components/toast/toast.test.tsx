@@ -58,18 +58,18 @@ describe("Toast", () => {
     expect(screen.queryByText("Saved")).toBeNull();
   });
 
-  it("is a paper card with no accent stroke and no shadow", async () => {
+  it("is an ivory card with no accent stroke and no shadow", async () => {
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
     const panel = screen.getByTestId("toast-1-panel").props.className;
-    expect(classes(panel)).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    expect(classes(panel)).toEqual(expect.arrayContaining(["on-ivory", "bg-surface"]));
     expect(panel).toContain("rounded-lg");
     expect(panel).not.toContain("border-l-4");
     expect(panel).not.toContain("shadow");
     expect(screen.getByText("Saved").props.className).toContain("text-primary");
   });
 
-  it("lets the icon carry the tone: peacock done, the alert colour problems, plain notes", async () => {
+  it("lets the icon carry the tone: brown done, the alert colour problems, plain notes", async () => {
     expect(toastIcons.success.tone).toBe("highlight");
     expect(toastIcons.danger.tone).toBe("alert");
     expect(toastIcons.warning.tone).toBe("alert");
@@ -77,7 +77,7 @@ describe("Toast", () => {
     expect(toastIcons.neutral.tone).toBe("primary");
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
-    expect(JSON.stringify(screen.toJSON())).toContain("text-highlight");
+    expect(JSON.stringify(screen.toJSON())).toContain("text-accent");
   });
 
   // Whoever looked away must still learn that nothing was saved.

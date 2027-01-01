@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { OwnWeddingScreen } from "@/features/own-weddings/own-wedding-screen";
-import type { OwnWeddingSection } from "@/features/own-weddings/own-wedding-tabs";
+import { OwnWeddingScreen, type OwnWeddingPart } from "@/features/own-weddings/own-wedding-screen";
 
 import { WeddingGate } from "./wedding-gate";
 
@@ -9,7 +8,7 @@ export interface WeddingScreenProps {
   /** The one the address names; without it, the wedding that is under way. */
   readonly weddingId?: string | undefined;
   /** Which of its pages: the programme unless another is named. */
-  readonly section?: OwnWeddingSection | undefined;
+  readonly section?: OwnWeddingPart | undefined;
   readonly tabBar?: ReactNode;
 }
 

@@ -1,8 +1,8 @@
 import type { HotelFormDraftRequest } from "@ampm/core";
-import { cn, textStyles, variants } from "@ampm/ui/styles";
-import { SiteIcon, type SiteIconName } from "@ampm/web-forms";
+import { textStyles } from "@ampm/ui/styles";
 
-import { formCardStyles } from "../form-card.styles";
+import { ruledListStyles } from "../form-card.styles";
+import { StateWords, type StateLook } from "../state-words";
 import { STATUS_COPY } from "./status-copy";
 import { submittedLineOf } from "./status.form";
 
@@ -16,21 +16,11 @@ interface Step {
   readonly state: StepState;
 }
 
-/** The disc before a step: done deep peacock, now gold, later one step in (Hotel-5-Status). */
-const discStyles = variants("flex size-11 shrink-0 items-center justify-center rounded-full", {
-  variants: {
-    state: {
-      done: "bg-highlight-deep text-highlight-deep-ink",
-      now: "bg-brand text-brand-ink",
-      later: "bg-surface-inset text-primary",
-    },
-  },
-});
-
-const STEP_ICON: Readonly<Record<StepState, SiteIconName>> = {
-  done: "check",
-  now: "clock",
-  later: "circle",
+/** Done carries a gold tick; what AMPM does now or later is only said. */
+const STEP_LOOK: Readonly<Record<StepState, StateLook>> = {
+  done: "done",
+  now: "quiet",
+  later: "quiet",
 };
 
 /**
@@ -59,29 +49,36 @@ function stepsOf(request: HotelFormDraftRequest): readonly Step[] {
   }
 }
 
-/** One step: its disc, its words, and its state said for a screen reader. */
+/** One step under a rule: its words, and how far it has got. */
 function StepRow({ step }: { readonly step: Step }) {
   return (
     <li
       aria-current={step.state === "now" ? "step" : undefined}
-      className="flex min-h-20 flex-row items-center gap-4 border-b-1.5 border-subtle py-3.5 last:border-b-0"
+      className="flex min-h-16 flex-row items-center gap-4 border-t border-subtle py-3 md:min-h-17"
     >
-      <span aria-hidden className={discStyles({ state: step.state })}>
-        <SiteIcon name={STEP_ICON[step.state]} />
-      </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className={cn(textStyles({ variant: "subheading", tone: "primary" }), "md:text-lg")}>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p
+          className={textStyles({
+            variant: "subheading",
+            tone: step.state === "later" ? "body" : "primary",
+          })}
+        >
           {step.title}
           <span className="sr-only">{`, ${COPY.states[step.state]}`}</span>
         </p>
-        {step.detail ? <p className={textStyles({ tone: "muted" })}>{step.detail}</p> : null}
+        {step.detail ? (
+          <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{step.detail}</p>
+        ) : null}
       </div>
+      <span aria-hidden className="flex shrink-0">
+        <StateWords look={STEP_LOOK[step.state]}>{COPY.states[step.state]}</StateWords>
+      </span>
     </li>
   );
 }
 
 /**
- * Where a sent request has got to (Hotel-5-Status): sent, checked, added to AMPM's records.
+ * Where a sent request has got to, as ruled rows: sent, checked, added to AMPM's records.
  *
  *   <StatusSteps request={draft.request} />
  */
@@ -89,7 +86,7 @@ export function StatusSteps({ request }: { readonly request: HotelFormDraftReque
   const steps = stepsOf(request);
   if (steps.length === 0) return null;
   return (
-    <ol aria-label={COPY.label} className={cn(formCardStyles, "py-1.5 md:py-2")}>
+    <ol aria-label={COPY.label} className={ruledListStyles}>
       {steps.map((step) => (
         <StepRow key={step.title} step={step} />
       ))}

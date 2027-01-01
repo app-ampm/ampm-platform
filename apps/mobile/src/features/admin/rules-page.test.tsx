@@ -6,7 +6,14 @@ import { InNewLook } from "../../test/new-look";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import type * as SizedWindow from "../../test/sized-window";
 import { openAt, resizeTo } from "../../test/sized-window";
-import { wholeConfigurationsList, ok, renderWithApi, routedFetch } from "./admin.test-utils";
+import {
+  capabilityViewFixture,
+  ok,
+  renderWithApi,
+  rolesCatalogue,
+  routedFetch,
+  wholeConfigurationsList,
+} from "./admin.test-utils";
 import { ConfigurationScreen } from "./configuration-screen";
 
 /* The rules in the team's new look (D-366). Synthetic data only. */
@@ -22,6 +29,14 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 
 const ADMIN = withTeamLook({ roles: ["SA"] });
 const FINANCE = withTeamLook({ roles: ["FA"] });
+const CHANGES_RULES = capabilityViewFixture({
+  id: "admin.configurations.update:all",
+  ...{ module: "admin", resource: "configurations", action: "update", scope: "all" },
+});
+/** The two roles, of which one may change the rules. */
+const ROLES = rolesCatalogue().map((role) =>
+  role.roleKey === "super_admin" ? { ...role, capabilities: [CHANGES_RULES] } : role,
+);
 
 async function renderRules(
   list: ConfigListView = wholeConfigurationsList(),
@@ -31,7 +46,11 @@ async function renderRules(
     <InNewLook me={me} isListed={isListed}>
       <ConfigurationScreen />
     </InNewLook>,
-    routedFetch({ "/admin/configurations": () => ok(list), "/me": () => ok(me) }),
+    routedFetch({
+      "/admin/configurations": () => ok(list),
+      "/admin/roles/assignable": () => ok(ROLES),
+      "/me": () => ok(me),
+    }),
   );
   // The page is as the reader has it once AMPM knows who they are.
   const press = me === ADMIN ? "Change it" : "See it";
@@ -52,10 +71,15 @@ describe("the rules in the team's new look", () => {
     const rule = within(screen.getByTestId("rule-hotel.verification_policy-maxAgeDays"));
     expect(rule.getByText("Rates count as old after")).toBeOnTheScreen();
     expect(rule.getByText("90 days")).toBeOnTheScreen();
-    expect(rule.getByText("Change")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Signing in" })).toBeOnTheScreen();
     expect(screen.getByText(/^The \d+ limits AMPM works by/)).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "We never take Aadhaar" })).toBeOnTheScreen();
+  });
+
+  it("say who may change them, as the roles stand", async () => {
+    await renderRules();
+    const who = within(screen.getByTestId("rules-who"));
+    expect(await who.findByText(/^Super Admin\./)).toBeOnTheScreen();
   });
 
   it("open the form of their setting", async () => {
@@ -83,7 +107,6 @@ describe("the rules in the team's new look", () => {
     await fireEvent.press(kind("signing-in"));
     expect(kind("signing-in")).toBeSelected();
     expect(screen.queryByTestId("rules-hotels")).toBeNull();
-    expect(screen.queryByText("We never take Aadhaar")).toBeNull();
     // A narrower window has the same choice still.
     await resizeTo(820);
     expect(kind("signing-in")).toBeSelected();
@@ -122,7 +145,7 @@ describe("a rule with no value yet", () => {
     expect(screen.queryByTestId("rules-unset")).toBeNull();
     expect(screen.queryByTestId("rule-kind-unset")).toBeNull();
     const rule = screen.getByLabelText("Rates count as old after: 90 days. See it");
-    expect(within(rule).queryByText("Change")).toBeNull();
+    expect(within(rule).getByText("See")).toBeOnTheScreen();
     await fireEvent.press(rule);
     expect(await screen.findByTestId("configuration-detail")).toBeOnTheScreen();
     expect(screen.queryByTestId("configuration-edit")).toBeNull();
@@ -130,15 +153,13 @@ describe("a rule with no value yet", () => {
 });
 
 describe("the rules on a phone", () => {
-  it("have their search behind a round button and the kinds as chips", async () => {
+  it("have the same search, and the kinds as chips", async () => {
     openAt(390);
     await renderRules(wholeConfigurationsList(), { isListed: false });
-    expect(screen.queryByLabelText("Find a rule")).toHaveProp("accessibilityRole", "button");
-    await fireEvent.press(screen.getByTestId("rules-search-toggle"));
     await fireEvent.changeText(screen.getByTestId("rules-search"), "old");
     await waitFor(() => expect(screen.queryByTestId("rules-signing-in")).toBeNull());
     expect(screen.getByTestId("rules-hotels")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText("Back"));
+    await fireEvent.press(screen.getByRole("button", { name: "Settings" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/admin");
   });
 });

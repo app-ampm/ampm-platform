@@ -50,9 +50,9 @@ it.each([1440, 390])(
     mockWindow.width = width;
     await renderWithApi(page, deliveryApi(vinay()).fetch);
     const panel = await papers();
-    expect(panel.getByText("Only the team sees this")).toBeOnTheScreen();
+    expect(panel.getByText("Our papers with them. The family never sees this")).toBeOnTheScreen();
     expect(await panel.findByText("Photographs of the whole wedding")).toBeOnTheScreen();
-    expect(await panel.findByText("Monsoon Frames, MF-12")).toBeOnTheScreen();
+    expect(await panel.findByText(/MF-12/)).toBeOnTheScreen();
     expect(panel.getByText("₹1,20,000 asked for, ₹60,000 paid")).toBeOnTheScreen();
     expect(panel.queryByText(/Marigold|Flowers/)).toBeNull();
   },
@@ -80,7 +80,7 @@ it("keeps the invoices there when the contracts could not be read", async () => 
   await renderWithApi(page, deliveryApi(vinay(), CHOSEN, { routes }).fetch);
   const panel = await papers();
   expect(await panel.findByRole("button", { name: /Try again/ })).toBeOnTheScreen();
-  expect(await panel.findByText("Monsoon Frames, MF-12")).toBeOnTheScreen();
+  expect(await panel.findByText(/MF-12/)).toBeOnTheScreen();
 });
 
 describe("writing one down from here", () => {

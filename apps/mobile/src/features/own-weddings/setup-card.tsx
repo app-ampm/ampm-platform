@@ -1,4 +1,8 @@
-import { Card, cn, Icon, Row, Stack, Text } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Icon, Row, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 /** What the family will find here, a line each. */
 const COMING = [
@@ -13,26 +17,21 @@ const COMING = [
  */
 export function SetupCard({ className }: { readonly className?: string | undefined }) {
   return (
-    <Card tone="paper" className={cn("gap-4", className)} testID="wedding-setup">
-      <Stack gap={1.5}>
-        <Text variant="heading" accessibilityRole="header">
-          We’re getting your wedding ready
-        </Text>
-        <Text tone="muted">
-          Nothing to do for now. We’ll tell you when planning starts, and each of these shows here
-          as it’s settled.
-        </Text>
-      </Stack>
-      <Stack gap={2}>
+    <Panel title="We’re getting your wedding ready" className={className} testID="wedding-setup">
+      <Text className="text-md">
+        Nothing to do for now. We’ll tell you when planning starts, and each of these shows here as
+        it’s settled.
+      </Text>
+      <View role="list" className="border-b border-subtle">
         {COMING.map(({ icon, text }) => (
-          <Row key={icon} gap={3}>
-            <Icon name={icon} />
-            <Text weight="semibold" className="flex-1">
+          <Row key={icon} gap={3.5} role="listitem" className="border-t border-subtle py-3.5">
+            <Icon name={icon} tone="accent" />
+            <Text weight="semibold" tone="primary" className="flex-1 text-md">
               {text}
             </Text>
           </Row>
         ))}
-      </Stack>
-    </Card>
+      </View>
+    </Panel>
   );
 }

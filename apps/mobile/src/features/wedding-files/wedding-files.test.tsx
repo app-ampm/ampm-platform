@@ -25,7 +25,7 @@ import {
   TEAM_ONLY_PLAN,
 } from "./wedding-files.test-utils";
 
-/* Every file of a wedding, as its team finds it (TW-44, Admin-Files, D-339). */
+/* Every file of a wedding, as its team finds it (TW-44, AFilesTeam, D-339). */
 
 const mockWindow = { width: 1440 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -41,18 +41,18 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-it.each([
-  [1440, "files-table"],
-  [390, "files-rows"],
-])("shows what each is and who can open it, at %i wide", async (width, list) => {
+it.each([1440, 390])("shows what each is and who sees it, at %i wide", async (width) => {
   mockWindow.width = width;
   await renderWithApi(page, filesApi(priyasMe()).fetch);
-  const files = within(await screen.findByTestId(list));
-  expect(files.getByText("Rooms and the Sangeet")).toBeOnTheScreen();
-  expect(files.getByText("Contract, Raj Niwas Palace. PDF, 1.2 MB")).toBeOnTheScreen();
-  expect(files.getAllByText("Only the team")).toHaveLength(2);
+  const files = within(await screen.findByTestId("files-table"));
+  const contract = within(files.getByTestId(`file-${HOTEL_CONTRACT.id}`));
+  expect(contract.getByText("Rooms and the Sangeet")).toBeOnTheScreen();
+  expect(contract.getByText(/^Raj Niwas Palace\. 2 Nov/)).toBeOnTheScreen();
+  expect(files.getByText("Contract")).toBeOnTheScreen();
+  expect(files.getAllByText("Team only")).toHaveLength(2);
   expect(files.getByText("Family has version 1")).toBeOnTheScreen();
-  expect(screen.getByText(/You choose when the family can see one/)).toBeOnTheScreen();
+  expect(screen.getByText(/You share it with the family after/)).toBeOnTheScreen();
+  expect(screen.getByText("ID papers aren’t here")).toBeOnTheScreen();
 });
 
 it("narrows to one shelf, and to what only the team sees", async () => {
@@ -103,7 +103,8 @@ it("changes nothing once the wedding is over", async () => {
 
 it("says what goes here before there is anything, with the way to add it", async () => {
   await renderWithApi(page, filesApi(priyasMe(), []).fetch);
-  await fireEvent.press(await screen.findByRole("button", { name: "Upload a file" }));
+  expect(await screen.findByTestId("files-none")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Choose a file" }));
   expect(await screen.findByTestId("send-file-type")).toBeOnTheScreen();
 });
 

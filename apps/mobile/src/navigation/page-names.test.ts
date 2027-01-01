@@ -22,7 +22,7 @@ describe("pageName", () => {
   });
 
   it("calls a page what the menu calls it", () => {
-    expect(pageName(["enquiries"])).toBe("Enquiries");
+    expect(pageName(["enquiries"])).toBe("Hotel requests");
     expect(pageName(["finance", "reconciliation"])).toBe("Check against the bank");
     expect(pageName(["portal", "requests"])).toBe("Enquiries");
     expect(pageName(["home", "calendar"])).toBe("Calendar");
@@ -43,15 +43,15 @@ describe("pageName", () => {
 
   it("says what kind of page a record's is, never whose", () => {
     expect(pageName(["leads", "accounts", "[accountId]"])).toBe("Client account");
-    expect(pageName(["enquiries", "[id]"])).toBe("Enquiry");
+    expect(pageName(["enquiries", "[id]"])).toBe("Hotel request");
   });
 });
 
 describe("pageTitle", () => {
   it("puts the page first, where a narrow tab still shows it", () => {
-    expect(pageTitle(["enquiries"])).toBe("Enquiries, AMPM");
+    expect(pageTitle(["enquiries"])).toBe("Hotel requests, AMPM");
     expect(pageTitle([])).toBe("AMPM");
-    // Already named: not "Chat with AMPM, AMPM".
-    expect(pageTitle(["portal", "chat"])).toBe("Chat with AMPM");
+    // Already named: not "Ask AMPM, AMPM".
+    expect(pageTitle(["portal", "chat", "new"])).toBe("Ask AMPM");
   });
 });

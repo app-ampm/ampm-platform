@@ -12,15 +12,14 @@ import {
   ANYONE,
   choiceQuery,
   EVERY_WEDDING,
+  listLine,
   ME,
-  orderWords,
   type WeddingsChoice,
 } from "./weddings-choice";
-import { WeddingsPhoneList } from "./weddings-phone-list";
 import { WeddingsEmpty, WeddingsStates } from "./weddings-states";
 import { WeddingsTable } from "./weddings-table";
-import { WeddingsChips, WeddingsTools } from "./weddings-tools";
-import { weddingHref, weddingsTitle } from "./weddings.format";
+import { WeddingsTools } from "./weddings-tools";
+import { weddingHref } from "./weddings.format";
 import { hasNone } from "./weddings-views";
 
 interface TopProps {
@@ -30,25 +29,26 @@ interface TopProps {
   readonly search: ListSearch;
 }
 
-/** How many there are and the way to a new one; under it, on a phone, which of them to show. */
-function WeddingsTop({ counts, choice, onChoice, search }: TopProps) {
-  const isWide = useLayoutAt("md");
+/** What the list is and the way to a new one, then which of them to show. */
+function WeddingsTop(props: TopProps) {
+  const { counts, choice, search } = props;
   const link = usePageLink();
   const { isOff, reachesAll, canCreate } = useWeddingPermissions();
   if (isOff) return <ScreenHeader title="Weddings" />;
+  const isWhole = reachesAll && choice.runBy === ANYONE && search.words === "";
   return (
-    <Stack gap={4}>
+    <Stack gap={5}>
       <TeamListHeader
-        title={reachesAll ? weddingsTitle(counts) : "My weddings"}
-        subtitle={orderWords(choice)}
+        title={reachesAll ? "Weddings" : "My weddings"}
+        subtitle={listLine(counts, choice, isWhole)}
         search={search}
         add={
           canCreate
-            ? { label: "New wedding", press: link("/weddings/new"), testID: "weddings-new" }
+            ? { label: "Start a wedding", press: link("/weddings/new"), testID: "weddings-new" }
             : undefined
         }
       />
-      {isWide ? null : <WeddingsChips counts={counts} choice={choice} onChoice={onChoice} />}
+      <WeddingsTools {...props} />
     </Stack>
   );
 }
@@ -79,8 +79,7 @@ function NoWeddings({ counts, choice, search }: Omit<TopProps, "onChoice">) {
 }
 
 /**
- * The weddings in the team's new look (D-361), the nearest first: at a desk one row of tools over a table, on a phone
- * the next one with its picture and a row for each after it.
+ * The weddings (AWedList), the nearest first: which of them to show over one table, a block each on a phone.
  *
  *   <WeddingsPage tabBar={<AppTabBar />} />
  */
@@ -88,7 +87,6 @@ export function WeddingsPage({ tabBar }: { readonly tabBar?: ReactNode }) {
   const isWide = useLayoutAt("md");
   const link = usePageLink();
   const userId = useMe().data?.principal.userId;
-  const { isOff } = useWeddingPermissions();
   const [choice, setChoice] = useState(EVERY_WEDDING);
   const [words, setWords] = useState("");
   const counts = useWeddingCounts().data;
@@ -103,23 +101,17 @@ export function WeddingsPage({ tabBar }: { readonly tabBar?: ReactNode }) {
     testID: "weddings-search",
   };
   const top = { counts, choice, onChoice: setChoice, search };
-  const list = {
-    weddings: weddings.items,
-    linkTo: (projectId: string) => link(weddingHref(projectId)),
-  };
   return (
     <Screen width="wide" tabBar={tabBar} header={<WeddingsTop {...top} />}>
       <Stack gap={5}>
-        {isWide && !isOff ? <WeddingsTools {...top} /> : null}
         <WeddingsStates
           weddings={weddings}
           empty={<NoWeddings counts={counts} choice={choice} search={search} />}
         >
-          {isWide ? (
-            <WeddingsTable {...list} />
-          ) : (
-            <WeddingsPhoneList {...list} hasNext={choice.show === "comingUp" && words === ""} />
-          )}
+          <WeddingsTable
+            weddings={weddings.items}
+            linkTo={(projectId) => link(weddingHref(projectId))}
+          />
           <LoadMore
             hasMore={weddings.hasMore}
             loading={weddings.isLoadingMore}

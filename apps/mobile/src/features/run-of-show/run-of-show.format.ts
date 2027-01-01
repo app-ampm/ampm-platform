@@ -16,8 +16,8 @@ import {
 } from "@ampm/core";
 
 import {
-  dueMoment,
   functionWhen,
+  momentWords,
   type StandingLook,
 } from "@/features/wedding-readiness/readiness.format";
 
@@ -40,9 +40,11 @@ export function openingFunction(
   );
 }
 
-/** "Sangeet, Saturday 13 February, 19:30. Lakeside Lawn". */
-export const functionLine = (fn: DayFunction): string =>
-  [`${fn.name}, ${functionWhen({ function: fn })}`, fn.venue].filter(Boolean).join(". ");
+/** Over the sheet, on its photograph: "Sangeet, Lakeside Lawn", and the day it is on. */
+export const functionTitle = (fn: DayFunction) => ({
+  name: [fn.name, fn.venue].filter(Boolean).join(", "),
+  when: functionWhen({ function: fn }),
+});
 
 /** How far a moment is from the day its time belongs to at this function, in minutes; none for one that is where it should be. */
 function awayFrom({ startsAt }: Pick<SentCue, "startsAt">, fn: DayFunction): number {
@@ -60,6 +62,10 @@ export const strangeDay = (cue: SentCue, fn: DayFunction, now: Date): string | n
 /** Who calls it, and the vendor it stands for: "Zoya, Bass Theory". */
 export const whoseCue = ({ caller, vendor }: SentCue): string =>
   [caller?.name, vendor?.name].filter(Boolean).join(", ");
+
+/** What stands under a moment's name: "Until 21:45". */
+export const underCue = ({ endsAt }: Pick<SentCue, "endsAt">): string | null =>
+  endsAt ? `Until ${indiaClock(endsAt)}` : null;
 
 const CUE_LOOKS: Readonly<Record<Exclude<CueStatus, "pending">, StandingLook>> = {
   in_progress: { label: "On now", tone: "info", icon: "activity" },
@@ -96,23 +102,25 @@ export function sheetNews({ cues, sent }: FunctionRunOfShow) {
 export function changeLine(change: CueChange): string {
   const { kind, title } = change;
   if (kind === "moved") {
+    // Moved by whole days, its time says nothing.
+    if (indiaClock(change.now) === indiaClock(change.was)) return `${title} is on another day`;
     return `${title} now ${indiaClock(change.now)}, was ${indiaClock(change.was)}`;
   }
   const SAID = { added: "is new", gone: "is taken off", changed: "is changed" } as const;
   return `${title} ${SAID[kind]}`;
 }
 
-/** What the crew holds: "The crew has version 3, sent 12 Feb, 10:12." */
+/** What the crew holds: "The crew has version 3, sent 12 February, 10:12." */
 export function crewWords({ sent }: FunctionRunOfShow, now: Date): string {
   if (!sent) return "Nothing is sent to the crew yet.";
-  return `The crew has version ${sent.version}, sent ${dueMoment(sent.sentAt, now)}.`;
+  return `The crew has version ${sent.version}, sent ${momentWords(sent.sentAt, now)}.`;
 }
 
 /** The same to somebody of the crew. */
 export function yourVersion({ sent }: FunctionRunOfShow, now: Date): string {
   if (!sent) return "Nothing is sent yet. It shows here once it is.";
   const by = sent.sentBy ? ` by ${sent.sentBy}` : "";
-  return `Version ${sent.version}, sent ${dueMoment(sent.sentAt, now)}${by}.`;
+  return `Version ${sent.version}, sent ${momentWords(sent.sentAt, now)}${by}.`;
 }
 
 /** What is asked before a version is sent. */

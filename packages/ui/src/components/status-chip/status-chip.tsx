@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
-  chipInk,
+  chipIconInk,
   chipStyles,
   chipTextStyles,
   type ChipSize,
@@ -15,7 +15,7 @@ export interface StatusChipProps extends Omit<ViewProps, "children"> {
   /** Always a word, never a colour alone. Sentence case: "Checked 2 Nov". */
   readonly label: string;
   /**
-   * The treatment (docs/design/festival-night.md §6): `success` settled or done, `warning` waiting on
+   * The treatment (docs/design/dusk.md §4): `success` settled or done, `warning` waiting on
    * someone else, `danger` needs you, late or blocked, `neutral` old or closed, `info` a plain fact,
    * `brand` a highlight such as "5-star".
    */
@@ -31,7 +31,7 @@ export interface StatusChipProps extends Omit<ViewProps, "children"> {
 /** The icon a tone takes when the caller names none; a plain fact has one only when one fits. */
 const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
   success: "check",
-  warning: "clock",
+  warning: "alert-circle",
   danger: "alert-triangle",
   neutral: "history",
   info: null,
@@ -45,7 +45,7 @@ const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
  *   <StatusChip label="Holds 420" tone="success" />
  *   <StatusChip label="Asked hotel" tone="warning" />
  *   <StatusChip label="5-star" tone="brand" icon="star" />
- *   <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="clock" wraps />
+ *   <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="alert-circle" wraps />
  */
 export function StatusChip({
   label,
@@ -68,7 +68,7 @@ export function StatusChip({
       testID={testID}
       {...rest}
     >
-      {glyph ? <Icon name={glyph} size="xs" tone="inherit" className={chipInk[tone]} /> : null}
+      {glyph ? <Icon name={glyph} size="xs" tone="inherit" className={chipIconInk[tone]} /> : null}
       <Text
         variant="caption"
         tone="inherit"

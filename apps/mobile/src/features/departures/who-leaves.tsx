@@ -49,7 +49,7 @@ export function WhoLeaves({ leaving: { home }, ticked, onTick, onTakeBack }: Who
   }));
   return (
     <Stack gap={2.5} testID="leaving-who">
-      {toTick.length > 0 ? <Text weight="bold">Who goes now</Text> : null}
+      {toTick.length > 0 ? <Text weight="semibold">Who goes now</Text> : null}
       {toTick.map((person) => (
         <Checkbox
           key={person.guestId}

@@ -16,7 +16,7 @@ import {
 } from "./avatar.styles";
 
 export interface AvatarGroupProps extends Omit<ViewProps, "children"> {
-  /** Everyone in the group, in order; the circles alternate gold and peacock. */
+  /** Everyone in the group, in order; the circles alternate gold and brown. */
   readonly names: readonly string[];
   /** How many avatars to draw before the rest collapse into one "+n" circle; all by default. */
   readonly max?: number | undefined;

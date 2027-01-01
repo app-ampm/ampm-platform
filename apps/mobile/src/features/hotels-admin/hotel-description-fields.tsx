@@ -1,7 +1,7 @@
 import { Input } from "@ampm/ui";
 
 import { LONG_TEXT_MAX } from "./hotel-form-fields";
-import { HotelFormCard } from "./hotel-form-card";
+import { HotelFormSection } from "./hotel-form-section";
 import { checkedField, type ProfileFieldsProps } from "./hotel-profile.bindings";
 
 /**
@@ -12,7 +12,7 @@ import { checkedField, type ProfileFieldsProps } from "./hotel-profile.bindings"
  */
 export function HotelDescriptionFields(props: ProfileFieldsProps) {
   return (
-    <HotelFormCard title="Description and facilities" testID="hotel-words">
+    <HotelFormSection title="What clients read" testID="hotel-words">
       <Input
         label="About the hotel"
         helpText="Clients read this on the hotel’s page."
@@ -28,6 +28,6 @@ export function HotelDescriptionFields(props: ProfileFieldsProps) {
         multiline
         testID="hotel-facilities"
       />
-    </HotelFormCard>
+    </HotelFormSection>
   );
 }

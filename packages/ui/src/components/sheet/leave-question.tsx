@@ -48,14 +48,14 @@ export function LeaveQuestion({ isOpen, onStay, onLeave, testID }: LeaveQuestion
       />
     ),
   };
-  if (Platform.OS === "web") return <SheetFrame open={isOpen} {...words} />;
+  if (Platform.OS === "web") return <SheetFrame open={isOpen} tone="ivory" {...words} />;
   if (!isOpen) return null;
   return (
     // Absolute: it covers the form it asks about, scrim and all. Not a modal view: the form is hidden from
     // a screen reader meanwhile (`isCovered`), and iOS would hide a toast over the question as well.
     <View className={cn("absolute inset-0", sheetPlace(isDialog), sheetMargin(isDialog))}>
       <SheetScrim onClose={onStay} label={uiCopy.close} testID={id} isUnread />
-      <SheetPanel {...words} isDialog={isDialog} size="auto" />
+      <SheetPanel {...words} isDialog={isDialog} size="auto" tone="ivory" />
     </View>
   );
 }

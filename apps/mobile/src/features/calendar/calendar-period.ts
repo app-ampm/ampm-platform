@@ -25,7 +25,7 @@ export interface CalendarPeriod {
   readonly view: CalendarView;
   readonly from: string;
   readonly to: string;
-  /** "November 2026", or "2–8 Nov 2026". */
+  /** "November 2026", or "2 to 8 Nov 2026". */
   readonly title: string;
   /** Whole weeks: a month's first and last may hold days of the months beside it. */
   readonly weeks: readonly (readonly string[])[];

@@ -1,7 +1,8 @@
 import type { HotelStaffListItem } from "@ampm/core";
 import { Toggle } from "@ampm/ui";
 
-import { HotelFormCard } from "./hotel-form-card";
+import { Panel } from "@/components/panel";
+
 import type { ProfileFieldsProps } from "./hotel-profile.bindings";
 import { HotelWebsiteField } from "./hotel-website-field";
 import { HOTEL_STATUSES, hotelStatusLabel } from "./hotels-admin.format";
@@ -20,7 +21,7 @@ export interface HotelVisibilityFieldsProps extends Pick<ProfileFieldsProps, "dr
  */
 export function HotelVisibilityFields({ draft, patch, hotel }: HotelVisibilityFieldsProps) {
   return (
-    <HotelFormCard title="Who sees it" testID="hotel-visibility">
+    <Panel title="Who sees it" testID="hotel-visibility">
       <MediaOptionPicker
         label="Status"
         value={draft.status}
@@ -40,6 +41,6 @@ export function HotelVisibilityFields({ draft, patch, hotel }: HotelVisibilityFi
         onChange={(publicShowcase) => patch({ publicShowcase })}
         hotel={hotel}
       />
-    </HotelFormCard>
+    </Panel>
   );
 }

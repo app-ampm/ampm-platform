@@ -1,9 +1,10 @@
 import { useReportIncident } from "@ampm/api-client";
 import { INCIDENT_TEXT_MAX, isIncidentSerious, type WeddingIncidents } from "@ampm/core";
-import { Button, Input, Sheet, Stack } from "@ampm/ui";
+import { Input, Sheet, Stack } from "@ampm/ui";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { holderOptions } from "@/features/wedding-day/holder-draft";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -88,9 +89,9 @@ export function ReportSheet(props: ReportSheetProps) {
       onClose={onClose}
       title="What’s gone wrong?"
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="incident-report-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="incident-report-save">
           Report it
-        </Button>
+        </DayButton>
       }
       testID="incident-report-sheet"
     >

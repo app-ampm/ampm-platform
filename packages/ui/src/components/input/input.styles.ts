@@ -2,16 +2,16 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { textStyles } from "../text/text.styles";
 
 /**
- * A field's frame (docs/design/festival-night.md §5): cream on every ground, with a 1.5 line
- * that shows on paper, radius 16, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and adds
- * the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
+ * A field's frame (docs/design/dusk.md §4): one fill on every ground, with a line
+ * that shows on ivory, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and
+ * adds the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
  * website's plain inputs get it from CSS alone. An error turns the edge the alert colour; disabled is
  * dashed with no fill.
  *
- * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night), white with the
- * field's line on day.
+ * `search` is the box over a list: the track's colour with no edge.
  * `bar` is a field of a desk's search bar, beside `ChoiceRow`'s: its label inside, over the text.
  * `row` is a line of a phone's card: its label at the left, what is typed at the right.
+ * `line` is a field on the website's ivory: only the line under it, in the ink of the words around it.
  *
  *   <div className={fieldStyles({ state: invalid ? "error" : "default" })}>
  *     <span className={fieldAffixStyles}>
@@ -30,27 +30,26 @@ export const fieldStyles = variants(
     variants: {
       look: {
         field: "rounded bg-field",
-        search: "rounded-full bg-track px-4.5",
-        bar: "min-h-16.5 flex-1 rounded-full bg-transparent px-4.5",
+        search: "rounded bg-field",
+        bar: "min-h-13 flex-1 rounded-xs bg-transparent px-3.5",
         row: "min-h-12 rounded-sm bg-transparent px-0",
+        line: "rounded-none border-0 border-b bg-transparent px-0",
       },
       state: {
         default: "border-field-line",
         focused: "border-focus web:shadow-halo",
         error: "border-alert",
-        // A read-only field can still take focus on the web; it keeps its dashed edge.
+        // A read-only field can still take focus on the web: the ring shows it, round the dashed edge it keeps.
         disabled:
-          "border-dashed border-field-edge bg-transparent web:focus-within:border-field-edge web:focus-within:shadow-none",
+          "border-dashed border-field-edge bg-transparent web:focus-within:border-field-edge",
       },
       size: { md: "min-h-12.5", lg: "min-h-14" },
       multiline: { false: "", true: "items-start" },
-      ground: { night: "", day: "" },
     },
     compoundVariants: [
       { look: ["bar", "row"], state: "default", className: "border-transparent" },
-      { look: "search", ground: "night", state: "default", className: "border-transparent" },
-      { look: "search", ground: "day", className: "bg-field" },
-      { look: "bar", size: "md", className: "min-h-16.5" },
+      { look: "line", state: "default", className: "border-current" },
+      { look: "bar", size: "md", className: "min-h-13" },
       { look: "row", size: "md", className: "min-h-12" },
     ],
     defaultVariants: {
@@ -58,7 +57,6 @@ export const fieldStyles = variants(
       state: "default",
       size: "md",
       multiline: false,
-      ground: "night",
     },
   },
 );
@@ -69,7 +67,7 @@ export const fieldStyles = variants(
  */
 export const fieldTextStyles = variants(
   [
-    "min-w-0 flex-1 bg-transparent py-3 font-sans-semibold text-base web:font-semibold",
+    "min-w-0 flex-1 bg-transparent py-3 font-sans-medium text-base web:font-medium",
     "web:outline-none",
   ],
   {
@@ -80,12 +78,13 @@ export const fieldTextStyles = variants(
         search: "native:selection:text-accent text-primary caret-accent placeholder:text-muted",
         bar: [
           "native:selection:text-accent text-primary caret-accent placeholder:text-primary",
-          "py-0 font-sans-extrabold text-lg web:font-extrabold",
+          "py-0 font-sans-semibold web:font-semibold",
         ],
         row: [
           "native:selection:text-accent text-right text-primary caret-accent placeholder:text-muted",
           "min-w-0 font-sans-extrabold web:font-extrabold",
         ],
+        line: "text-lg text-primary caret-accent placeholder:text-muted lg:text-lg",
       },
       disabled: { true: "text-muted placeholder:text-muted", false: "" },
       multiline: { true: "min-h-24 align-top font-sans-medium web:font-medium", false: "" },
@@ -114,5 +113,6 @@ export const fieldErrorStyles = textStyles({ variant: "label", tone: "alert" });
 
 export type FieldStyleProps = VariantProps<typeof fieldStyles>;
 export type FieldState = NonNullable<FieldStyleProps["state"]>;
-export type FieldLook = NonNullable<FieldStyleProps["look"]>;
+/** The looks the app's Input takes; `line` is the website's alone. */
+export type FieldLook = Exclude<NonNullable<FieldStyleProps["look"]>, "line">;
 export type InputSize = NonNullable<FieldStyleProps["size"]>;

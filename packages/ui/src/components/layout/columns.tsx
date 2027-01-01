@@ -13,6 +13,13 @@ export interface ColumnsProps extends Omit<ViewProps, "children"> {
   readonly at?: LayoutAt | undefined;
   /** Between the columns, and between them stacked (default 4.5: the 18 between the mocks' panels). */
   readonly gap?: Gap | undefined;
+  /** Between them once stacked, where that is not `gap` too: 72 across a page is 36 down a phone. */
+  readonly stackedGap?: Gap | undefined;
+  /**
+   * The last column first once they are stacked: what a phone has to act on comes before the rest (APlan). The
+   * reading order follows.
+   */
+  readonly isLastFirst?: boolean | undefined;
   /** Side by side: `stretch` (default) gives every column the row's height. */
   readonly align?: Align | undefined;
   readonly className?: string;
@@ -39,22 +46,27 @@ export function Columns({
   ratios,
   at = "lg",
   gap = 4.5,
+  stackedGap = gap,
+  isLastFirst = false,
   align = "stretch",
   className,
   ...rest
 }: ColumnsProps) {
   const isRow = useLayoutAt(at);
+  // Each keeps the key of its place, so a column that moves keeps its state.
+  const columns = Children.toArray(children).map((child, index) => ({ child, index }));
+  if (isLastFirst && !isRow) columns.unshift(...columns.splice(-1));
   return (
     <View
       className={cn(
         isRow ? "flex-row" : "flex-col",
-        gapClass[gap],
+        gapClass[isRow ? gap : stackedGap],
         isRow ? alignClass[align] : "items-stretch",
         className,
       )}
       {...rest}
     >
-      {Children.toArray(children).map((child, index) => (
+      {columns.map(({ child, index }) => (
         <View
           key={keyOf(child, index)}
           // A column's share is a number the caller picks, so it is a style rather than a class.

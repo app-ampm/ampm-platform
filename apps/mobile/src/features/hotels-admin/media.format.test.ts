@@ -1,5 +1,6 @@
 import {
   isClientFacing,
+  mediaHeading,
   mediaName,
   mediaRightsSummary,
   mediaRightsText,
@@ -85,5 +86,20 @@ describe("media.format", () => {
     );
     expect(photoClearance([owned, owed])).toBe("owed");
     expect(photoClearance([owned])).toBe("cleared");
+  });
+});
+
+describe("mediaHeading", () => {
+  const photo = mediaAssetFixture({ kind: "image" });
+  const video = mediaAssetFixture({ kind: "video" });
+
+  it("counts photos and videos apart, in words", () => {
+    expect(mediaHeading([photo, photo, video])).toBe("Two photos and one video");
+    expect(mediaHeading([photo])).toBe("One photo");
+    expect(mediaHeading([video, video])).toBe("Two videos");
+  });
+
+  it("names the page while there is nothing to count", () => {
+    expect(mediaHeading([])).toBe("Photos and film");
   });
 });

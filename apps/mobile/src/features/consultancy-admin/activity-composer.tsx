@@ -1,29 +1,27 @@
-import { useState } from "react";
-
 import type { HotelEnquiryStaffDetailView } from "@ampm/core";
-import { Button } from "@ampm/ui";
+import { Section } from "@ampm/ui";
 
 import { ActivityEntryForm } from "./activity-entry-form";
 import { useCanWorkEnquiry } from "./use-can-work-enquiry";
 
-/**
- * The writing side of an enquiry's activity (TW-27): add a hotel's reply, a negotiation note or an update
- * for the client. Nothing for a reader who may not work the enquiry, and nothing on a closed one, whose
- * history is done; the server refuses both.
- *
- *   <ActivityComposer enquiry={enquiry} />
- */
-export function ActivityComposer({
-  enquiry,
-}: {
+export interface ActivityComposerProps {
   readonly enquiry: Pick<HotelEnquiryStaffDetailView, "id" | "status">;
-}) {
-  const [open, setOpen] = useState(false);
+  /** What the client is called: "Ananya". */
+  readonly callName: string;
+}
+
+/**
+ * The writing side of a request (TW-27; ARequestTeam's "Write something"): what the hotel said, a note for the team or
+ * words for the client. Nothing for a reader who may not work the request, and nothing on a closed one, whose history is
+ * done; the server refuses both.
+ *
+ *   <ActivityComposer enquiry={enquiry} callName="Ananya" />
+ */
+export function ActivityComposer({ enquiry, callName }: ActivityComposerProps) {
   if (!useCanWorkEnquiry(enquiry)) return null;
-  if (open) return <ActivityEntryForm enquiry={enquiry} onDone={() => setOpen(false)} />;
   return (
-    <Button variant="secondary" size="sm" icon="plus" onPress={() => setOpen(true)}>
-      Add to activity
-    </Button>
+    <Section title="Write something" testID="activity-composer">
+      <ActivityEntryForm enquiry={enquiry} callName={callName} />
+    </Section>
   );
 }

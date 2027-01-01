@@ -2,6 +2,7 @@ import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   failure,
+  GUESTS,
   guestsApi,
   guestsMe,
   HALDI_ID,
@@ -11,6 +12,7 @@ import {
   ok,
   OTHER_WEDDING_ID,
   renderWithApi,
+  ROHAN_ID,
   SANGEET_ID,
   TODAY,
   TWO_WEDDINGS,
@@ -40,30 +42,43 @@ beforeEach(() => {
 });
 
 describe("the headcount (TW-52)", () => {
-  it("has a card for each function: how many come, what they eat, and who has still to answer", async () => {
+  it("opens on the first function: how many gave each answer, and what those who come eat", async () => {
     await show(guestsApi(guestsMe(["PM"])));
-    const haldi = within(await screen.findByTestId(`headcount-${HALDI_ID}`));
-    for (const words of [
-      "Haldi",
-      "Fri 12 Feb, 10:00",
-      "22",
-      "3 can’t come, 1 maybe, 4 to answer",
-    ]) {
-      expect(haldi.getByText(words)).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Answers for Haldi" })).toBeOnTheScreen();
+    // Over the answers, and again in the table of what the hotel was told.
+    expect(screen.getAllByText("Fri 12 Feb, 10:00").length).toBeGreaterThan(0);
+    for (const words of ["Coming: 22", "Maybe: 1", "Can’t come: 3", "No answer yet: 4"]) {
+      expect(screen.getByLabelText(words)).toBeOnTheScreen();
     }
+    const plates = within(screen.getByTestId("headcount-plates"));
     for (const words of ["Veg", "14", "Non-veg", "8", "Children", "5"]) {
-      expect(haldi.getByText(words)).toBeOnTheScreen();
+      expect(plates.getByText(words)).toBeOnTheScreen();
     }
-    const sangeet = within(screen.getByTestId(`headcount-${SANGEET_ID}`));
-    expect(sangeet.getByText("Sat 13 Feb")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Ananya & Kabir. 25 of 40 people coming, 3 households to answer"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("25 of 40 people coming, 3 households to answer")).toBeOnTheScreen();
   });
 
-  it("leads from a function to the guests who come to it", async () => {
-    await show(guestsApi(guestsMe(["HL"])));
-    await fireEvent.press(await screen.findByTestId(`headcount-${HALDI_ID}`));
+  it("shows another function's answers with a press on it", async () => {
+    await show(guestsApi(guestsMe(["PM"])));
+    await fireEvent.press(await screen.findByTestId(`headcount-show-${SANGEET_ID}`));
+    expect(await screen.findByRole("header", { name: "Answers for Sangeet" })).toBeOnTheScreen();
+    expect(screen.getByText("Sat 13 Feb")).toBeOnTheScreen();
+  });
+
+  it("names the first who gave an answer, and leads to them and to the rest", async () => {
+    const api = await show(guestsApi(guestsMe(["HL"])));
+    const coming = within(await screen.findByTestId("answers-attending"));
+    await fireEvent.press(await coming.findByTestId(`answer-${ROHAN_ID}`));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/guests/[projectId]/[householdId]",
+      params: { projectId: WEDDING_ID, householdId: KAPOOR_ID },
+    });
+    const asked = api.sent.filter(({ path }) => path === GUESTS).map(({ query }) => `${query}`);
+    expect(asked).toContain(
+      `projectId=${WEDDING_ID}&functionId=${HALDI_ID}&attendance=attending&sort=name&limit=4`,
+    );
+    // Two of the 22 are on this answer's first page here.
+    expect(coming.getByText("20 more")).toBeOnTheScreen();
+    await fireEvent.press(coming.getByTestId("answers-all-attending"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/guests",
       params: { wedding: WEDDING_ID, function: HALDI_ID, answer: "attending" },
@@ -90,7 +105,7 @@ describe("the headcount (TW-52)", () => {
     const other = `/projects-admin/weddings/${OTHER_WEDDING_ID}/guests/headcount`;
     const routes = { ...TWO_WEDDINGS, [other]: () => ok(headcountFixture({ functions: [] })) };
     const api = await show(guestsApi(guestsMe(["PM"]), routes));
-    await screen.findByTestId(`headcount-${HALDI_ID}`);
+    await screen.findByTestId(`headcount-show-${HALDI_ID}`);
     await fireEvent.press(screen.getByTestId("guests-wedding"));
     await fireEvent.press(await screen.findByTestId(`guests-wedding-option-${OTHER_WEDDING_ID}`));
     expect(await screen.findByTestId("headcount-none")).toBeOnTheScreen();
@@ -108,7 +123,7 @@ describe("for each role", () => {
       ],
     });
     const api = await show(guestsApi(custom));
-    await screen.findByTestId(`headcount-${HALDI_ID}`);
+    await screen.findByTestId(`headcount-show-${HALDI_ID}`);
     expect(screen.queryByTestId("headcount-needs")).toBeNull();
     expect(paths(api)).not.toContain(`${COUNT}/needs`);
   });
@@ -130,7 +145,15 @@ describe("its other states", () => {
     const again = await screen.findByRole("button", { name: /try again/i });
     isUp = true;
     await fireEvent.press(again);
-    expect(await screen.findByTestId(`headcount-${HALDI_ID}`)).toBeOnTheScreen();
+    expect(await screen.findByTestId(`headcount-show-${HALDI_ID}`)).toBeOnTheScreen();
+  });
+
+  it("keeps the numbers and the way to the list when the names could not be read", async () => {
+    const routes = { [GUESTS]: () => failure("internal_error", 500, "No") };
+    await show(guestsApi(guestsMe(["PM"]), routes));
+    const coming = within(await screen.findByTestId("answers-attending"));
+    expect(await coming.findByText("See who")).toBeOnTheScreen();
+    expect(coming.getByLabelText("Coming: 22")).toBeOnTheScreen();
   });
 
   it("says when there is no wedding to count", async () => {

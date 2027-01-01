@@ -19,6 +19,10 @@ export interface ProgrammeButtonsProps {
   readonly name: string;
   /** Whether there is anything to print: a function AMPM has shared no timings of has only its day. */
   readonly hasPdf: boolean;
+  /** `button` (default) in a list of them; `link` beside a heading. */
+  readonly look?: "button" | "link" | undefined;
+  /** What the calendar's says where it stands alone: "Add to my calendar". */
+  readonly calendarLabel?: string | undefined;
 }
 
 function ProgrammeButton({
@@ -26,17 +30,20 @@ function ProgrammeButton({
   projectId,
   functionId,
   name,
+  look = "button",
+  calendarLabel,
 }: Omit<ProgrammeButtonsProps, "hasPdf"> & { readonly as: As }) {
-  const { label, icon, spoken } = LOOK[as];
+  const { icon, spoken, ...own } = LOOK[as];
+  const label = (as === "calendar" ? calendarLabel : undefined) ?? own.label;
   const link = useProgrammeFileLink(projectId);
   const open = useOpenLink(link.isPending, (callbacks) =>
     link.mutate({ as, functionId }, callbacks),
   );
   return (
     <Button
-      variant="secondary"
-      size="sm"
-      icon={icon}
+      variant={look === "link" ? "link" : "secondary"}
+      size={calendarLabel && look === "button" ? "md" : "sm"}
+      icon={calendarLabel ? undefined : icon}
       loading={link.isPending}
       onPress={open}
       accessibilityLabel={`${label}: ${name}, ${spoken}`}

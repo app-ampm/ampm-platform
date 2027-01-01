@@ -3,8 +3,10 @@ import type { MeResponse } from "@ampm/core";
 import { failure } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { EARLIER_QUOTE, quoteFixture, QUOTES } from "../vendor-prices/vendor-prices.test-utils";
 import { BUDGET, FLOWERS, HALL, LIGHTS, rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { onBothWeddings } from "../tasks/tasks.test-utils";
+import { WAITING, WEDDING_VENDORS } from "../wedding-vendors/wedding-vendors.test-utils";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import {
   HOTEL_ID,
@@ -58,15 +60,16 @@ describe("a wedding's contracts (D-324)", () => {
     expect(await client.findByText("Planning the wedding")).toBeOnTheScreen();
     expect(client.getByText("₹24,00,000")).toBeOnTheScreen();
     const hotel = await inside("contracts-hotel");
-    expect(await hotel.findByText("Raj Niwas Palace. 12–14 Feb 2027")).toBeOnTheScreen();
-    expect(hotel.getByText("Waiting for a signature")).toBeOnTheScreen();
-    expect(hotel.getByText("We pay ₹8,20,000")).toBeOnTheScreen();
+    expect(await hotel.findByText("Raj Niwas Palace")).toBeOnTheScreen();
+    expect(hotel.getByText(/12 to 14 February 2027$/)).toBeOnTheScreen();
+    expect(hotel.getByText("Sent, not signed")).toBeOnTheScreen();
+    expect(hotel.getByText(/₹8,20,000$/)).toBeOnTheScreen();
     expect((await inside("contracts-vendor")).getByText("Marigold Lane")).toBeOnTheScreen();
   });
 
   it("opens one", async () => {
     await renderWithApi(page, contractsApi(weddingsMe(["SA"])).fetch);
-    await press(`contract-${WITH_PALACE.id}`);
+    await fireEvent.press(await screen.findByRole("link", { name: /Raj Niwas Palace/ }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/weddings/[projectId]/contracts/[contractId]",
       params: { projectId: WEDDING_ID, contractId: WITH_PALACE.id },
@@ -88,29 +91,37 @@ describe("a wedding's contracts (D-324)", () => {
 });
 
 describe("whose contracts each role reads and writes (permission-matrix §5.7)", () => {
-  const shown = (what: string) =>
-    ["client", "hotel", "vendor"].filter((party) =>
-      screen.queryByTestId(`contracts-${party}${what}`),
+  const shown = () =>
+    ["client", "hotel", "vendor"].filter((party) => screen.queryByTestId(`contracts-${party}`));
+  /** Whom they can begin one with: the only side there is, or those the sheet lets them choose from. */
+  const offered = async (): Promise<readonly string[]> => {
+    if (!screen.queryByTestId("contract-new")) return [];
+    await press("contract-new");
+    const sheet = await inside("contract-sheet");
+    const sides = ["The client", "A hotel", "A vendor"].filter((name) =>
+      sheet.queryByRole("tab", { name }),
     );
+    return sides.length > 0 ? sides : [sheet.getByRole("header").props.children as string];
+  };
 
   it.each<[string, MeResponse, readonly string[], readonly string[]]>([
     [
       "the Super Admin",
       weddingsMe(["SA"]),
       ["client", "hotel", "vendor"],
-      ["client", "hotel", "vendor"],
+      ["The client", "A hotel", "A vendor"],
     ],
-    ["Finance", weddingsMe(["FA"]), ["client", "hotel", "vendor"], ["client"]],
+    ["Finance", weddingsMe(["FA"]), ["client", "hotel", "vendor"], ["A contract with the client"]],
     ["their Project Manager", priyasMe(), ["client", "hotel", "vendor"], []],
-    ["the hotel team", weddingsMe(["HT"]), ["hotel"], ["hotel"]],
-    ["the vendor team", weddingsMe(["VC"]), ["vendor"], ["vendor"]],
+    ["the hotel team", weddingsMe(["HT"]), ["hotel"], ["A contract with a hotel"]],
+    ["the vendor team", weddingsMe(["VC"]), ["vendor"], ["A contract with a vendor"]],
     ["Sales", weddingsMe(["SM"]), ["client"], []],
   ])("%s", async (_, me, reads, writes) => {
     const api = contractsApi(me);
     await renderWithApi(page, api.fetch);
     await screen.findByTestId("wedding-contracts");
-    expect(shown("")).toEqual(reads);
-    expect(shown("-add")).toEqual(writes);
+    expect(shown()).toEqual(reads);
+    expect(await offered()).toEqual(writes);
     const asked = api.sent.map(({ path }) => path).filter((path) => path.startsWith(CONTRACTS));
     expect(asked.includes(`${CONTRACTS}/client`)).toBe(reads.includes("client"));
     expect(asked.includes(`${CONTRACTS}/suppliers`)).toBe(
@@ -139,7 +150,40 @@ describe("whose contracts each role reads and writes (permission-matrix §5.7)",
     };
     await renderWithApi(page, contractsApi(weddingsMe(["SA"]), { routes: closed }).fetch);
     await screen.findByText("Planning the wedding");
-    expect(shown("-add")).toEqual([]);
+    expect(await offered()).toEqual([]);
+  });
+});
+
+describe("what the vendors asked for, on the same page (AContracts)", () => {
+  const routes = {
+    [QUOTES]: () => ok({ items: [EARLIER_QUOTE, quoteFixture()] }),
+    [WEDDING_VENDORS]: () => ok({ items: [WAITING], approvers: [] }),
+  };
+
+  it.each([1440, 390])("lists the latest first, each a way to its vendor, at %i", async (width) => {
+    mockWindow.width = width;
+    await renderWithApi(page, contractsApi(weddingsMe(["SA"]), { routes }).fetch);
+    const quotes = await inside("contracts-quotes");
+    const latest = await quotes.findByRole("link", { name: /^Second Shutter, quote 2, ₹2,00,000/ });
+    expect(quotes.getAllByRole("link")[0]).toBe(latest);
+    expect(quotes.getByText("₹2,00,000, good until 31 December")).toBeOnTheScreen();
+    await fireEvent.press(latest);
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/weddings/[projectId]/vendors/[optionId]",
+      params: { projectId: WEDDING_ID, optionId: WAITING.id },
+    });
+  });
+
+  it.each([
+    ["Sales", "SM"],
+    ["the hotel team", "HT"],
+  ] as const)("is nothing %s is told of, nor asked for", async (_who, role) => {
+    const api = contractsApi(weddingsMe([role]), { routes });
+    await renderWithApi(page, api.fetch);
+    await screen.findByTestId("contracts-ours");
+    expect(screen.getByRole("header", { name: "Contracts" })).toBeOnTheScreen();
+    expect(screen.queryByText(/quote/i)).toBeNull();
+    expect(api.sent.some(({ path }) => path === QUOTES)).toBe(false);
   });
 });
 
@@ -147,7 +191,7 @@ describe("writing one", () => {
   it("needs who it is with, what for and how much, then opens its page", async () => {
     const api = contractsApi(onBothWeddings(weddingsMe(["VC"])), { suppliers: [] });
     await renderWithApi(page, api.fetch);
-    await press("contracts-vendor-add");
+    await press("contract-new");
     await press("contract-submit");
     expect(await screen.findByText("Say who the vendor is")).toBeOnTheScreen();
     expect(written(api)).toEqual([]);
@@ -179,7 +223,8 @@ describe("writing one", () => {
 
   it("offers only lines bought from that side which no other contract pays for", async () => {
     await renderWithApi(page, contractsApi(weddingsMe(["SA"])).fetch);
-    await press("contracts-vendor-add");
+    await press("contract-new");
+    await fireEvent.press(await screen.findByRole("tab", { name: "A vendor" }));
     const lines = await inside("contract-lines");
     expect(await lines.findByTestId(`contract-line-${LIGHTS.id}`)).toBeOnTheScreen();
     for (const taken of [FLOWERS, HALL]) {
@@ -193,16 +238,16 @@ describe("writing one", () => {
     const places = { hotels: [main], venues: [] };
     const routes = { [`/projects-admin/weddings/${WEDDING_ID}/places`]: () => ok(places) };
     await renderWithApi(page, contractsApi(weddingsMe(["HT"]), { routes }).fetch);
-    await press("contracts-hotel-add");
+    await press("contract-new");
     await screen.findByText("Choose one");
     await press("contract-hotel");
-    expect(await screen.findByText("Raj Niwas Palace")).toBeOnTheScreen();
+    expect(await screen.findByRole("radio", { name: /Raj Niwas Palace/ })).toBeOnTheScreen();
   });
 
   it("leaves its lines to others where the writer does not read the budget", async () => {
     const api = contractsApi(weddingsMe(["VC"]));
     await renderWithApi(page, api.fetch);
-    await press("contracts-vendor-add");
+    await press("contract-new");
     const lines = await inside("contract-lines");
     expect(lines.getByText(/^Someone who works on this wedding’s budget/)).toBeOnTheScreen();
     expect(api.sent.some(({ path }) => path.startsWith(BUDGET))).toBe(false);
@@ -211,7 +256,7 @@ describe("writing one", () => {
   it("asks the client's for no line of the budget", async () => {
     const api = contractsApi(weddingsMe(["FA"]));
     await renderWithApi(page, api.fetch);
-    await press("contracts-client-add");
+    await press("contract-new");
     expect(await screen.findByTestId("contract-title")).toBeOnTheScreen();
     expect(screen.queryByTestId("contract-lines")).toBeNull();
     await type("contract-title", "Planning the wedding");

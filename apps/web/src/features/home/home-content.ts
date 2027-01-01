@@ -1,67 +1,91 @@
-import type { CardTone, SceneName } from "@ampm/ui/styles";
+import { EXPERTISE_HREF, HOTEL_CONSULTANCY_HREF } from "@/components/site";
+
+import type { ServiceIconName } from "./service-icon";
 
 /*
- * The home page's lists (PUB-01, the boards Web-Home and WebM-Home). The board also draws weddings AMPM
- * has run and a family's words: both are samples, so neither is here until AMPM supplies its own, with
- * the families' permission. Nor is there a count of hotels, here or on How it works: it would have to
- * match what the catalogue really holds.
+ * The home page's lists (PUB-01, the board Main). The board also shows a case study and three articles: they join the
+ * page by themselves once AMPM has real ones. There is no count of hotels here or on How it works: it would have to match
+ * what the catalogue really holds.
  */
 
-export interface Stage {
-  readonly title: string;
-  readonly summary: string;
-  /** The phone card's shorter line. */
-  readonly summaryShort: string;
-  /** How the stage is paid for, at the foot of its card. */
-  readonly terms: string;
-  readonly tone: CardTone;
-  readonly scene: SceneName;
+export interface HomeService {
+  readonly icon: ServiceIconName;
+  /** The name in two lines, as it stands under its icon. */
+  readonly lines: readonly [string, string];
+  readonly href: string;
 }
 
-export const STAGES: readonly Stage[] = [
+/** The six services in the strip under the photograph. */
+export const HOME_SERVICES: readonly HomeService[] = [
+  { icon: "property", lines: ["Hotel Consultancy", "& Selection"], href: HOTEL_CONSULTANCY_HREF },
   {
-    title: "Discover hotels",
-    summary:
-      "Hotels across India with venues, rooms, menus and indicative rates, each marked with the date AMPM last checked it.",
-    summaryShort: "Hotels across India, each rate dated.",
-    terms: "Subscription, one month",
-    tone: "peacock",
-    scene: "lake",
+    icon: "layers",
+    lines: ["Wedding", "Architecture"],
+    href: `${EXPERTISE_HREF}#wedding-architecture`,
   },
   {
-    title: "Hotel assistance",
-    summary:
-      "We check availability with the property, negotiate, arrange site visits and bring you proposals to approve.",
-    summaryShort: "Availability, negotiation and site visits.",
-    terms: "Included, or by agreement",
-    tone: "night",
-    scene: "haveli",
+    icon: "place",
+    lines: ["Destination Wedding", "Management"],
+    href: `${EXPERTISE_HREF}#destination-wedding-management`,
   },
   {
-    title: "Complete management",
-    summary:
-      "Functions, vendors, designs, guests, rooms, transport and the wedding day itself, run by one team.",
-    summaryShort: "Functions, vendors, guests and the day.",
-    terms: "Fee agreed with AMPM",
-    // The wedding's own colour: this stage is the wedding.
-    tone: "wedding",
-    scene: "wedding",
+    icon: "bell",
+    lines: ["Hospitality", "Management"],
+    href: `${EXPERTISE_HREF}#hospitality-management`,
+  },
+  {
+    icon: "advice",
+    lines: ["Wedding", "Consultancy"],
+    href: `${EXPERTISE_HREF}#wedding-consultancy`,
+  },
+  {
+    icon: "box",
+    lines: ["Vendor Governance", "& Production"],
+    href: `${EXPERTISE_HREF}#vendor-governance`,
   },
 ];
 
-export interface FunctionPanel {
-  readonly key: "mehendi" | "haldi" | "sangeet" | "wedding";
-  readonly name: string;
-  readonly line: string;
-}
-
-/** The four functions, each in its own colour with its own drawing. */
-export const FUNCTION_PANELS: readonly FunctionPanel[] = [
-  { key: "mehendi", name: "Mehendi", line: "Afternoon in the shade, swings, green and yellow." },
-  { key: "haldi", name: "Haldi", line: "Morning sun, brass, petals on everyone." },
-  { key: "sangeet", name: "Sangeet", line: "Both families on stage, lights over the water." },
-  { key: "wedding", name: "Wedding", line: "The mandap at dusk, and the pheras." },
+/** What the hotel consultancy looks into, and what each covers. */
+export const PROPERTY_QUESTIONS: readonly (readonly [string, string])[] = [
+  ["Accommodation & Room Inventory", "Rooms, categories, holds"],
+  ["Venue Capacity & Event Suitability", "Lawn, court, ballroom"],
+  ["Commercials & Buyout Analysis", "Rates, minimums, terms"],
+  ["Location, Access & Logistics", "Airport, roads, transfers"],
+  ["Property Feasibility & Recommendation", "One clear answer"],
 ];
 
-/** How many of the public destinations (name order, D-241) the home page shows. */
-export const HOME_DESTINATION_COUNT = 6;
+/** How many of the public destinations (name order, D-241) the home page shows, the first one larger. */
+export const HOME_DESTINATION_COUNT = 4;
+
+export const HOME_COPY = {
+  company: "The wedding intelligence company",
+  title: "Beyond Planning. Into Architecture.",
+  lead: "A wedding architecture, hotel consultancy and destination management company that brings strategy, property intelligence, hospitality and flawless execution together.",
+  discover: "Discover AMPM",
+  exploreConsultancy: "Explore hotel consultancy",
+  services: "What we do",
+  propertyTitle: "The right property for the right celebration.",
+  propertyText:
+    "Hotel Consultancy & Selection is a service of its own. We take a strategic, data-driven approach to the hotel and venue, with complete analysis, feasibility and commercial guidance.",
+  verseTitle: "Plan. Compare. Collaborate. Execute.",
+  verseText:
+    "Our private wedding intelligence platform. Secure and invitation-only, it is where clients evaluate hotels, plan events, manage hospitality, track budgets and work with the AMPM team in real time.",
+  exploreVerse: "Explore AMPMverse",
+  clientLogin: "Client login",
+  destinationsTitle: "Curated destinations. Considered decisions.",
+  exploreDestinations: "Explore destinations",
+  workTitle: "Real celebrations. Structured excellence.",
+  workText: "Each case study sets out the challenge, the strategy, the execution and the result.",
+  exploreWork: "Explore case studies",
+  insights: "Insights",
+  startTitle: "Start a conversation.",
+  startText:
+    "Tell us what you know today. Rough dates and a destination are enough; a consultant will call to fill in the rest.",
+  destination: "Destination",
+  guests: "Guest count",
+  dateFrom: "From, if you know",
+  dateTo: "To",
+  request: "Request a consultation",
+  requestNote: "Next, your name and how to reach you.",
+  demo: "Or look around first, with the free demo",
+} as const;

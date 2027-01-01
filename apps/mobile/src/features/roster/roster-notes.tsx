@@ -1,17 +1,16 @@
 import { useChangeShift } from "@ampm/api-client";
 import type { WeddingRoster } from "@ampm/core";
-import { Button } from "@ampm/ui";
+import { Button, ListItem, Text } from "@ampm/ui";
 
-import { ActionBanner } from "@/components/action-banner";
+import { NotePanel } from "@/components/note-panel";
 import { Panel } from "@/components/panel";
-import { PhoneRow } from "@/components/phone-row";
 import { RowList } from "@/components/row-list";
 import { firstNameOf } from "@/features/wedding-requests/queue.format";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import type { ShiftTarget } from "./roster-form";
-import { placeOf } from "./roster.format";
 import { rosterWarnings, type Relief, type RosterWarning } from "./roster-warnings";
+import { placeOf, rosterNote } from "./roster.format";
 
 export interface RosterNotesProps {
   readonly projectId: string;
@@ -32,27 +31,70 @@ function GiveButton({ projectId, roster, relief }: RosterNotesProps & { readonly
     change(update, given, () => ({ title: `${person.name} has ${place} now`, tone: "success" }));
   };
   return (
-    <Button variant="ink" loading={update.isPending} onPress={give} testID="roster-give">
+    <Button
+      variant="ink"
+      size="lg"
+      fullWidth
+      loading={update.isPending}
+      onPress={give}
+      testID="roster-give"
+    >
       {`Give ${place} to ${firstNameOf(person.name)}`}
     </Button>
   );
 }
 
-function BandAction(props: RosterNotesProps & { readonly warning: RosterWarning }) {
+function WarningAction(props: RosterNotesProps & { readonly warning: RosterWarning }) {
   const { warning, onOpen } = props;
   const shift = warning.shifts.at(-1);
   if (!onOpen || !shift) return null;
   if (warning.relief) return <GiveButton {...props} relief={warning.relief} />;
   return (
-    <Button variant="ink" onPress={() => onOpen({ shift })} testID="roster-look">
+    <Button
+      variant="ink"
+      size="lg"
+      fullWidth
+      onPress={() => onOpen({ shift })}
+      testID="roster-look"
+    >
       Look at it
     </Button>
   );
 }
 
+function Others({
+  warnings,
+  onOpen,
+}: Pick<RosterNotesProps, "onOpen"> & { readonly warnings: readonly RosterWarning[] }) {
+  if (warnings.length === 0) return null;
+  return (
+    <Panel title="Look at these too" testID="roster-warnings">
+      <RowList>
+        {warnings.map(({ key, title, text, shifts }) => {
+          const shift = shifts.at(-1);
+          return (
+            <ListItem
+              key={key}
+              tone="plain"
+              title={title}
+              titleLines={2}
+              subtitle={text}
+              subtitleLines={4}
+              accessible
+              accessibilityLabel={`${title}. ${text}`}
+              onPress={onOpen && shift ? () => onOpen({ shift }) : undefined}
+              testID={key}
+            />
+          );
+        })}
+      </RowList>
+    </Panel>
+  );
+}
+
 /**
- * What is wrong with the roster (Admin-Roster): the worst in the gold band with what answers it, the others in a list
- * under it. Nothing is stopped by any of it.
+ * What is wrong with the roster (ARoster): the worst on the ivory card with what answers it, the others in a list under
+ * it. Nothing is stopped by any of it.
  *
  *   <RosterNotes projectId={projectId} roster={roster} onOpen={open} />
  */
@@ -62,34 +104,16 @@ export function RosterNotes(props: RosterNotesProps) {
   if (!first) return null;
   return (
     <>
-      <ActionBanner
-        icon={first.relief ? "moon" : "alert-triangle"}
-        title={first.title}
-        action={<BandAction {...props} warning={first} />}
-        testID="roster-warning"
-      >
-        {first.text}
-      </ActionBanner>
-      {others.length > 0 ? (
-        <Panel title="Look at these too" testID="roster-warnings">
-          <RowList>
-            {others.map(({ key, title, text, shifts }, index) => {
-              const shift = shifts.at(-1);
-              return (
-                <PhoneRow
-                  key={key}
-                  title={title}
-                  detail={text}
-                  label={`${title}. ${text}`}
-                  press={onOpen && shift ? { onPress: () => onOpen({ shift }) } : undefined}
-                  isFirst={index === 0}
-                  testID={key}
-                />
-              );
-            })}
-          </RowList>
-        </Panel>
-      ) : null}
+      <Panel tone="ivory" title={first.title} testID="roster-warning">
+        <Text>{first.text}</Text>
+        <WarningAction {...props} warning={first} />
+      </Panel>
+      <Others warnings={others} onOpen={onOpen} />
     </>
   );
+}
+
+/** How many shifts and people there are, and how they hear of it (ARoster). */
+export function RosterNote({ roster }: Pick<RosterNotesProps, "roster">) {
+  return <NotePanel icon="users" {...rosterNote(roster)} testID="roster-note" />;
 }

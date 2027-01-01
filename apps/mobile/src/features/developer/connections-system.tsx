@@ -1,6 +1,7 @@
 import type { ProviderKeys, UpdatesBoard } from "@ampm/core";
-import { Button, Row, Skeleton, StatusChip } from "@ampm/ui";
+import { Button, Row, Skeleton } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 
 import { KEY_SETS, keySetStatus } from "./keys.words";
@@ -14,9 +15,9 @@ function helperRow({ isHelperHere, helperSeenAt }: UpdatesBoard, now: Date): Fac
     ...{ key: "helper", label: "AMPM’s server", value: "The helper that does what this page asks" },
     detail: helperSeenAt ? `Last heard of ${whenIn(helperSeenAt, now)}` : "Never heard of",
     trailing: isHelperHere ? (
-      <StatusChip label="Listening" tone="success" size="sm" />
+      <StatusMark label="Listening" tone="success" />
     ) : (
-      <StatusChip label={helperSeenAt ? "Silent" : "Not set up"} tone="danger" size="sm" />
+      <StatusMark label={helperSeenAt ? "Silent" : "Not set up"} tone="danger" />
     ),
   };
 }
@@ -25,7 +26,7 @@ function helperRow({ isHelperHere, helperSeenAt }: UpdatesBoard, now: Date): Fac
 function gitHubState(board: UpdatesBoard, now: Date) {
   if (isGitHubHeard(board, now)) return { label: "Answers", tone: "success" } as const;
   const isAsked = board.isHelperHere && board.report?.github?.fetchedAt;
-  return { label: isAsked ? "No answer" : "Not known now", tone: "neutral", icon: null } as const;
+  return { label: isAsked ? "No answer" : "Not known now", tone: "neutral" } as const;
 }
 
 function gitHubRow(board: UpdatesBoard, now: Date): FactRow {
@@ -33,7 +34,7 @@ function gitHubRow(board: UpdatesBoard, now: Date): FactRow {
   return {
     ...{ key: "github", label: "GitHub", value: "New versions and their tests" },
     detail: fetchedAt ? `Last read ${whenIn(fetchedAt, now)}. It needs no key` : "Not read yet",
-    trailing: <StatusChip {...gitHubState(board, now)} size="sm" />,
+    trailing: <StatusMark {...gitHubState(board, now)} />,
   };
 }
 
@@ -42,7 +43,7 @@ const keyRows = ({ sets }: ProviderKeys): readonly FactRow[] =>
     const { name, provider, use } = KEY_SETS[view.set];
     return {
       ...{ key: view.set, label: provider, value: name, detail: use },
-      trailing: <StatusChip {...keySetStatus(view)} size="sm" />,
+      trailing: <StatusMark {...keySetStatus(view)} />,
     };
   });
 

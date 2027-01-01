@@ -24,13 +24,13 @@ export interface RecordGroup {
  * A client's records on no wedding yet, by kind; a kind with none is left out.
  *
  * @example
- * recordGroups(setup).map(({ heading }) => heading); // ["Hotel enquiries", "Agreements"]
+ * recordGroups(setup).map(({ heading }) => heading); // ["Hotel requests", "Agreements"]
  */
 export function recordGroups(client: WeddingClientRecords): readonly RecordGroup[] {
   const groups: readonly RecordGroup[] = [
     {
       key: "enquiryIds",
-      heading: "Hotel enquiries",
+      heading: "Hotel requests",
       records: client.enquiries.map(({ id, hotel, status, dateFrom, dateTo }) => ({
         id,
         label: hotel.name,

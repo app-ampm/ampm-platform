@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Button, Screen, Skeleton, Stack } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { findGuestHref } from "@/features/find-guest/find-guest.format";
 import { GuestPartGate } from "@/features/guests/guest-part-gate";
 import { GuestPartHeader } from "@/features/guests/guest-part-header";
@@ -22,9 +23,14 @@ const NOT_THEIRS = {
 
 function ArrivalsLoading() {
   return (
-    <Stack gap={4.5} testID="arrivals-loading">
-      <Skeleton className="h-12 w-full rounded-full" />
-      <Skeleton className="h-80 w-full rounded-3xl" />
+    <Stack gap={5} testID="arrivals-loading">
+      <Skeleton className="h-24 w-full rounded-md" />
+      <PageColumns
+        look="close"
+        ratio={2}
+        main={<Skeleton className="h-80 w-full rounded-md" />}
+        side={<Skeleton className="h-80 w-full rounded-md" />}
+      />
     </Stack>
   );
 }
@@ -33,13 +39,7 @@ function ArrivalsLoading() {
 function FindGuest({ projectId }: { readonly projectId: string }) {
   const link = usePageLink();
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="search"
-      {...link(findGuestHref(projectId))}
-      testID="arrivals-find"
-    >
+    <Button variant="secondary" {...link(findGuestHref(projectId))} testID="arrivals-find">
       Find a guest
     </Button>
   );
@@ -52,7 +52,7 @@ export interface ArrivalsScreenProps {
 }
 
 /**
- * TW-56, the day a wedding's guests come (board Team-Arrivals, D-390): who is here, who is due and who is late, by time and by
+ * TW-56, the day a wedding's guests come (ATravel, ACheckIn, D-390): who is here, who is due and who is late, by time and by
  * the car that meets them, with one press to say that a household is here.
  *
  *   <ArrivalsScreen weddingId={wedding} tabBar={<AppTabBar />} />

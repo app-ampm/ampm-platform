@@ -44,7 +44,7 @@ beforeEach(() => {
 });
 
 describe("who performs and what the stage needs (TW-64, D-405)", () => {
-  it.each([390, 1440])("stand by function, at %i wide", async (width) => {
+  it.each([390, 1440])("stand a function at a time, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(page, productionApi(dayMe("PM")).fetch);
     const panel = within(await screen.findByTestId(`production-of-${SANGEET_ID}`));
@@ -52,17 +52,25 @@ describe("who performs and what the stage needs (TW-64, D-405)", () => {
       "Saturday 13 February, 19:30. Lakeside Lawn",
       "1 of 2 acts booked. 1 of 2 things tested.",
       "Sangeet set",
-      "21:00 to 00:30. DJ Ravi, through Gold Sound",
+      "DJ Ravi, through Gold Sound",
+      "21:00 to 00:30",
+      "Room 104, dinner for four",
       "No one yet",
-      "4 × Cordless microphones",
-      "Sound, by 13 Feb, 16:00. Priya Manager, from Gold Sound",
+      "Cordless microphones",
+      "Sound, by 13 February, 16:00",
+      "Priya Manager, from Gold Sound",
       "Delivered",
       "Tested",
     ]) {
       expect(panel.getByText(text)).toBeOnTheScreen();
     }
-    const quiet = within(screen.getByTestId(`production-of-${HALDI_ID}`));
-    expect(quiet.getByText("Nobody yet.")).toBeOnTheScreen();
+    expect(panel.getByTestId(`thing-${MICS.id}-open`)).toHaveProp(
+      "accessibilityLabel",
+      "Cordless microphones, Sound, by 13 February, 16:00, How many: 4, Who sees to it: Priya Manager, from Gold Sound, Delivered",
+    );
+    await press(`production-functions-${HALDI_ID}`);
+    const quiet = within(await screen.findByTestId(`production-of-${HALDI_ID}`));
+    expect(quiet.getByText("Nobody performs yet.")).toBeOnTheScreen();
     expect(quiet.getByText("Nothing is written down yet.")).toBeOnTheScreen();
   });
 
@@ -94,7 +102,6 @@ describe("who performs and what the stage needs (TW-64, D-405)", () => {
     const api = productionApi(dayMe("VC"));
     await renderWithApi(page, api.fetch);
     await press(`act-${DJ.id}-open`);
-    expect(await screen.findByText("Room 104, dinner for four")).toBeOnTheScreen();
     await press(`act-${DJ.id}-change`);
     await type("act-travel", "One van");
     await press("act-save");
@@ -193,11 +200,15 @@ describe("who may do what with them (note 40)", () => {
     const view = await renderWithApi(page, lead.fetch);
     await screen.findByText("Sangeet set");
     expect(asked(lead)).toEqual([]);
+    expect(screen.queryByTestId("production-fees")).toBeNull();
     await view.unmount();
     const api = productionApi(dayMe("VC"));
     await renderWithApi(page, api.fetch);
+    // On its own panel, marked as the team's alone, and nowhere else on the page.
+    const fees = within(await screen.findByTestId("production-fees"));
+    expect(fees.getByText("₹85,000")).toBeOnTheScreen();
+    expect(screen.getAllByText("₹85,000")).toHaveLength(1);
     await press(`act-${DJ.id}-open`);
-    expect(await screen.findByText("AMPM pays ₹85,000")).toBeOnTheScreen();
     await press(`act-${DJ.id}-fee`);
     await type("act-fee", "90000");
     await press("act-fee-save");

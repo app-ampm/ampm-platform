@@ -2,13 +2,11 @@ import { Linking, Pressable, View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
 import {
-  ArchImage,
   Button,
   cn,
   focusRingStyles,
   pagePress,
   pressableRowStyles,
-  sceneFor,
   Text,
   useToast,
   type PageLink,
@@ -16,9 +14,8 @@ import {
 
 import { telUrl } from "@/lib/contact-links";
 
-import { leadPlace } from "./lead-order";
 import { leadCardLabel, leadSignals } from "./lead-signals";
-import { statusLabel } from "./sales.format";
+import { leadPlan, statusLabel } from "./sales.format";
 
 /** Rings a lead from its row, for one AMPM has a mobile for. */
 function CallButton({ lead }: { readonly lead: LeadView }) {
@@ -32,7 +29,7 @@ function CallButton({ lead }: { readonly lead: LeadView }) {
   };
   return (
     <Button
-      variant="here"
+      variant="secondary"
       size="sm"
       icon="phone"
       accessibilityLabel={`Call ${lead.name}`}
@@ -42,20 +39,24 @@ function CallButton({ lead }: { readonly lead: LeadView }) {
   );
 }
 
-/** Where, when and with whom: "Goa, Nov 2027, with Sonal". */
+/** Where, when, how many and with whom: "Goa, November 2027, 150 guests, with Sonal". */
 const underName = (lead: LeadView): string =>
-  lead.ownerName ? `${leadPlace(lead)}, with ${lead.ownerName}` : leadPlace(lead);
+  lead.ownerName ? `${leadPlan(lead)}, with ${lead.ownerName}` : leadPlan(lead);
 
 function LeadWords({ lead, now }: { readonly lead: LeadView; readonly now: number }) {
   const [next] = leadSignals(lead, now);
   return (
     <View className="min-w-0 flex-1 gap-0.5">
-      <Text weight="extrabold">{lead.name}</Text>
-      <Text tone="muted" className="text-sm">
-        {underName(lead)}
+      <Text variant="heading" accessibilityRole="none" className="text-2xl">
+        {lead.name}
       </Text>
+      <Text className="text-sm">{underName(lead)}</Text>
       {next ? (
-        <Text weight="bold" className={cn("text-sm", next.isAlert && "text-alert")}>
+        <Text
+          weight="semibold"
+          tone="primary"
+          className={cn("text-sm", next.isAlert && "text-alert")}
+        >
           {next.text}
         </Text>
       ) : null}
@@ -69,18 +70,17 @@ export interface LeadPhoneRowProps {
   readonly link: PageLink;
   /** Its end: a button that rings them, or how far they are. */
   readonly ends: "call" | "stage";
-  readonly isFirst: boolean;
 }
 
 /**
- * One lead as a row on a phone, in the team's new look: the place in an arch, who, where and with whom, and what is
- * next. The words open the lead.
+ * One lead as a row of a list on a phone (AmLeads): who, what they have in mind and with whom, and what is next. The
+ * words open the lead.
  *
- *   <LeadPhoneRow lead={lead} now={now} link={linkTo(lead.id)} ends="call" isFirst={index === 0} />
+ *   <RowList><LeadPhoneRow lead={lead} now={now} link={linkTo(lead.id)} ends="call" /></RowList>
  */
-export function LeadPhoneRow({ lead, now, link, ends, isFirst }: LeadPhoneRowProps) {
+export function LeadPhoneRow({ lead, now, link, ends }: LeadPhoneRowProps) {
   return (
-    <View className={cn("flex-row items-center gap-3 py-3", !isFirst && "border-t border-subtle")}>
+    <View className="flex-row items-center gap-3 border-t border-subtle py-3">
       <Pressable
         accessibilityLabel={leadCardLabel(lead, now)}
         {...pagePress(link)}
@@ -91,15 +91,9 @@ export function LeadPhoneRow({ lead, now, link, ends, isFirst }: LeadPhoneRowPro
         )}
         testID={`lead-row-${lead.id}`}
       >
-        <ArchImage
-          scene={sceneFor(lead.destinationText, lead.id)}
-          width={46}
-          height={52}
-          behind="surface"
-        />
         <LeadWords lead={lead} now={now} />
         {ends === "stage" ? (
-          <Text weight="semibold" tone="muted" className="text-sm">
+          <Text tone="muted" className="shrink-0 text-sm">
             {statusLabel(lead.status)}
           </Text>
         ) : null}

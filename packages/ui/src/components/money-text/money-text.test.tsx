@@ -49,7 +49,21 @@ describe("MoneyText", () => {
     expect(screen.queryByText("₹18,000–24,000")).toBeNull();
   });
 
-  it("renders Manrope 600 with tabular figures in pearl 100%", async () => {
+  it("says a headline in words, and speaks it in full", async () => {
+    await renderWithProviders(
+      <MoneyText
+        amount={clientAmount(65_00_000_00)}
+        amountMax={clientAmount(80_00_000_00)}
+        inWords
+      />,
+    );
+    expect(screen.getByText("₹65–80 lakh")).toHaveProp(
+      "accessibilityLabel",
+      "₹65,00,000 to ₹80,00,000",
+    );
+  });
+
+  it("renders Manrope 600 with tabular figures in the page’s ivory", async () => {
     await renderWithProviders(<MoneyText amount={clientAmount(5000000)} />);
     const value = screen.getByText("₹50,000");
     expect(value.props.className).toContain("font-sans-semibold");

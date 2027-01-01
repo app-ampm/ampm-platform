@@ -3,13 +3,13 @@ import {
   HOTEL_FORM_DISPLAY_AUTHORISATION as DISPLAY,
   type HotelFormDraftSections,
 } from "@ampm/core";
-import { cn, textStyles } from "@ampm/ui/styles";
+import { textStyles } from "@ampm/ui/styles";
 import { CheckboxField, ChoiceSegments } from "@ampm/web-forms";
 
 import { BotCheckField, botCheckStatusId } from "@/components/bot-check/bot-check-field";
 import type { BotCheckControl } from "@/components/bot-check/use-bot-check";
 
-import { formCardStyles } from "../form-card.styles";
+import { partHeadingStyles } from "../form-card.styles";
 import { FormButton } from "../form-parts";
 import { REVIEW_COPY as COPY } from "./review-copy";
 import { SubmitNotice } from "./review-notices";
@@ -78,9 +78,9 @@ export function ReviewDeclarations({ submit, botCheck, sections }: ReviewDeclara
         event.preventDefault();
         submit.submit();
       }}
-      className={cn(formCardStyles, "gap-5")}
+      className="flex min-w-0 flex-col gap-6"
     >
-      <h2 id="hf-declarations-heading" className={textStyles({ variant: "heading" })}>
+      <h2 id="hf-declarations-heading" className={partHeadingStyles}>
         {COPY.declarations.heading}
       </h2>
       <Declarations submit={submit} />
@@ -100,7 +100,7 @@ export function ReviewDeclarations({ submit, botCheck, sections }: ReviewDeclara
       >
         {submit.isSending ? COPY.submitting : COPY.submit}
       </FormButton>
-      <p className={cn(textStyles({ tone: "muted" }), "text-center")}>{COPY.afterwards}</p>
+      <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.afterwards}</p>
     </form>
   );
 }

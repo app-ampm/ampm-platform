@@ -71,27 +71,28 @@ beforeEach(() => {
 });
 
 describe("StaffUserDetailScreen header", () => {
-  it("sets the state after the name and the roles under it, with the way back to everyone", async () => {
+  it("sets the roles under the name, with the way back to everyone", async () => {
     await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, recordFetch());
     const header = await screen.findByTestId("staff-user-header");
     await screen.findByTestId("role-super_admin");
     expect(within(header).getByRole("header", { name: "Eva Menon" })).toBeOnTheScreen();
-    expect(within(header).getByText("Active")).toBeOnTheScreen();
+    // An account that works needs no word about it.
+    expect(within(header).queryByText("Active")).toBeNull();
     expect(within(header).getByText("Super Admin, Finance / Accounts")).toBeOnTheScreen();
-    await fireEvent.press(within(header).getByRole("button", { name: "Everyone" }));
+    await fireEvent.press(within(header).getByRole("button", { name: "People" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/admin/users");
   });
 });
 
 describe("StaffUserDetailScreen columns", () => {
-  it("sets how to reach them beside their roles and their sign-in from 1024", async () => {
+  it("sets their roles and their sign-in beside how to reach them from 1024", async () => {
     await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, recordFetch());
     const columns = await screen.findByTestId("staff-user-columns");
     expect(columns.props.className).toContain("flex-row");
     const [main, side] = columns.children;
     if (typeof main !== "object" || typeof side !== "object") throw new Error("two columns");
-    expect(within(main).getByTestId("staff-user-card")).toBeOnTheScreen();
-    expect(within(side).getByTestId("staff-user-roles")).toBeOnTheScreen();
+    expect(within(main).getByTestId("staff-user-roles")).toBeOnTheScreen();
+    expect(within(side).getByTestId("staff-user-card")).toBeOnTheScreen();
     expect(within(side).getByTestId("staff-user-actions")).toBeOnTheScreen();
   });
 

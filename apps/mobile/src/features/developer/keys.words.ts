@@ -182,7 +182,7 @@ export function keySetStatus({ source, isReadable }: ProviderKeySetView): {
   if (!isReadable) return { label: "Paste it again", tone: "danger" };
   if (source === "portal") return { label: "In use", tone: "success" };
   if (source === "server") return { label: "In use, set on the server", tone: "success" };
-  return { label: "Not set", tone: "neutral", icon: null };
+  return { label: "Not set", tone: "neutral" };
 }
 
 /** Who pasted a set and when; null for the server's own. */

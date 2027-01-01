@@ -1,15 +1,7 @@
 import { View } from "react-native";
 
 import type { SavedHotelStaffView } from "@ampm/core";
-import {
-  Avatar,
-  DataTable,
-  Row,
-  StatusChip,
-  Text,
-  type DataTableColumn,
-  type PageLink,
-} from "@ampm/ui";
+import { DataTable, Text, useLayoutAt, type DataTableColumn, type PageLink } from "@ampm/ui";
 
 import { TablePanel } from "@/components/table-panel";
 
@@ -20,36 +12,32 @@ import {
   savedHotelStatusChip,
   savedHotelSummary,
 } from "./saved-hotels.format";
+import { StatusMark } from "@/components/status-mark";
 
 function HotelCell({ item }: { readonly item: SavedHotelStaffView }) {
-  const chip = savedHotelStatusChip(item.hotel);
+  const standing = savedHotelStatusChip(item.hotel);
   return (
-    <View className="items-start gap-1">
-      <Text weight="bold" numberOfLines={2}>
+    <View>
+      <Text numberOfLines={2} tone="primary" className="text-md">
         {item.hotel.name}
       </Text>
-      <Text tone="muted" numberOfLines={1} className="text-md">
-        {savedHotelPlace(item.hotel)}
-      </Text>
-      {chip ? <StatusChip label={chip.label} tone={chip.tone} size="sm" /> : null}
+      <Text className="text-sm">{savedHotelPlace(item.hotel)}</Text>
+      {standing ? <StatusMark {...standing} /> : null}
     </View>
   );
 }
 
-// The widths add up to 610, inside the card at 768 beside the folded menu, so a tablet shows the whole
-// table without scrolling it sideways; from 1024 the Note column takes the spare width.
+// The widths add up to 610, inside the page at 768 beside the folded menu, so a tablet shows the whole
+// table without scrolling it sideways; the Note column takes the spare width.
 const COLUMNS: DataTableColumn<SavedHotelStaffView>[] = [
   {
     key: "client",
     header: "Client",
-    width: 190,
+    width: 140,
     render: (item) => (
-      <Row gap={3}>
-        <Avatar name={item.account.name} tone="highlight" />
-        <Text weight="extrabold" numberOfLines={2} className="min-w-0 flex-1">
-          {item.account.name}
-        </Text>
-      </Row>
+      <Text weight="semibold" numberOfLines={2} className="text-md">
+        {item.account.name}
+      </Text>
     ),
   },
   {
@@ -61,10 +49,10 @@ const COLUMNS: DataTableColumn<SavedHotelStaffView>[] = [
   {
     key: "note",
     header: "What they wrote",
-    width: 120,
+    width: 135,
     grow: true,
     render: (item) => (
-      <Text tone={item.note ? "primary" : "muted"} numberOfLines={3}>
+      <Text tone={item.note ? "body" : "muted"} numberOfLines={3} className="text-md">
         {savedHotelNote(item.note) ?? "Nothing"}
       </Text>
     ),
@@ -72,12 +60,19 @@ const COLUMNS: DataTableColumn<SavedHotelStaffView>[] = [
   {
     key: "saved",
     header: "Saved",
-    width: 130,
-    render: (item) => <Text className="tabular-nums">{savedHotelDay(item.savedAt)}</Text>,
+    width: 165,
+    render: (item) => <Text className="text-md tabular-nums">{savedHotelDay(item.savedAt)}</Text>,
   },
 ];
 
-export interface ClientSavedHotelsTableProps {
+/** From 1280 the client and the hotel each stay on one line. */
+const ROOMY: Readonly<Record<string, number>> = { client: 220, hotel: 300 };
+const ROOMY_COLUMNS = COLUMNS.map((column) => ({
+  ...column,
+  width: ROOMY[column.key] ?? column.width,
+}));
+
+export interface ClientSavedHotelsProps {
   /** The loaded saves across every client, newest first. */
   readonly items: readonly SavedHotelStaffView[];
   /** Opens the client's page, where their whole list sits beside their enquiries. */
@@ -85,15 +80,15 @@ export interface ClientSavedHotelsTableProps {
 }
 
 /**
- * Every client's saved hotels on one paper card: who saved it, the hotel and where it is, what they
- * wrote and the day. From 768 a table; below it each row stacks with the client first. A row opens the
- * client's page.
+ * Every client's saved hotels as a table on the page, from 768: who saved it, the hotel and where it is, what they
+ * wrote and the day. A row opens the client's page.
  */
-export function ClientSavedHotelsTable({ items, linkTo }: ClientSavedHotelsTableProps) {
+export function ClientSavedHotelsTable({ items, linkTo }: ClientSavedHotelsProps) {
+  const isRoomy = useLayoutAt("xl");
   return (
     <TablePanel testID="client-saved-hotels-table">
       <DataTable
-        columns={COLUMNS}
+        columns={isRoomy ? ROOMY_COLUMNS : COLUMNS}
         rows={items}
         keyExtractor={(item) => item.id}
         rowLink={(item) => linkTo(item.account.id)}

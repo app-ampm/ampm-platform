@@ -1,124 +1,228 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { countWord, type HotelCompareItem } from "@ampm/core";
-import { Card, cn, Icon, Row, Text } from "@ampm/ui";
+import type { HotelCompareItem } from "@ampm/core";
+import { Button, Card, cn, Icon, Text, useLayoutAt } from "@ampm/ui";
 
 import { CompareAction } from "./compare-action";
-import type { ComparePageProps } from "./compare-screen";
-import { cellSpoken, type CompareCell, type CompareLine } from "./hotel-compare.format";
+import {
+  CompareFoot,
+  CompareKey,
+  CompareValue,
+  picturedHotel,
+  type ComparePageProps,
+} from "./compare-parts";
+import {
+  compareWords,
+  ratesDay,
+  type CompareGroup,
+  type CompareLine,
+} from "./hotel-compare.format";
 import { HotelPhoto } from "./hotel-photo";
+import { destinationLabel } from "./hotels.format";
 
-/** The label's column is a little narrower than a hotel's; they share whatever width the card has. */
-const LABEL_COLUMN = "w-1/5 px-2.5";
-const HOTEL_COLUMN = "min-w-0 flex-1 px-2.5";
+/** The label's column is a little narrower than a hotel's, which share the rest. */
+const LABEL_COLUMN = "w-1/5 shrink-0 pr-5";
+const HOTEL_COLUMN = "min-w-0 flex-1 pr-5";
 
-interface HeadingProps extends Pick<ComparePageProps, "covers" | "enquiries" | "canAsk"> {
-  readonly item: HotelCompareItem;
-}
-
-function HotelColumnHeading({ item, covers, enquiries, canAsk }: HeadingProps) {
+/** The columns under each other all down the page: what the row is about, then one for each hotel. */
+function CompareRow({
+  label,
+  className,
+  children,
+}: {
+  readonly label: ReactNode;
+  readonly className?: string | undefined;
+  readonly children: ReactNode;
+}) {
   return (
-    <View className={cn(HOTEL_COLUMN, "gap-3 pb-3.5")}>
-      <HotelPhoto
-        hotel={{ ...item, coverUrl: item.coverUrl ?? covers.get(item.id) ?? null }}
-        className="h-32 w-full rounded-xl lg:h-40"
-      />
-      <Text variant="heading" accessibilityRole="header" className="grow text-xl lg:text-2xl">
-        {item.name}
-      </Text>
-      {canAsk ? <CompareAction item={item} enquiry={enquiries.get(item.id)} short={false} /> : null}
+    <View className={cn("flex-row", className)}>
+      <View className={LABEL_COLUMN}>{label}</View>
+      {children}
     </View>
   );
 }
 
-function DeskCell({
-  hotelName,
-  label,
-  cell,
+/** A hotel at the head of its column: its picture, its name, what tells it apart and the next step. */
+function HotelHead({
+  item,
+  page,
 }: {
-  readonly hotelName: string;
-  readonly label: string;
-  readonly cell: CompareCell;
+  readonly item: HotelCompareItem;
+  readonly page: ComparePageProps;
 }) {
+  const isDesk = useLayoutAt("lg");
+  const words = compareWords(item, page.groups, page.guests, new Date());
   return (
-    <View
-      accessible
-      accessibilityLabel={cellSpoken(hotelName, label, cell)}
-      className={cn(HOTEL_COLUMN, "justify-center")}
-    >
-      {cell.isBest ? (
-        <Row
-          gap={1.5}
-          align="center"
-          className="on-peacock min-h-9 self-start rounded-full bg-surface px-3"
-        >
-          <Icon name="check" size="sm" />
-          <Text weight="bold" className="tabular-nums">
-            {cell.text}
-          </Text>
-        </Row>
-      ) : (
-        <Text weight="bold" className="tabular-nums lg:text-lg">
-          {cell.text}
+    <View className={cn(HOTEL_COLUMN, "gap-3.5")}>
+      <HotelPhoto hotel={picturedHotel(item, page.saved)} className="h-40 w-full rounded lg:h-56" />
+      <View className="gap-1">
+        <Text variant="heading" className="lg:text-4xl">
+          {item.name}
         </Text>
-      )}
+        <Text variant="bodySmall" tone="muted">
+          {destinationLabel(item.destination)}
+        </Text>
+      </View>
+      {words ? <Text className="grow text-md">{words}</Text> : <View className="grow" />}
+      {page.canAsk ? (
+        <CompareAction item={item} enquiry={page.enquiries.get(item.id)} isShort={!isDesk} />
+      ) : null}
+    </View>
+  );
+}
+
+/** A hotel's name again over a part's figures, with the day its rates were checked over what it costs. */
+function ColumnName({ item, isCosts }: { readonly item: HotelCompareItem; isCosts: boolean }) {
+  const day = ratesDay(item, new Date());
+  return (
+    <View className={cn(HOTEL_COLUMN, "justify-end pb-3")}>
+      <Text variant="caption" weight="semibold" tone="primary" aria-hidden>
+        {item.name}
+      </Text>
+      {isCosts ? (
+        <View className="flex-row items-center gap-1.5">
+          {day.isOld || day.label === "On request" ? null : (
+            <Icon name="check" size="xs" tone="accent" />
+          )}
+          <Text
+            variant="caption"
+            tone={day.isOld ? "accent" : "body"}
+            accessibilityLabel={`${item.name}: ${day.label}`}
+          >
+            {day.label}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 function DeskLine({
   line,
-  names,
+  items,
 }: {
   readonly line: CompareLine;
-  readonly names: ReadonlyMap<string, string>;
-}): ReactNode {
+  readonly items: readonly HotelCompareItem[];
+}) {
   return (
-    <Row gap={0} align="center" className="min-h-14 border-t border-subtle py-2">
-      {/* Each cell speaks its own line and hotel, so the heading beside them is only for the eye. */}
-      <Text weight="semibold" tone="muted" className={LABEL_COLUMN} aria-hidden>
-        {line.label}
-      </Text>
-      {line.cells.map((cell) => (
-        <DeskCell
+    <CompareRow
+      className="min-h-13 items-center border-t border-subtle py-3.5"
+      // Each cell speaks its own line and hotel, so the heading beside them is only for the eye.
+      label={
+        <Text tone="body" className="text-md" aria-hidden>
+          {line.label}
+        </Text>
+      }
+    >
+      {line.cells.map((cell, index) => (
+        <CompareValue
           key={cell.hotelId}
-          hotelName={names.get(cell.hotelId) ?? ""}
+          hotelName={items[index]?.name ?? ""}
           label={line.label}
           cell={cell}
+          look="full"
+          className="pr-5"
         />
       ))}
-    </Row>
+    </CompareRow>
+  );
+}
+
+function DeskGroup({
+  group,
+  items,
+}: {
+  readonly group: CompareGroup;
+  readonly items: readonly HotelCompareItem[];
+}) {
+  return (
+    <View className="border-b border-subtle" testID={`compare-${group.key}`}>
+      <CompareRow
+        label={
+          <Text variant="heading" className="pb-2.5 lg:text-4xl">
+            {group.title}
+          </Text>
+        }
+      >
+        {items.map((item) => (
+          <ColumnName key={item.id} item={item} isCosts={group.key === "costs"} />
+        ))}
+      </CompareRow>
+      {group.lines.map((line) => (
+        <DeskLine key={line.key} line={line} items={items} />
+      ))}
+    </View>
+  );
+}
+
+/** What the family wrote about each, under its column. */
+function DeskNotes({ items, saved, onEditNote }: ComparePageProps) {
+  return (
+    <CompareRow
+      label={
+        <Text variant="heading" className="lg:text-4xl">
+          Your notes
+        </Text>
+      }
+    >
+      {items.map((item) => {
+        const entry = saved.get(item.id);
+        const words = entry?.note ? "Edit" : "Add a note";
+        return (
+          <View key={item.id} className={HOTEL_COLUMN}>
+            <Card padding="none" className="grow justify-between gap-1 px-5 pb-2 pt-4">
+              {entry?.note ? (
+                <Text tone="primary" className="font-display-italic text-xl lining-nums">
+                  {entry.note}
+                </Text>
+              ) : (
+                <Text variant="bodySmall" tone="muted">
+                  Nothing noted yet
+                </Text>
+              )}
+              {entry ? (
+                <Button
+                  variant="link"
+                  accessibilityLabel={`${words}, your note on ${item.name}`}
+                  onPress={() => onEditNote(entry.id)}
+                  className="self-start"
+                >
+                  {words}
+                </Button>
+              ) : null}
+            </Card>
+          </View>
+        );
+      })}
+    </CompareRow>
   );
 }
 
 /**
- * Two to four hotels side by side from 768 (Portal-Compare): one paper card as a table, each hotel headed
- * by its picture, its name and the next step, and the best on each line in deep peacock with a tick.
+ * Two to four hotels side by side from 768 (ACompare): each headed by its picture, its name and the next step, then a
+ * table for whether everyone fits, what it costs and what else tells them apart, and the family's own notes.
  */
-export function CompareDesk({ items, covers, lines, enquiries, canAsk }: ComparePageProps) {
-  const names = new Map(items.map((item) => [item.id, item.name]));
+export function CompareDesk(page: ComparePageProps) {
+  const { items, groups, differences } = page;
+  // A tablet's first column is too narrow for the switch, which stands over the table there.
+  const isDesk = useLayoutAt("lg");
+  const key = <CompareKey {...differences} />;
   return (
-    <Card tone="paper" className="rounded-3xl md:px-4 md:pb-4 md:pt-6" testID="compare-card">
-      <Row gap={0} align="stretch">
-        <View className={cn(LABEL_COLUMN, "justify-end pb-3.5")}>
-          <Text tone="muted" className="text-md">
-            {`Green marks the best of the ${countWord(items.length)} on that line.`}
-          </Text>
-        </View>
+    <View className="gap-9 lg:gap-12" testID="compare-card">
+      <CompareRow label={isDesk ? <View className="grow justify-end">{key}</View> : null}>
         {items.map((item) => (
-          <HotelColumnHeading
-            key={item.id}
-            item={item}
-            covers={covers}
-            enquiries={enquiries}
-            canAsk={canAsk}
-          />
+          <HotelHead key={item.id} item={item} page={page} />
         ))}
-      </Row>
-      {lines.map((line) => (
-        <DeskLine key={line.key} line={line} names={names} />
+      </CompareRow>
+      {isDesk ? null : key}
+      {groups.map((group) => (
+        <DeskGroup key={group.key} group={group} items={items} />
       ))}
-    </Card>
+      <DeskNotes {...page} />
+      <View className="border-t border-subtle pt-4">
+        <CompareFoot look="full" />
+      </View>
+    </View>
   );
 }

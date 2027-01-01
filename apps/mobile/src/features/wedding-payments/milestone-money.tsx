@@ -3,9 +3,8 @@ import { View } from "react-native";
 
 import { useGiveBack, useTakePaymentOff } from "@ampm/api-client";
 import type { Money, PaymentEntry, PaymentMilestone, ReceivedPayment } from "@ampm/core";
-import { Button, Text } from "@ampm/ui";
+import { Button, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { priceText } from "@/features/wedding-budget/budget.format";
 import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -14,7 +13,7 @@ import { AskWhySheet } from "./ask-why-sheet";
 import type { MilestoneRights } from "./milestone-steps";
 import { takeOffWords } from "./milestone-steps";
 import { MoneyMovedSheet } from "./money-moved-sheet";
-import { MoneyRow } from "./money-rows";
+import { MoneyRow, MoneyRows } from "./money-rows";
 
 /** What is left of a payment once what was given back is taken from it. */
 const leftOf = ({ amount, refunds }: ReceivedPayment): Money => ({
@@ -68,21 +67,19 @@ function TakeOffSheet({ projectId, target, onClose }: SheetProps<PaymentEntry>) 
 
 interface PaymentRowProps {
   readonly payment: ReceivedPayment;
-  readonly isFirst: boolean;
   readonly canCorrect: boolean;
   readonly onGiveBack: (payment: ReceivedPayment) => void;
   readonly onTakeOff: (entry: PaymentEntry) => void;
 }
 
 /** One payment, and under it what AMPM gave back of it. One that some was given back of is not taken off. */
-function PaymentRow({ payment, isFirst, canCorrect, onGiveBack, onTakeOff }: PaymentRowProps) {
+function PaymentRow({ payment, canCorrect, onGiveBack, onTakeOff }: PaymentRowProps) {
   const { refunds } = payment;
   const takeOff = (entry: PaymentEntry) =>
-    ({ key: "off", label: "Take off", icon: "trash", onPress: () => onTakeOff(entry) }) as const;
+    ({ key: "off", label: "Take off", onPress: () => onTakeOff(entry) }) as const;
   const giveBack = {
     key: "back",
     label: "Give back",
-    icon: "undo",
     onPress: () => onGiveBack(payment),
   } as const;
   const isLeft = leftOf(payment).minor > 0;
@@ -94,18 +91,16 @@ function PaymentRow({ payment, isFirst, canCorrect, onGiveBack, onTakeOff }: Pay
     <MoneyRow
       entry={payment}
       amount={priceText(payment.amount)}
-      isFirst={isFirst}
       actions={canCorrect ? actions : []}
     >
       {refunds.length > 0 ? (
-        <View className="mt-2 border-l border-subtle pl-3.5">
-          {refunds.map((refund, index) => (
+        <View className="mt-3.5 pl-5">
+          {refunds.map((refund) => (
             <MoneyRow
               key={refund.id}
               entry={refund}
               amount={priceText(refund.amount)}
               kind="Given back:"
-              isFirst={index === 0}
               actions={canCorrect ? [takeOff(refund)] : []}
             />
           ))}
@@ -134,31 +129,33 @@ export function MilestoneMoney({ projectId, milestone, rights, onReceive }: Mile
   const { payments, status } = milestone;
   // A part that is paid can still take more: it happens, and the bank has it.
   const add = rights.canReceive && status === "paid" && (
-    <Button variant="ghost" size="sm" icon="plus" onPress={onReceive} testID="milestone-more">
+    <Button variant="link" size="sm" onPress={onReceive} testID="milestone-more">
       Another payment
     </Button>
   );
   return (
-    <Panel title="What they’ve paid" trailing={add || undefined} testID="milestone-money">
-      {payments.length === 0 ? <Text tone="muted">Nothing yet.</Text> : null}
-      <View>
-        {payments.map((payment, index) => (
-          <PaymentRow
-            key={payment.id}
-            payment={payment}
-            isFirst={index === 0}
-            canCorrect={rights.canCorrect}
-            onGiveBack={setGivingBack}
-            onTakeOff={setTakingOff}
-          />
-        ))}
-      </View>
+    <Section title="What they’ve paid" trailing={add || undefined} testID="milestone-money">
+      {payments.length === 0 ? (
+        <Text tone="muted">Nothing yet.</Text>
+      ) : (
+        <MoneyRows>
+          {payments.map((payment) => (
+            <PaymentRow
+              key={payment.id}
+              payment={payment}
+              canCorrect={rights.canCorrect}
+              onGiveBack={setGivingBack}
+              onTakeOff={setTakingOff}
+            />
+          ))}
+        </MoneyRows>
+      )}
       <GiveBackSheet
         projectId={projectId}
         target={givingBack}
         onClose={() => setGivingBack(null)}
       />
       <TakeOffSheet projectId={projectId} target={takingOff} onClose={() => setTakingOff(null)} />
-    </Panel>
+    </Section>
   );
 }

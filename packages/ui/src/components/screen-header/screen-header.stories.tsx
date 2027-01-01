@@ -102,7 +102,7 @@ export const stories = defineStories({
           eyebrow="Hello, Ananya"
           title="Where shall we look"
           emphasis="today?"
-          subtitle="Udaipur, 12–14 Feb 2027, about 300 guests."
+          subtitle="Udaipur, 12 to 14 Feb 2027, about 300 guests."
         />
       ),
     },

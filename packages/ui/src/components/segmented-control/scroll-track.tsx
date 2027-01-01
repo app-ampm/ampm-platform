@@ -27,7 +27,7 @@ export function ScrollTrack({
 }: Omit<SegmentedTrackProps, "fullWidth">) {
   const { scroll, edges, page, row, onViewportLayout, ...strip } = useScrollStrip();
   return (
-    <View className={cn(segmentedScrollFrameStyles, className)} style={style}>
+    <View className={cn(segmentedScrollFrameStyles({ variant }), className)} style={style}>
       <ScrollView
         ref={scroll}
         horizontal

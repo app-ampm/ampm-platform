@@ -9,6 +9,16 @@ const lowerFirst = (title: string): string => title.charAt(0).toLowerCase() + ti
 
 export const OVERVIEW_COPY = {
   loading: "Loading your request…",
+  /** Under the request's name while the form takes answers; `until` is the link's own line. */
+  lead: (day: string) =>
+    `AMPM plans destination weddings in India. Tell us about your hotel. It takes about 20 minutes, and this link works until ${day}.`,
+  /** On the ivory card: how the form is filled in, alone or together. */
+  together:
+    "Everything saves as you type. Colleagues can open the same link, and each signs in with their own mobile.",
+  whoSees: {
+    heading: "Who sees this?",
+    body: "AMPM’s hotel team checks every answer first. Share the link only with your own team.",
+  },
   quickStart: {
     heading: "Short on time?",
     body: "Send your fact sheet, floor plans and photos first. Menus go under food and beverage, and each room’s and venue’s photos beside it.",
@@ -25,6 +35,16 @@ export const OVERVIEW_COPY = {
     /** The way on while sections are left: the first one not done, named. */
     carryOn: (title: string) => `Carry on with ${lowerFirst(title)}`,
     startWith: (title: string) => `Start with ${lowerFirst(title)}`,
+    /** What each section asks, in a row's few words, until something in it is saved. */
+    about: {
+      property: "Where it is, and what it offers",
+      contact: "Up to three people",
+      rooms: "Each kind, and how many",
+      venues: "Halls, lawns, terraces and more",
+      booking_terms: "Couples never see these",
+      food_beverage: "Your kitchens, your menus",
+      fact_sheet_media: "Your fact sheet, plans and photos",
+    },
     loading: "Loading your sections…",
     failed: "We couldn’t load your sections.",
     /** A section left with changes still to be saved, which save by themselves (review fix E1). */

@@ -22,7 +22,7 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Cannot load: the pearl 6% surface",
+      name: "Cannot load: a quiet surface",
       render: () => (
         <Image
           source={{ uri: "https://ampm.invalid/missing.jpg" }}

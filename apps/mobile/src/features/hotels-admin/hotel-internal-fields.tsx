@@ -11,8 +11,8 @@ import { checkedField, type ProfileFieldsProps } from "./hotel-profile.bindings"
  */
 export function HotelInternalFields(props: ProfileFieldsProps) {
   return (
-    <InternalPanel testID="hotel-internal">
-      <Stack gap={4}>
+    <InternalPanel label="Our rating and notes. Only the team sees this" testID="hotel-internal">
+      <Stack gap={4.5} className="pt-1">
         <Input
           label="Our rating (1 to 5)"
           {...checkedField(props, "internalRating")}

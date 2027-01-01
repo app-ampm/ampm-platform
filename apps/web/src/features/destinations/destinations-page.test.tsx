@@ -1,30 +1,34 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
+import { buttonNamed, mount, press } from "@ampm/web-forms/testing";
 import { describe, expect, it } from "vitest";
 
+import { destinationItems } from "./destination-tiles";
+import { DestinationsBrowser } from "./destinations-browser";
 import { DESTINATIONS_COPY, inRegion, listNames } from "./destinations-content";
-import { PUBLIC_DESTINATIONS } from "./destinations.fixtures";
+import { PUBLIC_DESTINATIONS, UDAIPUR_PAGE } from "./destinations.fixtures";
 import { DestinationsPage } from "./destinations-page";
 import { regionsOf } from "./public-destinations";
-import { RegionFilter } from "./region-filter";
 
 /** PUB-04 as the server sends it (all regions shown), and the filter that narrows it in the browser. */
 describe("destinations page (D-241)", () => {
   const html = renderToStaticMarkup(<DestinationsPage destinations={PUBLIC_DESTINATIONS} />);
 
-  it("opens with the page's one h1, then counts the places", () => {
+  it("opens with the page's one h1", () => {
     expect(html.match(/<h1 /g)).toHaveLength(1);
-    expect(html).toMatch(/<h1 [^>]*id="destinations-heading"[^>]*>Where we plan<\/h1>/);
-    expect(html).toContain(">Seven places we know well</h2>");
+    expect(html).toMatch(
+      /<h1 [^>]*id="destinations-heading"[^>]*>Curated destinations\. Considered decisions\.<\/h1>/,
+    );
   });
 
-  it("shows every public destination, each card opening its page", () => {
-    const names = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
-    expect(names).toEqual(PUBLIC_DESTINATIONS.map((destination) => destination.name));
-    expect(html).toMatch(/<a [^>]*href="\/destinations\/udaipur"/);
-    expect(html).not.toContain("aria-current");
+  it("shows every public destination, each opening its page", () => {
+    for (const { slug, name } of PUBLIC_DESTINATIONS) {
+      expect(html).toContain(`>${name}</`);
+      expect(html).toContain(`href="/destinations/${slug}"`);
+    }
     expect(html).toContain("Forts and painted courtyards");
-    // The drawing is decoration: the card's own words name the place.
-    expect(html).toMatch(/<img[^>]*src="\/art\/lake.svg"[^>]*alt=""|<img[^>]*alt=""[^>]*lake.svg"/);
+    // The photograph is decoration: the words on it name the place.
+    expect(html).toMatch(/<img[^>]*alt=""[^>]*lake\.jpg/);
   });
 
   it("offers the regions the team entered, with All pressed until one is chosen", () => {
@@ -57,6 +61,49 @@ describe("destinations page (D-241)", () => {
   it("shows no prices anywhere (the site never quotes a rate)", () => {
     expect(html).not.toMatch(/₹|INR|lakh/);
   });
+
+  it("compares the places by what the team has written, and only once two have something", () => {
+    expect(html).not.toContain("How they compare.");
+    const goa = { ...UDAIPUR_PAGE, slug: "goa", name: "Goa", gettingThere: null };
+    const page = (details: readonly (typeof UDAIPUR_PAGE)[]) =>
+      renderToStaticMarkup(
+        <DestinationsPage destinations={PUBLIC_DESTINATIONS} details={details} />,
+      );
+    expect(page([UDAIPUR_PAGE])).not.toContain("How they compare.");
+    const compared = page([UDAIPUR_PAGE, goa]);
+    expect(compared).toMatch(/<table aria-labelledby="compare-heading"/);
+    const columns = [...compared.matchAll(/<th scope="col"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    expect(columns).toEqual(["Destination", "Best months", "Getting there"]);
+    expect(compared.match(/<th scope="row"/g)).toHaveLength(2);
+  });
+});
+
+describe("choosing a region", () => {
+  it("keeps that region's places, one of them large, and reads out how many", async () => {
+    const { host, unmount } = await mount(
+      <DestinationsBrowser
+        items={destinationItems(PUBLIC_DESTINATIONS)}
+        regions={regionsOf(PUBLIC_DESTINATIONS)}
+      />,
+    );
+    await press(buttonNamed(host, "Rajasthan"));
+    expect(host.querySelector('[role="status"]')?.textContent).toBe("2 destinations in Rajasthan");
+    const links = [...host.querySelectorAll("a")].map((link) => link.getAttribute("href"));
+    expect(links).toEqual(["/destinations/jaipur", "/destinations/udaipur"]);
+    unmount();
+  });
+
+  it("gives the half page to a place the team has written about", () => {
+    const [coorg, , , kerala] = PUBLIC_DESTINATIONS;
+    const html = renderToStaticMarkup(
+      <DestinationsBrowser
+        items={destinationItems([kerala, coorg].filter((place) => place !== undefined))}
+        regions={[]}
+      />,
+    );
+    expect(html).toMatch(/<h2 [^>]*id="place-coorg"/);
+    expect(html).not.toContain('id="place-kerala"');
+  });
 });
 
 describe("region filter", () => {
@@ -77,18 +124,7 @@ describe("region filter", () => {
     ]);
   });
 
-  it("marks the chosen region pressed", () => {
-    const html = renderToStaticMarkup(
-      <RegionFilter regions={["South", "Rajasthan"]} value="South" onChange={() => undefined} />,
-    );
-    expect(html).toMatch(/aria-pressed="true"[^>]*><span[^>]*>South<\/span>/);
-    expect(html).toMatch(/aria-pressed="false"[^>]*><span[^>]*>All<\/span>/);
-  });
-
-  it("counts in words up to twelve and lists names as a sentence does", () => {
-    expect(DESTINATIONS_COPY.count(1)).toBe("One place we know well");
-    expect(DESTINATIONS_COPY.count(14)).toBe("14 places we know well");
-    expect(DESTINATIONS_COPY.seeAll(9)).toBe("All nine destinations");
+  it("lists names as a sentence does", () => {
     expect(listNames(["A", "B", "C"])).toBe("A, B and C");
     expect(listNames(["A"])).toBe("A");
   });

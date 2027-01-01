@@ -4,7 +4,9 @@ import {
   type BookingMilestoneStaffView,
   type BookingMilestoneStatus,
 } from "@ampm/core";
-import { MoneyText, Row, Stack, StatusChip, type StepperStep } from "@ampm/ui";
+import { MoneyText, Row, Stack, type StepperStep } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import {
   formatPickedDay,
@@ -81,8 +83,8 @@ function MilestoneFacts({ milestone }: { readonly milestone: BookingMilestoneSta
   const hasContract = milestone.documentId !== null || milestone.contractId !== null;
   return (
     <Row gap={2} wrap align="center">
-      <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-      {hasContract ? <StatusChip label="Contract attached" tone="info" size="sm" /> : null}
+      <StatusMark label={badge.label} tone={badge.tone} />
+      {hasContract ? <StatusMark label="Contract attached" /> : null}
       {milestone.amount ? (
         <MoneyText amount={clientAmount(milestone.amount.minor, milestone.amount.currency)} />
       ) : null}

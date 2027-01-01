@@ -3,75 +3,65 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ClientWeddingView } from "@ampm/core";
-import { Artwork, Row, Text } from "@ampm/ui";
+import { Band, PhotoHero, Row, Text, useLayoutAt } from "@ampm/ui";
 
+import { CoupleName } from "./couple-name";
+import { DaysToGo } from "./days-to-go";
 import { countdown, weddingDates, weddingPlace } from "./own-wedding.format";
-import { PalaceMoon } from "./palace-moon";
 
-export interface PhoneWeddingHeroProps {
+export interface WeddingHeroProps {
   readonly wedding: ClientWeddingView;
-  /** Over the sky, one at each end: the account and the chat. */
+  /** Over the top of the photograph on a phone, one at each end: the account and the chat. */
   readonly children?: ReactNode;
 }
 
-/** "Raj Niwas Palace, Udaipur · 12–14 Feb 2027". */
-const whereAndWhen = (wedding: ClientWeddingView, joiner: string): string =>
-  [weddingPlace(wedding), weddingDates(wedding)].filter(Boolean).join(joiner);
+/** "Raj Niwas Palace, Udaipur. 12 to 14 February 2027". */
+const whereAndWhen = (wedding: ClientWeddingView): string =>
+  [weddingPlace(wedding), weddingDates(wedding)].filter(Boolean).join(". ");
+
+/** Which part of the mandap stays: its flowers over a phone, and the whole of it at a desk. */
+const PHONE_FRAME = { left: 34, top: 50 } as const;
+const DESK_FRAME = { left: 40, top: 40 } as const;
 
 /**
- * The wedding at the top of a phone's home (Main): the palace on the lake, the days left on the moon, the
- * couple's names on the water. It runs up under the status bar.
+ * The wedding at the top of its family's home (APortal): the couple's names at the foot of the mandap, where the
+ * photograph runs out into the page, with the days left at the right and where and when under them. It reaches the
+ * window's edges, on a `Screen` of `width="bands"`, and runs up under a phone's status bar.
  *
- *   <PhoneWeddingHero wedding={wedding}><AccountButton /><ChatButton /></PhoneWeddingHero>
+ *   <WeddingHero wedding={wedding}><AccountAvatar name={name} /><HomeChatButton /></WeddingHero>
  */
-export function PhoneWeddingHero({ wedding, children }: PhoneWeddingHeroProps) {
+export function WeddingHero({ wedding, children }: WeddingHeroProps) {
   const insets = useSafeAreaInsets();
+  const isWide = useLayoutAt("md");
+  const place = <Text className="pt-1 text-md md:pt-6 lg:text-lg">{whereAndWhen(wedding)}</Text>;
   return (
-    // The status bar's height is the device's own measure.
-    <View className="overflow-hidden" style={{ paddingTop: insets.top }} testID="wedding-hero">
-      {/* Absolute: the sky lies behind everything, up to the top of the screen. */}
-      <Artwork name="sky-wide" className="absolute inset-x-0 top-0 h-72" />
-      <View className="h-80 overflow-hidden">
-        <PalaceMoon count={countdown(wedding, new Date())} size="phone" />
-        <Row justify="between" align="start" className="px-4.5 pt-2">
-          {children}
-        </Row>
-      </View>
-      {/* The names stand on the water, clear of the palace however many lines they take. */}
-      <View className="on-peacock bg-surface px-4.5 pb-9">
-        <View className="-mt-4 items-center gap-1">
-          <Text variant="display" accessibilityRole="header" align="center">
-            {wedding.name}
-          </Text>
-          <Text weight="semibold" align="center" className="text-md">
-            {whereAndWhen(wedding, " · ")}
-          </Text>
+    <PhotoHero
+      photo="mandap"
+      frame={isWide ? DESK_FRAME : PHONE_FRAME}
+      fade="home"
+      className="min-h-96 md:min-h-112 lg:min-h-160"
+      top={
+        isWide ? null : (
+          // The status bar's height is the device's own measure.
+          <View style={{ paddingTop: insets.top }}>
+            <Row justify="between" align="start" className="px-5 pt-2">
+              {children}
+            </Row>
+          </View>
+        )
+      }
+      testID="wedding-hero"
+    >
+      <Band columnClassName="gap-0 pb-2 md:pb-10">
+        <View className="flex-row items-end justify-between gap-4 md:gap-7.5">
+          <View className="min-w-0 flex-1">
+            <CoupleName name={wedding.name} className="md:text-6.5xl xl:text-7xl" />
+            {isWide ? place : null}
+          </View>
+          <DaysToGo count={countdown(wedding, new Date())} size={isWide ? "desk" : "phone"} />
         </View>
-      </View>
-    </View>
-  );
-}
-
-/**
- * The same at a desk (Portal-Home): a card with the palace, and the names and the place on the water
- * across its foot.
- */
-export function DeskWeddingHero({ wedding }: { readonly wedding: ClientWeddingView }) {
-  return (
-    <View className="grow overflow-hidden rounded-3xl bg-surface-elevated" testID="wedding-hero">
-      <View className="min-h-112 grow overflow-hidden">
-        {/* Absolute: the sky behind the moon and the palace. */}
-        <Artwork name="sky-wide" className="absolute inset-0" />
-        <PalaceMoon count={countdown(wedding, new Date())} size="desk" />
-      </View>
-      <View className="on-peacock flex-row flex-wrap items-end justify-between gap-x-6 gap-y-1 bg-surface px-8 pb-7 pt-4">
-        <Text variant="display" accessibilityRole="header" className="text-5xl lg:text-5.5xl">
-          {wedding.name}
-        </Text>
-        <Text weight="semibold" className="text-lg">
-          {whereAndWhen(wedding, ", ")}
-        </Text>
-      </View>
-    </View>
+        {isWide ? null : place}
+      </Band>
+    </PhotoHero>
   );
 }

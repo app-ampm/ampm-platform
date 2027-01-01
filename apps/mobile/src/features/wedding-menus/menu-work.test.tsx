@@ -69,7 +69,7 @@ beforeEach(() => {
 describe("its versions", () => {
   it("begin with nothing on them", async () => {
     const api = await open(NOT_WRITTEN);
-    await press("menu-start");
+    await fireEvent.press(screen.getByRole("button", { name: "Start version 1" }));
     await type("menu-summary", " Something light ");
     await press("line-submit");
     expect(await screen.findByText("Version 1 is started")).toBeOnTheScreen();

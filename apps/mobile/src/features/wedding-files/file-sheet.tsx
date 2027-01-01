@@ -1,6 +1,6 @@
 import { useMoveWeddingFile, type WeddingFileMove } from "@ampm/api-client";
 import type { WeddingFile, WeddingFileVersion } from "@ampm/core";
-import { Button, Row, Sheet, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { kindAndSize } from "@/features/files/file-look";
@@ -8,7 +8,8 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { OpenTeamFile } from "./open-team-file";
 import type { FileRights } from "./use-file-permissions";
-import { addedLine, whatItIs, whoChip, whoWords } from "./wedding-files.format";
+import { addedLine, whatItIs, whoWords } from "./wedding-files.format";
+import { WhoSeesMark } from "./who-sees-mark";
 
 export interface FileSheetProps {
   readonly projectId: string;
@@ -28,7 +29,7 @@ function EarlierCopy({
   return (
     <Row gap={3} justify="between" role="listitem" className="border-t border-subtle py-2">
       <Stack gap={0} className="min-w-0 flex-1">
-        <Text weight="bold">{`Version ${copy.versionNumber}`}</Text>
+        <Text weight="semibold" tone="primary">{`Version ${copy.versionNumber}`}</Text>
         <Text tone="muted" className="text-md">
           {addedLine(copy, new Date())}
         </Text>
@@ -36,7 +37,6 @@ function EarlierCopy({
       <OpenTeamFile
         projectId={projectId}
         file={{ ...copy, title: `version ${copy.versionNumber} of ${copy.title}` }}
-        look="word"
       />
     </Row>
   );
@@ -75,9 +75,7 @@ function useWhoOpens({ projectId, file, onClose }: FileSheetProps) {
 function WhoOpens({ file, rights }: Pick<FileSheetProps, "file" | "rights">) {
   return (
     <Stack gap={2}>
-      <Row>
-        <StatusChip {...whoChip(file)} testID="file-who" />
-      </Row>
+      <WhoSeesMark file={file} testID="file-who" />
       <Text>{whoWords(file)}</Text>
       {rights.canShare ? <Text tone="muted">They’re told as soon as you share it.</Text> : null}
     </Stack>
@@ -92,31 +90,19 @@ function FileActions({
   takeBack,
 }: Pick<FileSheetProps, "rights" | "onReplace" | "onRemove"> & { readonly takeBack: () => void }) {
   return (
-    <Row gap={2} wrap>
+    <Row gap={5} align="center" wrap>
       {rights.canReplace ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="upload"
-          onPress={onReplace}
-          testID="file-replace"
-        >
+        <Button variant="secondary" size="sm" onPress={onReplace} testID="file-replace">
           Add a newer version
         </Button>
       ) : null}
       {rights.canTakeBack ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="eye-off"
-          onPress={takeBack}
-          testID="file-take-back"
-        >
+        <Button variant="link" size="sm" onPress={takeBack} testID="file-take-back">
           Take it back from the family
         </Button>
       ) : null}
       {rights.canRemove ? (
-        <Button variant="ghost" size="sm" icon="trash" onPress={onRemove} testID="file-remove">
+        <Button variant="link" size="sm" onPress={onRemove} testID="file-remove">
           Take it off
         </Button>
       ) : null}
@@ -140,7 +126,7 @@ export function FileSheet(props: FileSheetProps) {
       title={file.title}
       footer={
         rights.canShare ? (
-          <Button fullWidth icon="users" loading={isPending} onPress={share} testID="file-share">
+          <Button fullWidth loading={isPending} onPress={share} testID="file-share">
             {file.familyVersion === null
               ? "Share with the family"
               : `Share version ${file.versionNumber}`}

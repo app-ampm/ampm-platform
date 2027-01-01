@@ -90,8 +90,8 @@ describe("HotelRequestPanel", () => {
     expect(screen.getByText("sales@lakeside.example")).toBeOnTheScreen();
     expect(screen.getByText("HIR-2026-0001")).toBeOnTheScreen();
     expect(screen.getByTestId("request-status")).toHaveTextContent("Not started");
-    expect(screen.getByText("The link works until 24 Dec 2026")).toBeOnTheScreen();
-    expect(screen.getByTestId("fact-link")).toHaveTextContent(/24 Nov 2026.*Not emailed/);
+    expect(screen.getByText("The link works until 24 December 2026")).toBeOnTheScreen();
+    expect(screen.getByTestId("fact-link")).toHaveTextContent(/24 November 2026.*Not emailed/);
     expect(screen.getByText("Form made")).toBeOnTheScreen();
     for (const action of ["reissue", "extend", "share", "edit", "revoke"]) {
       expect(screen.getByTestId(`request-${action}`)).toBeOnTheScreen();
@@ -103,7 +103,7 @@ describe("HotelRequestPanel", () => {
     await renderPanel({}, { roles: ["SM"], detail: requestSummaryFixture() });
     expect(await screen.findByText("HIR-2026-0001")).toBeOnTheScreen();
     await waitFor(() =>
-      expect(screen.getByText("The link works until 24 Dec 2026")).toBeOnTheScreen(),
+      expect(screen.getByText("The link works until 24 December 2026")).toBeOnTheScreen(),
     );
     expect(screen.queryByText(/sales@lakeside.example/)).toBeNull();
     expect(screen.queryByTestId("request-events")).toBeNull();
@@ -178,12 +178,14 @@ describe("HotelRequestPanel", () => {
     await renderPanel(seen, { detail: requestFullFixture(far) });
     await fireEvent.press(await screen.findByTestId("request-extend"));
     expect(
-      await screen.findByText("Up to 10 Feb 2099, the latest this link can run."),
+      await screen.findByText("Up to 10 February 2099, the latest this link can run."),
     ).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("extend-days"), "30");
-    expect(screen.getByText("This link can run to 10 Feb 2099 at the latest")).toBeOnTheScreen();
+    expect(
+      screen.getByText("This link can run to 10 February 2099 at the latest"),
+    ).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("extend-days"), "7");
-    expect(screen.getByText("It will work until 31 Jan 2099")).toBeOnTheScreen();
+    expect(screen.getByText("It will work until 31 January 2099")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("extend-submit"));
     await waitFor(() => expect(seen.patched).toEqual({ extendDays: 7 }));
   });
@@ -218,7 +220,7 @@ describe("HotelRequestPanel", () => {
       extendableUntil: "2099-01-01T10:00:00.000Z",
     });
     await renderPanel({}, { detail: expired });
-    expect(await screen.findByText("The link ended on 1 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("The link ended on 1 November 2026")).toBeOnTheScreen();
     expect(screen.getByTestId("request-extend")).toBeOnTheScreen();
     expect(screen.queryByTestId("request-reissue")).toBeNull();
   });

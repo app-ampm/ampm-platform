@@ -21,11 +21,10 @@ export function AboutField({ label, choices, chosenKey, onToggle }: AboutFieldPr
     <Stack gap={2}>
       <Text variant="label">{label}</Text>
       <Row gap={2} wrap role="group" aria-label={label}>
-        {choices.map(({ key, label: name, of }) => (
+        {choices.map(({ key, label: name }) => (
           <FilterChip
             key={key}
             label={name}
-            of={of}
             selected={key === chosenKey}
             onPress={() => onToggle(key)}
             testID={`request-about-${key}`}

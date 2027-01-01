@@ -16,15 +16,17 @@ describe("ScreenHeader", () => {
   it("sets the small line over the title and the subtitle under it", async () => {
     await renderWithProviders(
       <ScreenHeader
-        eyebrow="Friday 6 Nov 2026"
+        eyebrow="Friday 6 November 2026"
         title="Good morning, Eva."
         subtitle="Four functions this week."
       />,
     );
     expect(screen.getByRole("header", { name: "Good morning, Eva." })).toBeOnTheScreen();
-    expect(String(screen.getByText("Friday 6 Nov 2026").props.className)).toContain("text-muted");
-    expect(String(screen.getByText("Four functions this week.").props.className)).toContain(
+    expect(String(screen.getByText("Friday 6 November 2026").props.className)).toContain(
       "text-muted",
+    );
+    expect(String(screen.getByText("Four functions this week.").props.className)).toContain(
+      "text-body",
     );
   });
 
@@ -37,21 +39,21 @@ describe("ScreenHeader", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the back button on the title's own row when nothing stands over it", async () => {
+  it("sets the way back in words over the title", async () => {
     await renderWithProviders(
       <ScreenHeader
         title="Udaipur"
-        subtitle="12–14 Feb 2027, 14 hotels"
+        subtitle="12 to 14 February 2027, 14 hotels"
         onBack={jest.fn()}
         trailing={<Text testID="trailing">Filters</Text>}
       />,
     );
-    const row = screen.getByRole("button", { name: "Back" }).parent;
-    const [first] = row?.children ?? [];
-    expect(first).toBe(screen.getByRole("button", { name: "Back" }));
-    expect(String(row?.props.className)).toContain("flex-row");
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(back.parent?.children[0]).toBe(back);
+    expect(String(back.props.className)).toContain("min-h-touch");
+    expect(screen.getByText("Back")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Udaipur" })).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb 2027, 14 hotels")).toBeOnTheScreen();
+    expect(screen.getByText("12 to 14 February 2027, 14 hotels")).toBeOnTheScreen();
     expect(screen.getByTestId("trailing")).toBeOnTheScreen();
   });
 
@@ -85,16 +87,16 @@ describe("ScreenHeader", () => {
         />
       </>,
     );
-    expect(String(screen.getByText("My wedding").props.className)).toContain("text-4xl");
+    expect(String(screen.getByText("My wedding").props.className)).toContain("text-5xl");
     const wide = String(
       screen.getByRole("header", { name: "Where shall we look today?" }).props.className,
     );
-    expect(wide).toContain("text-4xl");
+    expect(wide).toContain("text-5.5xl");
     expect(wide).toContain("md:text-7xl");
     expect(String(screen.getByText("today?").props.className)).toContain("md:text-7xl");
   });
 
-  it("steps a screen title up on a desktop, and sets a hero as D1 does", async () => {
+  it("steps a screen title up on a desktop, and sets a hero at 96", async () => {
     await renderWithProviders(
       <>
         <ScreenHeader title="Pipeline" />
@@ -106,28 +108,26 @@ describe("ScreenHeader", () => {
         />
       </>,
     );
-    // 36 on a phone, 44 from 1024 (T 39, D and C 41–68).
+    // 42 on a phone, 60 from 1024.
     const pipeline = String(screen.getByText("Pipeline").props.className);
-    expect(pipeline).toContain("text-4xl");
-    expect(pipeline).toContain("lg:text-5xl");
-    // The hero: 44 on a phone (P1's 49), 64 from 1024 and D1's 88 (its 86) only from 1280, the gold
-    // word with it. Below 1280 the headline column is narrower than D1's 576 (about 340 on a 13-inch
-    // iPad held upright), and "Welcome" at 88 broke in the middle of the word there.
+    expect(pipeline).toContain("text-5xl");
+    expect(pipeline).toContain("lg:text-6xl");
+    // The hero: 50 on a phone, 76 from 768 and 96 only from 1280, the gold word with it: "Welcome" at 96
+    // broke in the middle of the word in a narrower column.
     const hero = String(screen.getByRole("header", { name: "Welcome back." }).props.className);
     expect(hero).toContain("font-display");
-    expect(hero).toContain("text-5xl");
-    expect(hero).toContain("lg:text-6xl");
+    expect(hero).toContain("text-5.5xl");
+    expect(hero).toContain("md:text-6.5xl");
     expect(hero).toContain("xl:text-7xl");
     expect(hero).not.toContain("lg:text-7xl");
     const gold = String(screen.getByText("back.").props.className);
-    expect(gold).toContain("lg:text-6xl");
+    expect(gold).toContain("md:text-6.5xl");
     expect(gold).toContain("xl:text-7xl");
-    // Its lead paragraph is D1's 18, a reading line wide at most.
+    // The line under it is 17 at a desk.
     const lead = String(
       screen.getByText("Sign in with the mobile number AMPM has on file.").props.className,
     );
-    expect(lead).toContain("lg:text-xl");
-    expect(lead).toContain("lg:max-w-md");
+    expect(lead).toContain("lg:text-lg");
   });
 
   it("puts the actions beside the text block from 768 and under it on a phone", async () => {
@@ -145,6 +145,17 @@ describe("ScreenHeader", () => {
     expect(String(actions?.parent?.props.className)).toContain("md:flex-row");
   });
 
+  it("keeps a hero's buttons under it until a desk, where they fit beside it", async () => {
+    await renderWithProviders(
+      <ScreenHeader size="hero" title="Saved hotels" actions={<Text>Compare all three</Text>} />,
+    );
+    const actions = screen.getByText("Compare all three").parent;
+    expect(actions?.props["className"]).toContain("lg:shrink");
+    expect(actions?.props["className"]).not.toContain("md:shrink");
+    expect(actions?.parent?.props["className"]).toContain("lg:flex-row");
+    expect(actions?.parent?.props["className"]).not.toContain("md:flex-row");
+  });
+
   it("reads a badge right after the title, not pushed to the far right", async () => {
     await renderWithProviders(
       <ScreenHeader title="Rohit Malhotra" badge={<Text>Demo granted</Text>} />,
@@ -160,22 +171,8 @@ describe("ScreenHeader", () => {
     );
     const panel = screen.getByTestId("record-header");
     expect(String(panel.props.className)).toContain("lg:px-7");
-    expect(String(panel.props.className)).toContain("rounded-xl");
+    expect(String(panel.props.className)).toContain("rounded-lg");
   });
-
-  it.each(["plain", "panel"] as const)(
-    "keeps a %s header's back button beside a smaller title",
-    async (variant) => {
-      await renderWithProviders(
-        <ScreenHeader variant={variant} title="Prasad & Partner" onBack={jest.fn()} />,
-      );
-      const row = screen.getByRole("button", { name: "Back" }).parent;
-      expect(String(row?.props.className)).toContain("flex-row");
-      const title = screen.getByRole("header", { name: "Prasad & Partner" });
-      expect(row?.children).toContain(title.parent?.parent);
-      expect(String(title.props.className)).toContain("text-3xl");
-    },
-  );
 
   it("lets a button go under the title once the phone's text is large, not break its words", async () => {
     const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };

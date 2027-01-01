@@ -1,9 +1,10 @@
 import { View } from "react-native";
 
-import type { ClientFamilyMember, ClientTeamMember, ClientWeddingDetail } from "@ampm/core";
-import { Avatar, cn, Row, StatusChip, Text } from "@ampm/ui";
+import type { ClientFamilyMember, ClientWeddingDetail } from "@ampm/core";
+import { cn, Section, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { WaitingWords } from "@/components/waiting-words";
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
 
 import { familyRole, teamWork } from "./own-wedding.format";
@@ -13,71 +14,62 @@ interface PersonProps {
   readonly name: string;
   readonly role: string;
   readonly reach?: string | undefined;
-  readonly chip?: "You" | "Invited" | undefined;
-  readonly isGold: boolean;
-  readonly isFirst: boolean;
+  readonly end?: "You" | "Signs in" | "Invited" | undefined;
   readonly testID: string;
 }
 
-function Person({ name, role, reach, chip, isGold, isFirst, testID }: PersonProps) {
+function Person({ name, role, reach, end, testID }: PersonProps) {
   return (
-    <Row
-      gap={3.5}
-      align="start"
-      className={cn("py-3", isFirst ? "pt-0.5" : "border-t border-subtle")}
+    <View
+      role="listitem"
+      className="min-h-17 flex-row items-center gap-4 border-t border-subtle py-3"
       testID={testID}
     >
-      <Avatar name={name} tone={isGold ? "brand" : "highlight"} aria-hidden />
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold" className="text-lg">
+        <Text weight="semibold" tone="primary" className="text-md">
           {name}
         </Text>
-        <Text tone="muted" className="text-md">
-          {role}
-        </Text>
+        <Text className="text-sm">{role}</Text>
         {reach ? (
-          <Text tone="muted" className="text-md">
+          <Text tone="muted" className="text-sm">
             {reach}
           </Text>
         ) : null}
       </View>
-      {chip ? <StatusChip label={chip} tone={chip === "You" ? "info" : "warning"} /> : null}
-    </Row>
+      {end === "Invited" ? <WaitingWords>{end}</WaitingWords> : null}
+      {end && end !== "Invited" ? <Text className="text-sm">{end}</Text> : null}
+    </View>
   );
 }
 
-const chipOf = ({ isYou, represents }: ClientFamilyMember): PersonProps["chip"] => {
+const endOf = ({ isYou, represents }: ClientFamilyMember): PersonProps["end"] => {
   if (isYou) return "You";
-  return represents?.status === "invited" ? "Invited" : undefined;
+  if (!represents) return undefined;
+  return represents.status === "invited" ? "Invited" : "Signs in";
 };
 
-/**
- * The family as AMPM has them (CP-21): the two who sign in for each side in gold, then the others on
- * record.
- */
+/** The family as AMPM has them (CP-21): the two who sign in for each side, then the others on record. */
 export function FamilyList({ family }: { readonly family: readonly ClientFamilyMember[] }) {
   return (
-    <Panel title="Your family" testID="own-wedding-family">
-      <Text tone="muted" className="text-md">
-        {family.filter(({ represents }) => represents).length > 1
-          ? "Two of you sign in here, one for each side."
-          : "One more of you can sign in here. Ask AMPM to invite them."}
-      </Text>
-      <View>
-        {family.map((person, index) => (
+    <Section title="Your family" testID="own-wedding-family">
+      <View role="list" className="border-b border-subtle">
+        {family.map((person) => (
           <Person
             key={person.id}
             name={person.name}
             role={familyRole(person)}
             reach={[person.phone, person.email].filter(Boolean).join(", ") || undefined}
-            chip={chipOf(person)}
-            isGold={person.represents !== null}
-            isFirst={index === 0}
+            end={endOf(person)}
             testID={`own-wedding-family-${person.id}`}
           />
         ))}
       </View>
-    </Panel>
+      <Text className="text-sm">
+        {family.filter(({ represents }) => represents).length > 1
+          ? "Two of you sign in here, one for each side. You both see the same."
+          : "One more of you can sign in here. Ask AMPM to invite them."}
+      </Text>
+    </Section>
   );
 }
 
@@ -89,19 +81,22 @@ export function TeamList({ wedding }: { readonly wedding: ClientWeddingDetail })
       {team.length === 0 ? (
         <Text tone="muted">Whoever runs your wedding shows here as soon as they’re on it.</Text>
       ) : null}
-      <View>
-        {team.map((person: ClientTeamMember, index) => (
+      <View role="list" className={cn(team.length > 0 && "border-b border-subtle")}>
+        {team.map((person) => (
           <Person
             key={person.id}
             name={person.name}
             role={teamWork(person)}
-            isGold={person.isLead}
-            isFirst={index === 0}
             testID={`own-wedding-team-${person.id}`}
           />
         ))}
       </View>
-      <AskAmpmButton about={{ projectId: id }} label="Write to your team" className="self-start" />
+      <AskAmpmButton
+        about={{ projectId: id }}
+        label="Write to your team"
+        fullWidth
+        className="mt-1.5"
+      />
     </Panel>
   );
 }

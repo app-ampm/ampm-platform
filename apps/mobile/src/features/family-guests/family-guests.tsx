@@ -1,32 +1,29 @@
-import { View } from "react-native";
-
 import { hasOwnWedding, useMe } from "@ampm/api-client";
 import type { ClientGuestNumbers } from "@ampm/core";
-import { EmptyState, ShareBar, Skeleton, Stack, Text } from "@ampm/ui";
+import { EmptyState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
-import { useWindowClass } from "@/navigation/use-window-class";
 
-import { AskRsvpTeam } from "./ask-rsvp-team";
-import { invitedLine, replyParts } from "./family-guests.format";
+import { SomethingToChange } from "./ask-rsvp-team";
 import { FamilyRooms } from "./family-rooms";
 import { FamilyTravel } from "./family-travel";
 import { FunctionBars } from "./function-bars";
-import { GuestTiles } from "./guest-tiles";
 import { HouseholdsCard } from "./households-card";
+import { RepliesPanel } from "./replies-panel";
 import { useShownGuests } from "./use-shown-guests";
 
 function GuestsLoading() {
   return (
     <Stack
-      gap={4.5}
+      gap={9}
       testID="guests-loading"
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Loading your guests"
     >
-      <Skeleton className="h-16 w-full rounded-xl" />
-      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-32 w-full rounded-md" />
+      <Skeleton className="h-64 w-full rounded-md" />
     </Stack>
   );
 }
@@ -36,58 +33,65 @@ interface ShownProps {
   readonly numbers: ClientGuestNumbers;
 }
 
-interface NumbersProps extends ShownProps {
-  /** Their own wedding; the sample one has no rooms and no journeys to read. */
-  readonly isTheirs: boolean;
-}
+/** A sample wedding has numbers, and nobody of its own to list, to fetch or to ask (permission-matrix §6). */
+const SampleGuests = ({ projectId, numbers }: ShownProps) => (
+  <PageColumns
+    isSideFirst
+    main={<FunctionBars functions={numbers.functions} />}
+    side={
+      <>
+        <RepliesPanel numbers={numbers} />
+        <SomethingToChange projectId={projectId} />
+      </>
+    }
+    testID="family-guests"
+  />
+);
 
-/** The numbers, with the way to ask under them on a phone; at a desk it stands beside the title. */
-function Numbers({ projectId, numbers, isTheirs }: NumbersProps) {
-  const { isWide } = useWindowClass();
-  return (
-    <Stack gap={4.5} className="min-w-0 flex-1">
-      <FunctionBars functions={numbers.functions} />
-      <GuestTiles numbers={numbers} />
-      {isTheirs ? <FamilyTravel projectId={projectId} /> : null}
-      {isTheirs ? <FamilyRooms projectId={projectId} /> : null}
-      {isWide ? null : <AskRsvpTeam projectId={projectId} fullWidth />}
-      <Text tone="muted" align={isWide ? "left" : "center"}>
-        Only our RSVP team can change the list.
-      </Text>
-    </Stack>
+/**
+ * Their own: the numbers at the left and the households beside them. On a phone the days and the rooms, which are there
+ * to look at, come after the households and the way to have one changed (AmGuestList).
+ */
+function OwnGuests({ projectId, numbers }: ShownProps) {
+  const isDesk = useLayoutAt("lg");
+  const stay = (
+    <>
+      <FamilyTravel projectId={projectId} />
+      <FamilyRooms projectId={projectId} />
+    </>
   );
-}
-
-function ShownGuests({ projectId, numbers }: ShownProps) {
-  // The sample wedding has numbers, and nobody of its own to list (permission-matrix §6).
-  const isTheirs = hasOwnWedding(useMe().data);
   return (
-    <Stack gap={4.5} testID="family-guests">
-      <Stack gap={2.5}>
-        <ShareBar hasShortWords parts={replyParts(numbers.people)} testID="guests-replies" />
-        <Text>{invitedLine(numbers.people)}</Text>
-      </Stack>
-      <View className="gap-4.5 lg:flex-row lg:items-start lg:gap-7">
-        <Numbers {...{ projectId, numbers, isTheirs }} />
-        {isTheirs ? (
-          <View className="lg:w-2/5 xl:w-1/3">
-            <HouseholdsCard projectId={projectId} />
-          </View>
-        ) : null}
-      </View>
-    </Stack>
+    <PageColumns
+      ratio={1.13}
+      main={
+        <>
+          <RepliesPanel numbers={numbers} />
+          <FunctionBars functions={numbers.functions} />
+          {isDesk ? stay : null}
+        </>
+      }
+      side={
+        <>
+          <HouseholdsCard projectId={projectId} />
+          <SomethingToChange projectId={projectId} />
+        </>
+      }
+      foot={isDesk ? null : stay}
+      testID="family-guests"
+    />
   );
 }
 
 /**
- * Who comes to the family's wedding (CP-31, CP-33, App-Guests and Portal-Guests, D-377): how many, to which function,
- * what each household said, on which day they come, and how many rooms are given out. Only to read, and there once AMPM shows it.
+ * Who comes to the family's wedding (CP-31, CP-33, AGuestList, D-377): how many, to which function, what each household
+ * said, on which day they come, and how many rooms are given out. Only to read, and there once AMPM shows it.
  *
  *   <FamilyGuests projectId={wedding.id} />
  */
 export function FamilyGuests({ projectId }: { readonly projectId: string }) {
   const { numbers, isShown, isNotYet, error, refetch } = useShownGuests(projectId);
-  if (numbers && isShown) return <ShownGuests projectId={projectId} numbers={numbers} />;
+  const Guests = hasOwnWedding(useMe().data) ? OwnGuests : SampleGuests;
+  if (numbers && isShown) return <Guests projectId={projectId} numbers={numbers} />;
   if (error) return <OwnWeddingError error={error} onRetry={refetch} />;
   if (!isNotYet) return <GuestsLoading />;
   return (

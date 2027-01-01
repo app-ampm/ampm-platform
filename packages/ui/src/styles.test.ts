@@ -67,12 +67,13 @@ const NOT_RECIPES: ReadonlySet<string> = new Set([
   "variants",
   "initialsOf",
   "chipInk",
+  "chipIconInk",
   "iconOutlines",
-  "archPath",
-  "garland",
-  "PLACE_SCENES",
-  "WEDDING_SCENES",
-  "sceneFor",
+  "PHOTO_FADES",
+  "PHOTO_FRAMES",
+  "PHOTO_NAMES",
+  "SIDE_FADE",
+  "placePhoto",
   "DEFAULT_TONE",
   "SINGLE_WEIGHT_VARIANTS",
   "statValueSize",
@@ -173,7 +174,7 @@ describe("@ampm/ui/styles", () => {
       ]),
     );
     expect(styles.buttonStyles({ variant: "primary" })).toContain("bg-brand");
-    expect(styles.cardStyles({ tone: "gold" })).toContain("on-gold bg-surface");
-    expect(styles.chipTextStyles({ tone: "success" })).toContain("text-highlight-deep-ink");
+    expect(styles.cardStyles({ tone: "figure" })).toContain("on-gold bg-surface");
+    expect(styles.chipTextStyles({ tone: "success" })).toContain("text-primary");
   });
 });

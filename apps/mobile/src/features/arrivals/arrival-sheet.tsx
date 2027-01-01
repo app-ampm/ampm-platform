@@ -103,7 +103,6 @@ function ToCome({ projectId, arriving: { journey }, today, onClose, onLate }: Ac
       {journey.date <= today ? (
         <Button
           fullWidth
-          icon="check"
           loading={isPending}
           onPress={() => mark(journey, true)}
           testID="arrival-here"
@@ -115,7 +114,6 @@ function ToCome({ projectId, arriving: { journey }, today, onClose, onLate }: Ac
         <Button
           fullWidth
           variant="secondary"
-          icon="clock"
           onPress={() => onLate(journey.id)}
           testID="arrival-late"
         >
@@ -190,7 +188,7 @@ export function ArrivalSheet(props: ArrivalSheetProps) {
     >
       <Stack gap={3}>
         <FactRows items={facts} />
-        {notes ? <Text tone="muted">{notes}</Text> : null}
+        {notes ? <Text className="text-md">{notes}</Text> : null}
         <Elsewhere projectId={props.projectId} householdId={household.id} />
       </Stack>
     </Sheet>

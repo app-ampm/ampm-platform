@@ -3,15 +3,21 @@ import type { CheckInHome } from "@ampm/core";
 import { haldi, sangeet } from "../wedding-readiness/readiness.test-utils";
 import {
   functionAtDoor,
+  homeInWords,
+  homePressWords,
   homesNamed,
   homesOn,
   insideShare,
   insideWords,
+  justCame,
   notYetWords,
   openingDoor,
   othersWords,
+  peopleLine,
   replyNote,
+  standingLine,
   togetherAt,
+  toComeCount,
 } from "./check-ins.format";
 import { doorOf, KAPOORS, LATA, MEERA, RAOS, ROHAN_IN, SAVITRI } from "./check-ins.test-utils";
 
@@ -40,7 +46,7 @@ describe("whose guests come now (D-422)", () => {
 
   it("says when guests can be checked in, until they can", () => {
     expect(notYetWords(Sangeet.function, THE_WEEK_BEFORE)).toBe(
-      "Guests are checked in from the day itself on, 13 Feb 2027",
+      "Guests are checked in from the day itself on, 13 February 2027",
     );
     expect(notYetWords(Sangeet.function, THE_DAY)).toBeNull();
   });
@@ -51,9 +57,9 @@ describe("how full it is", () => {
     const door = doorOf({ inside: [ROHAN_IN, { ...ROHAN_IN, guestId: SAVITRI }] });
     expect(insideWords(door)).toBe("1 of 2 is in");
     expect(insideShare(door)).toBe(0.5);
-    expect(othersWords(door)).toBe("One more is in who hadn’t said yes");
+    expect(othersWords(door)).toBe("One came who hadn’t said yes");
     const more = { ...door, inside: [...door.inside, { ...ROHAN_IN, guestId: LATA }] };
-    expect(othersWords(more)).toBe("Two more are in who hadn’t said yes");
+    expect(othersWords(more)).toBe("Two came who hadn’t said yes");
   });
 
   it("makes no share of nobody", () => {
@@ -97,5 +103,47 @@ describe("the households at the door", () => {
     expect([rohan, savitri, lata].map((guest) => guest && replyNote(guest, functionId))).toEqual([
       ...[null, "Said they can’t come", "Not invited to this one"],
     ]);
+  });
+});
+
+describe("a household in one row (ADoorCheck)", () => {
+  const functionId = doorOf().function.id;
+  const [rohan, meera, savitri] = KAPOORS.guests;
+  const eats = (dietaryPreference: "jain" | null) =>
+    [rohan, meera, savitri].map((guest) => ({
+      ...(guest ?? RAOS.guests[0]!),
+      ...(guest === savitri ? { dietaryPreference } : {}),
+    }));
+
+  it("names who is in it and what they eat, once when it is the same for all", () => {
+    expect(peopleLine(KAPOORS.guests)).toBe("Rohan, Meera and Savitri. All veg");
+    expect(peopleLine(eats("jain"))).toBe("Rohan, Meera and Savitri. Two veg, one jain");
+    expect(peopleLine(eats(null))).toBe("Rohan, Meera and Savitri. Two veg");
+    expect(peopleLine(RAOS.guests)).toBe("Látá. Veg");
+  });
+
+  it("says who didn’t say yes, and how many of them are in", () => {
+    expect(standingLine(KAPOORS, functionId)).toBe("Savitri: said they can’t come");
+    expect(standingLine(RAOS, functionId)).toBe("Not invited to this one");
+    expect(homeInWords(KAPOORS, doorOf())).toBeNull();
+    expect(homeInWords(KAPOORS, doorOf({ inside: [ROHAN_IN] }))).toBe("1 of 3 in");
+    const all = [rohan, meera, savitri].map((guest) => ({ ...ROHAN_IN, guestId: guest!.id }));
+    expect(homeInWords(KAPOORS, doorOf({ inside: all }))).toBe("All 3 in");
+  });
+
+  it("has one press for whoever of it is left, by name when that is one", () => {
+    const { guests } = KAPOORS;
+    expect(homePressWords(guests, false)).toBe("Check in all 3");
+    expect(homePressWords(guests.slice(1, 2), false)).toBe("Check in Meera");
+    expect(homePressWords(RAOS.guests, true)).toBe("Check in");
+  });
+
+  it("counts who is still to come, and has who came last first", () => {
+    const later = { ...ROHAN_IN, guestId: LATA, at: "2027-02-13T13:50:00.000Z" };
+    const door = doorOf({ inside: [ROHAN_IN, later] });
+    expect(toComeCount(door)).toBe(1);
+    const came = justCame([KAPOORS, RAOS], door, 3);
+    expect(came.map(({ guest }) => guest.firstName)).toEqual(["Látá", "Rohan"]);
+    expect(justCame([KAPOORS, RAOS], door, 1)).toHaveLength(1);
   });
 });

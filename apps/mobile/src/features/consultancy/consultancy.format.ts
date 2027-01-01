@@ -16,7 +16,7 @@ import {
 } from "@ampm/core";
 import type { IconName, StatusTone, StepState } from "@ampm/ui";
 
-/** A status rendered as a labelled, toned StatusChip (docs/design/festival-night.md §5). */
+/** A status rendered as a labelled, toned StatusChip (docs/design/dusk.md §4). */
 export interface Badge {
   readonly label: string;
   readonly tone: StatusTone;
@@ -178,7 +178,7 @@ function budgetLabel(min: Money | null | undefined, max: Money | null | undefine
   return only ? show(only) : null;
 }
 
-/** An enquiry's stay as one data line: "12–14 Feb 2027, 300 guests, 80 rooms, flexible dates". */
+/** An enquiry's stay as one data line: "12 to 14 Feb 2027, 300 guests, 80 rooms, flexible dates". */
 export function enquiryFacts(enquiry: EnquiryFacts): string {
   const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
   const parts = [stay, guestsLabel(enquiry.guestEstimate)];

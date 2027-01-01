@@ -51,9 +51,9 @@ describe("TransitionRow", () => {
       />
     );
     const { rerender } = await renderWithProviders(row(true));
-    expect(className("Cancelled")).toContain("bg-highlight");
+    expect(className("Cancelled")).toContain("border-strong");
     await rerender(row(false));
-    expect(className("Cancelled")).not.toContain("bg-highlight");
+    expect(className("Cancelled")).not.toContain("border-strong");
   });
 
   it("keeps every button busy while a move is on its way", async () => {

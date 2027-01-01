@@ -31,20 +31,16 @@ export function visibilityLabel(visibility: DocumentVisibility): string {
   return VISIBILITY_LABEL[visibility];
 }
 
-/** Only the team is the quiet default; anyone beyond it stands out, in deep peacock. */
-export function visibilityTone(visibility: DocumentVisibility): StatusTone {
-  return visibility === "internal" ? "info" : "success";
-}
-
-const LINK_CHIP: Record<DocumentLinkStatus, { label: string; tone: StatusTone }> = {
+const LINK_STATE: Record<DocumentLinkStatus, { label: string; tone: StatusTone }> = {
   active: { label: "Open", tone: "success" },
   expired: { label: "Ran out", tone: "neutral" },
   used: { label: "Used up", tone: "neutral" },
-  revoked: { label: "Closed", tone: "danger" },
+  revoked: { label: "Closed", tone: "neutral" },
 };
 
-export function linkChip(status: DocumentLinkStatus): { label: string; tone: StatusTone } {
-  return LINK_CHIP[status];
+/** Where a link stands: one that still works is marked, the rest are quiet. */
+export function linkState(status: DocumentLinkStatus): { label: string; tone: StatusTone } {
+  return LINK_STATE[status];
 }
 
 /** "Opened 1 of 3 times". */

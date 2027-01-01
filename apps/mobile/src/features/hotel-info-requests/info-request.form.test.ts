@@ -177,7 +177,7 @@ describe("extendPreview", () => {
     expect(extendPreview(request, "60", now).expiresAt).toBe("2027-02-22T10:00:00.000Z");
     const capped = { ...request, extendableUntil: "2027-01-31T10:00:00.000Z" };
     expect(extendPreview(capped, "40", now).error).toBe(
-      "This link can run to 31 Jan 2027 at the latest",
+      "This link can run to 31 January 2027 at the latest",
     );
     expect(extendPreview({ ...request, extendableUntil: null }, "1", now).error).toBe(
       "This form can’t have more time",

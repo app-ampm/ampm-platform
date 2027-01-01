@@ -215,9 +215,10 @@ describe("the form's frame", () => {
     </HotelFormFrame>,
   );
 
-  it("draws the wordmark as plain text, the step in main, and no navigation or chat pill", () => {
+  it("draws the name as plain text, who it is for, the step in main, and no navigation or chat pill", () => {
     expect(html).toMatch(/^<a href="#main"/);
-    expect(html).toMatch(/<p class="[^"]*font-quote[^"]*">AMPM<\/p>/);
+    expect(tagsWith(html, "span", 'aria-label="AMPMverse"')).toHaveLength(1);
+    expect(html).toContain(">For hotels</p>");
     expect(html).toMatch(/<main id="main"[^>]*><div[^>]*><p>Step<\/p><\/div><\/main>/);
     expect(html).not.toContain("<nav");
     expect(html).not.toContain('href="/contact#chat"');

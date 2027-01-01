@@ -12,7 +12,7 @@ import { useLayoutAt } from "../layout/use-layout-at";
 import { keyboardAvoidance } from "../screen/screen";
 import { ToastLayer } from "../toast";
 import { dialogName } from "./dialog-name";
-import { SheetPanel, sheetMargin, sheetPlace } from "./sheet-panel";
+import { SheetPanel, sheetMargin, sheetPlace, type SheetTone } from "./sheet-panel";
 import { SheetScrim } from "./sheet-scrim";
 
 export interface SheetFrameProps {
@@ -24,6 +24,10 @@ export interface SheetFrameProps {
   readonly footer?: ReactNode | undefined;
   /** `auto` grows with the content, `half` and `full` are fixed heights. Ignored by the dialog. */
   readonly size?: "auto" | "half" | "full" | undefined;
+  /** `panel` (default) for a form, `ivory` where the sheet asks for a yes. */
+  readonly tone?: SheetTone | undefined;
+  /** A dialog wide enough for pictures; a phone's sheet is as wide as its window either way. */
+  readonly isWide?: boolean | undefined;
   readonly closeLabel?: string | undefined;
   readonly testID?: string | undefined;
 }
@@ -117,7 +121,7 @@ function SheetWindow({ open, question, children, onClose, closeLabel, ...room }:
 }
 
 /**
- * What a `Sheet` looks like: the window over the page, the scrim and the paper panel. Every way to
+ * What a `Sheet` looks like: the window over the page, the scrim and the panel. Every way to
  * dismiss it (the scrim, the cross, Escape, a phone's Back) is one `onClose`; `Sheet` decides whether
  * that closes it or asks first. A screen reader calls it by its title, and on a computer it opens with
  * the focus in its first field. Toasts are drawn in it while it is the topmost: it covers the page's.
@@ -126,6 +130,8 @@ export function SheetFrame({
   open,
   onClose,
   size = "auto",
+  tone = "panel",
+  isWide = false,
   closeLabel = uiCopy.close,
   testID,
   question,
@@ -137,7 +143,7 @@ export function SheetFrame({
   const isDialog = useLayoutAt("md");
   const dialog = useRef(null);
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
-  const panel = { isDialog, size, closeLabel, onClose, testID, isCovered: isAsking };
+  const panel = { isDialog, size, tone, isWide, closeLabel, onClose, testID, isCovered: isAsking };
   return (
     <Modal
       ref={dialog}

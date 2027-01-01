@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import type { ProviderKeySetView } from "@ampm/core";
-import { Button, Row, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
@@ -33,7 +34,6 @@ function KeyActions({
     <Row gap={3} wrap>
       <Button
         variant="secondary"
-        icon="key"
         onPress={() => open("change")}
         accessibilityLabel={`${isSet ? "Change" : "Paste"} keys for ${name}`}
         testID={`developer-keys-${set}-change`}
@@ -42,8 +42,7 @@ function KeyActions({
       </Button>
       {source === "portal" ? (
         <Button
-          variant="ghost"
-          icon="trash"
+          variant="link"
           onPress={() => open("remove")}
           accessibilityLabel={`Remove keys for ${name}`}
           testID={`developer-keys-${set}-remove`}
@@ -73,10 +72,10 @@ export function KeySetCard({ view, asksForCode }: KeySetCardProps) {
   return (
     <Panel
       title={`${name}: ${provider}`}
-      trailing={<StatusChip {...keySetStatus(view)} />}
+      trailing={<StatusMark {...keySetStatus(view)} />}
       testID={`developer-keys-${set}`}
     >
-      <Text tone="muted">{use}</Text>
+      <Text className="text-md">{use}</Text>
       {source === "none" ? null : <FactRows items={keyRows(view)} />}
       {set === "whatsapp" && source !== "none" ? <ReportAddress view={view} /> : null}
       {saved ? (

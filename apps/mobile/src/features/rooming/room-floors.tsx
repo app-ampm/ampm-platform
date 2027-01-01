@@ -1,8 +1,16 @@
 import type { RoomOnBoard, WeddingRooming } from "@ampm/core";
-import { Button, FilterChip, Grid, Row, ScrollRow, Stack, Text } from "@ampm/ui";
+import { Button, FilterChip, Grid, Row, ScrollRow, Section, Stack, Text } from "@ampm/ui";
 
 import { RoomCard } from "./room-card";
-import { floorsOf, fullWords, wingsOf, type RoomWing } from "./room-groups";
+import {
+  floorsOf,
+  fullWords,
+  kindsOf,
+  kindWords,
+  wingsOf,
+  type RoomKindGroup,
+  type RoomWing,
+} from "./room-groups";
 import { isGivenOut, roomFault } from "./rooming.format";
 
 export interface RoomFloorsProps {
@@ -28,7 +36,12 @@ interface WingsProps {
 function Wings({ wings, chosen, onChoose }: WingsProps) {
   if (wings.length < 2) return null;
   return (
-    <ScrollRow contentClassName="gap-2" accessibilityLabel="Which wing" testID="rooming-wings">
+    <ScrollRow
+      bleeds
+      contentClassName="gap-2"
+      accessibilityLabel="Which wing"
+      testID="rooming-wings"
+    >
       {wings.map(({ key, label }) => (
         <FilterChip
           key={key}
@@ -56,15 +69,14 @@ function WingStanding({
 }: { readonly wing: RoomWing } & Pick<RoomFloorsProps, "onConfirm" | "isConfirming">) {
   const waiting = toConfirm(wing.rooms);
   return (
-    <Row gap={3} align="center" wrap>
-      <Text tone="muted" weight="semibold">
+    <Row gap={3} align="center" justify="between" wrap className="min-h-touch">
+      <Text weight="semibold" tone="primary" className="text-md">
         {fullWords(wing.rooms)}
       </Text>
       {onConfirm && waiting.length > 0 ? (
         <Button
           variant="secondary"
           size="sm"
-          icon="check"
           loading={isConfirming}
           onPress={() => onConfirm(waiting)}
           testID="rooming-confirm-all"
@@ -76,8 +88,49 @@ function WingStanding({
   );
 }
 
+interface KindProps extends Pick<RoomFloorsProps, "onOpen" | "onDropHome"> {
+  readonly kind: RoomKindGroup;
+}
+
+/** The rooms of one kind, floor by floor. */
+function KindOfRoom({ kind, onOpen, onDropHome }: KindProps) {
+  return (
+    <Section
+      title={kind.label}
+      titleClassName="text-2xl lg:text-3xl"
+      trailing={
+        <Text tone="muted" className="text-sm">
+          {kindWords(kind)}
+        </Text>
+      }
+    >
+      <Stack gap={4.5}>
+        {floorsOf(kind.rooms).map(({ key: floor, label, rooms }) => (
+          <Stack key={floor} gap={2}>
+            {label ? (
+              <Text accessibilityRole="header" aria-level={3} tone="muted" className="text-sm">
+                {label}
+              </Text>
+            ) : null}
+            <Grid columns={{ base: 2, md: 4, lg: 4, xl: 5 }} gap={2} narrowest={104}>
+              {rooms.map((room) => (
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  onPress={() => onOpen(room)}
+                  onDropHome={onDropHome && (() => onDropHome(room))}
+                />
+              ))}
+            </Grid>
+          </Stack>
+        ))}
+      </Stack>
+    </Section>
+  );
+}
+
 /**
- * The rooms of a wedding by wing and floor (Admin-Rooms, D-383), each opening on a press.
+ * The rooms of a wing by their kind (ARooming), and inside it by floor, each opening on a press.
  *
  *   <RoomFloors board={board} wingKey={wing} onWing={setWing} onOpen={open} onConfirm={confirm} isConfirming={false} />
  */
@@ -87,28 +140,14 @@ export function RoomFloors(props: RoomFloorsProps) {
   const wing = wings.find(({ key }) => key === wingKey) ?? wings[0];
   if (!wing) return null;
   return (
-    <Stack gap={4}>
-      <Wings wings={wings} chosen={wing} onChoose={onWing} />
-      <WingStanding wing={wing} onConfirm={onConfirm} isConfirming={isConfirming} />
-      {floorsOf(wing.rooms).map(({ key: floor, label, rooms }) => (
-        <Stack key={floor} gap={2.5}>
-          {label ? (
-            <Text accessibilityRole="header" tone="muted" weight="semibold">
-              {label}
-            </Text>
-          ) : null}
-          <Grid columns={{ base: 2, md: 3, lg: 3, xl: 4 }} gap={2.5}>
-            {rooms.map((room) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                onPress={() => onOpen(room)}
-                onDropHome={onDropHome && (() => onDropHome(room))}
-              />
-            ))}
-          </Grid>
-        </Stack>
+    <>
+      <Stack gap={2.5}>
+        <Wings wings={wings} chosen={wing} onChoose={onWing} />
+        <WingStanding wing={wing} onConfirm={onConfirm} isConfirming={isConfirming} />
+      </Stack>
+      {kindsOf(wing.rooms).map((kind) => (
+        <KindOfRoom key={kind.key} {...{ kind, onOpen, onDropHome }} />
       ))}
-    </Stack>
+    </>
   );
 }

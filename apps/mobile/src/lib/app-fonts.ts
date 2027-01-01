@@ -1,4 +1,7 @@
-import { GildaDisplay_400Regular } from "@expo-google-fonts/gilda-display";
+import {
+  CormorantGaramond_500Medium,
+  CormorantGaramond_600SemiBold,
+} from "@expo-google-fonts/cormorant-garamond";
 import {
   Manrope_400Regular,
   Manrope_500Medium,
@@ -6,20 +9,23 @@ import {
   Manrope_700Bold,
   Manrope_800ExtraBold,
 } from "@expo-google-fonts/manrope";
-import { RozhaOne_400Regular } from "@expo-google-fonts/rozha-one";
+import { TiroDevanagariHindi_400Regular } from "@expo-google-fonts/tiro-devanagari-hindi";
 import { useFonts } from "expo-font";
 
 import { fontFaces } from "@ampm/tokens";
 
-/** Festival Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
+/** Dusk's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
 const FONTS = {
-  [fontFaces.display]: RozhaOne_400Regular,
-  [fontFaces.quote]: GildaDisplay_400Regular,
+  [fontFaces.display]: CormorantGaramond_500Medium,
+  [fontFaces.displaySemibold]: CormorantGaramond_600SemiBold,
+  // The letters of "AMPMverse" and no others: 3 KB in place of the whole face's 400.
+  [fontFaces.displayItalic]: require("../../public/fonts/cormorant-garamond-italic-ampmverse.ttf"),
   [fontFaces.sans]: Manrope_400Regular,
   [fontFaces.sansMedium]: Manrope_500Medium,
   [fontFaces.sansSemibold]: Manrope_600SemiBold,
   [fontFaces.sansBold]: Manrope_700Bold,
   [fontFaces.sansExtrabold]: Manrope_800ExtraBold,
+  [fontFaces.devanagari]: TiroDevanagariHindi_400Regular,
 };
 
 /**

@@ -121,7 +121,7 @@ describe("the row of pages, narrower", () => {
     expect(at(ADMIN, "/weddings", WINDOWS.laptop).shape).toBe("none");
     expect(labels(at(ADMIN, "/weddings", WINDOWS.desktop).pages)).toEqual([
       "All weddings",
-      "New wedding",
+      "Start a wedding",
     ]);
   });
 

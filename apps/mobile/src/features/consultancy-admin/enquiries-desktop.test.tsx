@@ -1,15 +1,17 @@
 import type * as ReactModule from "react";
 
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { uiCopy } from "@ampm/ui";
+
+import { fireEvent, screen, within } from "../../test/render";
 import {
   CLIENT_NAME,
   ENQUIRY_ID,
-  HOTEL_ID,
   HOTEL_NAME,
   SECOND_ENQUIRY_ID,
   detailFixture,
   eventFixture,
   failure,
+  ok,
   page,
   renderWithApi,
   routedFetch,
@@ -18,6 +20,7 @@ import {
 } from "./consultancy-admin.test-utils";
 import { StaffEnquiriesListScreen } from "./enquiries-list-screen";
 import { StaffEnquiryDetailScreen } from "./enquiry-detail-screen";
+import type { QueueFilter } from "./queue-filter";
 
 const mockRouter = {
   back: jest.fn(),
@@ -26,20 +29,11 @@ const mockRouter = {
   setParams: jest.fn(),
   dismissTo: jest.fn(),
 };
-jest.mock("expo-router", () => {
-  const react = jest.requireActual<typeof ReactModule>("react");
-  return {
-    useRouter: () => mockRouter,
-    // The screen under test is the focused one: its focus effect runs as an effect does.
-    useFocusEffect: function useMockFocusEffect(effect: () => void) {
-      react.useEffect(effect, [effect]);
-    },
-  };
-});
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 /**
  * The window, as a store its readers subscribe to (as React Native's own hook is): its width picks
- * the composition, the queue beside the enquiry from 1024, one at a time below.
+ * the composition, the stages side by side from 1024, one under another below.
  */
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
@@ -62,16 +56,16 @@ const EVENTS = [
 ];
 const LIST = "GET /consultancy-admin/enquiries";
 
-/** Waits until the enquiry, its client account and the stage counts have arrived, so nothing lands later. */
-async function settled(): Promise<void> {
-  await screen.findAllByText(HOTEL_NAME);
-  await screen.findByText("Open client account");
-  // The queue and its counts are beside the enquiry at a desk only.
-  if (screen.queryByTestId("enquiry-queue-panel")) await screen.findByText("Proposal 2, sent");
+interface Listed extends Partial<QueueFilter> {
+  readonly routes?: ReturnType<typeof workspaceRoutes>;
+  readonly sent?: SentRequest[];
 }
 
-async function renderList(routes = workspaceRoutes(), sent: SentRequest[] = []): Promise<void> {
-  await renderWithApi(<StaffEnquiriesListScreen />, routedFetch(routes, sent));
+async function renderList({ routes, sent, ...filter }: Listed = {}): Promise<void> {
+  await renderWithApi(
+    <StaffEnquiriesListScreen {...filter} />,
+    routedFetch(routes ?? workspaceRoutes(), sent ?? []),
+  );
 }
 
 async function renderDetail(sent: SentRequest[] = []): Promise<void> {
@@ -80,7 +74,7 @@ async function renderDetail(sent: SentRequest[] = []): Promise<void> {
     <StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} />,
     routedFetch(routes, sent),
   );
-  await settled();
+  await screen.findByText("Open client account");
 }
 
 const isText = (child: unknown): child is string => typeof child === "string";
@@ -97,152 +91,124 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("The queue's page from 1024 (Admin-Enquiries)", () => {
-  it("is replaced by the first enquiry's page once the queue has loaded", async () => {
+const stage = (name: string) => within(screen.getByTestId(`enquiry-queue-${name}`));
+
+describe("The queue from 1024 (ARequestQueue)", () => {
+  it("has a column for each open stage, its requests under it, and opens none by itself", async () => {
     await renderList();
-    const queue = await screen.findByTestId("enquiry-queue-panel");
-    expect(await within(queue).findByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(await screen.findByText("Two open, one with nobody on it yet")).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`),
-    );
+    expect(await screen.findByTestId("enquiry-queue-board")).toBeOnTheScreen();
+    expect(stage("new").getByTestId(`enquiry-card-${ENQUIRY_ID}`)).toBeOnTheScreen();
+    expect(stage("with_hotel").getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`)).toBeOnTheScreen();
+    // A stage with nothing in it keeps its place, and says so.
+    expect(stage("proposal").getByText("Nothing here")).toBeOnTheScreen();
+    expect(stage("client_decision").getByText("Nothing here")).toBeOnTheScreen();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
     expect(mockRouter.push).not.toHaveBeenCalled();
-    // Until that page arrives, the pane holds the enquiry's shapes; nothing is selected yet.
-    expect(screen.getByTestId("staff-enquiry-loading")).toBeOnTheScreen();
-    expect(screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`)).not.toBeSelected();
-    expect(screen.queryByLabelText("Back to enquiries")).toBeNull();
   });
 
-  it("says nothing is open beside an empty queue, and opens nothing", async () => {
-    await renderList({ [LIST]: () => page([]) });
-    expect(await screen.findByText("No hotel enquiries yet")).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("enquiry-none-open")).getByText("No enquiry open"),
-    ).toBeOnTheScreen();
-    expect(screen.queryByTestId("staff-enquiry-loading")).toBeNull();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-  });
-
-  it("says nothing can open beside a queue that failed to load", async () => {
-    await renderList({ [LIST]: () => failure("internal", 500) });
-    expect(
-      await screen.findByText("Nothing can open here until the list loads."),
-    ).toBeOnTheScreen();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-  });
-
-  it("loads the queue and the enquiry in their own panels", async () => {
-    await renderWithApi(<StaffEnquiriesListScreen />, () => new Promise<Response>(() => {}));
-    const queue = screen.getByTestId("enquiry-queue-panel");
-    expect(within(queue).getByTestId("staff-enquiries-loading")).toBeOnTheScreen();
-    expect(screen.getByTestId("staff-enquiry-loading")).toBeOnTheScreen();
-  });
-
-  it("shows the queue alone on a phone's page, opening nothing and pushing a tapped row", async () => {
-    mockWindow.width = 390;
-    const sent: SentRequest[] = [];
-    await renderList(workspaceRoutes(), sent);
-    expect(await screen.findByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(screen.queryByTestId("enquiry-queue-panel")).toBeNull();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-    expect(sent.map((request) => request.path)).not.toContain(
-      `/consultancy-admin/enquiries/${ENQUIRY_ID}`,
+  it("opens a request on a page of its own, which knows the way back to the same queue", async () => {
+    await renderList({ stage: "waiting", assignee: "unassigned" });
+    await fireEvent.press(await screen.findByTestId(`enquiry-card-${ENQUIRY_ID}`));
+    expect(mockRouter.push).toHaveBeenCalledWith(
+      `/enquiries/${ENQUIRY_ID}?stage=waiting&assignee=unassigned`,
     );
+  });
+
+  it("fills each card from the queue's own page, asking for no names per card", async () => {
+    const sent: SentRequest[] = [];
+    await renderList({ sent });
+    const card = within(await screen.findByTestId(`enquiry-card-${ENQUIRY_ID}`));
+    expect(card.getByText(HOTEL_NAME)).toBeOnTheScreen();
+    expect(card.getByText(CLIENT_NAME)).toBeOnTheScreen();
+    expect(card.getByText("12 to 14 February 2027, 300 guests")).toBeOnTheScreen();
+    expect(card.getByText("Unassigned")).toBeOnTheScreen();
+    const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
+    expect(within(other).getByText("Proposal 2, sent")).toBeOnTheScreen();
+    expect(other).toHaveAccessibleName(
+      /^Rose Fort Palace, Kapoor family, 12 to 14 February 2027, 80 guests, Awaiting hotel/,
+    );
+    const reads = sent.filter(({ path }) =>
+      /^\/(hotels-admin\/hotels|crm\/accounts)\/[^/]+$/.test(path),
+    );
+    expect(reads).toEqual([]);
+  });
+
+  it("reaches the confirmed and the closed ones, which have no column, by their chips", async () => {
+    await renderList();
+    const filters = within(await screen.findByTestId("enquiry-stage-filter"));
+    await fireEvent.press(filters.getByRole("button", { name: /^Confirmed/ }));
+    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ stage: "confirmed" });
+    await fireEvent.press(filters.getByRole("button", { name: /^Closed/ }));
+    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ stage: "closed" });
+  });
+
+  it("shows a chosen stage by itself, its chip selected to leave it again", async () => {
+    await renderList({ stage: "with_hotel" });
+    const filters = within(await screen.findByTestId("enquiry-stage-filter"));
+    expect(filters.getByRole("button", { name: /^With the hotel/ })).toBeSelected();
+    expect(await screen.findByTestId("enquiry-queue-with_hotel")).toBeOnTheScreen();
+    expect(screen.queryByTestId("enquiry-queue-board")).toBeNull();
+    expect(screen.queryByTestId("enquiry-queue-new")).toBeNull();
+    await fireEvent.press(filters.getByRole("button", { name: /^All/ }));
+    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ stage: undefined });
+  });
+
+  it("says how many more a stage holds than are shown, and opens them", async () => {
+    const stages = {
+      new: 7,
+      with_hotel: 1,
+      proposal: 0,
+      client_decision: 0,
+      confirmed: 0,
+      closed: 0,
+    };
+    await renderList({
+      routes: {
+        ...workspaceRoutes(),
+        "GET /consultancy-admin/enquiries/pipeline": () =>
+          ok({ stages, unassignedOpen: 7, mineOpen: 0 }),
+      },
+    });
+    await fireEvent.press(await screen.findByTestId("enquiry-queue-more-new"));
+    expect(mockRouter.setParams).toHaveBeenCalledWith({ stage: "new" });
+    expect(screen.queryByTestId("enquiry-queue-more-with_hotel")).toBeNull();
+  });
+
+  it("says when there is nothing, and when it could not load", async () => {
+    await renderList({ routes: { ...workspaceRoutes(), [LIST]: () => page([]) } });
+    expect(await screen.findByText("No hotel enquiries yet")).toBeOnTheScreen();
+    await screen.unmount();
+    await renderList({ routes: { ...workspaceRoutes(), [LIST]: () => failure("internal", 500) } });
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
+  });
+
+  it("has one stage under another on a phone, only those that hold something", async () => {
+    mockWindow.width = 390;
+    await renderList();
+    expect(await screen.findByTestId("enquiry-queue-new")).toBeOnTheScreen();
+    expect(screen.queryByTestId("enquiry-queue-board")).toBeNull();
+    expect(screen.queryByTestId("enquiry-queue-proposal")).toBeNull();
     await fireEvent.press(screen.getByText(CLIENT_NAME));
     expect(mockRouter.push).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`);
   });
 });
 
-describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
-  it("changes the selection in place: setParams, never a new screen", async () => {
+describe("A request's page (ARequestTeam)", () => {
+  it("is a full page at a desk: no queue beside it, its two parts each with their own sections", async () => {
     await renderDetail();
-    const own = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
-    expect(own).toBeSelected();
-    await fireEvent.press(own);
-    expect(mockRouter.setParams).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`));
-    expect(mockRouter.setParams).toHaveBeenCalledWith({ id: SECOND_ENQUIRY_ID });
-    expect(mockRouter.push).not.toHaveBeenCalled();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-  });
-
-  it("marks the open card as the current one, not by its paper alone", async () => {
-    await renderDetail();
-    const own = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
-    expect(own).toHaveProp("aria-current", "true");
-    expect(own.props.className).toContain("on-paper");
-    const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
-    expect(other).not.toHaveProp("aria-current", "true");
-    expect(other).not.toBeSelected();
-    expect(other.props.className).not.toContain("on-paper");
-  });
-
-  it("fills each card from the queue's own page, asking for no names per card", async () => {
-    const sent: SentRequest[] = [];
-    await renderDetail(sent);
-    const card = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
-    expect(within(card).getByText(HOTEL_NAME)).toBeOnTheScreen();
-    expect(within(card).getByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(within(card).getByText("12–14 Feb 2027, 300 guests")).toBeOnTheScreen();
-    expect(within(card).getByText("Unassigned")).toBeOnTheScreen();
-    const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
-    expect(within(other).getByText("Proposal 2, sent")).toBeOnTheScreen();
-    expect(other).toHaveAccessibleName(
-      /^Rose Fort Palace, Kapoor family, 12–14 Feb 2027, 80 guests, Awaiting hotel/,
-    );
-    // The names come with the queue: one account read and one hotel's, both for the open enquiry (its
-    // contacts, its place and number); none for the other card.
-    const reads = sent
-      .map(({ path }) => path)
-      .filter((path) => /^\/(hotels-admin\/hotels|crm\/accounts)\/[^/]+$/.test(path));
-    expect(reads).toContain(`/hotels-admin/hotels/${HOTEL_ID}`);
-    expect(reads).toHaveLength(2);
-  });
-
-  it("puts a chosen stage in the address beside the open enquiry, which stays open", async () => {
-    await renderDetail();
-    const filters = screen.getByTestId("enquiry-stage-filter");
-    await fireEvent.press(within(filters).getByRole("button", { name: /^With hotel/ }));
-    expect(mockRouter.setParams).toHaveBeenCalledWith({ stage: "with_hotel" });
-    expect(mockRouter.setParams).not.toHaveBeenCalledWith(
-      expect.objectContaining({ id: expect.anything() }),
-    );
-    expect(screen.getByTestId("enquiry-pane")).toBeOnTheScreen();
-  });
-
-  it("opens the first enquiry of the stage in the address, carrying the stage along", async () => {
-    await renderWithApi(<StaffEnquiriesListScreen stage="new" />, routedFetch(workspaceRoutes()));
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}?stage=new`),
-    );
-  });
-
-  it("carries the owner filter onto the first enquiry it opens", async () => {
-    await renderWithApi(
-      <StaffEnquiriesListScreen stage="new" assignee="unassigned" />,
-      routedFetch(workspaceRoutes()),
-    );
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(
-        `/enquiries/${ENQUIRY_ID}?stage=new&assignee=unassigned`,
-      ),
-    );
-  });
-
-  it("frames the enquiry as its heading and tabs, each tab holding its own sections", async () => {
-    await renderDetail();
+    expect(screen.queryByTestId("enquiry-queue")).toBeNull();
     const pane = screen.getByTestId("enquiry-pane");
     const heading = within(pane).getByTestId("enquiry-heading");
-    expect(
-      within(heading).getByText(`For ${CLIENT_NAME}, 12–14 Feb 2027, 300 guests`),
-    ).toBeOnTheScreen();
+    expect(within(heading).getByText(`${HOTEL_NAME}, 12 to 14 February 2027`)).toBeOnTheScreen();
     expect(within(heading).getByTestId("enquiry-chip")).toBeOnTheScreen();
     expect(within(pane).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
     expect(headings(pane)).toEqual([
-      HOTEL_NAME,
+      CLIENT_NAME,
+      "What’s been said",
+      "Write something",
       "Proposal",
-      "Where it stands",
       "What they asked for",
+      "A new enquiry",
       "Who holds it",
       "The client",
     ]);
@@ -252,30 +218,22 @@ describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
       await within(pane).findByText("No milestone yet. Add them once the hotel holds the dates."),
     ).toBeOnTheScreen();
     expect(headings(pane)).toEqual([
-      HOTEL_NAME,
-      "Service agreements",
+      CLIENT_NAME,
       "Site visits",
       "Booking milestones",
+      "Service agreements",
     ]);
-    await fireEvent.press(within(pane).getByRole("tab", { name: "Activity" }));
-    expect(headings(pane)).toEqual([HOTEL_NAME, "Activity"]);
   });
 
-  it("keeps the same parts on a phone, its round back button going to the queue", async () => {
+  it("keeps the same parts on a phone, its way back going to the queue", async () => {
     mockWindow.width = 390;
     await renderDetail();
-    expect(screen.queryByTestId("enquiry-queue-panel")).toBeNull();
-    expect(screen.queryByTestId("enquiries-header")).toBeNull();
     const pane = screen.getByTestId("enquiry-pane");
     expect(within(pane).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
-    // The chip is over the picture here, not in the heading.
     expect(within(pane).getByTestId("enquiry-chip")).toBeOnTheScreen();
-    expect(
-      within(within(pane).getByTestId("enquiry-heading")).queryByTestId("enquiry-chip"),
-    ).toBeNull();
-    await fireEvent.press(within(pane).getByRole("tab", { name: "Activity" }));
-    expect(headings(pane)).toEqual([HOTEL_NAME, "Activity"]);
-    await fireEvent.press(screen.getByLabelText("Back to enquiries"));
+    expect(within(pane).getByTestId("enquiry-next-step")).toBeOnTheScreen();
+    expect(within(pane).getByRole("tab", { name: "Booking" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("Hotel requests"));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/enquiries");
   });
 });

@@ -57,14 +57,21 @@ function FinishSheet({
 export function FinishVendor({ projectId, option, delivery, canFinish }: FinishVendorProps) {
   const [isAsking, setAsking] = useState(false);
   const { items, finished } = delivery;
-  if (finished) return <Text tone="muted">{finishedLine(finished, new Date())}</Text>;
+  if (finished)
+    return (
+      <Text tone="muted" className="text-md">
+        {finishedLine(finished, new Date())}
+      </Text>
+    );
   if (!canFinish || items.length === 0) return null;
   const fault = vendorFinishFault(
     option.status,
     items.map(({ status }) => status),
   );
   if (fault) {
-    return <Text tone="muted">{`You can say they’re done later. ${fault}.`}</Text>;
+    return (
+      <Text tone="muted" className="text-md">{`You can say they’re done later. ${fault}.`}</Text>
+    );
   }
   return (
     <>

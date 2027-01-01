@@ -27,7 +27,7 @@ export interface VendorFrameProps {
  * A page about one vendor until it can be drawn: loading, a failure, a vendor that is not there, or vendors that are
  * switched off. All read under the page's own title, with the way back.
  *
- *   <VendorFrame vendorId={id} title="Vendor" home="/vendors" backLabel="Back to the vendors">
+ *   <VendorFrame vendorId={id} title="Vendor" home="/vendors" backLabel="All vendors">
  *     {(vendor) => <VendorPage vendor={vendor} />}
  *   </VendorFrame>
  */
@@ -56,9 +56,9 @@ export function VendorFrame(props: VendorFrameProps) {
           notFound={VENDOR_NOT_FOUND}
         />
       ) : (
-        <Stack gap={4.5} testID="vendor-loading">
-          <Skeleton className="h-36 w-full rounded-2xl" />
-          <Skeleton className="h-64 w-full rounded-3xl" />
+        <Stack gap={6} testID="vendor-loading">
+          <Skeleton className="h-36 w-full rounded-md" />
+          <Skeleton className="h-64 w-full rounded-md" />
         </Stack>
       )}
     </Screen>

@@ -2,7 +2,11 @@ import { useState } from "react";
 
 import { useGivenNumbers } from "@ampm/api-client";
 import type { FunctionGivenNumbers } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
+
+import { guestsWords } from "@/features/guests/guests.format";
 
 import { GiveButton } from "./give-button";
 import { GiveNumbersSheet } from "./give-numbers-sheet";
@@ -32,13 +36,15 @@ export function FunctionGiven({ projectId, functionId, isOpen = true }: Function
   const { tone, label, detail } = numbersStanding(fn);
   return (
     <Stack gap={2} className="border-t border-subtle pt-3" testID="function-given">
-      <Row gap={2.5} wrap>
-        <Text weight="bold">Given to the hotel</Text>
-        <StatusChip {...{ tone, label }} />
+      <Row gap={2.5} wrap justify="between">
+        <Text weight="semibold" tone="primary" className="text-md">
+          Told to the hotel
+        </Text>
+        <StatusMark {...{ tone, label }} />
       </Row>
       {last ? (
         <Text tone="muted" className="text-md">
-          {givenWords(last, new Date())}
+          {`${guestsWords(last.plates.guests)}, ${givenWords(last, new Date())}`}
         </Text>
       ) : null}
       {detail ? <Text className="text-md">{detail}</Text> : null}

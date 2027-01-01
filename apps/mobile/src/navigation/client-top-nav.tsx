@@ -12,9 +12,9 @@ import {
   Text,
   cn,
   focusRingStyles,
-  navRailItemStyles,
   tabBarLockedText,
   uiCopy,
+  Wordmark,
   type PageLink,
 } from "@ampm/ui";
 
@@ -27,11 +27,18 @@ import { useWindowClass } from "./use-window-class";
 
 const current = (active: boolean) => (active ? { "aria-current": "page" as const } : {});
 
-/** What a pill says to a screen reader: its name, a lock, or how many wait, as a tab says it. */
+/** What a word says to a screen reader: its name, a lock, or how many wait, as a tab says it. */
 function spokenName(area: ClientArea, waiting: number): string {
   if (area.locked) return `${area.label}, ${uiCopy.tabBar.locked}`;
   return waiting > 0 ? `${area.label}, ${uiCopy.tabBar.badge(waiting)}` : area.label;
 }
+
+/** Words on the page's own ground, with a gold line under the open one; 34 apart where the window has the room. */
+const ITEM = cn(
+  "min-h-13 flex-row items-center gap-2 border-b-2 border-transparent active:opacity-80",
+  focusRingStyles,
+);
+const OPEN_ITEM = "border-brand";
 
 interface NavItemProps {
   readonly area: ClientArea;
@@ -39,30 +46,36 @@ interface NavItemProps {
   readonly link: PageLink;
   /** What waits for them there: a proposal to answer, notices they have not seen. */
   readonly waiting: number;
-  /** The icon beside the name, where the window has room for it. */
-  readonly hasIcon: boolean;
+  /** An icon in place of the words, where the window has no room for them. */
+  readonly isIcon?: boolean | undefined;
+  readonly testID: string;
 }
 
-/** One area: a pill, peacock while its screen shows; a locked one is muted and opens its page. */
-function NavItem({ area, active, link, waiting, hasIcon }: NavItemProps) {
+/** One area: its name, with a gold line under it while its screen shows; a locked one is muted and opens its page. */
+function NavItem({ area, active, link, waiting, isIcon, testID }: NavItemProps) {
   const isMuted = area.locked === true && !active;
-  const tone = active ? "onHighlight" : isMuted ? "inherit" : "primary";
+  const tone = active ? "primary" : isMuted ? "inherit" : "body";
   return (
     <Pressable
       {...pagePress(link)}
       accessibilityLabel={spokenName(area, waiting)}
       accessibilityState={{ selected: active }}
       {...current(active)}
-      className={cn(navRailItemStyles({ active }), "min-h-12 gap-2 px-3 lg:px-5")}
-      testID={`client-top-nav-${area.key}`}
+      className={cn(ITEM, active && OPEN_ITEM, isIcon && "min-w-touch justify-center")}
+      testID={testID}
     >
-      {hasIcon ? (
-        <Icon name={area.icon} size="md" tone={tone} className={cn(isMuted && tabBarLockedText)} />
-      ) : null}
-      <Text weight="bold" tone={tone} className={cn(isMuted && tabBarLockedText)}>
-        {area.label}
-      </Text>
-      <Badge count={waiting} size="md" tone={active ? "active" : "brand"} />
+      {isIcon ? (
+        <Icon name={area.icon} tone={active ? "primary" : "muted"} />
+      ) : (
+        <Text
+          weight={active ? "semibold" : "medium"}
+          tone={tone}
+          className={cn("text-sm web:hover:text-primary", isMuted && tabBarLockedText)}
+        >
+          {area.label}
+        </Text>
+      )}
+      <Badge count={waiting} size="sm" />
     </Pressable>
   );
 }
@@ -70,24 +83,31 @@ function NavItem({ area, active, link, waiting, hasIcon }: NavItemProps) {
 interface AccountLinkProps {
   readonly name: string;
   readonly link: PageLink;
-  /** The notices they have not seen, where no More pill counts them. */
+  /** The notices they have not seen, where no More counts them. */
   readonly unread: number;
 }
 
-/** The person's avatar, opening their account; the More pill, where there is one, is marked current there. */
+/** The person's name and avatar, opening their account; More, where there is one, is marked current there. */
 function AccountLink({ name, link, unread }: AccountLinkProps) {
+  const { isRailExpanded } = useWindowClass();
   const waiting = unread > 0 ? `, ${uiCopy.tabBar.badge(unread)}` : "";
   return (
     <Pressable
       {...pagePress(link)}
       accessibilityLabel={`Account, ${name}${waiting}`}
-      className={cn("rounded-full border border-transparent", focusRingStyles)}
+      className={cn("min-h-touch flex-row items-center gap-3 rounded", focusRingStyles)}
       testID="client-top-nav-account"
     >
       {/* The link already says whose account it is. */}
+      {isRailExpanded ? (
+        <Text aria-hidden tone="primary" className="text-sm" numberOfLines={1}>
+          {name}
+        </Text>
+      ) : null}
       <Avatar
         name={name}
-        size="lg"
+        size="sm"
+        className="h-9.5 w-9.5"
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -98,63 +118,21 @@ function AccountLink({ name, link, unread }: AccountLinkProps) {
   );
 }
 
-interface ChatLinkProps {
-  readonly active: boolean;
-  /** The conversations holding a reply they have not read. */
-  readonly unread: number;
-  /** "Chat with AMPM" beside the icon, where the window has room for the words. */
-  readonly hasWords: boolean;
-  readonly link: PageLink;
-}
-
-/** Live chat, beside the areas (C8, D-222): its own night pill. */
-function ChatLink({ active, unread, hasWords, link }: ChatLinkProps) {
-  const tone = active ? "onHighlight" : "primary";
-  return (
-    <Pressable
-      {...pagePress(link)}
-      accessibilityLabel={spokenName(CHAT_AREA, unread)}
-      accessibilityState={{ selected: active }}
-      {...current(active)}
-      className={cn(
-        navRailItemStyles({ active }),
-        // The bar is on night already. Named in both states, or NativeWind makes the link again.
-        "on-night min-h-12 min-w-12 justify-center gap-2 px-3 xl:px-5",
-        !active && "bg-surface-elevated",
-      )}
-      testID="client-top-nav-chat"
-    >
-      <Icon name={CHAT_AREA.icon} size="md" tone={tone} />
-      {hasWords ? (
-        <Text weight="bold" tone={tone}>
-          {CHAT_AREA.label}
-        </Text>
-      ) : null}
-      <Badge count={unread} size="md" tone={active ? "active" : "brand"} />
-    </Pressable>
-  );
-}
-
-interface AreaPillsProps extends ClientTopNavProps {
-  readonly isOnChat: boolean;
+interface AreaWordsProps extends ClientTopNavProps {
   readonly waiting: ReturnType<typeof useClientWaiting>;
 }
 
-/** The person's areas on one night pill. */
-function AreaPills({ me, pathname, isOnChat, waiting }: AreaPillsProps) {
+/** The person's areas, then live chat for a client who has it (C8, D-222): an icon where the words would not fit. */
+function AreaWords({ me, pathname, waiting }: AreaWordsProps) {
   const { link } = useAreaNavigation();
-  const { isDesktop, isRailExpanded } = useWindowClass();
+  const { isDesktop } = useWindowClass();
+  const isChatClient = useIsChatClient();
+  const chatUnread = useClientChatUnread();
+  const isOnChat = isOnRoute(pathname, CHAT_AREA.href);
   const place = { hasAvatar: isDesktop };
-  // Three of a family's areas may each have a count, which a tablet on its side has room for without icons.
-  const hasIcon = isDesktop && (isRailExpanded || !hasOwnWedding(me));
   const active = isOnChat ? undefined : activeClientArea(pathname, me, place)?.key;
   return (
-    <Row
-      gap={1}
-      role="navigation"
-      accessibilityLabel="Portal navigation"
-      className="on-night rounded-full bg-surface-elevated p-1.25"
-    >
+    <Row gap={5} role="navigation" accessibilityLabel="Portal navigation" className="xl:gap-8">
       {clientAreasFor(me, place).map((area) => (
         <NavItem
           key={area.key}
@@ -162,9 +140,19 @@ function AreaPills({ me, pathname, isOnChat, waiting }: AreaPillsProps) {
           active={area.key === active}
           link={link(area.href)}
           waiting={waiting[area.key] ?? 0}
-          hasIcon={hasIcon}
+          testID={`client-top-nav-${area.key}`}
         />
       ))}
+      {isChatClient ? (
+        <NavItem
+          area={CHAT_AREA}
+          active={isOnChat}
+          link={link(CHAT_AREA.href)}
+          waiting={chatUnread}
+          isIcon={!isDesktop}
+          testID="client-top-nav-chat"
+        />
+      ) : null}
     </Row>
   );
 }
@@ -176,19 +164,15 @@ export interface ClientTopNavProps {
 }
 
 /**
- * The client portal's navigation on windows 768 and wider: the wordmark, the five areas on a night
- * pill (Wedding muted until AMPM is appointed, opening the page that explains it; Requests in place of More
- * at a desk once the wedding is theirs, D-320), Chat with the conversations AMPM answered, for a client
- * (D-222), and the person's avatar opening their account. It stays above the screens, clear of the status bar
- * and the notch.
+ * The client portal's navigation on windows 768 and wider (AHomeSub, APortal): the wordmark, the five areas as words
+ * (Wedding muted until AMPM is appointed, opening the page that explains it; Requests in place of More at a desk once the
+ * wedding is theirs, D-320), Chat with the conversations AMPM answered, for a client (D-222), and the person's name and
+ * avatar opening their account. It stays above the screens, clear of the status bar and the notch.
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const insets = useSafeAreaInsets();
   const { link } = useAreaNavigation();
-  const { isDesktop, isRailExpanded } = useWindowClass();
-  const isChatClient = useIsChatClient();
-  const chatUnread = useClientChatUnread();
-  const isOnChat = isOnRoute(pathname, CHAT_AREA.href);
+  const { isDesktop } = useWindowClass();
   const waiting = useClientWaiting();
   return (
     <View
@@ -197,19 +181,12 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
       style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}
       testID="client-top-nav"
     >
-      <View className="w-full max-w-frame flex-row items-center gap-3 self-center px-8 py-5 lg:gap-6 lg:px-10">
-        <Text variant="wordmark">AMPM</Text>
-        <View className="flex-1 items-center">
-          <AreaPills {...{ me, pathname, isOnChat, waiting }} />
+      <View className="w-full max-w-frame flex-row items-center gap-3 self-center px-8 py-5 lg:gap-10 lg:px-10">
+        <Wordmark />
+        {/* Against the right edge where nobody's name stands there. */}
+        <View className="flex-1 items-end lg:items-center">
+          <AreaWords {...{ me, pathname, waiting }} />
         </View>
-        {isChatClient ? (
-          <ChatLink
-            active={isOnChat}
-            unread={chatUnread}
-            hasWords={isRailExpanded}
-            link={link(CHAT_AREA.href)}
-          />
-        ) : null}
         {/* Below 1024 the five areas fill the bar, and More already opens the account. */}
         {isDesktop && me ? (
           <AccountLink

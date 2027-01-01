@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 
 import { useClientApprovalCounts, useClientApprovals } from "@ampm/api-client";
 import { decidedCount, type ClientApproval } from "@ampm/core";
 import {
   Button,
-  Garland,
-  Grid,
   LoadMore,
+  ProgressBar,
   QueryErrorState,
   Row,
   Screen,
@@ -14,18 +14,19 @@ import {
   Skeleton,
   Stack,
   Text,
+  useLayoutAt,
 } from "@ampm/ui";
 
+import { RowList } from "@/components/row-list";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { approvalsLine, approvalsTitle, yoursFirst } from "./approvals.format";
 import { DecidedList } from "./decided-list";
 import { useReaderId } from "./use-reader-id";
-import { WaitingCard, WaitingHero, WaitingRow } from "./waiting-approval";
+import { WaitingHero, WaitingRow, WaitingShown, WaitingSideRow } from "./waiting-approval";
 
 type Waiting = ReturnType<typeof useClientApprovals>;
 
@@ -46,17 +47,23 @@ function Header({ waiting }: { readonly waiting: Waiting }) {
   );
 }
 
-/** A phone's flowers, one for each thing asked, with the way to those that are decided. */
+/** How many of all they were asked are decided, on a phone, with the way to those. */
 function Progress() {
   const link = usePageLink();
   const counts = useClientApprovalCounts().data;
   if (!counts) return null;
   const decided = decidedCount(counts);
   if (decided === 0) return null;
+  const total = decided + counts.waiting;
   const toGo = counts.waiting > 0 ? `, ${counts.waiting} to go` : "";
   return (
     <Stack gap={3} testID="approvals-progress">
-      <Garland steps={decided + counts.waiting} done={decided} label="Your approvals" />
+      <ProgressBar
+        value={decided / total}
+        steps={total}
+        label="Your approvals"
+        valueText={`${decided} of ${total} done`}
+      />
       <Row gap={3} justify="between" align="center">
         <Text weight="semibold" tone="muted" className="tabular-nums">
           {`${decided} decided${toGo}`}
@@ -76,40 +83,86 @@ function Progress() {
   );
 }
 
-interface CardsProps {
+interface WaitingListProps {
+  /** The reader's own first, each the soonest first. */
   readonly items: readonly ClientApproval[];
   readonly hasMany: boolean;
 }
 
-/** The soonest first: at a desk side by side, on a phone the first as a card and the rest as rows. */
-function WaitingCards({ items, hasMany }: CardsProps) {
-  const { isWide } = useWindowClass();
+/** On a phone and a tablet the soonest large, and the rest as rows under it. */
+function WaitingStack({ items, hasMany }: WaitingListProps) {
+  const isWide = useLayoutAt("md");
   const stopOf = useWeddingStops();
-  const cards = items.map((approval, index) => {
-    const isFirst = index === 0;
-    const Item = isWide ? WaitingCard : isFirst ? WaitingHero : WaitingRow;
-    const stop = stopOf(approval.wedding.id);
-    return <Item key={approval.id} {...{ approval, isFirst, stop, hasMany }} />;
-  });
-  if (!isWide) return <Stack gap={3.5}>{cards}</Stack>;
+  const [first, ...rest] = items.map((approval) => ({
+    approval,
+    hasMany,
+    stop: stopOf(approval.wedding.id),
+  }));
+  if (!first) return null;
+  const First = isWide ? WaitingShown : WaitingHero;
   return (
-    <Grid columns={{ md: 2, lg: items.length === 4 ? 4 : 3 }} gap={5}>
-      {cards}
-    </Grid>
+    <>
+      <First key={first.approval.id} {...first} />
+      {rest.length > 0 ? (
+        <RowList>
+          {rest.map((each) => (
+            <WaitingRow key={each.approval.id} {...each} />
+          ))}
+        </RowList>
+      ) : null}
+    </>
   );
 }
 
 function ApprovalsLoading() {
   return (
-    <Stack gap={3.5} testID="approvals-loading">
-      <Skeleton className="h-80 w-full rounded-xl md:rounded-3xl" />
-      <Skeleton className="h-24 w-full rounded-xl md:rounded-3xl" />
+    <Stack gap={4} testID="approvals-loading">
+      <Skeleton className="h-80 w-full rounded-md" />
+      <Skeleton className="h-24 w-full rounded-md" />
     </Stack>
   );
 }
 
+const DECIDED = "Already decided";
+
+const ChatNote = () => (
+  <Text tone="muted" className="text-md">
+    A “yes” in chat doesn’t count until you tap it here, so nothing is booked or built by mistake.
+  </Text>
+);
+
+/** At a desk (AApprovals): everything asked and answered at the left, and the soonest of it large at the right. */
+function DeskApprovals({ items, hasMany, more }: WaitingListProps & { readonly more: ReactNode }) {
+  const stopOf = useWeddingStops();
+  const [first] = items;
+  if (!first) return null;
+  return (
+    <View className="flex-row items-start gap-8">
+      <View className="w-96 shrink-0 gap-9">
+        <View className="gap-1.5">
+          {items.map((approval) => (
+            <WaitingSideRow
+              key={approval.id}
+              {...{ approval, hasMany }}
+              stop={stopOf(approval.wedding.id)}
+              isShown={approval.id === first.id}
+            />
+          ))}
+          {more}
+        </View>
+        <DecidedList title={DECIDED} hasMany={hasMany} isBeside />
+        <ChatNote />
+      </View>
+      <View className="min-w-0 flex-1">
+        <WaitingShown approval={first} hasMany={hasMany} stop={stopOf(first.wedding.id)} />
+      </View>
+    </View>
+  );
+}
+
 function ApprovalsBody({ waiting, hasMany }: { waiting: Waiting; hasMany: boolean }) {
-  const { isWide } = useWindowClass();
+  const isWide = useLayoutAt("md");
+  const isDesk = useLayoutAt("lg");
   const goToSignIn = useGoToSignIn();
   if (waiting.isPending) return <ApprovalsLoading />;
   if (waiting.isError) {
@@ -123,29 +176,31 @@ function ApprovalsBody({ waiting, hasMany }: { waiting: Waiting; hasMany: boolea
       />
     );
   }
-  const hasWaiting = waiting.items.length > 0;
+  const items = yoursFirst(waiting.items);
+  const hasWaiting = items.length > 0;
+  const more = (
+    <LoadMore
+      hasMore={waiting.hasMore}
+      loading={waiting.isLoadingMore}
+      failed={waiting.loadMoreError}
+      onLoadMore={waiting.loadMore}
+      testID="approvals-load-more"
+    />
+  );
+  if (isDesk && hasWaiting) return <DeskApprovals {...{ items, hasMany, more }} />;
   return (
-    <Stack gap={isWide ? 5 : 3.5}>
-      {hasWaiting ? <WaitingCards items={yoursFirst(waiting.items)} hasMany={hasMany} /> : null}
-      <LoadMore
-        hasMore={waiting.hasMore}
-        loading={waiting.isLoadingMore}
-        failed={waiting.loadMoreError}
-        onLoadMore={waiting.loadMore}
-        testID="approvals-load-more"
-      />
+    <Stack gap={isWide ? 9 : 6}>
+      <WaitingStack items={items} hasMany={hasMany} />
+      {more}
       {/* On a phone what is decided is a page away while something still waits. */}
-      {isWide || !hasWaiting ? <DecidedList title="Already decided" hasMany={hasMany} /> : null}
-      <Text tone="muted" className="text-md">
-        A “yes” in chat doesn’t count until you tap it here, so nothing is booked or built by
-        mistake.
-      </Text>
+      {isWide || !hasWaiting ? <DecidedList title={DECIDED} hasMany={hasMany} /> : null}
+      <ChatNote />
     </Stack>
   );
 }
 
 /** Over the list, for a family whose one wedding takes no answer just now. */
-function StopNote({ items }: Pick<CardsProps, "items">) {
+function StopNote({ items }: Pick<WaitingListProps, "items">) {
   const stopOf = useWeddingStops();
   const stops = items.map(({ wedding }) => stopOf(wedding.id));
   const [first = null] = stops;
@@ -159,14 +214,14 @@ export interface ApprovalsScreenProps {
 }
 
 /**
- * CP-35 (App-Approvals, Portal-Approvals): what AMPM asked the family to decide, the soonest answer first,
+ * CP-35 (AApprovals): what AMPM asked the family to decide, the soonest answer first,
  * and what they have decided. Everyone on the wedding reads it; those who approve for it are asked for their
  * yes (D-317).
  *
  *   <ApprovalsScreen hasMany={weddings.length > 1} tabBar={<AppTabBar />} />
  */
 export function ApprovalsScreen({ hasMany, tabBar }: ApprovalsScreenProps) {
-  const { isWide } = useWindowClass();
+  const isWide = useLayoutAt("md");
   const waiting = useClientApprovals({ state: "waiting" });
   return (
     <Screen

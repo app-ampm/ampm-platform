@@ -31,13 +31,13 @@ const said = (status: DesignVersion["status"]) => versionFixture(answered(status
 describe("where a version stands", () => {
   it.each([
     [versionFixture(), "Only the team sees it", /^Only the team sees this\./],
-    [said("revision_requested"), "Changes asked", "Rhea Sharma asked for changes on 4 Nov."],
-    [said("approved"), "Approved 4 Nov", "Rhea Sharma said yes on 4 Nov."],
-    [said("rejected"), "Turned down", "Rhea Sharma said no on 4 Nov."],
+    [said("revision_requested"), "Changes asked", "Rhea Sharma asked for changes on 4 November."],
+    [said("approved"), "Approved 4 Nov", "Rhea Sharma said yes on 4 November."],
+    [said("rejected"), "Turned down", "Rhea Sharma said no on 4 November."],
     [
       said("superseded"),
       "Replaced",
-      "Rhea Sharma answered on 4 Nov, and a newer version took its place.",
+      "Rhea Sharma answered on 4 November, and a newer version took its place.",
     ],
     [
       versionFixture({ status: "superseded" }),
@@ -54,8 +54,8 @@ describe("where a version stands", () => {
     const [waiting] = WITH_FAMILY.versions;
     if (!waiting) throw new Error("no version");
     expect(versionChip(waiting, NOW)).toEqual({ label: "With the family", tone: "warning" });
-    expect(versionStanding(waiting, NOW)).toBe("Shared 6 Nov. They have until 13 Nov.");
-    expect(versionStanding({ ...waiting, answerBy: null }, NOW)).toBe("Shared 6 Nov.");
+    expect(versionStanding(waiting, NOW)).toBe("Shared 6 November. They have until 13 November.");
+    expect(versionStanding({ ...waiting, answerBy: null }, NOW)).toBe("Shared 6 November.");
   });
 
   it("says why one they have seen takes no change, and nothing of the others", () => {

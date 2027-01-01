@@ -1,9 +1,8 @@
-import { use, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
 import {
-  Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
@@ -16,7 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { TeamLookContext, useIsListed } from "@/navigation/team-look";
+import { useIsListed } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -30,19 +29,25 @@ interface BodyProps {
 
 function SavedLoading() {
   return (
-    <Card tone="paper" padding="lg" testID="client-saved-hotels-loading">
-      <Stack gap={4}>
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-12 w-full" />
-      </Stack>
-    </Card>
+    <Stack gap={3} testID="client-saved-hotels-loading">
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-14 w-full rounded-md" />
+      <Skeleton className="h-14 w-full rounded-md" />
+    </Stack>
+  );
+}
+
+function NoneSaved() {
+  return (
+    <EmptyState
+      title="No saved hotels yet"
+      description="Hotels appear here as clients save them."
+    />
   );
 }
 
 function SavedBody({ saved, linkTo }: BodyProps) {
   const goToSignIn = useGoToSignIn();
-  const isNewLook = use(TeamLookContext) !== null;
   const isWide = useLayoutAt("md");
   if (saved.isPending) return <SavedLoading />;
   if (saved.isError) {
@@ -58,21 +63,11 @@ function SavedBody({ saved, linkTo }: BodyProps) {
       />
     );
   }
-  if (saved.items.length === 0) {
-    return (
-      <EmptyState
-        title="No saved hotels yet"
-        description="Hotels appear here as clients save them."
-      />
-    );
-  }
+  if (saved.items.length === 0) return <NoneSaved />;
+  const Rows = isWide ? ClientSavedHotelsTable : SavedHotelsPhoneList;
   return (
-    <Stack gap={4.5}>
-      {isNewLook && !isWide ? (
-        <SavedHotelsPhoneList items={saved.items} linkTo={linkTo} />
-      ) : (
-        <ClientSavedHotelsTable items={saved.items} linkTo={linkTo} />
-      )}
+    <Stack gap={5}>
+      <Rows items={saved.items} linkTo={linkTo} />
       <LoadMore
         hasMore={saved.hasMore}
         loading={saved.isLoadingMore}
@@ -112,6 +107,7 @@ export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps
           title="Saved hotels"
           subtitle="What each client has kept while looking, newest first."
           onBack={isListed ? undefined : back}
+          backLabel="Clients"
         />
       }
     >

@@ -129,7 +129,6 @@ export function ContributorsScreen({ tabBar }: ContributorsScreenProps) {
             label: "Name or mobile",
             words: search,
             onSearch: setSearch,
-            isWholePage: true,
             testID: "contributors-search",
           }}
         />

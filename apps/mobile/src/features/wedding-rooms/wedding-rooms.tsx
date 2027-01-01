@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useMe, useRoomBlocks, useRoomRates } from "@ampm/api-client";
 import type { Money, RoomBlock, WeddingProjectStaffView, WeddingRoomBlocks } from "@ampm/core";
@@ -6,8 +6,8 @@ import { Button, EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { roomingHref } from "@/features/rooming/rooming.format";
-import { PartHeading } from "@/features/shown-versions/part-heading";
-import { weddingHotelsHref } from "@/features/weddings/weddings.format";
+import { WeddingHead } from "@/features/weddings/wedding-head";
+import { weddingDays, weddingHotelsHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { GiveBackSheet } from "./give-back-sheet";
@@ -25,10 +25,21 @@ export interface WeddingRoomsProps {
   readonly wedding: WeddingProjectStaffView;
 }
 
+interface HeadProps extends WeddingRoomsProps {
+  /** How many there are in all, after the wedding's days. */
+  readonly standing?: string | undefined;
+  readonly actions?: ReactNode;
+}
+
+function Head({ wedding, standing, actions }: HeadProps) {
+  const line = standing && `${weddingDays(wedding)}. ${standing}`;
+  return <WeddingHead {...{ wedding, line, actions }} section="rooms" title={TITLE} />;
+}
+
 const RoomsLoading = () => (
   <Stack gap={4.5} testID="rooms-loading">
-    <Skeleton className="h-16 w-3/5 rounded-xl" />
-    <Skeleton className="h-56 w-full rounded-3xl" />
+    <Skeleton className="h-10 w-2/5 rounded-md" />
+    <Skeleton className="h-56 w-full rounded-md" />
   </Stack>
 );
 
@@ -153,35 +164,67 @@ function BoardLink({ projectId }: { readonly projectId: string }) {
   );
 }
 
-function OpenRooms({ wedding }: WeddingRoomsProps) {
+interface HeadActionsProps extends WeddingRoomsProps {
+  readonly onHold: (() => void) | undefined;
+}
+
+/** Who sleeps where, and in gold more rooms, for whoever may. */
+function HeadActions({ wedding, onHold }: HeadActionsProps) {
+  return (
+    <>
+      <BoardLink projectId={wedding.id} />
+      {onHold ? (
+        <Button onPress={onHold} testID="rooms-add">
+          {HOLD}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+interface HeldProps extends WeddingRoomsProps {
+  readonly held: WeddingRoomBlocks;
+}
+
+function Held({ wedding, held }: HeldProps) {
+  const { hotels, blocks } = held;
   const { canHold } = useRoomPermissions(wedding);
-  const { data, isError, error, refetch } = useRoomBlocks(wedding.id);
   const [open, setOpen] = useState<Open | null>(null);
   const row = useRowActions(wedding, setOpen);
-  if (!data) {
-    if (!isError) return <RoomsLoading />;
-    return <SectionError title={TITLE} error={error} onRetry={() => void refetch()} />;
-  }
-  const { hotels, blocks } = data;
-  const canAdd = canHold && kindsOf(data).length > 0;
+  const canAdd = canHold && kindsOf(held).length > 0;
   const onHold = canAdd ? () => setOpen({ sheet: "rooms", target: "new" }) : undefined;
-  const add = onHold && { label: HOLD, onPress: onHold, testID: "rooms-add" };
   const isEmpty = blocks.length === 0;
   return (
-    <Stack gap={4.5} testID="wedding-rooms">
-      <PartHeading
-        title={TITLE}
+    <>
+      <Head
+        wedding={wedding}
         standing={heldStanding(blocks)}
-        beside={isEmpty ? undefined : <BoardLink projectId={wedding.id} />}
-        add={isEmpty ? undefined : add}
+        actions={isEmpty ? undefined : <HeadActions {...{ wedding, onHold }} />}
       />
       {isEmpty ? (
         <NoRooms wedding={wedding} hotels={hotels} onHold={onHold} />
       ) : (
-        <HotelRooms hotels={hotels} blocks={blocks} now={new Date()} {...row} />
+        <Stack gap={12} testID="wedding-rooms">
+          <HotelRooms hotels={hotels} blocks={blocks} now={new Date()} {...row} />
+        </Stack>
       )}
       <Sheets wedding={wedding} hotels={hotels} open={open} onClose={() => setOpen(null)} />
-    </Stack>
+    </>
+  );
+}
+
+function OpenRooms({ wedding }: WeddingRoomsProps) {
+  const { data, isError, error, refetch } = useRoomBlocks(wedding.id);
+  if (data) return <Held wedding={wedding} held={data} />;
+  return (
+    <>
+      <Head wedding={wedding} />
+      {isError ? (
+        <SectionError title={TITLE} error={error} onRetry={() => void refetch()} />
+      ) : (
+        <RoomsLoading />
+      )}
+    </>
   );
 }
 
@@ -194,7 +237,15 @@ function OpenRooms({ wedding }: WeddingRoomsProps) {
 export function WeddingRooms({ wedding }: WeddingRoomsProps) {
   const { canOpen } = useRoomPermissions(wedding);
   const isKnown = useMe().data !== undefined;
-  if (!isKnown) return <RoomsLoading />;
-  if (!canOpen) return <EmptyState icon="lock" title="Rooms aren’t part of your role" />;
-  return <OpenRooms wedding={wedding} />;
+  if (canOpen) return <OpenRooms wedding={wedding} />;
+  return (
+    <>
+      <Head wedding={wedding} />
+      {isKnown ? (
+        <EmptyState icon="lock" title="Rooms aren’t part of your role" />
+      ) : (
+        <RoomsLoading />
+      )}
+    </>
+  );
 }

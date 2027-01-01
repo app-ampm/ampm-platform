@@ -79,7 +79,7 @@ export function useClientLinks(me: MeResponse): readonly MoreLink[] {
     ...(isClient
       ? [
           {
-            title: "Chat with AMPM",
+            title: "Messages",
             href: "/portal/chat",
             icon: "messages",
             waiting: replies > 0 ? `${replies} new` : undefined,

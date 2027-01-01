@@ -65,7 +65,7 @@ describe("the team's calendar at a desk (TW-02, D-341)", () => {
     ).toBeOnTheScreen();
     expect(asked(api)).toEqual(["from=2026-11-01&to=2026-11-30"]);
     expect(inDay("2026-11-14").getByText("Sangeet, Kapoor and Shah")).toBeOnTheScreen();
-    expect(inDay(TODAY.slice(0, 10)).getByText("6, today")).toBeOnTheScreen();
+    expect(inDay(TODAY.slice(0, 10)).getByText("Today")).toBeOnTheScreen();
     const today = within(screen.getByTestId("calendar-day-panel"));
     expect(today.getByText("Today, Friday 6 November")).toBeOnTheScreen();
     expect(today.getByText("Raj Niwas Palace")).toBeOnTheScreen();
@@ -121,8 +121,10 @@ describe("the team's calendar at a desk (TW-02, D-341)", () => {
     await screen.findByTestId("calendar-month");
     await fireEvent.press(screen.getByText("Week"));
     await screen.findByTestId("calendar-week");
-    expect(screen.getByRole("header", { name: "2–8 Nov 2026" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "This week" })).toBeOnTheScreen();
+    expect(screen.getByText(/^2 to 8 November 2026\. /)).toBeOnTheScreen();
     expect(asked(api).at(-1)).toBe("from=2026-11-02&to=2026-11-08");
+    expect(screen.getByRole("header", { name: "Fri 6 Nov, today" })).toBeOnTheScreen();
     await press("calendar-after");
     await fireEvent.press(await screen.findByTestId(`entry-${SANGEET.id}`));
     expect(mockPush).toHaveBeenCalledWith({
@@ -149,14 +151,14 @@ describe("the team's calendar on a phone", () => {
     expect(panel().getByText("Nothing is on.")).toBeOnTheScreen();
   });
 
-  it("keeps the day chosen when it turns to its week, and lists the days with something on", async () => {
+  it("keeps the day chosen when it turns to its week, and lists its seven days", async () => {
     await open();
     await press("day-2026-11-14");
     await fireEvent.press(screen.getByText("Week"));
-    expect(await screen.findByRole("header", { name: "9–15 Nov 2026" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "9 to 15 November 2026" })).toBeOnTheScreen();
     await screen.findByTestId("calendar-week");
     expect(inDay("2026-11-14").getByText("Sangeet")).toBeOnTheScreen();
-    expect(screen.queryByTestId("day-2026-11-10")).toBeNull();
+    expect(inDay("2026-11-10").getByText("Nothing planned")).toBeOnTheScreen();
   });
 
   it("says so when nothing is on in a week", async () => {

@@ -99,9 +99,9 @@ describe("AccountScreen", () => {
     expect(
       await screen.findByRole("link", { name: "My enquiries, 1 to answer" }),
     ).toBeOnTheScreen();
-    expect(await screen.findByRole("link", { name: "Chat with AMPM, 2 new" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Messages, 2 new" })).toBeOnTheScreen();
     expect(await screen.findByRole("link", { name: "Notifications, 3 new" })).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 Jan" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 January" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
     // A client's weddings are not a list of roles: the line under their name says it.
     expect(screen.queryByTestId("weddings")).toBeNull();
@@ -121,7 +121,7 @@ describe("AccountScreen", () => {
     const person = within(await screen.findByTestId("person"));
     expect(person.getByText("Demo account")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Notifications" })).toBeOnTheScreen();
-    for (const name of [/^My enquiries/, /^Your requests/, /^Chat with AMPM/, /^Your plan/])
+    for (const name of [/^My enquiries/, /^Your requests/, /^Messages/, /^Your plan/])
       expect(screen.queryByRole("link", { name })).toBeNull();
   });
 
@@ -137,7 +137,7 @@ describe("AccountScreen", () => {
   });
 
   it("lists the areas a phone's tabs have no room for, and names those outside the role", async () => {
-    // Sales: Home, Inbox, Enquiries and Clients are tabs, so Hotels and Finance wait here.
+    // Sales: Home, Inbox, Hotel requests and Clients are tabs, so Hotels and Finance wait here.
     await renderScreen(serves(STAFF));
     await fireEvent.press(await screen.findByRole("link", { name: "Finance and reports" }));
     await fireEvent.press(screen.getByRole("link", { name: "Component gallery" }));
@@ -162,7 +162,7 @@ describe("AccountScreen", () => {
     await renderScreen(serves(CREATIVE));
     expect(
       await screen.findByText(
-        "Enquiries, Leads and clients, Hotels and Finance and reports aren’t part of your role.",
+        "Hotel requests, Leads and clients, Hotels and Finance and reports aren’t part of your role.",
       ),
     ).toBeOnTheScreen();
   });
@@ -262,13 +262,13 @@ describe("AccountScreen at a desk", () => {
     expect(person.getByText("Ananya Sharma")).toBeOnTheScreen();
     expect(person.getByText("ananya@example.com")).toBeOnTheScreen();
     const plan = within(await screen.findByTestId("account-plan"));
-    expect(plan.getByText("Open until 10 Jan 2027")).toBeOnTheScreen();
+    expect(plan.getByText("Open until 10 January 2027")).toBeOnTheScreen();
     await fireEvent.press(plan.getByRole("link", { name: "Your plan and receipts" }));
     const topics = within(await screen.findByTestId("topics"));
     expect(topics.getByText("Your enquiries")).toBeOnTheScreen();
     expect(topics.getByText("In the app and email")).toBeOnTheScreen();
-    await fireEvent.press(topics.getByRole("link", { name: "Change what we send you" }));
-    await fireEvent.press(await screen.findByRole("link", { name: "What’s new, 3" }));
+    await fireEvent.press(topics.getByRole("link", { name: "Choose what we send you" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Notifications, 3" }));
     expect(mockPush.mock.calls).toEqual([
       ["/portal/plan"],
       ["/account/notification-preferences"],

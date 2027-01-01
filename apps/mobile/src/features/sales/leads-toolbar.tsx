@@ -28,7 +28,7 @@ function Tools({ state }: { readonly state: PipelineState }) {
   return (
     <>
       <Button
-        variant={state.filtersOpen || filterCount > 0 ? "paper" : "night"}
+        variant={state.filtersOpen || filterCount > 0 ? "ink" : "night"}
         size="sm"
         icon="sliders"
         accessibilityLabel={filtersLabel(filterCount)}
@@ -38,7 +38,7 @@ function Tools({ state }: { readonly state: PipelineState }) {
       />
       {canAssign ? (
         <Button
-          variant={state.selecting ? "paper" : "night"}
+          variant={state.selecting ? "ink" : "night"}
           size="sm"
           icon="list-checks"
           accessibilityLabel={state.selecting ? "Stop picking leads" : "Pick several leads"}

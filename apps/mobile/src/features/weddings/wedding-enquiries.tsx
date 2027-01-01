@@ -2,9 +2,8 @@ import { useState } from "react";
 
 import { useStaffAccess, useStaffEnquiries, useWeddingOpenRecords } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button, Skeleton } from "@ampm/ui";
+import { Button, Section, Skeleton } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
 import { PartError } from "@/features/day-phone/part-error";
 import { EnquiryList } from "@/features/accounts/account-enquiries";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -28,9 +27,8 @@ function AddRecords({ wedding }: WeddingProps) {
   return (
     <>
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
-        icon="plus"
         onPress={() => setIsOpen(true)}
         accessibilityLabel="Add what else the client has with us"
         testID="wedding-add-records"
@@ -58,14 +56,14 @@ export function WeddingEnquiries({ wedding }: WeddingProps) {
   const canRead = useStaffAccess().holds("consultancy.enquiries.read");
   const enquiries = useStaffEnquiries({ projectId: wedding.id }, { enabled: canRead });
   if (!canRead) return null;
-  const title = "Hotel enquiries";
+  const title = "Hotel requests";
   if (enquiries.isError) {
     return (
       <PartError title={title} error={enquiries.error} onRetry={() => void enquiries.refetch()} />
     );
   }
   return (
-    <Panel title={title} trailing={<AddRecords wedding={wedding} />} testID="wedding-enquiries">
+    <Section title={title} trailing={<AddRecords wedding={wedding} />} testID="wedding-enquiries">
       {enquiries.isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : (
@@ -76,6 +74,6 @@ export function WeddingEnquiries({ wedding }: WeddingProps) {
           none="None for this wedding."
         />
       )}
-    </Panel>
+    </Section>
   );
 }

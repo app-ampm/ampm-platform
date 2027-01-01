@@ -76,7 +76,7 @@ it("leaves the closed ones out until they are asked for", () => {
 });
 
 it("says where and when without the guests, who have a column", () => {
-  expect(leadPlace(leadFixture())).toBe("Udaipur or Goa, Dec 2027");
+  expect(leadPlace(leadFixture())).toBe("Udaipur or Goa, December 2027");
   expect(
     leadPlace(
       leadFixture({ destinationText: null, tentativeDateFrom: null, tentativeDateTo: null }),

@@ -48,7 +48,7 @@ async function failAt(width: number) {
 
 const room = () => screen.getByTestId("sheet-toast-room", { includeHiddenElements: true });
 
-// Paper on paper: over a form that reaches the top, a toast would pass for its title, and its cross for
+// Panel on panel: over a form that reaches the top, a toast would pass for its title, and its cross for
 // the form's.
 describe("Sheet under a toast", () => {
   it("keeps a tall sheet below it, and takes the room back once it is closed", async () => {

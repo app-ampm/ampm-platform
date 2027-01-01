@@ -6,7 +6,6 @@ import {
   weddingDays,
   weddingRowSummary,
   weddingStatus,
-  weddingsTitle,
   whenAndWhere,
 } from "./weddings.format";
 
@@ -47,14 +46,14 @@ describe("how far off a wedding is", () => {
 describe("what a wedding reads as", () => {
   it("gives its days and its place, and the days alone while no place is chosen", () => {
     const wedding = weddingSummaryFixture();
-    expect(whenAndWhere(wedding, NOON)).toBe("12–14 Feb, Jaipur");
-    expect(whenAndWhere({ ...wedding, destination: null }, NOON)).toBe("12–14 Feb");
-    expect(weddingDays(wedding)).toBe("12–14 Feb 2027");
+    expect(whenAndWhere(wedding, NOON)).toBe("12 to 14 February, Jaipur");
+    expect(whenAndWhere({ ...wedding, destination: null }, NOON)).toBe("12 to 14 February");
+    expect(weddingDays(wedding)).toBe("12 to 14 February 2027");
   });
 
   it("is one line to a screen reader, saying when the dates are not fixed", () => {
     expect(weddingRowSummary(weddingSummaryFixture(), NOON)).toBe(
-      "Ananya & Kabir, 12–14 Feb, Jaipur, In 98 days, Planning, run by Priya Manager",
+      "Ananya & Kabir, 12 to 14 February, Jaipur, In 98 days, Planning, run by Priya Manager",
     );
     expect(weddingRowSummary(weddingSummaryFixture({ datesTentative: true }), NOON)).toContain(
       "dates not fixed",
@@ -67,17 +66,5 @@ describe("what a wedding reads as", () => {
     expect(weddingStatus("setup")).toEqual({ label: "Setting up", tone: "warning" });
     expect(weddingStatus("closure").label).toBe("Closing");
     expect(weddingStatus("closed").label).toBe("Finished");
-  });
-});
-
-describe("weddingsTitle", () => {
-  it("counts all but the finished ones", () => {
-    expect(weddingsTitle({ comingUp: 15, mine: 4, closing: 3, finished: 9 })).toBe("18 weddings");
-    expect(weddingsTitle({ comingUp: 1, mine: 0, closing: 0, finished: 0 })).toBe("1 wedding");
-  });
-
-  it("gives no number while there is none to give", () => {
-    expect(weddingsTitle(undefined)).toBe("Weddings");
-    expect(weddingsTitle({ comingUp: 0, mine: 0, closing: 0, finished: 5 })).toBe("Weddings");
   });
 });

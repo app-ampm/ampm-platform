@@ -10,52 +10,19 @@ export interface AccountHeaderProps {
   readonly pendingSubscriptionId: string | null;
   /** Opens the record-payment sheet; undefined for a reader who may not record one (no action). */
   readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
-  /** Opens the edit-details sheet; undefined for a reader who may not edit the account. */
-  readonly onEditDetails: (() => void) | undefined;
   readonly onBack: () => void;
 }
 
 /**
- * The client page's header (Admin-Account): the name with its status, the couple and since when they are
- * a client, and its actions: Edit details for a role that may edit, and Record payment, the one gold
- * action, while one subscription waits to be paid and the reader may record it.
+ * The client page's header (AClient): the name, with its status only where it is not simply active, the couple and
+ * since when they are a client. Record payment is its one gold action, while one plan waits to be paid and the reader
+ * may record it.
  *
- *   <AccountHeader account={account.data} pendingSubscriptionId={id} onRecordPayment={open}
- *     onEditDetails={edit} onBack={back} />
+ *   <AccountHeader account={account.data} pendingSubscriptionId={id} onRecordPayment={open} onBack={back} />
  */
-export function AccountHeader({
-  account,
-  pendingSubscriptionId,
-  onRecordPayment,
-  onEditDetails,
-  onBack,
-}: AccountHeaderProps) {
+export function AccountHeader(props: AccountHeaderProps) {
+  const { account, pendingSubscriptionId, onRecordPayment, onBack } = props;
   const recordId = account && onRecordPayment ? pendingSubscriptionId : null;
-  const editDetails = account ? onEditDetails : undefined;
-  const actions = (
-    <>
-      {editDetails ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="edit"
-          onPress={editDetails}
-          testID="account-edit-details"
-        >
-          Edit details
-        </Button>
-      ) : null}
-      {recordId !== null ? (
-        <Button
-          icon="receipt"
-          onPress={() => onRecordPayment?.(recordId)}
-          testID={`record-payment-${recordId}`}
-        >
-          Record payment
-        </Button>
-      ) : null}
-    </>
-  );
   return (
     <ScreenHeader
       title={account?.name ?? "Client"}
@@ -68,8 +35,19 @@ export function AccountHeader({
         ) : undefined
       }
       subtitle={account ? accountFactsLine(account) : undefined}
-      actions={recordId !== null || editDetails ? actions : undefined}
+      actions={
+        recordId === null ? undefined : (
+          <Button
+            icon="receipt"
+            onPress={() => onRecordPayment?.(recordId)}
+            testID={`record-payment-${recordId}`}
+          >
+            Record payment
+          </Button>
+        )
+      }
       onBack={onBack}
+      backLabel="Clients"
       testID="account-header"
     />
   );

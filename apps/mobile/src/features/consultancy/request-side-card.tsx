@@ -1,126 +1,155 @@
 import { View } from "react-native";
 
 import { useDestinations, useHotel } from "@ampm/api-client";
-import { figureText, formatDay, type HotelDetailView } from "@ampm/core";
-import { Artwork, Callout, Card, Row, sceneFor, Skeleton, Stack, Text } from "@ampm/ui";
+import { countWord, formatNearDay, type HotelDetailView } from "@ampm/core";
+import {
+  Button,
+  Card,
+  NumberedList,
+  Photo,
+  placePhoto,
+  Skeleton,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
-import { RequestLinks, RequestSendButton } from "./request-send";
-import type { AddHotelsProps, RequestFormProps } from "./request-wedding-card";
+import { afterSending, askedHotelLine } from "./assistance-request.form";
+import type { AddHotelsProps, RequestFormProps } from "./request-form.types";
+import { RequestPart } from "./request-part";
+import { RequestSend } from "./request-send";
 
-/** "Fateh Sagar, Udaipur. Holds 600." from what the catalogue knows. */
-function hotelLine(hotel: HotelDetailView): string {
-  const { capacity } = hotel.summary;
-  return capacity
-    ? `${hotel.destination.name}. Holds ${figureText(capacity.max)}.`
-    : hotel.destination.name;
-}
+const PICTURE = "h-18 w-24 shrink-0 rounded";
 
 /** Rates AMPM has not checked for a while: said here, since the couple is about to rely on them. */
-function OldRatesNote({ hotel }: { readonly hotel: HotelDetailView }) {
-  const { ratesFreshness, ratesAsOf } = hotel.summary;
-  if (ratesFreshness !== "stale") return null;
-  return (
-    <Callout
-      kind="info"
-      title={`These rates are ${ratesAsOf ? `from ${formatDay(ratesAsOf)}` : "old"}. We’ll check them at the same time.`}
-    />
-  );
+function oldRates({ summary }: HotelDetailView): string | null {
+  if (summary.ratesFreshness !== "stale") return null;
+  const since = summary.ratesAsOf ? `from ${formatNearDay(summary.ratesAsOf, new Date())}` : "old";
+  return `Its rates are ${since}, so we’ll check those too.`;
 }
 
-/** The hotel the request opened with: its picture, its name and where it is. */
-function MainHotel({ hotelId }: { readonly hotelId: string }) {
+interface AskedHotelProps extends RequestFormProps {
+  readonly hotelId: string;
+}
+
+/** One hotel being asked: its picture, what it holds, and the way to leave it out. */
+function AskedHotel({ hotelId, form }: AskedHotelProps) {
   const hotel = useHotel(hotelId);
-  if (hotel.isPending) return <Skeleton className="h-64 w-full rounded-xl" />;
-  if (!hotel.data) return <Text tone="muted">This hotel is no longer listed.</Text>;
+  if (hotel.isPending) return <Skeleton className="my-3.5 h-18 w-full" />;
+  const name = hotel.data?.name ?? "A hotel no longer listed";
+  const rates = hotel.data ? oldRates(hotel.data) : null;
   return (
-    <>
-      <HotelPhoto hotel={hotel.data} className="h-48 w-full rounded-lg" />
-      <View className="px-2">
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
-          {hotel.data.name}
-        </Text>
-        <Text tone="muted">{hotelLine(hotel.data)}</Text>
-      </View>
-      <OldRatesNote hotel={hotel.data} />
-    </>
-  );
-}
-
-/** Another hotel in the same request, as a line with a small picture. */
-function OtherHotel({ hotelId }: { readonly hotelId: string }) {
-  const { data: hotel } = useHotel(hotelId);
-  if (!hotel) return null;
-  return (
-    <Row gap={3} align="center">
-      <HotelPhoto hotel={hotel} className="h-12 w-16 rounded" />
+    <View role="listitem" className="flex-row items-start gap-3.5 border-t border-subtle py-3.5">
+      {hotel.data ? <HotelPhoto hotel={hotel.data} className={PICTURE} isSmall /> : null}
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={1}>
-          {hotel.name}
+        <Text variant="heading" aria-level={3} className="font-display-semibold text-2xl">
+          {name}
         </Text>
-        <Text variant="bodySmall" tone="muted">
-          {hotel.destination.name}
-        </Text>
+        {hotel.data ? <Text className="text-sm">{askedHotelLine(hotel.data)}</Text> : null}
+        {rates ? <Text className="text-sm">{rates}</Text> : null}
       </View>
-    </Row>
+      <Button
+        variant="ghost"
+        size="sm"
+        icon="x"
+        accessibilityLabel={`Don’t ask ${name}`}
+        onPress={() => form.toggleHotel(hotelId)}
+        className="-mr-3 -mt-2"
+        testID={`request-leave-out-${hotelId}`}
+      />
+    </View>
   );
 }
 
-/** Help choosing: the place's own drawing, and what happens once it is sent. */
+function AskedHotels({
+  hotelIds,
+  form,
+  onAddHotels,
+}: AddHotelsProps & { readonly hotelIds: readonly string[] }) {
+  return (
+    <View>
+      <View role="list">
+        {hotelIds.map((id) => (
+          <AskedHotel key={id} hotelId={id} form={form} />
+        ))}
+      </View>
+      {onAddHotels ? (
+        <View className="items-start border-t border-subtle pt-1.5">
+          <Button
+            variant="link"
+            size="sm"
+            icon="plus"
+            onPress={onAddHotels}
+            testID="request-add-hotels"
+          >
+            Ask another hotel
+          </Button>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Help choosing: the place's photograph over what happens once it is sent. */
 function PlaceToChooseIn({ destinationId }: { readonly destinationId: string | null }) {
   const place = useDestinations().data?.items.find(({ id }) => id === destinationId);
-  return (
-    <>
-      <Artwork
-        name={sceneFor(place?.name ?? "", destinationId ?? "")}
-        className="h-48 w-full rounded-lg"
-      />
-      <View className="gap-1 px-2">
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
-          {place ? `Hotels in ${place.name}` : "Which place?"}
-        </Text>
-        <Text tone="muted">
-          Our hotel team suggests hotels in a chat with you, then asks the ones you like.
-        </Text>
-      </View>
-    </>
-  );
+  if (!place) return <Text className="text-md">Choose a place, and we suggest hotels there.</Text>;
+  return <Photo name={placePhoto(place.name)} className="h-40 w-full rounded" />;
 }
 
-function RequestTargetCard({ form }: RequestFormProps) {
-  const { target } = form.state;
-  if (target.kind === "choose") return <PlaceToChooseIn destinationId={target.destinationId} />;
-  const [first, ...others] = target.hotelIds;
-  if (!first)
+/** "You’re asking two hotels", or that AMPM helps to choose. */
+function cardTitle({ target }: RequestFormProps["form"]["state"]): string {
+  if (target.kind === "choose") return "Help with choosing";
+  const count = target.hotelIds.length;
+  if (count === 0) return "Which hotels?";
+  return `You’re asking ${count === 1 ? "one hotel" : `${countWord(count)} hotels`}`;
+}
+
+/** What happens once it is sent, in order: on the ivory card at a desk, the last part of a phone's page. */
+export function WhatHappensNext({ form }: RequestFormProps) {
+  const isDesk = useLayoutAt("lg");
+  const steps = afterSending(form.state.target).map((title) => ({ key: title, title }));
+  if (!isDesk)
     return (
-      <Text tone="muted" className="px-2">
-        Choose the hotels to ask, and they stand here.
-      </Text>
+      <RequestPart title="What happens next">
+        <NumberedList look="plain" items={steps} />
+      </RequestPart>
     );
   return (
-    <>
-      <MainHotel hotelId={first} />
-      {others.length > 0 ? (
-        <Stack gap={2.5} className="px-2">
-          {others.map((id) => (
-            <OtherHotel key={id} hotelId={id} />
-          ))}
-        </Stack>
-      ) : null}
-    </>
+    <View className="gap-2 pt-2.5">
+      <Text weight="bold" accessibilityRole="header" aria-level={3} className="text-md">
+        What happens next
+      </Text>
+      <NumberedList look="plain" items={steps} />
+    </View>
   );
 }
 
-/** Beside the form at a desk (Portal-Ask): who is being asked, and sending it. */
+/**
+ * The page's ivory card (AAsk): the hotels being asked, and, at a desk, what happens next and sending it. A phone
+ * has those two at the page's foot.
+ */
 export function RequestSideCard({ form, onAddHotels }: AddHotelsProps) {
+  const isDesk = useLayoutAt("lg");
+  const { target } = form.state;
   return (
-    <Card tone="paper" className="gap-3.5 p-4.5 pb-6 md:p-4.5 md:pb-6" testID="request-side">
-      <RequestTargetCard form={form} />
-      <RequestSendButton form={form} size="lg" />
-      <Text variant="bodySmall" tone="muted" className="px-2 text-md">
-        {form.needs ?? "AMPM’s hotel team answers you here."}
+    <Card tone="ivory" className="gap-3.5 p-5 md:p-8" testID="request-side">
+      <Text variant="heading" className="font-display-semibold lg:text-4xl">
+        {cardTitle(form.state)}
       </Text>
-      <RequestLinks form={form} onAddHotels={onAddHotels} className="px-2" />
+      {target.kind === "choose" ? (
+        <PlaceToChooseIn destinationId={target.destinationId} />
+      ) : target.hotelIds.length > 0 ? (
+        <AskedHotels hotelIds={target.hotelIds} form={form} onAddHotels={onAddHotels} />
+      ) : (
+        <Text className="text-md">Choose the hotels to ask, and they stand here.</Text>
+      )}
+      {isDesk ? (
+        <>
+          <WhatHappensNext form={form} />
+          <RequestSend form={form} />
+        </>
+      ) : null}
     </Card>
   );
 }

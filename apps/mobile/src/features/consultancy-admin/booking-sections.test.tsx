@@ -50,7 +50,7 @@ describe("VisitsSection", () => {
     const sent = await renderSection(<VisitsSection enquiryId={ENQUIRY_ID} />, {
       [VISITS]: [visitFixture()],
     });
-    expect(await screen.findByLabelText("20 Nov 2026, current step")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("20 November 2026, current step")).toBeOnTheScreen();
     const visits = screen.getByTestId("site-visits");
     expect(within(visits).getByText("Proposed")).toBeOnTheScreen();
     expect(within(visits).getByText(uiCopy.internalPanel.label)).toBeOnTheScreen();
@@ -58,7 +58,7 @@ describe("VisitsSection", () => {
       within(visits).getByText("Attendees: Meera and the hotel's sales manager"),
     ).toBeOnTheScreen();
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Confirmed: the visit on 20 Nov 2026" }),
+      await screen.findByRole("button", { name: "Confirmed: the visit on 20 November 2026" }),
     );
     await waitFor(() =>
       expect(writes(sent)).toEqual([
@@ -78,10 +78,10 @@ describe("VisitsSection", () => {
         visitFixture({ scheduledAt: "2026-11-10T05:30:00.000Z", status: "completed" }),
       ],
     });
-    const labels = (await screen.findAllByLabelText(/Nov 2026, /)).map(
+    const labels = (await screen.findAllByLabelText(/November 2026, /)).map(
       (step) => step.props.accessibilityLabel as string,
     );
-    expect(labels).toEqual(["10 Nov 2026, done", "20 Nov 2026, not started"]);
+    expect(labels).toEqual(["10 November 2026, done", "20 November 2026, not started"]);
     expect(within(screen.getByTestId("site-visits")).queryByRole("button")).toBeNull();
   });
 
@@ -104,7 +104,7 @@ describe("MilestonesSection", () => {
       [MILESTONES]: [milestone],
     });
     expect(
-      await screen.findByLabelText("Advance payment, current step, Due 31 Jan 2027"),
+      await screen.findByLabelText("Advance payment, current step, Due 31 January 2027"),
     ).toBeOnTheScreen();
     const milestones = screen.getByTestId("milestones");
     expect(within(milestones).getByText("Pending")).toBeOnTheScreen();

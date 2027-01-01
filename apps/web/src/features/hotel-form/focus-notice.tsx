@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { formatCountdown } from "@ampm/core";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { textStyles } from "@ampm/ui/styles";
 
 import { useCountdown } from "@/components/form/use-countdown";
+
+import { NoticeBox } from "./notice-box";
 
 /*
  * A notice that answers a press on the review and status pages (D-190 §5): why Submit or Send did not go
@@ -16,39 +18,31 @@ export interface FocusNoticeProps {
   /** Counts each showing: a new count, a repeat of the same words included, takes focus again. */
   readonly shown: number;
   readonly message: string;
-  /** gold (needs the person: a refusal) or peacock (done: sent, withdrawn). */
-  readonly tone?: "gold" | "peacock" | undefined;
+  /** needs (the person: a refusal) or done (sent, withdrawn). */
+  readonly look?: "needs" | "done" | undefined;
   /** The way on: links, a reload, a countdown. */
   readonly children?: ReactNode;
 }
 
 /**
- * The notice on its colour, its message announced as it appears (a refusal assertively, a confirmation
+ * The notice in its box, its message announced as it appears (a refusal assertively, a confirmation
  * politely), then the way on.
  *
  *   <FocusNotice id="hf-submit-notice" shown={notice.shown} message={notice.message}>…</FocusNotice>
  */
-export function FocusNotice({ id, shown, message, tone = "gold", children }: FocusNoticeProps) {
+export function FocusNotice({ id, shown, message, look = "needs", children }: FocusNoticeProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), [shown]);
   return (
-    <div
-      id={id}
-      ref={box}
-      tabIndex={-1}
-      className={cn(
-        calloutStyles({ look: tone === "gold" ? "needs" : "good" }),
-        "flex-col gap-3 outline-none",
-      )}
-    >
+    <NoticeBox look={look} id={id} boxRef={box}>
       <p
-        role={tone === "gold" ? "alert" : "status"}
+        role={look === "needs" ? "alert" : "status"}
         className={textStyles({ variant: "body", tone: "primary" })}
       >
         {message}
       </p>
       {children}
-    </div>
+    </NoticeBox>
   );
 }
 

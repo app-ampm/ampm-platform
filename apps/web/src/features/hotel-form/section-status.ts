@@ -3,8 +3,8 @@ import {
   type HotelFormDraftSections,
   type HotelFormSectionKey,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui/styles";
-import type { SiteIconName } from "@ampm/web-forms";
+
+import type { StateLook } from "./state-words";
 
 /*
  * A section's status as the overview and the review show it (D-190 §5): not started until its first save,
@@ -15,22 +15,12 @@ import type { SiteIconName } from "@ampm/web-forms";
 
 export type SectionStatus = "not_started" | "in_progress" | "complete" | "no_changes";
 
-/**
- * The pill each section status wears (Hotel-2-Overview): done in deep peacock with a tick, started in
- * gold with a pencil, not started quiet. The word carries the meaning.
- */
-export const SECTION_TONE: Readonly<Record<SectionStatus, StatusTone>> = {
-  not_started: "neutral",
-  in_progress: "danger",
-  complete: "success",
-  no_changes: "success",
-};
-
-/** The icon beside each status's word; not started has only its words. */
-export const SECTION_ICON: Readonly<Partial<Record<SectionStatus, SiteIconName>>> = {
-  in_progress: "pencil",
-  complete: "check",
-  no_changes: "check",
+/** How each status reads: done in ivory with a gold tick, the rest quiet. The word carries the meaning. */
+export const SECTION_LOOK: Readonly<Record<SectionStatus, StateLook>> = {
+  not_started: "quiet",
+  in_progress: "quiet",
+  complete: "done",
+  no_changes: "done",
 };
 
 interface SectionState {

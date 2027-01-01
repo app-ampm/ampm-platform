@@ -18,6 +18,7 @@ import { useMyUserId } from "./lead-pickers";
 import { isCallDue } from "./lead-signals";
 import { useSetOnlyNew } from "./leads-filter";
 import { LeadsHeader } from "./leads-header";
+import type { LeadSelection } from "./leads-list";
 import { PipelineBody, type PipelineLayout } from "./leads-pipeline-body";
 import type { EmptyReason } from "./leads-states";
 import { LeadsToolbar } from "./leads-toolbar";
@@ -37,6 +38,9 @@ function emptyReason(onlyNew: boolean, state: PipelineState): EmptyReason {
   if (state.onlyDue) return "none_due";
   return onlyNew ? "none_new" : "none";
 }
+
+const selectionOf = (state: PipelineState): LeadSelection | undefined =>
+  state.selecting ? { selected: state.selected, onToggle: state.toggleSelected } : undefined;
 
 /** What the body shows: a phone's stages; the list while leads are being picked; else the view chosen. */
 function shownLayout(isWide: boolean, state: PipelineState): PipelineLayout {
@@ -87,8 +91,14 @@ export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProp
   const state = usePipelineState();
   const { all, leads } = usePipelineLeads(state, onlyNew);
   const chooseView = useChooseView(state, onlyNew);
+  const layout = shownLayout(isWide, state);
   const header = (
-    <LeadsHeader leads={all} onSearch={state.setWords} onNewLead={() => state.setAdding(true)} />
+    <LeadsHeader
+      leads={all}
+      onSearch={state.setWords}
+      onNewLead={() => state.setAdding(true)}
+      isBoard={layout === "board"}
+    />
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
@@ -103,14 +113,10 @@ export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProp
         <PipelineBody
           leads={leads}
           shownLeads={shownOf(leads, state)}
-          layout={shownLayout(isWide, state)}
+          layout={layout}
           showClosed={state.showClosed}
           emptyReason={emptyReason(onlyNew, state)}
-          selection={
-            state.selecting
-              ? { selected: state.selected, onToggle: state.toggleSelected }
-              : undefined
-          }
+          selection={selectionOf(state)}
           linkTo={(id) => link({ pathname: "/leads/[id]", params: { id } })}
         />
       </Stack>

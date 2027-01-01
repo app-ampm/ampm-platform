@@ -17,22 +17,20 @@ function CheckRow({ check, isFirst }: { readonly check: SendCheck; readonly isFi
       className={cn("min-h-12", !isFirst && "border-t border-subtle")}
       testID={`send-check-${check.key}`}
     >
-      <View
-        className={cn(
-          "h-7 w-7 items-center justify-center rounded-full",
-          isDone ? "on-peacock bg-surface" : "on-gold bg-surface",
-        )}
-      >
-        <Icon name={isDone ? "check" : "clock"} size="xs" tone="primary" />
-      </View>
-      <Text weight="semibold" tone="primary" className="min-w-0 flex-1">
+      <Icon name={isDone ? "check" : "alert-circle"} size="sm" tone={isDone ? "accent" : "muted"} />
+      <Text tone={isDone ? "primary" : "muted"} className="min-w-0 flex-1 text-md">
         {label}
       </Text>
+      {isDone ? null : (
+        <Text tone="muted" className="text-sm">
+          Not yet
+        </Text>
+      )}
     </Row>
   );
 }
 
-/** What is worth having in place before the client gets it (Admin-Proposal). None of it stops the send. */
+/** What is worth having in place before the client gets it. None of it stops the send. */
 export function ProposalSendChecks({ checks }: { readonly checks: readonly SendCheck[] }) {
   return (
     <Panel title="Before you send">

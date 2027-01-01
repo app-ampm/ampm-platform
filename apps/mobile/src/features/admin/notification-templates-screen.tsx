@@ -1,70 +1,117 @@
-import { use, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useMe, useNotificationTemplates } from "@ampm/api-client";
 import type { NotificationTemplates } from "@ampm/core";
-import { Columns, FilterChip, Row, Screen, Stack, useLayoutAt } from "@ampm/ui";
+import {
+  Columns,
+  EmptyState,
+  Screen,
+  Section,
+  Select,
+  Stack,
+  useLayoutAt,
+  type SelectOption,
+} from "@ampm/ui";
 
-import { TeamLookContext } from "@/navigation/team-look";
+import { OpenRow } from "@/components/open-row";
+import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
+import { StaysInView } from "@/components/stays-in-view";
 
-import { MessageList } from "./message-list";
-import { MESSAGE_AREAS, type MessageArea } from "./message-names";
+import { MESSAGE_AREAS, messageArea, messageName, type MessageArea } from "./message-names";
 import { MessagePanel } from "./message-panel";
-import { MessageTextsPage } from "./message-texts-page";
 import { NotificationTemplateDetailSheet } from "./notification-template-detail-sheet";
 import { NotificationTemplateEditSheet } from "./notification-template-edit-sheet";
-import { templateEntries, type TemplateEntry } from "./notification-templates.format";
+import {
+  definedChannels,
+  messagesWith,
+  templateEntries,
+  templateLine,
+  templateSummary,
+  type TemplateEntry,
+} from "./notification-templates.format";
 import { SettingsHeader } from "./settings-header";
 import { TemplatesGate } from "./templates-gate";
 
 type AreaChoice = MessageArea | "all";
 
-interface AreaChipsProps {
-  readonly templates: NotificationTemplates;
-  /** The switched parts of AMPM that are on; the messages of the others are not listed. */
-  readonly features: readonly string[];
-  readonly area: AreaChoice;
-  readonly onArea: (area: AreaChoice) => void;
+/** The groups that have a message in them, each with how many. */
+function areaOptions(
+  templates: NotificationTemplates,
+  features: readonly string[],
+): readonly SelectOption<AreaChoice>[] {
+  return [{ area: "all", label: "All messages" } as const, ...MESSAGE_AREAS]
+    .map(({ area, label }) => ({
+      value: area,
+      label,
+      count: templateEntries(templates, area, features).length,
+    }))
+    .filter(({ count }) => count > 0)
+    .map(({ value, label, count }) => ({
+      value,
+      label,
+      description: count === 1 ? "One message" : `${count} messages`,
+    }));
 }
 
-/** The groups that have a message in them, with how many each has. */
-function AreaChips({ templates, features, area, onArea }: AreaChipsProps) {
-  const areas = [{ area: "all", label: "All messages" } as const, ...MESSAGE_AREAS]
-    .map((option) => ({
-      ...option,
-      count: templateEntries(templates, option.area, features).length,
-    }))
-    .filter((option) => option.count > 0);
+interface MessageRowsProps {
+  readonly entries: readonly TemplateEntry[];
+  /** The message open beside the list, at a desk. */
+  readonly openKey: string | undefined;
+  readonly onOpen: (entry: TemplateEntry) => void;
+}
+
+/** The top one of the list, which stands open until another is pressed. */
+const firstShown = (entries: readonly TemplateEntry[]): TemplateEntry | undefined =>
+  MESSAGE_AREAS.flatMap(({ area }) => entries.filter(({ key }) => messageArea(key) === area))[0];
+
+/** The messages under the name of their group, each with how and when it goes out; the open one is marked. */
+function MessageRows({ entries, openKey, onOpen }: MessageRowsProps) {
   return (
-    <Row gap={2} wrap testID="template-areas">
-      {areas.map((option) => (
-        <FilterChip
-          key={option.area}
-          label={option.label}
-          count={option.count}
-          selected={area === option.area}
-          onPress={() => onArea(option.area)}
-          testID={`template-area-${option.area}`}
-        />
-      ))}
-    </Row>
+    <Stack gap={12} testID="message-groups">
+      {MESSAGE_AREAS.map(({ area, label }) => {
+        const mine = entries.filter(({ key }) => messageArea(key) === area);
+        if (mine.length === 0) return null;
+        return (
+          <Section key={area} title={label}>
+            <RowList>
+              {mine.map((entry) => (
+                <OpenRow
+                  key={entry.key}
+                  title={messageName(entry.key)}
+                  subtitle={templateLine(entry)}
+                  trailing={
+                    definedChannels(entry.template).length > 0 ? undefined : (
+                      <StatusMark tone="danger" label="Not sent" />
+                    )
+                  }
+                  isOpen={entry.key === openKey}
+                  onPress={() => onOpen(entry)}
+                  accessibilityLabel={templateSummary(entry.key, entry.template)}
+                  testID={`template-row-${entry.key}`}
+                />
+              ))}
+            </RowList>
+          </Section>
+        );
+      })}
+    </Stack>
   );
 }
 
 interface MessagesProps {
+  readonly entries: readonly TemplateEntry[];
   readonly templates: NotificationTemplates;
   readonly canEdit: boolean;
 }
 
 /** The list, the open message beside it at a desk or in a sheet, and the editor. */
-function Messages({ templates, canEdit }: MessagesProps) {
+function Messages({ entries, templates, canEdit }: MessagesProps) {
   const isSplit = useLayoutAt("lg");
-  const [area, setArea] = useState<AreaChoice>("all");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<TemplateEntry | null>(null);
-  const features = useMe().data?.features ?? [];
-  const entries = templateEntries(templates, area, features);
   const open = entries.find((entry) => entry.key === openKey);
-  const beside = isSplit ? (open ?? entries[0]) : undefined;
+  const beside = isSplit ? (open ?? firstShown(entries)) : undefined;
   const edit = (entry: TemplateEntry | undefined) =>
     canEdit && entry
       ? () => {
@@ -73,16 +120,27 @@ function Messages({ templates, canEdit }: MessagesProps) {
         }
       : undefined;
   return (
-    <Stack gap={4.5}>
-      <AreaChips templates={templates} features={features} area={area} onArea={setArea} />
-      <Columns align="start" ratios={[1, 1.04]}>
-        <MessageList
-          entries={entries}
-          openKey={beside?.key}
-          onOpen={(entry) => setOpenKey(entry.key)}
+    <>
+      {entries.length === 0 ? (
+        <EmptyState
+          reason="noMatch"
+          title="No message like that"
+          description="Try one word of its name, or when it goes out."
         />
-        {beside ? <MessagePanel entry={beside} onEdit={edit(beside)} /> : null}
-      </Columns>
+      ) : (
+        <Columns ratios={[1.2, 1]} gap={12} testID="notification-templates-table">
+          <MessageRows
+            entries={entries}
+            openKey={beside?.key}
+            onOpen={(entry) => setOpenKey(entry.key)}
+          />
+          {beside ? (
+            <StaysInView>
+              <MessagePanel entry={beside} onEdit={edit(beside)} />
+            </StaysInView>
+          ) : null}
+        </Columns>
+      )}
       <NotificationTemplateDetailSheet
         entry={isSplit ? null : (open ?? null)}
         onClose={() => setOpenKey(null)}
@@ -93,7 +151,7 @@ function Messages({ templates, canEdit }: MessagesProps) {
         allTemplates={templates}
         onClose={() => setEditing(null)}
       />
-    </Stack>
+    </>
   );
 }
 
@@ -102,35 +160,58 @@ export interface NotificationTemplatesScreenProps {
   readonly tabBar?: ReactNode;
 }
 
-/** The page before the team's new look: the groups as chips over two cards. It goes when the old menu does. */
-function OldPage({ tabBar }: NotificationTemplatesScreenProps) {
+/**
+ * The messages AMPM sends (AMessages2, TW-94): each one's words, how it goes out and when, under the name of its group,
+ * with a search and one pick over the list. At a desk the open message stands beside the list and stays in the window
+ * while that moves; below it opens in a sheet. The Super Admin changes the words; Finance reads them (the server
+ * decides, by `admin.configurations.read` and `.update`).
+ *
+ *   <NotificationTemplatesScreen tabBar={<AppTabBar />} />
+ */
+export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScreenProps) {
+  const [area, setArea] = useState<AreaChoice>("all");
+  const [words, setWords] = useState("");
   const query = useNotificationTemplates();
+  const features = useMe().data?.features ?? [];
+  const pick = query.data ? (
+    <Select<AreaChoice>
+      look="pill"
+      label="Show"
+      value={area}
+      isOn={area !== "all"}
+      options={areaOptions(query.data, features)}
+      onChange={setArea}
+      sheetTitle="Which messages"
+      testID="template-areas"
+    />
+  ) : null;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
         <SettingsHeader
-          title="Messages we send"
+          title="Message texts"
           subtitle="Written once here, sent by AMPM at the right moment"
+          search={{
+            label: "Find a message",
+            words,
+            onSearch: setWords,
+            testID: "template-search",
+          }}
+          picks={pick}
         />
       }
     >
       <TemplatesGate query={query}>
-        {(templates, canEdit) => <Messages templates={templates} canEdit={canEdit} />}
+        {(templates, canEdit) => (
+          <Messages
+            entries={messagesWith(templateEntries(templates, area, features), words)}
+            templates={templates}
+            canEdit={canEdit}
+          />
+        )}
       </TemplatesGate>
     </Screen>
   );
-}
-
-/**
- * The messages AMPM sends (Admin-Messages, TW-94): each one's words, how it goes out and when. At a desk
- * the open message stands beside the list; below it opens in a sheet. The Super Admin changes the words;
- * Finance reads them (the server decides, by `admin.configurations.read` and `.update`).
- *
- *   <NotificationTemplatesScreen tabBar={<AppTabBar />} />
- */
-export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScreenProps) {
-  const isNewLook = use(TeamLookContext) !== null;
-  return isNewLook ? <MessageTextsPage tabBar={tabBar} /> : <OldPage tabBar={tabBar} />;
 }

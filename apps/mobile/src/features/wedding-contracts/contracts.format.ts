@@ -3,6 +3,7 @@ import {
   formatAmount,
   formatDay,
   formatDayRange,
+  formatShortDay,
   internalAmount,
   type ContractParty,
   type ContractStatus,
@@ -20,6 +21,8 @@ export const CONTRACT_NOT_FOUND = {
 } as const;
 
 export interface PartyWords {
+  /** The side itself, where a new one is begun: "A hotel". */
+  readonly side: string;
   /** The heading of its contracts. */
   readonly title: string;
   /** What stands under the heading before there is one. */
@@ -30,16 +33,19 @@ export interface PartyWords {
 
 export const PARTY_WORDS: Readonly<Record<ContractParty, PartyWords>> = {
   client: {
+    side: "The client",
     title: "With the client",
     none: "None yet. What the client pays AMPM for the wedding is agreed here.",
     write: "A contract with the client",
   },
   hotel: {
+    side: "A hotel",
     title: "With hotels",
     none: "None yet. Signing one settles the budget lines it pays for, and confirms the hotel’s booking step.",
     write: "A contract with a hotel",
   },
   vendor: {
+    side: "A vendor",
     title: "With vendors",
     none: "None yet. Signing one settles the budget lines it pays for.",
     write: "A contract with a vendor",
@@ -48,16 +54,32 @@ export const PARTY_WORDS: Readonly<Record<ContractParty, PartyWords>> = {
 
 const CHIP: Readonly<Record<ContractStatus, { label: string; tone: StatusTone }>> = {
   draft: { label: "Draft", tone: "neutral" },
-  sent: { label: "Waiting for a signature", tone: "warning" },
+  sent: { label: "Sent, not signed", tone: "warning" },
   signed: { label: "Signed", tone: "success" },
   active: { label: "Under way", tone: "success" },
   completed: { label: "Finished", tone: "neutral" },
   terminated: { label: "Ended", tone: "neutral" },
 };
 
-/** Where a contract stands, as its chip reads. */
+/** Where a contract stands, in a word or two. */
 export const contractChip = (status: ContractStatus): { label: string; tone: StatusTone } =>
   CHIP[status];
+
+/**
+ * Where it stands in a list, with the day it was signed; one that is out for a signature is for somebody to chase.
+ *
+ * @example
+ * contractMark(contract, now).label; // "Signed 4 Oct"
+ */
+export function contractMark(
+  { status, signedAt }: Pick<WeddingContract, "status" | "signedAt">,
+  now: Date,
+): { label: string; tone: StatusTone } {
+  const { label, tone } = CHIP[status];
+  if (status === "sent") return { label, tone: "danger" };
+  if (status !== "signed" || !signedAt) return { label, tone };
+  return { label: `${label} ${formatShortDay(signedAt, now, { day: "written" })}`, tone };
+}
 
 /** Whether it is with a hotel or a vendor, so that AMPM pays and none of it is a client's to read. */
 export const isWithSupplier = (contract: WeddingContract): contract is SupplierContract =>
@@ -81,7 +103,7 @@ export function amountWords(contract: WeddingContract): string {
 
 type Days = Pick<WeddingContract, "startDate" | "endDate">;
 
-/** "12–14 Feb 2027", "From 12 Feb 2027", "Until 14 Feb 2027"; null while no day is given. */
+/** "12 to 14 Feb 2027", "From 12 Feb 2027", "Until 14 Feb 2027"; null while no day is given. */
 export function contractDays({ startDate, endDate }: Days): string | null {
   if (startDate && endDate) return formatDayRange(startDate, endDate);
   if (startDate) return `From ${formatDay(startDate)}`;

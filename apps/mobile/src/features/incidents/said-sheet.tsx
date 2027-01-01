@@ -1,9 +1,10 @@
 import { useChangeIncident } from "@ampm/api-client";
 import { INCIDENT_TEXT_MAX, INCIDENT_TITLE_MAX, type DayFunction, type Incident } from "@ampm/core";
-import { Button, Input, Sheet, Stack, Toggle } from "@ampm/ui";
+import { Input, Sheet, Stack } from "@ampm/ui";
 
 import { withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -69,7 +70,7 @@ const Words = ({ draft, patch, isWrong }: WordsProps) => (
 );
 
 /**
- * Change what an incident says, and whether the family reads of it, for whoever runs the wedding (TW-75, AC-14.4).
+ * Change what an incident says, for whoever runs the wedding (TW-75).
  *
  *   <SaidSheet projectId={projectId} functions={functions} target={incident} onClose={close} />
  */
@@ -82,9 +83,9 @@ export function SaidSheet(props: SaidSheetProps) {
       onClose={onClose}
       title="Change what it says"
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="incident-said-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="incident-said-save">
           Save
-        </Button>
+        </DayButton>
       }
       testID="incident-said-sheet"
     >
@@ -95,13 +96,6 @@ export function SaidSheet(props: SaidSheetProps) {
           onChange={({ category, ...next }) => patch({ ...next, ...(category && { category }) })}
         />
         <PlaceField {...{ functions }} place={draft.place} onChange={(place) => patch({ place })} />
-        <Toggle
-          label="The family reads of it"
-          description="What happened, and whether it is fixed. Never the rest, who has it or how bad it is."
-          value={draft.isShownToFamily}
-          onValueChange={(isShownToFamily) => patch({ isShownToFamily })}
-          testID="incident-family"
-        />
       </Stack>
     </Sheet>
   );

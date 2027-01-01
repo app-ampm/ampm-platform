@@ -1,9 +1,10 @@
 import { useMoveLostItem } from "@ampm/api-client";
 import { LOST_ITEM_OUTCOME_MAX, type LostItem } from "@ampm/core";
-import { Button, Input, Sheet, Stack, Text } from "@ampm/ui";
+import { Input, Sheet, Stack, Text } from "@ampm/ui";
 
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
 import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -83,9 +84,9 @@ export function OwnerSheet(props: OwnerSheetProps) {
       onClose={onClose}
       title={look.title}
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="lost-owner-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="lost-owner-save">
           {look.save}
-        </Button>
+        </DayButton>
       }
       testID="lost-owner-sheet"
     >
@@ -146,9 +147,9 @@ export function ElsewhereSheet(props: ElsewhereSheetProps) {
       onClose={onClose}
       title="It went elsewhere"
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="lost-elsewhere-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="lost-elsewhere-save">
           Write it down
-        </Button>
+        </DayButton>
       }
       testID="lost-elsewhere-sheet"
     >

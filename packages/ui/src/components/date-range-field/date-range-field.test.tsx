@@ -66,7 +66,7 @@ describe("DateRangeField", () => {
     // The visible trigger shows "→"; its accessible name speaks it as "to".
     expect(screen.getByTestId("range")).toHaveProp(
       "accessibilityLabel",
-      "Date range: 1 Mar 2026 to 31 Mar 2026",
+      "Date range: 1 March 2026 to 31 March 2026",
     );
   });
 
@@ -79,7 +79,7 @@ describe("DateRangeField", () => {
     expect(onChange).toHaveBeenCalledWith({ from: "2026-03-01", to: undefined });
     expect(screen.getByTestId("range")).toHaveProp(
       "accessibilityLabel",
-      "Date range: From 1 Mar 2026",
+      "Date range: From 1 March 2026",
     );
   });
 
@@ -88,7 +88,7 @@ describe("DateRangeField", () => {
     await renderWithProviders(<Harness onChange={onChange} />);
     await fireEvent.press(screen.getByTestId("range"));
     await fireEvent.changeText(screen.getByTestId("range-from"), "2026-13-01");
-    expect(screen.getByText("Enter a whole date, like 12 Feb 2027.")).toBeOnTheScreen();
+    expect(screen.getByText("Enter a whole date, like 12 February 2027.")).toBeOnTheScreen();
     expect(screen.getByTestId("range-apply")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("range-apply"));
     expect(onChange).not.toHaveBeenCalled();

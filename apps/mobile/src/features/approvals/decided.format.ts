@@ -1,4 +1,4 @@
-import { formatShortDay, type ApprovalDecision, type ClientApproval } from "@ampm/core";
+import { formatNearDay, type ApprovalDecision, type ClientApproval } from "@ampm/core";
 import type { StatusChipProps } from "@ampm/ui";
 
 import { answeredBy, recordedFor } from "./approvals.format";
@@ -33,7 +33,7 @@ export function decidedChip(approval: ClientApproval, readerId: string): AnswerC
 export function decidedLine(approval: ClientApproval, readerId: string, now: Date): string {
   if (approval.status === "superseded") return "A newer version took its place.";
   const { decidedAt, status, versionNumber } = approval;
-  const on = decidedAt ? formatShortDay(decidedAt, now) : "";
+  const on = decidedAt ? formatNearDay(decidedAt, now) : "";
   const recorded = recordedFor(approval, readerId);
   const byHand = recorded ? ` AMPM wrote it down for ${recorded}.` : "";
   if (status !== "revision_requested") return byHand ? `${on}.${byHand}` : on;
@@ -51,13 +51,13 @@ const DID: Readonly<Record<ApprovalDecision, string>> = {
  * What the family did with one version, for its place on the timeline; null while nobody answered it.
  *
  * @example
- * versionStory(approval, me, now); // "Kabir asked for changes on 2 Nov"
+ * versionStory(approval, me, now); // "Kabir asked for changes on 2 November"
  */
 export function versionStory(approval: ClientApproval, readerId: string, now: Date): string | null {
   const last = approval.answers.at(-1);
   if (!last) return null;
   const did = `${answeredBy(approval, readerId)} ${DID[last.decision]}`;
-  return `${did} on ${formatShortDay(last.decidedAt, now)}`;
+  return `${did} on ${formatNearDay(last.decidedAt, now)}`;
 }
 
 /** The words an answer came with: why not, or what should change. */

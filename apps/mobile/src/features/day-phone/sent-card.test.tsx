@@ -8,6 +8,7 @@ import { OfflineFrame } from "@/navigation/offline-frame";
 
 import { offlineFetch, renderWithApi } from "../../test/api";
 import { act, fireEvent, screen, waitFor } from "../../test/render";
+import { keeperOf } from "./keeper.test-utils";
 import { SentCard } from "./sent-card";
 
 /* AC-33.6: what a phone still has to send, and what wasn't taken, said on the person's own page. */
@@ -30,24 +31,6 @@ const change = (n: number, name: string): KeptChange => ({
   },
 });
 
-/** A phone's keeper that knows only how its list stands. */
-function keeperOf(first: PhoneStanding | null) {
-  let now = first;
-  const seen = jest.fn(async (ids: readonly string[]) => {
-    now = now && { ...now, notTaken: now.notTaken.filter((each) => !ids.includes(each.id)) };
-  });
-  const kept: KeptDay = {
-    ...{ open: async () => null, put: async () => null, waiting: async () => null },
-    ...{
-      decided: async () => undefined,
-      signedOut: () => undefined,
-      subscribe: () => () => undefined,
-    },
-    ...{ standing: async () => now, seen, unsent: async () => now?.waiting.length ?? 0 },
-    photos: { put: async () => null, next: async () => null, decided: async () => undefined },
-  };
-  return { kept, seen };
-}
 const NOTHING: PhoneStanding = {
   ...{ heardAt, signInEndsAt: null, opens: 1 },
   ...{ waiting: [], notTaken: [] },

@@ -1,21 +1,22 @@
 import { useMoveArtist } from "@ampm/api-client";
 import type { ArtistStatus, Money } from "@ampm/core";
-import { FactList, ListItem, Select, Stack, StatusChip, Text } from "@ampm/ui";
+import { Select, Stack } from "@ampm/ui";
 
 import { DoorButtons } from "@/features/wedding-day/door-buttons";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { ActFiles, type ActFilesProps } from "./act-files";
-import { ACT_STANDINGS, actFacts, actLook, feeLine } from "./production.format";
+import { ACT_STANDINGS, actLook, actWhen, actWho } from "./production.format";
+import { ProductionRow, type ProductionColumn } from "./production-row";
 import type { ProductionPermissions } from "./use-production-permissions";
 
 export interface ActRowProps extends Pick<ActFilesProps, "projectId" | "act"> {
   readonly functionDate: string;
   readonly now: Date;
   readonly may: ProductionPermissions;
-  /** RESTRICTED-FINANCE: what AMPM pays; undefined where the reader may not know. */
+  /** RESTRICTED-FINANCE: whether AMPM pays something for it yet; undefined where the reader may not know. */
   readonly fee: Money | null | undefined;
-  /** Whether what it needs, its papers and what can be done show under it. */
+  /** Whether its papers and what can be done show under it. */
   readonly isOpen: boolean;
   readonly onToggle: () => void;
   readonly onChange: () => void;
@@ -23,6 +24,11 @@ export interface ActRowProps extends Pick<ActFilesProps, "projectId" | "act"> {
   readonly onRemove: () => void;
   readonly onRemoveFile: ActFilesProps["onRemove"];
 }
+
+export const ACT_COLUMNS: readonly ProductionColumn[] = [
+  { key: "on", header: "On", width: "w-1/5" },
+  { key: "needs", header: "Needs", width: "w-1/3" },
+];
 
 /** Where the act stands, changed in place. */
 function Standing({ projectId, act }: Pick<ActRowProps, "projectId" | "act">) {
@@ -45,15 +51,6 @@ function Standing({ projectId, act }: Pick<ActRowProps, "projectId" | "act">) {
   );
 }
 
-/** What the act needs, as it was written. */
-function Needs({ act: { id, hospitality, travel } }: Pick<ActRowProps, "act">) {
-  const facts = [
-    { key: "waits", label: "Where they wait", title: hospitality },
-    { key: "travels", label: "How they travel", title: travel },
-  ].flatMap(({ title, ...fact }) => (title === null ? [] : [{ ...fact, title }]));
-  return facts.length > 0 ? <FactList items={facts} testID={`act-${id}-needs`} /> : null;
-}
-
 function Doors({ act, may, fee, onChange, onFee, onRemove }: ActRowProps) {
   const doors = [
     { key: "change", label: "Change", onPress: may.canWriteActs ? onChange : undefined },
@@ -67,12 +64,17 @@ function Doors({ act, may, fee, onChange, onFee, onRemove }: ActRowProps) {
   return <DoorButtons doors={doors} testID={`act-${act.id}`} />;
 }
 
+/** Whether there is anything under an act for this reader: its papers, or something to do about it. */
+const hasMore = ({ act, may, fee }: ActRowProps): boolean =>
+  act.files.length > 0 ||
+  may.canWriteActs ||
+  may.canRemove ||
+  (may.canWriteFees && fee !== undefined);
+
 function Unfolded(props: ActRowProps) {
-  const { projectId, act, may, fee, onRemoveFile } = props;
+  const { projectId, act, may, onRemoveFile } = props;
   return (
-    <Stack gap={3} className="pb-4" testID={`act-${act.id}-more`}>
-      <Needs act={act} />
-      {fee ? <Text>{feeLine(fee)}</Text> : null}
+    <Stack gap={4} className="pb-5 pt-1.5 md:w-2/3" testID={`act-${act.id}-more`}>
       <ActFiles
         projectId={projectId}
         act={act}
@@ -86,26 +88,25 @@ function Unfolded(props: ActRowProps) {
 }
 
 /**
- * One act of a function: when, who performs, and how far it is; pressed, it shows what they need and what can be done.
+ * One act of a function (AProduction's "Artists"): what is performed and by whom, when, what they need and how far it
+ * is; pressed, it shows their papers and what can be done.
  *
  *   <ActRow projectId={projectId} act={act} functionDate="2027-02-13" now={now} may={may} fee={fee} … />
  */
 export function ActRow(props: ActRowProps) {
   const { act, functionDate, now, isOpen, onToggle } = props;
   return (
-    <Stack className="border-t border-subtle" testID={`act-${act.id}`}>
-      <ListItem
-        tone="plain"
-        title={act.performance}
-        titleLines={3}
-        subtitle={actFacts(act, functionDate, now)}
-        trailing={<StatusChip size="sm" {...actLook(act)} />}
-        onPress={onToggle}
-        aria-expanded={isOpen}
-        className="border-t-0"
-        testID={`act-${act.id}-open`}
-      />
-      {isOpen ? <Unfolded {...props} /> : null}
-    </Stack>
+    <ProductionRow
+      title={act.performance}
+      detail={actWho(act)}
+      columns={ACT_COLUMNS}
+      values={{ on: actWhen(act, functionDate, now) ?? "No time yet", needs: act.hospitality }}
+      marks={[actLook(act)]}
+      isOpen={isOpen}
+      onToggle={hasMore(props) ? onToggle : undefined}
+      testID={`act-${act.id}`}
+    >
+      <Unfolded {...props} />
+    </ProductionRow>
   );
 }

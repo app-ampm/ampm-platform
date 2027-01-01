@@ -1,11 +1,12 @@
 import { View } from "react-native";
 
 import type { SavedHotelStaffView } from "@ampm/core";
+import { Text } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
 
-import { HotelPhoneRow } from "../hotels-admin/hotel-phone-row";
-import type { ClientSavedHotelsTableProps } from "./client-saved-hotels-table";
+import { ClientPhoneRow, type PhoneFact } from "./client-phone-row";
+import type { ClientSavedHotelsProps } from "./client-saved-hotels-table";
 import {
   savedHotelDay,
   savedHotelNote,
@@ -13,36 +14,44 @@ import {
   savedHotelStatusChip,
   savedHotelSummary,
 } from "./saved-hotels.format";
+import { StatusMark } from "@/components/status-mark";
 
-/** Under the client's name: the hotel, where it is, and that they can no longer open it. */
-function hotelLine({ hotel }: SavedHotelStaffView): string {
-  const standing = savedHotelStatusChip(hotel)?.label.toLowerCase();
-  return [hotel.name, savedHotelPlace(hotel), standing].filter(Boolean).join(", ");
+/** The hotel and where it is, the day, and what they wrote; how the hotel stands when they can no longer open it. */
+function factsOf({ hotel, savedAt, note }: SavedHotelStaffView): readonly PhoneFact[] {
+  const standing = savedHotelStatusChip(hotel);
+  const words = savedHotelNote(note);
+  return [
+    {
+      key: "hotel",
+      label: "Hotel",
+      value: (
+        <>
+          <Text className="text-sm">{`${hotel.name}, ${savedHotelPlace(hotel)}`}</Text>
+          {standing ? <StatusMark {...standing} /> : null}
+        </>
+      ),
+    },
+    { key: "saved", label: "Saved", value: savedHotelDay(savedAt) },
+    ...(words ? [{ key: "note", label: "What they wrote", value: words, isWide: true }] : []),
+  ];
 }
 
 /**
- * Every client's saved hotels on a phone, in the team's new look: who saved it, the hotel, the day, and what
- * they wrote.
+ * Every client's saved hotels on a phone: who saved it, the hotel, the day, and what they wrote.
  *
  *   <SavedHotelsPhoneList items={saved.items} linkTo={linkTo} />
  */
-export function SavedHotelsPhoneList({ items, linkTo }: ClientSavedHotelsTableProps) {
+export function SavedHotelsPhoneList({ items, linkTo }: ClientSavedHotelsProps) {
   return (
     <View testID="client-saved-hotels-rows">
       <RowList>
-        {items.map((item, index) => (
-          <HotelPhoneRow
+        {items.map((item) => (
+          <ClientPhoneRow
             key={item.id}
-            hotelId={item.hotel.id}
-            place={item.hotel.destinationName}
-            name={item.account.name}
-            detail={hotelLine(item)}
-            standing={[savedHotelDay(item.savedAt), savedHotelNote(item.note)]
-              .filter(Boolean)
-              .join(", ")}
-            press={linkTo(item.account.id)}
+            title={item.account.name}
+            facts={factsOf(item)}
+            link={linkTo(item.account.id)}
             label={savedHotelSummary(item, true)}
-            isFirst={index === 0}
             testID={`saved-hotel-row-${item.id}`}
           />
         ))}

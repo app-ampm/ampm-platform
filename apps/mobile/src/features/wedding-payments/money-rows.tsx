@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { formatDay, type PaymentEntry } from "@ampm/core";
-import { Button, cn, Row, Stack, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
 import { paymentDetail } from "./payments.format";
 
@@ -10,7 +10,6 @@ import { paymentDetail } from "./payments.format";
 export interface MoneyAction {
   readonly key: string;
   readonly label: string;
-  readonly icon: "undo" | "trash";
   readonly onPress: () => void;
 }
 
@@ -20,41 +19,45 @@ export interface MoneyRowProps {
   readonly amount: string;
   /** What it was where that is not plain: "Given back". */
   readonly kind?: string | undefined;
-  readonly isFirst: boolean;
   readonly actions: readonly MoneyAction[];
   /** What belongs under it: what was given back of it. */
   readonly children?: ReactNode;
 }
 
+/** What holds them: the last one is ruled below too. */
+export function MoneyRows({ children }: { readonly children: ReactNode }) {
+  return (
+    <View role="list" className="border-b border-subtle">
+      {children}
+    </View>
+  );
+}
+
 /**
  * Money that moved, one payment to a row: how much and on which day, how it came, and what can be done about it.
  *
- *   <MoneyRow entry={payment} amount="₹5,00,000" isFirst actions={actions} />
+ *   <MoneyRow entry={payment} amount="₹5,00,000" actions={actions} />
  */
-export function MoneyRow({ entry, amount, kind, isFirst, actions, children }: MoneyRowProps) {
+export function MoneyRow({ entry, amount, kind, actions, children }: MoneyRowProps) {
   const { id, paidOn } = entry;
   const words = `${amount} on ${formatDay(paidOn)}`;
   return (
-    <View
-      className={cn("py-2.5", isFirst ? "pt-0.5" : "border-t border-subtle")}
-      testID={`money-${id}`}
-    >
+    <View role="listitem" className="border-t border-subtle py-3.5" testID={`money-${id}`}>
       <Row gap={2} align="start" justify="between" wrap>
         <Stack className="min-w-48 flex-1">
-          <Text weight="bold" className="tabular-nums">
+          <Text weight="semibold" tone="primary" className="text-md tabular-nums">
             {kind ? `${kind} ${words}` : words}
           </Text>
-          <Text tone="muted" className="text-md">
+          <Text tone="muted" className="text-sm">
             {paymentDetail(entry)}
           </Text>
         </Stack>
-        <Row gap={1}>
-          {actions.map(({ key, label, icon, onPress }) => (
+        <Row gap={5}>
+          {actions.map(({ key, label, onPress }) => (
             <Button
               key={key}
-              variant="ghost"
+              variant="link"
               size="sm"
-              icon={icon}
               onPress={onPress}
               accessibilityLabel={`${label} ${words}`}
               testID={`money-${id}-${key}`}

@@ -1,14 +1,16 @@
+import type { PaymentMilestone } from "@ampm/core";
+
 import { rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { TODAY } from "../weddings/weddings.test-utils";
 import { askWords } from "./milestone-steps";
 import {
   currentMilestone,
   invoiceChip,
+  invoiceStep,
   milestoneChip,
   milestoneStanding,
   nextToAsk,
   paymentDetail,
-  sentInvoices,
   totalsWords,
   wasToldToday,
 } from "./payments.format";
@@ -19,6 +21,7 @@ import {
   HELD,
   INVOICE,
   MILESTONES,
+  PAPER,
   paymentsOf,
   PLANNED,
   REST,
@@ -49,11 +52,11 @@ describe("where a milestone stands", () => {
   });
 
   it.each([
-    [ASKED, NOW, "₹10,00,000 is owed by 1 Dec 2026."],
+    [ASKED, NOW, "₹10,00,000 is owed by 1 December 2026."],
     [
       { ...ASKED, received: rupees(400_000) },
       NOW,
-      "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 Dec 2026.",
+      "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 December 2026.",
     ],
     [ASKED, DAY_AFTER, "One day late. ₹10,00,000 is still owed."],
     [HELD, NOW, "All of it has come."],
@@ -90,10 +93,10 @@ describe("where a milestone stands", () => {
 
   it("says who told AMPM that it is paid, and what to do about it", () => {
     expect(milestoneStanding(SAID, DAY_AFTER)).toBe(
-      "Meera Shah said on 30 Nov 2026 that it’s paid. Look for it in the bank, then write it down. One day late. ₹10,00,000 is still owed.",
+      "Meera Shah said on 30 November 2026 that it’s paid. Look for it in the bank, then write it down. One day late. ₹10,00,000 is still owed.",
     );
     const nobody = { ...SAID, saidPaid: { ...SAID.saidPaid, by: null } };
-    expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 Nov 2026/);
+    expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 November 2026/);
   });
 
   it("has Finance look in the bank before reminding them", () => {
@@ -126,14 +129,19 @@ describe("a wedding's payments together", () => {
     expect(totalsWords(paymentsOf([PLANNED]).totals)).toBe("Nothing paid yet");
   });
 
-  it("lists the invoices the family has, the latest first, and never a draft", () => {
-    const later = {
-      ...PLANNED,
-      invoice: { ...DRAFT_INVOICE, sentAt: "2026-11-05T06:30:00.000Z" },
-    };
-    const draft = { ...REST, invoice: DRAFT_INVOICE };
-    const sent = sentInvoices({ milestones: [ASKED, later, draft] });
-    expect(sent.map(({ milestone }) => milestone.id)).toEqual([later.id, ASKED.id]);
+  it.each<[string, PaymentMilestone, string]>([
+    ["nobody was asked for", PLANNED, "Not asked yet"],
+    ["written down without a file", { ...PLANNED, invoice: DRAFT_INVOICE }, "Waits for its file"],
+    ["with its file", { ...PLANNED, invoice: { ...DRAFT_INVOICE, file: PAPER } }, "Ready to send"],
+    ["the family has", ASKED, "With the family"],
+    ["part paid", { ...ASKED, invoice: { ...INVOICE, status: "partially_paid" } }, "Part paid"],
+    ["paid", HELD, "Paid 1 Nov"],
+  ])("says of a part that is %s what is left to do", (_which, milestone, label) => {
+    expect(invoiceStep(milestone, NOW).label).toBe(label);
+  });
+
+  it("says that the family's payment is late before anything else", () => {
+    expect(invoiceStep(ASKED, DAY_AFTER)).toEqual({ label: "One day late", tone: "danger" });
   });
 
   it("knows which one is being paid, and which one is asked for next", () => {

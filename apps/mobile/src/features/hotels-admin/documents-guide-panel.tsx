@@ -12,15 +12,16 @@ export interface DocumentsGuidePanelProps {
 }
 
 /**
- * Beside a hotel's files, on the night card: what each kind takes, as the upload checks it (D-187 §3), that
+ * Beside a hotel's files: what each kind takes, as the upload checks it (D-187 §3), that
  * Word files are refused, and how close the hotel is to its 100 files.
  *
  *   <DocumentsGuidePanel count={documents.data?.length} />
  */
 export function DocumentsGuidePanel({ count }: DocumentsGuidePanelProps) {
   return (
-    <Panel title="What you can upload" tone="night" testID="documents-guide">
+    <Panel title="What you can upload" testID="documents-guide">
       <FactRows
+        isNarrow
         items={HOTEL_DOCUMENT_TYPES.map((type) => ({
           key: type,
           label: documentTypeLabel(type),

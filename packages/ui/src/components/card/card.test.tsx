@@ -28,7 +28,7 @@ describe("Card", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("is a solid night card without an outline by default", async () => {
+  it("is a solid panel without an outline by default", async () => {
     await renderWithProviders(
       <Card testID="card">
         <Text>Raj Niwas Palace</Text>
@@ -36,25 +36,24 @@ describe("Card", () => {
     );
     const card = classes(screen.getByTestId("card").props.className);
     expect(card).toEqual(
-      expect.arrayContaining(["on-night", "bg-surface-elevated", "rounded-xl", "p-4.5", "flex"]),
+      expect.arrayContaining(["on-night", "bg-surface-elevated", "rounded-lg", "p-4.5", "flex"]),
     );
     expect(card.filter((name) => name.startsWith("border"))).toEqual([]);
   });
 
   // The scope beside the fill is what keeps text readable: the classes inside a card never change.
   it("sets each colour with its scope", () => {
-    for (const tone of [
-      "paper",
-      "gold",
-      "peacock",
-      "mehendi",
-      "haldi",
-      "sangeet",
-      "wedding",
+    for (const [tone, scope] of [
+      ["ivory", "on-ivory"],
+      ["figure", "on-gold"],
     ] as const)
-      expect(classes(cardStyles({ tone }))).toEqual(
-        expect.arrayContaining([`on-${tone}`, "bg-surface"]),
-      );
+      expect(classes(cardStyles({ tone }))).toEqual(expect.arrayContaining([scope, "bg-surface"]));
+  });
+
+  it("draws the chosen card of a list one step in, with a gold line", () => {
+    expect(classes(cardFrameStyles({ selected: true }))).toEqual(
+      expect.arrayContaining(["border", "border-brand", "bg-surface-inset"]),
+    );
   });
 
   it("steps in from its card when nested, and is dashed when internal", () => {
@@ -73,7 +72,7 @@ describe("Card", () => {
     expect(pressable).toContain("web:hover:bg-surface-inset");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
     expect(cardFrameStyles()).not.toContain("web:hover");
-    for (const tone of ["night", "paper", "peacock", "gold", "flat", "internal"] as const)
+    for (const tone of ["night", "ivory", "figure", "flat", "internal"] as const)
       expect(cardStyles({ tone })).not.toMatch(/shadow|blur/);
   });
 

@@ -71,7 +71,7 @@ function useWeddingFact(projectId: string | null): readonly FactRow[] {
 }
 
 /**
- * Who the client is, so a reply has its context (Admin-Inbox's paper card, D-223): their plan, the hotel
+ * Who the client is, so a reply has its context (AConsole, D-223): their plan, the hotel
  * and the wedding the chat is about, who answers it, and the way to their account. Names, states and dates only.
  */
 export function ClientFacts({
@@ -85,7 +85,7 @@ export function ClientFacts({
   const canOpen = useStaffAccess().holds(ACCOUNT_KEY);
   const weddingFact = useWeddingFact(conversation.projectId);
   return (
-    <Stack gap={3}>
+    <Stack gap={4}>
       <FactRows
         isStacked
         items={[...factsOf(context), ...weddingFact]}
@@ -94,8 +94,7 @@ export function ClientFacts({
       <ConsoleOwner conversation={conversation} />
       {canOpen ? (
         <Button
-          variant="ink"
-          size="sm"
+          variant="secondary"
           fullWidth
           {...link(`/leads/accounts/${context.account.id}`)}
           testID="console-open-account"

@@ -1,35 +1,38 @@
+import { View } from "react-native";
+
 import { useMoveDesign } from "@ampm/api-client";
 import type { DesignDetail } from "@ampm/core";
-import { Button, Callout, InternalPanel, Row, Text } from "@ampm/ui";
+import { Button, Callout, Row, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { categoryName } from "@/features/designs/design-look";
+import { InternalHint } from "@/features/hotels-admin/internal-hint";
 import { wasShown } from "@/features/shown-versions/version.format";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import type { DesignButtonsProps } from "./design-buttons";
+import type { DesignAsking } from "./next-step";
+import type { DesignRights } from "./use-design-permissions";
 
-type FactsProps = Pick<DesignButtonsProps, "design" | "rights" | "onAsk">;
+export interface DesignFactsProps {
+  readonly design: DesignDetail;
+  readonly rights: DesignRights;
+  readonly onAsk: (asking: DesignAsking) => void;
+}
 
 /** Put it away, or delete one the family never saw. */
-function PlaceButtons({ design, rights, onAsk }: FactsProps) {
+function PlaceButtons({ design, rights, onAsk }: DesignFactsProps) {
   const canDelete = rights.canDelete && !wasShown(design);
   if (!rights.canPutAway && !canDelete) return null;
   return (
-    <Row gap={2} wrap>
+    <Row gap={5} wrap>
       {rights.canPutAway ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={() => onAsk("put-away")}
-          testID="design-put-away"
-        >
+        <Button variant="link" onPress={() => onAsk("put-away")} testID="design-put-away">
           Put it away
         </Button>
       ) : null}
       {canDelete ? (
-        <Button variant="ghost" size="sm" onPress={() => onAsk("delete")} testID="design-delete">
+        <Button variant="link" onPress={() => onAsk("delete")} testID="design-delete">
           Delete it
         </Button>
       ) : null}
@@ -37,45 +40,49 @@ function PlaceButtons({ design, rights, onAsk }: FactsProps) {
   );
 }
 
-/** What a design is of and for, and who works on it, with the way to change that. */
-export function DesignFacts({ design, rights, onAsk }: FactsProps) {
+/** What AMPM wants of it, which no family reads. */
+const Brief = ({ design: { brief } }: Pick<DesignFactsProps, "design">) => (
+  <View className="gap-2 pb-2" testID="design-brief-shown">
+    <Text tone={brief ? undefined : "muted"} className="text-md">
+      {brief ?? "Nothing written yet."}
+    </Text>
+    <InternalHint text="Only the team sees this" />
+  </View>
+);
+
+/**
+ * What AMPM wants of a design, what it is of and for and who works on it (ADesignTeam's "The brief"), with the way to
+ * change that.
+ *
+ *   <DesignFacts {...{ design, rights }} onAsk={setAsking} />
+ */
+export function DesignFacts(props: DesignFactsProps) {
+  const { design, rights, onAsk } = props;
   return (
     <Panel
-      title="The details"
+      title="The brief"
       trailing={
         rights.canEdit ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="edit"
-            onPress={() => onAsk("edit")}
-            testID="design-edit"
-          >
+          <Button variant="link" onPress={() => onAsk("edit")} testID="design-edit">
             Edit
           </Button>
         ) : undefined
       }
       testID="design-facts"
     >
+      <Brief design={design} />
       <FactRows
         items={[
           { key: "kind", label: "What it is", value: categoryName(design.category) },
           { key: "for", label: "What for", value: design.function?.name ?? "The whole wedding" },
           { key: "owner", label: "Works on it", value: design.owner.name },
         ]}
+        isNarrow
       />
-      <PlaceButtons {...{ design, rights, onAsk }} />
+      <PlaceButtons {...props} />
     </Panel>
   );
 }
-
-/** What AMPM wants of it, which no family reads. */
-export const DesignBrief = ({ design: { brief } }: Pick<FactsProps, "design">) => (
-  <InternalPanel testID="design-brief-shown">
-    <Text variant="label">The brief</Text>
-    <Text tone={brief ? undefined : "muted"}>{brief ?? "Nothing written yet."}</Text>
-  </InternalPanel>
-);
 
 export interface PutAwayNoteProps {
   readonly projectId: string;

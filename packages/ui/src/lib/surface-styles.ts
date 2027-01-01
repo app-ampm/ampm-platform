@@ -1,5 +1,5 @@
 /**
- * Internal-only figures (cost, margin, internal notes): dashed gold, on night or on paper. Staff screens
+ * Internal-only figures (cost, margin, internal notes): dashed gold, on the page or on ivory. Staff screens
  * only; a client screen never renders one (security.md: internal amounts never reach a client).
  *
  *   <div className={cn(internalPanelStyles, "rounded-lg p-4")}>…</div>
@@ -15,7 +15,7 @@ export const internalPanelStyles =
 export const flatTintStyles = "bg-surface-inset";
 
 /**
- * Every focusable control on the web: a 3px ring, 2 away, midnight on paper and gold on night
+ * Every focusable control on the web: a 3px ring, 2 away, obsidian on ivory and gold on the page
  * (`shadow-halo` reads the scope's own colours), and no browser outline.
  *
  *   <Pressable className={cn("rounded-full", focusRingStyles)}>…</Pressable>

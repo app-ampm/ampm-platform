@@ -7,11 +7,13 @@ import {
   hotelFormStateOf,
   type HotelFormDraftView,
 } from "@ampm/core";
+import { cn } from "@ampm/ui/styles";
 
 import { useBotCheck, type BotCheckControl } from "@/components/bot-check/use-bot-check";
 import { ButtonLink } from "@/components/site/button-link";
 
 import { ANSWERS_HEADING_ID, AnswersSummary } from "../answers/answers-summary";
+import { columnsStyles, mainColumnStyles, sideColumnStyles } from "../form-card.styles";
 import { FormButton, FormNotice } from "../form-parts";
 import { HOTEL_FORM_COPY } from "../hotel-form-copy";
 import type { HotelFormSite } from "../hotel-form-provider";
@@ -66,7 +68,7 @@ function Review({
 }) {
   const { flow, siteKey } = site;
   const identity = reverifyOf(flow);
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_SUBMIT_ACTION, theme: "light" });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_SUBMIT_ACTION });
   const { shown: draft, submit, changed, showLatest } = useReviewState(site, latest, botCheck);
   // Changes made in a section and not saved yet: the summary does not show them (review fix F2).
   const pending = useHeldStatuses(site.sections);
@@ -78,23 +80,29 @@ function Review({
   return (
     <StepShell headingId={REVIEW_HEADING_ID} title={COPY.title} lead={COPY.lead} layout="page">
       {identity ? <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} /> : null}
-      <ChangedNotice changed={changed} onShowLatest={showLatest} />
-      <ColleagueWarning saves={colleagueSavesOf(draft, apiOpenedAt)} />
-      <MissingPanel
-        items={missingItemsOf(draft)}
-        incomplete={incompleteSectionsOf(draft)}
-        sections={draft.sections}
-      />
-      <AnswersSummary draft={draft} canEdit changed={changed} pending={pending} />
-      <ReviewDeclarations submit={submit} botCheck={botCheck} sections={draft.sections} />
-      <ButtonLink
-        href={HOTEL_FORM_ROUTES.overview}
-        variant="ghost"
-        size="lg"
-        className="self-stretch md:self-start"
-      >
-        {COPY.back}
-      </ButtonLink>
+      <div className={columnsStyles}>
+        <div className={cn(sideColumnStyles, "lg:order-last")}>
+          <ChangedNotice changed={changed} onShowLatest={showLatest} />
+          <ColleagueWarning saves={colleagueSavesOf(draft, apiOpenedAt)} />
+          <MissingPanel
+            items={missingItemsOf(draft)}
+            incomplete={incompleteSectionsOf(draft)}
+            sections={draft.sections}
+          />
+        </div>
+        <div className={mainColumnStyles}>
+          <AnswersSummary draft={draft} canEdit changed={changed} pending={pending} />
+          <ReviewDeclarations submit={submit} botCheck={botCheck} sections={draft.sections} />
+          <ButtonLink
+            href={HOTEL_FORM_ROUTES.overview}
+            variant="secondary"
+            size="lg"
+            className="self-stretch md:self-start"
+          >
+            {COPY.back}
+          </ButtonLink>
+        </div>
+      </div>
     </StepShell>
   );
 }
@@ -114,7 +122,7 @@ function useLeaveWhenLocked(site: HotelFormSite): boolean {
 }
 
 /**
- * HF-06, the check before sending (D-190 §5; plan §4.4 and §8; Hotel-4-Review), once signed in: a colleague's change while the
+ * HF-06, the check before sending (D-190 §5; plan §4.4 and §8), once signed in: a colleague's change while the
  * page was open, a colleague's recent save, what is still needed, the answers with Change links (the draft as
  * the page opened with it, each section with changes not saved yet marked), 7.4 and 7.5, Turnstile and
  * Submit. While the draft loads, skeleton; when it could not load, why, with Try again; a refused session

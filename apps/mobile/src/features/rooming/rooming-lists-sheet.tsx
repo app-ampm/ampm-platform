@@ -16,10 +16,10 @@ const TITLE = "List for the hotel";
 function Lists({ projectId, isOpen, canTake, onClose }: RoomingListsSheetProps) {
   const { data, isError, error, refetch } = useRoomingLists(projectId, { enabled: isOpen });
   if (isError) return <SectionError title={TITLE} error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Skeleton className="h-40 w-full" testID="lists-loading" />;
+  if (!data) return <Skeleton className="h-40 w-full rounded-md" testID="lists-loading" />;
   return (
     <Stack gap={6}>
-      <Text tone="muted">
+      <Text>
         The confirmed rooms, with the guests’ names, their nights and the kind of room. Nothing else
         of a guest is on it.
       </Text>

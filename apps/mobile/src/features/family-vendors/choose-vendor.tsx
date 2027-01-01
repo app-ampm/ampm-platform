@@ -1,4 +1,4 @@
-import { formatShortDay } from "@ampm/core";
+import { formatNearDay } from "@ampm/core";
 import { Button, Text } from "@ampm/ui";
 
 import { othersTurn } from "@/features/approvals/approvals.format";
@@ -11,7 +11,7 @@ import { useAskingToChoose } from "./use-asking-to-choose";
 export interface ChooseVendorProps {
   readonly projectId: string;
   readonly offer: Offer;
-  /** The page's one gold action: AMPM's pick, or the only one there is. */
+  /** The page's one gold action, as wide as what holds it: on a vendor's own page, or of the only one there is. */
   readonly isMain: boolean;
 }
 
@@ -22,7 +22,7 @@ function useHeldUp(offer: Offer): string | null {
   if (!price) return null;
   const now = new Date();
   if (hasPriceEnded(price, now)) {
-    const on = formatShortDay(price.validUntil ?? price.sharedAt, now);
+    const on = formatNearDay(price.validUntil ?? price.sharedAt, now);
     return `This price ended on ${on}. Open their page to ask for a new one.`;
   }
   const turn = othersTurn(price.approval, readerId);
@@ -33,7 +33,7 @@ function useHeldUp(offer: Offer): string | null {
  * The button that chooses a vendor. Where a price waits, the yes is to it as well. Nothing for somebody whose answer
  * isn't asked for.
  *
- *   <ChooseVendor projectId={wedding.id} offer={offer} isMain={offer.option.isPick} />
+ *   <ChooseVendor projectId={wedding.id} offer={offer} isMain={open.length === 1} />
  */
 export function ChooseVendor({ projectId, offer, isMain }: ChooseVendorProps) {
   const { option } = offer;
@@ -42,15 +42,14 @@ export function ChooseVendor({ projectId, offer, isMain }: ChooseVendorProps) {
   if (!option.canDecide) return null;
   if (heldUp)
     return (
-      <Text tone="muted" className="text-md" testID={`choose-held-${option.id}`}>
+      <Text className="text-sm" testID={`choose-held-${option.id}`}>
         {heldUp}
       </Text>
     );
   return (
     <>
       <Button
-        variant={isMain ? "primary" : "secondary"}
-        fullWidth
+        {...(isMain ? { size: "lg", fullWidth: true } : { variant: "secondary" })}
         accessibilityLabel={`Choose ${option.vendor.name}`}
         onPress={() => setAsking(true)}
         testID={`choose-${option.id}`}

@@ -20,10 +20,26 @@ interface HomeOnTripProps {
   readonly onChange: ((journey: Journey) => void) | undefined;
 }
 
+/** Whether they want a car, and what the team wrote down. */
+function Noted({
+  journey: { needsPickup, notes, direction, mode },
+}: Pick<HomeOnTripProps, "journey">) {
+  return (
+    <>
+      {needsPickup ? (
+        <Text weight="semibold" className="text-md">
+          {fieldWords(direction, mode).needsPickup}
+        </Text>
+      ) : null}
+      {notes ? <Text className="text-md">{notes}</Text> : null}
+    </>
+  );
+}
+
 /** One household on it: who of it, whether they want a car, and what the team noted. */
 function HomeOnTrip({ projectId, journey, onChange }: HomeOnTripProps) {
   const link = usePageLink();
-  const { household, people, needsPickup, notes, direction, mode } = journey;
+  const { household, people } = journey;
   return (
     <Stack gap={1} className="py-3" testID={`trip-home-${household.id}`}>
       <Row gap={3} align="center" justify="between">
@@ -36,24 +52,24 @@ function HomeOnTrip({ projectId, journey, onChange }: HomeOnTripProps) {
         </Button>
         {onChange && journey.arrivedAt === null ? (
           <Button
-            variant="secondary"
+            variant="link"
             size="sm"
-            icon="edit"
             onPress={() => onChange(journey)}
             accessibilityLabel={`Change how ${household.name} travels`}
             testID={`trip-change-${household.id}`}
-          />
+          >
+            Change
+          </Button>
         ) : null}
       </Row>
       {people.map((person) => (
         <Row key={person.guestId} gap={2} align="center" wrap>
-          <Text>{person.name}</Text>
+          <Text className="text-md">{person.name}</Text>
           <StandingChip person={person} />
         </Row>
       ))}
       {journey.arrivedAt === null ? null : <JourneyNews journeys={[journey]} />}
-      {needsPickup ? <Text weight="bold">{fieldWords(direction, mode).needsPickup}</Text> : null}
-      {notes ? <Text tone="muted">{notes}</Text> : null}
+      <Noted journey={journey} />
     </Stack>
   );
 }
@@ -107,24 +123,12 @@ function Actions({
   return (
     <Stack gap={2}>
       {onGive ? (
-        <Button
-          fullWidth
-          variant="secondary"
-          icon="car"
-          onPress={() => onGive(trip)}
-          testID="trip-give"
-        >
+        <Button fullWidth onPress={() => onGive(trip)} testID="trip-give">
           Give them a car
         </Button>
       ) : null}
       {onLate && late ? (
-        <Button
-          fullWidth
-          variant="secondary"
-          icon="clock"
-          onPress={() => onLate(late)}
-          testID="trip-late"
-        >
+        <Button fullWidth variant="secondary" onPress={() => onLate(late)} testID="trip-late">
           It comes at another time
         </Button>
       ) : null}

@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import type { StaffClientRequestDetail } from "@ampm/core";
-import { Button, Row, Stack, Text } from "@ampm/ui";
+import { Button, InternalPanel, Stack, Text } from "@ampm/ui";
 
+import { FactRows } from "@/components/fact-rows";
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -11,10 +12,12 @@ import { RequestCostSheet } from "./request-cost-sheet";
 
 export interface RequestCostProps {
   readonly request: StaffClientRequestDetail;
+  /** Beside the list, where the panel is too narrow for a label and its fact on one line. */
+  readonly isStacked?: boolean | undefined;
 }
 
 /** Say it or change it while AMPM has to answer; once it is a yes, the way to the line the family is asked about. */
-function CostButton({ request }: RequestCostProps) {
+function CostButton({ request }: Pick<RequestCostProps, "request">) {
   const link = usePageLink();
   const [open, setOpen] = useState(false);
   const { cost, can, wedding } = request;
@@ -43,31 +46,35 @@ function CostButton({ request }: RequestCostProps) {
   );
 }
 
+/** Before anybody has said: when to say it, and who agrees to a large one. */
+const NOT_SAID =
+  "Say it before you say yes, if it changes the budget. A change that costs a lot goes to a Super Admin first.";
+
 /**
- * What a change would cost the family, under what is known of it (TW-42, D-327). Nothing for a reader without their
- * budget, nor for a request that costs nothing and can't be given a cost any more.
+ * What a yes to a change would mean for the family's budget (TW-42, D-327), under the lock: only the team reads it.
+ * Nothing for a reader without their budget, nor for a request that costs nothing and can't be given a cost any more.
  *
  *   <RequestCost request={request} />
  */
-export function RequestCost({ request }: RequestCostProps) {
-  if (request.cost === null && !request.can.canCost) return null;
-  const detail = costDetail(request);
+export function RequestCost({ request, isStacked }: RequestCostProps) {
+  const { cost, can, status } = request;
+  if (cost === null && !can.canCost) return null;
+  const isAsked = status === "accepted" || status === "implemented";
+  const detail = cost ? costDetail(request) : NOT_SAID;
   return (
-    <Stack gap={2.5} testID="request-cost-said">
-      <Stack gap={1}>
-        <Text tone="muted" className="text-md">
-          What it would cost
+    <InternalPanel testID="request-cost-said">
+      <Stack gap={3.5} className="pt-1">
+        <Text variant="heading" accessibilityRole="header" aria-level={3}>
+          {isAsked ? "What it costs" : "If we say yes"}
         </Text>
-        <Text weight="bold">{costWords(request.cost) ?? "Nobody has said"}</Text>
-        {detail ? (
-          <Text tone="muted" className="text-md">
-            {detail}
-          </Text>
-        ) : null}
-      </Stack>
-      <Row wrap>
+        <FactRows
+          items={[{ key: "cost", label: "Costs", value: costWords(cost) ?? "Nobody has said" }]}
+          isNarrow
+          isStacked={isStacked}
+        />
+        {detail ? <Text className="text-sm">{detail}</Text> : null}
         <CostButton request={request} />
-      </Row>
-    </Stack>
+      </Stack>
+    </InternalPanel>
   );
 }

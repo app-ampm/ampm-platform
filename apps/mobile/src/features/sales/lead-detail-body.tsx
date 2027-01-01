@@ -1,42 +1,58 @@
-import type { LeadView } from "@ampm/core";
-import { Columns, Stack } from "@ampm/ui";
+import { View } from "react-native";
 
-import { LeadActivityCard } from "./lead-activity-card";
-import { LeadBanner } from "./lead-banner";
-import { LeadContactCard } from "./lead-contact-card";
+import type { LeadView } from "@ampm/core";
+import { Stack, useLayoutAt } from "@ampm/ui";
+
+import { PageColumns } from "@/components/page-columns";
+
+import { LeadActivityPart } from "./lead-activity-part";
+import { LeadAboutPanel } from "./lead-about-panel";
 import { LeadDemoCard } from "./lead-demo-card";
-import { LeadManageCard } from "./lead-manage-card";
-import { LeadQuestionnaireCard } from "./lead-questionnaire-card";
+import { LeadNextCard } from "./lead-next-card";
+import { LeadQuestionnairePart } from "./lead-questionnaire-part";
 import { LeadStages } from "./lead-stages";
+import { LeadWishesPart } from "./lead-wishes-part";
 
 export interface LeadDetailBodyProps {
   readonly lead: LeadView;
   /** Opens the note sheet. */
   readonly onAddNote: () => void;
+  /** Opens the invitation. */
+  readonly onInvite: () => void;
 }
 
 /**
- * A loaded lead (Admin-Lead): its stages, the one thing it needs now in gold, then what has happened and
- * what they told us beside their demo, the facts and who looks after them. One column below 1024.
+ * A loaded lead (ALead): its stages, then what has happened, what they want and what they told us, beside the one thing
+ * to do next, who they are and their demo. One column below 1024, with what to do next first. The parts that hold a
+ * sheet or a form keep their place at every width, so what is typed in them survives a resize; only the card moves.
  *
- *   <LeadDetailBody lead={lead} onAddNote={() => setLogging(true)} />
+ *   <LeadDetailBody lead={lead} onAddNote={() => setLogging(true)} onInvite={() => setInviting(true)} />
  */
-export function LeadDetailBody({ lead, onAddNote }: LeadDetailBodyProps) {
+export function LeadDetailBody({ lead, onAddNote, onInvite }: LeadDetailBodyProps) {
+  const isDesk = useLayoutAt("lg");
+  const next = <LeadNextCard lead={lead} onAdd={onAddNote} onInvite={onInvite} />;
   return (
-    <Stack gap={5}>
+    <Stack gap={isDesk ? 12 : 6}>
+      {isDesk ? null : next}
       <LeadStages lead={lead} />
-      <LeadBanner lead={lead} onAdd={onAddNote} />
-      <Columns ratios={[2, 1]} gap={4.5} testID="lead-columns">
-        <Stack gap={4.5}>
-          <LeadActivityCard lead={lead} onAdd={onAddNote} />
-          <LeadQuestionnaireCard lead={lead} />
-        </Stack>
-        <Stack gap={4.5} testID="lead-side">
-          <LeadDemoCard lead={lead} />
-          <LeadContactCard lead={lead} />
-          <LeadManageCard lead={lead} />
-        </Stack>
-      </Columns>
+      <PageColumns
+        look="close"
+        testID="lead-columns"
+        main={
+          <>
+            <LeadActivityPart lead={lead} onAdd={onAddNote} />
+            <LeadWishesPart lead={lead} />
+            <LeadQuestionnairePart lead={lead} />
+          </>
+        }
+        side={
+          <View className="gap-6" testID="lead-side">
+            {isDesk ? next : null}
+            <LeadAboutPanel lead={lead} />
+            <LeadDemoCard lead={lead} />
+          </View>
+        }
+      />
     </Stack>
   );
 }

@@ -1,7 +1,7 @@
 import {
   capitalised,
   countWord,
-  formatShortDay,
+  formatNearDay,
   listInWords,
   type ShownStanding,
   type ShownVersion,
@@ -29,16 +29,16 @@ const answeredBy = ({ by }: NonNullable<Version["answer"]>, readerId: string): s
  * What happened with one version, for its card and under its name.
  *
  * @example
- * versionLine(version, me, now); // "Kabir asked for changes on 2 Nov"
+ * versionLine(version, me, now); // "Kabir asked for changes on 2 November"
  */
 export function versionLine(version: Version, readerId: string, now: Date): string {
   const { status, answer, shared } = version;
   if (!answer) {
-    const day = formatShortDay(shared.at, now);
+    const day = formatNearDay(shared.at, now);
     return status === "superseded" ? `Shared ${day}, then replaced` : `Shared ${day}`;
   }
   const who = answeredBy(answer, readerId);
-  const on = `on ${formatShortDay(answer.at, now)}`;
+  const on = `on ${formatNearDay(answer.at, now)}`;
   switch (status) {
     case "approved":
       return `${who} said yes ${on}`;
@@ -67,22 +67,36 @@ export const isNewest = (
 
 interface Placed {
   readonly standing: ShownStanding;
-  readonly version: Pick<Version, "status">;
+  readonly version: Pick<Version, "status" | "answer">;
   /** The day AMPM asked for an answer by, while it waits for one. */
   readonly answerBy: string | undefined;
 }
 
-/** Where it stands, on its chip: the day to answer by while it waits for them. */
+/** " 20 December": the day of their answer, to end a few words with; nothing where there is none. */
+const answeredOn = ({ answer }: Pick<Version, "answer">, now: Date): string =>
+  answer ? ` ${formatNearDay(answer.at, now)}` : "";
+
+/**
+ * Where it stands, in a few words: the day to answer by while it waits for them, and the day they answered after.
+ *
+ * @example
+ * standingChip({ standing: "approved", version, answerBy: undefined }, now).label; // "Approved 20 December"
+ */
 export function standingChip({ standing, version, answerBy }: Placed, now: Date): Chip {
   if (standing === "waiting")
     return {
       label: answerBy ? dueLabel(answerBy, now) : "To decide",
       tone: "danger",
-      icon: "clock",
+      icon: "alert-circle",
     };
-  if (standing === "approved") return { label: "Settled", tone: "success" };
+  if (standing === "approved")
+    return { label: `Approved${answeredOn(version, now)}`, tone: "success" };
   if (version.status === "rejected") return { label: "You said no", tone: "neutral", icon: "x" };
-  return { label: "Being changed", tone: "warning", icon: "edit" };
+  const label =
+    version.status === "revision_requested"
+      ? `Changes asked${answeredOn(version, now)}`
+      : "Being changed";
+  return { label, tone: "warning", icon: "edit" };
 }
 
 /** One of them as a list has it: the version it stands at, and the day AMPM asked for an answer by. */
@@ -99,7 +113,7 @@ export const cardChip = ({ standing, current }: Listed, now: Date): Chip =>
  * The line of words on its card: what AMPM says of it, or what they last said themselves.
  *
  * @example
- * cardLine(design, me, now); // "Kabir asked for changes on 2 Nov"
+ * cardLine(design, me, now); // "Kabir asked for changes on 2 November"
  */
 export function cardLine({ current }: Listed, readerId: string, now: Date): string {
   const { status, summary, answer } = current;
@@ -117,7 +131,7 @@ export const EARLIER: Chip = { label: "Earlier version", tone: "neutral" };
  * @example
  * standingsHeadline(designs, "Your designs"); // "One to decide and two settled"
  */
-export function standingsHeadline(
+function standingsHeadline(
   records: readonly { readonly standing: ShownStanding }[],
   whenNone: string,
 ): string {
@@ -131,6 +145,20 @@ export function standingsHeadline(
     part("approved", "settled"),
   ].filter((words) => words !== null);
   return parts.length > 0 ? capitalised(listInWords(parts)) : whenNone;
+}
+
+/**
+ * Under the title of a page of them: how they stand, and then `line`, which is said of them all.
+ *
+ * @example
+ * standingsLine(designs, DESIGNS_LINE); // "One to decide and two settled. Nothing is made until you say yes to it."
+ */
+export function standingsLine(
+  records: readonly { readonly standing: ShownStanding }[],
+  line: string,
+): string {
+  const headline = standingsHeadline(records, "");
+  return headline ? `${headline}. ${line}` : line;
 }
 
 /**

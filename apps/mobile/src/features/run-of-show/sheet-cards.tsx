@@ -1,33 +1,30 @@
 import { useShiftCues } from "@ampm/api-client";
-import { formatShortDay, indiaClock, type Cue, type FunctionRunOfShow } from "@ampm/core";
-import { Button, Callout, Icon, Row, Stack, Text } from "@ampm/ui";
+import { dayOfWeek, formatNearDay, indiaClock, type Cue, type FunctionRunOfShow } from "@ampm/core";
+import { Button, ListItem, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
+import { isGoingOn } from "./live.format";
 import { changeLine, leftBehind, sheetNews } from "./run-of-show.format";
 
-/** What is new since the crew's version (Admin-RunOfShow). */
+/** What is new since the crew's version (TW-73). */
 export function NewsCard({ entry }: { readonly entry: FunctionRunOfShow }) {
   const { changes, next } = sheetNews(entry);
   if (changes.length === 0) return null;
   return (
     <Panel title={`New in version ${next}`} testID="run-of-show-news">
-      <Stack>
+      <RowList>
         {changes.map((change) => (
-          <Row
+          <ListItem
             key={`${change.kind}-${change.id}`}
-            gap={3}
-            align="center"
-            className="min-h-12 border-t border-subtle py-2"
-          >
-            <Icon name="check-circle" />
-            <Text weight="bold" className="flex-1">
-              {changeLine(change)}
-            </Text>
-          </Row>
+            tone="plain"
+            title={changeLine(change)}
+            titleLines={2}
+          />
         ))}
-      </Stack>
+      </RowList>
     </Panel>
   );
 }
@@ -44,29 +41,31 @@ export function OverlapsCard({ entry, onLook }: OverlapsCardProps) {
   if (overlaps.length === 0) return null;
   return (
     <Panel title="Check this" testID="run-of-show-overlaps">
-      <Stack>
+      <RowList>
         {overlaps.map(({ first, second, from, until }) => (
-          <Stack
+          <ListItem
             key={`${first.id}-${second.id}`}
-            gap={2}
-            className="border-t border-subtle py-3"
+            tone="plain"
+            title={`${first.title} and ${second.title} overlap`}
+            titleLines={2}
+            subtitle={`${indiaClock(from)} to ${indiaClock(until)}`}
+            trailing={
+              onLook ? (
+                <Button
+                  variant="link"
+                  size="sm"
+                  accessibilityLabel={`Look at ${second.title}`}
+                  onPress={() => onLook(second)}
+                  testID={`overlap-${second.id}-look`}
+                >
+                  Look at it
+                </Button>
+              ) : undefined
+            }
             testID={`overlap-${second.id}`}
-          >
-            <Text weight="bold">{`${first.title} and ${second.title} overlap`}</Text>
-            <Text tone="muted">{`${indiaClock(from)} to ${indiaClock(until)}`}</Text>
-            {onLook ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onPress={() => onLook(second)}
-                testID={`overlap-${second.id}-look`}
-              >
-                Look at it
-              </Button>
-            ) : null}
-          </Stack>
+          />
         ))}
-      </Stack>
+      </RowList>
     </Panel>
   );
 }
@@ -77,27 +76,39 @@ export interface LeftBehindProps {
   readonly now: Date;
 }
 
-/** The function has another day now and its moments have not: no cue moves by itself, so one press moves them along. */
+/**
+ * The function has another day now and its moments have not: no cue moves by itself, so one press moves them along. While
+ * the function goes on, what is now has the ivory card.
+ */
 export function LeftBehindNote({ projectId, entry, now }: LeftBehindProps) {
   const shift = useShiftCues(projectId);
   const change = useSheetChange(() => undefined);
   const left = leftBehind(entry);
   if (!left) return null;
-  const { id, functionDate } = entry.function;
-  const day = (iso: string) => formatShortDay(iso, now, { day: "written" });
+  const { id, name, functionDate } = entry.function;
+  const isPlain = isGoingOn(entry.function);
   const move = (): void => {
     if (shift.isPending) return;
     const given = { functionId: id, shift: { minutes: left.minutes } };
     change(shift, given, () => ({ title: "The moments moved along", tone: "success" }));
   };
   return (
-    <Callout
-      kind="warning"
-      title={`These moments are on ${day(left.day)}`}
-      action={{ label: `Move them to ${day(functionDate)}`, onPress: move }}
+    <Panel
+      tone={isPlain ? "night" : "ivory"}
+      title="The moments are on another day"
       testID="run-of-show-left-behind"
     >
-      {`The function is on ${day(functionDate)} now.`}
-    </Callout>
+      <Text>{`They are on ${dayOfWeek(left.day)}, and the ${name} is on ${dayOfWeek(functionDate)} now.`}</Text>
+      <Button
+        variant={isPlain ? "secondary" : "ink"}
+        size="lg"
+        fullWidth
+        loading={shift.isPending}
+        onPress={move}
+        testID="run-of-show-move-along"
+      >
+        {`Move them to ${formatNearDay(functionDate, now, { day: "written" })}`}
+      </Button>
+    </Panel>
   );
 }

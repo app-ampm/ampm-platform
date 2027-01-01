@@ -11,7 +11,7 @@ export interface OpenDocumentButtonProps {
   readonly mimeType: string;
   /** What it opens, for a screen reader: "Banquet menu", "version 1 of Banquet menu". */
   readonly name: string;
-  readonly variant?: "secondary" | "ghost" | undefined;
+  readonly variant?: "secondary" | "ghost" | "link" | undefined;
   readonly testID?: string | undefined;
 }
 

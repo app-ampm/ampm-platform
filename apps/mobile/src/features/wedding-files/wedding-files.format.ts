@@ -1,4 +1,5 @@
 import {
+  capitalised,
   documentTypeLabel,
   formatShortDay,
   WEDDING_FILE_SHELVES,
@@ -8,27 +9,28 @@ import {
   type WeddingFileSource,
   type WeddingFileVersion,
 } from "@ampm/core";
-import type { IconName, StatusChipProps } from "@ampm/ui";
 
-import { fileIcon, kindAndSize } from "@/features/files/file-look";
+import { kindAndSize } from "@/features/files/file-look";
 
-/* The words of a wedding's files, as its team reads them (Admin-Files, D-339). No fetching. */
+/* The words of a wedding's files, as its team reads them (AFilesTeam, D-339). No fetching. */
 
-/** Which of them to look at: all, those of one shelf, or those the family doesn't see. */
-export type FilesView = "all" | WeddingFileShelf | "team";
+/** Which of them to look at: all, those the family sees or doesn't, or those of one shelf. */
+export type FilesView = "all" | "family" | "team" | WeddingFileShelf;
 
 const VIEW_LABEL: Readonly<Record<FilesView, string>> = {
-  all: "Everything",
+  all: "All",
+  family: "Family sees",
+  team: "Team only",
   contracts: "Contracts",
   invoices: "Invoices",
   offers: "Prices",
   plans: "Plans",
   others: "Other files",
-  team: "Only for the team",
 };
 
 const isIn = (view: FilesView, file: WeddingFile): boolean => {
   if (view === "all") return true;
+  if (view === "family") return file.familyVersion !== null;
   if (view === "team") return file.familyVersion === null;
   return weddingFileShelf(file) === view;
 };
@@ -43,13 +45,14 @@ export interface FilesChip {
 }
 
 /**
- * The chips over the list: everything, each shelf that has something on it, and what only the team sees.
+ * The chips over the list: all of them, what the family sees and what only the team does, and each shelf that has
+ * something on it.
  *
  * @example
- * filesChips(files).map(({ label }) => label); // ["Everything", "Contracts", "Only for the team"]
+ * filesChips(files).map(({ label }) => label); // ["All", "Family sees", "Team only", "Contracts"]
  */
 export function filesChips(files: readonly WeddingFile[]): FilesChip[] {
-  const views: readonly FilesView[] = ["all", ...WEDDING_FILE_SHELVES, "team"];
+  const views: readonly FilesView[] = ["all", "family", "team", ...WEDDING_FILE_SHELVES];
   return views
     .map((view) => ({ view, label: VIEW_LABEL[view], count: filesIn(view, files).length }))
     .filter(({ view, count }) => view === "all" || count > 0);
@@ -67,16 +70,18 @@ const SOURCE_LABEL: Readonly<Record<Exclude<WeddingFileSource, "wedding">, strin
 export const whatItIs = ({ source, type }: Pick<WeddingFile, "source" | "type">): string =>
   source === "wedding" ? documentTypeLabel(type) : SOURCE_LABEL[source];
 
+const versionWords = ({ versionNumber }: Pick<WeddingFile, "versionNumber">): string | null =>
+  versionNumber > 1 ? `version ${versionNumber}` : null;
+
 /**
- * Under a file's name: what it is, whom it is about, and the file itself.
+ * A file read out: what it is, whom it is about, its version, and the file itself.
  *
  * @example
  * fileLine(contract); // "Contract, Raj Niwas Palace. PDF, 2.4 MB"
  */
 export function fileLine(file: WeddingFile): string {
-  const what = [whatItIs(file), file.about].filter(Boolean).join(", ");
-  const version = file.versionNumber > 1 ? `, version ${file.versionNumber}` : "";
-  return `${what}${version}. ${kindAndSize(file)}`;
+  const what = [whatItIs(file), file.about, versionWords(file)].filter(Boolean).join(", ");
+  return `${what}. ${kindAndSize(file)}`;
 }
 
 /** "2 Nov, Meera". */
@@ -85,20 +90,38 @@ export const addedLine = (
   now: Date,
 ): string => [formatShortDay(addedAt, now), addedBy].filter(Boolean).join(", ");
 
-/** Who can open a file, as a chip: an older copy the family still has is said, since they don't see the newest. */
-export function whoChip({
-  familyVersion,
-  versionNumber,
-}: WeddingFile): Pick<StatusChipProps, "label" | "tone" | "icon"> {
-  if (familyVersion === null) return { label: "Only the team", tone: "info", icon: "eye-off" };
-  if (familyVersion === versionNumber)
-    return { label: "The family", tone: "success", icon: "users" };
-  return { label: `Family has version ${familyVersion}`, tone: "warning", icon: "users" };
+/**
+ * Under a file's name in the table: whom it is about, its version, and when it was added and by whom.
+ *
+ * @example
+ * aboutLine(contract, now); // "Raj Niwas Palace. 2 Nov, Meera Rao"
+ */
+export function aboutLine(file: WeddingFile, now: Date): string {
+  const about = capitalised([file.about, versionWords(file)].filter(Boolean).join(", "));
+  return [about, addedLine(file, now)].filter(Boolean).join(". ");
 }
 
-/** The drawing beside its name: a closed eye on what the family doesn't see (Admin-Files). */
-export const teamFileIcon = (file: WeddingFile): IconName =>
-  file.familyVersion === null ? "eye-off" : fileIcon(file);
+export interface WhoSees {
+  readonly label: string;
+  /** Only the team opens it. */
+  readonly isOurs: boolean;
+  /** The family still has a copy that has been replaced, and doesn't know. */
+  readonly isOlder: boolean;
+}
+
+/** Who sees a file: an older copy the family still has is said, since they don't see the newest. */
+export function whoSees({
+  familyVersion,
+  versionNumber,
+}: Pick<WeddingFile, "familyVersion" | "versionNumber">): WhoSees {
+  if (familyVersion === null) return { label: "Team only", isOurs: true, isOlder: false };
+  const isOlder = familyVersion !== versionNumber;
+  return {
+    label: isOlder ? `Family has version ${familyVersion}` : "The family",
+    isOurs: false,
+    isOlder,
+  };
+}
 
 /** A row read out as one phrase. */
 export const fileSpoken = (file: WeddingFile, now: Date): string =>
@@ -106,7 +129,7 @@ export const fileSpoken = (file: WeddingFile, now: Date): string =>
     file.title,
     fileLine(file),
     `added ${addedLine(file, now)}`,
-    `who can open it: ${whoChip(file).label.toLowerCase()}`,
+    `who sees it: ${whoSees(file).label.toLowerCase()}`,
   ].join(", ");
 
 /** Said in a file's own sheet, of who can open it and why it says so. */

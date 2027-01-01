@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 
 import { useStaffEnquiry, useStaffProposals } from "@ampm/api-client";
 import type { HotelEnquiryStaffDetailView, HotelProposalInternalView } from "@ampm/core";
 import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useIsMeKnown } from "@/navigation/use-is-new-look";
@@ -33,7 +35,7 @@ function EditorFrame({
   return (
     <Screen
       width="wide"
-      header={<ScreenHeader title="Proposal" onBack={onBack} backLabel="Back to the enquiry" />}
+      header={<ScreenHeader title="Proposal" onBack={onBack} backLabel="The request" />}
     >
       {children}
     </Screen>
@@ -42,10 +44,19 @@ function EditorFrame({
 
 function EditorLoading() {
   return (
-    <Stack gap={4.5} testID="proposal-editor-loading">
-      <Skeleton className="h-72 w-full rounded-3xl" />
-      <Skeleton className="h-40 w-full rounded-3xl" />
-    </Stack>
+    <View testID="proposal-editor-loading">
+      <PageColumns
+        look="close"
+        ratio={1.7}
+        main={
+          <Stack gap={5}>
+            <Skeleton className="h-9 w-40" />
+            <Skeleton className="h-72 w-full rounded-md" />
+          </Stack>
+        }
+        side={<Skeleton className="h-72 w-full rounded-md" />}
+      />
+    </View>
   );
 }
 
@@ -65,14 +76,14 @@ function ForReaders({ onLeave }: { readonly onLeave: () => void }) {
         icon="lock"
         title="Proposals are the hotel team’s to write"
         description="You can read them on the enquiry."
-        action={{ label: "Back to the enquiry", onPress: onLeave }}
+        action={{ label: "Back to the request", onPress: onLeave }}
       />
     </EditorFrame>
   );
 }
 
 /**
- * Writes a proposal on its own page (Admin-Proposal): a new one, or a draft already saved. A version the
+ * Writes a proposal on its own page (AProposalEdit): a new one, or a draft already saved. A version the
  * client has can't change, and a second proposal can't stand beside a live one, so each says so instead, as
  * it does for a role that only reads proposals.
  *
@@ -172,7 +183,7 @@ function NotWritable({
       <EmptyState
         icon="file"
         title="This proposal isn’t here"
-        action={{ label: "Back to the enquiry", onPress: onLeave }}
+        action={{ label: "Back to the request", onPress: onLeave }}
       />
     );
   const { id, versionNumber, status } = proposal;
@@ -190,7 +201,7 @@ function NotWritable({
       icon="send"
       title={`Version ${versionNumber} has been sent`}
       description="A version the client has can’t change. Revise it from the enquiry to write the next one."
-      action={{ label: "Back to the enquiry", onPress: onLeave }}
+      action={{ label: "Back to the request", onPress: onLeave }}
     />
   );
 }

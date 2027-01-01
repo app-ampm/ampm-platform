@@ -140,7 +140,7 @@ describe("SegmentedControl", () => {
     const indicator = await screen.findByTestId("tabs-indicator");
     expect(indicator).toHaveStyle({ width: 80, transform: [{ translateX: 84 }] });
     expect(classes(indicator.props.className)).toEqual(
-      expect.arrayContaining(["absolute", "inset-y-0", "rounded-full", "bg-track-active"]),
+      expect.arrayContaining(["absolute", "inset-y-0", "rounded-sm", "bg-track-active"]),
     );
     expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).not.toContain(
       "bg-track-active",
@@ -148,7 +148,7 @@ describe("SegmentedControl", () => {
     expect(classes(screen.getByText("Rooms").props.className)).toContain("text-track-active-ink");
   });
 
-  it("draws tabs as separate pills, the open one filled with the text colour", async () => {
+  it("draws tabs as words, a gold line under the open one", async () => {
     await renderWithProviders(
       <Harness
         accessibilityLabel="Hotel record"
@@ -158,14 +158,18 @@ describe("SegmentedControl", () => {
       />,
     );
     expect(classes(screen.getByTestId("tabs").props.className)).not.toContain("bg-track");
-    expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).toContain("bg-primary");
-    expect(classes(screen.getByTestId("tabs-rates-pill").props.className)).toContain("bg-track");
-    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-surface");
-    expect(classes(screen.getByText("Rates").props.className)).toContain("text-primary");
+    expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).toEqual(
+      expect.arrayContaining(["border-b-2", "border-brand"]),
+    );
+    expect(classes(screen.getByTestId("tabs-rates-pill").props.className)).not.toContain(
+      "border-brand",
+    );
+    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-primary");
+    expect(classes(screen.getByText("Rates").props.className)).toContain("text-body");
     await measureSegments(HOTEL_TABS);
     const indicator = await screen.findByTestId("tabs-indicator");
     expect(classes(indicator.props.className)).toEqual(
-      expect.arrayContaining(["absolute", "inset-y-0", "bg-primary"]),
+      expect.arrayContaining(["absolute", "inset-y-0", "border-brand"]),
     );
   });
 
@@ -243,10 +247,10 @@ describe("SegmentedControl", () => {
 
   it("draws the track and segments from the tokens", () => {
     expect(classes(segmentedTrackStyles())).toEqual(
-      expect.arrayContaining(["flex", "rounded-full", "bg-track", "p-1", "gap-1"]),
+      expect.arrayContaining(["flex", "rounded-md", "border-track-active", "p-1", "gap-1"]),
     );
     expect(classes(segmentStyles({ selected: true }))).toEqual(
-      expect.arrayContaining(["bg-track-active", "rounded-full", "px-4", "py-2", "flex"]),
+      expect.arrayContaining(["bg-track-active", "rounded-sm", "px-4", "py-2", "flex"]),
     );
     // Under the sliding pill the selected segment is clear, so the pill shows through.
     expect(classes(segmentStyles({ selected: true, indicator: true }))).toContain("bg-transparent");
@@ -266,7 +270,7 @@ describe("SegmentedControl", () => {
     );
     expect(classes(segmentStyles({ nested: true }))).not.toContain("web:focus-visible:shadow-halo");
     expect(classes(segmentLabelStyles({ state: "selected" }))).toEqual(
-      expect.arrayContaining(["text-track-active-ink", "font-sans-bold"]),
+      expect.arrayContaining(["text-track-active-ink", "font-sans-semibold"]),
     );
   });
 

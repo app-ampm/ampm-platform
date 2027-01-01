@@ -1,19 +1,21 @@
 import { useState } from "react";
 
-import { useGuestHelp } from "@ampm/api-client";
+import { useGuestHelp, useGuestHelpCounts } from "@ampm/api-client";
 import type { GuestHelpItem, GuestHelpView } from "@ampm/core";
 import {
-  Columns,
   EmptyState,
+  FilterChip,
   LoadMore,
   QueryErrorState,
-  Skeleton,
   Stack,
+  Text,
   useLayoutAt,
   type PressTarget,
 } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { ListTools } from "@/components/list-tools";
+import { PageColumns } from "@/components/page-columns";
+import { TableLoading } from "@/features/hotels-admin/table-card";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -22,17 +24,72 @@ import { guestHelpItemHref, HELP_VIEWS, noneIn } from "./guest-help.format";
 import { HelpBeside } from "./help-beside";
 import { HelpRows } from "./help-rows";
 
-export interface HelpQueueProps {
+interface ChipsProps {
   readonly projectId: string;
   readonly view: GuestHelpView;
+  readonly onView: (view: GuestHelpView) => void;
 }
 
-interface LoadedProps extends HelpQueueProps {
-  readonly calls: ReturnType<typeof useGuestHelp>;
+/** Which of them: all that wait, the reader's own, or those that are settled. */
+function ViewChips({ projectId, view, onView }: ChipsProps) {
+  const isPhone = !useLayoutAt("md");
+  const counts = useGuestHelpCounts(projectId).data;
+  return (
+    <ListTools isRolling={isPhone} testID="help-views">
+      {HELP_VIEWS.map((option) => (
+        <FilterChip
+          key={option.view}
+          label={option.label}
+          count={counts && option.count?.(counts)}
+          selected={option.view === view}
+          onPress={() => onView(option.view)}
+          testID={`help-view-${option.view}`}
+        />
+      ))}
+    </ListTools>
+  );
+}
+
+type Calls = ReturnType<typeof useGuestHelp>;
+
+interface ListProps {
+  readonly calls: Calls;
+  readonly view: GuestHelpView;
+  readonly chosenId: string | undefined;
+  readonly pressOf: (item: GuestHelpItem) => PressTarget;
+}
+
+/** Those of one view: the one that waits longest first, or the last settled. */
+function HelpList({ calls, view, chosenId, pressOf }: ListProps) {
+  if (calls.items.length === 0) {
+    return <EmptyState icon="inbox" title="Nobody here" {...noneIn(view)} testID="help-none" />;
+  }
+  return (
+    <Stack gap={3.5} testID="help-list">
+      <HelpRows items={calls.items} pressOf={pressOf} chosenId={chosenId} />
+      <LoadMore
+        hasMore={calls.hasMore}
+        loading={calls.isLoadingMore}
+        failed={calls.loadMoreError}
+        onLoadMore={calls.loadMore}
+        testID="help-load-more"
+      />
+      {view !== "settled" && calls.items.length > 1 ? (
+        <Text tone="muted" className="text-sm">
+          The longest wait comes first.
+        </Text>
+      ) : null}
+    </Stack>
+  );
+}
+
+interface LoadedProps extends ChipsProps {
+  readonly calls: Calls;
 }
 
 /** The list, and at a desk the chosen one beside it: the first until another is pressed. */
-function Loaded({ projectId, view, calls }: LoadedProps) {
+function Loaded({ calls, ...views }: LoadedProps) {
+  const { projectId, view } = views;
   const isSplit = useLayoutAt("lg");
   const link = usePageLink();
   const [chosenId, choose] = useState<string | null>(null);
@@ -41,44 +98,34 @@ function Loaded({ projectId, view, calls }: LoadedProps) {
     : undefined;
   const pressOf = ({ id }: GuestHelpItem): PressTarget =>
     isSplit ? { onPress: () => choose(id) } : link(guestHelpItemHref(projectId, id));
-  const list = (
-    <Panel
-      title={HELP_VIEWS.find((option) => option.view === view)?.label ?? ""}
-      testID="help-list"
-    >
-      <Stack gap={3}>
-        <HelpRows items={calls.items} pressOf={pressOf} chosenId={chosen?.id} />
-        <LoadMore
-          hasMore={calls.hasMore}
-          loading={calls.isLoadingMore}
-          failed={calls.loadMoreError}
-          onLoadMore={calls.loadMore}
-          testID="help-load-more"
-        />
-      </Stack>
-    </Panel>
-  );
-  if (!chosen) return list;
   return (
-    <Columns ratios={[3, 2]} gap={4.5} align="start" testID="help-split">
-      {list}
-      <HelpBeside key={chosen.id} projectId={projectId} item={chosen} />
-    </Columns>
+    <PageColumns
+      look="close"
+      main={
+        <Stack gap={4}>
+          <ViewChips {...views} />
+          <HelpList calls={calls} view={view} chosenId={chosen?.id} pressOf={pressOf} />
+        </Stack>
+      }
+      side={
+        chosen ? <HelpBeside key={chosen.id} projectId={projectId} item={chosen} isTitled /> : null
+      }
+      testID="help-split"
+    />
   );
 }
 
 /**
- * The guests of one wedding who need help, to work through (Admin-GuestHelp): the open one beside the list at a desk,
- * and on a page of its own below that.
+ * The guests of one wedding who need help, to work through (AGuestHelp): the open one beside the list at a desk, and on
+ * a page of its own below that.
  *
- *   <HelpQueue key={projectId} projectId={projectId} view="open" />
+ *   <HelpQueue key={projectId} projectId={projectId} />
  */
-export function HelpQueue({ projectId, view }: HelpQueueProps) {
+export function HelpQueue({ projectId }: { readonly projectId: string }) {
   const goToSignIn = useGoToSignIn();
+  const [view, setView] = useState<GuestHelpView>("open");
   const calls = useGuestHelp(projectId, view, { keepPreviousData: true });
-  if (calls.isPending) {
-    return <Skeleton className="h-96 w-full rounded-3xl" testID="help-loading" />;
-  }
+  if (calls.isPending) return <TableLoading testID="help-loading" />;
   if (calls.isError) {
     return (
       <QueryErrorState
@@ -89,12 +136,9 @@ export function HelpQueue({ projectId, view }: HelpQueueProps) {
       />
     );
   }
-  if (calls.items.length === 0) {
-    return <EmptyState icon="inbox" title="Nobody here" {...noneIn(view)} testID="help-none" />;
-  }
   return (
     <KeepState>
-      <Loaded projectId={projectId} view={view} calls={calls} />
+      <Loaded projectId={projectId} view={view} onView={setView} calls={calls} />
     </KeepState>
   );
 }

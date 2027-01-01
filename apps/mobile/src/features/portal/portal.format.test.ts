@@ -1,6 +1,5 @@
 import { ME_DEMO, ME_LOCKED, ME_SUBSCRIBER } from "./portal.fixtures";
 import {
-  billingLabel,
   canBrowseHotels,
   firstName,
   greeting,
@@ -32,10 +31,8 @@ describe("portal.format", () => {
   });
 
   it("names the plan's modules, billing and term for the card", () => {
-    expect(planPromise("hotel_assistance").text).toBe("We check your dates with the hotel");
+    expect(planPromise("hotel_assistance").text).toBe("Ask about your dates, as often as you like");
     expect(planPromise("menus").text).toBe("Menus");
-    expect(billingLabel("one_time")).toBe("One time");
-    expect(billingLabel("recurring")).toBe("Recurring");
     expect([termWords(30), termWords(365), termWords(10), termWords(1)]).toEqual([
       "a month",
       "a year",
@@ -46,10 +43,12 @@ describe("portal.format", () => {
 
   it("says when a plan bought today opens and closes, or that it waits for the running one", () => {
     const now = new Date("2026-11-06T09:00:00.000Z");
-    expect(termSpan(29, now)).toBe("Open from today, 6 Nov, to 5 Dec.");
-    expect(termSpan(29, now, "2026-11-01T09:00:00.000Z")).toBe("Open from today, 6 Nov, to 5 Dec.");
+    expect(termSpan(29, now)).toBe("Open from today, 6 November, to 5 December.");
+    expect(termSpan(29, now, "2026-11-01T09:00:00.000Z")).toBe(
+      "Open from today, 6 November, to 5 December.",
+    );
     expect(termSpan(30, now, "2026-12-05T09:00:00.000Z")).toBe(
-      "Starts 5 Dec, when this one ends, and runs to 4 Jan.",
+      "Starts 5 December, when this one ends, and runs to 4 January.",
     );
   });
 

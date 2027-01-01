@@ -4,8 +4,8 @@
 @tailwind utilities;
 
 /*
- * Festival Night stands on midnight, and Rozha One and Gilda Display ship one weight each: the browser
- * must never fake a bold or an italic. The page behind everything is the midnight canvas.
+ * Dusk stands on obsidian, and Cormorant Garamond ships two weights: the browser must never fake a bold or an
+ * italic. The page behind everything is the obsidian canvas.
  */
 @layer base {
   html {
@@ -15,10 +15,16 @@
   body {
     background-color: rgb(var(--color-surface));
   }
-  /* A field is cream on every ground, so the browser draws its own parts (the calendar button) for light. */
-  input,
-  select,
-  textarea {
+  /* On an ivory card a field is ivory, so there the browser draws its own parts (the calendar button) for light. */
+  .on-ivory :is(input, select, textarea) {
     color-scheme: light;
   }
+}
+
+/*
+ * A button's small spaced capitals are for Latin letters. Hindi has no capitals, and its letters hang from one line that
+ * spacing would break: there the words stand together, a size larger.
+ */
+.tracking-button:lang(hi) {
+  @apply text-base tracking-normal;
 }

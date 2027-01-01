@@ -1,5 +1,7 @@
 import { bedsIn, bedsNeeded, type RoomOnBoard, type WeddingRooming } from "@ampm/core";
 
+import { roomsWords } from "@/features/wedding-rooms/rooms.format";
+
 import { isGivenOut, placeWords, roomName } from "./rooming.format";
 
 /* The rooms of the board by wing and floor, and those somebody can still go in (TW-55, D-383). Pure, no fetching. */
@@ -48,6 +50,33 @@ export interface RoomFloor {
   readonly label: string | null;
   readonly rooms: readonly RoomOnBoard[];
 }
+
+export interface RoomKindGroup {
+  readonly key: string;
+  readonly label: string;
+  /** How many sleep in one; null where nobody wrote it down. */
+  readonly sleeps: number | null;
+  readonly rooms: readonly RoomOnBoard[];
+}
+
+/**
+ * The rooms of a wing by their kind (ARooming), in the order they come.
+ *
+ * @example
+ * kindsOf(wing.rooms).map(({ label }) => label); // ["Heritage room", "Lake-view suite"]
+ */
+export const kindsOf = (rooms: readonly RoomOnBoard[]): readonly RoomKindGroup[] =>
+  groupsOf(rooms, ({ category }) => category.id).flatMap(([key, those]) => {
+    const [first] = those;
+    if (!first) return [];
+    return [{ key, label: first.category.name, sleeps: first.category.sleeps, rooms: those }];
+  });
+
+/** At the right of a kind: "5 rooms, sleeps 2". */
+export const kindWords = ({ rooms, sleeps }: RoomKindGroup): string =>
+  [roomsWords(rooms.length), sleeps === null ? null : `sleeps ${sleeps}`]
+    .filter(Boolean)
+    .join(", ");
 
 const FLOORS = [
   "basement",

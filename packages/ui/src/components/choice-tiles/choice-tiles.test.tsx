@@ -22,9 +22,9 @@ describe("ChoiceTiles", () => {
     expect(screen.getByLabelText("How bad is it?")).toBeOnTheScreen();
     const low = screen.getByRole("radio", { name: "Low, Log it" });
     expect(low).toBeChecked();
-    expect(classes(low.props.className)).toContain("bg-primary");
+    expect(classes(low.props.className)).toContain("bg-highlight");
     const high = screen.getByTestId("bad-high");
-    expect(classes(high.props.className)).toContain("bg-surface-inset");
+    expect(classes(high.props.className)).toContain("bg-transparent");
     await fireEvent.press(high);
     expect(onChange).toHaveBeenCalledWith("high");
   });

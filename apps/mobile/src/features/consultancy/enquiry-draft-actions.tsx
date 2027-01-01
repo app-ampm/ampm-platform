@@ -3,8 +3,9 @@ import { useRouter } from "expo-router";
 
 import { useDiscardEnquiryDraft } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
-import { Button, Callout, ConfirmSheet, Row, Stack, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, Text, useToast } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { usePageLink } from "@/navigation/use-page-link";
 
 /** The discard and its confirm: done, the client is back at their requests. */
@@ -39,22 +40,26 @@ export function EnquiryDraftActions({
   const { confirming, setConfirming, run, isPending } = useDiscardDraft(enquiry.id);
   const resume = { pathname: "/portal/requests/new", params: { draftId: enquiry.id } } as const;
   return (
-    <Stack gap={3}>
-      <Callout kind="info" title="This enquiry isn’t sent yet">
-        We haven’t seen it. Finish it and send it when you’re ready.
-      </Callout>
-      <Row gap={3} wrap>
-        <Button {...link(resume)} testID="enquiry-draft-continue">
-          Finish and send
-        </Button>
-        <Button
-          variant="destructive"
-          onPress={() => setConfirming(true)}
-          testID="enquiry-draft-discard"
-        >
-          Throw it away
-        </Button>
-      </Row>
+    <Panel title="This enquiry isn’t sent yet" tone="ivory">
+      <Text className="text-md">We haven’t seen it. Finish it and send it when you’re ready.</Text>
+      <Button
+        {...link(resume)}
+        size="lg"
+        fullWidth
+        className="mt-2"
+        testID="enquiry-draft-continue"
+      >
+        Finish and send
+      </Button>
+      <Button
+        variant="link"
+        size="sm"
+        onPress={() => setConfirming(true)}
+        className="self-center"
+        testID="enquiry-draft-discard"
+      >
+        Throw it away
+      </Button>
       <ConfirmSheet
         open={confirming}
         onClose={() => setConfirming(false)}
@@ -66,6 +71,6 @@ export function EnquiryDraftActions({
         onConfirm={run}
         testID="enquiry-draft-discard-sheet"
       />
-    </Stack>
+    </Panel>
   );
 }

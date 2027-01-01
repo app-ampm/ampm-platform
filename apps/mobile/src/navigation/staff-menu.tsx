@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { MeResponse } from "@ampm/core";
-import { NavRail, Text, type NavRailItem } from "@ampm/ui";
+import { NavRail, Text, Wordmark, type NavRailItem } from "@ampm/ui";
 
 import { ADMIN_CONSOLE } from "./staff-area-list";
 import type { StaffArea, StaffAreaKey } from "./staff-area.types";
@@ -95,7 +95,7 @@ function useMenuMoves(
 }
 
 /**
- * The admin workspace's menu (docs/design/festival-night.md §8): the wordmark, the areas the person's
+ * The admin workspace's menu (docs/design/behaviour.md): the wordmark, the areas the person's
  * roles grant (packages/policy; the server still refuses the rest) with what is waiting on AMPM first,
  * the open area's own pages under it, and the person with sign-out at the foot. It runs the window's
  * height, clear of the status bar, the home indicator and a landscape notch. `StaffRail` draws it at
@@ -122,9 +122,13 @@ export function StaffMenu(props: StaffMenuProps) {
         collapsed={collapsed}
         onToggleCollapsed={onToggle}
         header={
-          <Text variant="wordmark" accessibilityLabel="AMPM">
-            {collapsed ? "A" : "AMPM"}
-          </Text>
+          collapsed ? (
+            <Text variant="wordmark" accessibilityLabel="AMPMverse">
+              A
+            </Text>
+          ) : (
+            <Wordmark />
+          )
         }
         footer={
           me ? (

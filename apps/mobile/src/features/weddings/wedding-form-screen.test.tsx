@@ -59,8 +59,8 @@ describe("making a wedding", () => {
     const app = await open(api);
     await chooseClient();
     expect(valueOf("wedding-name")).toBe("The Sharma wedding");
-    expect(valueOf("wedding-date-from")).toBe("12 Feb 2027");
-    expect(valueOf("wedding-date-to")).toBe("14 Feb 2027");
+    expect(valueOf("wedding-date-from")).toBe("12 February 2027");
+    expect(valueOf("wedding-date-to")).toBe("14 February 2027");
     await chooseLead();
     await save();
     await waitFor(() => expect(app.getPathname()).toBe(`/weddings/${NEW_WEDDING_ID}`));
@@ -90,7 +90,7 @@ describe("making a wedding", () => {
     const app = await open(api, `/weddings/new?client=${CLIENT_ID}`);
     await screen.findByTestId(`wedding-takes-${SAVED_ID}`);
     expect(valueOf("wedding-name")).toBe("The Sharma wedding");
-    expect(valueOf("wedding-date-from")).toBe("12 Feb 2027");
+    expect(valueOf("wedding-date-from")).toBe("12 February 2027");
     await fireEvent.press(screen.getByLabelText("Back to weddings"));
     await waitFor(() => expect(app.getPathname()).toBe("/weddings"));
     expect(screen.queryByText("Leave without saving?")).toBeNull();

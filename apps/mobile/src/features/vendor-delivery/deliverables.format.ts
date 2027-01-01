@@ -1,5 +1,5 @@
 import {
-  formatShortDay,
+  formatNearDay,
   isDeliverableLate,
   type VendorDeliverable,
   type VendorDeliverableStatus,
@@ -42,10 +42,10 @@ export function deliverableStory(it: VendorDeliverable, now: Date): string | nul
   const { status, toPutRight, delivered, accepted } = it;
   if (status === "rejected") return toPutRight && `To put right: “${toPutRight}”`;
   if (status === "accepted" && accepted) {
-    return `Accepted ${formatShortDay(accepted.at, now)} by ${accepted.by.name}`;
+    return `Accepted ${formatNearDay(accepted.at, now)} by ${accepted.by.name}`;
   }
   if (status === "delivered" && delivered) {
-    return `Marked as delivered ${formatShortDay(delivered.at, now)} by ${delivered.by.name}`;
+    return `Marked as delivered ${formatNearDay(delivered.at, now)} by ${delivered.by.name}`;
   }
   return null;
 }
@@ -76,4 +76,4 @@ export function deliverySoFar({ items }: Pick<VendorDelivery, "items">): string 
 export const finishedLine = (
   { at, by }: NonNullable<VendorDelivery["finished"]>,
   now: Date,
-): string => `Finished on ${formatShortDay(at, now)}, as ${by.name} said.`;
+): string => `Finished on ${formatNearDay(at, now)}, as ${by.name} said.`;

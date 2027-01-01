@@ -7,7 +7,7 @@ import {
   useRemoveIncidentPhoto,
 } from "@ampm/api-client";
 import { MAX_INCIDENT_PHOTOS, type Incident } from "@ampm/core";
-import { Icon, Row, Stack, Text } from "@ampm/ui";
+import { Stack, Text } from "@ampm/ui";
 
 import { useIsCutOff } from "@/features/day-phone/use-is-cut-off";
 import { AddPhotoButtons } from "@/features/record-photos/add-photo-buttons";
@@ -32,10 +32,9 @@ function OnTheWay({ incidentId }: { readonly incidentId: string }) {
   const count = waiting.filter(({ photo }) => photo?.incidentId === incidentId).length;
   if (count === 0) return null;
   return (
-    <Row gap={2} align="center" testID="photos-on-the-way">
-      <Icon name="clock" size="sm" />
-      <Text weight="semibold">{onTheWay(count, isOnline)}</Text>
-    </Row>
+    <Text className="text-md" testID="photos-on-the-way">
+      {onTheWay(count, isOnline)}
+    </Text>
   );
 }
 
@@ -66,6 +65,12 @@ function OpenPhoto({ projectId, incident, may, photo, onClose }: OpenPhotoProps)
   );
 }
 
+const Quietly = ({ children }: { readonly children: string }) => (
+  <Text tone="muted" className="text-md">
+    {children}
+  </Text>
+);
+
 /**
  * What was photographed of an incident (TW-75, D-416): each in small, what still waits on this phone, and the way to add
  * one, which needs no signal on a phone that keeps the wedding. Nothing where there is none and none may be added.
@@ -83,7 +88,7 @@ export function IncidentPhotos({ projectId, incident, may }: IncidentPhotosProps
   return (
     <Stack gap={3} testID="incident-photos">
       {photos.length > 0 && isCutOff ? (
-        <Text tone="muted">{needSignal(photos.length)}</Text>
+        <Quietly>{needSignal(photos.length)}</Quietly>
       ) : (
         <PhotoStrip
           photos={photos}
@@ -98,7 +103,7 @@ export function IncidentPhotos({ projectId, incident, may }: IncidentPhotosProps
           isPending={add.isPending}
         />
       ) : null}
-      {may.canReport && isFull ? <Text tone="muted">{IS_FULL}</Text> : null}
+      {may.canReport && isFull ? <Quietly>{IS_FULL}</Quietly> : null}
       <OpenPhoto
         {...{ projectId, incident, may }}
         photo={photos.find(({ id }) => id === openId) ?? null}

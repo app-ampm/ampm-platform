@@ -1,21 +1,18 @@
 /**
- * Colour tokens: Festival Night (docs/design/festival-night.md).
+ * Colour tokens: Dusk (docs/design/dusk.md).
  * Semantic names only: the class is `bg-surface`, `text-primary`, `border-subtle`, `bg-brand`,
  * `bg-highlight` (.claude/rules/styling.md); the palette names never leave this package.
  *
- * The four approved colours, midnight, peacock, gold and pearl, carry the interface. Their supports
- * (night card, night edge, deep peacock, pearl shade, field) are solid, so nothing depends on blur.
- * Four function colours (`function-mehendi`…) mark a wedding function and nothing else: the
- * function's name is always printed beside them, and they never mean an error.
+ * Obsidian, warm ivory, champagne gold and graphite carry the interface; soft grey, deep bronze and ivory mist
+ * support them. Everything stands on obsidian, the team's pages too. An ivory card is the one thing to act on, and
+ * its button is dark; gold is the one main action of a screen. A wedding function has no colour of its own: its name
+ * tells which it is.
  *
- * Every screen sits on night, but for the team's own pages, which stand on day (`on-day`, D-352). A card people
- * read or decide on is paper on both: put `on-paper bg-surface` on it and the same classes inside
- * (`text-primary`, `text-muted`, `bg-highlight`…) take their paper values.
- * `surfaceScopes` holds those overrides, one scope per coloured surface; `tokens:build` writes them as
- * `.on-paper`, `.on-gold`, … and checks every text pair on each of them.
+ * `surfaceScopes` holds what a card changes for the parts inside it, one scope per coloured surface: put
+ * `on-ivory bg-surface` on it and the same classes inside (`text-primary`, `text-muted`, `bg-brand`…) take their
+ * ivory values. `tokens:build` writes them as `.on-ivory`, `.on-gold`, … and checks every text pair on each of them.
  *
- * The phone's or the browser's own light and dark change nothing: `light` and `dark` hold the same value on
- * purpose. What a page stands on is a scope, not a scheme.
+ * The device's own light and dark change nothing: what a page stands on is a scope, not a scheme.
  */
 
 export type Hex = `#${string}`;
@@ -27,98 +24,95 @@ export interface ColorToken {
 
 /** The palette. Internal to the tokens: components use the semantic names below. */
 export const palette = {
-  midnight: "#0E1534",
-  peacock: "#17968F",
-  gold: "#DDB861",
-  pearl: "#F1EBDD",
-  nightCard: "#1A2350",
-  nightEdge: "#2A3570",
-  deepPeacock: "#0B5F63",
-  pearlShade: "#E3DAC5",
-  field: "#FFF9EA",
-  day: "#FFFDF8",
-  dayCard: "#F6F1E6",
-  dayShade: "#E9E1CF",
-  mehendi: "#8DB33F",
-  haldi: "#F59E1B",
-  sangeet: "#C81B62",
-  wedding: "#F0532D",
+  // The seven brand colours
+  obsidian: "#151515",
+  ivory: "#F5F0E7",
+  gold: "#B79A68",
+  graphite: "#333333",
+  softGrey: "#AAA69F",
+  bronze: "#806B4D",
+  ivoryMist: "#E8E1D5",
+  // Steps of those: panels on obsidian, small gold text, lines, and the ivory card's own quiet tones
+  panel: "#1E1D1C",
+  panelIn: "#2C2A27",
+  umber: "#4A443A",
+  sand: "#D8D2C7",
+  paleGold: "#CDB283",
+  line: "#7A7367",
+  darkBronze: "#6E5B40",
+  // The part of a bar that isn't filled, on gold: its obsidian at 22%
+  goldShade: "#937D56",
+  ivoryShade: "#EFE8DC",
+  ivoryRule: "#D3C8B4",
+  ivoryLine: "#8F8370",
+  ivoryMuted: "#5C564D",
 } as const satisfies Record<string, Hex>;
 
 const same = (hex: Hex): ColorToken => ({ light: hex, dark: hex });
 
 export const colors = {
-  // Surfaces: the night canvas, a solid card on it, and one step further in (tracks, nested rows)
-  surface: same(palette.midnight),
-  "surface-elevated": same(palette.nightCard),
-  "surface-inset": same(palette.nightEdge),
+  // Surfaces: the obsidian canvas, a solid panel on it, and one step further in (a chosen menu row, an empty picture)
+  surface: same(palette.obsidian),
+  "surface-elevated": same(palette.panel),
+  "surface-inset": same(palette.panelIn),
 
-  // Form fields: cream on every ground, so what is typed has its own ink. Only paper needs their line;
-  // `field-edge` is the line of what is empty or off (a code's next cells, a switch, a disabled button).
-  field: same(palette.field),
-  "field-ink": same(palette.midnight),
-  "field-muted": same("#4A4E66"),
-  "field-line": same(palette.field),
-  "field-edge": same("#6673B8"),
+  // Form fields: obsidian with a line round them, so a field on a panel is a step down, not a light box.
+  // `field-edge` is the line of what is empty or off (a code's next cells, a disabled button).
+  field: same(palette.obsidian),
+  "field-ink": same(palette.ivory),
+  "field-muted": same(palette.softGrey),
+  "field-line": same(palette.line),
+  "field-edge": same(palette.line),
 
   // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/70`.
-  primary: same(palette.pearl),
-  body: same("#D8D6DC"),
-  muted: same("#B9B8C4"),
+  primary: same(palette.ivory),
+  body: same(palette.sand),
+  muted: same(palette.softGrey),
 
-  // Coloured text: `accent` for links and the emphasised word, `alert` for late, refused, wrong
-  accent: same(palette.gold),
-  alert: same("#FFCB5C"),
+  // Coloured text: `accent` for small gold text and links, `alert` for late, refused, wrong. There is no red: an
+  // alert is gold with the problem icon and words that say what to do.
+  accent: same(palette.paleGold),
+  alert: same(palette.paleGold),
 
   // Lines and focus
-  subtle: same(palette.nightEdge), // dividers
-  strong: same(palette.pearl), // outline buttons, unticked boxes
-  focus: same(palette.gold),
+  subtle: same(palette.graphite), // dividers
+  strong: same(palette.line), // outline buttons, unticked boxes, chips
+  focus: same(palette.paleGold),
 
-  // Action: gold, and the ink that sits on it
+  // Action: gold, and the ink that sits on it. One on each screen.
   brand: same(palette.gold),
-  "brand-ink": same(palette.midnight),
+  "brand-ink": same(palette.obsidian),
+  "brand-hover": same(palette.paleGold), // under the pointer
 
-  // Highlight: peacock, where you are; deep peacock behind pearl text, what is settled
-  highlight: same(palette.peacock),
-  "highlight-ink": same(palette.midnight),
-  "highlight-deep": same(palette.deepPeacock),
-  "highlight-deep-ink": same(palette.pearl),
+  // Highlight: where you are and what is chosen, brown with a gold edge
+  highlight: same(palette.umber),
+  "highlight-ink": same(palette.ivory),
 
-  // Waiting on someone else: a pale gold chip with midnight text, on any surface
-  waiting: same("#F6E3B4"),
-  "waiting-ink": same(palette.midnight),
+  // Waiting on someone else
+  waiting: same(palette.umber),
+  "waiting-ink": same(palette.ivory),
 
-  // Old or closed: a pearl shade chip with midnight text, on any surface
-  quiet: same(palette.pearlShade),
-  "quiet-ink": same(palette.midnight),
+  // Old or closed
+  quiet: same(palette.panelIn),
+  "quiet-ink": same(palette.softGrey),
 
   // A row of choices: the track, and the choice that is made
-  track: same(palette.nightCard),
-  "track-active": same(palette.peacock),
-  "track-active-ink": same(palette.midnight),
+  track: same(palette.panel),
+  "track-active": same(palette.umber),
+  "track-active-ink": same(palette.ivory),
 
-  // Internal figures: staff screens only, always dashed
-  internal: same("#2B2A33"),
-  "internal-edge": same(palette.gold),
-  "internal-ink": same(palette.gold),
+  // Internal figures: staff screens only, always dashed, always with a lock
+  internal: same(palette.panel),
+  "internal-edge": same(palette.paleGold),
+  "internal-ink": same(palette.paleGold),
 
-  // A wedding function's colour and its ink. Never an error, never without the function's name.
-  "function-mehendi": same(palette.mehendi),
-  "function-mehendi-ink": same(palette.midnight),
-  "function-haldi": same(palette.haldi),
-  "function-haldi-ink": same(palette.midnight),
-  "function-sangeet": same(palette.sangeet),
-  "function-sangeet-ink": same(palette.pearl),
-  "function-wedding": same(palette.wedding),
-  "function-wedding-ink": same(palette.midnight),
-
-  // The mark beside a dish: a dot in a square on cream. Never an error, never a status.
+  // The legal mark beside a dish: a shape in a square on ivory, on any card. Never an error, never a status.
+  "food-ground": same(palette.ivory),
   "food-veg": same("#3E6B2B"),
   "food-non-veg": same("#A62B18"),
 
   // Scrim behind sheets and dialogs, used with an opacity step (`bg-overlay/70`)
-  overlay: same(palette.midnight),
+  overlay: same(palette.obsidian),
 } as const satisfies Record<string, ColorToken>;
 
 export type ColorName = keyof typeof colors;
@@ -146,90 +140,74 @@ function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
     focus: ink,
     brand: ink,
     "brand-ink": onInk,
+    "brand-hover": palette.graphite,
   };
 }
 
-/** Figures only the team sees, on anything light. */
-const INTERNAL_ON_LIGHT = {
-  internal: "#FBF1D3",
-  "internal-edge": "#9A7420",
-  "internal-ink": "#7A5A12",
-} as const satisfies SurfaceScope;
+/** Every token at its own value: undoes whatever scope is around it. */
+const ON_NIGHT: Readonly<Record<ColorName, Hex>> = {
+  ...(Object.fromEntries(
+    Object.entries(colors).map(([name, token]) => [name, token.dark]),
+  ) as Record<ColorName, Hex>),
+  // On a panel the page's own track would vanish: one step further in.
+  track: palette.panelIn,
+};
 
 /**
- * One class per coloured surface: `.on-paper` and the rest. The class changes no property itself;
- * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-paper bg-surface">`.
+ * One class per coloured surface: `.on-ivory` and the rest. The class changes no property itself;
+ * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-ivory bg-surface">`.
  */
 export const surfaceScopes = {
-  "on-paper": {
-    // Said again, as "on-night" does: a paper card can stand on a function's colour, whose main action isn't gold.
+  // The ivory card: the one thing to act on. Its main button is obsidian, not gold.
+  "on-ivory": {
+    brand: palette.obsidian,
+    "brand-ink": palette.ivory,
+    "brand-hover": palette.graphite,
+    surface: palette.ivory,
+    "surface-elevated": palette.ivoryShade,
+    "surface-inset": palette.ivoryMist,
+    field: palette.ivory,
+    "field-ink": palette.obsidian,
+    "field-muted": palette.ivoryMuted,
+    "field-line": palette.ivoryLine,
+    "field-edge": palette.ivoryLine,
+    primary: palette.obsidian,
+    body: palette.graphite,
+    muted: palette.ivoryMuted,
+    accent: palette.darkBronze,
+    alert: palette.obsidian,
+    subtle: palette.ivoryRule,
+    strong: palette.bronze,
+    // Gold on ivory is 2.4:1, too faint to show where the keyboard is.
+    focus: palette.obsidian,
+    highlight: palette.obsidian,
+    "highlight-ink": palette.ivory,
+    waiting: palette.ivoryRule,
+    "waiting-ink": palette.obsidian,
+    quiet: palette.ivoryMist,
+    "quiet-ink": palette.ivoryMuted,
+    track: palette.ivoryMist,
+    "track-active": palette.obsidian,
+    "track-active-ink": palette.ivory,
+    internal: palette.ivoryMist,
+    "internal-edge": palette.bronze,
+    "internal-ink": palette.darkBronze,
+  },
+  // Undoes the others: a panel or a sheet drawn inside an ivory card.
+  "on-night": ON_NIGHT,
+  // The main number of a screen: one at most.
+  "on-gold": {
+    ...onColour(palette.gold, palette.obsidian, palette.ivory),
+    waiting: palette.goldShade,
+    "waiting-ink": palette.obsidian,
+  },
+  // What is settled: a graphite panel.
+  "on-graphite": {
+    ...onColour(palette.graphite, palette.ivory, palette.obsidian),
     brand: palette.gold,
-    "brand-ink": palette.midnight,
-    surface: palette.pearl,
-    "surface-elevated": palette.field,
-    "surface-inset": palette.pearlShade,
-    "field-line": "#B9AB8B",
-    "field-edge": "#B9AB8B",
-    primary: palette.midnight,
-    body: palette.midnight,
-    muted: "#4A4E66",
-    accent: palette.deepPeacock,
-    alert: "#A62B18",
-    subtle: palette.pearlShade,
-    strong: palette.midnight,
-    // Gold on pearl is 1.6:1, too faint to show where the keyboard is.
-    focus: palette.midnight,
-    highlight: palette.deepPeacock,
-    "highlight-ink": palette.pearl,
-    track: palette.pearlShade,
-    "track-active": palette.midnight,
-    "track-active-ink": palette.pearl,
-    ...INTERNAL_ON_LIGHT,
+    "brand-ink": palette.obsidian,
+    "brand-hover": palette.paleGold,
   },
-  // The team's pages, and a quiet card on one. Peacock stays where you are, as in the menu beside it.
-  "on-day": {
-    brand: palette.gold,
-    "brand-ink": palette.midnight,
-    surface: palette.day,
-    "surface-elevated": palette.dayCard,
-    "surface-inset": palette.dayShade,
-    field: "#FFFFFF",
-    "field-line": "#B9AB8B",
-    "field-edge": "#8F8A7C",
-    primary: palette.midnight,
-    body: palette.midnight,
-    muted: "#565A72",
-    accent: palette.deepPeacock,
-    alert: "#A62B18",
-    subtle: "#E8E1D1",
-    strong: palette.midnight,
-    // The peacock of the menu is 3.6:1 here, and less on a card; the deep one is seen everywhere.
-    focus: palette.deepPeacock,
-    highlight: palette.peacock,
-    "highlight-ink": palette.midnight,
-    track: palette.dayShade,
-    "track-active": palette.midnight,
-    "track-active-ink": palette.pearl,
-    ...INTERNAL_ON_LIGHT,
-  },
-  // Undoes the others: a night card or sheet drawn inside a paper one.
-  "on-night": {
-    ...(Object.fromEntries(
-      Object.entries(colors).map(([name, token]) => [name, token.dark]),
-    ) as SurfaceScope),
-    // On a night card the page's own track would vanish: one step further in.
-    track: palette.nightEdge,
-  },
-  "on-gold": onColour(palette.gold, palette.midnight, palette.pearl),
-  "on-peacock": {
-    ...onColour(palette.deepPeacock, palette.pearl, palette.midnight),
-    brand: palette.gold,
-    "brand-ink": palette.midnight,
-  },
-  "on-mehendi": onColour(palette.mehendi, palette.midnight, palette.pearl),
-  "on-haldi": onColour(palette.haldi, palette.midnight, palette.pearl),
-  "on-sangeet": onColour(palette.sangeet, palette.pearl, palette.midnight),
-  "on-wedding": onColour(palette.wedding, palette.midnight, palette.pearl),
 } as const satisfies Record<string, SurfaceScope>;
 
 export type SurfaceScopeName = keyof typeof surfaceScopes;
@@ -241,7 +219,7 @@ export type SurfaceScopeName = keyof typeof surfaceScopes;
  * card it stands on, whichever that is. The class reads it itself, since NativeWind leaves out a variable
  * that nothing in the stylesheet reads.
  *
- *   <Pressable className={cn("scope-ready", isOn && "on-paper bg-surface")}>…</Pressable>
+ *   <Pressable className={cn("scope-ready", isOn && "on-ivory bg-surface")}>…</Pressable>
  */
 export const scopeReady = {
   "scope-ready": { "--scope-ready": "1", "--scope-ready-read": "var(--scope-ready)" },

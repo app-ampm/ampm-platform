@@ -39,15 +39,16 @@ describe("Link", () => {
     openURL.mockRestore();
   });
 
-  it("sets a standalone link in bold in the accent, underlined, on a 44px target", async () => {
+  it("sets a standalone link in ivory, underlined, on a 44px target", async () => {
     await renderWithProviders(
       <Link href="/sign-in" variant="standalone">
         Sign in
       </Link>,
     );
     const label = screen.getByText("Sign in");
-    expect(label.props.className).toContain("text-accent");
-    expect(label.props.className).toContain("font-sans-bold");
+    expect(label.props.className).toContain("text-primary");
+    expect(label.props.className).toContain("font-sans-semibold");
+    expect(label.props.className).toContain("underline");
     expect(screen.getByRole("link", { name: "Sign in" }).props.className).toContain("min-h-touch");
   });
 
@@ -55,10 +56,10 @@ describe("Link", () => {
     await renderWithProviders(<Link href="/privacy">privacy notice</Link>);
     const label = screen.getByText("privacy notice");
     expect(label.props.className).toContain("underline");
-    expect(label.props.className).toContain("text-accent");
+    expect(label.props.className).toContain("text-primary");
   });
 
-  it("draws nav links as plain bold text that takes the accent on hover, with the focus ring", async () => {
+  it("draws nav links as plain text that takes the accent on hover, with the focus ring", async () => {
     await renderWithProviders(
       <Link href="/how-it-works" variant="nav">
         How it works
@@ -68,7 +69,7 @@ describe("Link", () => {
     expect(label).toContain("text-body");
     expect(label).toContain("web:hover:text-accent");
     expect(label).toContain("web:group-hover:text-accent");
-    expect(label).toContain("font-sans-bold");
+    expect(label).toContain("font-sans-semibold");
     const box = screen.getByRole("link", { name: "How it works" }).props.className;
     for (const name of ["group", "min-h-touch", "web:focus-visible:shadow-halo"])
       expect(box).toContain(name);
@@ -78,13 +79,16 @@ describe("Link", () => {
     const muted = linkLabelStyles({ variant: "standalone", tone: "muted" });
     expect(muted).toContain("text-muted");
     expect(muted).toContain("web:hover:text-accent");
-    expect(linkLabelStyles({ variant: "standalone" })).not.toContain("hover:text-accent");
+    // Gold already, in the one link a page may set so: nothing to take.
+    expect(linkLabelStyles({ variant: "standalone", tone: "accent" })).not.toContain(
+      "hover:text-accent",
+    );
   });
 
   it("keeps the display face at its single weight", () => {
     const heading = linkLabelStyles({ variant: "standalone", textVariant: "heading" });
     expect(heading).toContain("font-display");
-    expect(heading).not.toContain("font-sans-bold");
+    expect(heading).not.toContain("font-sans");
   });
 
   it("gives the website one recipe per element", () => {

@@ -139,7 +139,7 @@ function StaffActivation({ token, invitation }: StepsProps) {
       testID="activate"
       audience="team"
       {...staffHeading(step, invitation)}
-      steps={
+      above={
         <Stepper
           orientation="inline"
           steps={STAFF_STEPS}

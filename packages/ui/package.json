@@ -17,7 +17,7 @@
       "types": "./src/testing.ts",
       "default": "./src/testing.ts"
     },
-    "./art/*": "./assets/art/*"
+    "./photos/*": "./assets/photos/*"
   },
   "scripts": {
     "lint": "eslint . && node ../config/tailwind/class-audit.mjs native src",

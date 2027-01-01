@@ -12,12 +12,12 @@ import { WeddingSummary } from "./wedding-summary";
  * client confirms them, then the same at a glance. Saving refreshes the cached details, so the plan to
  * pay for follows without a navigation.
  */
-export function WeddingStep({ title }: { readonly title?: string | undefined }) {
+export function WeddingStep() {
   const wedding = useWeddingDetails();
   if (wedding.isPending) {
     return (
       <View testID="wedding-loading" accessible accessibilityLabel="Loading your wedding details">
-        <Skeleton className="h-80 w-full rounded-xl md:rounded-3xl" />
+        <Skeleton className="h-80 w-full rounded-md" />
       </View>
     );
   }
@@ -32,13 +32,12 @@ export function WeddingStep({ title }: { readonly title?: string | undefined }) 
   }
   return wedding.data.confirmedAt === null ? (
     <WeddingDetailsForm
-      title={title}
       details={wedding.data}
       onSaved={() => {}}
       submitLabel="Continue to payment"
     />
   ) : (
-    <WeddingSummary title={title} />
+    <WeddingSummary />
   );
 }
 

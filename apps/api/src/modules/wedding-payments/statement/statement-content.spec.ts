@@ -133,8 +133,8 @@ describe("a family's budget statement (CP-24, D-326)", () => {
     );
     expect(figures.at(-1)).toEqual({ label: "Paid", value: "₹800" });
     expect(received?.rows).toEqual([
-      { cells: ["2 Nov 2026", "Before", "Bank transfer", "₹500"] },
-      { cells: ["10 Dec 2026", "On signing", "UPI", "₹400"], detail: "₹100 given back" },
+      { cells: ["2 November 2026", "Before", "Bank transfer", "₹500"] },
+      { cells: ["10 December 2026", "On signing", "UPI", "₹400"], detail: "₹100 given back" },
       { kind: "total", cells: ["Paid in all", "", "", "₹800"] },
     ]);
   });

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
+import { View } from "react-native";
 
 import type { RoomOnBoard, WeddingTravel } from "@ampm/core";
-import { Button, EmptyState, SectionError, Stack } from "@ampm/ui";
+import { Button, EmptyState, SectionError, Stack, useLayoutAt, useScrollToPart } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
+import { PageFigures } from "@/components/page-figures";
 import { PartGate } from "@/components/part-gate";
-import { Halves } from "@/features/guests/halves";
 import { RoomCheckInSheet } from "@/features/rooming/room-check-in-sheet";
 import { DayPick } from "@/features/travel/day-pick";
 import { LateSheet } from "@/features/travel/late-sheet";
@@ -13,7 +15,7 @@ import { tripWith } from "@/features/travel/travel-days";
 import { ArrivalSheet } from "./arrival-sheet";
 import { ArrivalsByCar } from "./arrivals-by-car";
 import { ArrivalsList } from "./arrivals-list";
-import { behindWords } from "./arrivals.format";
+import { behindWords, dayFigures } from "./arrivals.format";
 import type { ArrivalsPage } from "./use-arrivals-page";
 
 interface PartProps {
@@ -28,7 +30,7 @@ function Behind({ page: { behind, setDay } }: PartProps) {
     <Button
       variant="secondary"
       size="sm"
-      icon="clock"
+      icon="alert-circle"
       className="self-start"
       onPress={() => setDay(first.date)}
       testID="arrivals-behind"
@@ -43,25 +45,48 @@ interface DayProps extends PartProps {
   readonly onOpen: (journeyId: string) => void;
 }
 
-/** The households over the width of a desk beside the cars that meet them; a phone shows one of the two. */
+/** On a phone the households come first: the way down to the cars that meet them. */
+function ToCars({ onPress }: { readonly onPress: () => void }) {
+  if (useLayoutAt("lg")) return null;
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      className="self-start"
+      onPress={onPress}
+      testID="arrivals-to-cars"
+    >
+      See them by car
+    </Button>
+  );
+}
+
+/** The day's households beside the cars that meet them, for whoever may read those. */
 function Day({ page, date, onOpen }: DayProps) {
   const { id: projectId, arriving, canMark, today, now, cars, readsCars } = page;
+  const byCar = useRef<ComponentRef<typeof View>>(null);
+  const scrollTo = useScrollToPart();
   const list = (
     <ArrivalsList key={date} {...{ projectId, date, arriving, canMark, today, now, onOpen }} />
   );
   if (!readsCars) return list;
-  const byCar = (
-    <PartGate title="The cars" query={cars} testID="arrivals-cars">
-      {(read) => <ArrivalsByCar {...{ date, arriving, onOpen }} cars={read} />}
-    </PartGate>
-  );
   return (
-    <Halves
-      halves={[
-        { value: "time", label: "By time", ratio: 2, content: list },
-        { value: "car", label: "By car", ratio: 1, content: byCar },
-      ]}
-      testID="arrivals-half"
+    <PageColumns
+      look="close"
+      ratio={2}
+      main={
+        <Stack gap={4}>
+          <ToCars onPress={() => scrollTo(byCar)} />
+          {list}
+        </Stack>
+      }
+      side={
+        <View ref={byCar}>
+          <PartGate title="By car" query={cars} testID="arrivals-cars">
+            {(read) => <ArrivalsByCar {...{ date, arriving, onOpen }} cars={read} />}
+          </PartGate>
+        </View>
+      }
     />
   );
 }
@@ -113,7 +138,7 @@ function Sheets(
  */
 export function ArrivalsBody({ page, travel }: PartProps & { readonly travel: WeddingTravel }) {
   const [open, setOpen] = useState<OpenSheet | null>(null);
-  const { days, date, setDay, homes } = page;
+  const { days, date, setDay, homes, arriving } = page;
   if (date === undefined) {
     return (
       <EmptyState
@@ -125,7 +150,7 @@ export function ArrivalsBody({ page, travel }: PartProps & { readonly travel: We
     );
   }
   return (
-    <Stack gap={4.5}>
+    <Stack gap={5}>
       <DayPick {...{ days, date }} onDay={setDay} testID="arrivals-days" />
       <Behind page={page} />
       {homes.isError && homes.data === undefined ? (
@@ -135,6 +160,7 @@ export function ArrivalsBody({ page, travel }: PartProps & { readonly travel: We
           onRetry={() => void homes.refetch()}
         />
       ) : null}
+      <PageFigures figures={dayFigures(arriving)} testID="arrivals-bar" />
       <Day {...{ page, date }} onOpen={(journeyId) => setOpen({ sheet: "home", journeyId })} />
       <Sheets {...{ page, travel, open }} onOpen={setOpen} />
     </Stack>

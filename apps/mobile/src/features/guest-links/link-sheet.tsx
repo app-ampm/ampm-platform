@@ -13,7 +13,7 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { lastDayWords, linkName, openedWords } from "./guest-links.format";
 
 /** What asks once more before it is done, since the old link never opens again. */
-type Asking = Extract<GuestLinkChange["what"], "replace" | "stop">;
+export type LinkAsking = Extract<GuestLinkChange["what"], "replace" | "stop">;
 
 interface AskWords {
   readonly title: string;
@@ -22,7 +22,7 @@ interface AskWords {
   readonly said: string;
 }
 
-const ASK: Readonly<Record<Asking, AskWords>> = {
+const ASK: Readonly<Record<LinkAsking, AskWords>> = {
   replace: {
     title: "Make a new link?",
     text: "The one they have stops at once, and whoever has it can’t open it any more. Send them the new one.",
@@ -97,7 +97,11 @@ function Address({ link: { state, url, household } }: Pick<PartProps, "link">) {
   );
 }
 
-function LinkParts({ link, change, onAsk }: PartProps & { readonly onAsk: (it: Asking) => void }) {
+function LinkParts({
+  link,
+  change,
+  onAsk,
+}: PartProps & { readonly onAsk: (asking: LinkAsking) => void }) {
   const { links } = useGuestPermissions();
   const isStopped = link.state === "stopped";
   return (
@@ -111,19 +115,14 @@ function LinkParts({ link, change, onAsk }: PartProps & { readonly onAsk: (it: A
       />
       {links.canChange && !isStopped ? <LastDay link={link} change={change} /> : null}
       {isStopped ? null : (
-        <Row gap={2} wrap>
+        <Row gap={5} wrap>
           {links.canMake ? (
-            <Button
-              variant="secondary"
-              icon="refresh"
-              onPress={() => onAsk("replace")}
-              testID="link-replace"
-            >
+            <Button variant="secondary" onPress={() => onAsk("replace")} testID="link-replace">
               Make a new one
             </Button>
           ) : null}
           {links.canChange ? (
-            <Button variant="ghost" onPress={() => onAsk("stop")} testID="link-stop">
+            <Button variant="link" onPress={() => onAsk("stop")} testID="link-stop">
               Stop it
             </Button>
           ) : null}
@@ -137,6 +136,9 @@ export interface LinkSheetProps {
   readonly projectId: string;
   /** Null keeps the sheet closed. */
   readonly link: GuestLink | null;
+  /** What it asks once more before it is done; null shows the link itself. */
+  readonly asking: LinkAsking | null;
+  readonly onAsk: (asking: LinkAsking | null) => void;
   readonly onClose: () => void;
 }
 
@@ -144,15 +146,10 @@ export interface LinkSheetProps {
  * One link: its address to copy, how often it was opened, its last day, and the way to stop it or put another in its
  * place, which asks once more in the same sheet (TW-54).
  *
- *   <LinkSheet key={openId} projectId={projectId} link={open} onClose={close} />
+ *   <LinkSheet projectId={projectId} link={open} asking={asking} onAsk={setAsking} onClose={close} />
  */
-export function LinkSheet({ projectId, link, onClose }: LinkSheetProps) {
-  const [asking, setAsking] = useState<Asking | null>(null);
-  const close = (): void => {
-    setAsking(null);
-    onClose();
-  };
-  const change = useLinkChanging(projectId, close);
+export function LinkSheet({ projectId, link, asking, onAsk, onClose }: LinkSheetProps) {
+  const change = useLinkChanging(projectId, onClose);
   const shown = useLast(link);
   const words = asking ? ASK[asking] : null;
   const confirm = (): void => {
@@ -161,15 +158,15 @@ export function LinkSheet({ projectId, link, onClose }: LinkSheetProps) {
   return (
     <Sheet
       open={link !== null}
-      onClose={close}
+      onClose={onClose}
       title={words?.title ?? (shown ? linkName(shown) : "")}
       footer={
         words ? (
-          <Row gap={2} wrap>
+          <Row gap={4} wrap>
             <Button loading={change.isPending} onPress={confirm} testID="link-confirm">
               {words.confirm}
             </Button>
-            <Button variant="ghost" onPress={() => setAsking(null)} testID="link-keep">
+            <Button variant="ghost" onPress={() => onAsk(null)} testID="link-keep">
               Keep it
             </Button>
           </Row>
@@ -179,7 +176,7 @@ export function LinkSheet({ projectId, link, onClose }: LinkSheetProps) {
     >
       {words ? <Text>{words.text}</Text> : null}
       {shown && !words ? (
-        <LinkParts key={shown.id} link={shown} change={change} onAsk={setAsking} />
+        <LinkParts key={shown.id} link={shown} change={change} onAsk={onAsk} />
       ) : null}
     </Sheet>
   );

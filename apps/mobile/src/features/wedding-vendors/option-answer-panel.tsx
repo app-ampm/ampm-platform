@@ -1,8 +1,8 @@
 import { useVendorEvidenceLink } from "@ampm/api-client";
 import type { VendorOptionItem } from "@ampm/core";
-import { Avatar, ListItem, Stack, Text } from "@ampm/ui";
+import { Avatar, ListItem, Section, Stack, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { EvidenceButton } from "@/features/wedding-approvals/evidence-button";
 
 import { optionAnswerLine } from "./vendor-options.format";
@@ -19,24 +19,29 @@ export function OptionAnswerPanel({ projectId, optionId, answer }: OptionAnswerP
   const link = useVendorEvidenceLink(projectId, optionId);
   const hasMore = comment !== null || evidenceDocumentId !== null;
   return (
-    <Panel title="What the family said" testID="option-answer-panel">
-      <ListItem
-        tone="plain"
-        leading={<Avatar name={decidedBy.name} tone="highlight" />}
-        title={decidedBy.name}
-        subtitle={optionAnswerLine(answer, new Date())}
-        footer={
-          hasMore ? (
-            <Stack gap={2.5} className="min-w-0 shrink">
-              {comment ? <Text>{`“${comment}”`}</Text> : null}
-              {evidenceDocumentId ? (
-                <EvidenceButton link={link} documentId={evidenceDocumentId} name={decidedBy.name} />
-              ) : null}
-            </Stack>
-          ) : undefined
-        }
-        className="border-t-0"
-      />
-    </Panel>
+    <Section title="What the family said" testID="option-answer-panel">
+      <RowList>
+        <ListItem
+          tone="plain"
+          leading={<Avatar name={decidedBy.name} />}
+          title={decidedBy.name}
+          subtitle={optionAnswerLine(answer, new Date())}
+          footer={
+            hasMore ? (
+              <Stack gap={2.5} className="min-w-0 shrink">
+                {comment ? <Text tone="primary" className="text-md">{`“${comment}”`}</Text> : null}
+                {evidenceDocumentId ? (
+                  <EvidenceButton
+                    link={link}
+                    documentId={evidenceDocumentId}
+                    name={decidedBy.name}
+                  />
+                ) : null}
+              </Stack>
+            ) : undefined
+          }
+        />
+      </RowList>
+    </Section>
   );
 }

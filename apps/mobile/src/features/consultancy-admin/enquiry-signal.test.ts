@@ -76,12 +76,12 @@ describe("enquiryChip", () => {
 
 describe("queueCardLabel", () => {
   it("speaks all the card shows and its status, saying nothing twice", () => {
-    expect(stayLine(enquiryFixture())).toBe("12–14 Feb 2027, 300 guests");
+    expect(stayLine(enquiryFixture())).toBe("12 to 14 February 2027, 300 guests");
     expect(queueCardLabel(enquiryFixture(), after(72))).toBe(
-      "The Lake Pavilion, Ananya Sharma, 12–14 Feb 2027, 300 guests, Submitted, Waiting 3 days, Unassigned",
+      "The Lake Pavilion, Ananya Sharma, 12 to 14 February 2027, 300 guests, Submitted, Waiting 3 days, Unassigned",
     );
     expect(queueCardLabel(enquiryFixture({ status: "awaiting_hotel" }), after(72))).toBe(
-      "The Lake Pavilion, Ananya Sharma, 12–14 Feb 2027, 300 guests, Awaiting hotel, Unassigned",
+      "The Lake Pavilion, Ananya Sharma, 12 to 14 February 2027, 300 guests, Awaiting hotel, Unassigned",
     );
   });
 });

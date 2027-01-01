@@ -19,7 +19,7 @@ function FileButtons({ form }: PartProps) {
   const download = useCsvDownload();
   const { opened, isReading, choose } = form;
   return (
-    <Row gap={2.5} wrap>
+    <Row gap={6} wrap>
       <Button
         icon="upload"
         variant={opened ? "secondary" : "primary"}
@@ -30,8 +30,7 @@ function FileButtons({ form }: PartProps) {
         {opened ? "Choose another file" : "Choose a file"}
       </Button>
       <Button
-        variant="ghost"
-        icon="download"
+        variant="link"
         onPress={() => download("guest-list-example.csv", exampleCsv())}
         testID="guest-import-example"
       >
@@ -54,7 +53,7 @@ export function ImportFilePanel({ form }: PartProps) {
       <Stack gap={4}>
         <Text>{WHAT_IT_IS}</Text>
         {opened ? (
-          <Text weight="extrabold" testID="guest-import-opened">
+          <Text weight="semibold" tone="primary" testID="guest-import-opened">
             {fileWords(opened.picked.name, opened.file)}
           </Text>
         ) : null}
@@ -66,7 +65,7 @@ export function ImportFilePanel({ form }: PartProps) {
         {CAN_PICK_FILES ? (
           <FileButtons form={form} />
         ) : (
-          <Text weight="extrabold" testID="guest-import-elsewhere">
+          <Text weight="semibold" tone="primary" testID="guest-import-elsewhere">
             To choose the file, open AMPM in a browser.
           </Text>
         )}

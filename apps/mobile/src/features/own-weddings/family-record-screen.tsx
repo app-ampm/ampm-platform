@@ -74,7 +74,12 @@ export function FamilyRecordScreen<T>(props: FamilyRecordScreenProps<T>) {
       width="split"
       tabBar={tabBar}
       header={
-        <ScreenHeader title={capitalised(all)} onBack={onBack} backLabel={`Back to ${all}`} />
+        <ScreenHeader
+          size="display"
+          title={capitalised(all)}
+          onBack={onBack}
+          backLabel={`Back to ${all}`}
+        />
       }
       testID={`family-${props.testID}-screen`}
     >

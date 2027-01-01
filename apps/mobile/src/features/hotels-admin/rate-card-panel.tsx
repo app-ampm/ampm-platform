@@ -1,11 +1,10 @@
 import type { RateCardView, RateItemView, VerificationView } from "@ampm/core";
-import { Button, Callout, InternalPanel, Row, StatusChip, Text } from "@ampm/ui";
+import { Button, InternalPanel, Row, Section, Text } from "@ampm/ui";
 
-import { FactRows } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 
 import type { RateItemPlaces } from "./hotels-admin.format";
-import { seasonChip, seasonDays, seasonNote } from "./rate-lines.format";
+import { seasonChip } from "./rate-lines.format";
 import { RateLinesTable } from "./rate-lines-table";
 import type { RateSheet } from "./rate-sheets";
 import type { HotelRowPermissions } from "./use-hotel-record-permissions";
@@ -14,67 +13,75 @@ export interface RateCardPanelProps {
   readonly card: RateCardView;
   /** The hotel's live rooms and venues (the staff hotel the screen reads); undefined until it loads. */
   readonly places: RateItemPlaces | undefined;
-  /** The hotel's checks, one of which dates the season's chip. */
+  /** The hotel's checks, one of which dates the season. */
   readonly verifications: readonly VerificationView[];
   /** What the person may do with the season and its lines. */
   readonly can: HotelRowPermissions;
   readonly onOpen: (sheet: RateSheet) => void;
 }
 
-/** Where the rates came from and the team's notes on them (RESTRICTED), in the team-only panel. */
-function SeasonNotes({ card }: { readonly card: RateCardView }) {
-  const facts = [
-    card.source ? { key: "source", label: "Came from", value: card.source } : null,
-    card.internalNotes ? { key: "notes", label: "Our notes", value: card.internalNotes } : null,
-  ].flatMap((fact) => fact ?? []);
-  if (facts.length === 0) return null;
+type SeasonProps = Pick<RateCardPanelProps, "card" | "can" | "onOpen">;
+
+interface SeasonActionProps {
+  readonly label: string;
+  readonly spoken?: string | undefined;
+  readonly onPress: () => void;
+  readonly testID: string;
+}
+
+function SeasonAction({ label, spoken, onPress, testID }: SeasonActionProps) {
   return (
-    <InternalPanel testID={`rate-card-${card.id}-internal`}>
-      <FactRows items={facts} />
-    </InternalPanel>
+    <Button variant="link" size="sm" accessibilityLabel={spoken} onPress={onPress} testID={testID}>
+      {label}
+    </Button>
   );
 }
 
-/** Edit and Retire a season still in use, and Remove; one that is over keeps only Remove (D-236). */
-function SeasonActions({ card, can, onOpen }: Pick<RateCardPanelProps, "card" | "can" | "onOpen">) {
+/**
+ * What can be done with the season as a whole, quietly under its lines: edit it, copy it, start another, close it,
+ * remove it. One that is over can only be copied or removed (D-236).
+ */
+function SeasonActions({ card, can, onOpen }: SeasonProps) {
   const id = `rate-card-${card.id}`;
-  const isOver = card.status === "retired";
-  if (!can.canDelete && (isOver || !can.canUpdate)) return null;
+  const canChange = can.canUpdate && card.status !== "retired";
+  if (!canChange && !can.canCreate && !can.canDelete) return null;
   return (
-    <Row gap={2} wrap>
-      {isOver || !can.canUpdate ? null : (
-        <>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="edit"
-            onPress={() => onOpen({ kind: "edit" })}
-            testID={`${id}-edit`}
-          >
-            Edit the season
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon="lock"
-            onPress={() => onOpen({ kind: "retire" })}
-            testID={`${id}-retire`}
-          >
-            Close it
-          </Button>
-        </>
-      )}
+    <Row wrap className="gap-x-6 border-t border-subtle pt-2" testID={`${id}-actions`}>
+      {canChange ? (
+        <SeasonAction
+          label="Edit the season"
+          onPress={() => onOpen({ kind: "edit" })}
+          testID={`${id}-edit`}
+        />
+      ) : null}
+      {can.canCreate ? (
+        <SeasonAction
+          label="Copy to another season"
+          onPress={() => onOpen({ kind: "duplicate" })}
+          testID={`${id}-duplicate`}
+        />
+      ) : null}
+      {can.canCreate ? (
+        <SeasonAction
+          label="New season"
+          onPress={() => onOpen({ kind: "new" })}
+          testID="rate-card-add"
+        />
+      ) : null}
+      {canChange ? (
+        <SeasonAction
+          label="Close it"
+          onPress={() => onOpen({ kind: "retire" })}
+          testID={`${id}-retire`}
+        />
+      ) : null}
       {can.canDelete ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="trash"
-          accessibilityLabel={`Remove ${card.name}`}
+        <SeasonAction
+          label="Remove"
+          spoken={`Remove ${card.name}`}
           onPress={() => onOpen({ kind: "remove" })}
           testID={`${id}-delete`}
-        >
-          Remove
-        </Button>
+        />
       ) : null}
     </Row>
   );
@@ -93,17 +100,26 @@ function SeasonLines({ card, places, can, onOpen }: Omit<RateCardPanelProps, "ve
       };
   const shown = card.items.filter((item) => item.clientVisible);
   const hidden = card.items.filter((item) => !item.clientVisible);
-  if (card.items.length === 0) {
-    return (
-      <Text tone="muted">
-        {can.canCreate ? "No lines yet. Add what this season charges for." : "No lines yet."}
-      </Text>
-    );
-  }
   return (
     <>
+      {card.items.length === 0 ? (
+        <Text tone="muted">
+          {can.canCreate ? "No lines yet. Add what this season charges for." : "No lines yet."}
+        </Text>
+      ) : null}
       {shown.length > 0 ? (
         <RateLinesTable items={shown} places={places} testID="rate-lines" {...actions} />
+      ) : null}
+      {can.canCreate && !isOver ? (
+        <Button
+          variant="link"
+          size="sm"
+          onPress={() => onOpen({ kind: "item", item: null })}
+          className="self-start"
+          testID={`rate-card-${card.id}-add-item`}
+        >
+          Add a line
+        </Button>
       ) : null}
       {hidden.length > 0 ? (
         <InternalPanel label="Clients never see these lines" testID="rate-lines-internal">
@@ -115,34 +131,26 @@ function SeasonLines({ card, places, can, onOpen }: Omit<RateCardPanelProps, "ve
 }
 
 /**
- * One season's rates (Admin-Rates): its name and whether it is checked, the days it covers, its lines, what
- * its state means for clients, the team's notes, and Edit, Close and Remove for who may. A season that is
- * over is read-only (D-236).
+ * One season's rates (ARateCard): its name and how old it is, its lines, those only the team sees behind the lock, and
+ * what whoever may can do with it. A season that is over is read-only (D-236).
  *
  *   <RateCardPanel card={card} places={hotel} verifications={checks} can={can} onOpen={setSheet} />
  */
 export function RateCardPanel(props: RateCardPanelProps) {
   const { card, verifications, can, onOpen } = props;
-  const chip = seasonChip(card, verifications, new Date());
-  const days = seasonDays(card);
   return (
-    <Panel
+    <Section
       title={card.name}
       trailing={
-        <StatusChip
-          label={chip.label}
-          tone={chip.tone}
-          icon={card.status === "stale" ? "history" : undefined}
+        <StatusMark
+          {...seasonChip(card, verifications, new Date())}
           testID={`rate-card-${card.id}-status`}
         />
       }
       testID={`rate-card-panel-${card.id}`}
     >
-      {days ? <Text tone="muted">{days}</Text> : null}
       <SeasonLines {...props} />
-      <Callout kind="info" title={seasonNote(card.status)} testID={`rate-card-${card.id}-note`} />
-      <SeasonNotes card={card} />
       <SeasonActions card={card} can={can} onOpen={onOpen} />
-    </Panel>
+    </Section>
   );
 }

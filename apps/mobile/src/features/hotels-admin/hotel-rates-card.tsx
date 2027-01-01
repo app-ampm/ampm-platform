@@ -1,12 +1,13 @@
-import { useRouter } from "expo-router";
-
 import { useHotelVerifications } from "@ampm/api-client";
 import { formatDay, type VerificationView } from "@ampm/core";
-import { Button, Callout, Row, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import { Button, SectionError, Skeleton, Text } from "@ampm/ui";
 
+import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 
 import { latestVerification, verificationSourceLabel } from "./hotels-admin.format";
+import { useHotelLinks } from "./use-hotel-links";
 import { useHotelRecordPermissions } from "./use-hotel-record-permissions";
 
 /** When the rates were last checked and how, and when they turn old. */
@@ -15,46 +16,41 @@ function RatesChecked({ verifications }: { readonly verifications: readonly Veri
   if (!latest) {
     return (
       <>
-        <StatusChip label="Not checked yet" tone="danger" className="self-start" />
-        <Text tone="muted">Clients see no price until a season’s rates are checked.</Text>
+        <StatusMark label="Not checked yet" tone="danger" />
+        <Text className="text-md">Clients see no price until a season’s rates are checked.</Text>
       </>
     );
   }
   const isOld = latest.status === "stale";
-  const how = latest.source ? `, by ${verificationSourceLabel(latest.source).toLowerCase()}` : "";
-  return (
-    <>
-      <Row gap={3} wrap>
-        <StatusChip
-          label={isOld ? "Old" : "Checked"}
-          tone={isOld ? "neutral" : "success"}
-          icon={isOld ? "history" : undefined}
-        />
-        <Text weight="semibold">{`${formatDay(latest.verifiedAt)}${how}`}</Text>
-      </Row>
-      {latest.nextDueAt ? (
-        <Callout
-          kind="info"
-          title={
-            isOld
-              ? `They turned old on ${formatDay(latest.nextDueAt)}.`
-              : `Rates turn old on ${formatDay(latest.nextDueAt)}.`
-          }
-        />
-      ) : null}
-    </>
-  );
+  const facts: (FactRow | null)[] = [
+    {
+      key: "checked",
+      label: "Checked on",
+      value: formatDay(latest.verifiedAt),
+      trailing: isOld ? <StatusMark label="Old" tone="danger" /> : undefined,
+    },
+    latest.source
+      ? { key: "how", label: "How", value: verificationSourceLabel(latest.source) }
+      : null,
+    latest.nextDueAt
+      ? {
+          key: "old",
+          label: isOld ? "Turned old on" : "Goes old on",
+          value: formatDay(latest.nextDueAt),
+        }
+      : null,
+  ];
+  return <FactRows isNarrow items={facts.filter((fact): fact is FactRow => fact !== null)} />;
 }
 
 /**
- * The hotel's rates in brief (Admin-Hotel's "Rates"): whether they were checked, when and how, when they
- * turn old, and the way to the rates themselves for a reader of them.
+ * How old the hotel's rates are, on its own page (ARateCard's "Checked on 2 December"): the day they were checked and
+ * how, the day they go old, and the way to the rates themselves for a reader of them.
  *
  *   <HotelRatesCard hotelId={id} />
  */
 export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
-  const router = useRouter();
-  const rates = { pathname: "/hotels-admin/[hotelId]/rates", params: { hotelId } } as const;
+  const { section } = useHotelLinks(hotelId);
   const verifications = useHotelVerifications(hotelId);
   const { canReadRates } = useHotelRecordPermissions();
   if (verifications.isError) {
@@ -69,16 +65,15 @@ export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
   return (
     <Panel title="Rates" testID="hotel-rates-card">
       {verifications.isPending ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-36 w-full rounded-md" />
       ) : (
         <RatesChecked verifications={verifications.data} />
       )}
       {canReadRates ? (
         <Button
-          variant="secondary"
+          variant="link"
           size="sm"
-          href={rates}
-          onPress={() => router.replace(rates)}
+          {...section("rates")}
           className="self-start"
           testID="hotel-open-rates"
         >

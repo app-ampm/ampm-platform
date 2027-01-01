@@ -1,6 +1,9 @@
-import type { FunctionCheckIns } from "@ampm/core";
-import { Button, StatusChip } from "@ampm/ui";
+import { Pressable } from "react-native";
 
+import type { FunctionCheckIns } from "@ampm/core";
+import { Button, cn, focusRingStyles, pressableRowStyles, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 import { guestName } from "@/features/guests/guests.format";
 
 import { inSince, insideOf, type DoorGuest } from "./check-ins.format";
@@ -13,6 +16,42 @@ export interface InButtonProps {
   readonly press: CheckInPress | null;
   /** Asks before somebody who is in is taken out again. */
   readonly onTakeBack: (guest: DoorGuest) => void;
+  /** Letting this one in is what the page is for just now, so theirs is the gold button. */
+  readonly isMain?: boolean | undefined;
+  /** What the test IDs begin with, where somebody stands on the page twice. */
+  readonly testPrefix?: string | undefined;
+}
+
+interface TakeBackProps {
+  readonly since: string;
+  readonly name: string;
+  readonly isPending: boolean;
+  readonly onPress: () => void;
+  readonly testID: string;
+}
+
+/** Since when they are in, and the way back under it, as one press of 56 (ADoorCheck). */
+function TakeBack({ since, name, isPending, onPress, testID }: TakeBackProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}. ${since}. Take it back`}
+      aria-busy={isPending}
+      disabled={isPending}
+      onPress={onPress}
+      className={cn(
+        "min-h-14 shrink-0 items-end justify-center gap-0.5 rounded px-1",
+        pressableRowStyles,
+        focusRingStyles,
+      )}
+      testID={testID}
+    >
+      <StatusMark tone="success" label={since} />
+      <Text tone="muted" className="text-sm">
+        Take it back
+      </Text>
+    </Pressable>
+  );
 }
 
 /**
@@ -20,37 +59,31 @@ export interface InButtonProps {
  *
  *   <InButton {...{ guest, entry, press }} onTakeBack={setAsked} />
  */
-export function InButton({ guest, entry, press, onTakeBack }: InButtonProps) {
+export function InButton(props: InButtonProps) {
+  const { guest, entry, press, onTakeBack, isMain = false, testPrefix = "" } = props;
   const inside = insideOf(entry, guest.id);
-  if (!press) {
-    if (!inside) return null;
-    return <StatusChip size="sm" tone="success" label={inSince(inside)} />;
-  }
+  if (!press) return inside ? <StatusMark tone="success" label={inSince(inside)} /> : null;
   const isPending = press.pending.includes(guest.id);
   const name = guestName(guest);
   if (inside) {
     return (
-      <Button
-        size="sm"
-        variant="secondary"
-        icon="check"
-        loading={isPending}
+      <TakeBack
+        {...{ name, isPending }}
+        since={inSince(inside)}
         onPress={() => onTakeBack(guest)}
-        accessibilityLabel={`${name}. ${inSince(inside)}. Take it back`}
-        testID={`in-${guest.id}`}
-      >
-        {inSince(inside)}
-      </Button>
+        testID={`${testPrefix}in-${guest.id}`}
+      />
     );
   }
   return (
     <Button
-      size="sm"
-      variant="here"
+      size="lg"
+      variant={isMain ? "primary" : "link"}
       loading={isPending}
       onPress={() => press.letIn([guest])}
       accessibilityLabel={`Check in ${name}`}
-      testID={`check-in-${guest.id}`}
+      className="self-center"
+      testID={`${testPrefix}check-in-${guest.id}`}
     >
       Check in
     </Button>

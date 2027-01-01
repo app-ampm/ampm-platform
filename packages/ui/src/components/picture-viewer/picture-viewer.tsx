@@ -74,9 +74,9 @@ function Window(props: PictureViewerProps) {
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
       accessibilityViewIsModal
     >
-      <View className="flex-row justify-end gap-2.5 px-4.5 py-2.5">
+      <View className="flex-row justify-end gap-2.5 px-5 py-2.5">
         <Button
-          variant="paper"
+          variant="ivory"
           size="sm"
           icon={isLarge ? "zoom-out" : "zoom-in"}
           accessibilityLabel={isLarge ? zoomOut : zoomIn}
@@ -84,7 +84,7 @@ function Window(props: PictureViewerProps) {
           testID="picture-viewer-zoom"
         />
         <Button
-          variant="paper"
+          variant="ivory"
           size="sm"
           icon="x"
           accessibilityLabel={closeLabel}
@@ -93,8 +93,8 @@ function Window(props: PictureViewerProps) {
         />
       </View>
       <Picture {...{ source, alt, cachePolicy, isLarge }} />
-      {caption ? <Text className="px-4.5 py-3 text-center">{caption}</Text> : null}
-      {children ? <View className="items-center px-4.5 pb-3">{children}</View> : null}
+      {caption ? <Text className="px-5 py-3 text-center">{caption}</Text> : null}
+      {children ? <View className="items-center px-5 pb-3">{children}</View> : null}
       <ToastLayer isOpen={open} />
     </View>
   );

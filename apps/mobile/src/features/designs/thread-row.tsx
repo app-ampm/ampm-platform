@@ -1,15 +1,14 @@
 import { Pressable, View } from "react-native";
 
-import { awaitsAmpm, type DesignComment, type DesignThread } from "@ampm/core";
+import type { DesignComment, DesignThread } from "@ampm/core";
 import { Button, cn, focusRingStyles, Icon, PinMark, Stack, Text } from "@ampm/ui";
 
-import { commentMeta, spokenAuthor, type ThreadSide } from "@/features/consultancy/proposal.format";
+import { commentMeta, spokenAuthor } from "@/features/consultancy/proposal.format";
 
 import { writtenBy } from "./design-talk.format";
 
 export interface ThreadRowProps {
   readonly thread: DesignThread;
-  readonly reader: ThreadSide;
   readonly isSelected: boolean;
   /** Shows its pin on the picture. */
   readonly onSelect: (thread: DesignThread) => void;
@@ -40,17 +39,12 @@ function Mark({ thread, isSelected, onSelect }: ThreadRowProps) {
   );
 }
 
-interface SaidProps {
-  readonly comment: DesignComment;
-  readonly reader: ThreadSide;
-}
-
 /** Somebody's words, and who and when, read as one. */
-function Said({ comment, reader }: SaidProps) {
+function Said({ comment }: { readonly comment: DesignComment }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${spokenAuthor(comment, reader)}: ${comment.body} ${commentMeta(comment)}`}
+      accessibilityLabel={`${spokenAuthor(comment, "client")}: ${comment.body} ${commentMeta(comment)}`}
       testID={`comment-${comment.id}`}
     >
       <Text weight="semibold">{comment.body}</Text>
@@ -62,33 +56,31 @@ function Said({ comment, reader }: SaidProps) {
 }
 
 /** What was answered to it, the oldest first, set in under it. */
-function Replies({ thread: { replies }, reader }: Pick<ThreadRowProps, "thread" | "reader">) {
+function Replies({ thread: { replies } }: Pick<ThreadRowProps, "thread">) {
   if (replies.length === 0) return null;
   return (
     <Stack gap={2.5} className="border-l-2 border-subtle pl-3.5">
       {replies.map((reply) => (
-        <Said key={reply.id} comment={reply} reader={reader} />
+        <Said key={reply.id} comment={reply} />
       ))}
     </Stack>
   );
 }
 
 /**
- * One comment on a design with its number, what was answered to it, and the way to answer (App-Approve, Admin-Designs).
- * The team reads which still wait for them.
+ * One comment on a design as the family reads it, with its number, what was answered to it, and the way to answer
+ * (App-Approve). The team's own row is a `FamilyThread`.
  *
- *   <ThreadRow thread={thread} reader="client" isSelected={…} onSelect={show} onReply={reply} />
+ *   <ThreadRow thread={thread} isSelected={…} onSelect={show} onReply={reply} />
  */
 export function ThreadRow(props: ThreadRowProps) {
-  const { thread, reader, onReply } = props;
-  const isWaiting = reader === "ampm" && awaitsAmpm(thread);
+  const { thread, onReply } = props;
   return (
     <View className="flex-row gap-3.5" testID={`thread-${thread.comment.id}`}>
       <Mark {...props} />
       <Stack gap={2} className="min-w-0 flex-1">
-        <Said comment={thread.comment} reader={reader} />
-        <Replies thread={thread} reader={reader} />
-        {isWaiting ? <Text className="text-md">Not answered yet.</Text> : null}
+        <Said comment={thread.comment} />
+        <Replies thread={thread} />
         {onReply ? (
           <Button
             variant="link"

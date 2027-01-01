@@ -21,7 +21,7 @@ describe("error boundaries (D-160)", () => {
     const html = renderToStaticMarkup(<GlobalError error={ERROR} retry={() => undefined} />);
     // React hoists the error page's <title> into the document's head.
     expect(html).toMatch(
-      /^<html lang="en" class="font-variables"><head><title>Something went wrong · AMPM<\/title><\/head><body class="[^"]*bg-surface[^"]*">/,
+      /^<html lang="en" class="font-variables"><head>(?:<link rel="preload" as="image"[^>]*>)?<title>Something went wrong · AMPM<\/title><\/head><body class="[^"]*bg-surface[^"]*">/,
     );
     expect(html).toMatch(/<main class="[^"]*min-h-screen[^"]*">/);
     expect(html).toMatch(/<h1 [^>]*>We couldn’t load/);

@@ -1,76 +1,89 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Artwork } from "../artwork";
+import { spacingPx } from "@ampm/tokens";
+
+import type { PhotoFadeName } from "../../lib/photo-fades";
+import type { PhotoName } from "../../lib/photos";
+// The part itself, not its folder: this page is in the first file of the portal, the other photo parts are not.
+import { Photo } from "../photo/photo";
 import { Text } from "../text";
-import {
-  signInBrandStyles,
-  signInFillStyles,
-  signInFortStyles,
-  signInPalaceStyles,
-  signInPeacockStyles,
-  signInPictureStyles,
-} from "./sign-in-layout.styles";
+import { Wordmark } from "../wordmark";
+import { signInPictureStyles, signInWordsStyles } from "./sign-in-layout.styles";
 import type { SignInLayoutMode } from "./use-sign-in-layout-mode";
 
-/** Whose page it is: it picks the picture, the title's size and the ground the form stands on. */
+/** Whose page it is: it picks the photograph. */
 export type SignInAudience = "client" | "team";
 
-interface PictureProps {
+/** What AMPM is, on the photograph of the page everybody comes in by. */
+export interface SignInWelcome {
+  readonly title: string;
+  readonly text: string;
+}
+
+export interface SignInPictureProps {
   readonly mode: SignInLayoutMode;
   readonly audience: SignInAudience;
+  readonly welcome: SignInWelcome | undefined;
   readonly testID?: string | undefined;
 }
 
-/** What stands behind the wordmark; the peacock comes under it instead (`SignInPicture`). */
-function Backdrop({ mode, audience }: PictureProps) {
-  if (audience === "client") {
-    return mode === "phone" ? null : <Artwork name="lake" className={signInFillStyles} />;
-  }
-  if (mode === "phone") return <Artwork name="fort" className={signInFortStyles} />;
-  return (
-    <>
-      <Artwork name="sky-wide" className={signInFillStyles} />
-      <Artwork name="wide-front" className={signInPalaceStyles} />
-    </>
-  );
+/** Both courtyards are held on their tree and lanterns, which a tall frame would crop. */
+const SEAT = { left: 30, top: 50 } as const;
+
+/** The welcome and the team's pages open on a lantern-lit courtyard; a client's invitation on the arches by the lake. */
+function photoOf({ mode, audience, welcome }: SignInPictureProps): PhotoName {
+  if (welcome) return mode === "phone" ? "pavilion2" : "pavilion";
+  return audience === "team" ? "pavilion2" : "arches";
 }
 
-/** "AMPM", or "AMPM team" on the team's phones, in the ink the picture behind it needs. */
-function Brand({ mode, audience }: PictureProps) {
-  const insets = useSafeAreaInsets();
-  const isPhone = mode === "phone";
-  const isTeamPhone = isPhone && audience === "team";
-  const place = isPhone && audience === "client" ? "centred" : "corner";
+function fadeOf({ mode, welcome }: SignInPictureProps): PhotoFadeName {
+  if (mode === "split") return welcome ? "welcome" : "brand";
+  return welcome && mode === "phone" ? "ground" : "strip";
+}
+
+/** The photograph a sign-in page opens on. It is for sight only. */
+export function SignInPicture(props: SignInPictureProps) {
+  const { mode, welcome, testID } = props;
+  const name = photoOf(props);
   return (
-    // Over the picture, so placed from the edges: below the status bar, and 24 (32 at a desk) under it.
     <View
-      className={signInBrandStyles({ place })}
-      style={{ paddingTop: insets.top + (isPhone ? 12 : 32) }}
+      className={signInPictureStyles({ mode, isWelcome: welcome !== undefined })}
+      testID={testID}
     >
-      <Text
-        variant="wordmark"
-        tone={isTeamPhone ? "onBrand" : "primary"}
-        className={isPhone ? "" : "text-3xl"}
-      >
-        {isTeamPhone ? "AMPM team" : "AMPM"}
-      </Text>
+      <Photo
+        name={name}
+        frame={name === "arches" ? undefined : SEAT}
+        fade={fadeOf(props)}
+        className="absolute inset-0"
+      />
     </View>
   );
 }
 
-/**
- * The picture a sign-in page opens on: the peacock on a client's phone and the palace on the lake
- * beside a client's form; the fort on the team's phones and the palace at night beside the team's form.
- * Drawn for sight only; the wordmark over it is read.
- */
-export function SignInPicture({ mode, audience, testID }: PictureProps) {
+/** From the window's top edge down to the wordmark, below the status bar: 40 to 44 at a desk. */
+const BRAND_TOP = { phone: "5", band: "8", split: "10" } as const;
+const BRAND_SIZE = { phone: "text-2xl", band: "text-3xl", split: "text-4xl" } as const;
+
+/** What stands on the photograph: the wordmark and, on the welcome at a desk, what AMPM is. */
+export function SignInWords({ mode, welcome, testID }: SignInPictureProps) {
+  const insets = useSafeAreaInsets();
   return (
-    <View className={signInPictureStyles({ mode, audience })} testID={testID}>
-      <Backdrop mode={mode} audience={audience} />
-      <Brand mode={mode} audience={audience} />
-      {mode === "phone" && audience === "client" ? (
-        <Artwork name="peacock" fit="contain" position="bottom" className={signInPeacockStyles} />
+    <View
+      className={signInWordsStyles({ mode, isWelcome: welcome !== undefined })}
+      // Below the status bar, whose height is the device's own measure.
+      style={{ paddingTop: insets.top + spacingPx[BRAND_TOP[mode]] }}
+      testID={testID}
+    >
+      <Wordmark className={welcome && mode === "phone" ? "text-3xl" : BRAND_SIZE[mode]} />
+      {welcome && mode === "split" ? (
+        <View className="max-w-xl gap-4.5">
+          {/* The page's one title is the form's: these are the largest words, and no heading. */}
+          <Text variant="hero" accessibilityRole="text" className="text-6.5xl">
+            {welcome.title}
+          </Text>
+          <Text className="max-w-md text-lg">{welcome.text}</Text>
+        </View>
       ) : null}
     </View>
   );

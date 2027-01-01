@@ -6,7 +6,6 @@ import {
   isPaymentLate,
   stillOwed,
   type InvoiceStatus,
-  type IssuedInvoice,
   type Money,
   type PaymentEntry,
   type PaymentMethod,
@@ -97,6 +96,25 @@ export function milestoneChip(milestone: PaymentMilestone, now: Date): PaymentCh
   return { label: `Due ${formatShortDay(dueDate, now)}`, tone };
 }
 
+/**
+ * Where a part's invoice stands, beside the day it is due: what is left to do before the family has it, or what they
+ * have done since.
+ *
+ * @example
+ * invoiceStep(milestone, new Date()); // { label: "Waits for its file", tone: "warning" }
+ */
+export function invoiceStep(milestone: PaymentMilestone, now: Date): PaymentChip {
+  const { status, invoice, saidPaid } = milestone;
+  const isDecided = status === "paid" || status === "waived" || saidPaid !== null;
+  if (isDecided || isPaymentLate(milestone, now)) return milestoneChip(milestone, now);
+  if (status === "invoiced") {
+    const isPart = invoice?.status === "partially_paid";
+    return { label: isPart ? "Part paid" : "With the family", tone: "info" };
+  }
+  if (!invoice) return { label: "Not asked yet", tone: "neutral" };
+  return { label: invoice.file ? "Ready to send" : "Waits for its file", tone: "warning" };
+}
+
 /** What is still to be paid of a part; null while nobody has said how much it is. */
 export const owedOn = ({ amount, received }: PaymentMilestone): Money | null =>
   stillOwed(amount, received);
@@ -160,31 +178,13 @@ export function paymentDetail({ method, reference, by }: PaymentEntry): string {
   return by ? `${how}. Written down by ${by}` : how;
 }
 
-/** "From 2 Nov 2026, due 15 Dec 2026" */
-export const invoiceDays = ({
-  issueDate,
-  dueDate,
-}: Pick<IssuedInvoice, "issueDate" | "dueDate">): string =>
-  `From ${formatDay(issueDate)}, due ${formatDay(dueDate)}`;
-
-/** The invoices the family has, the latest first, each with the part it is for. */
-export function sentInvoices({ milestones }: Pick<WeddingPayments, "milestones">) {
-  return milestones
-    .flatMap((milestone) => {
-      const { invoice } = milestone;
-      return invoice?.sentAt ? [{ milestone, invoice, sentAt: invoice.sentAt }] : [];
-    })
-    .sort((one, other) => other.sentAt.localeCompare(one.sentAt));
-}
-export type SentInvoice = ReturnType<typeof sentInvoices>[number];
-
 /** The first part the family has not been asked for: what an invoice comes next for. */
 export const nextToAsk = ({
   milestones,
 }: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>
   milestones.find(({ status }) => status === "pending") ?? null;
 
-/** The part that is being paid now, which the row of cards lights up: the first that is not settled. */
+/** The part that is being paid now, which its line of days marks: the first that is not settled. */
 export const currentMilestone = ({
   milestones,
 }: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>

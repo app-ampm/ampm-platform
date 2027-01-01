@@ -1,6 +1,6 @@
 import { useConversationContext } from "@ampm/api-client";
 import type { ConversationContextView, ConversationView } from "@ampm/core";
-import { QueryErrorState, Sheet, Skeleton, Stack, Text } from "@ampm/ui";
+import { QueryErrorState, Section, Sheet, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
@@ -15,33 +15,30 @@ interface PartsProps {
   readonly thread: ConsoleThreadState;
 }
 
-/** Beside the chat at a desk (Admin-Inbox): who they are on paper, then their enquiries on night. */
-function SideCards({ conversation, context, thread }: PartsProps) {
+/** Beside the chat at a desk (AConsole): who they are, then their enquiries. */
+function SideCards({ conversation, context }: Omit<PartsProps, "thread">) {
   return (
-    <Stack gap={3.5} testID="console-client-panel">
-      <Panel title={context.account.name}>
+    <Stack gap={6} testID="console-client-panel">
+      <Panel title="About them">
         <ClientFacts conversation={conversation} context={context} />
       </Panel>
-      <Panel title="Their enquiries" tone="night">
+      <Panel title="Their enquiries">
         <ClientEnquiries enquiries={context.enquiries} />
       </Panel>
-      <ConversationActions conversation={conversation} thread={thread} />
     </Stack>
   );
 }
 
-/** The same in one column, on a sheet's paper. */
+/** The same in a sheet; on a phone, whose page is the chat, with what it may become. */
 function SheetParts({ conversation, context, thread }: PartsProps) {
+  const isBeside = useLayoutAt("lg");
   return (
-    <Stack gap={5} testID="console-client-panel">
+    <Stack gap={8} testID="console-client-panel">
       <ClientFacts conversation={conversation} context={context} />
-      <Stack gap={1}>
-        <Text variant="heading" accessibilityRole="header" className="text-xl">
-          Their enquiries
-        </Text>
+      <Section title="Their enquiries">
         <ClientEnquiries enquiries={context.enquiries} />
-      </Stack>
-      <ConversationActions conversation={conversation} thread={thread} />
+      </Section>
+      {isBeside ? null : <ConversationActions conversation={conversation} thread={thread} />}
     </Stack>
   );
 }
@@ -61,9 +58,9 @@ export function ConsoleClientPanel({ thread, look }: ConsoleClientPanelProps) {
   const context = useConversationContext(conversation?.id ?? null);
   if (!conversation || context.isPending)
     return (
-      <Stack gap={3.5} testID="console-client-loading">
-        <Skeleton className="h-64 w-full rounded-3xl" />
-        <Skeleton className="h-40 w-full rounded-3xl" />
+      <Stack gap={6} testID="console-client-loading">
+        <Skeleton className="h-64 w-full rounded-md" />
+        <Skeleton className="h-40 w-full rounded-md" />
       </Stack>
     );
   if (context.isError) return <QueryErrorState error={context.error} onRetry={context.refetch} />;

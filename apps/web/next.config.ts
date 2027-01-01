@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   // The repository's own rules (CLAUDE.md, .claude/rules) guide the agents; Next's generated AGENTS.md is not wanted.
   agentRules: false,
+  // Our Expertise's address until the Dusk look; browsers and search engines keep the answer.
+  async redirects() {
+    return [{ source: "/services", destination: "/expertise", permanent: true }];
+  },
   // Static security headers (the per-request CSP + nonce are set in middleware.ts); HSTS is Caddy's.
   // The hotel form's pages and the guests' send their own referrer policy (no-referrer, with noindex and no-store, from
   // middleware.ts: D-189 §8), so the site's is left off them rather than sent twice (HF-G10).

@@ -1,22 +1,24 @@
 import { useSubscriptionHistory } from "@ampm/api-client";
-import { formatShortDay, type SubscriptionHistoryEntry } from "@ampm/core";
-import { FactList, SectionError, Skeleton, Text, type FactListItem } from "@ampm/ui";
+import type { SubscriptionHistoryEntry } from "@ampm/core";
+import {
+  NumberedList,
+  Section,
+  SectionError,
+  Skeleton,
+  Text,
+  type NumberedListItem,
+} from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { historyDetail, historyTitle } from "./subscriptions.format";
 
-import { historyBy, historyTitle } from "./subscriptions.format";
+const TITLE = "What’s happened";
 
-function historyItem(entry: SubscriptionHistoryEntry, now: Date): FactListItem {
-  return {
-    key: entry.id,
-    label: formatShortDay(entry.occurredAt, now),
-    title: historyTitle(entry),
-    detail: entry.reason ? `${historyBy(entry)}. ${entry.reason}` : historyBy(entry),
-  };
+function historyItem(entry: SubscriptionHistoryEntry, now: Date): NumberedListItem {
+  return { key: entry.id, title: historyTitle(entry), detail: historyDetail(entry, now) };
 }
 
 /**
- * What has happened to the subscription, newest first, with who did it and why (TW-14, D-216).
+ * What has happened to the plan, newest first, with when, who did it and why (TW-14, D-216).
  *
  *   <SubscriptionHistory subscriptionId={id} />
  */
@@ -24,20 +26,18 @@ export function SubscriptionHistory({ subscriptionId }: { readonly subscriptionI
   const history = useSubscriptionHistory(subscriptionId);
   if (history.isError) {
     return (
-      <SectionError
-        title="What’s happened"
-        error={history.error}
-        onRetry={() => void history.refetch()}
-      />
+      <SectionError title={TITLE} error={history.error} onRetry={() => void history.refetch()} />
     );
   }
   const items = history.data?.items ?? [];
   const now = new Date();
   return (
-    <Panel title="What’s happened" testID="subscription-history">
-      {history.isPending ? <Skeleton className="h-16 w-full" /> : null}
+    <Section title={TITLE} testID="subscription-history">
+      {history.isPending ? <Skeleton className="h-17 w-full rounded-md" /> : null}
       {!history.isPending && items.length === 0 ? <Text tone="muted">Nothing yet.</Text> : null}
-      {items.length > 0 ? <FactList items={items.map((entry) => historyItem(entry, now))} /> : null}
-    </Panel>
+      {items.length > 0 ? (
+        <NumberedList items={items.map((entry) => historyItem(entry, now))} />
+      ) : null}
+    </Section>
   );
 }

@@ -24,7 +24,7 @@ const className = (testID: string) =>
   classes(screen.getByTestId(testID, { includeHiddenElements: true }).props.className);
 
 describe("Screen", () => {
-  it("lays its children on the midnight canvas, in the phone gutter", async () => {
+  it("lays its children on the obsidian canvas, in the phone gutter", async () => {
     await renderWithProviders(
       <Screen testID="screen" header={<Text>Find your venue</Text>}>
         <Text>My selection</Text>
@@ -34,7 +34,7 @@ describe("Screen", () => {
     expect(screen.getByText("My selection")).toBeOnTheScreen();
     expect(className("screen")).toContain("bg-surface");
     expect(className("screen-content")).toEqual(
-      expect.arrayContaining(["px-4.5", "md:px-8", "lg:px-10", "pt-4", "pb-10", "gap-4"]),
+      expect.arrayContaining(["px-5", "md:px-8", "lg:px-10", "pt-4", "pb-10", "gap-4"]),
     );
     // The header is the column's first child, so it scrolls with the content.
     expect(screen.getByTestId("screen-content").children[0]).toBe(
@@ -104,21 +104,13 @@ describe("Screen", () => {
     expect(className("screen-content")).toContain("pb-10");
   });
 
-  it("closes a paper page with a cream footer, whose words take the card's ink", async () => {
-    await onPhone(<Screen testID="screen" footerTone="cream" footer={<Text>From ₹18K</Text>} />);
+  it("closes a page with a footer on its own ground, under a rule", async () => {
+    await onPhone(<Screen testID="screen" footer={<Text>From ₹18K</Text>} />);
     expect(className("screen-footer")).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface-elevated", "border-t"]),
+      expect.arrayContaining(["bg-surface", "border-t", "border-subtle"]),
     );
-    expect(className("screen-footer")).not.toContain("bg-surface");
-    // The page around it stays the night canvas.
+    // The page around it is the same canvas.
     expect(className("screen")).toContain("bg-surface");
-  });
-
-  it("raises the footer over the night as a paper card to write on", async () => {
-    await onPhone(<Screen testID="screen" footerTone="paper" footer={<Text>Write</Text>} />);
-    expect(className("screen-footer")).toEqual(
-      expect.arrayContaining(["on-paper", "bg-surface", "rounded-t-2xl", "border-t-0"]),
-    );
   });
 
   it("lets a page that opens on a picture run under the status bar and the home indicator", async () => {
@@ -167,7 +159,7 @@ describe("Screen", () => {
     expect(className("screen-content")).not.toContain("pb-10");
     expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("pb-24");
     // From 768 the chrome draws the navigation instead of the bar: no room kept for it.
-    expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("md:pb-10");
+    expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("md:pb-14");
   });
 
   it("centres a reading column, and gives desktop pages the boards' frame", async () => {
@@ -177,19 +169,22 @@ describe("Screen", () => {
     // Under the portal's navigation (or none): the 1440 frame, 40 at the sides, lined up with the bar.
     for (const width of ["wide", "split"] as const) {
       expect(classes(screenContentStyles({ width, frame: "topNav" }))).toEqual(
-        expect.arrayContaining(["max-w-frame", "self-center", "md:px-8", "lg:px-10", "md:pt-2"]),
+        expect.arrayContaining(["max-w-frame", "self-center", "md:px-8", "lg:px-10"]),
       );
     }
-    expect(classes(screenContentStyles({ width: "wide" }))).toContain("lg:px-10");
-    // Beside the menu: the page fills the window, 32 at the sides and 30 at the top.
+    // The parts of a page stand 24 apart down a phone and 44 at a desk.
+    expect(classes(screenContentStyles({ width: "wide" }))).toEqual(
+      expect.arrayContaining(["gap-6", "lg:gap-11", "lg:pt-10", "lg:px-10"]),
+    );
+    // Beside the menu: the page fills the window, 40 at the sides.
     const besideRail = classes(screenContentStyles({ width: "wide", frame: "rail" }));
-    expect(besideRail).toEqual(expect.arrayContaining(["md:px-6", "lg:px-8", "md:pt-7.5"]));
+    expect(besideRail).toEqual(expect.arrayContaining(["md:px-6", "lg:px-10", "lg:pt-10"]));
     expect(besideRail).not.toContain("max-w-frame");
     expect(besideRail).not.toContain("self-center");
     expect(screenContentStyles({ width: "full" })).not.toContain("max-w");
     expect(classes(screenFooterContentStyles({ width: "content" }))).toContain("max-w-3xl");
     expect(classes(screenFooterContentStyles({ width: "wide", frame: "rail" }))).toEqual(
-      expect.arrayContaining(["md:px-6", "lg:px-8"]),
+      expect.arrayContaining(["md:px-6", "lg:px-10"]),
     );
     await renderWithProviders(
       <Screen testID="screen" width="content" contentClassName="gap-6" className="pt-2" />,
@@ -206,7 +201,7 @@ describe("Screen", () => {
         <Screen testID="screen" width="wide" />
       </ScreenFrameProvider>,
     );
-    expect(className("screen-content")).toContain("lg:px-8");
+    expect(className("screen-content")).toContain("lg:px-10");
     expect(className("screen-content")).not.toContain("max-w-frame");
   });
 

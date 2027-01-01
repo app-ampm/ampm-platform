@@ -14,6 +14,8 @@ import { SiteIcon } from "./site-icon";
 export interface CheckboxFieldProps {
   readonly id: string;
   readonly label: string;
+  /** A quieter line under the label: what ticking it leads to. */
+  readonly detail?: string | undefined;
   readonly checked: boolean;
   readonly onChange: (event: { target: { checked: boolean } }) => void;
   /** Shown under the row, with the box's line in the alert colour; marks the checkbox invalid. */
@@ -39,14 +41,14 @@ function CheckboxBox({
         "shrink-0",
       )}
     >
-      {checked ? <SiteIcon name="check" className="size-4 text-highlight-deep-ink" /> : null}
+      {checked ? <SiteIcon name="check" className="size-4 text-brand-ink" /> : null}
     </span>
   );
 }
 
 /**
- * The kit's checkbox on a native one: the whole row is the 44px target, the 26 box is deep peacock with a
- * pearl tick when ticked and a line when not (the alert colour when it has an error), and keyboard focus
+ * The kit's checkbox on a native one: the whole row is the 44px target, the 22 box is gold with a dark
+ * tick when ticked and a line when not (the alert colour when it has an error), and keyboard focus
  * rings the box. The native checkbox stays for keyboards and screen readers, and carries the error's
  * description.
  *
@@ -56,6 +58,7 @@ function CheckboxBox({
 export function CheckboxField({
   id,
   label,
+  detail,
   checked,
   onChange,
   error,
@@ -81,6 +84,9 @@ export function CheckboxField({
           >
             {label}
           </span>
+          {detail ? (
+            <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>{detail}</span>
+          ) : null}
         </span>
       </label>
       <FieldMessage id={id} error={error} />

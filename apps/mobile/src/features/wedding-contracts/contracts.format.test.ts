@@ -4,6 +4,7 @@ import { contractMoveWords } from "./contract-moves";
 import {
   amountWords,
   contractDays,
+  contractMark,
   contractStanding,
   contractSummary,
   signingNeeds,
@@ -23,20 +24,31 @@ describe("what the team reads of a contract (D-324)", () => {
 
   it.each([
     [null, null, null],
-    ["2027-02-12", null, "From 12 Feb 2027"],
-    [null, "2027-02-14", "Until 14 Feb 2027"],
-    ["2027-02-12", "2027-02-14", "12–14 Feb 2027"],
+    ["2027-02-12", null, "From 12 February 2027"],
+    [null, "2027-02-14", "Until 14 February 2027"],
+    ["2027-02-12", "2027-02-14", "12 to 14 February 2027"],
   ])("says the days it runs over: %s to %s", (startDate, endDate, words) => {
     expect(contractDays({ startDate, endDate })).toBe(words);
   });
 
   it("sums one up for a screen reader", () => {
     expect(contractSummary(WITH_PALACE)).toBe(
-      "Rooms and the hall for three days, Raj Niwas Palace, 12–14 Feb 2027, We pay ₹8,20,000, Waiting for a signature",
+      "Rooms and the hall for three days, Raj Niwas Palace, 12 to 14 February 2027, We pay ₹8,20,000, Sent, not signed",
     );
     expect(contractSummary(WITH_FLORIST)).toBe(
       "Flowers for the sangeet, Marigold Lane, We pay ₹3,00,000, Draft",
     );
+  });
+});
+
+describe("where a contract stands in a list", () => {
+  const now = new Date("2026-11-06T06:30:00.000Z");
+
+  it("has the day it was signed, and calls for somebody while it is out for a signature", () => {
+    expect(contractMark(SIGNED, now)).toEqual({ label: "Signed 5 Nov", tone: "success" });
+    expect(contractMark({ ...SIGNED, signedAt: null }, now).label).toBe("Signed");
+    expect(contractMark({ ...SIGNED, status: "active" }, now).label).toBe("Under way");
+    expect(contractMark(WITH_PALACE, now)).toEqual({ label: "Sent, not signed", tone: "danger" });
   });
 });
 
@@ -61,8 +73,8 @@ describe("where a contract stands", () => {
   it.each([
     [WITH_FLORIST, /^Not signed yet\. The family hasn’t said yes to “Flowers” yet\./],
     [WITH_PALACE, /^Raj Niwas Palace has it to sign\. Mark it as signed once both sides have\.$/],
-    [SIGNED, /^Signed on 5 Nov 2026, so its terms are settled\.$/],
-    [{ ...SIGNED, status: "active" }, /^Under way\. It was signed on 5 Nov 2026\.$/],
+    [SIGNED, /^Signed on 5 November 2026, so its terms are settled\.$/],
+    [{ ...SIGNED, status: "active" }, /^Under way\. It was signed on 5 November 2026\.$/],
     [{ ...SIGNED, status: "completed" }, /^Everything in it is done\./],
     [
       { ...SIGNED, status: "terminated", endReason: "They closed the hall" },

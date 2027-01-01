@@ -17,10 +17,11 @@ export type EntryKind = Extract<
   "hotel_response" | "negotiation_note" | "client_update"
 >;
 
-export const ENTRY_KINDS: ReadonlyArray<ChoiceOption<EntryKind>> = [
-  { value: "hotel_response", label: "Hotel’s reply" },
-  { value: "negotiation_note", label: "Negotiation note" },
-  { value: "client_update", label: "Update for the client" },
+/** Which of the three it is, the client's by the name the page calls them. */
+export const entryKinds = (callName: string): ReadonlyArray<ChoiceOption<EntryKind>> => [
+  { value: "hotel_response", label: "What the hotel said" },
+  { value: "negotiation_note", label: "Note for the team" },
+  { value: "client_update", label: `For ${callName}` },
 ];
 
 export interface EntryDraft {
@@ -67,4 +68,14 @@ export function clientBoxHelp(kind: EntryKind, status: HotelEnquiryStatus): stri
   return status === "awaiting_hotel"
     ? "Optional. If you write here, the client is notified and the enquiry moves to Response received."
     : "Optional. If you write here, the client reads it on their enquiry and is notified.";
+}
+
+/** What the button does, in words that say who will read it: "Send to Ishika", "Save for the team". */
+export function saveLabel(
+  request: HotelEnquiryEventCreateRequest | null,
+  kind: EntryKind,
+  callName: string,
+): string {
+  if (kind === "client_update") return `Send to ${callName}`;
+  return request && tellsClient(request) ? `Save, and tell ${callName}` : "Save for the team";
 }

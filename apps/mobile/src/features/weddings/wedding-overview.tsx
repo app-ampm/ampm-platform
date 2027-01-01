@@ -1,35 +1,32 @@
 import { use } from "react";
 
-import { useStaffAccess } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
-import { Button, Columns, InternalPanel, Stack, Text } from "@ampm/ui";
+import { Button, InternalPanel, Stack, Text } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
-import { FactRows, type FactRow } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
+import { PageColumns } from "@/components/page-columns";
 import { NeedsSignal } from "@/features/day-phone/needs-signal";
-import { OpenGuestsButton } from "@/features/guests/open-guests-button";
-import { useHeadcountFact } from "@/features/guests/use-headcount-fact";
 import { ClashesPanel } from "@/features/phone-clashes/clashes-panel";
 import { WeddingTasks } from "@/features/tasks/wedding-tasks";
+import { WaitingOnFamily } from "@/features/wedding-approvals/waiting-part";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
-import { WeddingMoney } from "@/features/wedding-budget/wedding-money";
 import { ChangesPanel } from "@/features/wedding-changes/changes-panel";
-import { WeddingLatePanel } from "@/features/wedding-late/wedding-late-panel";
-import { PaidPanel } from "@/features/wedding-payments/paid-panel";
 import { WeddingDays } from "@/features/wedding-functions/wedding-days";
+import { WeddingLatePanel } from "@/features/wedding-late/wedding-late-panel";
 import { TeamLookContext } from "@/navigation/team-look";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { areDatesOpen } from "./dates-open";
 import { stillToSettle, type StillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import { WeddingEnquiries } from "./wedding-enquiries";
+import { WeddingFacts } from "./wedding-facts";
 import { HoldPanel, OnHoldBanner } from "./wedding-hold";
+import { WeddingMoney } from "./wedding-money";
 import type { WeddingVerb } from "./wedding-moves";
 import { WeddingPageTiles } from "./wedding-page-tiles";
-import { weddingDays, weddingEditHref, weddingHotelsHref } from "./weddings.format";
+import { WeddingStanding } from "./wedding-standing";
+import { weddingEditHref, weddingHotelsHref } from "./weddings.format";
 
 interface WeddingProps {
   readonly wedding: WeddingProjectStaffView;
@@ -71,65 +68,6 @@ function ToSettle({ wedding }: WeddingProps) {
   );
 }
 
-function guestFact({ guestEstimate, guestEstimateConfirmed }: WeddingProjectStaffView) {
-  if (guestEstimate === null) return { value: null };
-  return {
-    value: String(guestEstimate),
-    detail: guestEstimateConfirmed ? "The client confirmed it" : "An estimate",
-  };
-}
-
-/** The client's page, for someone who may open every client's. */
-function OpenClient({ accountId }: { readonly accountId: string }) {
-  const link = usePageLink();
-  if (!useStaffAccess().can("crm.accounts.read")) return null;
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      {...link({ pathname: "/leads/accounts/[accountId]", params: { accountId } })}
-      accessibilityLabel="Open the client’s page"
-      testID="wedding-client-link"
-    >
-      Open
-    </Button>
-  );
-}
-
-function Facts({ wedding }: WeddingProps) {
-  const headcount = useHeadcountFact(wedding.id);
-  const facts: readonly FactRow[] = [
-    {
-      key: "dates",
-      label: "Dates",
-      value: weddingDays(wedding),
-      detail: areDatesOpen(wedding) ? "Not fixed yet" : undefined,
-    },
-    { key: "place", label: "Place", value: wedding.destination?.name ?? null },
-    { key: "hotel", label: "Hotel", value: wedding.primaryHotel?.name ?? null },
-    {
-      key: "guests",
-      label: "Guests",
-      ...guestFact(wedding),
-      trailing: <OpenGuestsButton projectId={wedding.id} />,
-    },
-    ...(headcount ? [headcount] : []),
-    { key: "lead", label: "Run by", value: wedding.projectLead.name },
-    {
-      key: "client",
-      label: "Client",
-      value: wedding.account.name,
-      trailing: <OpenClient accountId={wedding.account.id} />,
-    },
-    { key: "code", label: "Code", value: wedding.code },
-  ];
-  return (
-    <Panel title="The wedding" testID="wedding-facts">
-      <FactRows items={facts} />
-    </Panel>
-  );
-}
-
 /** The team's notes; the server leaves them out for a role that may not read them. */
 function Notes({ wedding }: WeddingProps) {
   if (wedding.internalNotes === undefined) return null;
@@ -154,37 +92,48 @@ function OtherPages({ wedding }: WeddingProps) {
 }
 
 /**
- * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
- * what is with the family, the way to its other pages on a phone, what is late, what phones sent that wasn't taken, the
- * large changes somebody has still to look at, its days with their functions, the wedding's facts, what is next to do, its money, its hotel enquiries and
- * the team's notes. Its guests are a list of their own, one press away.
+ * A wedding's first page under its photograph (TW-32, AWedding): where it stands and what can be done about that, the
+ * one thing that comes first, the way to its other pages on a phone, what is late, what phones sent that wasn't taken,
+ * the large changes somebody has still to look at, its days with how ready each function is, then what waits on the
+ * family and what is next to do, beside the money and the facts. Its guests are a list of their own, one press away.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */
 export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
   return (
-    <Stack gap={4.5}>
-      <ToSettle wedding={wedding} />
-      <OnHoldBanner wedding={wedding} onMove={onMove} />
-      <WithFamilyBand wedding={wedding} onMove={onMove} />
+    <Stack gap={9} className="lg:gap-12">
+      <Stack gap={6}>
+        <WeddingStanding wedding={wedding} onMove={onMove} />
+        <ToSettle wedding={wedding} />
+        <OnHoldBanner wedding={wedding} onMove={onMove} />
+        <WithFamilyBand wedding={wedding} onMove={onMove} />
+      </Stack>
       <OtherPages wedding={wedding} />
       <WeddingLatePanel wedding={wedding} />
       <ClashesPanel wedding={wedding} />
       <ChangesPanel wedding={wedding} />
       <WeddingDays wedding={wedding} />
-      <Columns ratios={[1, 1]} gap={4.5} align="start">
-        <Facts wedding={wedding} />
-        <Stack gap={4.5}>
-          <HoldPanel wedding={wedding} />
-          <WeddingTasks wedding={wedding} />
-          <WeddingMoney wedding={wedding} />
-          <PaidPanel wedding={wedding} />
-          <WeddingEnquiries wedding={wedding} />
-          <Notes wedding={wedding} />
-        </Stack>
-      </Columns>
+      <PageColumns
+        look="close"
+        ratio={1.2}
+        main={
+          <>
+            <WaitingOnFamily wedding={wedding} />
+            <WeddingTasks wedding={wedding} />
+            <WeddingEnquiries wedding={wedding} />
+          </>
+        }
+        side={
+          <>
+            <WeddingMoney wedding={wedding} />
+            <HoldPanel wedding={wedding} />
+            <WeddingFacts wedding={wedding} />
+            <Notes wedding={wedding} />
+          </>
+        }
+      />
       <NeedsSignal>
-        What is late, the money, the hotel enquiries and the family’s answers need a signal.
+        What is late, the money, the hotel requests and the family’s answers need a signal.
       </NeedsSignal>
     </Stack>
   );

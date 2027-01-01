@@ -69,13 +69,15 @@ describe("what the family says (AC-09.5)", () => {
     const lanterns = within(await screen.findByTestId(`thread-${LANTERNS.id}`));
     expect(lanterns.getByRole("button", { name: /^Show comment 1/ })).toBeOnTheScreen();
     expect(lanterns.getByText("They can, by a metre.")).toBeOnTheScreen();
-    expect(lanterns.queryByText("Not answered yet.")).toBeNull();
+    expect(lanterns.queryByText("Not answered yet")).toBeNull();
     const warmer = within(screen.getByTestId(`thread-${WARMER.id}`));
-    expect(warmer.getByText("Not answered yet.")).toBeOnTheScreen();
+    expect(warmer.getByText("Not answered yet")).toBeOnTheScreen();
   });
 
-  it("is answered from the page's one gold button, by the name of whoever waits", async () => {
+  it("is answered from the page's ivory card, by the name of whoever waits", async () => {
     const api = await open(WITH_FAMILY);
+    const next = within(await screen.findByTestId("design-next"));
+    expect(next.getByText("One comment waits for you")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByRole("button", { name: "Answer Aarav" }));
     expect(await screen.findByText("“Could it be warmer?”")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("design-comment-text"), "Yes, amber bulbs.");
@@ -92,7 +94,7 @@ describe("what the family says (AC-09.5)", () => {
     expect(await screen.findByText(/^Nothing yet\./)).toBeOnTheScreen();
     expect(screen.queryByTestId("design-answer-family")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("design-comment-all-field"), "Look at the seat");
-    await fireEvent.press(screen.getByRole("button", { name: "Send your comment" }));
+    await fireEvent.press(screen.getByTestId("design-comment-all-send"));
     await waitFor(() => expect(written(api).map(({ path }) => path)).toEqual([CONVERSATION]));
   });
 
@@ -100,24 +102,26 @@ describe("what the family says (AC-09.5)", () => {
     const before = answered("superseded", CHANGES_ASKED.answer?.comment ?? null);
     const versions = [WAITING_VERSION, versionFixture(before)];
     await open(designFixture({ versions }));
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1, / }));
     expect(await screen.findByTestId(`thread-${WARMER.id}`)).toBeOnTheScreen();
     for (const gone of ["design-answer-family", "design-comment-all", `thread-reply-${WARMER.id}`])
       expect(screen.queryByTestId(gone)).toBeNull();
   });
 
-  it("leaves the gold to the next version once they asked for one", async () => {
+  it("leaves the card to the next version once they asked for one", async () => {
     const version = { ...WAITING_VERSION, ...answered("revision_requested", "Warmer, please") };
     await open(designFixture({ versions: [version] }));
-    expect(await screen.findByTestId("design-answer-family")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Add version 3" })).toBeOnTheScreen();
+    const next = within(await screen.findByTestId("design-next"));
+    expect(next.getByText("They asked for changes")).toBeOnTheScreen();
+    expect(next.getByRole("button", { name: "Start version 3" })).toBeOnTheScreen();
+    expect(await next.findByTestId("design-answer-family")).toBeOnTheScreen();
   });
 });
 
 describe("who reads it", () => {
   it.each(["VC", "RG", "HL"] as const)("not %s, for whom nothing is asked for", async (role) => {
     const api = await open(WITH_FAMILY, weddingsMe([role], ON_IT));
-    expect(screen.queryByTestId("family-talk")).toBeNull();
+    expect(screen.queryByTestId("family-said")).toBeNull();
     expect(api.sent.some(({ path }) => path.endsWith("/comments"))).toBe(false);
   });
 

@@ -1,5 +1,7 @@
 import type { WeddingReferenceView } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import { ReferenceActions } from "./reference-actions";
 import {
@@ -20,7 +22,7 @@ export interface ReferenceRowProps {
 }
 
 /**
- * One past wedding at the hotel: its year and guests, whether clients see it and whether the couple's
+ * One past wedding at the hotel, a ruled row on the page: its year and guests, whether clients see it and whether the couple's
  * consent is on file (in words, never colour alone), what clients read, then the consent and visibility
  * actions.
  */
@@ -30,13 +32,15 @@ export function ReferenceRow(props: ReferenceRowProps) {
   const visibility = referenceVisibilityChip(reference);
   const consent = referenceConsentChip(reference);
   return (
-    <Stack gap={2.5} className="border-t border-subtle pt-3.5" testID={`reference-${reference.id}`}>
+    <Stack gap={1} className="border-t border-subtle py-4" testID={`reference-${reference.id}`}>
       <Row gap={3} align="start" justify="between">
         <Stack gap={1} className="flex-1">
-          <Text weight="extrabold" className="text-lg">
+          <Text weight="semibold" tone="primary">
             {title}
           </Text>
-          <Text tone="muted">{referenceGuests(reference)}</Text>
+          <Text tone="muted" className="text-sm">
+            {referenceGuests(reference)}
+          </Text>
         </Stack>
         <RowActions
           editLabel={`Edit the ${title}`}
@@ -46,13 +50,15 @@ export function ReferenceRow(props: ReferenceRowProps) {
           testID={`reference-${reference.id}`}
         />
       </Row>
-      {/* Their own full-width row, so a phone keeps both chips on one line beside nothing else. */}
-      <Row gap={2} align="center" wrap>
-        <StatusChip label={visibility.label} tone={visibility.tone} size="sm" />
-        <StatusChip label={consent.label} tone={consent.tone} size="sm" />
+      {/* Their own full-width row, so a phone keeps both on one line beside nothing else. */}
+      <Row align="center" wrap className="gap-x-4.5 gap-y-1">
+        <StatusMark label={visibility.label} tone={visibility.tone} />
+        <StatusMark label={consent.label} tone={consent.tone} />
       </Row>
       {reference.descriptionClient ? (
-        <Text numberOfLines={3}>{reference.descriptionClient}</Text>
+        <Text numberOfLines={3} className="pt-1 text-md">
+          {reference.descriptionClient}
+        </Text>
       ) : null}
       <ReferenceActions hotelId={hotelId} reference={reference} canUpdate={canUpdate} />
     </Stack>

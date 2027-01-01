@@ -1,6 +1,7 @@
 import { onlineManager } from "@tanstack/react-query";
 
 import type { ClientDesignDetail } from "@ampm/core";
+import { Text } from "@ampm/ui";
 
 import { setAccessToken } from "@/lib/session";
 
@@ -36,10 +37,10 @@ jest.mock("expo-router", () =>
     back: jest.fn(),
   }),
 );
-const mockWindow = { width: 390 };
+const mockWindow = { width: 390, fontScale: 1 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+  default: () => ({ ...mockWindow, height: 900, scale: 2 }),
 }));
 
 const [NEWEST, BEFORE] = STAGE.versions;
@@ -51,7 +52,7 @@ const DECISION = `/approvals/${STAGE.approval.id}/decision`;
 async function show(design: ClientDesignDetail, shown: DesignsShown = {}) {
   const api = familyDesignsApi({ designs: [design], ...shown });
   await renderWithApi(<WeddingDesignScreen designId={design.id} />, api.fetch);
-  await screen.findByTestId("design-words");
+  await screen.findByTestId("design-standing");
   await waitFor(() => expect(screen.queryByTestId("design-comments-loading")).toBeNull());
   return api;
 }
@@ -81,6 +82,7 @@ beforeEach(() => {
   setAccessToken("signed-in-token");
   setToday("2026-12-22T06:30:00.000Z");
   mockWindow.width = 390;
+  mockWindow.fontScale = 1;
   mockReplace.mockClear();
 });
 
@@ -93,18 +95,16 @@ describe("what it is, and which version", () => {
     expect(screen.getByText("From Ishaan. Décor drawing, for Sangeet.")).toBeOnTheScreen();
     expect(screen.getByText("The canopy is ivory now.")).toBeOnTheScreen();
     const standing = within(screen.getByTestId("design-standing"));
-    expect(standing.getByText(/^By 29.Dec$/)).toBeOnTheScreen();
+    expect(standing.getByText(/^By 29.December$/)).toBeOnTheScreen();
   });
 
-  it.each([
-    [390, "tab", "Version 2"],
-    [1280, "radio", /^Version 2, Kabir answered on 12.Dec$/],
-  ] as const)("goes back to the one before it, only to read, at %i", async (width, role, name) => {
+  it.each([390, 1280])("goes back to the one before it, only to read, at %i", async (width) => {
     mockWindow.width = width;
     await show(STAGE);
-    await fireEvent.press(screen.getByRole(role, { name }));
+    const before = { name: /^Version 2, Kabir answered on 12.December$/ };
+    await fireEvent.press(screen.getByRole("radio", before));
     expect(
-      await screen.findByText(/^Kabir answered on 12.Dec: “Ivory, not gold”$/),
+      await screen.findByText(/^Kabir answered on 12.December: “Ivory, not gold”$/),
     ).toBeOnTheScreen();
     expect(await screen.findByText(/^This was an earlier version/)).toBeOnTheScreen();
     const standing = within(screen.getByTestId("design-standing"));
@@ -178,7 +178,7 @@ describe("the comments on it (AC-09.5)", () => {
     // The next can be sent once the first has its answer, which closes the sheet.
     await waitFor(() => expect(screen.queryByText("Answer Kabir")).toBeNull());
     await type("design-comment-all-field", "Lovely");
-    await fireEvent.press(screen.getByRole("button", { name: "Send your comment" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => expect(sent).toHaveLength(2));
     expect(sent.map(({ body }) => body)).toEqual([
       { body: "A metre is right", replyTo: LANTERNS.id },
@@ -191,7 +191,7 @@ describe("the comments on it (AC-09.5)", () => {
     const extra = { [`POST ${CONVERSATION}`]: lost };
     await show(STAGE, { extra });
     await type("design-comment-all-field", "Lovely");
-    await fireEvent.press(screen.getByRole("button", { name: "Send your comment" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
     expect(screen.getByTestId("design-comment-all-field")).toHaveDisplayValue("Lovely");
   });
@@ -220,6 +220,34 @@ describe("their answer (AC-09.1)", () => {
     expect(sent).toEqual([{ path: DECISION, body: { decision: "approved" } }]);
   });
 
+  it("stands along a phone's foot in place of the menu, and on a card beside it at a desk", async () => {
+    const tabBar = <Text testID="the-menu">Menu</Text>;
+    const { fetch } = familyDesignsApi({ designs: [STAGE] });
+    const page = <WeddingDesignScreen designId={STAGE.id} tabBar={tabBar} />;
+    const phone = await renderWithApi(page, fetch);
+    const foot = within(await screen.findByTestId("ivory-foot"));
+    expect(foot.getByText("Approve")).toBeOnTheScreen();
+    expect(foot.getByText(/^Please answer by 29.December/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("the-menu")).toBeNull();
+    await phone.unmount();
+    mockWindow.width = 1280;
+    await renderWithApi(page, fetch);
+    const card = within(await screen.findByTestId("design-decision"));
+    expect(card.getByText("Approve version 3")).toBeOnTheScreen();
+    expect(screen.queryByTestId("ivory-foot")).toBeNull();
+  });
+
+  it("stands in the page on a phone with large text, which would leave no room above a foot", async () => {
+    mockWindow.fontScale = 2;
+    const tabBar = <Text testID="the-menu">Menu</Text>;
+    const { fetch } = familyDesignsApi({ designs: [STAGE] });
+    await renderWithApi(<WeddingDesignScreen designId={STAGE.id} tabBar={tabBar} />, fetch);
+    const card = within(await screen.findByTestId("design-decision"));
+    expect(card.getByRole("button", { name: "Approve version 3" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("ivory-foot")).toBeNull();
+    expect(screen.getByTestId("the-menu")).toBeOnTheScreen();
+  });
+
   it("is locked once it is settled, and says who said yes", async () => {
     await show(answeredDesign(STAGE, "approved"));
     const settled = within(screen.getByTestId("settled"));
@@ -232,9 +260,11 @@ describe("their answer (AC-09.1)", () => {
   it("is what they asked for while a new version is made, which is never said to be started", async () => {
     await show(answeredDesign(STAGE, "revision_requested", "Lower the lanterns"));
     const answer = screen.getByTestId("version-answer");
-    expect(answer).toHaveTextContent(/^Kabir asked for changes on 21.Dec: “Lower the lanterns”$/);
+    expect(answer).toHaveTextContent(
+      /^Kabir asked for changes on 21.December: “Lower the lanterns”$/,
+    );
     const standing = within(screen.getByTestId("design-standing"));
-    expect(standing.getByText("Being changed")).toBeOnTheScreen();
+    expect(standing.getByText("Changes asked 21 December")).toBeOnTheScreen();
     expect(screen.queryByTestId("design-accept")).toBeNull();
   });
 });

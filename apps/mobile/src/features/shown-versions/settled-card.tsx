@@ -3,6 +3,7 @@ import { View } from "react-native";
 import type { ClientApproval, ShownVersion } from "@ampm/core";
 import { Card, Icon, Row, Text } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { recordedFor } from "@/features/approvals/approvals.format";
 import { versionStory } from "@/features/approvals/decided.format";
 import { RecordPicture } from "@/features/approvals/record-picture";
@@ -13,6 +14,8 @@ import { useApprovalsToAnswer } from "@/features/approvals/use-waiting-approvals
 import { versionLine } from "./shown-version.format";
 
 export interface SettledCardProps {
+  /** Heads it, where the page doesn't name what is settled: "Save the date, version 1". */
+  readonly title?: string | undefined;
   /** What they were asked about it. */
   readonly approval: ClientApproval | null;
   /** The version they said yes to. */
@@ -21,7 +24,7 @@ export interface SettledCardProps {
   readonly note?: string | undefined;
 }
 
-/** The next thing that needs the reader's own yes (App-Approved); nothing once there is none. */
+/** The next thing that needs the reader's own yes; nothing once there is none. */
 function NextToDecide({ approval }: { readonly approval: ClientApproval | undefined }) {
   const link = useApprovalLink();
   const press = approval ? link(approval) : undefined;
@@ -29,20 +32,25 @@ function NextToDecide({ approval }: { readonly approval: ClientApproval | undefi
   return (
     <Card
       {...press}
+      padding="none"
       accessibilityLabel={`Next to decide, ${approval.title}`}
-      className="flex-row items-center gap-3.5 rounded-xl p-3 pr-4"
+      className="flex-row items-center gap-4 rounded-md p-3 pr-5"
       testID="settled-next"
     >
-      <RecordPicture record={approval} className="h-16 w-16 shrink-0 rounded-lg" />
+      <RecordPicture
+        record={approval}
+        className="h-13 w-16 shrink-0 rounded md:h-15.5 md:w-21"
+        isSmall
+      />
       <View className="min-w-0 flex-1">
-        <Text tone="muted" className="text-md">
+        <Text tone="muted" className="text-sm">
           Next to decide
         </Text>
-        <Text variant="heading" className="text-xl">
+        <Text weight="semibold" tone="primary">
           {approval.title}
         </Text>
       </View>
-      <Icon name="arrow-right" />
+      <Icon name="arrow-right" size="sm" tone="accent" />
     </Card>
   );
 }
@@ -57,27 +65,29 @@ function yesLine({ approval, version }: SettledCardProps, readerId: string): str
 }
 
 /**
- * That a design or an invitation is settled (App-Approved, D-337): which version is locked and who said yes, on deep
- * peacock, then what else waits for them.
+ * That a design, a menu or an invitation is settled (D-337): who said yes behind the gold tick, which version is locked,
+ * and then what else waits for them.
  *
  *   <SettledCard approval={design.approval} version={version} />
  */
 export function SettledCard(props: SettledCardProps) {
+  const { title = "This is settled", version, note } = props;
   const readerId = useReaderId();
   const [next] = useApprovalsToAnswer();
   return (
     <>
-      <Card tone="peacock" className="gap-1.5 rounded-xl p-4.5" testID="settled">
-        <Row gap={2.5}>
-          <Icon name="check-circle" />
-          <Text variant="heading" accessibilityRole="header" className="min-w-0 flex-1 text-xl">
-            This is settled
+      <Panel title={title} testID="settled">
+        <Row gap={2} align="start">
+          <Icon name="check" size="sm" tone="accent" className="mt-1" />
+          <Text weight="semibold" tone="primary" className="min-w-0 flex-1 text-md">
+            {yesLine(props, readerId)}
           </Text>
         </Row>
-        <Text>{yesLine(props, readerId)}</Text>
-        <Text>{`Version ${props.version.versionNumber} is locked. If anything should still change, ask us.`}</Text>
-        {props.note ? <Text>{props.note}</Text> : null}
-      </Card>
+        <Text className="text-md">
+          {`Version ${version.versionNumber} is locked. If anything should still change, ask us.`}
+        </Text>
+        {note ? <Text className="text-md">{note}</Text> : null}
+      </Panel>
       <NextToDecide approval={next} />
     </>
   );

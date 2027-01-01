@@ -10,7 +10,7 @@ import { ConsoleClientPanel, ConsoleClientSheet } from "./console-client-panel";
 import { ConsoleComposer } from "./console-composer";
 import { DeskConversation, PageConversation } from "./console-conversation";
 import { ConsoleColumn, ConsoleFrame } from "./console-frame";
-import { consoleHref, type ConsoleView } from "./console.format";
+import { consoleHref, type ConsoleView } from "./console-address";
 
 interface ScreenProps {
   readonly conversationId: string;
@@ -63,7 +63,7 @@ function DeskConsole({ conversationId, view, words = "" }: ScreenProps) {
   );
 }
 
-/** A phone or a tablet (Team-Chat): the chat has the page, the answer its paper footer. */
+/** A phone or a tablet (Team-Chat): the chat has the page, the answer its footer. */
 function PhoneConsole({ conversationId, view, words, isFromInbox = false }: ScreenProps) {
   const router = useRouter();
   const thread = useChatThread(conversationId);
@@ -72,7 +72,6 @@ function PhoneConsole({ conversationId, view, words, isFromInbox = false }: Scre
     <Screen
       width="wide"
       scroll={false}
-      footerTone="paper"
       footer={thread.conversation.isSuccess ? <ConsoleComposer thread={thread} /> : undefined}
     >
       <PageConversation

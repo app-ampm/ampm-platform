@@ -29,6 +29,9 @@ export const MAX_SIZE_TEXT = `${HOTEL_IMPORT_MAX_BYTES / (1024 * 1024)} MB`;
 /** How long a checked file can still be added, as the page says it. */
 export const PREVIEW_TTL_TEXT = `A check keeps for ${HOTEL_IMPORT_PREVIEW_TTL_HOURS} hours`;
 
+/** The same beside the button that adds a check's rows (AImport). */
+export const CHECK_GOOD_FOR_TEXT = `This check is good for ${HOTEL_IMPORT_PREVIEW_TTL_HOURS} hours.`;
+
 /** "a, b or c". */
 function either(values: readonly string[]): string {
   const last = values[values.length - 1] ?? "";

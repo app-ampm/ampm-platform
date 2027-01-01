@@ -1,4 +1,5 @@
 import { useGuestHeadcount } from "@ampm/api-client";
+import type { FunctionHeadcount } from "@ampm/core";
 import { Button } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
@@ -8,6 +9,15 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { guestsHref } from "./guests.format";
 import { useGuestPermissions } from "./use-guest-permissions";
+
+type Answers = Pick<FunctionHeadcount, "invited" | "coming" | "notComing" | "maybe" | "noReply">;
+
+const answerRows = ({ invited, coming, notComing, maybe, noReply }: Answers) => [
+  { key: "coming", label: "Coming", value: String(coming), detail: `Of ${invited} asked` },
+  { key: "not-coming", label: "Can’t come", value: String(notComing) },
+  { key: "maybe", label: "Maybe", value: String(maybe) },
+  { key: "no-reply", label: "To answer", value: String(noReply) },
+];
 
 export interface FunctionComingPanelProps {
   readonly projectId: string;
@@ -31,7 +41,7 @@ export function FunctionComingPanel({ projectId, functionId }: FunctionComingPan
       title="Who comes"
       trailing={
         <Button
-          variant="secondary"
+          variant="link"
           size="sm"
           {...link(guestsHref(projectId, { functionId }))}
           accessibilityLabel={`The guests asked to ${fn.name}`}
@@ -43,17 +53,10 @@ export function FunctionComingPanel({ projectId, functionId }: FunctionComingPan
       testID="function-coming"
     >
       <FactRows
-        items={[
-          {
-            key: "coming",
-            label: "Coming",
-            value: String(fn.coming),
-            detail: `Of ${fn.invited} asked`,
-          },
-          { key: "not-coming", label: "Can’t come", value: String(fn.notComing) },
-          { key: "maybe", label: "Maybe", value: String(fn.maybe) },
-          { key: "no-reply", label: "To answer", value: String(fn.noReply) },
-        ]}
+        isNarrow
+        // What the hotel was told begins with a rule of its own.
+        className="border-b-0"
+        items={answerRows(fn)}
       />
       <FunctionGiven projectId={projectId} functionId={functionId} />
     </Panel>

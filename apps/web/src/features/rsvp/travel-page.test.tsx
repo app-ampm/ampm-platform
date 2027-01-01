@@ -169,7 +169,7 @@ describe("the journey, before the reply", () => {
     expect(page?.host.querySelector('input[name="rsvp-arrival"]')).toBeNull();
     expect(page?.host.querySelector('input[name="rsvp-departure"]')).not.toBeNull();
     expect(words()).toContain(
-      "A room is kept for youRohan and MeeraThe Lake Pavilion, 23–26 AprChange who shares",
+      "A room is kept for youRohan and MeeraThe Lake Pavilion, 23 to 26 AprChange who shares",
     );
   });
 

@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
+
 import { formatDay, type HotelInfoRequestDetail, type HotelInfoRequestEventView } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { StatusMark } from "@/components/status-mark";
 
 import { eventParts } from "./info-request-events.format";
 import {
@@ -18,26 +21,28 @@ import { SectionsBar } from "./sections-bar";
 const EVENTS_LISTED = 5;
 
 /** Where it stands, first form or update, a test, then its number, how far it is and until when. */
-function RequestTitle({ request }: { readonly request: HotelInfoRequestDetail }) {
+function RequestStanding({ request }: { readonly request: HotelInfoRequestDetail }) {
   const proposed = proposedHotelText(request);
+  const kind = infoRequestKindLabel(request.kind);
   return (
     <Stack gap={2.5}>
-      <Row gap={2} align="center" wrap>
-        <StatusChip {...requestChip(request)} testID="request-status" />
-        <StatusChip label={infoRequestKindLabel(request.kind)} tone="info" />
-        {request.isTest ? <StatusChip label="A test" tone="neutral" /> : null}
-        <Text weight="semibold" tone="muted" className="text-md" testID="request-reference">
+      <Row gap={2.5} align="center" wrap>
+        <StatusMark {...requestChip(request)} testID="request-status" />
+        <Text tone="muted" className="text-sm">
+          {request.isTest ? `${kind}, a test` : kind}
+        </Text>
+        <Text tone="muted" className="text-sm tabular-nums" testID="request-reference">
           {request.reference}
         </Text>
       </Row>
       <SectionsBar sectionsDone={request.sectionsDone} />
       {proposed ? (
-        <Text weight="bold" testID="request-proposed-hotel">
+        <Text className="text-md" testID="request-proposed-hotel">
           {proposed}
         </Text>
       ) : null}
       <Text
-        tone={isLinkExpired(request) ? "alert" : "muted"}
+        tone={isLinkExpired(request) ? "accent" : "body"}
         className="text-md"
         testID="request-expiry"
       >
@@ -77,29 +82,22 @@ function requestRows(request: HotelInfoRequestDetail): readonly FactRow[] {
   return rows.filter((row) => row !== null);
 }
 
-/** The latest events, newest first. */
+/** The latest events, newest first, each under its day. */
 function RequestEvents({ events }: { readonly events: readonly HotelInfoRequestEventView[] }) {
   if (events.length === 0) return null;
   return (
-    <Stack gap={2}>
-      <Text weight="semibold" tone="muted" className="text-md">
+    <Stack gap={2.5}>
+      <Text variant="subheading" aria-level={3}>
         What has happened
       </Text>
-      <Stack gap={2} testID="request-events">
-        {events.slice(0, EVENTS_LISTED).map((event) => {
+      <FactRows
+        isStacked
+        items={events.slice(0, EVENTS_LISTED).map((event) => {
           const { what, when } = eventParts(event);
-          return (
-            <Stack key={event.id} gap={0}>
-              <Text weight="bold" className="text-md">
-                {what}
-              </Text>
-              <Text tone="muted" className="text-md">
-                {when}
-              </Text>
-            </Stack>
-          );
+          return { key: event.id, label: when, value: what };
         })}
-      </Stack>
+        testID="request-events"
+      />
     </Stack>
   );
 }
@@ -109,24 +107,36 @@ export interface RequestCardProps {
   readonly request: HotelInfoRequestDetail;
   /** Offer the actions (`hotels.info_requests.update`); the summary model never has any. */
   readonly canUpdate: boolean;
+  /** The ways on from it: "Read it", "Open the hotel". */
+  readonly lead?: ReactNode;
+  /** Its own first action is what the page's ivory card is there for: its dark button. */
+  readonly isActionLead?: boolean | undefined;
 }
 
 /**
  * One hotel form (D-188 §7), for a Panel: where it stands, how many sections are done, until when its link
- * works, who it goes to, the link's day and email, the note and the latest events, then the actions a holder
- * of the update key may take. A reader of the summary (SM, PM) sees the facts alone: no recipient, no
+ * works, who it goes to, the link's day and email and the note; then the actions a holder of the update key may
+ * take, and the latest events. A reader of the summary (SM, PM) sees the facts alone: no recipient, no
  * events, no action.
  *
  *   <Panel title="Hotel form"><RequestCard request={detail.data} canUpdate={canUpdate} /></Panel>
  */
-export function RequestCard({ request, canUpdate }: RequestCardProps) {
+export function RequestCard({ request, canUpdate, lead, isActionLead }: RequestCardProps) {
   const full = "events" in request ? request : null;
+  const actions =
+    full && canUpdate ? <RequestActions request={full} isLead={isActionLead} /> : null;
   return (
-    <Stack gap={4} testID="request-card">
-      <RequestTitle request={request} />
-      <FactRows items={requestRows(request)} />
+    <Stack gap={5} testID="request-card">
+      <RequestStanding request={request} />
+      <FactRows isNarrow items={requestRows(request)} />
+      {lead || actions ? (
+        <Stack gap={2.5}>
+          {isActionLead ? null : lead}
+          {actions}
+          {isActionLead ? lead : null}
+        </Stack>
+      ) : null}
       {full ? <RequestEvents events={full.events} /> : null}
-      {full && canUpdate ? <RequestActions request={full} /> : null}
     </Stack>
   );
 }

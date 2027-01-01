@@ -1,87 +1,138 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { ClientRateItemView, HotelRatesView } from "@ampm/core";
-import { MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Card, MoneyText, Text, cn } from "@ampm/ui";
 
-import { headlineUnit, rateLine } from "./hotel-page.format";
-import { hasRateAmounts, headlineRate, percentLabel, rateAmounts } from "./hotels.format";
-import { rateChip } from "./search.format";
+import { costsChecked, hotelCosts, type CostRow } from "./hotel-costs.format";
+import { priceRangeUnit, rateAmounts } from "./hotels.format";
 
-/** A row's amount: a client amount or range in rupees, or a percentage for taxes and charges. */
-function RateValue({ item }: { readonly item: ClientRateItemView }) {
-  if (item.unit === "percent") return <Text weight="extrabold">{percentLabel(item)}</Text>;
-  return <MoneyText {...rateAmounts(item)} weight="extrabold" className="text-base" />;
-}
-
-/** One rate: its name with what the amount is for, what it includes, and the amount at the end. */
-function RateRow({ item, brief }: { readonly item: ClientRateItemView; readonly brief: boolean }) {
+/** One rate: its name and what it is for, what it includes, and the amount at the end. Old ones are grey. */
+function RateRow({ row, isOld }: { readonly row: CostRow; readonly isOld: boolean }) {
+  const tone = isOld ? "muted" : "primary";
   return (
-    <Row gap={3} justify="between" align="center" className="min-h-11 border-t border-subtle py-2">
-      <Stack gap={0} className="flex-1">
-        <Text tone="muted" className="text-md">
-          {rateLine(item)}
+    <View className="flex-row flex-wrap justify-between gap-x-3.5 border-t border-subtle py-2.5">
+      <View className="shrink grow basis-32">
+        <Text variant="bodySmall" tone={tone} className="lg:text-sm">
+          {`${row.name}, `}
+          <Text variant="bodySmall" tone="muted" className="lg:text-sm">
+            {row.unit}
+          </Text>
         </Text>
-        {item.inclusions && !brief ? (
-          <Text variant="bodySmall" tone="muted">
-            {item.inclusions}
+        {row.inclusions ? (
+          <Text variant="bodySmall" tone="muted" className="lg:text-sm">
+            {row.inclusions}
           </Text>
         ) : null}
-      </Stack>
-      <RateValue item={item} />
-    </Row>
+      </View>
+      {row.percent ? (
+        <Text variant="data" weight="bold" tone={tone} className="lg:text-sm">
+          {row.percent}
+        </Text>
+      ) : (
+        <MoneyText {...rateAmounts(row.item)} weight="bold" tone={tone} className="lg:text-sm" />
+      )}
+    </View>
   );
 }
 
-/** The price a hotel is known by, big enough to find first: "₹18–24K, a room, a night". */
-function Headline({ rates }: { readonly rates: HotelRatesView }) {
-  const item = headlineRate(rates);
-  if (!item) return null;
+interface HeadlineProps {
+  readonly title: string;
+  readonly item: ClientRateItemView;
+  readonly isOld: boolean;
+}
+
+/** The price a hotel is known by, big enough to find first: "₹65–80 lakh". */
+function Headline({ title, item, isOld }: HeadlineProps) {
   return (
-    <Stack gap={1}>
-      <MoneyText {...rateAmounts(item)} short variant="title" tone="accent" className="text-5xl" />
-      <Text tone="muted" className="text-md">
-        {headlineUnit(item)}
+    <View className="pb-4">
+      <Text variant="subheading" weight="bold" aria-level={2}>
+        {title}
       </Text>
-    </Stack>
+      <MoneyText
+        {...rateAmounts(item)}
+        inWords
+        variant="stat"
+        tone={isOld ? "muted" : "primary"}
+        className="py-1.5 md:text-5.5xl xl:text-6xl"
+        testID="hotel-headline-price"
+      />
+      <Text variant="bodySmall" tone="muted" className="lg:text-sm">
+        {[item.itemType === "room_rate" ? priceRangeUnit(item.unit) : null, item.inclusions]
+          .filter(Boolean)
+          .join(". ")
+          .replace(/^./u, (first) => first.toUpperCase())}
+      </Text>
+    </View>
+  );
+}
+
+/** How old the amounts are and what they are worth, beside them always. */
+function Checked({ rates }: { readonly rates: HotelRatesView }) {
+  const checked = costsChecked(rates, new Date());
+  if (!checked) return null;
+  return (
+    <Text variant="bodySmall" className="border-t border-subtle pt-3.5 lg:text-sm">
+      <Text
+        variant="bodySmall"
+        weight="bold"
+        tone={checked.isOld ? "accent" : "primary"}
+        className="lg:text-sm"
+      >
+        {checked.when}
+      </Text>
+      {` ${checked.note}`}
+    </Text>
+  );
+}
+
+/** Where the hotel shares its prices on request: no amounts at all (AC-04). */
+function OnRequest() {
+  return (
+    <View className="gap-2">
+      <Text variant="heading" className="font-display-semibold">
+        Prices on request
+      </Text>
+      <Text variant="bodySmall">
+        This hotel shares its prices on request. Ask us and we will get them for your dates.
+      </Text>
+    </View>
   );
 }
 
 export interface HotelCostsProps {
   readonly rates: HotelRatesView;
-  /** The rates listed under the headline; every one of them unless the caller keeps some elsewhere. */
-  readonly items?: readonly ClientRateItemView[] | undefined;
-  /** Names and amounts only, for a narrow card whose page also has them in full. */
-  readonly brief?: boolean | undefined;
+  /** Under the amounts: asking about the dates, a question to AMPM. */
+  readonly children?: ReactNode;
+  readonly className?: string | undefined;
 }
 
 /**
- * What the hotel costs (App-Hotel "What it costs"): how fresh the rates are, the headline price, and a
- * row for each. Old rates show under their chip; on request shows no amounts at all (AC-04).
+ * What the hotel costs, on the page's ivory card (AHotel): what a wedding comes to, a row for each rate, and the day
+ * they were checked. Old rates are grey and say their day.
  */
-export function HotelCosts({ rates, items = rates.items, brief = false }: HotelCostsProps) {
-  const chip = rateChip({ ratesFreshness: rates.status, ratesAsOf: rates.asOf }, new Date());
+export function HotelCosts({ rates, children, className }: HotelCostsProps) {
+  const { headline, rows } = hotelCosts(rates);
+  const isOld = rates.status === "stale";
+  const hasAmounts = headline !== null || rows.length > 0;
   return (
-    <Stack gap={3} testID="hotel-costs">
-      <Row gap={2} justify="between" align="center" wrap>
-        <Text variant="heading" accessibilityRole="header" className="text-2xl">
+    <Card
+      tone="ivory"
+      className={cn("gap-0 px-5 py-6 md:p-8", className)}
+      accessibilityLabel="What it costs"
+      testID="hotel-costs"
+    >
+      {headline ? <Headline {...headline} isOld={isOld} /> : null}
+      {hasAmounts && !headline ? (
+        <Text variant="heading" className="pb-4 font-display-semibold">
           What it costs
         </Text>
-        {chip ? <StatusChip label={chip.label} tone={chip.tone} icon="calendar-check" /> : null}
-      </Row>
-      {hasRateAmounts(rates) ? (
-        <>
-          <Headline rates={rates} />
-          <View className="border-b border-subtle">
-            {items.map((item, index) => (
-              <RateRow key={`${item.itemType}-${index}`} item={item} brief={brief} />
-            ))}
-          </View>
-        </>
-      ) : (
-        <Text tone="muted">
-          This hotel shares its prices on request. Ask us and we will get them for your dates.
-        </Text>
-      )}
-    </Stack>
+      ) : null}
+      {rows.map((row) => (
+        <RateRow key={row.key} row={row} isOld={isOld} />
+      ))}
+      {hasAmounts ? <Checked rates={rates} /> : <OnRequest />}
+      {children ? <View className="gap-1.5 pt-4.5">{children}</View> : null}
+    </Card>
   );
 }

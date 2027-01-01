@@ -1,11 +1,10 @@
-import { use, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 
 import type { ReportFilters } from "@ampm/api-client";
 import type { WeddingReport } from "@ampm/policy";
-import { Button, EmptyState, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
+import { Button, EmptyState, Screen, Stack } from "@ampm/ui";
 
 import { TeamListHeader } from "@/components/team-list-header";
-import { TeamLookContext } from "@/navigation/team-look";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { AnswersReport } from "./answers-report";
@@ -42,25 +41,29 @@ interface KeepButtonProps {
   readonly filters: ReportFilters;
 }
 
-/** A phone in the team's new look has it round, beside the title. */
+/** The report as a file, for whoever may take one. */
 function KeepButton({ report, filters }: KeepButtonProps) {
   const { keep, isKeeping } = useKeepReport();
-  const isPhone = !useLayoutAt("md");
-  const isRound = use(TeamLookContext) !== null && isPhone;
   return (
     <Button
-      variant={isRound ? "night" : "secondary"}
-      size={isRound ? "sm" : "md"}
+      variant="secondary"
       icon="download"
-      accessibilityLabel={isRound ? "Download" : undefined}
       loading={isKeeping}
       onPress={() => keep(report, filters)}
       testID="report-download"
     >
-      {isRound ? undefined : "Download"}
+      Download
     </Button>
   );
 }
+
+const NoSuchReport = () => (
+  <EmptyState
+    title="There’s no such report"
+    description="Go back to see the ones you have."
+    testID="report-unknown"
+  />
+);
 
 export interface ReportScreenProps {
   /** Null for an address that names none. */
@@ -76,21 +79,22 @@ export interface ReportScreenProps {
  */
 export function ReportScreen({ report, tabBar }: ReportScreenProps) {
   const back = useBackTo(REPORTS_HREF);
-  const { keeps } = useReportPermissions();
+  const { runs, keeps } = useReportPermissions();
   const [ask, setAsk] = useState(ALL_ASKED);
   // The days are counted when they are chosen, so the report is not asked for again as the clock moves.
   const filters = useMemo(() => (report ? filtersFor(report, ask, new Date()) : {}), [report, ask]);
   const isKept = report !== null && keeps.includes(report);
   const Body = report ? BODIES[report] : null;
-  const Header = use(TeamLookContext) === null ? ScreenHeader : TeamListHeader;
+  // Whoever opens the address of a report that isn't theirs is not told what it is about.
+  const names = report && runs?.includes(report) ? REPORT_NAMES[report] : null;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <Header
-          title={report ? REPORT_NAMES[report].title : "Report"}
-          subtitle={report ? REPORT_NAMES[report].line : undefined}
+        <TeamListHeader
+          title={names?.title ?? "Report"}
+          subtitle={names?.line}
           onBack={back}
           actions={isKept ? <KeepButton report={report} filters={filters} /> : undefined}
         />
@@ -100,18 +104,14 @@ export function ReportScreen({ report, tabBar }: ReportScreenProps) {
       {report && Body ? (
         <ReportsFrame isTheirs={({ runs }) => runs?.includes(report) ?? false}>
           {() => (
-            <Stack gap={4.5}>
+            <Stack gap={8}>
               <ReportFilterRow report={report} ask={ask} onAsk={setAsk} />
               <Body filters={filters} />
             </Stack>
           )}
         </ReportsFrame>
       ) : (
-        <EmptyState
-          title="There’s no such report"
-          description="Go back to see the ones you have."
-          testID="report-unknown"
-        />
+        <NoSuchReport />
       )}
     </Screen>
   );

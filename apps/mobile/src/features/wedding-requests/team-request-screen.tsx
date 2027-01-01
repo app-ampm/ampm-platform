@@ -2,69 +2,48 @@ import type { ReactNode } from "react";
 
 import { useTeamRequest } from "@ampm/api-client";
 import type { StaffClientRequestDetail } from "@ampm/core";
-import {
-  Columns,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { PageColumns } from "@/components/page-columns";
+import { StatusMark } from "@/components/status-mark";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 
-import { REQUEST_NOT_FOUND, TEAM_REQUESTS } from "./queue.format";
-import { RequestAnswer } from "./request-answer";
-import { RequestNotes } from "./request-notes";
-import { RequestSaid } from "./request-said";
-import { RequestStanding } from "./request-standing";
+import { REQUEST_NOT_FOUND, TEAM_REQUESTS, teamRequestChip } from "./queue.format";
+import { RequestCost } from "./request-cost";
+import { RequestFacts } from "./request-facts";
+import { RequestTalk } from "./request-talk";
 
-const BACK_LABEL = "Back to the requests";
+const BACK_LABEL = "Requests";
 
-/** The talk at the left, where it stands and the team's notes at the right; one column on a phone. */
+/** Where it stands and the talk at the left, what a yes would mean and the facts at the right; one column on a phone. */
 function Parts({ request }: { readonly request: StaffClientRequestDetail }) {
-  const isWide = useLayoutAt("lg");
-  const talk = (
-    <Panel title="What they asked" testID="request-talk">
-      <Stack gap={4.5}>
-        <RequestSaid request={request} />
-        <RequestAnswer request={request} />
-      </Stack>
-    </Panel>
-  );
-  const standing = (
-    <Stack gap={4.5}>
-      <Panel title="Where it stands" testID="request-standing">
-        <RequestStanding request={request} />
-      </Panel>
-      <RequestNotes requestId={request.id} />
-    </Stack>
-  );
-  if (!isWide) {
-    return (
-      <Stack gap={4.5}>
-        {talk}
-        {standing}
-      </Stack>
-    );
-  }
   return (
-    <Columns ratios={[3, 2]} gap={4.5} align="start">
-      {talk}
-      {standing}
-    </Columns>
+    <PageColumns
+      look="close"
+      ratio={1.8}
+      main={
+        <Stack gap={5} testID="request-talk">
+          <StatusMark {...teamRequestChip(request.status)} testID="request-status" />
+          <RequestTalk request={request} />
+        </Stack>
+      }
+      side={
+        <>
+          <RequestCost request={request} />
+          <RequestFacts request={request} />
+        </>
+      }
+    />
   );
 }
 
 function RequestLoading() {
   return (
     <Stack gap={4.5} testID="request-loading">
-      <Skeleton className="h-72 w-full rounded-3xl" />
-      <Skeleton className="h-40 w-full rounded-3xl" />
+      <Skeleton className="h-72 w-full rounded-md" />
+      <Skeleton className="h-40 w-full rounded-md" />
     </Stack>
   );
 }

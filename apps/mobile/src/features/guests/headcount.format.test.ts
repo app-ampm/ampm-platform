@@ -1,6 +1,14 @@
 import type { FunctionHeadcount } from "@ampm/core";
 
-import { headcountSpoken, plateRows, repliesWords, restWords } from "./headcount.format";
+import {
+  answerParts,
+  answersTitle,
+  plateRows,
+  repliedOf,
+  repliesWords,
+  restWords,
+  shownOf,
+} from "./headcount.format";
 
 /* The words and the sums of the headcount page (TW-52, D-359). */
 
@@ -52,7 +60,32 @@ it("keeps veg, non-veg and children at nothing, and leaves the rest out", () => 
 it("says who isn't coming or hasn't answered, and nothing once all are coming", () => {
   expect(restWords(SANGEET)).toBe("2 can’t come, 1 maybe, 3 to answer");
   expect(restWords({ notComing: 0, maybe: 0, noReply: 0 })).toBeNull();
-  expect(headcountSpoken(SANGEET)).toContain("Sangeet. Sat 13 Feb, 19:30. 14 people coming");
+});
+
+it("has everybody who is asked under what they answered, once", () => {
+  const parts = answerParts(SANGEET);
+  expect(parts.map(({ label, guests }) => `${label} ${guests}`)).toEqual([
+    "Coming 14",
+    "Maybe 1",
+    "Can’t come 2",
+    "No answer yet 3",
+  ]);
+  expect(parts.reduce((sum, { guests }) => sum + guests, 0)).toBe(SANGEET.invited);
+});
+
+it("counts those who have answered for everything they are asked to", () => {
+  expect(repliedOf({ invited: 342, coming: 251, waiting: 74 })).toEqual({
+    replied: 268,
+    invited: 342,
+  });
+});
+
+it("shows the function chosen, and the first where it is gone or none was", () => {
+  const haldi = { ...SANGEET, id: "018f0000-0000-7000-8000-0000001a0021", name: "Haldi" };
+  expect(shownOf([haldi, SANGEET], SANGEET.id)).toBe(SANGEET);
+  expect(shownOf([haldi, SANGEET], "gone")).toBe(haldi);
+  expect(answersTitle(shownOf([haldi], null))).toBe("Answers for Haldi");
+  expect(answersTitle(shownOf(undefined, null))).toBe("Answers");
 });
 
 it.each([

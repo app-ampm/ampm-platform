@@ -1,12 +1,11 @@
-import { use, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { Button, ScreenHeader, ScrollRow, Stack, useLayoutAt, type IconName } from "@ampm/ui";
+import { ScrollRow, Stack, useLayoutAt, type IconName } from "@ampm/ui";
 
 import { ListTools } from "@/components/list-tools";
-import { SearchField } from "@/components/search-field";
 import { TeamListHeader, type ListSearch } from "@/components/team-list-header";
-import { TeamLookContext, useIsListed } from "@/navigation/team-look";
+import { useIsListed } from "@/navigation/team-look";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 interface AddOf {
@@ -14,14 +13,11 @@ interface AddOf {
   readonly label: string;
   readonly onPress: () => void;
   readonly testID: string;
-  /** Default a plus. */
   readonly icon?: IconName | undefined;
 }
 
 export interface SettingsHeaderProps {
   readonly title: string;
-  /** What the team's new look calls the page, where that differs: its name in the menu. */
-  readonly newTitle?: string | undefined;
   /** One line under the title: what the page is for. */
   readonly subtitle?: string | undefined;
   readonly search?: ListSearch | undefined;
@@ -29,23 +25,30 @@ export interface SettingsHeaderProps {
   readonly add?: AddOf | undefined;
   /** The page's other buttons, beside the gold one. */
   readonly actions?: ReactNode;
-  /** What narrows the list, as pills in one row under the title: the team's new look only. */
+  /** What narrows the list, as pills in one row under the title. */
   readonly picks?: ReactNode;
   readonly testID?: string | undefined;
 }
 
-type HeaderProps = SettingsHeaderProps & { readonly onBack: (() => void) | undefined };
-
-/** The team's new look: one row under the title for the search and what narrows the list. */
-function NewHeader({ search, add, picks, ...rest }: HeaderProps) {
+/**
+ * The top of every settings page: its name, one line and the gold button, then one row for the search and what narrows
+ * the list. The open menu lists the settings pages itself; where it is folded to icons, and on a phone, the way back
+ * leads to the list of them (`/admin`).
+ *
+ *   <SettingsHeader title="Rules" subtitle="The limits AMPM works by." />
+ */
+export function SettingsHeader({ search, add, picks, ...rest }: SettingsHeaderProps) {
+  const router = useRouter();
   const isWide = useLayoutAt("md");
-  const { title, newTitle = title, subtitle, onBack, actions } = rest;
+  const isListed = useIsListed(useWindowClass().isRailExpanded);
+  const { title, subtitle, actions, testID } = rest;
   return (
-    <Stack gap={4} testID={rest.testID}>
+    <Stack gap={4} testID={testID}>
       <TeamListHeader
-        title={newTitle}
+        title={title}
         subtitle={subtitle}
-        onBack={onBack}
+        onBack={isListed ? undefined : () => router.dismissTo("/admin")}
+        backLabel="Settings"
         search={search}
         add={add ? { ...add, press: { onPress: add.onPress } } : undefined}
         actions={actions}
@@ -57,57 +60,5 @@ function NewHeader({ search, add, picks, ...rest }: HeaderProps) {
         </ScrollRow>
       ) : null}
     </Stack>
-  );
-}
-
-function OldHeader({ search, add, actions, ...rest }: HeaderProps) {
-  const { title, subtitle, onBack, testID } = rest;
-  const hasActions = Boolean(search ?? add ?? actions);
-  return (
-    <ScreenHeader
-      title={title}
-      subtitle={subtitle}
-      onBack={onBack}
-      backLabel="All settings"
-      actions={
-        hasActions ? (
-          <>
-            {search ? (
-              <SearchField
-                label={search.label}
-                onSearch={search.onSearch}
-                className="w-full md:w-56 xl:w-80"
-                testID={search.testID}
-              />
-            ) : null}
-            {actions}
-            {add ? (
-              <Button icon={add.icon ?? "plus"} onPress={add.onPress} testID={add.testID}>
-                {add.label}
-              </Button>
-            ) : null}
-          </>
-        ) : undefined
-      }
-      testID={testID}
-    />
-  );
-}
-
-/**
- * The top of every settings page. The open menu lists the settings pages itself; where it is folded to
- * icons, and on a phone, the round button goes back to the list of them (`/admin`).
- *
- *   <SettingsHeader title="Rules" subtitle="The limits AMPM works by." />
- */
-export function SettingsHeader(props: SettingsHeaderProps) {
-  const router = useRouter();
-  const isNewLook = use(TeamLookContext) !== null;
-  const isListed = useIsListed(useWindowClass().isRailExpanded);
-  const onBack = isListed ? undefined : () => router.dismissTo("/admin");
-  return isNewLook ? (
-    <NewHeader {...props} onBack={onBack} />
-  ) : (
-    <OldHeader {...props} onBack={onBack} />
   );
 }

@@ -1,21 +1,15 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useMe } from "@ampm/api-client";
 import type { GuestHelpItem } from "@ampm/core";
-import {
-  Avatar,
-  cn,
-  focusRingStyles,
-  pagePress,
-  pressableRowStyles,
-  Text,
-  type PressTarget,
-} from "@ampm/ui";
+import { ListItem, Stack, Text, type PressTarget } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
+import { CHOSEN_A11Y, ChosenMark } from "@/features/guest-calls/chosen-mark";
 import { useMinute } from "@/features/inbox/use-minute";
 
-import { helpChip, helpLine, underLine, waited } from "./guest-help.format";
+import { helpEnd, helpLine, underLine } from "./guest-help.format";
 
 export interface HelpRowsProps {
   readonly items: readonly GuestHelpItem[];
@@ -35,42 +29,38 @@ interface HelpRowProps {
 function HelpRow({ item, press, isChosen, now }: HelpRowProps) {
   const readerId = useMe().data?.principal.userId;
   const line = helpLine(item);
-  const under = underLine(item, readerId);
-  // How long is what matters while it waits; once settled, how it was.
-  const end = item.status === "open" ? waited(item, now) : helpChip(item).label;
-  const spoken = item.status === "open" ? `Waiting ${end}` : end;
+  const from = underLine(item);
+  const { label, tone, under } = helpEnd(item, readerId, now);
   return (
-    <Pressable
-      {...pagePress(press)}
-      accessibilityLabel={[line, under, spoken].join(". ")}
-      aria-current={isChosen ? "true" : undefined}
-      className={cn(
-        "flex-row items-center gap-3.5 rounded-2xl px-3 py-3.5",
-        isChosen && "bg-surface-inset",
-        pressableRowStyles,
-        focusRingStyles,
-      )}
-      testID={`help-${item.id}`}
-    >
-      <Avatar name={item.name} />
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text weight="extrabold" numberOfLines={2}>
-          {line}
-        </Text>
-        <Text tone="muted" numberOfLines={1} className="text-md">
-          {under}
-        </Text>
-      </View>
-      <Text weight="bold" tone="muted" className="text-md">
-        {end}
-      </Text>
-    </Pressable>
+    <View>
+      {isChosen ? <ChosenMark testID="help-chosen-mark" /> : null}
+      <ListItem
+        tone="plain"
+        title={line}
+        titleLines={2}
+        subtitle={from}
+        subtitleLines={4}
+        trailing={
+          <Stack align="end">
+            <StatusMark label={label} tone={tone} />
+            <Text tone="muted" className="text-xs">
+              {under}
+            </Text>
+          </Stack>
+        }
+        showChevron
+        {...press}
+        accessibilityLabel={[line, from, label, under].filter(Boolean).join(". ")}
+        testID={`help-${item.id}`}
+        {...(isChosen ? CHOSEN_A11Y : {})}
+      />
+    </View>
   );
 }
 
 /**
- * The guests who need help, a row each (Admin-GuestHelp): what they need, who they are, who has it and how long they
- * have waited. Give it a paper card.
+ * The guests who need help, a row each (AGuestHelp): what they need, who they are or where they came from, who has it
+ * and how long they have waited. A bar beside its rules marks the one shown beside the list.
  *
  *   <HelpRows items={calls.items} pressOf={open} chosenId={chosen?.id} />
  */

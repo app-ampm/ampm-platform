@@ -205,7 +205,7 @@ describe("Input", () => {
     });
   });
 
-  it("colours the placeholder and the cursor by class, for the field's own cream", async () => {
+  it("colours the placeholder and the cursor by class, for the field's own ground", async () => {
     await renderWithProviders(<Input label="Email" placeholder="e.g. you@example.com" />);
     expect(classes(screen.getByLabelText("Email").props.className)).toEqual(
       expect.arrayContaining(["placeholder:text-field-muted", "caret-field-ink"]),
@@ -225,16 +225,17 @@ describe("Input", () => {
     );
     expect(classes(fieldStyles({ size: "md" }))).toContain("min-h-12.5");
     expect(classes(fieldTextStyles())).toEqual(
-      expect.arrayContaining(["py-3", "font-sans-semibold", "text-base", "text-field-ink"]),
+      expect.arrayContaining(["py-3", "font-sans-medium", "text-base", "text-field-ink"]),
     );
     // A browser gives a text box a least width of its own, which would push a button after it out of the field.
     expect(classes(fieldTextStyles())).toContain("min-w-0");
   });
 
-  it("is a pill without an edge for a search, its label for screen readers only", async () => {
+  it("is a field like any other for a search, its label for screen readers only", async () => {
     await renderWithProviders(<Input label="Search hotels" leadingIcon="search" />);
-    expect(frameOf("Search hotels")).toEqual(expect.arrayContaining(["rounded-full", "bg-track"]));
-    expect(frameOf("Search hotels")).not.toContain("border-field-line");
+    expect(frameOf("Search hotels")).toEqual(
+      expect.arrayContaining(["rounded", "bg-field", "border-field-line"]),
+    );
     expect(classes(screen.getByText("Search hotels").props.className)).toEqual(
       expect.arrayContaining(["native:hidden", "web:sr-only"]),
     );
@@ -248,7 +249,7 @@ describe("Input", () => {
     const words = screen.getAllByText("Hotel’s name", { includeHiddenElements: true });
     expect(words.filter((word) => word.props["aria-hidden"] === true)).toHaveLength(1);
     expect(classes(fieldStyles({ look: "bar" }))).toEqual(
-      expect.arrayContaining(["min-h-16.5", "bg-transparent", "border-transparent"]),
+      expect.arrayContaining(["min-h-13", "bg-transparent", "border-transparent"]),
     );
   });
 

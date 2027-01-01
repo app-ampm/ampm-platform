@@ -15,7 +15,7 @@ export interface LongRowsProps<Row> {
  * page moves; a page with a scroll view of its own gives its content a `ScrollMovesProvider`. The rows have no gap
  * between them: each draws its own rule, by its index.
  *
- *   <Card tone="paper" padding="none">
+ *   <Card padding="none">
  *     <LongRows rows={guests} keyExtractor={({ id }) => id} renderRow={(guest, index) => <ListItem … />} />
  *   </Card>
  */

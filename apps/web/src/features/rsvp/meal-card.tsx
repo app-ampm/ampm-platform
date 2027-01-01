@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cn, textStyles } from "@ampm/ui/styles";
+import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
 import { ChoiceSegments } from "@ampm/web-forms";
 import type { DietaryPreference } from "@ampm/core";
 
@@ -30,7 +30,7 @@ export interface MealCardProps {
 }
 
 /**
- * What one person eats, and what the hospitality team has to know (Rsvp-4-Meals). "Other" opens the field to say what.
+ * What one person eats, and what the hospitality team has to know (ARsvpMeals). "Other" opens the field to say what.
  *
  *   <MealCard person={meera} isMissing={false} onFood={…} onNeeds={…} />
  */
@@ -40,17 +40,15 @@ export function MealCard({ person, isMissing, onFood, onNeeds }: MealCardProps) 
   const [isOpen, setOpen] = useState(false);
   const fields = `rsvp-needs-${id}`;
   return (
-    <li className="flex flex-col gap-2.5 rounded-lg bg-surface-elevated px-3.5 py-3">
-      <div className="flex items-center gap-3">
-        <h2 className={cn(textStyles({ variant: "subheading" }), "min-w-0 shrink-0 break-words")}>
-          {name}
-        </h2>
-        <NeedsButton
-          {...{ person, isOpen }}
-          controls={fields}
-          onPress={() => setOpen((was) => !was)}
-        />
-      </div>
+    <li
+      className={cn(
+        cardStyles({ padding: "none" }),
+        "gap-3 px-4 pb-2.5 pt-4 md:px-6 md:pt-5",
+        // Beside two others at a desk while its fields are open, so that no hole opens in the grid.
+        isOpen && "lg:row-span-2",
+      )}
+    >
+      <h2 className={cn(textStyles({ variant: "subheading" }), "break-words text-lg")}>{name}</h2>
       <ChoiceSegments
         name={foodField(id)}
         legend={meals.eats(name)}
@@ -65,6 +63,11 @@ export function MealCard({ person, isMissing, onFood, onNeeds }: MealCardProps) 
         }}
         error={isMissing ? meals.missing : undefined}
         required
+      />
+      <NeedsButton
+        {...{ person, isOpen }}
+        controls={fields}
+        onPress={() => setOpen((was) => !was)}
       />
       {isOpen ? <NeedsFields id={fields} person={person} onChange={onNeeds} /> : null}
     </li>

@@ -6,7 +6,7 @@
  *   tailwind.preset.d.cts     the type of both presets
  *   tokens.css                the CSS variables, for contexts without Tailwind
  *
- * Colours become CSS variables holding RGB channels (`--color-brand: 221 184 97`) and the presets map
+ * Colours become CSS variables holding RGB channels (`--color-brand: 183 154 104`) and the presets map
  * them as `rgb(var(--color-brand) / <alpha-value>)`, so `bg-brand/14` works with any step in
  * opacity.ts. The system's scheme changes nothing: `:root` and `.dark:root` (the selector NativeWind's compiler
  * recognises for class dark mode) hold the same values.
@@ -18,7 +18,7 @@ import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
 import { borderWidth, radii } from "../src/radii.ts";
 import { shadows } from "../src/shadows.ts";
-import { sizes, spacing } from "../src/spacing.ts";
+import { flexShares, sizes, spacing } from "../src/spacing.ts";
 import {
   fontFamily,
   fontSize,
@@ -90,6 +90,9 @@ function webFontFamily(): Record<FamilyName, string[]> {
 
 /** On the site a weight family also sets its weight, since next/font serves one family for all weights. */
 const WEB_WEIGHT_UTILITIES = {
+  ".font-display": { fontWeight: fontWeight.medium },
+  ".font-display-semibold": { fontWeight: fontWeight.semibold },
+  ".font-display-italic": { fontWeight: fontWeight.medium, fontStyle: "italic" },
   ".font-sans-medium": { fontWeight: fontWeight.medium },
   ".font-sans-semibold": { fontWeight: fontWeight.semibold },
   ".font-sans-bold": { fontWeight: fontWeight.bold },
@@ -109,22 +112,61 @@ function presetColors(): Record<string, string> {
   return out;
 }
 
+/** On a phone in points, as NativeWind reads them. */
 function screens(): Record<string, string> {
   return Object.fromEntries(Object.entries(breakpoints).map(([name, px]) => [name, `${px}px`]));
 }
 
-function theme(families: Record<string, readonly string[]>) {
+/** What one rem is where nobody changed the browser's text size. */
+const USUAL_REM = 16;
+
+/** In a browser from its own text size, as every other size: larger text takes the step that has room for it. */
+function webScreens(): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(breakpoints).map(([name, px]) => [name, `${px / USUAL_REM}rem`]),
+  );
+}
+
+/** From 42 up a title or a figure grows to 1.3 times its size at most, as `Text` holds it on a phone, so no word breaks. */
+const HELD_FROM = 42;
+const MOST_GROWTH = 1.3;
+
+function held(rem: string): string {
+  const px = parseFloat(rem) * USUAL_REM * MOST_GROWTH;
+  return `min(${rem}, ${Number(px.toFixed(1))}px)`;
+}
+
+/** The type scale in a browser, whose text may be set to twice its size. */
+function webFontSize() {
+  return Object.fromEntries(
+    Object.entries(fontSize).map(([name, [size, { lineHeight }]]) =>
+      parseFloat(size) * USUAL_REM < HELD_FROM
+        ? [name, [size, { lineHeight }]]
+        : [name, [held(size), { lineHeight: held(lineHeight) }]],
+    ),
+  );
+}
+
+interface Steps {
+  readonly screens: Record<string, string>;
+  readonly fontSize: object;
+}
+
+const PHONE: Steps = { screens: screens(), fontSize };
+const BROWSER: Steps = { screens: webScreens(), fontSize: webFontSize() };
+
+function theme(families: Record<string, readonly string[]>, steps: Steps) {
   return {
     colors: presetColors(),
     spacing,
     borderRadius: radii,
     borderWidth,
     fontFamily: families,
-    fontSize,
+    fontSize: steps.fontSize,
     fontWeight,
     boxShadow: shadows,
     opacity,
-    screens: screens(),
+    screens: steps.screens,
     zIndex: layers,
     transitionDuration: duration,
     transitionTimingFunction: easing,
@@ -138,6 +180,7 @@ function theme(families: Record<string, readonly string[]>) {
       width: sizes,
       minWidth: sizes,
       maxWidth: sizes,
+      flex: flexShares,
       letterSpacing,
     },
   };
@@ -151,7 +194,7 @@ function variables(): Record<string, Record<string, string>> {
 }
 
 /**
- * `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds, and
+ * `.on-ivory { --color-surface: …; }`: each scope re-points the variables for what it holds, and
  * `.scope-ready` sets one that no colour reads.
  */
 function scopeClasses(): Record<string, Record<string, string>> {
@@ -178,16 +221,16 @@ function presetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
-    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    "/** What a coloured surface changes for everything inside it (`on-ivory bg-surface`). */",
     `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     '/** @type {import("tailwindcss").Config} */',
     "module.exports = {",
     '  darkMode: "class",',
-    `  theme: ${json(theme(fontFamily))},`,
+    `  theme: ${json(theme(fontFamily, PHONE))},`,
     "  plugins: [",
     "    plugin(({ addBase }) => addBase(variables)),",
     "    plugin(({ addComponents }) => addComponents(scopes)),",
@@ -203,10 +246,10 @@ function webPresetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Dusk is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
     "",
-    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    "/** What a coloured surface changes for everything inside it (`on-ivory bg-surface`). */",
     `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     "/** A weight family also sets its weight here: next/font serves one family for every weight. */",
@@ -215,7 +258,7 @@ function webPresetSource(): string {
     '/** @type {import("tailwindcss").Config} */',
     "module.exports = {",
     '  darkMode: "class",',
-    `  theme: ${json(theme(webFontFamily()))},`,
+    `  theme: ${json(theme(webFontFamily(), BROWSER))},`,
     "  plugins: [",
     "    plugin(({ addBase }) => addBase(variables)),",
     "    plugin(({ addComponents }) => addComponents(scopes)),",
@@ -255,14 +298,14 @@ function cssSource(): string {
 
 /**
  * What AMPM prints on paper (the PDFs the API makes), as plain values: a server has no stylesheet to read a
- * variable from. The colours of a paper card, on a page that is white.
+ * variable from. The colours of an ivory card, on a page that is white.
  */
 const PRINT = {
-  ink: surfaceScopes["on-paper"].primary,
-  muted: surfaceScopes["on-paper"].muted,
-  accent: surfaceScopes["on-paper"].accent,
-  line: surfaceScopes["on-paper"].subtle,
-  shade: surfaceScopes["on-paper"]["surface-elevated"],
+  ink: surfaceScopes["on-ivory"].primary,
+  muted: surfaceScopes["on-ivory"].muted,
+  accent: surfaceScopes["on-ivory"].accent,
+  line: surfaceScopes["on-ivory"].subtle,
+  shade: surfaceScopes["on-ivory"]["surface-elevated"],
 } as const;
 
 const printSource = (): string =>

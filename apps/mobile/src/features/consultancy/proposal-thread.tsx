@@ -4,6 +4,7 @@ import {
   ChatComposer,
   LoadMore,
   MessageBubble,
+  Section,
   SectionError,
   Skeleton,
   Stack,
@@ -13,7 +14,7 @@ import {
 
 import { useKeptText } from "@/lib/kept-state";
 
-import { COMMENT_MAX_LENGTH, commentMeta, spokenAuthor, type ThreadSide } from "./proposal.format";
+import { COMMENT_MAX_LENGTH, commentDay, spokenAuthor, type ThreadSide } from "./proposal.format";
 
 export interface ProposalThreadProps {
   readonly proposalId: string;
@@ -38,13 +39,13 @@ function ThreadComments({
   if (comments.isError)
     return <SectionError title="Comments" error={comments.error} onRetry={comments.refetch} />;
   if (comments.items.length === 0)
-    return (
+    return isOpen || side !== "client" ? (
       <Text tone="muted" testID="thread-empty">
         {side === "client" && isOpen
           ? "No comments yet. Ask AMPM anything about this version here."
           : "No comments yet."}
       </Text>
-    );
+    ) : null;
   return (
     <Stack gap={3}>
       {comments.items.map((comment) => (
@@ -52,7 +53,7 @@ function ThreadComments({
           key={comment.id}
           body={comment.body}
           mine={comment.author.side === readerOf(side)}
-          meta={commentMeta(comment)}
+          meta={commentDay(comment, new Date())}
           spokenSender={spokenAuthor(comment, readerOf(side))}
           testID={`comment-${comment.id}`}
         />
@@ -112,8 +113,10 @@ export function ProposalThread({
   closedNote = "This version’s comments are closed.",
 }: ProposalThreadProps) {
   return (
-    <Stack gap={3} testID="proposal-thread">
-      <Text variant="heading">Comments</Text>
+    <Section
+      title={side === "client" ? "Comments on this version" : "Comments"}
+      testID="proposal-thread"
+    >
       <ThreadComments proposalId={proposalId} side={side} isOpen={isOpen} />
       {isOpen ? (
         <ThreadComposer proposalId={proposalId} side={side} />
@@ -122,6 +125,6 @@ export function ProposalThread({
           {closedNote}
         </Text>
       )}
-    </Stack>
+    </Section>
   );
 }

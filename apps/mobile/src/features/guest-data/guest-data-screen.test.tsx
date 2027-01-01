@@ -153,13 +153,16 @@ describe("GuestDataScreen", () => {
     expect(screen.getByTestId("guest-data-points")).toBeOnTheScreen();
   });
 
-  it("has a short row for each on a phone, and says when nobody is held", async () => {
+  it("has the same of each on a phone, one under another", async () => {
     mockWindow.width = 390;
     await show({ items: [{ ...ROHAN, isOnList: false }] });
     await find();
-    const row = await screen.findByTestId(`guest-data-row-${ROHAN_ID}`);
-    expect(within(row).getByText("Taken off the list")).toBeOnTheScreen();
-    expect(within(row).getByText("Kapoors, Kapoor & Shah")).toBeOnTheScreen();
+    const table = within(await screen.findByTestId("guest-data-table"));
+    for (const said of ["Rohan Kapoor", "Kapoors", "Kapoor & Shah", "Taken off the list"]) {
+      expect(table.getByText(said)).toBeOnTheScreen();
+    }
+    await fireEvent.press(screen.getByTestId(`guest-data-row-${ROHAN_ID}`));
+    expect(await screen.findByTestId("guest-data-sheet")).toBeOnTheScreen();
   });
 
   it("says when AMPM holds nobody by those words", async () => {

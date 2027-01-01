@@ -2,9 +2,12 @@ import type { AnswerReportState, ReportWeddings } from "@ampm/core";
 
 import { FUNNEL_WINDOWS, funnelWindowLabel } from "@/features/sales/lead-funnel";
 
-import type { Choice } from "./choice-switch";
-
 /* What a report can be narrowed to, in words. */
+
+interface Choice<T extends string> {
+  readonly value: T;
+  readonly label: string;
+}
 
 export const WEDDINGS: readonly Choice<ReportWeddings>[] = [
   { value: "current", label: "Under way" },

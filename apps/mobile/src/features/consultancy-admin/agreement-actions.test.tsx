@@ -61,7 +61,7 @@ describe("AgreementActions: who does what (feature 10.2)", () => {
     });
     expect(
       await screen.findByText(
-        "Accepted by the client on 15 Nov 2026. Activate it to start the paid work.",
+        "Accepted by the client on 15 November 2026. Activate it to start the paid work.",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText("Ready to activate")).toBeOnTheScreen();
@@ -82,7 +82,7 @@ describe("AgreementActions: who does what (feature 10.2)", () => {
       ),
     );
     expect(
-      await screen.findByText(/^Signed outside the app, recorded on 15 Nov 2026/),
+      await screen.findByText(/^Signed outside the app, recorded on 15 November 2026/),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "View signed copy" })).toBeOnTheScreen();
   });

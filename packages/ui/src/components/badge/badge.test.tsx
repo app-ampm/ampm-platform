@@ -51,20 +51,20 @@ describe("Badge", () => {
     expect(badge.props.className).toContain("ml-2");
   });
 
-  it("draws gold with midnight numerals, or peacock for a highlight", async () => {
+  it("draws a quiet brown count: gold is for what to press", async () => {
     await renderWithProviders(<Badge count={3} testID="badge" />);
-    expect(screen.getByTestId("badge").props.className).toContain("bg-brand");
+    expect(screen.getByTestId("badge").props.className).toContain("bg-highlight");
     const label = screen.getByText("3").props.className;
-    for (const name of ["text-brand-ink", "font-sans-extrabold", "text-2xs", "tabular-nums"])
+    for (const name of ["text-highlight-ink", "font-sans-semibold", "text-2xs", "tabular-nums"])
       expect(label).toContain(name);
     expect(badgeStyles({ tone: "highlight" })).toContain("bg-highlight");
     expect(badgeLabelStyles({ tone: "highlight" })).toContain("text-highlight-ink");
     for (const name of ["rounded-full", "min-h-5", "min-w-5", "px-1.5"])
       expect(badgeStyles()).toContain(name);
     expect(badgeStyles({ size: "md" })).toContain("min-h-6");
-    expect(badgeLabelStyles({ size: "md" })).toContain("text-sm");
-    // On the menu's open, peacock area: midnight with gold figures, the menu's own night.
-    expect(classes(badgeStyles({ tone: "active" }))).toContain("bg-surface");
-    expect(badgeLabelStyles({ tone: "active" })).toContain("text-accent");
+    expect(badgeLabelStyles({ size: "md" })).toContain("text-xs");
+    // On the menu's open area it stays as it is beside the others.
+    expect(classes(badgeStyles({ tone: "active" }))).toContain("bg-highlight");
+    expect(badgeLabelStyles({ tone: "active" })).toContain("text-highlight-ink");
   });
 });

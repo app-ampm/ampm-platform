@@ -5,74 +5,67 @@ import { PUBLIC_DESTINATIONS } from "@/features/destinations/destinations.fixtur
 
 import { HomePage } from "./home-page";
 
-/** PUB-01 rendered as the server sends it: the board's words, the destinations and the links. */
+/** PUB-01 rendered as the server sends it: the board's words (Main), the destinations and the links. */
 describe("home page", () => {
   const html = renderToStaticMarkup(<HomePage destinations={PUBLIC_DESTINATIONS} />);
 
   it("opens with the hero heading, the page's one h1", () => {
     expect(html.match(/<h1 /g)).toHaveLength(1);
-    expect(html).toMatch(/<h1 id="hero-heading"[^>]*>Weddings, planned end to end<\/h1>/);
+    expect(html).toMatch(
+      /<h1 [^>]*id="hero-heading"[^>]*>Beyond Planning\. Into Architecture\.<\/h1>/,
+    );
   });
 
-  it("sends the hero's actions to the demo request and the destinations", () => {
-    expect(html).toMatch(/href="\/contact\?type=demo"[^>]*><span[^>]*>Request a demo<\/span>/);
+  it("sends the hero's actions to who AMPM is and to the hotel consultancy", () => {
+    expect(html).toMatch(/href="\/about"[^>]*><span[^>]*>Discover AMPM<\/span>/);
+    expect(html).toMatch(/href="\/hotel-consultancy"[^>]*><span[^>]*>Explore hotel consultancy</);
+  });
+
+  it("leads each of the six services to its own part of the site", () => {
+    for (const href of [
+      "/hotel-consultancy",
+      "/expertise#wedding-architecture",
+      "/expertise#destination-wedding-management",
+      "/expertise#hospitality-management",
+      "/expertise#wedding-consultancy",
+      "/expertise#vendor-governance",
+    ])
+      expect(html).toContain(`href="${href}"`);
+  });
+
+  it("shows the platform with a picture of itself, said to be an example", () => {
+    expect(html).toMatch(/href="\/ampmverse"[^>]*><span[^>]*>Explore AMPMverse<\/span>/);
+    expect(html).toMatch(/href="http:\/\/localhost:8082\/sign-in"[^>]*><span[^>]*>Client login</);
+  });
+
+  it("shows the first four public destinations, each opening its page, and the way to all (D-241)", () => {
+    for (const slug of ["coorg", "goa", "jaipur", "kerala"])
+      expect(html).toContain(`href="/destinations/${slug}"`);
+    expect(html).not.toContain('href="/destinations/udaipur"');
     expect(html).toMatch(/href="\/destinations"[^>]*>Explore destinations<\/a>/);
-  });
-
-  it("shows the three stages in order with their links", () => {
-    const stages = [
-      ...html.matchAll(/<h3[^>]*>(Discover hotels|Hotel assistance|Complete management)</g),
-    ];
-    expect(stages.map((match) => match[1])).toEqual([
-      "Discover hotels",
-      "Hotel assistance",
-      "Complete management",
-    ]);
-    expect(html).toContain('href="/how-it-works"');
-  });
-
-  it("shows the four functions, each named beside its colour", () => {
-    const panels = [
-      ...html.matchAll(/<li class="[^"]*on-(\w+) bg-surface[^"]*">.*?<h3[^>]*>([^<]+)<\/h3>/g),
-    ].filter((match) => ["mehendi", "haldi", "sangeet"].includes(match[1] ?? ""));
-    expect(panels.map((match) => match[2])).toEqual(["Mehendi", "Haldi", "Sangeet"]);
-    expect(html).toMatch(/<h3[^>]*>Wedding<\/h3>/);
-  });
-
-  it("shows what AMPM promises with pictures of the product, each one image to a screen reader", () => {
-    expect(html).toMatch(/<h2[^>]*>Dated, not guessed<\/h2>/);
-    expect(html).toMatch(/<h2[^>]*>Nothing without your yes<\/h2>/);
-    expect(html).toContain('role="img" aria-label="An example hotel in AMPM');
-    expect(html).toContain('role="img" aria-label="An example design in AMPM');
-  });
-
-  it("shows the first six public destinations, each opening its page, and the link to all (D-241)", () => {
-    for (const name of ["Coorg", "Goa", "Jaipur", "Kerala", "Mussoorie", "Rishikesh"])
-      expect(html).toContain(`>${name}</h3>`);
-    expect(html).not.toContain(">Udaipur</h3>");
-    expect(html).toContain('href="/destinations/coorg"');
-    expect(html).toContain(">All seven destinations</a>");
   });
 
   it("leaves the destinations out while none is public or the API cannot say", () => {
     for (const destinations of [[], null]) {
       const page = renderToStaticMarkup(<HomePage destinations={destinations} />);
-      expect(page).not.toContain("Where we plan");
+      expect(page).not.toContain("Curated destinations.");
     }
   });
 
-  it("publishes no wedding, family or quote until AMPM supplies its own", () => {
-    expect(html).not.toMatch(/<blockquote|selected-work|Weddings we/);
+  it("publishes no wedding, article or quote until AMPM supplies its own", () => {
+    expect(html).not.toMatch(/<blockquote|Real celebrations|\/our-work|\/insights/);
   });
 
   it("claims no number of hotels, which only the catalogue can say", () => {
-    expect(html).toContain("Hotels across India");
     expect(html).not.toMatch(/(\d|hundred|thousand)\+? hotels/i);
   });
 
-  it("closes with the enquiry and the demo request", () => {
-    expect(html).toContain('href="/contact"');
-    expect(html).toContain("Send an enquiry");
+  it("begins the enquiry with the wedding alone: nothing about the person goes into the address", () => {
+    const form = /<form.*?<\/form>/.exec(html)?.[0] ?? "";
+    expect(form).toMatch(/<form[^>]*action="\/contact"/);
+    const names = [...form.matchAll(/ name="([^"]+)"/g)].map((match) => match[1]);
+    expect(names).toEqual(["destination", "guests", "from", "to"]);
+    expect(html).toMatch(/href="\/contact\?type=demo"/);
   });
 
   it("promises WhatsApp only once there is a WhatsApp number to open", () => {

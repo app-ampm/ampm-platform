@@ -50,8 +50,9 @@ describe("WeddingScreen", () => {
       await renderWithApi(page, weddingsApi(weddingsMe(["SA"])).fetch);
       expect(await screen.findByRole("header", { name: "Ananya & Kabir" })).toBeOnTheScreen();
       expect(
-        screen.getByText("12–14 Feb 2027, Raj Niwas Palace. 98 days to go."),
+        screen.getByText("Raj Niwas Palace, Jaipur. 12 to 14 February 2027. Run by Priya Manager."),
       ).toBeOnTheScreen();
+      expect(screen.getByLabelText("98 days to go")).toBeOnTheScreen();
       expect(within(screen.getByTestId("wedding-status")).getByText("Planning")).toBeOnTheScreen();
       const facts = screen.getByTestId("wedding-facts");
       expect(within(facts).getByText("350")).toBeOnTheScreen();

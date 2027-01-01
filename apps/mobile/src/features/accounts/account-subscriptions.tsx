@@ -1,192 +1,107 @@
 import { View } from "react-native";
 
 import { useAccountSubscriptions, usePlans } from "@ampm/api-client";
-import {
-  capitalised,
-  clientAmount,
-  countWord,
-  formatAmount,
-  formatDay,
-  type PlanPublicView,
-  type SubscriptionView,
-} from "@ampm/core";
-import { Button, Row, SectionError, Skeleton, Stack, StatusChip, Text } from "@ampm/ui";
+import type { PlanPublicView, SubscriptionView } from "@ampm/core";
+import { Button, ListItem, Section, SectionError, Skeleton, Text } from "@ampm/ui";
 
-import { FactRows, type FactRow } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import {
-  activationSourceLabel,
-  subscriptionStatusLabel,
-  subscriptionStatusTone,
-} from "./accounts.format";
-import { SubscriptionNow } from "./subscription-now";
+import { planLine, planStanding } from "./accounts.format";
+import { StatusMark } from "@/components/status-mark";
 import { isAwaitingPayment } from "./use-pending-subscription";
 
-const TITLE = "Hotel discovery";
+const TITLE = "What they have with us";
 
-interface PlansProps {
-  readonly plans: readonly PlanPublicView[];
-  readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
+const isRunning = ({ status }: SubscriptionView): boolean =>
+  status === "active" || status === "expiring" || status === "trial";
+
+/** The plan that matters now first: one that runs, else one waiting to be paid; the others as the API sends them. */
+function currentFirst(items: readonly SubscriptionView[]): readonly SubscriptionView[] {
+  const current = items.find(isRunning) ?? items.find(isAwaitingPayment);
+  return current ? [current, ...items.filter(({ id }) => id !== current.id)] : items;
 }
 
-/** The subscription that matters now: one that runs, else one waiting to be paid, else the newest. */
-function currentOf(items: readonly SubscriptionView[]): SubscriptionView | undefined {
-  const isRunning = ({ status }: SubscriptionView): boolean =>
-    status === "active" || status === "expiring" || status === "trial";
-  return items.find(isRunning) ?? items.find(isAwaitingPayment) ?? items[0];
-}
-
-/** Opens one subscription's page (TW-14), and records its payment where the header cannot offer it. */
-function SubscriptionActions({
-  subscription,
-  planName,
-  onRecordPayment,
-}: {
+interface PlanRowProps {
   readonly subscription: SubscriptionView;
-  readonly planName: string | undefined;
+  readonly plan: PlanPublicView | undefined;
+  /** Records its payment here, where the header cannot say which of several it means. */
   readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
-}) {
+}
+
+/** One plan: its name, price and how it was paid, and where it stands. Opens the plan's own page (TW-14). */
+function PlanRow({ subscription, plan, onRecordPayment }: PlanRowProps) {
   const link = usePageLink();
   const { id } = subscription;
+  const name = plan?.name ?? "Plan";
+  const line = planLine(subscription, plan);
+  const standing = planStanding(subscription, new Date());
   return (
-    <Row gap={2.5} wrap>
-      <Button
-        variant="secondary"
-        size="sm"
+    <View testID={`subscription-${id}`}>
+      <ListItem
+        tone="plain"
+        title={name}
+        titleLines={2}
+        subtitle={line}
+        trailing={<StatusMark {...standing} />}
+        showChevron
         {...link(`/leads/subscriptions/${id}`)}
-        accessibilityLabel={`Open the ${planName ?? "plan"} subscription`}
+        accessibilityLabel={[name, standing.label, line].join(", ")}
         testID={`open-subscription-${id}`}
-      >
-        Dates and history
-      </Button>
+      />
       {onRecordPayment && isAwaitingPayment(subscription) ? (
         <Button
-          variant="highlight"
+          variant="secondary"
           size="sm"
           icon="receipt"
           onPress={() => onRecordPayment(id)}
+          className="mb-3.5 self-start"
           testID={`record-payment-${id}`}
         >
           Record payment
         </Button>
       ) : null}
-    </Row>
-  );
-}
-
-/** A subscription beside the current one: its plan, price, where it stands and its own buttons. */
-function OtherSubscription({
-  subscription,
-  plan,
-  onRecordPayment,
-}: {
-  readonly subscription: SubscriptionView;
-  readonly plan: PlanPublicView | undefined;
-  readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
-}) {
-  return (
-    <View
-      className="gap-2.5 border-t border-subtle pt-3"
-      testID={`subscription-${subscription.id}`}
-    >
-      <Row gap={3}>
-        <View className="min-w-0 flex-1">
-          <Text weight="extrabold">{plan?.name ?? "Plan"}</Text>
-          <Text tone="muted" className="text-md">
-            {`From ${formatDay(subscription.startsAt ?? subscription.createdAt)}`}
-          </Text>
-        </View>
-        <StatusChip
-          label={subscriptionStatusLabel(subscription.status)}
-          tone={subscriptionStatusTone(subscription.status)}
-          size="sm"
-        />
-      </Row>
-      <SubscriptionActions
-        subscription={subscription}
-        planName={plan?.name}
-        onRecordPayment={onRecordPayment}
-      />
     </View>
   );
 }
 
-/** What it costs, how it was paid and how many came before it, beside the days left. */
-function factsOf(
-  subscription: SubscriptionView,
-  plan: PlanPublicView | undefined,
-  before: number,
-): readonly FactRow[] {
-  const price = plan ? formatAmount(clientAmount(plan.price.minor)) : null;
-  return [
-    ...(price ? [{ key: "price", label: "Price", value: price }] : []),
-    { key: "paid", label: "Paid", value: activationSourceLabel(subscription.activationSource) },
-    {
-      key: "before",
-      label: "Before this",
-      value: before === 0 ? "None" : capitalised(countWord(before)),
-    },
-  ];
+interface PlanRowsProps extends Pick<PlanRowProps, "onRecordPayment"> {
+  readonly items: readonly SubscriptionView[];
+  readonly plans: readonly PlanPublicView[];
 }
 
-/** The current subscription large, then the others under a line each. */
-function Subscriptions({
-  items,
-  plans,
-  onRecordPayment,
-}: PlansProps & { readonly items: readonly SubscriptionView[] }) {
-  const current = currentOf(items);
-  if (!current) {
+function PlanRows({ items, plans, onRecordPayment }: PlanRowsProps) {
+  if (items.length === 0) {
     return <Text tone="muted">Nothing yet. Their month shows here once they choose a plan.</Text>;
   }
-  const planOf = (planId: string) => plans.find((plan) => plan.id === planId);
-  const plan = planOf(current.planId);
-  // One waiting subscription is recorded from the header (useSolePendingSubscription); several each
-  // keep their own action here.
+  // One waiting plan is recorded from the header (useSolePendingSubscription); several each keep their own action here.
   const rowAction = items.filter(isAwaitingPayment).length > 1 ? onRecordPayment : undefined;
   return (
-    <Stack gap={4}>
-      <View className="gap-4" testID={`subscription-${current.id}`}>
-        <View className="gap-4 md:flex-row md:items-start md:gap-7">
-          <View className="md:flex-1">
-            <SubscriptionNow subscription={current} plan={plan} />
-          </View>
-          <FactRows items={factsOf(current, plan, items.length - 1)} className="md:flex-1" />
-        </View>
-        <SubscriptionActions
-          subscription={current}
-          planName={plan?.name}
+    <RowList>
+      {currentFirst(items).map((subscription) => (
+        <PlanRow
+          key={subscription.id}
+          subscription={subscription}
+          plan={plans.find(({ id }) => id === subscription.planId)}
           onRecordPayment={rowAction}
         />
-      </View>
-      {items
-        .filter(({ id }) => id !== current.id)
-        .map((subscription) => (
-          <OtherSubscription
-            key={subscription.id}
-            subscription={subscription}
-            plan={planOf(subscription.planId)}
-            onRecordPayment={rowAction}
-          />
-        ))}
-    </Stack>
+      ))}
+    </RowList>
   );
 }
 
 export interface AccountSubscriptionsProps {
   readonly accountId: string;
   /**
-   * Opens the record-payment sheet; offered here only while several subscriptions wait. Undefined for a
+   * Opens the record-payment sheet; offered here only while several plans wait. Undefined for a
    * reader who may not record a payment: none offers it.
    */
   readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
 }
 
 /**
- * The client's month of hotel discovery (Admin-Account): the days left or where it stands, its dates and
- * price, the way to its history, and the ones before it.
+ * The plans a client has or had (AClient's "What she has with us"), the one that matters now first: what each costs,
+ * how it was paid and when it ends. A row opens the plan's page, with its days, dates and history.
  *
  *   <AccountSubscriptions accountId={id} onRecordPayment={openPaymentSheet} />
  */
@@ -205,21 +120,21 @@ export function AccountSubscriptions({ accountId, onRecordPayment }: AccountSubs
     );
   }
   return (
-    <Panel title={TITLE} testID="account-subscriptions">
+    <Section title={TITLE} testID="account-subscriptions">
       {subscriptions.isPending ? (
-        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-17 w-full rounded-md" />
       ) : (
-        <Subscriptions
+        <PlanRows
           items={subscriptions.data.items}
           plans={plans.data?.items ?? []}
           onRecordPayment={onRecordPayment}
         />
       )}
       {plans.isError ? (
-        <Text tone="muted" className="text-md">
+        <Text tone="muted" className="text-sm">
           Plan names and prices are unavailable right now.
         </Text>
       ) : null}
-    </Panel>
+    </Section>
   );
 }

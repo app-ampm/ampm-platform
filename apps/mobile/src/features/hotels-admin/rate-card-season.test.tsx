@@ -1,5 +1,5 @@
 import { renderAsStaff } from "../../test/as-staff";
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { HotelRatesScreen } from "./hotel-rates-screen";
 import {
   HOTEL_ID,
@@ -139,9 +139,10 @@ describe("rate card season on the rates screen", () => {
     const items = [rateItemViewFixture()];
     const retired = card({ status: "retired", items });
     await renderAsStaff("HT", <HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch({}, [retired]));
-    expect(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-note`)).toHaveTextContent(
-      /This season is over/,
-    );
+    const age = await screen.findByTestId("rates-verification");
+    expect(
+      await within(age).findByRole("header", { name: "This season is over" }),
+    ).toBeOnTheScreen();
     expect(screen.getByTestId(`rate-card-${RATE_CARD_ID}-duplicate`)).toBeOnTheScreen();
     expect(screen.getByTestId(`rate-card-${RATE_CARD_ID}-delete`)).toBeOnTheScreen();
     for (const action of ["edit", "verify", "retire", "add-item"]) {

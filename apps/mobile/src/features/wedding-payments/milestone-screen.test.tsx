@@ -65,7 +65,7 @@ const confirm = async (name: string, sheet = "milestone-ask") =>
 async function show(milestone: PaymentMilestone, me: MeResponse = weddingsMe(["FA"])) {
   const api = paymentsApi(me, { milestones: [milestone] });
   await renderWithApi(pageOf(milestone), api.fetch);
-  await screen.findByTestId("milestone-status");
+  await screen.findByTestId("fact-standing");
   return api;
 }
 
@@ -99,14 +99,15 @@ describe("one milestone (TW-82, D-325)", () => {
   it.each([1440, 390])("shows how much, its invoice and what came, at %i wide", async (width) => {
     mockWindow.width = width;
     await renderWithApi(pageOf(ASKED), paymentsApi(weddingsMe(["SA"])).fetch);
-    expect(await screen.findByRole("header", { name: ASKED.name })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "₹10,00,000" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: ASKED.name })).toBeOnTheScreen();
     expect(screen.getByText("Milestone 2 of 3")).toBeOnTheScreen();
-    expect(screen.getByText("₹10,00,000 is owed by 1 Dec 2026.")).toBeOnTheScreen();
+    expect(screen.getByText("₹10,00,000 is owed by 1 December 2026.")).toBeOnTheScreen();
     const invoice = await inside("milestone-paper");
     expect(invoice.getByText(INVOICE.number)).toBeOnTheScreen();
-    expect(
-      invoice.getByText("From 2 Nov 2026, due 1 Dec 2026. Sent 2 Nov 2026."),
-    ).toBeOnTheScreen();
+    for (const fact of ["From: 2 November 2026", "Due: 1 December 2026", "Sent: 2 November 2026"]) {
+      expect(invoice.getByLabelText(fact)).toBeOnTheScreen();
+    }
     expect((await inside("milestone-money")).getByText("Nothing yet.")).toBeOnTheScreen();
   });
 
@@ -131,7 +132,7 @@ describe("one milestone (TW-82, D-325)", () => {
     const again = await screen.findByRole("button", { name: "Try again" });
     isDown = false;
     await fireEvent.press(again);
-    expect(await screen.findByRole("header", { name: ASKED.name })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "₹10,00,000" })).toBeOnTheScreen();
   });
 });
 

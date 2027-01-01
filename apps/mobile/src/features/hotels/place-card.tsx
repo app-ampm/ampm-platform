@@ -1,39 +1,26 @@
 import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, PhotoPlaceholder, Text, sceneFor, type PageLink } from "@ampm/ui";
-import { View } from "react-native";
+import { Photo, placePhoto, type PageLink } from "@ampm/ui";
+
+import { PhotoTile } from "@/components/photo-tile";
 
 import { hotelCountLabel } from "./hotels.format";
+import { placeWhere } from "./places.format";
 
 export interface PlaceCardProps extends PageLink {
   readonly item: DestinationBrowseItem;
 }
 
-/**
- * A place to start from on the client's home: its picture, its name and how many hotels it has. The
- * places page draws the larger paper card (`DestinationTile`).
- */
+/** A place to start from (AStart): its picture, its name, how many hotels it has and where it is. */
 export function PlaceCard({ item, ...link }: PlaceCardProps) {
-  const hotels = hotelCountLabel(item.hotelCount, false);
   return (
-    <Card
-      padding="none"
+    <PhotoTile
+      size="lg"
+      picture={<Photo name={placePhoto(item.name)} className="h-36 w-full rounded-md md:h-48" />}
+      name={item.name}
+      end={hotelCountLabel(item.hotelCount, false)}
+      detail={placeWhere(item) || undefined}
       {...link}
-      accessibilityLabel={`${item.name}, ${hotels}`}
       testID={`place-${item.id}`}
-    >
-      <PhotoPlaceholder
-        scene={sceneFor(item.name)}
-        place={item.name}
-        className="h-28 w-full rounded-none md:h-36"
-      />
-      <View className="gap-0.5 px-4.5 pb-4 pt-3">
-        <Text variant="heading" numberOfLines={1}>
-          {item.name}
-        </Text>
-        <Text variant="bodySmall" tone="muted">
-          {hotels}
-        </Text>
-      </View>
-    </Card>
+    />
   );
 }

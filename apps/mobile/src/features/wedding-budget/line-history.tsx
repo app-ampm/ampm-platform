@@ -1,15 +1,16 @@
+import type { ReactNode } from "react";
+import { View } from "react-native";
+
 import { useBudgetLineHistory } from "@ampm/api-client";
 import {
-  clientAmount,
-  formatShortDay,
+  formatNearDay,
   type BudgetCorrection,
   type BudgetLineInternalView,
   type StaffApproval,
 } from "@ampm/core";
-import { MoneyText, Row, SectionError, Skeleton, Stack, StatusChip, Text } from "@ampm/ui";
-import { View } from "react-native";
+import { Row, Section, SectionError, Skeleton, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { StatusMark } from "@/components/status-mark";
 import { ApprovalAnswers } from "@/features/wedding-approvals/approval-answers";
 
 import {
@@ -21,55 +22,107 @@ import {
 } from "./budget-line.format";
 import { priceText } from "./budget.format";
 
-/** One time the family was asked: the amount as it was then, what became of it, and what each of them said. */
-function Ask({ approval }: { readonly approval: StaffApproval }) {
-  const now = new Date();
+interface EntryProps {
+  readonly number: number;
+  /** When it happened: "24 December". */
+  readonly day: string;
+  readonly trailing?: ReactNode;
+  readonly children: ReactNode;
+  readonly testID: string;
+}
+
+/** One thing that happened: its number, its day, and what it was (ALineTeam's "What's happened"). */
+function Entry({ number, day, trailing, children, testID }: EntryProps) {
   return (
-    <Stack gap={1.5} testID={`budget-ask-${approval.versionNumber}`}>
-      <Row gap={3} justify="between" wrap>
-        {approval.amount ? (
-          <MoneyText
-            amount={clientAmount(approval.amount.minor)}
-            variant="body"
-            weight="extrabold"
-          />
-        ) : null}
-        <StatusChip {...askChip(approval, now)} size="sm" wraps />
-      </Row>
-      <Text tone="muted" className="text-md">
-        {askWords(approval, now)}
+    <View
+      role="listitem"
+      className="flex-row items-start gap-4 border-t border-subtle py-3.5"
+      testID={testID}
+    >
+      <Text
+        variant="stat"
+        tone="accent"
+        accessibilityRole="text"
+        className="min-w-5 shrink-0 text-3xl"
+      >
+        {number}
       </Text>
-      <ApprovalAnswers approval={approval} />
-    </Stack>
+      <View className="min-w-0 flex-1 gap-1">
+        <Row gap={3} justify="between" wrap>
+          <Text weight="semibold" tone="primary" className="text-md">
+            {day}
+          </Text>
+          {trailing}
+        </Row>
+        {children}
+      </View>
+    </View>
   );
 }
 
-function Correction({ correction }: { readonly correction: BudgetCorrection }) {
-  const { id, from, to, reason } = correction;
+const Quiet = ({ children }: { readonly children: string }) => (
+  <Text tone="muted" className="text-sm">
+    {children}
+  </Text>
+);
+
+/** One time the family was asked: the amount as it was then, what became of it, and what each of them said. */
+function Ask({ approval, number }: { readonly approval: StaffApproval; readonly number: number }) {
+  const now = new Date();
+  const { amount, requestedAt, versionNumber } = approval;
   return (
-    <Stack gap={1.5} testID={`budget-correction-${id}`}>
-      <Text weight="extrabold">{`Corrected from ${priceText(from)} to ${priceText(to)}`}</Text>
-      <Text>{`“${reason}”`}</Text>
-      <Text tone="muted" className="text-md">
-        {correctionWords(correction, new Date())}
-      </Text>
-    </Stack>
+    <Entry
+      number={number}
+      day={formatNearDay(requestedAt, now)}
+      trailing={<StatusMark {...askChip(approval, now)} />}
+      testID={`budget-ask-${versionNumber}`}
+    >
+      {amount ? (
+        <Text className="text-md">{`The family was asked about ${priceText(amount)}`}</Text>
+      ) : null}
+      <Quiet>{askWords(approval)}</Quiet>
+      <ApprovalAnswers approval={approval} />
+    </Entry>
+  );
+}
+
+function Correction({
+  correction,
+  number,
+}: {
+  readonly correction: BudgetCorrection;
+  readonly number: number;
+}) {
+  const { id, from, to, reason, at } = correction;
+  return (
+    <Entry number={number} day={formatNearDay(at, new Date())} testID={`budget-correction-${id}`}>
+      <Text className="text-md">{`Corrected from ${priceText(from)} to ${priceText(to)}`}</Text>
+      <Text className="text-md">{`“${reason}”`}</Text>
+      <Quiet>{correctionWords(correction)}</Quiet>
+    </Entry>
   );
 }
 
 const keyOf = (entry: HistoryEntry): string =>
   entry.kind === "ask" ? entry.approval.id : entry.correction.id;
 
+interface AcceptedProps {
+  readonly proposal: NonNullable<BudgetLineInternalView["proposal"]>;
+  readonly number: number;
+}
+
 /** Where a line made from a hotel's proposal began. */
-function Accepted({ proposal }: Pick<BudgetLineInternalView, "proposal">) {
-  if (!proposal) return null;
-  const { versionNumber, amount, acceptedAt } = proposal;
-  const when = acceptedAt ? `, ${formatShortDay(acceptedAt, new Date())}` : "";
+function Accepted({ proposal: { versionNumber, amount, acceptedAt }, number }: AcceptedProps) {
+  const version = `Version ${versionNumber}`;
   return (
-    <Stack gap={1.5} testID="budget-accepted">
-      <Text weight="extrabold">{`${priceText(amount)}, accepted with the hotel’s proposal`}</Text>
-      <Text tone="muted" className="text-md">{`Version ${versionNumber}${when}`}</Text>
-    </Stack>
+    <Entry
+      number={number}
+      day={acceptedAt ? formatNearDay(acceptedAt, new Date()) : version}
+      testID="budget-accepted"
+    >
+      <Text className="text-md">{`${priceText(amount)}, accepted with the hotel’s proposal`}</Text>
+      {acceptedAt ? <Quiet>{version}</Quiet> : null}
+    </Entry>
   );
 }
 
@@ -81,7 +134,7 @@ export interface LineHistoryProps {
 /** What has passed between AMPM and the family about a line (TW-37), the newest first. */
 export function LineHistory({ projectId, line }: LineHistoryProps) {
   const history = useBudgetLineHistory(projectId, line.id);
-  const title = "History";
+  const title = "What’s happened";
   if (history.isError) {
     return (
       <SectionError title={title} error={history.error} onRetry={() => void history.refetch()} />
@@ -89,29 +142,24 @@ export function LineHistory({ projectId, line }: LineHistoryProps) {
   }
   const entries = history.data ? historyEntries(history.data) : [];
   const isNothing = history.isSuccess && entries.length === 0 && !line.proposal;
-  const RULED = "border-t border-subtle pt-4";
   return (
-    <Panel title={title} testID="budget-line-history">
+    <Section title={title} testID="budget-line-history">
       {history.isPending ? <Skeleton className="h-20 w-full" /> : null}
       {isNothing ? (
         <Text tone="muted">Nothing yet. Each time the family is asked about it is kept here.</Text>
       ) : null}
-      <View className="gap-4">
-        {entries.map((entry, index) => (
-          <View key={keyOf(entry)} className={index > 0 ? RULED : undefined}>
-            {entry.kind === "ask" ? (
-              <Ask approval={entry.approval} />
+      {history.isSuccess && !isNothing ? (
+        <View role="list" className="border-b border-subtle">
+          {entries.map((entry, index) =>
+            entry.kind === "ask" ? (
+              <Ask key={keyOf(entry)} approval={entry.approval} number={index + 1} />
             ) : (
-              <Correction correction={entry.correction} />
-            )}
-          </View>
-        ))}
-        {line.proposal && history.isSuccess ? (
-          <View className={entries.length > 0 ? RULED : undefined}>
-            <Accepted proposal={line.proposal} />
-          </View>
-        ) : null}
-      </View>
-    </Panel>
+              <Correction key={keyOf(entry)} correction={entry.correction} number={index + 1} />
+            ),
+          )}
+          {line.proposal ? <Accepted proposal={line.proposal} number={entries.length + 1} /> : null}
+        </View>
+      ) : null}
+    </Section>
   );
 }

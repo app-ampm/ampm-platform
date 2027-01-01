@@ -143,7 +143,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     });
     expect(await screen.findByTestId("proposal-client-total")).toHaveDisplayValue("1850000");
     expect(screen.getByTestId("proposal-internal-total")).toHaveDisplayValue("1700000");
-    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 Jan 2099");
+    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 January 2099");
     expect(within(screen.getByTestId("proposal-line-1")).getByText("Deluxe rooms, 3 nights"));
 
     await type("proposal-client-total", "1900000");
@@ -200,7 +200,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     });
     await screen.findByTestId("proposal-client-total");
     expect(screen.queryByTestId("proposal-internal-total")).toBeNull();
-    expect(screen.queryByText(uiCopy.internalPanel.label)).toBeNull();
+    expect(screen.queryByText(new RegExp(uiCopy.internalPanel.label))).toBeNull();
     await type("proposal-client-total", "1900000");
     await press("Save changes");
     await waitFor(() => expect(writes(sent)).toHaveLength(1));

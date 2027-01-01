@@ -13,7 +13,7 @@ import { gzipSync } from "node:zlib";
 /** The most a page may weigh, in KB, by the start of its route. Next itself is 150 of each. */
 const MOST_KB = [
   ["/(site)/contact", 250],
-  ["/(site)/access-help", 250],
+  ["/access-help", 250],
   ["/hotel-form", 330],
   ["/rsvp", 300],
 ];

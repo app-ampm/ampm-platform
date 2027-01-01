@@ -86,10 +86,10 @@ describe("whose turn it is", () => {
 
 describe("the day to answer by", () => {
   it.each([
-    ["2026-12-29", "By 29 Dec"],
+    ["2026-12-29", "By 29 December"],
     ["2026-12-22", "By today"],
     ["2026-12-23", "By tomorrow"],
-    ["2026-12-20", "Was due 20 Dec"],
+    ["2026-12-20", "Was due 20 December"],
   ])("%s reads %s", (answerBy, words) => {
     expect(plain(dueLabel(answerBy, NOW))).toBe(words);
   });
@@ -100,13 +100,13 @@ describe("the day to answer by", () => {
 
   it("goes with what a yes does and who else can give it", () => {
     expect(plain(decideNote(APPROVAL, you, NOW))).toBe(
-      "Please answer by 29 Dec. Your yes locks this version. Either you or Kabir can decide.",
+      "Please answer by 29 December. Your yes locks this version. Either you or Kabir can decide.",
     );
     expect(plain(decideNote({ ...SECOND_YES, answers: [] }, you, NOW))).toBe(
-      "Please answer by 29 Dec. You and Kabir both need to say yes.",
+      "Please answer by 29 December. You and Kabir both need to say yes.",
     );
     expect(plain(decideNote({ ...SECOND_YES, answerBy: "2026-12-20" }, you, NOW))).toBe(
-      "We asked for your answer by 20 Dec. Kabir said yes. Your yes locks this version.",
+      "We asked for your answer by 20 December. Kabir said yes. Your yes locks this version.",
     );
   });
 });
@@ -141,10 +141,10 @@ describe("the tab and the home's card", () => {
 
   it("heads the home's card with the day asked for, and counts what waits behind it", () => {
     const words = stepWords(APPROVAL, 2, NOW);
-    expect(plain(words.label)).toBe("Needs your answer by 29 Dec");
+    expect(plain(words.label)).toBe("Needs your answer by 29 December");
     expect(words.body).toBe("Hotel proposal, version 3, from Ishaan. 2 more wait after it.");
     const late = stepWords({ ...APPROVAL, answerBy: "2026-12-20" }, 0, NOW);
-    expect(plain(late.label)).toBe("Your answer was due 20 Dec");
+    expect(plain(late.label)).toBe("Your answer was due 20 December");
     expect(late.body).toBe("Hotel proposal, version 3, from Ishaan.");
   });
 

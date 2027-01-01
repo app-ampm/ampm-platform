@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { useHotelProposals } from "@ampm/api-client";
 import { clientAmount } from "@ampm/core";
-import { Button, Card, Text, formatMoney } from "@ampm/ui";
+import { Button, Card, Text, cn, formatMoney } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -11,7 +11,7 @@ import { isAnswerDue, type NextStep } from "./next-step";
 import { answerDue, savedStatus } from "./saved-status.format";
 
 interface StepWords {
-  /** The line over the title; "Next step" unless it can say when. */
+  /** The line over the title, where it says when: "Needs your answer by 5 January". */
   readonly label?: string | undefined;
   readonly title: string;
   readonly body: string;
@@ -19,30 +19,59 @@ interface StepWords {
   readonly href: Href;
 }
 
-/** The gold card itself: when, what, and the one button. */
+/** `card` (default) in a column of its own; `band` across a wide page, the button at its right. */
+type StepLook = "card" | "band";
+
+export interface StepCardProps extends StepWords {
+  readonly look?: StepLook | undefined;
+  readonly className?: string | undefined;
+  readonly testID?: string | undefined;
+}
+
+/** The ivory card of a home: when, what, and the one dark button (AHomeSub, AWedding). */
 export function StepCard({
-  label = "Next step",
+  label,
   title,
   body,
   button,
   href,
+  look = "card",
   className,
-}: StepWords & { readonly className?: string | undefined }) {
+  testID = "next-step",
+}: StepCardProps) {
   const link = usePageLink();
+  const isBand = look === "band";
   return (
-    <Card tone="gold" padding="lg" className={className} testID="next-step">
-      <View className="grow gap-2.5">
-        <Text variant="label" tone="primary" className="lg:text-base">
-          {label}
-        </Text>
-        <Text variant="heading" className="text-3xl">
+    <Card
+      tone="ivory"
+      padding="none"
+      className={cn(
+        "p-5 md:px-9 md:py-8",
+        isBand && "md:flex-row md:items-center md:gap-9",
+        className,
+      )}
+      testID={testID}
+    >
+      <View className={cn("grow", isBand && "md:min-w-0 md:flex-1")}>
+        {label ? (
+          <Text variant="label" weight="bold" tone="primary" className="pb-2.5 lg:text-md">
+            {label}
+          </Text>
+        ) : null}
+        <Text variant="heading" className="font-display-semibold md:text-5xl">
           {title}
         </Text>
-        <Text tone="primary" weight="semibold" className="lg:text-lg">
+        <Text tone="primary" className="pt-3 text-md">
           {body}
         </Text>
       </View>
-      <Button fullWidth {...link(href)} className="mt-5" testID="next-step-go">
+      <Button
+        size="lg"
+        fullWidth={!isBand}
+        {...link(href)}
+        className={isBand ? "mt-5 md:mt-0" : "mt-5"}
+        testID="next-step-go"
+      >
         {button}
       </Button>
     </Card>
@@ -53,6 +82,7 @@ type ProposalStepOf = Extract<NextStep, { readonly kind: "proposal" }>;
 
 interface ProposalStepProps {
   readonly step: ProposalStepOf;
+  readonly look?: StepLook | undefined;
   readonly className?: string | undefined;
 }
 
@@ -82,7 +112,7 @@ function useOfferLine({ enquiry, others }: ProposalStepOf): string {
 }
 
 /** The proposal that needs an answer: when by, whose it is, and what it costs. */
-function ProposalStep({ step, className }: ProposalStepProps) {
+function ProposalStep({ step, look, className }: ProposalStepProps) {
   const { enquiry, hotelName } = step;
   return (
     <StepCard
@@ -91,6 +121,7 @@ function ProposalStep({ step, className }: ProposalStepProps) {
       body={useOfferLine(step)}
       button="Read it"
       href={`/portal/requests/${enquiry.id}`}
+      look={look}
       className={className}
     />
   );
@@ -105,13 +136,15 @@ const SAVE_STEP: StepWords = {
 
 export interface NextStepCardProps {
   readonly step: NextStep;
+  readonly look?: StepLook | undefined;
   readonly className?: string | undefined;
 }
 
-/** The home's gold card: the one thing worth doing next, and the way to it. */
-export function NextStepCard({ step, className }: NextStepCardProps) {
-  if (step.kind === "proposal") return <ProposalStep step={step} className={className} />;
-  if (step.kind === "save") return <StepCard {...SAVE_STEP} className={className} />;
+/** The home's ivory card: the one thing worth doing next, and the way to it. */
+export function NextStepCard({ step, look, className }: NextStepCardProps) {
+  if (step.kind === "proposal")
+    return <ProposalStep step={step} look={look} className={className} />;
+  if (step.kind === "save") return <StepCard {...SAVE_STEP} look={look} className={className} />;
   const several = step.hotelIds.length > 1;
   return (
     <StepCard
@@ -122,6 +155,7 @@ export function NextStepCard({ step, className }: NextStepCardProps) {
         pathname: "/portal/requests/new",
         params: { hotelIds: step.hotelIds.join(",") },
       }}
+      look={look}
       className={className}
     />
   );

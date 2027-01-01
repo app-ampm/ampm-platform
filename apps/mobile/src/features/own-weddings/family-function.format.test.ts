@@ -45,14 +45,14 @@ describe("when a function is, as a family says it (CP-22)", () => {
 describe("whether it is going ahead", () => {
   it("says so, or since when it is off (AC-07.4)", () => {
     expect(standingWords(fn())).toBe("Planned");
-    expect(standingWords(OFF)).toBe("Cancelled on 20 Dec 2026");
+    expect(standingWords(OFF)).toBe("Cancelled on 20 December 2026");
     setToday("2027-02-20T06:30:00.000Z");
     expect(standingWords(fn())).toBe("Over");
     setToday("2026-12-22T06:30:00.000Z");
     expect(functionSpoken(fn())).toBe(
       "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",
     );
-    expect(functionSpoken(OFF)).toContain("Cancelled on 20 Dec 2026");
+    expect(functionSpoken(OFF)).toContain("Cancelled on 20 December 2026");
     expect(functionSpoken(fn({ venue: null }))).toContain("7:30 pm, Venue to come, Planned");
   });
 

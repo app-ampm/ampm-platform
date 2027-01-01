@@ -1,9 +1,9 @@
 import { useVendorProposalFileLink } from "@ampm/api-client";
 import type { VendorOptionItem, VendorProposalItem } from "@ampm/core";
-import { InternalFigure, ListItem, Stack, StatusChip, Text } from "@ampm/ui";
+import { InternalFigure, ListItem, Stack, Text } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
-
+import { StatusMark } from "@/components/status-mark";
 import { OpenLinkButton } from "@/features/hotels-admin/open-link-button";
 
 import { costWords, earlierStanding, versionChip, versionName } from "./vendor-prices.format";
@@ -29,9 +29,9 @@ function EarlierVersion({
       subtitle={earlierStanding(version, option, new Date())}
       footer={
         <>
-          <StatusChip {...versionChip(version)} size="sm" />
+          <StatusMark {...versionChip(version)} />
           {cost ? <InternalFigure>{cost}</InternalFigure> : null}
-          {comment ? <Text className="w-full">{`“${comment}”`}</Text> : null}
+          {comment ? <Text className="w-full text-md">{`“${comment}”`}</Text> : null}
         </>
       }
       trailing={

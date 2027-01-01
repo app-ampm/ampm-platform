@@ -1,7 +1,7 @@
 /*
  * @ampm/ui: universal components and UI-only hooks on React Native primitives, react-native-web
  * and NativeWind, styled with @ampm/tokens classes only (.claude/rules/ui.md). The components are the
- * Festival Night kit (docs/design/festival-night.md §5); the website takes the same class recipes,
+ * Dusk kit (docs/design/dusk.md §4); the website takes the same class recipes,
  * without React Native, from `@ampm/ui/styles`.
  */
 
@@ -22,20 +22,16 @@ export { AnimatedView } from "./lib/animated-view";
 export { CAN_PICK_FILES, pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
-export { archPath, garland } from "./lib/shapes";
-export { functionLook } from "./lib/function-look";
-export type { FunctionLook } from "./lib/function-look";
-export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
-export type { PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
+export { functionPhoto } from "./lib/function-photo";
+export { PHOTO_FRAMES, PHOTO_NAMES, placePhoto } from "./lib/photos";
+export type { PhotoFrame, PhotoName } from "./lib/photos";
+export type { PhotoFadeName } from "./lib/photo-fades";
 export { shareText } from "./lib/share-text";
 
 export { ThemeProvider, useTheme } from "./theme/theme-provider";
 export type { ThemeProviderProps } from "./theme/theme-provider";
 export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/theme.types";
 
-export { GroundProvider, PageGround, groundScope, useGround } from "./theme/ground";
-export type { GroundProviderProps } from "./theme/ground";
-export type { Ground } from "./theme/ground.types";
 export { useArrowKeys } from "./hooks/use-arrow-keys";
 export { isPhoneWindow } from "./hooks/is-phone";
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
@@ -50,6 +46,9 @@ export { useUnsavedField } from "./hooks/use-unsaved-field";
 export { uiCopy } from "./copy";
 
 // Foundations: type, inner rows and the focus ring, icons, layout.
+export * from "./components/booking-steps";
+export * from "./components/date-fit";
+export * from "./components/price-bar";
 export * from "./components/text";
 export * from "./components/icon";
 export * from "./components/layout";
@@ -80,12 +79,12 @@ export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
 export * from "./components/rating";
-export * from "./components/garland";
 export * from "./components/stepper";
 
 // Surfaces and content.
 export * from "./components/card";
 export * from "./components/list-item";
+export * from "./components/section";
 export * from "./components/data-table";
 export * from "./components/load-more";
 export * from "./components/long-rows";
@@ -93,12 +92,13 @@ export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";
 export * from "./components/money-text";
-export * from "./components/artwork";
-export * from "./components/photo-placeholder";
-export * from "./components/arch-image";
+export * from "./components/photo";
+export * from "./components/budget-rooms";
+export * from "./components/venue-scale";
 export * from "./components/fact-list";
+export * from "./components/numbered-list";
+export * from "./components/check-list";
 export * from "./components/food-mark";
-export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/pinned-picture";
 export * from "./components/picture-viewer";
@@ -127,6 +127,7 @@ export * from "./components/screen";
 export * from "./components/form-area";
 export * from "./components/screen-header";
 export * from "./components/sign-in-layout";
+export * from "./components/wordmark";
 export * from "./components/tab-bar";
 export * from "./components/nav-rail";
 export * from "./components/page-menu";

@@ -149,7 +149,7 @@ describe("the profile editor's D-178 panels", () => {
       await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, fetch);
       await waitFor(() => expect(askedMe).toBe(true));
       const terms = await screen.findByTestId("hotel-booking-terms");
-      expect(within(terms).getByText("Booking terms, only for the team")).toBeOnTheScreen();
+      expect(within(terms).getByText("Booking terms. Only the team sees this")).toBeOnTheScreen();
       expect(screen.queryByTestId("hotel-internal")).toBeNull();
       expect(screen.getByTestId("hotel-buyout-unset")).toBeChecked();
       await fireEvent.press(screen.getByTestId("hotel-buyout-required"));

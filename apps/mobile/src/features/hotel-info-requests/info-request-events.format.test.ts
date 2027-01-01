@@ -11,7 +11,7 @@ describe("eventParts", () => {
   it("says what happened, when, and who did it", () => {
     const { what, when } = eventParts(requestEventFixture());
     expect(what).toBe("Form made");
-    expect(when).toMatch(/^24 Nov 2026, \d\d:\d\d, the team$/);
+    expect(when).toMatch(/^24 November 2026, \d\d:\d\d, the team$/);
     expect(eventParts(requestEventFixture({ actorKind: "hotel_person" })).when).toMatch(
       /, the hotel$/,
     );
@@ -29,7 +29,7 @@ describe("eventParts", () => {
         eventType: "expiry_extended",
         detail: { from: "x", to: "2027-01-23T10:00:00.000Z" },
       }),
-    ).toBe("More time, until 23 Jan 2027");
+    ).toBe("More time, until 23 January 2027");
     expect(whatOf({ eventType: "share_recorded", detail: { channel: "whatsapp" } })).toBe(
       "Shared on WhatsApp",
     );

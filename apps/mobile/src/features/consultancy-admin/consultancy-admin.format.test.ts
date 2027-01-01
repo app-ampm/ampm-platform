@@ -13,7 +13,7 @@ import {
   newestVersion,
   pipelineLine,
   proposalTitle,
-  queueTitle,
+  queueLine,
   staffEnquiryBadge,
   statusWords,
   visitStepState,
@@ -31,7 +31,7 @@ describe("staffEnquiryBadge", () => {
     expect(staffEnquiryBadge.client_decision.label).toBe("Client decision");
   });
 
-  it("tones waiting on the hotel or the client gold, and a confirmed enquiry peacock", () => {
+  it("tones waiting on the hotel or the client gold, and a confirmed enquiry brown", () => {
     expect(staffEnquiryBadge.awaiting_hotel.tone).toBe("warning");
     expect(staffEnquiryBadge.client_decision.tone).toBe("warning");
     expect(staffEnquiryBadge.confirmed.tone).toBe("success");
@@ -82,12 +82,23 @@ describe("who holds an enquiry", () => {
   });
 });
 
-describe("queueTitle", () => {
-  it("counts what waits on AMPM in words, and is the plain name until that is known", () => {
-    expect(queueTitle(7)).toBe("Seven to answer");
-    expect(queueTitle(1)).toBe("One to answer");
-    expect(queueTitle(0)).toBe("Nothing to answer");
-    expect(queueTitle(undefined)).toBe("Enquiries");
+describe("queueLine", () => {
+  const pipeline = {
+    stages: { new: 1, with_hotel: 0, proposal: 0, client_decision: 1, confirmed: 5, closed: 3 },
+    unassignedOpen: 1,
+  };
+
+  it("counts what waits on AMPM in words, then how many are open", () => {
+    expect(queueLine(7, pipeline)).toBe(
+      "Seven to answer, in ivory. Two open, one with nobody on it yet.",
+    );
+    expect(queueLine(0, pipeline)).toBe("Nothing to answer. Two open, one with nobody on it yet.");
+  });
+
+  it("says only what is known", () => {
+    expect(queueLine(1, undefined)).toBe("One to answer, in ivory.");
+    expect(queueLine(undefined, pipeline)).toBe("Two open, one with nobody on it yet.");
+    expect(queueLine(undefined, undefined)).toBeUndefined();
   });
 });
 
@@ -134,14 +145,14 @@ describe("the proposal tracking words", () => {
     );
     expect(
       proposalStanding({ status: "shared", sharedAt: "2026-11-15T09:00:00.000Z", decidedAt: null }),
-    ).toBe("Sent 15 Nov 2026, waiting for the client’s answer.");
+    ).toBe("Sent 15 November 2026, waiting for the client’s answer.");
     expect(
       proposalStanding({
         status: "accepted",
         sharedAt: "2026-11-15T09:00:00.000Z",
         decidedAt: "2026-12-01T09:00:00.000Z",
       }),
-    ).toBe("Accepted by the client 1 Dec 2026.");
+    ).toBe("Accepted by the client 1 December 2026.");
   });
 
   it("calls a version a draft until it is sent", () => {

@@ -9,8 +9,8 @@ import {
 } from "../text/text.styles";
 
 /**
- * Links: Manrope 700 in the accent (gold on night, deep peacock on paper); navigation links are plain
- * text that takes the accent on hover.
+ * Links: Manrope in the words' own colour and underlined (ivory on night, obsidian on ivory), so gold stays with what to
+ * press; navigation links are plain text. All take the accent under the pointer.
  *
  *   inline      in running text: underlined too (colour alone never marks a link)
  *   standalone  an action on its own line with a 44px target, underlined
@@ -23,7 +23,7 @@ export const linkStyles = variants(["group rounded-sm", focusRingStyles], {
   variants: {
     variant: {
       inline: "self-start",
-      standalone: "flex min-h-touch flex-row items-center gap-1.5 self-start",
+      standalone: "flex min-h-touch max-w-full flex-row items-center gap-1.5 self-start",
       nav: "flex min-h-touch flex-row items-center gap-1.5 self-start",
     },
   },
@@ -46,21 +46,21 @@ const linkInk = variants(
   },
 );
 
-/** The accent for inline and standalone links, plain text for navigation. */
+/** The heading ink for inline and standalone links, plain text for navigation. */
 export const linkDefaultTone = {
-  inline: "accent",
-  standalone: "accent",
+  inline: "primary",
+  standalone: "primary",
   nav: "body",
 } as const satisfies Record<LinkVariant, LinkTone>;
 
-/** Body text unless the caller picks a Text variant. */
+/** What a link is set in unless the caller picks a Text variant: 16 in a line of words, 14 on its own. */
 export const linkTextVariant = {
   inline: "body",
-  standalone: "body",
+  standalone: "label",
   nav: "body",
 } as const satisfies Record<LinkVariant, TextVariant>;
 
-const LINK_WEIGHT = { inline: "bold", standalone: "bold", nav: "bold" } as const;
+const LINK_WEIGHT = { inline: "semibold", standalone: "semibold", nav: "semibold" } as const;
 
 export interface LinkLabelStyleProps {
   readonly variant?: LinkVariant | undefined;

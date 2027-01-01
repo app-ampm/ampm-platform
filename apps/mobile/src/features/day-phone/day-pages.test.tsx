@@ -103,8 +103,8 @@ const wedding = (section: WeddingSection) => (
 );
 /** Each page a phone opens without a signal, and something only its own answer says. */
 const PAGES: readonly (readonly [string, ReactElement, string | RegExp])[] = [
-  ["the weddings", <WeddingsListScreen key="page" />, "12–14 Feb, Jaipur"],
-  ["the functions", wedding("functions"), "Ghat Side Lawn"],
+  ["the weddings", <WeddingsListScreen key="page" />, "12 to 14 February 2027"],
+  ["the functions", wedding("functions"), /Ghat Side Lawn/],
   ["the checks", wedding("readiness"), "Sound check"],
   ["the run of show", wedding("run-of-show"), "Dinner opens"],
   ["the incidents", wedding("incidents"), "Water near the stage cable"],
@@ -138,7 +138,7 @@ it.each(PAGES)("shows %s", async (_name, page, words) => {
 
 it("shows a wedding with one line for all that needs a signal", async () => {
   await open(wedding("overview"));
-  expect(await screen.findByText("The functions")).toBeOnTheScreen();
+  expect(await screen.findByText("The functions, day by day")).toBeOnTheScreen();
   expect(screen.getByText("Raj Niwas Palace")).toBeOnTheScreen();
   expect(await screen.findByTestId("needs-signal")).toBeOnTheScreen();
   expect(await screen.findByText("Yours to do")).toBeOnTheScreen();
@@ -149,7 +149,9 @@ it("shows a wedding with one line for all that needs a signal", async () => {
 it("opens on the weddings it keeps when the day itself can't be read", async () => {
   await open(<DashboardScreen />);
   expect(await screen.findByText("Your wedding still opens")).toBeOnTheScreen();
-  expect(screen.getByTestId(`wedding-row-${WEDDING_ID}`)).toBeOnTheScreen();
+  expect(
+    screen.getByRole("link", { name: /^Ananya & Kabir, 12 to 14 February/ }),
+  ).toBeOnTheScreen();
   expect(screen.queryByText(NO_SIGNAL)).toBeNull();
 });
 

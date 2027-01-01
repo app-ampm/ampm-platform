@@ -1,21 +1,26 @@
-import { clientAmount, type PlanPublicView, type SubscriptionView } from "@ampm/core";
-import { Button, Callout, MoneyText, Row, Text } from "@ampm/ui";
+import type { PlanPublicView, SubscriptionView } from "@ampm/core";
+import { ProgressBar, Section, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { activationSourceLabel } from "@/features/accounts/accounts.format";
-import { SubscriptionNow } from "@/features/accounts/subscription-now";
 
-import type { SubscriptionActions } from "./subscription-actions";
-import type { SubscriptionChange } from "./subscription-change-sheet";
-import { subscriptionStatusNote, termDay } from "./subscriptions.format";
+import {
+  planOffer,
+  runningDaysUsed,
+  subscriptionStatusNote,
+  termDay,
+} from "./subscriptions.format";
 
 const NO_REASON = "No reason given";
 
-/** The term and how it was activated, and why it was paused or cancelled (staff only, INTERNAL). */
-function factsOf(subscription: SubscriptionView): readonly FactRow[] {
+/** The plan, its days and how it was activated, and why it was paused or cancelled (staff only, INTERNAL). */
+function factsOf(
+  subscription: SubscriptionView,
+  plan: PlanPublicView | undefined,
+): readonly FactRow[] {
   const { startsAt, endsAt, trialEndsAt, suspendedAt, cancelledAt } = subscription;
   const facts: (FactRow | null)[] = [
+    plan ? { key: "plan", label: "Plan", value: planOffer(plan) } : null,
     { key: "starts", label: "Starts", value: termDay(startsAt) },
     { key: "ends", label: "Ends", value: termDay(endsAt) },
     trialEndsAt ? { key: "trial", label: "Trial ends", value: termDay(trialEndsAt) } : null,
@@ -44,101 +49,39 @@ function factsOf(subscription: SubscriptionView): readonly FactRow[] {
   return facts.filter((fact): fact is FactRow => fact !== null);
 }
 
-interface ChangesProps {
-  readonly actions: SubscriptionActions;
-  readonly onChange: (change: SubscriptionChange) => void;
-}
-
-interface ChangeButton {
-  readonly change: SubscriptionChange;
-  readonly label: string;
-  readonly variant: "secondary" | "destructive";
-  readonly isAllowed: (actions: SubscriptionActions) => boolean;
-}
-
-const CHANGES: readonly ChangeButton[] = [
-  {
-    change: "extend",
-    label: "Add days",
-    variant: "secondary",
-    isAllowed: ({ canExtend }) => canExtend,
-  },
-  {
-    change: "suspend",
-    label: "Pause it",
-    variant: "secondary",
-    isAllowed: ({ canSuspend }) => canSuspend,
-  },
-  {
-    change: "cancel",
-    label: "Cancel it",
-    variant: "destructive",
-    isAllowed: ({ canCancel }) => canCancel,
-  },
-];
-
-/** What may change a running plan, decided as the server decides; nothing when nothing may. */
-function Changes({ actions, onChange }: ChangesProps) {
-  const allowed = CHANGES.filter(({ isAllowed }) => isAllowed(actions));
-  if (allowed.length === 0) return null;
-  return (
-    <>
-      <Row gap={2.5} wrap>
-        {allowed.map(({ change, label, variant }) => (
-          <Button
-            key={change}
-            variant={variant}
-            size="sm"
-            onPress={() => onChange(change)}
-            testID={`subscription-${change}`}
-          >
-            {label}
-          </Button>
-        ))}
-      </Row>
-      <Callout
-        kind="info"
-        title="A change needs a reason. It’s kept in the history with your name."
-      />
-    </>
-  );
-}
-
-export interface SubscriptionFactsProps extends ChangesProps {
+export interface SubscriptionFactsProps {
   readonly subscription: SubscriptionView;
   readonly plan: PlanPublicView | undefined;
 }
 
 /**
- * The subscription (TW-14, after Admin-Account's "Hotel discovery"): the days left or where it stands and
- * what the client sees of it, its dates, how it was paid, and what may change it.
+ * The plan itself (TW-14, AClientPlan's "Hotel discovery"): how many of its days are used while it runs, what the
+ * client can open in it, its price and dates and how it was paid.
  *
- *   <SubscriptionFacts subscription={data} plan={plan} actions={actions} onChange={openChange} />
+ *   <SubscriptionFacts subscription={data} plan={plan} />
  */
-export function SubscriptionFacts({
-  subscription,
-  plan,
-  actions,
-  onChange,
-}: SubscriptionFactsProps) {
+export function SubscriptionFacts({ subscription, plan }: SubscriptionFactsProps) {
+  const used = runningDaysUsed(subscription, new Date());
   return (
-    <Panel
-      title="Dates"
-      trailing={
-        plan ? (
-          <MoneyText
-            amount={clientAmount(plan.price.minor)}
-            variant="body"
-            className="font-sans-bold"
-          />
-        ) : undefined
-      }
-      testID="subscription-facts"
-    >
-      <SubscriptionNow subscription={subscription} plan={plan} />
-      <Text testID="subscription-status-note">{subscriptionStatusNote(subscription.status)}</Text>
-      <FactRows items={factsOf(subscription)} />
-      <Changes actions={actions} onChange={onChange} />
-    </Panel>
+    <Section title={plan?.name ?? "The plan"} testID="subscription-facts">
+      <Stack gap={2.5}>
+        {used ? (
+          <>
+            <ProgressBar
+              value={used.share}
+              size="lg"
+              tone="brand"
+              label="Days of the plan"
+              valueText={used.line}
+            />
+            <Text className="text-sm">{used.line}</Text>
+          </>
+        ) : null}
+        <Text className="text-md" testID="subscription-status-note">
+          {subscriptionStatusNote(subscription.status)}
+        </Text>
+      </Stack>
+      <FactRows items={factsOf(subscription, plan)} />
+    </Section>
   );
 }

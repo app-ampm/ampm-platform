@@ -2,10 +2,9 @@ import { useState } from "react";
 
 import { useHouseholdIdentity, useIdentityAccess } from "@ampm/api-client";
 import type { Household, HouseholdIdentity, IdentityDocument } from "@ampm/core";
-import { Button, SectionError, Text } from "@ampm/ui";
+import { Button, InternalPanel, SectionError, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
-import { Panel } from "@/components/panel";
 import { guestName } from "@/features/guests/guests.format";
 import { useLast } from "@/features/weddings/use-last";
 
@@ -42,7 +41,7 @@ function paperRows({ guest, items, opensAll, onOpen }: PaperRowsOf): FactRow[] {
     detail: identitySentWords(paper),
     trailing: (
       <Button
-        variant="secondary"
+        variant="link"
         size="sm"
         onPress={() => onOpen({ paper, name })}
         accessibilityLabel={`Open ${name}: ${identityName(paper)}`}
@@ -89,27 +88,22 @@ function IdentityRead({
   const { isAsked, canAdd, items } = identity;
   if (!isAsked && items.length === 0) return null;
   return (
-    <Panel
-      title={TITLE}
-      trailing={
-        canAdd ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="plus"
-            onPress={() => setAdding(true)}
-            testID="identity-add"
-          >
-            Add one
-          </Button>
-        ) : undefined
-      }
+    <InternalPanel
+      label="Identity documents. Few of the team can open these, and each opening is written down."
       testID="household-identity"
     >
-      <Text tone="muted" className="text-md">
-        Few of the team can open these, and each opening is written down.
-      </Text>
       <Papers household={household} items={items} opensAll={opensAll} />
+      {canAdd ? (
+        <Button
+          variant="link"
+          size="sm"
+          className="self-start"
+          onPress={() => setAdding(true)}
+          testID="identity-add"
+        >
+          Add one
+        </Button>
+      ) : null}
       {canAdd ? (
         <AddIdentitySheet
           household={household}
@@ -117,7 +111,7 @@ function IdentityRead({
           onClose={() => setAdding(false)}
         />
       ) : null}
-    </Panel>
+    </InternalPanel>
   );
 }
 

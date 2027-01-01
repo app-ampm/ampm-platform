@@ -9,7 +9,6 @@ import { MomentFields } from "@/features/wedding-day/moment-fields";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
-import type { ExceptionSheetProps } from "./ask-exception-sheet";
 import {
   ANSWER_LABELS as LABELS,
   ANSWER_ORDER,
@@ -17,13 +16,21 @@ import {
   answerDraft,
   answerErrors,
   type AnswerErrors,
+  type CheckOfFunction,
 } from "./exception-form";
 import { exceptionFacts } from "./readiness.format";
 
 const TEXT_MAX = 1000;
 const NO_ERRORS: Partial<AnswerErrors> = {};
 
-function useAnswer({ projectId, target, onClose }: ExceptionSheetProps) {
+export interface AnswerExceptionSheetProps {
+  readonly projectId: string;
+  /** Null while the sheet is closed. */
+  readonly target: CheckOfFunction | null;
+  readonly onClose: () => void;
+}
+
+function useAnswer({ projectId, target, onClose }: AnswerExceptionSheetProps) {
   const isOpen = target !== null;
   const opened = useAtOpening(isOpen, target);
   const { draft, patch, showErrors, setShowErrors } = useSheetDraft(isOpen, opened, answerDraft);
@@ -75,7 +82,7 @@ function Actions({ form: { send, isPending } }: { readonly form: Answer }) {
  *
  *   <AnswerExceptionSheet projectId={projectId} target={target} onClose={close} />
  */
-export function AnswerExceptionSheet(props: ExceptionSheetProps) {
+export function AnswerExceptionSheet(props: AnswerExceptionSheetProps) {
   const form = useAnswer(props);
   const { opened, draft, patch, errors, fieldRef } = form;
   return (

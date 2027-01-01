@@ -71,15 +71,9 @@ describe("AuditLogScreen from 768", () => {
     }
   });
 
-  it("puts who and when at the end of the row of views, and Download in the header", async () => {
+  it("says that nobody can edit it", async () => {
     await renderLog();
-    const row = screen.getByTestId("audit-filters");
-    expect(row.props.className).toContain("xl:flex-row");
-    expect(within(row).getByTestId("audit-action")).toBeOnTheScreen();
-    expect(within(row).getByTestId("audit-person")).toBeOnTheScreen();
-    expect(within(row).getByTestId("audit-range")).toBeOnTheScreen();
-    expect(within(row).queryByTestId("audit-export")).toBeNull();
-    expect(screen.getAllByTestId("audit-export")).toHaveLength(1);
+    expect(screen.getByText("Nobody can edit this")).toBeOnTheScreen();
   });
 });
 
@@ -88,9 +82,11 @@ describe("AuditLogScreen across 768", () => {
     mockWindow.width = 390;
     const urls: string[] = [];
     await renderLog(urls);
-    await fireEvent.press(screen.getByTestId("audit-action-option-delete"));
+    await fireEvent.press(screen.getByTestId("audit-action"));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Removed" }));
+    await screen.findByTestId("audit-table");
     await resizeTo(1440);
-    expect(screen.getByTestId("audit-action-option-delete")).toBeSelected();
+    expect(within(screen.getByTestId("audit-action")).getByText("Removed")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("audit-export"));
     expect(await screen.findByText("Downloaded 1 row")).toBeOnTheScreen();
     expect(urls.find((url) => url.includes("/admin/audit-events/export"))).toContain(

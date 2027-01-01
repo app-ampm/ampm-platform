@@ -8,7 +8,7 @@ import {
   type VendorStatus,
   type VendorWorkSummary,
 } from "@ampm/core";
-import type { SceneName, StatusTone } from "@ampm/ui";
+import type { StatusTone } from "@ampm/ui";
 import type { Href } from "expo-router";
 
 /*
@@ -129,18 +129,11 @@ const IN_A_LINE: Readonly<Record<keyof typeof PAPER, string>> = {
 export const nextContractWords = ({ next }: VendorWorkSummary): Words | null =>
   next === null ? null : PAPER[next.contract];
 
-/** The same in the team's new look, where red is for what somebody has to see to: a contract that is there, unsigned. */
+/** The same in the team's new look, where gold is for what somebody has to see to: a contract that is there, unsigned. */
 export function nextContractMark({ next }: VendorWorkSummary): Words | null {
   if (next === null) return null;
   if (next.contract === "none") return { label: "No contract yet", tone: "neutral" };
   return next.contract === "unsigned" ? { ...PAPER.unsigned, tone: "danger" } : PAPER.signed;
-}
-
-/** What a next job's papers wait for: "Contract not signed, next job 12 Feb"; null once they are signed. */
-export function papersWords(work: VendorWorkSummary): string | null {
-  if (work.next === null || work.next.contract === "signed") return null;
-  const contract = work.next.contract === "none" ? "No contract yet" : "Contract not signed";
-  return `${contract}, next job ${formatShortDay(work.next.date, new Date())}`;
 }
 
 /** "Next 12 Feb": the day they next work for AMPM; null with no wedding ahead. */
@@ -151,6 +144,12 @@ export const nextJobWords = ({ next }: VendorWorkSummary, now: Date): string | n
 export function weddingsWithUs({ weddings }: VendorWorkSummary): string {
   if (weddings === 0) return "No wedding with us yet";
   return weddings === 1 ? "1 wedding with us" : `${weddings} weddings with us`;
+}
+
+/** "9 weddings", in the list's own column of them; "None yet". */
+export function weddingCountWords({ weddings }: VendorWorkSummary): string {
+  if (weddings === 0) return "None yet";
+  return weddings === 1 ? "1 wedding" : `${weddings} weddings`;
 }
 
 /** The same with the next job, on a phone's row and as a screen reader says it: "11 weddings with us, next 12 Feb". */
@@ -187,27 +186,11 @@ export function vendorCountWords(count: number): string {
 export const vendorsTitle = (counts: VendorCounts | undefined): string =>
   counts ? vendorCountWords(counts.total) : "Vendors";
 
-/** The drawing for what a vendor does, by a word in the category's name, until AMPM may show their own work. */
-const SCENE_BY_WORK: readonly (readonly [RegExp, SceneName])[] = [
-  [/photo|video|film/, "photo"],
-  [/cater|food|kitchen|bar\b/, "thali"],
-  [/sound|light|music|artist|band|dj|effect/, "sangeet"],
-  [/henna|mehendi|mehndi/, "mehendi"],
-  [/invit|print|gift/, "invite"],
-  [/d[eé]cor|flower|floral|stage|tent|prop|mandap/, "wedding"],
-  [/transport|car|cab|travel/, "hills"],
-];
+const CLIENTS_NEVER_SEE = "Clients never see this list, or anyone’s phone number.";
 
-/**
- * The drawing that stands in for a vendor's own pictures.
- *
- * @example
- * vendorScene("Photography"); // "photo"
- */
-export function vendorScene(category: string): SceneName {
-  const name = category.toLowerCase();
-  return SCENE_BY_WORK.find(([words]) => words.test(name))?.[1] ?? "haveli";
-}
+/** Under "All vendors": how many, once they are counted, and who reads the list. */
+export const vendorsNote = (counts: VendorCounts | undefined): string =>
+  counts ? `${vendorCountWords(counts.total)}. ${CLIENTS_NEVER_SEE}` : CLIENTS_NEVER_SEE;
 
 /** "Heard 12 Nov 2026, by Asha Verma". */
 export const heardLine = (window: {

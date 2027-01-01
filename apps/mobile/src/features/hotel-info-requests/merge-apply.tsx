@@ -1,59 +1,67 @@
-import { useState } from "react";
-
-import { useMergeHotelInfoRequest } from "@ampm/api-client";
 import {
   HOTEL_MERGE_VERIFY_GROUPS,
   HOTEL_MERGE_VERIFY_LABELS,
-  isAppError,
-  type AppError,
   type HotelMergePreview,
-  type HotelMergeSummary,
-  type HotelReviewDraft,
 } from "@ampm/core";
-import { Button, Callout, Checkbox, ConfirmSheet, Stack, Text, useToast } from "@ampm/ui";
+import { Button, Checkbox, Icon, Row, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
-import { refusalOf } from "./info-request.refusal";
 import { blockerTexts } from "./merge-blockers.format";
 import { DraftText } from "./merge-draft-text";
-import { NewHotelFields } from "./merge-new-hotel";
+import { NewHotelFields, type NewHotelFieldsProps } from "./merge-new-hotel";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { withOverride, withVerify } from "./merge-review.model";
 import { warningTexts } from "./merge-warnings.format";
 
 const COPY = MERGE_REVIEW_COPY;
 
-export interface MergeApplyProps {
-  readonly preview: HotelMergePreview;
-  readonly reference: string;
-  /** The destination the request proposed, the new hotel's until the reviewer picks another; null for none (D-281). */
-  readonly proposedDestinationId: string | null;
-  readonly saving: boolean;
-  readonly onDraft: (next: HotelReviewDraft) => void;
-  readonly onMerged: (summary: HotelMergeSummary) => void;
-  /**
-   * The merge was refused since something moved. `isHotel`: the hotel itself changed under the review,
-   * so what moved is to be decided again; otherwise the review has only to be read again.
-   */
-  readonly onStale: (isHotel: boolean) => void;
+export interface MergeApplyProps extends NewHotelFieldsProps {
+  /** Asks before what was chosen is saved (`MergeApplyConfirm`). */
+  readonly onApply: () => void;
+}
+
+interface NotesProps {
+  readonly title: string;
+  readonly icon: "alert-circle" | "info";
+  readonly lines: readonly string[];
+  readonly testID: string;
+}
+
+function Notes({ title, icon, lines, testID }: NotesProps) {
+  if (lines.length === 0) return null;
+  return (
+    <Stack gap={1.5} testID={testID}>
+      <Text variant="subheading" aria-level={3}>
+        {title}
+      </Text>
+      {lines.map((line) => (
+        <Row key={line} gap={2.5} align="start">
+          <Icon name={icon} size="sm" tone="accent" className="mt-0.5" />
+          <Text className="min-w-0 flex-1 text-md">{line}</Text>
+        </Row>
+      ))}
+    </Stack>
+  );
 }
 
 /** What still blocks Apply, then what deserves a second look, each named after its line. */
 function MergeNotes({ preview }: { readonly preview: HotelMergePreview }) {
   return (
-    <Stack gap={3}>
-      {preview.blockers.length > 0 ? (
-        <Callout kind="warning" title={COPY.blockersTitle} testID="merge-blockers">
-          {blockerTexts(preview).join("\n")}
-        </Callout>
-      ) : null}
-      {preview.warnings.length > 0 ? (
-        <Callout kind="info" title={COPY.warningsTitle} testID="merge-warnings">
-          {warningTexts(preview).join("\n")}
-        </Callout>
-      ) : null}
-    </Stack>
+    <>
+      <Notes
+        title={COPY.blockersTitle}
+        icon="alert-circle"
+        lines={blockerTexts(preview)}
+        testID="merge-blockers"
+      />
+      <Notes
+        title={COPY.warningsTitle}
+        icon="info"
+        lines={[...new Set(warningTexts(preview))]}
+        testID="merge-warnings"
+      />
+    </>
   );
 }
 
@@ -61,10 +69,14 @@ function MergeNotes({ preview }: { readonly preview: HotelMergePreview }) {
 function VerifyGroups({ preview, saving, onDraft }: MergeApplyProps) {
   return (
     <Stack gap={2} testID="merge-verify">
-      <Text variant="label">{COPY.verifyTitle}</Text>
-      <Text variant="caption" tone="muted">
-        {COPY.verifyHelp}
-      </Text>
+      <Stack gap={0}>
+        <Text variant="subheading" aria-level={3}>
+          {COPY.verifyTitle}
+        </Text>
+        <Text tone="muted" className="text-sm">
+          {COPY.verifyHelp}
+        </Text>
+      </Stack>
       {HOTEL_MERGE_VERIFY_GROUPS.map((group) => (
         <Checkbox
           key={group}
@@ -78,99 +90,18 @@ function VerifyGroups({ preview, saving, onDraft }: MergeApplyProps) {
   );
 }
 
-/** The confirm sheet's words: a live hotel changes in front of clients; a draft or a new one does not. */
-function applyWords(preview: HotelMergePreview): { title: string; description: string } {
-  if (preview.hotelId === null) return { title: COPY.applyNewTitle, description: COPY.applyNew };
-  if (preview.hotelStatus === "active") {
-    return { title: COPY.applyActiveTitle, description: COPY.applyActive };
-  }
-  return { title: COPY.applyDraftTitle, description: COPY.applyDraft };
-}
-
-/** Whether a refusal names what a colleague changed on the hotel since the review was read. */
-function namesHotelChange(refused: AppError): boolean {
-  return (refused.details ?? []).some(({ path = "" }) =>
-    /^(hotel$|(contacts|rooms|venues)\.)/.test(path),
-  );
-}
-
-/** The merge call: on success the summary; on a 409 the review is read again, since something moved. */
-function useApply(props: MergeApplyProps, close: () => void) {
-  const { preview, reference, onMerged, onStale } = props;
-  const toast = useToast();
-  const merge = useMergeHotelInfoRequest();
-  const run = (): void => {
-    if (merge.isPending) return;
-    const body = { planHash: preview.planHash, seen: preview.seen };
-    merge.mutate(
-      { requestId: preview.requestId, body },
-      {
-        onSuccess: (summary) => {
-          close();
-          toast.show({ title: COPY.merged(reference), tone: "success" });
-          onMerged(summary);
-        },
-        onError: (refused) => {
-          close();
-          if (isAppError(refused) && refused.code === "conflict") {
-            const isHotel = namesHotelChange(refused);
-            const title = isHotel ? COPY.hotelMoved : refused.message;
-            toast.show({ title, tone: "warning" });
-            onStale(isHotel);
-            return;
-          }
-          toast.show({ title: refusalOf(refused, COPY.mergeFailed).message, tone: "danger" });
-        },
-      },
-    );
-  };
-  return { run, pending: merge.isPending };
-}
-
-/** Apply: the gold primary, a ConfirmSheet, then the merge on the plan and what the review saw. */
-function ApplyButton(props: MergeApplyProps) {
-  const { preview, saving } = props;
-  const [isConfirming, setConfirming] = useState(false);
-  const apply = useApply(props, () => setConfirming(false));
-  const words = applyWords(preview);
-  return (
-    <>
-      <Button
-        variant="primary"
-        icon="check"
-        disabled={!preview.canMerge || saving}
-        onPress={() => setConfirming(true)}
-        testID="merge-apply"
-      >
-        {COPY.apply}
-      </Button>
-      <ConfirmSheet
-        open={isConfirming}
-        onClose={() => setConfirming(false)}
-        title={words.title}
-        description={words.description}
-        confirmLabel={COPY.apply}
-        loading={apply.pending}
-        onConfirm={apply.run}
-        testID="merge-apply-confirm"
-      />
-    </>
-  );
-}
-
 /**
- * The end of the merge review (plan §4.6): what blocks Apply and what to check, the groups to record as
- * verified, the override reason when the hotel said No to 7.5 and the hotel is live, a new hotel's
- * destination and web address, and Apply behind its ConfirmSheet ("These changes are visible to clients
- * at once" for a live hotel). Apply stays disabled until nothing blocks it.
+ * The end of the merge review (plan §4.6), on the page's ivory card: what blocks Apply and what to check, the groups
+ * to record as verified, the override reason when the hotel said No to 7.5 and the hotel is live, a new hotel's
+ * destination and web address, and Apply, which asks first. Apply stays disabled until nothing blocks it.
  *
- *   <MergeApply preview={preview} reference={request.reference} … />
+ *   <MergeApply preview={preview} typing={review.typing} onApply={ask} … />
  */
 export function MergeApply(props: MergeApplyProps) {
-  const { preview, saving, onDraft } = props;
+  const { preview, saving, onDraft, typing, onType, onApply } = props;
   const needsReason = preview.photoPermission !== "yes" && preview.hotelStatus === "active";
   return (
-    <Panel title={COPY.finishTitle} testID="merge-apply-panel">
+    <Panel title={COPY.finishTitle} tone="ivory" className="gap-5" testID="merge-apply-panel">
       <MergeNotes preview={preview} />
       <VerifyGroups {...props} />
       {needsReason ? (
@@ -178,14 +109,26 @@ export function MergeApply(props: MergeApplyProps) {
           label={COPY.overrideLabel}
           helpText={COPY.overrideHelp}
           stored={preview.draft.overrideReason ?? ""}
+          typed={typing.reason}
+          onType={(reason) => onType({ reason })}
           disabled={saving}
-          onSave={(reason) => onDraft(withOverride(preview.draft, reason))}
+          onSave={(reason) =>
+            onDraft(withOverride(preview.draft, reason), () => onType({ reason: undefined }))
+          }
           multiline
           testID="merge-override"
         />
       ) : null}
       {preview.hotelId === null ? <NewHotelFields {...props} /> : null}
-      <ApplyButton {...props} />
+      <Button
+        size="lg"
+        fullWidth
+        disabled={!preview.canMerge || saving}
+        onPress={onApply}
+        testID="merge-apply"
+      >
+        {COPY.apply}
+      </Button>
     </Panel>
   );
 }

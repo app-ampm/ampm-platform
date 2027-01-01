@@ -52,7 +52,7 @@ describe("the reminders that go by themselves (D-375)", () => {
     expect(wrote(api)).toEqual([
       { invitationId: FIRST.id, hindiInvitationId: null, othersRead: null },
     ]);
-    expect(await screen.findByText("12 Nov, to 34 homes")).toBeOnTheScreen();
+    expect(await screen.findByText("12 November, to 34 homes")).toBeOnTheScreen();
   });
 
   it("asks whose words the others read once a reminder has words for each side", async () => {

@@ -2,11 +2,12 @@ import { useState } from "react";
 
 import { useGuestReminders, useSetGuestReminders } from "@ampm/api-client";
 import type { GuestReminders, InvitationListItem } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { PartGate } from "@/components/part-gate";
+import { StatusMark } from "@/components/status-mark";
 import { useGuestPermissions } from "@/features/guests/use-guest-permissions";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
@@ -36,7 +37,7 @@ function StopButton({ projectId }: Pick<RemindersProps, "projectId">) {
     change(set, { invitationId: null }, () => ({ title: "No reminder goes any more" }));
   };
   return (
-    <Button variant="ghost" loading={set.isPending} onPress={stop} testID="reminders-stop">
+    <Button variant="link" loading={set.isPending} onPress={stop} testID="reminders-stop">
       Stop them
     </Button>
   );
@@ -49,10 +50,18 @@ function Actions({ projectId, reminders, ready }: RemindersProps) {
   const reason = whyNot(reminders, ready);
   return (
     <Stack gap={3}>
-      {reason ? <Text tone="muted">{reason}</Text> : null}
-      <Row gap={2} wrap>
+      {reason ? (
+        <Text tone="muted" className="text-md">
+          {reason}
+        </Text>
+      ) : null}
+      <Row gap={5} wrap>
         {reason ? null : (
-          <Button variant="secondary" onPress={() => setChoosing(true)} testID="reminders-choose">
+          <Button
+            variant={isOn ? "link" : "secondary"}
+            onPress={() => setChoosing(true)}
+            testID="reminders-choose"
+          >
             {isOn ? "Change" : "Switch them on"}
           </Button>
         )}
@@ -74,16 +83,12 @@ function Loaded(props: RemindersProps) {
   const { messages } = useGuestPermissions();
   const isOn = reminders.invitation !== null;
   return (
-    <Panel
-      title="Reminders"
-      trailing={<StatusChip {...(isOn ? ON : OFF)} size="sm" />}
-      testID="reminders"
-    >
+    <Panel title="Reminders" trailing={<StatusMark {...(isOn ? ON : OFF)} />} testID="reminders">
       <Stack gap={4}>
         {isOn ? (
-          <FactRows items={reminderFacts(reminders, new Date())} />
+          <FactRows isNarrow items={reminderFacts(reminders, new Date())} />
         ) : (
-          <Text>
+          <Text className="text-md">
             {`AMPM can remind the homes that haven’t answered, without anybody pressing a button: ${rhythmWords(reminders.policy).toLowerCase()}.`}
           </Text>
         )}
@@ -94,7 +99,7 @@ function Loaded(props: RemindersProps) {
 }
 
 const ON = { label: "On", tone: "success" } as const;
-const OFF = { label: "Off", tone: "neutral", icon: null } as const;
+const OFF = { label: "Off", tone: "neutral" } as const;
 
 export interface RemindersPanelProps {
   readonly projectId: string;

@@ -6,6 +6,9 @@ import {
   designSpoken,
   designsStanding,
   unansweredWords,
+  versionStands,
+  versionWithState,
+  waitingFirst,
 } from "./designs.format";
 import { shareBlocker } from "./share-blocker";
 import {
@@ -29,11 +32,11 @@ const said = (status: DesignVersion["status"], comment?: string) =>
 
 describe("a design on its card", () => {
   it.each([
-    [WITH_FAMILY, "With the family", "Shared 6 Nov. They have until 13 Nov."],
+    [WITH_FAMILY, "With the family", "Shared 6 November. They have until 13 November."],
     [AGREED, "Approved 4 Nov", "Marigold and rose."],
     [DRAFTED, "Only the team sees it", "An ivory canopy on six poles."],
     [NOT_STARTED, "Only the team sees it", "Chitra Rao hasn’t started it yet."],
-    [AWAY, "Put away", "Taken back. The family doesn’t see it any more."],
+    [AWAY, "Put away", "Taken back, so the family doesn’t see it any more."],
   ])("%#: says where it stands and a line about it", (design, chip, line) => {
     const item = listed(design);
     expect(designChip(item, NOW).label).toBe(chip);
@@ -65,6 +68,36 @@ describe("a design on its card", () => {
   it("counts those in use, and the ones that wait for the family", () => {
     expect(designsStanding(EVERY)).toBe("4 designs, 1 with the family");
     expect(designsStanding([DRAFTED])).toBe("1 design");
+  });
+});
+
+describe("one version of a design", () => {
+  it.each<[DesignVersion["status"], string, string]>([
+    ["draft", "Only the team sees version 1", "Version 1, a draft"],
+    ["shared", "With the family until 13 November", "Version 1, with the family"],
+    [
+      "revision_requested",
+      "Rhea Sharma asked for changes on 4 November",
+      "Version 1, changes asked",
+    ],
+    ["approved", "Rhea Sharma said yes on 4 November", "Version 1, approved"],
+    ["rejected", "Rhea Sharma said no on 4 November", "Version 1, turned down"],
+    [
+      "superseded",
+      "Rhea Sharma answered on 4 November, and a newer version took its place",
+      "Version 1, replaced",
+    ],
+  ])("that is %s says where it stands, and among the others", (status, stands, chip) => {
+    expect(versionStands(said(status), NOW)).toBe(stands);
+    expect(versionWithState(said(status))).toBe(chip);
+  });
+});
+
+describe("the order of the designs", () => {
+  it("has what waits for AMPM first, then what the family has", () => {
+    const asked = { ...AGREED, unansweredCount: 2 };
+    const inOrder = waitingFirst([DRAFTED, NOT_STARTED, WITH_FAMILY, asked]);
+    expect(inOrder).toEqual([asked, WITH_FAMILY, DRAFTED, NOT_STARTED]);
   });
 });
 

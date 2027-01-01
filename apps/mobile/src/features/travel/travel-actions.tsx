@@ -6,8 +6,8 @@ import { CAN_SAVE_FILES } from "@/features/admin/download-file";
 import type { TravelPage } from "./use-travel-page";
 
 /**
- * Over the travel page (Admin-Travel, D-389): a pickup for whoever still waits that day, and the day's sheet for the
- * drivers. Neither before there is a car to send.
+ * Over the travel page (ATravel, D-389): the day's sheet for the drivers, and a pickup for anybody who comes or goes that
+ * day. Neither before there is a car to send, and neither in gold: whoever waits for a car stands on the ivory card.
  *
  *   <TravelActions {...page} />
  */
@@ -20,8 +20,6 @@ export function TravelActions({ id, day, cars, carRights, addPickup }: TravelPag
       {carRights.canPrint && CAN_SAVE_FILES && isOut ? (
         <Button
           variant="secondary"
-          size="sm"
-          icon="printer"
           loading={isPrinting}
           onPress={() => print(day.date)}
           testID="travel-print"
@@ -30,7 +28,7 @@ export function TravelActions({ id, day, cars, carRights, addPickup }: TravelPag
         </Button>
       ) : null}
       {carRights.canAdd ? (
-        <Button size="sm" icon="plus" onPress={() => addPickup(null)} testID="travel-add-pickup">
+        <Button variant="secondary" onPress={() => addPickup(null)} testID="travel-add-pickup">
           Add a pickup
         </Button>
       ) : null}

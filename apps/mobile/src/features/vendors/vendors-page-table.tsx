@@ -1,8 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 
 import type { VendorListItem, VendorWorkSummary } from "@ampm/core";
-import { cn, DataTable, Row, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Row, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
 
 import { PickMark } from "@/components/pick-mark";
 import { StatusMark } from "@/components/status-mark";
@@ -17,44 +17,57 @@ import {
   vendorPlace,
   vendorStatusWords,
   vendorWork,
+  weddingCountWords,
 } from "./vendors.format";
 
-// The widths add up to 658, inside the page's own at 768 beside the narrow menu, so a tablet scrolls nothing sideways.
 type Column = DataTableColumn<VendorListItem>;
 type Work = ReadonlyMap<string, VendorWorkSummary>;
 
-function VendorCell({
-  vendor,
-  isPicked,
-}: {
+const cell = (words: ReactNode) => <Text className="text-md">{words}</Text>;
+
+interface NameProps {
   readonly vendor: VendorListItem;
   readonly isPicked: boolean | undefined;
-}) {
+  /** What they do and where, on a tablet, whose table has no room to say it in columns. */
+  readonly hasLine: boolean;
+}
+
+function NameCell({ vendor, isPicked, hasLine }: NameProps) {
   return (
     <Row gap={3}>
       {isPicked === undefined ? null : <PickMark isPicked={isPicked} />}
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold">{vendor.name}</Text>
-        <Text tone="muted" className="text-md">
-          {vendorWork(vendor)}
+        <Text weight="semibold" tone="primary" className="text-md">
+          {vendor.name}
         </Text>
+        {hasLine ? (
+          <Text tone="muted" className="text-sm">
+            {[vendorWork(vendor), vendorPlace(vendor)].filter(Boolean).join(", ")}
+          </Text>
+        ) : null}
       </View>
     </Row>
   );
 }
 
-const WHERE: Column = {
-  key: "where",
-  header: "Where",
-  width: 100,
-  grow: true,
-  render: (vendor) => <Text>{vendorPlace(vendor) ?? "Not said"}</Text>,
+const DOES: Column = {
+  key: "does",
+  header: "Does",
+  width: 140,
+  render: (vendor) => cell(vendorWork(vendor)),
+};
+
+const FROM: Column = {
+  key: "from",
+  header: "From",
+  width: 105,
+  render: (vendor) => cell(vendorPlace(vendor) ?? "Not said"),
 };
 
 const ON_THOSE_DAYS: Column = {
   key: "days",
-  header: "Those days",
-  width: 112,
+  header: "On those days",
+  width: 120,
   render: (vendor) => {
     const answer = vendorDaysAnswer(vendor);
     return answer ? <StatusMark {...answer} /> : null;
@@ -65,10 +78,10 @@ const ON_THOSE_DAYS: Column = {
 function NextJobCell({ work }: { readonly work: VendorWorkSummary }) {
   const day = nextJobWords(work, new Date());
   const contract = nextContractMark(work);
-  if (!day) return <Text tone="muted">None</Text>;
+  if (!day) return <Text className="text-md">None</Text>;
   return (
     <View>
-      <Text>{day}</Text>
+      <Text className="text-md">{day}</Text>
       {contract ? <StatusMark {...contract} /> : null}
     </View>
   );
@@ -78,14 +91,17 @@ function NextJobCell({ work }: { readonly work: VendorWorkSummary }) {
 const workColumns = (work: Work): readonly Column[] => [
   {
     key: "weddings",
-    header: "Weddings",
-    width: 98,
-    render: ({ id }) => <Text className="tabular-nums">{work.get(id)?.weddings ?? ""}</Text>,
+    header: "With us",
+    width: 105,
+    render: ({ id }) => {
+      const its = work.get(id);
+      return its ? cell(weddingCountWords(its)) : null;
+    },
   },
   {
     key: "next",
     header: "Next job",
-    width: 156,
+    width: 125,
     render: ({ id }) => {
       const its = work.get(id);
       return its ? <NextJobCell work={its} /> : null;
@@ -97,57 +113,63 @@ const workColumns = (work: Work): readonly Column[] => [
 const STANDING: Column = {
   key: "status",
   header: "Status",
-  width: 154,
+  width: 160,
   render: (vendor) => {
-    const { label, tone } = vendorStatusWords(vendor.status);
     const rating = "internalRating" in vendor ? vendor.internalRating : null;
     return (
       <View>
-        <Text
-          weight={tone === "danger" ? "bold" : "medium"}
-          className={cn(tone === "danger" && "text-alert")}
-        >
-          {label}
-        </Text>
+        <StatusMark {...vendorStatusWords(vendor.status)} />
         {rating === null ? null : (
-          <Text tone="muted" className="text-md">{`Rated ${ratingText(rating)}`}</Text>
+          <Text tone="muted" className="text-sm">{`Rated ${ratingText(rating)}`}</Text>
         )}
       </View>
     );
   },
 };
 
-function columnsFor({
-  vendors,
-  picking,
-  work,
-}: Pick<VendorsListProps, "vendors" | "picking" | "work">): Column[] {
+interface ColumnsOf extends Pick<VendorsListProps, "vendors" | "picking" | "work"> {
+  readonly isShort: boolean;
+}
+
+// The widths add up to 650 at most on a tablet and to 910 from 1280, inside the page beside the menu at each.
+function columnsFor({ vendors, picking, work, isShort }: ColumnsOf): Column[] {
   return [
     {
       key: "vendor",
       header: "Vendor",
-      width: 150,
+      width: isShort ? 140 : 155,
       grow: true,
       render: (vendor) => (
-        <VendorCell vendor={vendor} isPicked={picking?.picked.includes(vendor.id)} />
+        <NameCell
+          vendor={vendor}
+          isPicked={picking?.picked.includes(vendor.id)}
+          hasLine={isShort}
+        />
       ),
     },
-    WHERE,
-    ...(vendors.some((vendor) => "availability" in vendor) ? [ON_THOSE_DAYS] : []),
+    ...(isShort ? [] : [DOES, FROM]),
     ...(work ? workColumns(work) : []),
+    ...(vendors.some((vendor) => "availability" in vendor) ? [ON_THOSE_DAYS] : []),
     STANDING,
   ];
 }
 
 /**
- * The vendors as a table at a desk, in the team's new look: what each does and where, its weddings with AMPM, whether the
- * contract for the next is signed, in red where it is not, and where AMPM stands with it. A row opens the vendor or,
- * while some are being picked, picks it.
+ * The vendors as a table (AVendorList): what each does and where, its weddings with AMPM, whether the contract for the
+ * next is signed, in gold where it is not, whether it is free on the days asked about and where AMPM stands with it. On
+ * a phone each is a block with the same facts under its name (AmVendorList). A row opens the vendor or, while some are
+ * being picked, picks it.
  *
  *   <VendorsPageTable vendors={page.items} linkTo={linkTo} work={work} />
  */
 export function VendorsPageTable({ vendors, linkTo, picking, work }: VendorsListProps) {
-  const columns = useMemo(() => columnsFor({ vendors, picking, work }), [vendors, picking, work]);
+  const isTablet = useLayoutAt("md");
+  const isDesk = useLayoutAt("xl");
+  const isShort = isTablet && !isDesk;
+  const columns = useMemo(
+    () => columnsFor({ vendors, picking, work, isShort }),
+    [vendors, picking, work, isShort],
+  );
   return (
     <TablePanel testID="vendors-table">
       <DataTable

@@ -29,8 +29,8 @@ export function RemindButton({ projectId, waiting }: RemindButtonProps) {
     });
   return (
     <Button
-      icon="bell"
-      fullWidth
+      variant="secondary"
+      size="sm"
       disabled={!state.canSend}
       loading={remind.isPending}
       onPress={send}

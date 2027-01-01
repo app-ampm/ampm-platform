@@ -1,22 +1,13 @@
 import type { ReactNode } from "react";
 
 import {
-  useVendorCategories,
   useVendorCounts,
   useVendors,
   useVendorWork,
   type CursorListResult,
 } from "@ampm/api-client";
 import type { VendorCounts, VendorListItem } from "@ampm/core";
-import {
-  EmptyState,
-  LoadMore,
-  Screen,
-  ScreenHeader,
-  ScrollRow,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { EmptyState, LoadMore, Screen, ScreenHeader, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { TeamListHeader } from "@/components/team-list-header";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -24,73 +15,53 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useVendorPermissions } from "./use-vendor-permissions";
 import { useVendorsState, type VendorsState } from "./use-vendors-state";
 import { VendorBulkBar } from "./vendor-bulk-bar";
-import { VendorCategoryChips } from "./vendor-category-chips";
 import { vendorFilterCount, vendorsQuery } from "./vendor-filters";
 import { VendorsPageTable } from "./vendors-page-table";
-import { VendorsPhoneList } from "./vendors-phone-list";
+import { VendorsParts } from "./vendors-parts";
 import { VendorsStates } from "./vendors-states";
-import {
-  vendorSearch,
-  VendorsFiltersButton,
-  VendorsPhoneFilters,
-  VendorsTools,
-} from "./vendors-tools";
-import { vendorHref, VENDORS_OFF, vendorsTitle } from "./vendors.format";
+import { vendorSearch, VendorsTools } from "./vendors-tools";
+import { vendorHref, VENDORS_OFF, vendorsNote } from "./vendors.format";
 
 interface TopProps {
   readonly state: VendorsState;
   readonly counts: VendorCounts | undefined;
 }
 
-/** A phone's way to one kind of work: a chip each, with how many do it. */
-function WorkChips({ state, counts }: TopProps) {
-  const categories = useVendorCategories().data?.items ?? [];
-  return (
-    <ScrollRow
-      bleeds
-      contentClassName="gap-2"
-      accessibilityLabel="What they do"
-      testID="vendors-categories"
-    >
-      <VendorCategoryChips
-        categories={categories}
-        counts={counts}
-        categoryId={state.categoryId}
-        onCategory={state.setCategoryId}
-      />
-    </ScrollRow>
-  );
-}
-
 function VendorsTop({ state, counts }: TopProps) {
-  const isWide = useLayoutAt("md");
   const link = usePageLink();
   const { isOff, canCreate } = useVendorPermissions();
-  if (isOff) return <ScreenHeader title="Vendors" />;
+  if (isOff) return <ScreenHeader title="All vendors" />;
   return (
-    <Stack gap={4}>
-      <TeamListHeader
-        title={vendorsTitle(counts)}
-        subtitle="Clients never see this list, or anyone’s phone number."
-        search={vendorSearch(state)}
-        add={
-          canCreate
-            ? { label: "Add a vendor", press: link("/vendors/new"), testID: "vendors-add" }
-            : undefined
-        }
-        actions={isWide ? undefined : <VendorsFiltersButton state={state} />}
-      />
-      {isWide ? null : <WorkChips state={state} counts={counts} />}
-    </Stack>
+    <TeamListHeader
+      title="All vendors"
+      subtitle={vendorsNote(counts)}
+      search={vendorSearch(state)}
+      add={
+        canCreate
+          ? { label: "Add a vendor", press: link("/vendors/new"), testID: "vendors-add" }
+          : undefined
+      }
+    />
   );
 }
 
-interface BodyProps {
-  readonly state: VendorsState;
+/** How much of the list is here, while there is more of it: "50 of 86 shown". */
+function ShownNote({
+  shown,
+  total,
+}: {
+  readonly shown: number;
+  readonly total?: number | undefined;
+}) {
+  if (total === undefined || total <= shown) return null;
+  return <Text tone="muted" className="text-sm">{`${shown} of ${total} shown`}</Text>;
+}
+
+interface BodyProps extends TopProps {
   readonly vendors: CursorListResult<VendorListItem>;
 }
 
-function VendorsBody({ state, vendors }: BodyProps) {
+function VendorsBody({ state, counts, vendors }: BodyProps) {
   const isWide = useLayoutAt("md");
   const link = usePageLink();
   const { canReadWork } = useVendorPermissions();
@@ -106,11 +77,14 @@ function VendorsBody({ state, vendors }: BodyProps) {
     work: canReadWork ? work : undefined,
     picking: state.picked ? { picked: state.picked, onToggle: state.togglePicked } : undefined,
   };
+  const listed = state.categoryId
+    ? counts?.categories.find((one) => one.categoryId === state.categoryId)?.count
+    : counts?.total;
   // A phone puts papers first, so its list waits to know them rather than jump down under a finger.
   const isWaiting = !isWide && isWhole && isPending && work.size === 0;
   return (
     <VendorsStates vendors={isWaiting ? { ...vendors, isPending: true } : vendors} state={state}>
-      {isWide ? <VendorsPageTable {...list} /> : <VendorsPhoneList {...list} isWhole={isWhole} />}
+      {!isWide && isWhole ? <VendorsParts {...list} /> : <VendorsPageTable {...list} />}
       <LoadMore
         hasMore={vendors.hasMore}
         loading={vendors.isLoadingMore}
@@ -119,13 +93,14 @@ function VendorsBody({ state, vendors }: BodyProps) {
         fullWidth={!isWide}
         testID="vendors-load-more"
       />
+      {vendors.hasMore ? <ShownNote shown={vendors.items.length} total={listed} /> : null}
     </VendorsStates>
   );
 }
 
 /**
- * The vendors in the team's new look (D-361), by name: at a desk one row of tools over a table, on a phone those whose
- * papers need a look, then everyone.
+ * AMPM's vendors, by name (AVendorList): the search, what they do as chips, then a table that says at each what it does
+ * for AMPM and when it next works. A phone has those whose papers need a look first, then everyone.
  *
  *   <VendorsPage tabBar={<AppTabBar />} />
  */
@@ -145,11 +120,7 @@ export function VendorsPage({ tabBar }: { readonly tabBar?: ReactNode }) {
         <EmptyState {...VENDORS_OFF} testID="vendors-off" />
       ) : (
         <Stack gap={5}>
-          {isWide ? (
-            <VendorsTools state={state} counts={counts} />
-          ) : (
-            <VendorsPhoneFilters state={state} />
-          )}
+          <VendorsTools state={state} counts={counts} hasSearch={isWide} />
           {state.picked ? (
             <VendorBulkBar
               picked={state.picked}
@@ -158,7 +129,7 @@ export function VendorsPage({ tabBar }: { readonly tabBar?: ReactNode }) {
               onDone={state.stopPicking}
             />
           ) : null}
-          <VendorsBody state={state} vendors={vendors} />
+          <VendorsBody state={state} counts={counts} vendors={vendors} />
         </Stack>
       )}
     </Screen>

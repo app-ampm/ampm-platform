@@ -43,7 +43,7 @@ function ClientIdentity({ name, account }: Pick<EnquiryClient, "name" | "account
     <Row gap={3.5} align="center">
       <Avatar name={name} size="lg" tone="highlight" />
       <Stack gap={0} className="min-w-0 flex-1">
-        <Text weight="extrabold" tone="primary" className="text-lg">
+        <Text weight="semibold" tone="primary" className="text-base">
           {name}
         </Text>
         {coupleNames ? <Text tone="muted">{coupleNames}</Text> : null}

@@ -23,7 +23,7 @@ describe("renderBotCheck", () => {
     expect(options.size).toBe("flexible");
   });
 
-  it("draws the light theme for a check on a paper card", () => {
+  it("draws the light theme for a check on an ivory card", () => {
     const turnstile = fakeTurnstile();
     renderBotCheck(turnstile.api, { ...TARGET, theme: "light" }, events());
     expect(turnstile.options().theme).toBe("light");

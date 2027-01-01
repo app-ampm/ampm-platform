@@ -34,7 +34,6 @@ jest.mock("expo-router", () => ({
 const open = (api: WeddingsApi) =>
   renderWithApi(<HouseholdScreen projectId={WEDDING_ID} householdId={KAPOOR_ID} />, api.fetch);
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
-const person = async (id: string) => within(await screen.findByTestId(`person-${id}`));
 
 beforeEach(() => setToday(TODAY));
 
@@ -98,16 +97,19 @@ describe("what they answered (AC-10.2)", () => {
     });
   });
 
-  it("says each answer under the person, and each reply with who wrote it down", async () => {
+  it("says each answer in its function’s column, and each reply with who wrote it down", async () => {
     const household = answered({
       [`${ROHAN_ID} ${HALDI_ID}`]: "attending",
       [`${ROHAN_ID} ${SANGEET_ID}`]: "not_attending",
     });
     await open(guestsApi(guestsMe(["PM"]), { [KAPOOR]: () => ok(household) }));
-    const rohan = await person(ROHAN_ID);
-    expect(rohan.getByText("Coming to Haldi. Can’t come to Sangeet.")).toBeOnTheScreen();
-    // Nothing is said under those who have not answered.
-    expect((await person(MEERA_ID)).queryByText(/Not answered/)).toBeNull();
+    await screen.findByTestId(`person-${ROHAN_ID}`);
+    const table = within(screen.getByTestId("household-people"));
+    expect(table.getAllByLabelText("Coming")).toHaveLength(1);
+    expect(table.getAllByLabelText("Can’t come")).toHaveLength(1);
+    // The others have not said.
+    expect(table.getAllByLabelText("Not answered").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("reply-write")).toHaveTextContent("Change an answer");
     const replies = within(await screen.findByTestId("household-replies"));
     expect(await replies.findByText("Told us by phone")).toBeOnTheScreen();
     expect(

@@ -13,7 +13,7 @@ import {
   type Route,
   type SentRequest,
 } from "./consultancy-admin.test-utils";
-import { EnquiryStandingPanel } from "./enquiry-standing-panel";
+import { EnquiryNextCard } from "./enquiry-next-card";
 import { SendProposalButton } from "./send-proposal-button";
 
 const mockPush = jest.fn();
@@ -57,7 +57,7 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
     const sent = await renderSend(WEDDING_ID);
     expect(await screen.findByText(/everyone who approves for the family/)).toBeOnTheScreen();
     expect(sent).toEqual([]);
-    await type("20 Nov 2026");
+    await type("20 November 2026");
     expect(await screen.findByText("Version 1 sent to Ananya")).toBeOnTheScreen();
     expect(sent).toEqual([{ method: "POST", path: SHARE, body: { answerBy: "2026-11-20" } }]);
     expect(screen.queryByTestId("ask-family-send")).toBeNull();
@@ -72,7 +72,7 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
 
   it("refuses a day after the offer ends, before anything is sent", async () => {
     const sent = await renderSend(WEDDING_ID);
-    await type("4 Jan 2027");
+    await type("4 January 2027");
     expect(
       await screen.findByText("The offer ends before that day. Choose an earlier one"),
     ).toBeOnTheScreen();
@@ -81,9 +81,9 @@ describe("sending a proposal on a wedding (D-317, D-318)", () => {
 
   it("stays open with the day kept when it could not be sent", async () => {
     await renderSend(WEDDING_ID, () => failure("conflict", 409, "Nobody on it can approve yet"));
-    await type("20 Nov 2026");
+    await type("20 November 2026");
     expect(await screen.findByText("Nobody on it can approve yet")).toBeOnTheScreen();
-    expect(screen.getByTestId("ask-family-day")).toHaveDisplayValue("20 Nov 2026");
+    expect(screen.getByTestId("ask-family-day")).toHaveDisplayValue("20 November 2026");
   });
 
   it("sends a plain enquiry's at once, as it always did", async () => {
@@ -100,7 +100,7 @@ describe("the family's answer on the enquiry (D-318)", () => {
     const sent: SentRequest[] = [];
     const enquiry = enquiryFixture({ projectId, status: "client_decision", latestProposal });
     await renderWithApi(
-      <EnquiryStandingPanel enquiry={enquiry} onOpenTab={jest.fn()} />,
+      <EnquiryNextCard enquiry={enquiry} callName="Ananya" onOpenBooking={jest.fn()} />,
       routedFetch({ [APPROVAL]: () => ok({ approval }) }, sent),
     );
     return sent;
@@ -120,7 +120,7 @@ describe("the family's answer on the enquiry (D-318)", () => {
 
   it("asks nothing and says nothing on an enquiry that is on no wedding", async () => {
     const sent = await renderStanding(null, PALACE);
-    expect(await screen.findByText("Where it stands")).toBeOnTheScreen();
+    expect(await screen.findByText("Waiting for the client")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiry-family-answer")).toBeNull();
     expect(sent.some(({ path }) => path.endsWith("/approval"))).toBe(false);
   });

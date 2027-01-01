@@ -1,15 +1,19 @@
+import type { NotificationPreferences } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { setAccessToken } from "@/lib/session";
 
 import { failure, ok, renderWithApi, routedFetch, type Route } from "../../test/api";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { clientMe } from "../hotels/hotels.test-utils";
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
 import { NotificationsScreen } from "./notifications-screen";
 
 const mockRouter = { back: jest.fn(), canGoBack: () => true, push: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+}));
 
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -21,12 +25,28 @@ const UNREAD = notice({
   id: "018f0000-0000-7000-8000-000000000a01",
   createdAt: new Date().toISOString(),
 });
+/** Seen, on an earlier day. */
 const READ = notice({
   id: "018f0000-0000-7000-8000-000000000a02",
   templateKey: "subscription.activated",
   entityType: "user",
   status: "read",
 });
+
+const PREFERENCES: NotificationPreferences = {
+  topics: [
+    {
+      topic: "requests",
+      mandatory: false,
+      channels: [
+        { channel: "in_app", enabled: true, locked: false },
+        { channel: "email", enabled: true, locked: false },
+        { channel: "whatsapp", enabled: false, locked: true },
+      ],
+    },
+  ],
+  whatsapp: null,
+};
 
 const inbox =
   (...items: readonly unknown[]): Route =>
@@ -50,6 +70,7 @@ function inboxApi(
     "/me/notifications/unread-count": () => ok({ unread: marks.length > 0 ? 0 : 1 }),
     [`/me/notifications/${UNREAD.id}/read`]: mark(`${UNREAD.id}/read`),
     "/me/notifications/read-all": mark("read-all"),
+    "/me/notification-preferences": () => ok(PREFERENCES),
   });
 }
 
@@ -61,29 +82,33 @@ beforeEach(() => {
 });
 
 describe("NotificationsScreen", () => {
-  it("puts what they have not seen first, said as unread, then the rest", async () => {
+  it("puts today's first, what is not seen said as unread, then the rest", async () => {
     await renderWithApi(<NotificationsScreen />, inboxApi([]));
     expect(await screen.findByText("News about your enquiry")).toBeOnTheScreen();
     expect(screen.getByText("Your plan is active")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "One you haven’t seen" })).toBeOnTheScreen();
+    expect(await screen.findByText("One is new")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Today" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Earlier" })).toBeOnTheScreen();
     // Never by its colour alone.
     expect(screen.getByLabelText(/^Unread\. News about your enquiry\./)).toBeOnTheScreen();
+    expect(screen.getAllByTestId("unread-dot")).toHaveLength(1);
     expect(screen.getByLabelText(/^Your plan is active\./)).toBeOnTheScreen();
   });
 
-  it("holds the same on one card at a desk, with the way back to the account", async () => {
+  it("has the way back to the account at a desk", async () => {
     mockWindow.width = 1440;
     await renderWithApi(<NotificationsScreen />, inboxApi([]));
     expect(await screen.findByText("News about your enquiry")).toBeOnTheScreen();
-    expect(screen.getByText("One you haven’t seen")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("link", { name: "Your account" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Your account" }));
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
-  it("opens the choice of what AMPM sends", async () => {
+  it("says what AMPM tells them about and how, and opens the choice of it", async () => {
     await renderWithApi(<NotificationsScreen />, inboxApi([]));
-    await fireEvent.press(screen.getByRole("link", { name: "Choose what we send you" }));
+    const topics = within(await screen.findByTestId("topics"));
+    expect(topics.getByText("Your enquiries")).toBeOnTheScreen();
+    expect(topics.getByText("In the app and email")).toBeOnTheScreen();
+    await fireEvent.press(topics.getByRole("link", { name: "Choose what we send you" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/account/notification-preferences");
   });
 
@@ -101,7 +126,7 @@ describe("NotificationsScreen", () => {
     await fireEvent.press(await screen.findByTestId("notices-mark-all"));
     await waitFor(() => expect(marks).toEqual(["read-all"]));
     await waitFor(() => expect(screen.queryByTestId("notices-mark-all")).toBeNull());
-    expect(screen.queryByText(/you haven’t seen/)).toBeNull();
+    expect(screen.getByText("You’ve seen them all")).toBeOnTheScreen();
   });
 
   it("can still clear what is unread further down than what has loaded", async () => {
@@ -151,12 +176,10 @@ describe("NotificationsScreen", () => {
         "/me/notifications/unread-count": () => ok({ unread: 8 }),
       }),
     );
-    expect(await screen.findByText(/^Eight you haven’t seen/)).toBeOnTheScreen();
+    expect(await screen.findByText("Eight are new")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("notices-pick"));
     await fireEvent.press(await screen.findByTestId("notices-pick-option-plan"));
-    expect(await screen.findByText("Not seen yet")).toBeOnTheScreen();
-    expect(screen.queryByText(/^Eight you haven’t seen/)).toBeNull();
-    expect(screen.queryByTestId("notices-mark-all")).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("notices-mark-all")).toBeNull());
   });
 
   it("offers a retry when the inbox cannot load", async () => {

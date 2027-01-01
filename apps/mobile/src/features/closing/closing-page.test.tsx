@@ -84,7 +84,7 @@ describe("a wedding's final account (TW-84, D-426)", () => {
   it("asks somebody else for the yes", async () => {
     await show(prepared(), { userId: FARAH.id });
     const account = await inAccount();
-    expect(account.getByText("Prepared by Farah Shaikh on 20 Feb 2027.")).toBeOnTheScreen();
+    expect(account.getByText("Prepared by Farah Shaikh on 20 February 2027.")).toBeOnTheScreen();
     expect(account.getByText(/You prepared it, so somebody else/)).toBeOnTheScreen();
     expect(account.queryByTestId("account-approve")).toBeNull();
     expect(account.getByTestId("account-back")).toBeOnTheScreen();
@@ -154,16 +154,16 @@ describe("a wedding's final account (TW-84, D-426)", () => {
       accountFixture({ returned: { by: FARAH, at, reason: "Flowers twice" }, version: 2 }),
     );
     expect(
-      await screen.findByText("Sent back by Farah Shaikh on 21 Feb 2027. Flowers twice"),
+      await screen.findByText("Sent back by Farah Shaikh on 21 February 2027. Flowers twice"),
     ).toBeOnTheScreen();
   });
 });
 
-describe("the page that closes a wedding (Admin-Closing)", () => {
+describe("the page that closes a wedding (AClosing)", () => {
   it.each([
-    ["ready", "It opens the day after the wedding, 15 Feb 2027.", "2027-01-20T11:00:00+05:30"],
+    ["ready", "It opens the day after the wedding, 15 February 2027.", "2027-01-20T11:00:00+05:30"],
     ["live", "Start closing it once every function is over.", "2027-02-20T11:00:00+05:30"],
-    ["closed", "This wedding is closed.", "2027-02-20T11:00:00+05:30"],
+    ["closed", "This wedding is closed", "2027-02-20T11:00:00+05:30"],
   ] as const)("says where a wedding that is %s stands", async (status, words, today) => {
     setToday(today);
     await show(undefined, { status });

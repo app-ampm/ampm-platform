@@ -117,9 +117,8 @@ describe("ReconciliationScreen (TW-80, D-239)", () => {
     expect(await screen.findByTestId("recon-matched")).toHaveTextContent(
       /^13 of 14 payments matched/,
     );
-    expect(
-      within(screen.getByTestId(`recon-item-${ITEM_ID}`)).getByText("Doesn’t match"),
-    ).toBeOnTheScreen();
+    const row = screen.getByRole("button", { name: /^Doesn’t match: Kapoor wedding/ });
+    expect(within(row).getByText("Doesn’t match")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("recon-run"));
     expect(await screen.findByText("2 new payments read, 0 to look at")).toBeOnTheScreen();
     expect(api.server.runs).toBe(1);

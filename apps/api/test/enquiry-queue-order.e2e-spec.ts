@@ -25,7 +25,7 @@ const SENT: readonly (readonly [string, HotelEnquiryStatus, number | null])[] = 
 ];
 
 /**
- * The staff queue's order (festival-night.md §8): longest wait first, what waits on AMPM before what waits
+ * The staff queue's order (behaviour.md): longest wait first, what waits on AMPM before what waits
  * on someone else, and what is done last, newest first. It holds from page to page.
  */
 describe("The order of the staff enquiry queue (e2e)", () => {

@@ -7,18 +7,24 @@ import { RequestsScreen } from "@/features/requests/requests-screen";
 
 import { WeddingGate } from "./wedding-gate";
 
-const TITLE = "Your requests";
+const TITLE = "Requests";
+
+export interface RequestsPageProps {
+  readonly tabBar?: ReactNode;
+  /** The wedding the address names, whose other parts stand over the list. */
+  readonly weddingId?: string | undefined;
+}
 
 /**
  * What the family has asked AMPM, `/portal/wedding/requests` (CP-36, D-320). Before there is a wedding it shows
  * what the Wedding tab shows, as the two pages under it do.
  *
- *   <RequestsPage tabBar={<AppTabBar />} />
+ *   <RequestsPage weddingId={wedding} tabBar={<AppTabBar />} />
  */
-export function RequestsPage({ tabBar }: { readonly tabBar?: ReactNode }) {
+export function RequestsPage({ tabBar, weddingId }: RequestsPageProps) {
   return (
     <WeddingGate tabBar={tabBar} title={TITLE}>
-      {(weddings) => <RequestsScreen weddings={weddings} tabBar={tabBar} />}
+      {(weddings) => <RequestsScreen weddings={weddings} weddingId={weddingId} tabBar={tabBar} />}
     </WeddingGate>
   );
 }

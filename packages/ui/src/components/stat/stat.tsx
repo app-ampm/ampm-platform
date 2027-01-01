@@ -33,13 +33,13 @@ export interface StatProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A KPI or a countdown: a label, a big Rozha One number and a caption. Screen readers meet
+ * A KPI or a countdown: a label, a big Cormorant Garamond number and a caption. Screen readers meet
  * it as one phrase ("Live weddings: 18 3 with functions this week"), not as a heading. It draws no
  * surface of its own: put it in a Card, whose tone inks it.
  *
  *   <Stat label="Live weddings" value={18} caption="3 with functions this week" />
  *   <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />
- *   <Card tone="gold">
+ *   <Card tone="figure">
  *     <Stat label="Availability requests" value={7} caption="2 past response time" />
  *   </Card>
  */

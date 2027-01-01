@@ -23,7 +23,7 @@ export interface ProgressBarProps extends Omit<ViewProps, "children"> {
    */
   readonly steps?: number | undefined;
   /**
-   * Peacock (`highlight`) for progress; gold (`brand`) only for a countdown or something that needs the
+   * Brown (`highlight`) for progress; gold (`brand`) only for a countdown or something that needs the
    * person; `quiet` for a measure that falls short (a venue too small for everyone).
    */
   readonly tone?: ProgressBarTone | undefined;
@@ -124,7 +124,7 @@ function BarParts({ reading, size, tone, mark, testID }: BarPartsProps) {
 }
 
 /**
- * A pill progress bar, filled with peacock. Continuous by default (readiness "8 / 10", the
+ * A pill progress bar, filled with brown. Continuous by default (readiness "8 / 10", the
  * days-left meter); `steps` draws the segmented bar of a wizard. The visible heading and count are the
  * caller's (a Text above it); the bar itself reads as a progress bar with its percentage. The value
  * is aria-valuenow (and aria-valuetext): React Native maps it to the native value, and

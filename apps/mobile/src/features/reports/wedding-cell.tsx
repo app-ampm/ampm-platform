@@ -3,7 +3,7 @@ import type { ReportedWedding } from "@ampm/core";
 import { areDatesOpen } from "@/features/weddings/dates-open";
 import { weddingDays } from "@/features/weddings/weddings.format";
 
-import { TwoLineCell } from "./two-line-cell";
+import { TwoLineCell } from "./cells";
 
 /**
  * The wedding a row is about, with its days under its name.

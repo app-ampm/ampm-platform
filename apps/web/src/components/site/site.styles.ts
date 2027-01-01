@@ -1,5 +1,6 @@
 import {
   cn,
+  focusRingStyles,
   linkLabelStyles,
   linkStyles,
   variants,
@@ -12,26 +13,23 @@ import {
  * Everything here is DOM classes for the Next.js site; nothing imports React Native.
  */
 
-/** The page's gutter: 20 on a phone, 40 on a tablet, 56 then 80 at a desk. */
-export const siteGutterStyles = "w-full px-5 md:px-10 lg:px-14 xl:px-20";
-/** The page's column: centred at 1280, the 1440 boards less their gutters. */
-export const siteColumnStyles = "mx-auto flex w-full max-w-7xl flex-col";
+/** The page's gutter: 20 on a phone, 40 on a tablet, 72 at a desk. */
+export const siteGutterStyles = "w-full px-5 md:px-10 xl:px-18";
+/** The page's column: as wide as the window up to 1440, and centred beyond it. */
+export const siteColumnStyles = "mx-auto flex w-full max-w-frame flex-col";
 
 /**
  * A band's ground: the scope that makes everything on it readable, and its fill. Pages are stacks of
- * bands, edge to edge; `night` is the page's own midnight.
+ * bands, edge to edge: `night` is the page's own obsidian, `card` a shade lighter, `ivory` for what is read, and
+ * `gold` for one short part of a page.
  */
 export const bandGroundStyles = variants("text-primary", {
   variants: {
     ground: {
       night: "",
       card: "on-night bg-surface-elevated",
-      paper: "on-paper bg-surface",
-      peacock: "on-peacock bg-surface",
-      mehendi: "on-mehendi bg-surface",
-      haldi: "on-haldi bg-surface",
-      sangeet: "on-sangeet bg-surface",
-      wedding: "on-wedding bg-surface",
+      ivory: "on-ivory bg-surface",
+      gold: "on-gold bg-surface",
     },
   },
   defaultVariants: { ground: "night" },
@@ -40,12 +38,12 @@ export const bandGroundStyles = variants("text-primary", {
 export type BandGround = NonNullable<VariantProps<typeof bandGroundStyles>["ground"]>;
 
 export interface NavLinkStyleOptions {
-  /** The page on screen: heavier, over a gold underline, never colour alone. */
+  /** The page on screen: over a gold line, never colour alone. */
   readonly isCurrent?: boolean | undefined;
   readonly tone?: LinkTone | undefined;
 }
 
-/** A navigation link on one DOM element: Manrope 16, a 44px target, gold under the pointer. */
+/** A navigation link on one DOM element: Manrope 14, a 44px target, gold under the pointer. */
 export function navLinkStyles({
   isCurrent = false,
   tone = "primary",
@@ -53,9 +51,8 @@ export function navLinkStyles({
   return cn(
     linkStyles({ variant: "nav" }),
     linkLabelStyles({ variant: "nav", tone }),
-    "whitespace-nowrap font-sans-semibold web:font-semibold",
-    isCurrent &&
-      "font-sans-extrabold underline decoration-brand decoration-2 underline-offset-8 web:font-extrabold",
+    "whitespace-nowrap rounded-none border-b border-transparent font-sans-medium text-sm web:font-medium",
+    isCurrent && "border-brand",
   );
 }
 
@@ -68,8 +65,16 @@ export function textLinkStyles(tone: LinkTone = "accent"): string {
   );
 }
 
+/** A quiet way on in small capitals over a gold line ("Explore destinations"). */
+export const capsLinkStyles = cn(
+  "inline-flex min-h-12 max-w-full shrink-0 items-center self-start border-b border-brand font-sans-bold text-xs uppercase",
+  "tracking-button text-primary web:font-bold web:transition-colors web:duration-base web:hover:text-accent",
+  "web:motion-reduce:transition-none",
+  focusRingStyles,
+);
+
 /**
- * The focus ring of a pearl pill on a dark ground. The pill carries the paper scope, whose ring is
- * midnight and would not show on the night around it, so it takes the ring made for night.
+ * The focus ring of an ivory button on a dark ground. The button carries the ivory scope, whose ring is obsidian and
+ * would not show on the page around it, so it takes the page's own ring.
  */
-export const paperPillRingStyles = "web:focus-visible:shadow-halo-night";
+export const ivoryPillRingStyles = "web:focus-visible:shadow-halo-night";

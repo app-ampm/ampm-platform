@@ -30,7 +30,7 @@ export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMove
   const moves = useWeddingPermissions().movesOf(wedding);
   if (moves.length === 0 || moves.includes("resume")) return null;
   return (
-    <Row gap={2} wrap>
+    <Row gap={4} align="center" wrap>
       {moves.includes("start-planning") ? (
         <Button
           variant={stillToSettle(wedding) ? "secondary" : "primary"}
@@ -44,7 +44,7 @@ export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMove
       {QUIET.filter(({ verb }) => moves.includes(verb)).map(({ verb, label }) => (
         <Button
           key={verb}
-          variant={verb === "take-back" ? "ghost" : "secondary"}
+          variant={verb === "take-back" || verb === "hold" ? "link" : "secondary"}
           size={size}
           onPress={() => onMove(verb)}
           testID={`wedding-${verb}`}

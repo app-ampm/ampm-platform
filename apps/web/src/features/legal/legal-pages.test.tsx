@@ -40,7 +40,7 @@ describe("legal pages", () => {
     fetchLegalDocument.mockResolvedValue(null);
     const privacy = renderToStaticMarkup(await PrivacyPage());
     expect(fetchLegalDocument).toHaveBeenCalledWith("privacy");
-    expect(privacy).toMatch(/<h1 [^>]*>Privacy notice<\/h1>/);
+    expect(privacy).toMatch(/<h1 [^>]*>Privacy<\/h1>/);
     expect(privacy).toMatch(/<p role="note"[^>]*>This is sample wording\./);
     expect(privacy).toMatch(/<h2 [^>]*>What we collect<\/h2>/);
     expect(privacy).not.toContain("Version ");
@@ -53,20 +53,21 @@ describe("legal pages", () => {
   it("show the version in force with its date, its headings, paragraphs and lists as text", async () => {
     fetchLegalDocument.mockResolvedValue(PUBLISHED);
     const terms = renderToStaticMarkup(await TermsPage());
-    expect(terms).toContain("Version 2027-01, in force from 2 Jan 2027");
+    expect(terms).toContain("Version 2027-01, in force from 2 January 2027");
     expect(terms).toMatch(/<h2 [^>]*>Using AMPM<\/h2>/);
     expect(terms).toContain("Be kind &lt;b&gt;always&lt;/b&gt;.");
     expect(terms).toMatch(/<ul [^>]*><li [^>]*>one<\/li><li [^>]*>two<\/li><\/ul>/);
     expect(terms).not.toContain("sample wording");
   });
 
-  it("offer a way to ask, and the text that goes with each", async () => {
+  it("offer a way to ask, and the other two, the one on screen marked", async () => {
     fetchLegalDocument.mockResolvedValue(PUBLISHED);
     const privacy = renderToStaticMarkup(await PrivacyPage());
-    expect(privacy).toMatch(/<aside aria-labelledby="legal-questions"/);
-    expect(privacy).toMatch(/href="\/contact"[^>]*><span[^>]*>Write to us<\/span>/);
-    expect(privacy).toMatch(/href="\/terms"[^>]*><span/);
-    expect(renderToStaticMarkup(await TermsPage())).toMatch(/href="\/privacy"[^>]*><span/);
+    expect(privacy).toMatch(/href="\/contact"[^>]*>Write to us<\/a>/);
+    expect(privacy).toContain('<nav aria-label="Legal pages"');
+    for (const href of ["/privacy", "/terms", "/refunds"])
+      expect(privacy).toMatch(new RegExp(`href="${href}"[^>]*><span`));
+    expect(privacy.match(/aria-current="page"/g)).toHaveLength(1);
   });
 
   it("state the no-refund rule until a refund page is published, then show that page", async () => {

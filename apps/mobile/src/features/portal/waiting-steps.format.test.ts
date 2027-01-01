@@ -79,7 +79,7 @@ describe("what waits on the wedding's home beside their yes (D-344)", () => {
   it("says which function the work is for: another's may be settled", () => {
     const open = { ...MARIGOLD, standing: "open", answer: null, canDecide: true } as const;
     expect(vendorStep(familyWorks(offersOf([open], [])), OWN_WEDDING, NOW)?.body).toBe(
-      "For Sangeet, 13 Feb. One to look at.",
+      "For Sangeet, 13 February. One to look at.",
     );
   });
 

@@ -2,7 +2,7 @@ import { Input } from "@ampm/ui";
 
 import { FieldPair } from "./field-pair";
 import { LONG_TEXT_MAX } from "./hotel-form-fields";
-import { HotelFormCard } from "./hotel-form-card";
+import { HotelFormSection } from "./hotel-form-section";
 import { checkedField, textField, type ProfileFieldsProps } from "./hotel-profile.bindings";
 
 /** The longest name or place the contract takes. */
@@ -114,10 +114,10 @@ function CoordinateFields(props: ProfileFieldsProps) {
  */
 export function HotelLocationFields(props: ProfileFieldsProps) {
   return (
-    <HotelFormCard title="Where it is" testID="hotel-location">
+    <HotelFormSection title="Where it is" testID="hotel-location">
       <AddressFields {...props} />
       <MapLinkFields {...props} />
       <CoordinateFields {...props} />
-    </HotelFormCard>
+    </HotelFormSection>
   );
 }

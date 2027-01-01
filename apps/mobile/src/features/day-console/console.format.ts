@@ -1,6 +1,7 @@
 import {
   capitalised,
   countWord,
+  dayOfWeek,
   functionStartsAt,
   indiaDay,
   indiaMoment,
@@ -44,20 +45,59 @@ export function functionInHand(
   );
 }
 
-/** Under the page's title: "The Sangeet is going on", or what comes next. */
-export function consoleLine(functions: readonly FunctionRunOfShow[], now: Date): string {
-  const on = functions.filter(({ function: fn }) => isGoingOn(fn));
-  if (on.length > 0) {
-    const names = listInWords(on.map(({ function: { name } }) => `the ${name}`));
-    return capitalised(`${names} ${on.length === 1 ? "is" : "are"} going on`);
+/** From when on a function is of the evening. */
+const EVENING_FROM = "17:00";
+
+/** What a function's day is called on the day itself: "tonight", or "today" for one of the morning or without an hour. */
+const dayWord = ({ startTime }: DayFunction): string =>
+  startTime !== null && startTime >= EVENING_FROM ? "tonight" : "today";
+
+/** Over what happens when at it: "Tonight". */
+export const sheetTitle = (fn: DayFunction): string => capitalised(dayWord(fn));
+
+export interface ConsoleHead {
+  readonly title: string;
+  /** After the wedding's name; undefined where its days say enough. */
+  readonly line: string | undefined;
+}
+
+/**
+ * What the page is about now, as its title: the function that goes on, or what comes next.
+ *
+ * @example
+ * consoleHead(functions, now); // { title: "Sangeet, tonight", line: "Saturday 13 February, Lakeside Lawn" }
+ */
+export function consoleHead(functions: readonly FunctionRunOfShow[], now: Date): ConsoleHead {
+  const on = functions.map(({ function: fn }) => fn).filter(isGoingOn);
+  const [first] = on;
+  if (first) {
+    return {
+      title: `${listInWords(on.map(({ name }) => name))}, ${dayWord(first)}`,
+      line: [dayOfWeek(first.functionDate), on.length === 1 && first.venue]
+        .filter(Boolean)
+        .join(", "),
+    };
   }
   const next = functionInHand(functions, now);
-  if (!next) return "Every function is over";
-  const { function: fn } = next;
-  return fn.functionDate === indiaDay(now)
-    ? `The ${fn.name} is next`
-    : `Nothing is on today. The ${fn.name} is next, ${functionWhen(next)}`;
+  if (!next) return { title: "Every function is over", line: undefined };
+  const { name, functionDate } = next.function;
+  if (functionDate === indiaDay(now)) {
+    return { title: `The ${name} is next`, line: dayOfWeek(functionDate) };
+  }
+  const isAnyOver = todaysFunctions(functions, now).length > 0;
+  return {
+    title: isAnyOver ? "Nothing more is on today" : "Nothing is on today",
+    line: `next is the ${name} on ${functionWhen(next)}`,
+  };
 }
+
+/** When the next one is: "Today, 19:30", or its day in full. */
+export const nextWhen = (entry: FunctionRunOfShow, now: Date): string => {
+  const { functionDate, startTime } = entry.function;
+  return functionDate === indiaDay(now)
+    ? ["Today", startTime].filter(Boolean).join(", ")
+    : functionWhen(entry);
+};
 
 /**
  * How long it is until a function begins; null once its hour has come, and for one without an hour.

@@ -55,7 +55,7 @@ function Destination({
         <span className="sr-only">{words(spoken ?? maskedMobile)}</span>
       </p>
       <FormButton
-        variant="ghost"
+        variant="link"
         onClick={onChangeDetails}
         isDisabled={isBusy}
         label={COPY.changeLabel}
@@ -77,14 +77,14 @@ function Resend({
   siteKey,
   onResend,
 }: Pick<CodeFormProps, "identity" | "notice" | "isSending" | "siteKey" | "onResend">) {
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION, theme: "light" });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION });
   const deadline = Math.max(identity.resendAt, waitFor(notice, "send") ?? 0);
   const left = useCountdown(deadline);
   const time = formatCountdown(left);
   return (
     <div className="flex flex-col gap-3">
       <FormButton
-        variant="ghost"
+        variant="link"
         onClick={() => onResend(botCheck)}
         isDisabled={left > 0 || botCheck.token === null}
         isBusy={isSending}
@@ -120,7 +120,7 @@ function CodeEntry({
         event.preventDefault();
         onVerify();
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
       <CodeField
         id={CODE_FIELD_ID}
@@ -155,7 +155,7 @@ export function CodeForm(props: CodeFormProps) {
   const { identity, code, notice, isVerifying, onCodeChange } = props;
   const shown = identity.issued.delivery === "screen" ? identity.issued.code : null;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Destination
         identity={identity}
         onChangeDetails={props.onChangeDetails}

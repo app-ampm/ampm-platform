@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 import { defineStories } from "./define";
 import { SAMPLE_AMOUNTS } from "./fixtures/sample-amounts";
 
-// Festival Night's tokens as the classes that draw them (docs/design/festival-night.md §1 to §4). No
+// Dusk's tokens as the classes that draw them (docs/design/dusk.md §1 to §3). No
 // value is written here: every swatch is a class, every number a label.
 
 interface SwatchSpec {
@@ -18,20 +18,15 @@ interface SwatchSpec {
 
 const COLOURS: readonly SwatchSpec[] = [
   { className: "bg-surface", name: "surface", role: "the canvas, or the card you are on" },
-  { className: "bg-surface-elevated", name: "surface-elevated", role: "a night card" },
+  { className: "bg-surface-elevated", name: "surface-elevated", role: "a panel" },
   { className: "bg-surface-inset", name: "surface-inset", role: "rows, tracks, skeletons" },
   { className: "bg-field", name: "field", role: "where people type" },
-  { className: "bg-brand", name: "brand", role: "the main action, needs you" },
-  { className: "bg-highlight", name: "highlight", role: "where you are" },
-  { className: "bg-highlight-deep", name: "highlight-deep", role: "settled" },
+  { className: "bg-brand", name: "brand", role: "the main action" },
+  { className: "bg-highlight", name: "highlight", role: "what is chosen" },
   { className: "bg-waiting", name: "waiting", role: "waiting on someone else" },
 ];
 
-const FUNCTIONS: readonly SwatchSpec[] = [
-  { className: "bg-function-mehendi", name: "Mehendi", role: "only ever the mehendi" },
-  { className: "bg-function-haldi", name: "Haldi", role: "only ever the haldi" },
-  { className: "bg-function-sangeet", name: "Sangeet", role: "only ever the sangeet" },
-  { className: "bg-function-wedding", name: "Wedding", role: "only ever the wedding" },
+const FOOD: readonly SwatchSpec[] = [
   { className: "bg-food-veg", name: "Veg", role: "only ever a vegetarian dish" },
   { className: "bg-food-non-veg", name: "Non-veg", role: "only ever a dish that isn’t" },
 ];
@@ -45,13 +40,10 @@ const STRENGTHS: readonly { readonly tone: TextTone; readonly role: string }[] =
 ];
 
 const RADII: readonly { readonly className: string; readonly label: string }[] = [
-  { className: "rounded-sm", label: "9, checkboxes" },
-  { className: "rounded", label: "16, fields and rows" },
-  { className: "rounded-lg", label: "22, rows of their own" },
-  { className: "rounded-xl", label: "24, phone cards" },
-  { className: "rounded-2xl", label: "28, night cards at a desk" },
-  { className: "rounded-3xl", label: "32, paper cards, sheets" },
-  { className: "rounded-full", label: "pill, buttons and chips" },
+  { className: "rounded-xs", label: "2, buttons, labels" },
+  { className: "rounded", label: "3, fields, pictures" },
+  { className: "rounded-lg", label: "4, any card" },
+  { className: "rounded-full", label: "round, chips, avatars" },
 ];
 
 const RAMP: readonly {
@@ -59,18 +51,18 @@ const RAMP: readonly {
   readonly sample: string;
   readonly spec: string;
 }[] = [
-  { variant: "display", sample: "Palaces", spec: "display, Rozha One 36" },
-  { variant: "title", sample: "Find your venue", spec: "title, Rozha One 36" },
-  { variant: "heading", sample: "Raj Niwas Palace", spec: "heading, Rozha One 24" },
-  { variant: "quote", sample: "They thought of the rain.", spec: "quote, Gilda Display" },
-  { variant: "subheading", sample: "Lakeside lawn", spec: "subheading, Manrope 700 16" },
-  { variant: "body", sample: "Tea is at four, on the terrace.", spec: "body, Manrope 500 16" },
+  { variant: "display", sample: "Palaces", spec: "display, Cormorant Garamond 42" },
+  { variant: "title", sample: "Find your venue", spec: "title, Cormorant Garamond 42" },
+  { variant: "heading", sample: "Raj Niwas Palace", spec: "heading, Cormorant Garamond 30" },
+  { variant: "quote", sample: "They thought of the rain.", spec: "quote, Cormorant Garamond 26" },
+  { variant: "subheading", sample: "Lakeside lawn", spec: "subheading, Manrope 600 16" },
+  { variant: "body", sample: "Tea is at four, on the terrace.", spec: "body, Manrope 400 16" },
   {
     variant: "data",
-    sample: `${SAMPLE_AMOUNTS.weddingBudget}, 12–14 Feb 2027`,
+    sample: `${SAMPLE_AMOUNTS.weddingBudget}, 12 to 14 Feb 2027`,
     spec: "data, Manrope 600 14, tabular",
   },
-  { variant: "greeting", sample: "शुभ विवाह", spec: "greeting, Rozha One in Devanagari" },
+  { variant: "greeting", sample: "शुभ विवाह", spec: "greeting, Tiro Devanagari Hindi" },
 ];
 
 /** A colour by its class (never a hex), with its name and what it is for. */
@@ -145,7 +137,7 @@ export const stories = defineStories({
   title: "Tokens",
   stories: [
     { name: "Colours", render: () => <SwatchRow swatches={COLOURS} /> },
-    { name: "The four functions", render: () => <SwatchRow swatches={FUNCTIONS} /> },
+    { name: "The food marks", render: () => <SwatchRow swatches={FOOD} /> },
     { name: "Text colours", render: () => <Strengths /> },
     { name: "Radii", render: () => <Radii /> },
     { name: "Type ramp", render: () => <Ramp /> },

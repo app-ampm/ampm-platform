@@ -1,6 +1,7 @@
 import { NOT_SENT, WAITING } from "../wedding-vendors/wedding-vendors.test-utils";
 import {
   agreedVersion,
+  costFacts,
   costWords,
   figuresSummary,
   quoteChip,
@@ -50,10 +51,12 @@ describe("where a version stands", () => {
   });
 
   it("says since when they have it, and what they said", () => {
-    expect(standing(WITH_THEM)).toBe("The family has had it since 4 Nov, and hasn’t answered yet.");
-    expect(standing(TO_CHANGE)).toBe("Rhea Sharma asked for changes on 5 Nov.");
-    expect(standing(AGREED)).toBe("Rhea Sharma said yes on 5 Nov. The price is locked.");
-    expect(standing({ ...AGREED, status: "declined" })).toBe("Rhea Sharma said no on 5 Nov.");
+    expect(standing(WITH_THEM)).toBe(
+      "The family has had it since 4 November, and hasn’t answered yet.",
+    );
+    expect(standing(TO_CHANGE)).toBe("Rhea Sharma asked for changes on 5 November.");
+    expect(standing(AGREED)).toBe("Rhea Sharma said yes on 5 November. The price is locked.");
+    expect(standing({ ...AGREED, status: "declined" })).toBe("Rhea Sharma said no on 5 November.");
   });
 
   it("says why one is over without a yes or a no", () => {
@@ -61,7 +64,7 @@ describe("where a version stands", () => {
       "Another price took its place before they answered.",
     );
     expect(standing({ ...AGREED, status: "superseded" })).toBe(
-      "Rhea Sharma answered on 5 Nov, and another price took its place.",
+      "Rhea Sharma answered on 5 November, and another price took its place.",
     );
     expect(standing({ ...WITH_THEM, status: "withdrawn" })).toMatch(/^Taken back/);
   });
@@ -86,6 +89,17 @@ describe("what it costs AMPM", () => {
     expect(costWords(withoutCost(DRAFT))).toBeNull();
   });
 
+  it("stands in rows beside the price, and there are none for anybody else", () => {
+    const facts = costFacts(DRAFT);
+    expect([facts?.cost, facts?.margin].map((words) => plain(words ?? null))).toEqual([
+      "₹2,00,000",
+      "₹50,000, 20%",
+    ]);
+    expect(costFacts(versionFixture({ cost: null }))).toMatchObject({ margin: null });
+    expect(costFacts(withoutCost(DRAFT))).toBeNull();
+    expect(costFacts(undefined)).toBeNull();
+  });
+
   it("goes into what a screen reader says of a row", () => {
     const quote = quoteFixture();
     expect(plain(figuresSummary({ version: DRAFT, quote }))).toBe(
@@ -100,8 +114,8 @@ describe("what it costs AMPM", () => {
 
 describe("a vendor's quote (TW-62)", () => {
   it("says when it came and how long it is good for", () => {
-    expect(quoteDays(quoteFixture(), NOW)).toBe("Came 3 Nov, good until 31 Dec 2026");
-    expect(quoteDays(EARLIER_QUOTE, NOW)).toBe("Came 28 Oct");
+    expect(quoteDays(quoteFixture(), NOW)).toBe("Came 3 November, good until 31 December");
+    expect(quoteDays(EARLIER_QUOTE, NOW)).toBe("Came 28 October");
   });
 
   it("says which can still be counted on", () => {

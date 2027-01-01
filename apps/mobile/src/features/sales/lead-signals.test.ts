@@ -28,28 +28,33 @@ describe("isCallDue", () => {
 
 describe("leadSignals", () => {
   it("says the next call, today's, and one that is late", () => {
-    expect(texts({ nextFollowUpAt: at(24) })).toEqual(["Call 24 Dec"]);
+    expect(texts({ nextFollowUpAt: at(24) })).toEqual(["Call on 24 December"]);
     expect(texts({ nextFollowUpAt: at(21, 16) })).toEqual(["Call today"]);
-    expect(texts({ nextFollowUpAt: at(19) })).toEqual(["Call was due 19 Dec"]);
+    expect(texts({ nextFollowUpAt: at(19) })).toEqual(["Call was due 19 December"]);
     const [late] = leadSignals(leadFixture({ nextFollowUpAt: at(19) }), NOW);
     expect(late?.isAlert).toBe(true);
   });
 
-  it("says when a new lead came in, and that any other has no next step", () => {
-    expect(texts({ createdAt: at(21, 8) })).toEqual(["Came in today"]);
-    expect(texts({ createdAt: at(20) })).toEqual(["Came in yesterday"]);
+  it("gives a new lead a first step and the day it came, and says that any other has none", () => {
+    expect(texts({ createdAt: at(21, 8) })).toEqual(["Give it to someone", "Came in today"]);
+    expect(texts({ createdAt: at(20) })).toEqual(["Give it to someone", "Came in yesterday"]);
+    expect(texts({ ...owned, createdAt: at(14) })).toEqual([
+      "Make the first call",
+      "Came in 14 December",
+    ]);
     expect(texts({ status: "contacted" })).toEqual(["No next step"]);
   });
 
   it("says when a lead whose demo opened by itself came in, until somebody takes them (D-442)", () => {
     const inDemo = { status: "demo_accessed", createdAt: at(21, 8), requestedDemo: true } as const;
-    expect(texts(inDemo)).toEqual(["Came in today"]);
+    expect(texts(inDemo)).toEqual(["Give it to someone", "Came in today"]);
     expect(texts({ ...inDemo, ...owned })).toEqual(["No next step"]);
   });
 
   it("adds an unanswered wish for a demo and a possible duplicate", () => {
     const duplicateOfLeadId = SECOND_LEAD_ID;
     expect(texts({ createdAt: at(21, 8), requestedDemo: true, duplicateOfLeadId })).toEqual([
+      "Give it to someone",
       "Came in today",
       "Asked for a demo",
       "Maybe a duplicate",
@@ -60,7 +65,7 @@ describe("leadSignals", () => {
   });
 
   it("ends with the day they joined, or why it closed", () => {
-    expect(texts({ status: "converted", convertedAt: at(3) })).toEqual(["Joined 3 Dec"]);
+    expect(texts({ status: "converted", convertedAt: at(3) })).toEqual(["Joined 3 December"]);
     expect(texts({ status: "closed", closedReason: "Chose another planner" })).toEqual([
       "Chose another planner",
     ]);
@@ -102,7 +107,7 @@ describe("where to start", () => {
 
   it("reads a card out whole, since it is one button", () => {
     expect(leadCardLabel(late, NOW)).toBe(
-      "Meera Shah, New, Udaipur or Goa, Dec 2027, 250 guests, Call was due 18 Dec, Asked for a demo, looked after by Sana Verma",
+      "Meera Shah, New, Udaipur or Goa, December 2027, 250 guests, Call was due 18 December, Asked for a demo, looked after by Sana Verma",
     );
     expect(leadCardLabel(newest, NOW)).toMatch(/, no owner$/);
   });

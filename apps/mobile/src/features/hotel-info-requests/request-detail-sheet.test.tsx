@@ -52,7 +52,7 @@ function failingAfterFirstRead() {
 const sheet = (
   <RequestDetailSheet
     requestId={REQUEST_ID}
-    reference="HIR-2026-0001"
+    title="The Lakeside Palace"
     canUpdate
     onClose={() => undefined}
   />

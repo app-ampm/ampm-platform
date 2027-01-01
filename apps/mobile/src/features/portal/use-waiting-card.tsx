@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 
 import { useClientPayments } from "@ampm/api-client";
 import type { ClientApproval, ClientWeddingView, MeResponse } from "@ampm/core";
@@ -10,9 +10,8 @@ import {
 import { useFamilyWorks } from "@/features/family-vendors/use-family-works";
 import { useRequestToAnswer } from "@/features/requests/use-request-to-answer";
 
-import { ApprovalStepCard } from "./approval-step-card";
 import { needsAnswer, nextStep } from "./next-step";
-import { NextStepCard, StepCard } from "./next-step-card";
+import { NextStepCard, StepCard, type StepCardProps } from "./next-step-card";
 import { hasHotelAssistance } from "./portal.format";
 import { RequestStepCard } from "./request-step-card";
 import { useAgreementStep } from "./use-agreement-step";
@@ -54,38 +53,46 @@ function useWeddingSteps(
 }
 
 export interface WaitingCard {
+  /** Nobody knows yet what comes first: one thing and then another in its place would go under the thumb. */
   readonly isPending: boolean;
-  /** The gold card; null when nothing waits for them. */
-  readonly card: (className?: string) => ReactNode;
+  /** What needs the reader's yes, the soonest first. */
+  readonly approvals: readonly ClientApproval[];
+  /** The ivory card of anything else, or of an invoice due before the soonest answer; null when nothing is. */
+  readonly step: ReactElement | null;
 }
 
 /**
- * The one thing that needs their own answer (CP-20): an invoice due before any answer is, what AMPM asked the wedding's
- * family to approve, the soonest first, then what it asked about a request of theirs, an invoice to pay, an agreement to
- * accept, a vendor to choose, or a proposal on an enquiry that isn't part of the wedding. Null when nothing does.
+ * What needs their own answer (CP-20): all that AMPM asked the wedding's family to approve, over it an invoice due before
+ * any of that is; and where nothing is to approve, one thing: what AMPM asked about a request of theirs, an invoice to
+ * pay, an agreement to accept, a vendor to choose, or a proposal on an enquiry that isn't part of the wedding.
  *
- *   const { isPending, card } = useWaitingCard(me, wedding);
+ *   const { isPending, approvals, step } = useWaitingCard(me, wedding, isWide ? "band" : "card");
  */
-export function useWaitingCard(me: MeResponse, wedding: ClientWeddingView): WaitingCard {
+export function useWaitingCard(
+  me: MeResponse,
+  wedding: ClientWeddingView,
+  look: NonNullable<StepCardProps["look"]>,
+): WaitingCard {
   const { saved, enquiries, isPending } = useYourHotels(hasHotelAssistance(me));
   const { isDue } = useEnquiryStatus();
   const now = new Date();
-  const step = nextStep(saved, enquiries, false, now, (enquiry) => !isDue(enquiry, now));
+  const next = nextStep(saved, enquiries, false, now, (enquiry) => !isDue(enquiry, now));
   const isAsking = useWaitingApprovals().isPending;
   const approvals = useApprovalsToAnswer();
   const request = useRequestToAnswer();
   const isLast = !isAsking && approvals.length === 0 && request === null;
-  const steps = useWeddingSteps(wedding, approvals[0], isLast);
-  const card = (className?: string): ReactNode => {
-    const { payment, other } = steps;
-    if (payment && steps.isPaymentFirst) return <StepCard {...{ ...payment, className }} />;
-    // Not one card and then another in its place, under the thumb that goes to it.
-    if (approvals.length > 0 && steps.isPending) return null;
-    if (approvals.length > 0) return <ApprovalStepCard {...{ approvals, className }} />;
-    if (request) return <RequestStepCard {...{ ...request, className }} />;
+  const { payment, other, ...steps } = useWeddingSteps(wedding, approvals[0], isLast);
+  const stepCard = (): ReactElement | null => {
+    if (payment && steps.isPaymentFirst) return <StepCard {...payment} look={look} />;
+    if (approvals.length > 0) return null;
+    if (request) return <RequestStepCard {...request} look={look} />;
     const waiting = isLast ? (payment ?? other) : null;
-    if (waiting) return <StepCard {...{ ...waiting, className }} />;
-    return step && needsAnswer(step, now) ? <NextStepCard {...{ step, className }} /> : null;
+    if (waiting) return <StepCard {...waiting} look={look} />;
+    return next && needsAnswer(next, now) ? <NextStepCard step={next} look={look} /> : null;
   };
-  return { isPending, card };
+  return {
+    isPending: isPending || (approvals.length > 0 && steps.isPending),
+    approvals,
+    step: stepCard(),
+  };
 }

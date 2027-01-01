@@ -60,7 +60,7 @@ function useTabSlots(keys: readonly string[]) {
 }
 
 /**
- * The sliding peacock pill behind the active tab or segment ("tabs and segments slide their pill":
+ * The sliding brown pill behind the active tab or segment ("tabs and segments slide their pill":
  * TabBar, SegmentedControl). The tabs report their positions; the pill jumps to the first active tab
  * and slides (200 ms, standard ease) to each next one, or jumps every time under reduced motion.
  * Nothing is measured on the server or before the first layout, so the active tab paints its own pill

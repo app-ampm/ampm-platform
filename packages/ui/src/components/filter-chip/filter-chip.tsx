@@ -9,7 +9,6 @@ import { Pressable, View, type PressableProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
-import { FunctionMark, type FunctionColour } from "../function-mark";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
@@ -17,8 +16,6 @@ import {
   filterChipLabelStyles,
   filterChipStyles,
   filterChipTargetStyles,
-  functionChipInk,
-  functionChipStyles,
   type FilterChipKind,
 } from "./filter-chip.styles";
 
@@ -26,17 +23,14 @@ export interface FilterChipProps extends Omit<PressableProps, "children" | "disa
   /** The choice's name: "Needs you", "Lake view", "300+". */
   readonly label: string;
   /**
-   * `view` (default) is one way to look at a list, of several: on, it turns pearl. `filter` is one of
-   * several that can be on at once: on, it turns peacock and shows a tick.
+   * `view` (default) is one way to look at a list, of several. `filter` is one of several that
+   * can be on at once, and shows a tick. On, both are brown with a gold line.
    */
   readonly kind?: FilterChipKind | undefined;
-  /**
-   * The wedding function the chip stands for: on, it turns that function's own colour. A view that is off
-   * shows the function's mark.
-   */
-  readonly of?: FunctionColour | undefined;
   readonly selected?: boolean | undefined;
   readonly icon?: IconName | undefined;
+  /** A heart that is on. */
+  readonly iconFilled?: boolean | undefined;
   /** A number after the label, quieter than it: "Old rates 27". */
   readonly count?: number | undefined;
   readonly disabled?: boolean | undefined;
@@ -47,41 +41,43 @@ interface PillProps {
   readonly label: string;
   readonly count: number | undefined;
   readonly kind: FilterChipKind;
-  readonly of: FunctionColour | undefined;
   readonly icon: IconName | undefined;
+  readonly iconFilled: boolean;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly testID: string | undefined;
 }
 
 /** The ink of the label and the icon on the pill's fill. */
-function chipInk({ kind, of, selected, disabled }: PillProps): string {
+function chipInk({ selected, disabled }: PillProps): string {
   if (disabled) return "text-muted";
-  if (!selected) return "text-primary";
-  if (of) return functionChipInk[of];
-  return kind === "view" ? "text-surface" : "text-highlight-ink";
+  return selected ? "text-highlight-ink" : "text-primary";
 }
 
 /** The visible pill; the pressable around it takes focus, hover and press. */
 function ChipPill(pill: PillProps) {
-  const { label, count, kind, of, selected, disabled, testID } = pill;
+  const { label, count, kind, selected, disabled, testID } = pill;
   const look = { kind, selected, disabled };
   const icon = pill.icon ?? (kind === "filter" && selected ? "check" : undefined);
   return (
     <View
-      className={cn(
-        filterChipStyles({ ...look, nested: true }),
-        of && !disabled && functionChipStyles({ kind, of, selected }),
-      )}
+      className={filterChipStyles({ ...look, nested: true })}
       testID={testID ? `${testID}-pill` : undefined}
     >
-      {icon ? <Icon name={icon} size="sm" tone="inherit" className={chipInk(pill)} /> : null}
-      {of && kind === "view" && !selected ? <FunctionMark of={of} size="sm" /> : null}
+      {icon ? (
+        <Icon
+          name={icon}
+          size="sm"
+          tone="inherit"
+          filled={pill.iconFilled}
+          className={chipInk(pill)}
+        />
+      ) : null}
       <Text
         variant="label"
         tone="inherit"
         numberOfLines={1}
-        className={cn(filterChipLabelStyles(look), of && chipInk(pill))}
+        className={filterChipLabelStyles(look)}
       >
         {label}
       </Text>
@@ -102,8 +98,6 @@ function ChipPill(pill: PillProps) {
  *
  *   <FilterChip label="Old rates" count={27} selected={view === "old"} onPress={() => setView("old")} />
  *   <FilterChip kind="filter" label="Lake view" selected={lakeView} onPress={toggleLakeView} />
- *   <FilterChip kind="filter" of="sangeet" label="Sangeet" selected={hasSangeet} onPress={toggle} />
- *   <FilterChip of="haldi" label="Haldi" selected={isOpen} onPress={openHaldi} />
  */
 export const FilterChip: ForwardRefExoticComponent<
   FilterChipProps & RefAttributes<ComponentRef<typeof Pressable>>
@@ -111,9 +105,9 @@ export const FilterChip: ForwardRefExoticComponent<
   {
     label,
     kind = "view",
-    of,
     selected = false,
     icon,
+    iconFilled = false,
     count,
     disabled = false,
     className,
@@ -140,7 +134,7 @@ export const FilterChip: ForwardRefExoticComponent<
       onPress={press}
       {...rest}
     >
-      <ChipPill {...{ label, count, kind, of, icon, selected, disabled, testID }} />
+      <ChipPill {...{ label, count, kind, icon, iconFilled, selected, disabled, testID }} />
     </Pressable>
   );
 });

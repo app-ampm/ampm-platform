@@ -63,7 +63,7 @@ export function LeadDemoGrant({ lead, demo }: LeadDemoGrantProps) {
   const hasEmail = Boolean(lead.email ?? form.draft.email.trim());
   return (
     <FormArea gap={3.5}>
-      <Text tone="muted" className="text-md">
+      <Text tone="muted" className="text-sm">
         They sign in with a code we send to this mobile and email. One of the two is enough.{" "}
         {hasEmail ? "We email them the link." : "With no email, send them the link yourself."}
       </Text>

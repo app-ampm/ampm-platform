@@ -47,7 +47,7 @@ interface RequestView {
   readonly view: View;
 }
 
-/** The board's quick views, each one status or one chase bucket the list already filters by. */
+/** The quick views, each one status or one chase bucket the list already filters by. */
 export const REQUEST_VIEWS: readonly RequestView[] = [
   { key: "all", label: "All", view: { status: null, chase: null } },
   { key: "to-read", label: "To read", view: { status: "submitted", chase: null } },
@@ -75,38 +75,6 @@ export interface InfoRequestFiltersProps {
   readonly onChange: (filters: RequestFilters) => void;
   /** Opens the sheet with every filter. */
   readonly onMore: () => void;
-}
-
-/**
- * The hotel forms' chips (Admin-Forms): the quick views, one at a time, then More filters, which says how
- * many more are on. The list has no counts, so the chips carry none.
- *
- *   <InfoRequestFilters filters={filters} onChange={setFilters} onMore={() => setMore(true)} />
- */
-export function InfoRequestFilters({ filters, onChange, onMore }: InfoRequestFiltersProps) {
-  const hidden = hiddenFilters(filters);
-  return (
-    <Row gap={2} wrap testID="requests-filters">
-      {REQUEST_VIEWS.map(({ key, label, view }) => (
-        <FilterChip
-          key={key}
-          kind="view"
-          label={label}
-          selected={isView(filters, view)}
-          onPress={() => onChange({ ...filters, ...view })}
-          testID={`requests-view-${key}`}
-        />
-      ))}
-      <FilterChip
-        kind="view"
-        label="More filters"
-        count={hidden > 0 ? hidden : undefined}
-        selected={hidden > 0}
-        onPress={onMore}
-        testID="requests-more-filters"
-      />
-    </Row>
-  );
 }
 
 interface ChipsProps<T extends string> {

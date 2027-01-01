@@ -46,9 +46,9 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(screen.getByLabelText("Confirmed, not started")).toBeOnTheScreen();
     const next = screen.getByTestId("enquiry-next-step");
     expect(within(next).getByText("A new enquiry")).toBeOnTheScreen();
-    // The page opens on the enquiry, which is where that step is, so nothing points elsewhere.
-    expect(screen.getByRole("tab", { name: "Enquiry" })).toBeSelected();
-    expect(within(next).queryByRole("button")).toBeNull();
+    // The page opens on the request, which is where that step is, so nothing points elsewhere.
+    expect(screen.getByRole("tab", { name: "The request" })).toBeSelected();
+    expect(within(next).queryByRole("button", { name: "Go to booking" })).toBeNull();
     expect(within(next).queryByRole("link")).toBeNull();
   });
 
@@ -79,7 +79,7 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(screen.getByRole("tab", { name: "Booking" })).toBeSelected();
   });
 
-  it("names who sent it, with what they asked for laid out and their words over it", async () => {
+  it("names who sent it, with what they asked for laid out and their words in what was said", async () => {
     const detail = detailFixture({
       roomsRequired: 60,
       datesFlexible: true,
@@ -93,7 +93,7 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(within(client).getByLabelText("Prefers: WhatsApp after 6pm")).toBeOnTheScreen();
     const asked = screen.getByTestId("enquiry-request-card");
     expect(
-      within(asked).getByLabelText(/^Dates: 12–14 Feb 2027, They can move$/),
+      within(asked).getByLabelText(/^Dates: 12 to 14 February 2027, They can move$/),
     ).toBeOnTheScreen();
     expect(within(asked).getByLabelText("Guests: 300 guests")).toBeOnTheScreen();
     expect(within(asked).getByLabelText("Rooms: 60 rooms")).toBeOnTheScreen();

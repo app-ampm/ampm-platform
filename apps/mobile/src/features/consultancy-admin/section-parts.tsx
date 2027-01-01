@@ -1,4 +1,6 @@
-import { Row, StatusChip, Text } from "@ampm/ui";
+import { Row, Text } from "@ampm/ui";
+
+import { StatusMark } from "@/components/status-mark";
 
 import type { Badge } from "../consultancy/consultancy.format";
 
@@ -11,10 +13,10 @@ import type { Badge } from "../consultancy/consultancy.format";
 export function RecordHeader({ title, badge }: { readonly title: string; readonly badge: Badge }) {
   return (
     <Row gap={2} justify="between" align="start">
-      <Text weight="extrabold" tone="primary" className="min-w-0 flex-1 text-lg">
+      <Text weight="semibold" tone="primary" className="min-w-0 flex-1 text-base">
         {title}
       </Text>
-      <StatusChip label={badge.label} tone={badge.tone} size="sm" />
+      <StatusMark label={badge.label} tone={badge.tone} />
     </Row>
   );
 }
@@ -36,10 +38,8 @@ export function FigureRow({
       accessible
       accessibilityLabel={`${label} ${value}`}
     >
-      <Text weight="semibold" tone="primary" className="min-w-0 flex-1">
-        {label}
-      </Text>
-      <Text weight="extrabold" tone="primary" className="tabular-nums">
+      <Text className="min-w-0 flex-1">{label}</Text>
+      <Text weight="semibold" tone="primary" className="tabular-nums">
         {value}
       </Text>
     </Row>

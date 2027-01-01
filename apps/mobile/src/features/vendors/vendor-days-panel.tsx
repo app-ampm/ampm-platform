@@ -3,13 +3,14 @@ import { View } from "react-native";
 
 import { useConfirmVendorDays, useVendorAvailability } from "@ampm/api-client";
 import { formatDayRange, type VendorAvailabilityWindow } from "@ampm/core";
-import { Button, cn, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { PartGate } from "@/components/part-gate";
+import { StatusMark } from "@/components/status-mark";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { VendorDaysSheet, type DaysTarget } from "./vendor-days-sheet";
-import { PartGate } from "@/components/part-gate";
 import { heardLine, vendorDaysWords } from "./vendors.format";
 
 export interface VendorDaysPanelProps {
@@ -19,22 +20,20 @@ export interface VendorDaysPanelProps {
 
 interface WindowProps extends VendorDaysPanelProps {
   readonly window: VendorAvailabilityWindow;
-  readonly isFirst: boolean;
   readonly onEdit: () => void;
 }
 
 /** What to do about some days: say they still stand once asked again, or change them. */
-function WindowActions({ vendorId, window, onEdit }: Omit<WindowProps, "isFirst" | "canWrite">) {
+function WindowActions({ vendorId, window, onEdit }: Omit<WindowProps, "canWrite">) {
   const confirm = useConfirmVendorDays(vendorId);
   const send = useSheetChange(() => undefined);
   const days = formatDayRange(window.dateFrom, window.dateTo);
   return (
-    <Row gap={2}>
+    <Row gap={5}>
       {window.isStale ? (
         <Button
-          variant="secondary"
+          variant="link"
           size="sm"
-          icon="check"
           loading={confirm.isPending}
           accessibilityLabel={`Still so for ${days}`}
           onPress={() =>
@@ -46,48 +45,46 @@ function WindowActions({ vendorId, window, onEdit }: Omit<WindowProps, "isFirst"
         </Button>
       ) : null}
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="edit"
         accessibilityLabel={`Edit ${days}`}
         onPress={onEdit}
         testID={`vendor-days-edit-${window.id}`}
-      />
+      >
+        Edit
+      </Button>
     </Row>
   );
 }
 
 /** One run of days: what they said, who heard it and when, and whether to ask again before counting on it. */
-function DaysWindow({ vendorId, canWrite, window, isFirst, onEdit }: WindowProps) {
-  const { label, tone } = vendorDaysWords(window.status);
+function DaysWindow({ vendorId, canWrite, window, onEdit }: WindowProps) {
   const details = [window.source, window.note].filter((words) => words !== null);
   return (
-    <Row
-      gap={3}
-      wrap
-      justify="between"
-      className={cn("py-2.5", !isFirst && "border-t border-subtle")}
+    <View
+      role="listitem"
+      className="gap-1 border-t border-subtle py-3"
       testID={`vendor-days-${window.id}`}
     >
-      <View className="min-w-48 flex-1 gap-1">
-        <Row gap={2} wrap>
-          <Text weight="bold">{formatDayRange(window.dateFrom, window.dateTo)}</Text>
-          <StatusChip label={label} tone={tone} size="sm" />
-          {window.isStale ? <StatusChip label="Ask them again" tone="warning" size="sm" /> : null}
-        </Row>
-        <Text tone="muted" className="text-md">
-          {heardLine(window)}
+      <Row gap={3} wrap justify="between">
+        <Text weight="semibold" tone="primary" className="shrink text-md">
+          {formatDayRange(window.dateFrom, window.dateTo)}
         </Text>
-        {details.length > 0 ? <Text className="text-md">{details.join(". ")}</Text> : null}
-      </View>
+        <StatusMark {...vendorDaysWords(window.status)} />
+      </Row>
+      {window.isStale ? <StatusMark label="Ask them again" tone="danger" /> : null}
+      <Text tone="muted" className="text-sm">
+        {heardLine(window)}
+      </Text>
+      {details.length > 0 ? <Text className="text-sm">{details.join(". ")}</Text> : null}
       {canWrite ? <WindowActions vendorId={vendorId} window={window} onEdit={onEdit} /> : null}
-    </Row>
+    </View>
   );
 }
 
 function AddDaysButton({ onPress }: { readonly onPress: () => void }) {
   return (
-    <Button variant="secondary" size="sm" icon="plus" onPress={onPress} testID="vendor-days-add">
+    <Button variant="link" size="sm" onPress={onPress} testID="vendor-days-add">
       Add days
     </Button>
   );
@@ -113,18 +110,17 @@ export function VendorDaysPanel({ vendorId, canWrite }: VendorDaysPanelProps) {
           {items.length === 0 ? (
             <Text tone="muted">Nobody has asked them about any days to come.</Text>
           ) : (
-            <Stack>
-              {items.map((window, index) => (
+            <View role="list" className="border-b border-subtle">
+              {items.map((window) => (
                 <DaysWindow
                   key={window.id}
                   vendorId={vendorId}
                   canWrite={canWrite}
                   window={window}
-                  isFirst={index === 0}
                   onEdit={() => setTarget(window)}
                 />
               ))}
-            </Stack>
+            </View>
           )}
           <VendorDaysSheet vendorId={vendorId} target={target} onClose={() => setTarget(null)} />
         </Panel>

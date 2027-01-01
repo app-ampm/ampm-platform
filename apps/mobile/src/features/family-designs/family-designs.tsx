@@ -1,22 +1,65 @@
+import { useState } from "react";
+
 import { useClientDesigns } from "@ampm/api-client";
+import type { ClientDesignItem } from "@ampm/core";
 import { EmptyState, Grid, Skeleton, Stack } from "@ampm/ui";
 
-import { OwnWeddingError } from "../own-weddings/own-wedding-error";
+import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
+import { ChoiceChips } from "@/features/shown-versions/choice-chips";
+
 import { FamilyDesignCard } from "./family-design-card";
+import { designGroups, designsOf, EVERY_FUNCTION } from "./family-designs.format";
+
+const COLUMNS = { base: 1, md: 2, lg: 3 } as const;
 
 /** While the designs are read, on the list and on a design's own page. */
 export function DesignsLoading() {
   return (
-    <Stack gap={4.5} testID="designs-loading" accessible accessibilityLabel="Loading your designs">
-      <Skeleton className="h-72 w-full rounded-3xl" />
-      <Skeleton className="h-48 w-full rounded-3xl" />
+    <Stack testID="designs-loading" accessible accessibilityLabel="Loading your designs">
+      <Grid columns={COLUMNS} gap={8}>
+        <Skeleton className="h-52 w-full rounded-md lg:h-72" />
+        <Skeleton className="h-52 w-full rounded-md lg:h-72" />
+        <Skeleton className="h-52 w-full rounded-md lg:h-72" />
+      </Grid>
+    </Stack>
+  );
+}
+
+interface AllDesignsProps {
+  readonly projectId: string;
+  readonly designs: readonly ClientDesignItem[];
+}
+
+/** All of them, or those for one function once there are many. */
+function AllDesigns({ projectId, designs }: AllDesignsProps) {
+  const [chosen, setChosen] = useState<string>(EVERY_FUNCTION);
+  const groups = designGroups(designs);
+  // A design that was the last of its function takes the choice with it.
+  const group = groups.some(({ value }) => value === chosen) ? chosen : EVERY_FUNCTION;
+  return (
+    <Stack gap={6}>
+      {groups.length > 0 ? (
+        <ChoiceChips
+          label="Which function"
+          options={groups}
+          value={group}
+          onChange={setChosen}
+          isLine
+          testID="design-functions"
+        />
+      ) : null}
+      <Grid columns={COLUMNS} gap={8} testID="family-designs">
+        {designsOf(designs, group).map((design) => (
+          <FamilyDesignCard key={design.id} projectId={projectId} design={design} />
+        ))}
+      </Grid>
     </Stack>
   );
 }
 
 /**
- * What AMPM designs for the family (CP-28, D-337): a card for each it was shown, those that wait for them first, then the
- * rest in the order of the wedding, each saying what it is and which function it is for.
+ * What AMPM designs for the family (CP-28, ADesigns, D-337): a picture for each it was shown, those that wait for them
+ * first, then the rest in the order of the wedding, each with its version and where that stands.
  *
  *   <FamilyDesigns projectId={wedding.id} />
  */
@@ -37,11 +80,5 @@ export function FamilyDesigns({ projectId }: { readonly projectId: string }) {
         testID="family-designs-empty"
       />
     );
-  return (
-    <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={3.5} testID="family-designs">
-      {items.map((design) => (
-        <FamilyDesignCard key={design.id} projectId={projectId} design={design} />
-      ))}
-    </Grid>
-  );
+  return <AllDesigns projectId={projectId} designs={items} />;
 }

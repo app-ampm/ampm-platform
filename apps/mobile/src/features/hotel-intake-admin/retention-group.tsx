@@ -1,9 +1,10 @@
 import { useState } from "react";
 
 import { useApproveHotelIntakeRetention } from "@ampm/api-client";
-import { Button, Checkbox, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
+import type { HotelIntakeRetentionCandidate } from "@ampm/core";
+import { Button, ConfirmSheet, Row, useToast } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { CleanUpPart, TickRows, type TickRow } from "@/features/retention/clean-up-part";
 import { useChoice } from "@/features/retention/use-choice";
 
 import { refusalMessage } from "./contributors.format";
@@ -46,28 +47,12 @@ function useGroupApproval(group: RetentionGroup) {
 
 type GroupState = ReturnType<typeof useGroupApproval>;
 
-function CandidateList({
-  group,
-  state,
-}: {
-  readonly group: RetentionGroup;
-  readonly state: GroupState;
-}) {
-  return (
-    <Stack gap={2}>
-      {group.candidates.map((candidate) => (
-        <Checkbox
-          key={candidate.requestId}
-          checked={state.choice.has(candidate.requestId)}
-          onCheckedChange={(on) => state.choice.toggle(candidate.requestId, on)}
-          label={candidateLabel(candidate)}
-          description={candidateClears(candidate)}
-          testID={`retention-candidate-${candidate.requestId}`}
-        />
-      ))}
-    </Stack>
-  );
-}
+const rowOf = (candidate: HotelIntakeRetentionCandidate): TickRow => ({
+  id: candidate.requestId,
+  label: candidateLabel(candidate),
+  line: candidateClears(candidate),
+  testID: `retention-candidate-${candidate.requestId}`,
+});
 
 function GroupButtons({
   group,
@@ -88,7 +73,7 @@ function GroupButtons({
         {state.choice.isAll ? "Choose none" : "Choose all"}
       </Button>
       <Button
-        variant="ink"
+        variant="destructive"
         size="sm"
         disabled={count === 0}
         onPress={() => state.setConfirming(true)}
@@ -123,7 +108,7 @@ function GroupConfirm({
   );
 }
 
-export interface RetentionGroupCardProps {
+export interface RetentionGroupPartProps {
   readonly group: RetentionGroup;
 }
 
@@ -132,17 +117,21 @@ export interface RetentionGroupCardProps {
  * form with what would go, and the yes behind a second question, since it can't be undone. The server
  * checks each form again and skips one whose time has not come.
  *
- *   <RetentionGroupCard group={group} />
+ *   <RetentionGroupPart group={group} />
  */
-export function RetentionGroupCard({ group }: RetentionGroupCardProps) {
+export function RetentionGroupPart({ group }: RetentionGroupPartProps) {
   const state = useGroupApproval(group);
   return (
     <>
-      <Panel title={retentionTitle(group.category)} testID={`retention-group-${group.category}`}>
-        <Text tone="muted">{retentionEffect(group.category)}</Text>
-        <CandidateList group={group} state={state} />
+      <CleanUpPart
+        title={retentionTitle(group.category)}
+        intro={retentionEffect(group.category)}
+        toDecide={group.candidates.length}
+        testID={`retention-group-${group.category}`}
+      >
+        <TickRows rows={group.candidates.map(rowOf)} choice={state.choice} />
         <GroupButtons group={group} state={state} />
-      </Panel>
+      </CleanUpPart>
       <GroupConfirm group={group} state={state} />
     </>
   );

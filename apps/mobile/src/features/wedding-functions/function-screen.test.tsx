@@ -77,7 +77,7 @@ describe("the page of a function (TW-35, D-314)", () => {
     await renderWithApi(page, weddingsApi(priyasMe(), functionRoutes()).fetch);
     expect(await screen.findByRole("header", { name: "Sangeet" })).toBeOnTheScreen();
     expect(
-      screen.getByText("Saturday 13 February, 19:30 to 01:00. Darbar Hall, 236 guests."),
+      screen.getByText(/\. Saturday 13 February, 19:30 to 01:00\. Planned$/),
     ).toBeOnTheScreen();
     const arrive = within(await screen.findByTestId(`line-${ARRIVE.id}`));
     expect(arrive.getByText("to 20:15")).toBeOnTheScreen();
@@ -85,8 +85,11 @@ describe("the page of a function (TW-35, D-314)", () => {
     const dance = within(screen.getByTestId(`line-${DANCE.id}`));
     expect(dance.getByText("Only the team sees this")).toBeOnTheScreen();
     const details = within(screen.getByTestId("function-details"));
-    expect(details.getByText("Raj Niwas Palace. Holds 300")).toBeOnTheScreen();
+    expect(details.getByText("236")).toBeOnTheScreen();
     expect(details.getByText("Past midnight")).toBeOnTheScreen();
+    const venue = within(screen.getByTestId("function-venue"));
+    expect(venue.getByRole("header", { name: "Darbar Hall" })).toBeOnTheScreen();
+    expect(venue.getByText("Raj Niwas Palace. Holds 300")).toBeOnTheScreen();
     const notes = within(screen.getByTestId("function-team-notes"));
     expect(notes.getByText("The band loads in through the service gate.")).toBeOnTheScreen();
   });
@@ -114,7 +117,7 @@ describe("the page of a function (TW-35, D-314)", () => {
 
   it("is only to read once it is cancelled, or once the wedding is finished", async () => {
     await renderWithApi(pageOf(BRUNCH.id), weddingsApi(priyasMe(), functionRoutes()).fetch);
-    expect(await screen.findByText("Cancelled on 3 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Cancelled on 3 November 2026")).toBeOnTheScreen();
     // One more may still be added to the wedding.
     hasNone(...CHANGES.filter((testID) => testID !== "function-add"));
     await screen.unmount();

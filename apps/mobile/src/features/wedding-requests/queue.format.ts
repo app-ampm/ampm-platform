@@ -6,9 +6,10 @@ import {
   type StaffClientRequestCounts,
   type StaffRequestView,
 } from "@ampm/core";
-import type { EmptyStateProps, StatusChipProps } from "@ampm/ui";
+import type { EmptyStateProps } from "@ampm/ui";
 import type { Href } from "expo-router";
 
+import type { StatusMarkProps } from "@/components/status-mark";
 import { aboutWords, dayWords } from "@/features/requests/requests.format";
 
 /*
@@ -31,32 +32,49 @@ export const REQUEST_NOT_FOUND = {
   description: "The link may be old, or it’s for a wedding you aren’t on.",
 } as const;
 
-type Chip = Pick<StatusChipProps, "label" | "tone" | "icon">;
-
-const CHIPS: Readonly<Record<ClientRequestStatus, Chip>> = {
-  submitted: { label: "New", tone: "warning", icon: null },
+const STANDINGS: Readonly<Record<ClientRequestStatus, StatusMarkProps>> = {
+  submitted: { label: "New", tone: "danger" },
   under_review: { label: "Being checked", tone: "info" },
-  clarification_requested: { label: "With the family", tone: "neutral", icon: "clock" },
+  clarification_requested: { label: "With the family", tone: "neutral" },
   answered: { label: "Answered", tone: "success" },
-  accepted: { label: "To do", tone: "info", icon: "list-checks" },
-  rejected: { label: "Said no", tone: "neutral", icon: "x" },
+  accepted: { label: "To do", tone: "info" },
+  rejected: { label: "Said no", tone: "neutral" },
   implemented: { label: "Done", tone: "success" },
   closed: { label: "Closed", tone: "neutral" },
-  withdrawn: { label: "Taken back", tone: "neutral", icon: "undo" },
+  withdrawn: { label: "Taken back", tone: "neutral" },
 };
 
-/** Where a request stands, on the team's chip. */
-export const teamRequestChip = (status: ClientRequestStatus): Chip => CHIPS[status];
+/** Where a request stands, in the team's words: gold while nobody has it. */
+export const teamRequestChip = (status: ClientRequestStatus): StatusMarkProps => STANDINGS[status];
 
 export const firstNameOf = (name: string): string => name.trim().split(/\s+/)[0] || name;
 
-/** Who has it, in the table's narrow column: "You", "Ritu", or nobody yet. */
+/** Who has it, at the end of its row: "You", "Ritu", or nobody yet. */
 export function holderWords(
   { takenBy, status }: Pick<StaffClientRequest, "takenBy" | "status">,
   readerId: string | undefined,
 ): string {
   if (!takenBy) return status === "submitted" ? "Nobody yet" : "Nobody";
   return takenBy.id === readerId ? "You" : firstNameOf(takenBy.name);
+}
+
+/** The lists whose rows stand in different places, so each says where rather than who has it. */
+const MIXED: readonly StaffRequestView[] = ["yours", "settled"];
+
+/**
+ * What a row has at its end: that it is new, in gold; who has it where all of them stand in one place; where it stands
+ * among one's own and the finished.
+ *
+ * @example
+ * rowEnd(request, "to_answer", userId); // { label: "Ritu" }
+ */
+export function rowEnd(
+  request: Pick<StaffClientRequest, "takenBy" | "status">,
+  view: StaffRequestView,
+  readerId: string | undefined,
+): StatusMarkProps {
+  if (request.status === "submitted" || MIXED.includes(view)) return STANDINGS[request.status];
+  return { label: holderWords(request, readerId) };
 }
 
 export interface LineOptions {
@@ -69,7 +87,7 @@ export interface LineOptions {
  * Under a request's name: who asked, when and about what.
  *
  * @example
- * requestLineFor(request, { now, showsWedding: false }); // "Ananya, 5 Nov, Sangeet"
+ * requestLineFor(request, { now, showsWedding: false }); // "Ananya, 5 November, Sangeet"
  */
 export function requestLineFor(request: StaffClientRequest, { now, showsWedding }: LineOptions) {
   const asked = [
@@ -89,9 +107,12 @@ export function requestSpoken(
 ): string {
   const holder = holderWords(request, options.readerId);
   const has = request.takenBy ? `With ${holder === "You" ? "you" : holder}` : `${holder} has it`;
-  return [request.title, requestLineFor(request, options), CHIPS[request.status].label, has].join(
-    ". ",
-  );
+  return [
+    request.title,
+    requestLineFor(request, options),
+    STANDINGS[request.status].label,
+    has,
+  ].join(". ");
 }
 
 const are = (count: number, what: string): string =>
@@ -147,7 +168,7 @@ const VIEWS: readonly QueueViewOption[] = [
   },
   {
     view: "with_family",
-    label: "With the family",
+    label: "With them",
     count: (counts) => counts.withFamily,
     none: {
       title: "Nothing waits on a family",

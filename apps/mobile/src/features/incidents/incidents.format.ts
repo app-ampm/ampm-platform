@@ -1,5 +1,4 @@
 import {
-  capitalised,
   countWord,
   indiaClock,
   indiaDay,
@@ -10,7 +9,7 @@ import {
   type IncidentLine,
   type IncidentSeverity,
 } from "@ampm/core";
-import type { ChoiceTile, FactListItem, IconName, StatusTone } from "@ampm/ui";
+import type { ChoiceTile, FactListItem, NumberedListItem } from "@ampm/ui";
 
 import { dueMoment } from "@/features/wedding-readiness/readiness.format";
 
@@ -46,18 +45,22 @@ export const SEVERITY_WORDS: Readonly<Record<IncidentSeverity, string>> = {
   critical: `For danger to people or to the function. ${HEARD_AT_ONCE}`,
 };
 
-export interface SeverityLook {
-  readonly label: string;
-  readonly tone: StatusTone;
-  readonly icon: IconName;
-}
-
-export const SEVERITY_LOOKS: Readonly<Record<IncidentSeverity, SeverityLook>> = {
-  low: { label: "Low", tone: "neutral", icon: "info" },
-  medium: { label: "Medium", tone: "warning", icon: "alert-circle" },
-  high: { label: "High", tone: "danger", icon: "siren" },
-  critical: { label: "Critical", tone: "danger", icon: "siren" },
+export const SEVERITY_LABELS: Readonly<Record<IncidentSeverity, string>> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  critical: "Critical",
 };
+
+const ASKS: Readonly<Record<IncidentSeverity, string>> = {
+  low: "log it",
+  medium: "fix it soon",
+  high: "can’t wait",
+  critical: "danger",
+};
+/** How bad one is, and what that asks for: "High, can’t wait". */
+export const badWords = ({ severity }: Pick<Incident, "severity">): string =>
+  `${SEVERITY_LABELS[severity]}, ${ASKS[severity]}`;
 
 const MINUTE_MS = 60_000;
 const HOUR = 60;
@@ -68,15 +71,6 @@ const minutesBetween = (from: string, until: string | Date): number =>
 
 const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
 
-/** How long ago something was: "just now", "12 minutes ago", "3 hours ago", and its day after that. */
-export function agoWords(iso: string, now: Date): string {
-  const minutes = minutesBetween(iso, now);
-  if (minutes < 1) return "just now";
-  if (minutes < HOUR) return `${plural(minutes, "minute")} ago`;
-  if (minutes < DAY) return `${plural(Math.floor(minutes / HOUR), "hour")} ago`;
-  return `on ${dueMoment(iso, now)}`;
-}
-
 /** How long it took: "22 min", "3 h 10 min", "2 days". */
 export function tookWords(from: string, until: string): string {
   const minutes = minutesBetween(from, until);
@@ -85,10 +79,19 @@ export function tookWords(from: string, until: string): string {
   return lastingWords(minutes);
 }
 
-/** The heading of the page: "One open incident". */
-export function openTitle(count: number): string {
-  if (count === 0) return "Nothing is open";
-  return `${capitalised(countWord(count))} open incident${count === 1 ? "" : "s"}`;
+/** For how long one has been open: "4 minutes", "3 hours", "2 days". */
+export function openForWords({ reportedAt }: Pick<Incident, "reportedAt">, now: Date): string {
+  const minutes = minutesBetween(reportedAt, now);
+  if (minutes < 1) return "Just now";
+  if (minutes < HOUR) return plural(minutes, "minute");
+  if (minutes < 2 * DAY) return plural(Math.floor(minutes / HOUR), "hour");
+  return plural(Math.floor(minutes / DAY), "day");
+}
+
+/** How many are open, after the wedding’s name: "two open incidents". */
+export function openCount(count: number): string {
+  if (count === 0) return "nothing is open";
+  return `${countWord(count)} open incident${count === 1 ? "" : "s"}`;
 }
 
 /** Whether somebody sees to each; undefined while nothing is open. */
@@ -103,16 +106,19 @@ export function openLine(open: readonly Pick<Incident, "holder">[]): string | un
 /** What to call somebody: without what stands after a comma, such as where they are from. */
 export const shortName = (name: string): string => name.split(",")[0]?.trim() || name;
 
-/** The band over one: "High, reported 12 minutes ago by Zoya". */
-export const bandWords = (
+/** The time alone on the day itself, with its day on any other. */
+export const momentOn = (iso: string, now: Date): string =>
+  indiaDay(new Date(iso)) === indiaDay(now) ? indiaClock(iso) : dueMoment(iso, now);
+
+/** Under the name of one: "Ritu Replies reported it at 20:18. High, can’t wait." */
+export function reportedWords(
   { severity, reportedAt, reportedBy }: Pick<Incident, "severity" | "reportedAt" | "reportedBy">,
   now: Date,
-): string =>
-  `${SEVERITY_LOOKS[severity].label}, reported ${agoWords(reportedAt, now)} by ${reportedBy.name}`;
-
-/** The time alone on the day itself, with its day on any other. */
-const momentOn = (iso: string, now: Date): string =>
-  indiaDay(new Date(iso)) === indiaDay(now) ? indiaClock(iso) : dueMoment(iso, now);
+): string {
+  const isToday = indiaDay(new Date(reportedAt)) === indiaDay(now);
+  const when = `${isToday ? "at" : "on"} ${momentOn(reportedAt, now)}`;
+  return `${reportedBy.name} reported it ${when}. ${badWords({ severity })}.`;
+}
 
 /** Where it is: the function and its venue; null for one at none. */
 export function placeWords(
@@ -128,11 +134,12 @@ const STANDING: Partial<Readonly<Record<Incident["status"], string>>> = {
   escalated: "Went up to the Super Admins",
 };
 
-/** Where one is and who has it, a line each. */
+/** Where one is and who has it, a line each. That the family reads of it is a switch for whoever may change it. */
 export function incidentFacts(
   incident: Incident,
   functions: readonly DayFunction[],
   now: Date,
+  hasSwitch = false,
 ): FactListItem[] {
   const { holder, nextCheckAt, goesUpAt, status, isShownToFamily } = incident;
   const isUp = goesUpAt !== null && Date.parse(goesUpAt) <= now.getTime();
@@ -151,7 +158,7 @@ export function incidentFacts(
     ...(nextCheckAt
       ? [{ key: "next", label: "Look again", title: momentOn(nextCheckAt, now) }]
       : []),
-    ...(isShownToFamily
+    ...(isShownToFamily && !hasSwitch
       ? [{ key: "family", label: "Family", title: "They read of it, and whether it is fixed" }]
       : []),
   ];
@@ -187,6 +194,17 @@ export const lineFacts = ({ lines }: Pick<Incident, "lines">, now: Date): readon
     label: momentOn(line.at, now),
     ...LINES[line.kind](line),
   }));
+
+/** The same as steps, each at its time: "Zoya: moving it to the second power line" (AProblems). */
+export const stepsOf = (
+  { lines }: Pick<Incident, "lines">,
+  now: Date,
+): readonly NumberedListItem[] =>
+  lines.map((line) => {
+    const { title, detail } = LINES[line.kind](line);
+    const said = line.kind === "note" ? saidBy(line) : [title, detail].filter(Boolean).join(". ");
+    return { key: line.id, title: momentOn(line.at, now), detail: said };
+  });
 
 /** Who put it right, and in how long. */
 export function fixedWords({ holder, fixedBy, fixedAt, reportedAt }: Incident) {

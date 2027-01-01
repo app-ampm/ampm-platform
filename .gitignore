@@ -87,3 +87,11 @@ apps/api/src/generated/
 
 # Local object store for media uploads (dev/test only; real uploads go to S3) — feature 9.3
 .storage/
+
+# The kit's photographs: samples whose rights nobody has checked, so never in this public repository (docs/design/dusk.md
+# §5). packages/ui/scripts/photos.mjs puts a plain ground in their place where they are missing.
+/packages/ui/assets/photos/*.jpg
+# The website's pictures of the app's pages show those same photographs (apps/web/scripts/app-pictures.mjs).
+/apps/web/assets/app/*.jpg
+# The Dusk package's boards and samples stay on this computer for the same reason.
+/reference_docs/design/dusk/screens/

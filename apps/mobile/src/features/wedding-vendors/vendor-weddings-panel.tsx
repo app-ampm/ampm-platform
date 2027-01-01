@@ -4,16 +4,17 @@ import {
   InternalFigure,
   ListItem,
   LoadMore,
-  Row,
+  Section,
   SectionError,
   Skeleton,
-  StatusChip,
+  Stack,
   Text,
+  useLayoutAt,
 } from "@ampm/ui";
 import { can } from "@ampm/policy";
 
-import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
+import { StatusMark } from "@/components/status-mark";
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 import { weddingVendorHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -26,29 +27,17 @@ const TITLE = "Work with us";
 const lineOf = (it: VendorWeddingItem): string =>
   `${it.category.name}${it.function ? `, ${it.function.name}` : ""}. ${daysAsked(it)}`;
 
-/** Where the vendor stands there, and what AMPM pays it, for who may know. */
+/** Where the vendor stands there, and that its contract is still to be signed. */
 function WeddingMarks({ it }: { readonly it: VendorWeddingItem }) {
-  const money = vendorWeddingMoney(it);
-  return (
-    <Row gap={2} align="center" wrap className="shrink">
-      {vendorWeddingChips(it).map((chip) => (
-        <StatusChip key={chip.label} {...chip} size="sm" />
-      ))}
-      {money ? <InternalFigure>{money}</InternalFigure> : null}
-    </Row>
-  );
+  return vendorWeddingChips(it).map((chip) => <StatusMark key={chip.label} {...chip} />);
 }
 
 /** One wedding: the way to the vendor's page there, for someone who works on it. */
-function WeddingRow({
-  it,
-  isFirst,
-}: {
-  readonly it: VendorWeddingItem;
-  readonly isFirst: boolean;
-}) {
+function WeddingRow({ it }: { readonly it: VendorWeddingItem }) {
   const link = usePageLink();
+  const isWide = useLayoutAt("md");
   const { wedding } = it;
+  const money = vendorWeddingMoney(it);
   const principal = useWeddingPrincipal()(wedding);
   const mayOpen =
     principal !== null &&
@@ -57,18 +46,31 @@ function WeddingRow({
     wedding.name,
     lineOf(it),
     ...vendorWeddingChips(it).map(({ label }) => label),
-    vendorWeddingMoney(it),
+    money,
   ];
   return (
     <ListItem
       tone="plain"
       title={wedding.name}
       subtitle={lineOf(it)}
-      footer={<WeddingMarks it={it} />}
+      trailing={
+        isWide ? (
+          <Stack gap={1} className="items-end">
+            <WeddingMarks it={it} />
+          </Stack>
+        ) : undefined
+      }
+      footer={
+        isWide && !money ? undefined : (
+          <>
+            {isWide ? null : <WeddingMarks it={it} />}
+            {money ? <InternalFigure>{money}</InternalFigure> : null}
+          </>
+        )
+      }
       showChevron={mayOpen}
       {...(mayOpen ? link(weddingVendorHref(wedding.id, it.id)) : {})}
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
-      className={isFirst ? "border-t-0" : undefined}
       testID={`vendor-wedding-${it.id}`}
     />
   );
@@ -87,16 +89,18 @@ export function VendorWeddingsPanel({ vendorId }: { readonly vendorId: string })
     return <SectionError title={TITLE} error={weddings.error} onRetry={weddings.refetch} />;
   }
   return (
-    <Panel title={TITLE} testID="vendor-weddings">
+    <Section title={TITLE} testID="vendor-weddings">
       {weddings.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {!weddings.isPending && weddings.items.length === 0 ? (
         <Text tone="muted">Not offered for a wedding yet.</Text>
       ) : null}
-      <RowList>
-        {weddings.items.map((it, index) => (
-          <WeddingRow key={it.id} it={it} isFirst={index === 0} />
-        ))}
-      </RowList>
+      {weddings.items.length > 0 ? (
+        <RowList>
+          {weddings.items.map((it) => (
+            <WeddingRow key={it.id} it={it} />
+          ))}
+        </RowList>
+      ) : null}
       <LoadMore
         hasMore={weddings.hasMore}
         loading={weddings.isLoadingMore}
@@ -104,6 +108,6 @@ export function VendorWeddingsPanel({ vendorId }: { readonly vendorId: string })
         onLoadMore={weddings.loadMore}
         testID="vendor-weddings-more"
       />
-    </Panel>
+    </Section>
   );
 }

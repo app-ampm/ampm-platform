@@ -109,7 +109,12 @@ describe("WhatsApp notices (D-244)", () => {
       channel: "whatsapp",
       eventType: "auth.new_device",
       templateKey: "auth.new_device",
-      variables: { name: "Ananya", device: "Chrome on macOS", when: "18 Dec 2026", advice: "-" },
+      variables: {
+        name: "Ananya",
+        device: "Chrome on macOS",
+        when: "18 December 2026",
+        advice: "-",
+      },
     });
     expect([...repo.rows.values()][0]?.channel).toBe("email");
   });

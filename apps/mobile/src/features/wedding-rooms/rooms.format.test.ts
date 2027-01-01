@@ -2,7 +2,7 @@ import {
   heldStanding,
   keptLine,
   kindHint,
-  releaseLook,
+  releaseFact,
   sleepsLine,
   statusLook,
   stayLine,
@@ -16,7 +16,7 @@ describe("the words for rooms held at a hotel (D-382)", () => {
     expect(keptLine({ rooms: 40, roomsGivenBack: 0 })).toBe("40 rooms");
     expect(keptLine({ rooms: 40, roomsGivenBack: 5 })).toBe("35 rooms, 5 given back");
     expect(keptLine({ rooms: 40, roomsGivenBack: 40 })).toBe("All 40 given back");
-    expect(stayLine(roomsFixture())).toBe("11–15 Feb 2027, 4 nights");
+    expect(stayLine(roomsFixture())).toBe("11 to 15 February 2027, 4 nights");
     expect(sleepsLine(roomsFixture())).toBe("Sleeps 2 each, 70 people");
     const unknown = { id: "x", name: "Royal room", sleeps: null };
     expect(sleepsLine(roomsFixture({ category: unknown }))).toBeNull();
@@ -31,10 +31,10 @@ describe("the words for rooms held at a hotel (D-382)", () => {
 
   it("say when the rest go back, louder as the day nears", () => {
     const by = "2027-01-12";
-    expect(releaseLook({ by, standing: "later" }, NOW).label).toBe("Give back by 12 Jan");
-    expect(releaseLook({ by, standing: "soon" }, NOW).tone).toBe("warning");
-    expect(releaseLook({ by, standing: "past" }, NOW)).toEqual({
-      label: "Give-back day passed, 12 Jan",
+    expect(releaseFact({ by, standing: "later" }, NOW)).toEqual({ day: "12 January", look: null });
+    expect(releaseFact({ by, standing: "soon" }, NOW).look?.tone).toBe("warning");
+    expect(releaseFact({ by, standing: "past" }, NOW).look).toEqual({
+      label: "That day has passed",
       tone: "danger",
     });
   });

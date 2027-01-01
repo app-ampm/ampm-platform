@@ -100,7 +100,7 @@ export function RidePeople({ form }: { readonly form: RideForm }) {
   const { picks, draft } = form;
   if (picks.length === 0) {
     return (
-      <Text tone="muted" testID="ride-nobody">
+      <Text className="text-md" testID="ride-nobody">
         {draft.direction === "arrival"
           ? "Everybody who asked to be met that day has a car."
           : "Everybody who asked to be taken that day has a car."}
@@ -109,7 +109,7 @@ export function RidePeople({ form }: { readonly form: RideForm }) {
   }
   return (
     <Stack gap={1} role="group" aria-label={RIDE_LABELS.guestIds}>
-      <Text weight="extrabold">{RIDE_LABELS.guestIds}</Text>
+      <Text weight="semibold">{RIDE_LABELS.guestIds}</Text>
       {byHome(picks).map((home, at) => (
         <Home key={home.key} {...{ home, form }} isFirst={at === 0} />
       ))}

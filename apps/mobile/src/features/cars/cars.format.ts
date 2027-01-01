@@ -1,6 +1,5 @@
 import {
   backAt,
-  dayOfWeek,
   hasLeft,
   listInWords,
   needsLook,
@@ -10,6 +9,7 @@ import {
   type Rider,
   type TravelDirection,
 } from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
 
 import { peopleWords } from "@/features/guests/guests.format";
 
@@ -81,6 +81,11 @@ export function tripDrivers({ rides }: Pick<TripCars, "rides">): string | null {
   return names.length === 0 ? null : names.join(", ");
 }
 
+export interface TripStanding {
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
 /** What is still to be done about a trip's cars; null when nothing is. */
 export function tripCarFault(cars: TripCars): string | null {
   if (cars.isAmiss) return LOOK_AGAIN;
@@ -93,6 +98,15 @@ export function tripCarFault(cars: TripCars): string | null {
 export const tripCarSummary = (cars: TripCars): string | null =>
   [tripCarNames(cars), tripDrivers(cars), tripCarFault(cars)].filter(Boolean).join(", ") || null;
 
-/** How the cars panel is headed: "The cars on Friday 12 February". */
-export const carsTitle = (date: string | undefined): string =>
-  date === undefined ? "The cars" : `The cars on ${dayOfWeek(date)}`;
+/** Where a trip's cars stand, at the end of its line: "3 have no car", "Ready", "No car wanted". */
+export function tripCarStanding(cars: TripCars): TripStanding {
+  const fault = tripCarFault(cars);
+  if (fault !== null) return { label: fault, tone: "danger" };
+  return cars.rides.length === 0
+    ? { label: "No car wanted", tone: "neutral" }
+    : { label: "Ready", tone: "success" };
+}
+
+/** Under a ride's seats: "2 of 6 seats. Meets 3 people, back at 14:45". */
+export const rideLine = ({ car, ride }: CarRide): string =>
+  `${takenWords(comingOn(ride), car)}. ${rideWhom(ride)}, back at ${backAt(ride).time}`;

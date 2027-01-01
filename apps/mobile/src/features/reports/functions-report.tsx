@@ -1,45 +1,45 @@
 import { useFunctionReport, type ReportFilters } from "@ampm/api-client";
 import type { FunctionReportRow } from "@ampm/core";
-import { Text, type DataTableColumn } from "@ampm/ui";
+import type { DataTableColumn } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { functionWhenWords } from "@/features/guests/headcount.format";
 import { readinessLook } from "@/features/wedding-readiness/readiness.format";
 import { weddingReadinessHref, weddingRunOfShowHref } from "@/features/weddings/weddings.format";
 
+import { TwoLineCell, Words } from "./cells";
 import { beganText, checksText, crewText, cuesText } from "./day-rows";
 import { ReportBody } from "./report-body";
 import { ReportSummary } from "./report-summary";
 import { FUNCTIONS_VIEW } from "./report-views";
-import { TwoLineCell } from "./two-line-cell";
 
 const text = (key: string, header: string, width: number, of: (row: FunctionReportRow) => string) =>
   ({
     key,
     header,
     width,
-    render: (row) => <Text className="tabular-nums">{of(row)}</Text>,
+    render: (row) => <Words>{of(row)}</Words>,
   }) satisfies DataTableColumn<FunctionReportRow>;
 
 const COLUMNS: readonly DataTableColumn<FunctionReportRow>[] = [
   {
     key: "function",
     header: "Function",
-    width: 180,
+    width: 140,
     grow: true,
     render: ({ name, wedding }) => <TwoLineCell title={name} detail={wedding.name} />,
   },
-  text("when", "When", 150, functionWhenWords),
+  text("when", "When", 130, functionWhenWords),
   {
     key: "readiness",
     header: "Now",
-    width: 140,
+    width: 135,
     render: ({ readiness }) => <StatusMark {...readinessLook(readiness)} />,
   },
-  text("checks", "Checks", 125, checksText),
-  text("cues", "Cues", 110, cuesText),
-  text("crew", "Crew has", 160, crewText),
-  text("began", "Began", 130, beganText),
+  text("checks", "Checks", 105, checksText),
+  text("cues", "Cues", 105, cuesText),
+  text("crew", "Crew has", 135, crewText),
+  text("began", "Began", 110, beganText),
 ];
 
 const wordsOf = (row: FunctionReportRow): string =>

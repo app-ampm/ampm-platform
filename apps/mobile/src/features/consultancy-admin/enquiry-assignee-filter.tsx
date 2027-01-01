@@ -9,13 +9,12 @@ const CHOICES: ReadonlyArray<{
 }> = [
   { value: null, label: "Everyone", testID: "enquiry-assignee-all" },
   { value: "me", label: "Mine", testID: "enquiry-assignee-me" },
-  { value: "unassigned", label: "Unassigned", testID: "enquiry-assignee-unassigned" },
+  { value: "unassigned", label: "Nobody’s", testID: "enquiry-assignee-unassigned" },
 ];
 
 /**
- * The queue's owner filter, above its stages: everyone's enquiries, the reader's own open ones, or the
- * open ones nobody holds yet — each with its count from the pipeline (open work only, so the list under
- * a chip matches its number). The chosen chip is solid peacock with a check, never colour alone.
+ * The queue's owner filter (ARequestQueue): everyone's requests, the reader's own open ones, or the open ones nobody
+ * holds yet, each with its count from the pipeline (open work only, so the list under a chip matches its number).
  */
 export function EnquiryAssigneeFilter({
   value,
@@ -40,7 +39,6 @@ export function EnquiryAssigneeFilter({
             label={choice.label}
             count={count(choice.value)}
             selected={selected}
-            icon={selected ? "check" : undefined}
             onPress={() => onChange(selected ? null : choice.value)}
             testID={choice.testID}
           />

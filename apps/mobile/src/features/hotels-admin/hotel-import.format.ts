@@ -13,6 +13,8 @@ import {
   type HotelImportRowReport,
 } from "@ampm/core";
 
+import type { PageFigure } from "@/components/page-figures";
+
 import { IMPORT_KIND_COPY, kindCount } from "./hotel-import.kinds";
 import { rateRowNames } from "./hotel-import.rates";
 import { MAX_SIZE_TEXT } from "./hotel-import.rules";
@@ -159,48 +161,67 @@ export function hasChanges(result: HotelImportResult): boolean {
   return result.created + result.updated + result.mediaRegistered > 0;
 }
 
-/** "Six rows need a look", "All 48 rows are ready", "Nothing new in these 48 rows". */
+/** What a check found, or an import did, in figures (AImport): new, changed, the same as ours, with a problem. */
+export function importFigures(result: HotelImportResult): PageFigure[] {
+  const { created, updated, unchanged, rejected, kind } = result;
+  const [one, many] = IMPORT_KIND_COPY[kind].noun;
+  return [
+    { key: "new", value: figureText(created), note: `New ${created === 1 ? one : many}` },
+    { key: "changed", value: figureText(updated), note: "Changed" },
+    ...(unchanged > 0
+      ? [{ key: "same", value: figureText(unchanged), note: "The same as ours" }]
+      : []),
+    {
+      key: "problem",
+      value: figureText(rejected.length),
+      note: "With a problem",
+      isLate: rejected.length > 0,
+    },
+  ];
+}
+
+/** "44 rows are ready", "One row is ready", "Nothing new in 48 rows". */
 export function checkedTitle(result: HotelImportResult): string {
-  const toFix = result.rejected.length;
-  if (toFix > 0) {
-    return `${capitalised(countWord(toFix))} ${toFix === 1 ? "row needs" : "rows need"} a look`;
+  const ready = result.created + result.updated;
+  if (ready > 0) {
+    return `${capitalised(countWord(ready))} ${ready === 1 ? "row is" : "rows are"} ready`;
   }
-  if (!hasChanges(result)) return `Nothing new in ${counted(result.totalRows, "row")}`;
-  return result.totalRows === 1
-    ? "The row is ready"
-    : `All ${figureText(result.totalRows)} rows are ready`;
+  const photos = result.mediaRegistered;
+  if (photos > 0) return `${counted(photos, "photo")} ${photos === 1 ? "is" : "are"} ready`;
+  if (hasRejections(result)) return "No row is ready yet";
+  return `Nothing new in ${counted(result.totalRows, "row")}`;
 }
 
 /**
- * Under a check's title: how many rows are ready, how many are as AMPM has them, what else comes with them,
- * and that nothing is saved yet.
+ * Under a check's title: what to do about the rows with a problem, what else comes with the ready ones, and that
+ * nothing is saved yet.
  *
  * @example
- * checkedNote(result); // "42 are ready. It also adds 1 new place. Nothing is added until you say so."
+ * checkedNote(result);
+ * // "Fix the other two in your spreadsheet, then check the file again. Nothing is added until you say so."
  */
 export function checkedNote(result: HotelImportResult): string {
-  const ready = result.created + result.updated;
+  const toFix = result.rejected.length;
+  const others = toFix === 1 ? "other one" : `other ${countWord(toFix)}`;
+  const which = result.created + result.updated > 0 ? `the ${others}` : toFix === 1 ? "it" : "them";
   const extras = extrasText(result);
-  const same = result.unchanged;
   return [
-    hasRejections(result) && ready > 0
-      ? `${figureText(ready)} ${ready === 1 ? "is" : "are"} ready.`
-      : null,
-    same > 0 ? `${figureText(same)} ${same === 1 ? "is" : "are"} the same as ours.` : null,
+    toFix > 0 ? `Fix ${which} in your spreadsheet, then check the file again.` : null,
     extras ? `It also adds ${extras}.` : null,
-    "Nothing is added until you say so.",
+    hasChanges(result) ? "Nothing is added until you say so." : null,
+    toFix === 0 && !hasChanges(result) ? "Every row is the same as ours." : null,
   ]
     .filter((sentence) => sentence !== null)
     .join(" ");
 }
 
-/** The button that saves the checked rows: "Add the 42 ready ones", "Update the 5 ready ones". */
+/** The button that saves the checked rows: "Add 42 rows", "Update the row". */
 export function addLabel(result: HotelImportResult): string {
   const { created, updated } = result;
   const ready = created + updated;
   if (ready === 0) return `Add ${counted(result.mediaRegistered, "photo")}`;
   const verb = updated === 0 ? "Add" : created === 0 ? "Update" : "Save";
-  return ready === 1 ? `${verb} the ready one` : `${verb} the ${figureText(ready)} ready ones`;
+  return ready === 1 ? `${verb} the row` : `${verb} ${counted(ready, "row")}`;
 }
 
 /**

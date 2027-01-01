@@ -1,12 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { cn, textStyles } from "@ampm/ui/styles";
 
 export interface StepHeadingProps {
   readonly id: string;
-  readonly title: string;
+  /** Its words, or a couple’s names as they are drawn. */
+  readonly title: ReactNode;
   /** Moves focus here as the step appears, so a screen reader starts at the new step. */
   readonly isFocusedOnShow?: boolean | undefined;
+  /** Its size, where it is not 42 on a phone and 50 at a desk: `text-5.5xl lg:text-6.5xl`. */
+  readonly className?: string | undefined;
 }
 
 /**
@@ -14,7 +17,7 @@ export interface StepHeadingProps {
  *
  *   <StepHeading id="rsvp-coming" title="Who’s coming to what?" />
  */
-export function StepHeading({ id, title, isFocusedOnShow = true }: StepHeadingProps) {
+export function StepHeading({ id, title, isFocusedOnShow = true, className }: StepHeadingProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (isFocusedOnShow) heading.current?.focus();
@@ -27,6 +30,7 @@ export function StepHeading({ id, title, isFocusedOnShow = true }: StepHeadingPr
       className={cn(
         textStyles({ variant: "title" }),
         "text-balance break-words outline-none lg:text-5.5xl",
+        className,
       )}
     >
       {title}

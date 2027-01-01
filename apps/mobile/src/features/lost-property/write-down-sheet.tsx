@@ -7,10 +7,11 @@ import {
   type LostItem,
   type WeddingLostProperty,
 } from "@ampm/core";
-import { Button, DateInput, Input, Select, Sheet, Stack } from "@ampm/ui";
+import { DateInput, Input, Select, Sheet, Stack } from "@ampm/ui";
 
 import { hasErrors } from "@/features/hotels-admin/hotel-form-fields";
 import { useBlockedSave, useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
+import { DayButton } from "@/features/wedding-day/day-button";
 import { placeOptions } from "@/features/wedding-day/place-choice";
 import { useAtOpening } from "@/features/weddings/use-at-opening";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
@@ -52,7 +53,7 @@ function useWriteDown({ projectId, functions, target, onClose, onAdded }: WriteD
   const { draft, patch, showErrors, setShowErrors } = useSheetDraft(isOpen, source, draftFrom);
   const add = useAddLostItem(projectId);
   const save = useChangeLostItem(projectId);
-  // One that is new leads on to its own sheet, so nothing closes here.
+  // One that is new stands in its panel next, which closes this.
   const added = useSheetChange(() => undefined);
   const changed = useSheetChange(onClose);
   const checks = useBlockedSave(LABELS, FIELD_ORDER);
@@ -169,9 +170,9 @@ export function WriteDownSheet(props: WriteDownSheetProps) {
       onClose={onClose}
       title={target === "new" ? "Something was found" : "Change what it says"}
       footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="lost-save">
+        <DayButton fullWidth loading={isPending} onPress={submit} testID="lost-save">
           {target === "new" ? "Write it down" : "Save"}
-        </Button>
+        </DayButton>
       }
       testID="lost-write-sheet"
     >

@@ -1,19 +1,22 @@
 import type { MenuCourses } from "@ampm/core";
 
 import { comparedVersion } from "@/features/menus/compared-version";
-import { functionWords } from "@/features/menus/menu-look";
 
 import {
   asksFor,
   changesLine,
+  familyWords,
   leftOut,
+  madeWords,
   menuChip,
   menuLine,
   menuSpoken,
   menusStanding,
   plateSum,
+  servedWords,
   shareBlocker,
   sizeWords,
+  suitsWords,
 } from "./menus.format";
 import {
   AGREED,
@@ -37,9 +40,14 @@ import {
 
 const NOW = new Date("2026-11-09T06:30:00.000Z");
 
-describe("a menu's card", () => {
+describe("a menu's panel", () => {
   it.each([
-    [WITH_FAMILY, "With the family", "Shared 6 Nov by Ritu, version 2.", "7 dishes, 251 coming"],
+    [
+      WITH_FAMILY,
+      "With the family",
+      "Shared 6 November by Ritu, version 2.",
+      "7 dishes, 251 coming",
+    ],
     [DRAFTED, "Only the team sees it", "Royal Rajasthani.", "6 dishes, 251 coming"],
     [NOT_WRITTEN, "Only the team sees it", "Nobody has written it yet.", "251 coming"],
   ] as const)("says where it stands and how much is on it", (menu, chip, line, size) => {
@@ -65,12 +73,12 @@ describe("a menu's card", () => {
 
   it("is said once, whole", () => {
     expect(menuSpoken(listed(WITH_FAMILY), NOW)).toBe(
-      "Wedding dinner, Pheras, Sun 14 Feb, Version 2, With the family, 7 dishes, 251 coming, Shared 6 Nov by Ritu, version 2.",
+      "Wedding dinner, Pheras, Sunday 14 February, Version 2, With the family, 7 dishes, 251 coming, Shared 6 November by Ritu, version 2.",
     );
   });
 
   it("says when its function is off, and how many wait for the family", () => {
-    expect(functionWords(FOR_NOTHING.function)).toBe("Farewell brunch, which is off");
+    expect(servedWords(FOR_NOTHING.function)).toBe("Farewell brunch, which is off");
     expect(menusStanding(EVERY)).toBe("4 menus, 1 with the family, 1 they said yes to");
   });
 });
@@ -88,9 +96,7 @@ describe("what a version changes", () => {
         dishes.flatMap(({ dish: { name }, change }) => (change ? [`${name}: ${change}`] : [])),
       ),
     ).toEqual(["Pani puri: new", "Kadhi pakora: changed", "Malpua: new"]);
-    expect(changesLine(compared)).toBe(
-      "3 changes since version 1, marked in gold. No longer on it: Jalebi.",
-    );
+    expect(changesLine(compared)).toBe("3 changes since version 1. No longer on it: Jalebi.");
   });
 
   it("is nothing for the first, and says so of one that serves the same", () => {
@@ -102,11 +108,37 @@ describe("what a version changes", () => {
   it("says one change, and only what is gone, in words of their own", () => {
     const with1 = (courses: MenuCourses) => [{ ...second, courses }, first];
     const one = with1([...FIRST, { name: "Late", dishes: [dish("Maggi")] }]);
-    expect(changesLine(comparedVersion(one, one[0]!))).toBe(
-      "1 change since version 1, marked in gold.",
-    );
+    expect(changesLine(comparedVersion(one, one[0]!))).toBe("1 change since version 1.");
     const fewer = with1(FIRST.slice(0, 2));
     expect(changesLine(comparedVersion(fewer, fewer[0]!))).toBe("No longer on it: Jalebi, Kulfi.");
+  });
+});
+
+describe("where a version stands with the family", () => {
+  it("says who shared it and until when, or what they said", () => {
+    const [waiting] = WITH_FAMILY.versions;
+    if (!waiting) throw new Error("no version");
+    expect(familyWords(waiting, NOW)).toBe(
+      "Shared 6 November by Ritu. They have until 13 November.",
+    );
+    expect(familyWords({ ...waiting, answerBy: null }, NOW)).toBe("Shared 6 November by Ritu.");
+    expect(familyWords(versionFixture(answered("approved")), NOW)).toBe(
+      "Rhea Sharma said yes on 4 November.",
+    );
+  });
+});
+
+describe("a dish", () => {
+  it("says whom it suits, and apart from that what is in it", () => {
+    const kulfi = dish("Kulfi", {
+      description: "Saffron",
+      marks: ["jain", "contains_nuts"],
+      isLiveCounter: true,
+    });
+    expect(suitsWords(kulfi)).toBe("Veg, Jain, contains nuts");
+    expect(madeWords(kulfi)).toBe("Saffron. Live counter");
+    expect(suitsWords(dish("Laal maas", { food: "non_veg" }))).toBe("Non-veg");
+    expect(madeWords(dish("Naan"))).toBeNull();
   });
 });
 

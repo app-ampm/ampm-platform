@@ -37,7 +37,7 @@ export interface LinkProps extends Omit<
    * target; `nav` is site and workspace navigation (plain text, the accent on hover).
    */
   readonly variant?: LinkVariant | undefined;
-  /** The accent by default (`body` for `nav`); any other tone takes the accent on hover. */
+  /** The heading ink by default (`body` for `nav`); any other tone takes the accent on hover. */
   readonly tone?: LinkTone | undefined;
   readonly textVariant?: TextVariant | undefined;
   /** Opens the system browser instead of navigating in the app. */
@@ -113,7 +113,7 @@ const CURRENT = { "aria-current": "page", accessibilityState: { selected: true }
 /**
  * The only way to navigate from shared UI: Expo Router inside the app, the browser for external
  * URLs. Links read as links to screen readers. Manrope 700 in the accent (gold on
- * night, deep peacock on paper); nav links are plain text that takes it on hover and while `current`. Other Pressable props (a hint, a
+ * page, a darker gold on ivory); nav links are plain text that takes it on hover and while `current`. Other Pressable props (a hint, a
  * nativeID, aria attributes) reach the link itself. The website reuses `linkStyles` and
  * `linkLabelStyles`.
  *

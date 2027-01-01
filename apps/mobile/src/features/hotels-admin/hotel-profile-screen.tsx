@@ -3,9 +3,10 @@ import { useRouter, type Href } from "expo-router";
 
 import { staffAccessFor, useMe, useStaffHotel } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
-import { Columns, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
 import { FormGate } from "@/components/form-gate";
+import { PageColumns } from "@/components/page-columns";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -33,7 +34,7 @@ function useAddDestination(): (() => void) | undefined {
   return canCreate ? () => router.push("/hotels-admin/destinations") : undefined;
 }
 
-/** A hotel being added (`null`) or changed: its cards, and Save at the foot of the page. */
+/** A hotel being added (`null`) or changed: its parts, and Save at the foot of the page. */
 function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
   const router = useRouter();
   const back = useBackTo(hotel ? hotelDetailsHref(hotel.id) : "/hotels-admin");
@@ -55,7 +56,7 @@ function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
               : "Only its name and place are needed now. The rest can wait."
           }
           onBack={back}
-          backLabel={hotel ? "Back to the hotel" : "Back to hotels"}
+          backLabel={hotel ? "The hotel" : "Hotels"}
         />
       }
       footer={
@@ -76,13 +77,17 @@ function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
 
 function FormLoading() {
   return (
-    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="hotel-form-loading">
-      <Stack key="hotel" gap={4.5}>
-        <Skeleton className="h-96 w-full rounded-3xl" />
-        <Skeleton className="h-72 w-full rounded-3xl" />
-      </Stack>
-      <Skeleton key="handling" className="h-72 w-full rounded-3xl" />
-    </Columns>
+    <PageColumns
+      look="close"
+      main={
+        <Stack gap={9}>
+          <Skeleton className="h-96 w-full rounded-md" />
+          <Skeleton className="h-72 w-full rounded-md" />
+        </Stack>
+      }
+      side={<Skeleton className="h-72 w-full rounded-md" />}
+      testID="hotel-form-loading"
+    />
   );
 }
 
@@ -95,7 +100,7 @@ function EditHotel({ hotelId }: { readonly hotelId: string }) {
   return (
     <Screen
       width="wide"
-      header={<ScreenHeader title="Edit hotel" onBack={back} backLabel="Back to the hotel" />}
+      header={<ScreenHeader title="Edit hotel" onBack={back} backLabel="The hotel" />}
     >
       {hotel.isError ? (
         <QueryErrorState

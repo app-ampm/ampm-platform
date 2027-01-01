@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 
 import { useHotelVerifications, useRecordVerification, useVerifyRateCard } from "@ampm/api-client";
 import { formatDay, isAppError, type VerificationView } from "@ampm/core";
-import { Button, Card, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
+import { Button, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { VERIFICATION_SOURCES, verificationSourceLabel } from "./hotels-admin.format";
 import { MediaOptionPicker } from "./media-option-picker";
@@ -66,29 +67,35 @@ function ExistingVerifications({
   if (rates.length === 0) return null;
   return (
     <Stack gap={2}>
-      <Text variant="label">Use a check you already made</Text>
-      <Card padding="sm">
-        <Stack gap={3}>
-          {rates.map((v) => (
-            <Row key={v.id} gap={3} align="center" justify="between">
-              <Text variant="bodySmall" tone="muted" numberOfLines={1} className="flex-1">
-                {[checkText(v), v.verifiedAt ? formatDay(v.verifiedAt) : null]
-                  .filter(Boolean)
-                  .join(", ")}
-              </Text>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={pending}
-                onPress={() => onPick(v.id)}
-                testID={`verify-use-${v.id}`}
-              >
-                Use this one
-              </Button>
-            </Row>
-          ))}
-        </Stack>
-      </Card>
+      <Text variant="label" tone="primary" className="text-md">
+        Use a check you already made
+      </Text>
+      <View className="border-b border-subtle">
+        {rates.map((v) => (
+          <Row
+            key={v.id}
+            gap={3}
+            align="center"
+            justify="between"
+            className="border-t border-subtle py-2"
+          >
+            <Text className="min-w-0 flex-1 text-md">
+              {[checkText(v), v.verifiedAt ? formatDay(v.verifiedAt) : null]
+                .filter(Boolean)
+                .join(", ")}
+            </Text>
+            <Button
+              variant="link"
+              size="sm"
+              disabled={pending}
+              onPress={() => onPick(v.id)}
+              testID={`verify-use-${v.id}`}
+            >
+              Use this one
+            </Button>
+          </Row>
+        ))}
+      </View>
     </Stack>
   );
 }

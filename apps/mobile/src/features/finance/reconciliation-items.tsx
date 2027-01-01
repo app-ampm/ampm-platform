@@ -1,5 +1,3 @@
-import { use } from "react";
-
 import { useReconciliationItems } from "@ampm/api-client";
 import type { ReconciliationItemStatus, ReconciliationItemView } from "@ampm/core";
 import {
@@ -7,26 +5,20 @@ import {
   EmptyState,
   LoadMore,
   QueryErrorState,
-  Skeleton,
   Stack,
   Text,
-  useLayoutAt,
   type DataTableColumn,
 } from "@ampm/ui";
 
-import { PhoneRow } from "@/components/phone-row";
-import { RowList } from "@/components/row-list";
 import { StatusMark } from "@/components/status-mark";
 import { TablePanel } from "@/components/table-panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { TeamLookContext } from "@/navigation/team-look";
 
+import { TableLoading } from "../hotels-admin/table-card";
 import type { ReconciliationAsk } from "./reconciliation-filters";
-import { ReconciliationItemRow } from "./reconciliation-item-row";
 import {
   inAmpmWords,
   inBankWords,
-  itemAmounts,
   itemReference,
   itemSummary,
   itemTitle,
@@ -59,11 +51,11 @@ const COLUMNS: readonly DataTableColumn<ReconciliationItemView>[] = [
     width: 180,
     grow: true,
     render: (item) => (
-      <Stack>
-        <Text weight="bold" numberOfLines={2}>
+      <Stack testID={`recon-item-${item.id}`}>
+        <Text weight="semibold" tone="primary" numberOfLines={2} className="text-md">
           {itemTitle(item)}
         </Text>
-        <Text tone="muted" className="text-md" numberOfLines={2}>
+        <Text tone="muted" className="text-sm" numberOfLines={2}>
           {itemReference(item)}
         </Text>
       </Stack>
@@ -73,14 +65,14 @@ const COLUMNS: readonly DataTableColumn<ReconciliationItemView>[] = [
     key: "bank",
     header: "Sent to the bank",
     width: 155,
-    render: (item) => <Text className="tabular-nums">{inBankWords(item) ?? "—"}</Text>,
+    render: (item) => <Text className="text-md tabular-nums">{inBankWords(item) ?? "—"}</Text>,
   },
   {
     key: "ampm",
     header: "In AMPM",
     width: 150,
     render: (item) => (
-      <Text className="tabular-nums" numberOfLines={2}>
+      <Text className="text-md tabular-nums" numberOfLines={2}>
         {inAmpmWords(item) ?? "—"}
       </Text>
     ),
@@ -92,7 +84,7 @@ const COLUMNS: readonly DataTableColumn<ReconciliationItemView>[] = [
     render: (item) => (
       <Stack>
         <StatusMark label={kindLabel(item.kind)} tone={itemTone(item)} />
-        <Text tone="muted" className="text-md" numberOfLines={2}>
+        <Text tone="muted" className="text-sm" numberOfLines={2}>
           {itemWhen(item)}
         </Text>
       </Stack>
@@ -100,39 +92,19 @@ const COLUMNS: readonly DataTableColumn<ReconciliationItemView>[] = [
   },
 ];
 
-/** The team's new look: a table at a desk, short rows on a phone, each opening the sheet that sorts it. */
-function PageRows({ items, onOpen }: RowsProps) {
-  const isWide = useLayoutAt("md");
-  if (isWide) {
-    return (
-      <TablePanel>
-        <DataTable
-          columns={COLUMNS}
-          rows={items}
-          keyExtractor={({ id }) => id}
-          onRowPress={onOpen}
-          rowAccessibilityLabel={itemSummary}
-          testID="recon-table"
-        />
-      </TablePanel>
-    );
-  }
+/** Each row opens the sheet that sorts it. */
+function ItemsTable({ items, onOpen }: RowsProps) {
   return (
-    <RowList>
-      {items.map((item, index) => (
-        <PhoneRow
-          key={item.id}
-          title={itemTitle(item)}
-          detail={itemAmounts(item)}
-          standing={`${kindLabel(item.kind)}. ${itemWhen(item)}`}
-          isAlert={itemTone(item) === "danger"}
-          press={{ onPress: () => onOpen(item) }}
-          label={itemSummary(item)}
-          isFirst={index === 0}
-          testID={`recon-item-${item.id}`}
-        />
-      ))}
-    </RowList>
+    <TablePanel>
+      <DataTable
+        columns={COLUMNS}
+        rows={items}
+        keyExtractor={({ id }) => id}
+        onRowPress={onOpen}
+        rowAccessibilityLabel={itemSummary}
+        testID="recon-table"
+      />
+    </TablePanel>
   );
 }
 
@@ -149,10 +121,9 @@ export interface ReconciliationItemsProps {
  */
 export function ReconciliationItems({ ask, onOpen }: ReconciliationItemsProps) {
   const goToSignIn = useGoToSignIn();
-  const isNewLook = use(TeamLookContext) !== null;
   const kind = ask.kind === "all" ? undefined : ask.kind;
   const items = useReconciliationItems({ status: ask.status, kind });
-  if (items.isPending) return <Skeleton className="h-40 w-full" testID="recon-items-loading" />;
+  if (items.isPending) return <TableLoading testID="recon-items-loading" />;
   if (items.isError) {
     return (
       <QueryErrorState
@@ -164,21 +135,11 @@ export function ReconciliationItems({ ask, onOpen }: ReconciliationItemsProps) {
     );
   }
   if (items.items.length === 0) {
-    return (
-      <Stack className={isNewLook ? "pt-2" : undefined}>
-        <EmptyState {...EMPTY_COPY[ask.status]} testID="recon-empty" />
-      </Stack>
-    );
+    return <EmptyState {...EMPTY_COPY[ask.status]} testID="recon-empty" />;
   }
   return (
-    <Stack gap={isNewLook ? 4 : 2}>
-      {isNewLook ? (
-        <PageRows items={items.items} onOpen={onOpen} />
-      ) : (
-        items.items.map((item) => (
-          <ReconciliationItemRow key={item.id} item={item} onOpen={onOpen} />
-        ))
-      )}
+    <Stack gap={4}>
+      <ItemsTable items={items.items} onOpen={onOpen} />
       <LoadMore
         hasMore={items.hasMore}
         loading={items.isLoadingMore}

@@ -1,51 +1,47 @@
 import { useClientFileLink } from "@ampm/api-client";
-import { formatShortDay, type FamilyFile } from "@ampm/core";
-import { Card, Grid, Row, Stack, Text } from "@ampm/ui";
+import { formatNearDay, type FamilyFile } from "@ampm/core";
+import { Icon, ListItem, Row, Text } from "@ampm/ui";
 
-import { fileIcon } from "@/features/files/file-look";
-import { FileRow } from "@/features/files/file-row";
-import { FileTile } from "@/features/files/file-tile";
-import { OpenFileButton } from "@/features/files/open-file-button";
-import { useWindowClass } from "@/navigation/use-window-class";
+import { RowList } from "@/components/row-list";
+import { opensInBrowser } from "@/features/hotels-admin/hotel-documents.format";
+import { useOpenLink } from "@/features/hotels-admin/use-open-link";
 
 import { familyFileLine } from "./family-files.format";
 
-interface FileProps {
+interface FileRowProps {
   readonly projectId: string;
   readonly file: FamilyFile;
 }
 
-function OpenOwnFile({ projectId, file, look }: FileProps & { readonly look: "solid" | "plain" }) {
-  const link = useClientFileLink(projectId);
-  return (
-    <OpenFileButton file={file} link={link} look={look} testID={`family-file-${file.id}-open`} />
-  );
-}
-
-/** One file on a card of its own (Portal-Files). */
-function FileCard({ projectId, file }: FileProps) {
+/**
+ * One file (AFiles): what it is and the day it came. A press opens a PDF or a picture and downloads anything else, by a
+ * 15-minute link made for that press.
+ */
+function FileRow({ projectId, file }: FileRowProps) {
   const now = new Date();
+  // Its own, so that only the row that was pressed says it is opening.
+  const link = useClientFileLink(projectId);
+  const open = useOpenLink(link.isPending, (callbacks) => link.mutate(file.id, callbacks));
+  const isShown = opensInBrowser(file.mimeType);
+  const line = familyFileLine(file, now);
+  const day = formatNearDay(file.addedAt, now);
   return (
-    <Card
-      tone="paper"
-      className="grow justify-center rounded-3xl p-4"
-      role="listitem"
+    <ListItem
+      tone="plain"
+      title={file.title}
+      titleLines={2}
+      subtitle={line}
+      trailing={
+        <Row gap={4} align="center">
+          <Text className="text-sm">{link.isPending ? "Opening…" : day}</Text>
+          <Icon name={isShown ? "arrow-right" : "download"} size="sm" tone="accent" />
+        </Row>
+      }
+      onPress={open}
+      accessibilityLabel={`${isShown ? "Open" : "Download"} ${file.title}. ${line}, ${day}`}
+      accessibilityState={{ busy: link.isPending }}
       testID={`family-file-${file.id}`}
-    >
-      <Row gap={4}>
-        <FileTile icon={fileIcon(file)} />
-        <Stack gap={0} className="min-w-0 flex-1">
-          <Text weight="extrabold" className="text-lg" numberOfLines={2}>
-            {file.title}
-          </Text>
-          <Text tone="muted" className="text-md" numberOfLines={2}>
-            {familyFileLine(file, now)}
-          </Text>
-        </Stack>
-        <Text className="text-md">{formatShortDay(file.addedAt, now)}</Text>
-        <OpenOwnFile projectId={projectId} file={file} look="plain" />
-      </Row>
-    </Card>
+    />
   );
 }
 
@@ -55,35 +51,14 @@ export interface FamilyFileListProps {
 }
 
 /**
- * A family's files, newest first: cards at a desk (Portal-Files), and rows on one paper card on a phone
- * (App-Documents).
+ * A family's files, newest first, a ruled row each (AFiles).
  *
  *   <FamilyFileList projectId={wedding.id} files={files} />
  */
-export function FamilyFileList({ projectId, files }: FamilyFileListProps) {
-  const { isWide } = useWindowClass();
-  if (isWide)
-    return (
-      <Grid columns={{ md: 1, lg: 2, xl: 3 }} gap={3.5} role="list" testID="family-files">
-        {files.map((file) => (
-          <FileCard key={file.id} projectId={projectId} file={file} />
-        ))}
-      </Grid>
-    );
-  const now = new Date();
-  return (
-    <Card tone="paper" className="py-2" role="list" testID="family-files">
-      {files.map((file, index) => (
-        <FileRow
-          key={file.id}
-          icon={fileIcon(file)}
-          title={file.title}
-          line={`${familyFileLine(file, now)}. ${formatShortDay(file.addedAt, now)}`}
-          isFirst={index === 0}
-          button={<OpenOwnFile projectId={projectId} file={file} look="solid" />}
-          testID={`family-file-${file.id}`}
-        />
-      ))}
-    </Card>
-  );
-}
+export const FamilyFileList = ({ projectId, files }: FamilyFileListProps) => (
+  <RowList>
+    {files.map((file) => (
+      <FileRow key={file.id} projectId={projectId} file={file} />
+    ))}
+  </RowList>
+);

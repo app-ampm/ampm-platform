@@ -1,18 +1,52 @@
 import { useHouseholdTravel, useWeddingCars, type useHouseholdRooms } from "@ampm/api-client";
-import { stillTravelling, type Household, type Journey } from "@ampm/core";
-import { Button, SectionError, Stack, Text } from "@ampm/ui";
+import {
+  stillTravelling,
+  type Guest,
+  type GuestNeeds,
+  type Household,
+  type Journey,
+} from "@ampm/core";
+import { Button, InternalPanel, SectionError, Stack, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { useMarkHere } from "@/features/arrivals/use-mark-here";
 import { useCarPermissions } from "@/features/cars/use-car-permissions";
+import { guestName, needsWords } from "@/features/guests/guests.format";
 import { useMinute } from "@/features/inbox/use-minute";
 import { HomeRooms } from "@/features/rooming/home-rooms";
 import { noRoomWords } from "@/features/rooming/room-facts";
 import { journeyFact } from "@/features/travel/journey-fact";
 
-import { toMarkHere } from "./find-guest.format";
+import { needsOf, toMarkHere } from "./find-guest.format";
 
-/* The two parts of a found household that are read by themselves, each for whoever may (D-391). */
+/* The parts of a found household that are read by themselves, each for whoever may (D-391). */
+
+/** What stands under it, as its fault is named too. */
+const PartName = ({ children }: { readonly children: string }) => (
+  <Text variant="subheading" accessibilityRole="header" aria-level={3} className="pt-2">
+    {children}
+  </Text>
+);
+
+export interface FoundNeedsProps {
+  readonly guests: readonly Guest[];
+  /** What they told; nothing until it is read. */
+  readonly told: readonly GuestNeeds[] | undefined;
+}
+
+/** What somebody of them is allergic to and what helps them, in the team's own box; nothing where nobody told of any. */
+export function FoundNeeds({ guests, told }: FoundNeedsProps) {
+  const facts = guests.flatMap((guest) => {
+    const value = needsWords(needsOf(guest, told));
+    return value === null ? [] : [{ key: guest.id, label: guestName(guest), value }];
+  });
+  if (facts.length === 0) return null;
+  return (
+    <InternalPanel label="Allergies and access. Clients never see this." testID="found-needs">
+      <FactRows isStacked items={facts} />
+    </InternalPanel>
+  );
+}
 
 export interface FoundRoomsProps {
   readonly projectId: string;
@@ -26,8 +60,16 @@ export function FoundRooms({ projectId, rooms }: FoundRoomsProps) {
     return <SectionError title="Their rooms" error={error} onRetry={() => void refetch()} />;
   }
   if (!data) return null;
-  if (data.rooms.length === 0) return <Text tone="muted">{noRoomWords(data)}</Text>;
-  return <HomeRooms projectId={projectId} rooms={data.rooms} />;
+  return (
+    <Stack gap={2.5}>
+      <PartName>Their rooms</PartName>
+      {data.rooms.length === 0 ? (
+        <Text className="text-md">{noRoomWords(data)}</Text>
+      ) : (
+        <HomeRooms projectId={projectId} rooms={data.rooms} />
+      )}
+    </Stack>
+  );
 }
 
 interface HereProps {
@@ -46,7 +88,6 @@ function TheyAreHere({ projectId, journey, isOneOfMany, isQuiet }: HereProps) {
   return (
     <Button
       fullWidth
-      icon="check"
       variant={isOneOfMany || isQuiet ? "secondary" : "primary"}
       loading={isPending}
       onPress={() => mark(journey, true)}
@@ -78,9 +119,10 @@ export function FoundTravel({ household, canMark, isQuiet }: FoundTravelProps) {
   if (!data) return null;
   const toMark = canMark ? toMarkHere(data.journeys, now) : [];
   return (
-    <Stack gap={3}>
+    <Stack gap={2.5}>
+      <PartName>Their journeys</PartName>
       {data.journeys.length === 0 ? (
-        <Text tone="muted">They have not said how they come.</Text>
+        <Text className="text-md">They have not said how they come.</Text>
       ) : (
         <FactRows isStacked items={data.journeys.map((journey) => journeyFact(journey, cars))} />
       )}

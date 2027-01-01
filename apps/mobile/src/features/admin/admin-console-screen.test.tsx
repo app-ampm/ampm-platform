@@ -2,6 +2,7 @@ import { renderAsStaff } from "../../test/as-staff";
 import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { AdminConsoleScreen } from "./admin-console-screen";
+import { ADMIN_SECTIONS } from "./admin-sections";
 import { failure, ok, renderWithApi, routedFetch } from "./admin.test-utils";
 
 const mockPush = jest.fn();
@@ -21,25 +22,25 @@ beforeEach(() => {
 });
 
 describe("AdminConsoleScreen", () => {
-  it("opens the messages that went out from their card", async () => {
+  it("opens the messages that went out from their row", async () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notifications"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notifications");
   });
 
-  it("opens the words of the messages from their card", async () => {
+  it("opens the words of the messages from their row", async () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notification-templates"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notification-templates");
   });
 
-  it("opens the rules from their card", async () => {
+  it("opens the rules from their row", async () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-configuration"));
     expect(mockPush).toHaveBeenCalledWith("/admin/configuration");
   });
 
-  it("opens the history from its card", async () => {
+  it("opens the history from its row", async () => {
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-audit"));
     expect(mockPush).toHaveBeenCalledWith("/admin/audit");
@@ -63,41 +64,22 @@ describe("AdminConsoleScreen for someone who does not run the platform (D-266)",
       routedFetch({ "/me": () => ok(staffMeFixture(["HT"])) }),
     );
     expect(await screen.findByTestId("admin-closed")).toBeOnTheScreen();
-    expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
+    expect(screen.queryByTestId("admin-section-users")).toBeNull();
   });
 });
 
 describe("AdminConsoleScreen arrangement", () => {
-  it("lists every page as a row on one card on a phone", async () => {
-    mockWindow.width = 390;
+  it.each([390, 768, 1280])("lists every page as a row, %i wide", async (width) => {
+    mockWindow.width = width;
     await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
-    expect(screen.getByTestId("admin-sections")).toBeOnTheScreen();
-    expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
-    expect(within(screen.getByTestId("admin-sections")).getAllByRole("link")).toHaveLength(12);
-    const apart = within(screen.getByTestId("admin-sections-apart"));
+    const pages = screen.getAllByTestId(/^admin-section-/);
+    expect(pages).toHaveLength(ADMIN_SECTIONS.filter(({ feature }) => !feature).length);
+    // The developer's page stands apart from the others.
+    const apart = within(screen.getByTestId("admin-apart"));
     expect(apart.getAllByRole("link")).toEqual([apart.getByLabelText(/^Developer: /)]);
-    await fireEvent.press(screen.getByTestId("admin-section-users"));
-    expect(mockPush).toHaveBeenCalledWith("/admin/users");
-  });
-
-  it("sets each page on its own card from 768, two to a row", async () => {
-    mockWindow.width = 768;
-    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
-    const grid = screen.getByTestId("admin-sections-grid");
-    expect(screen.queryByTestId("admin-sections")).toBeNull();
-    expect(within(grid).getAllByRole("link")).toHaveLength(12);
-    // Six rows, two to a row, and the developer's page apart under them.
-    expect(grid.children).toHaveLength(6);
-    expect(screen.getByTestId("admin-sections-grid-apart")).toBeOnTheScreen();
     const roles = screen.getByLabelText("Roles: what each role can open");
     expect(within(roles).getByText("What each role can open")).toBeOnTheScreen();
     await fireEvent.press(roles);
     expect(mockPush).toHaveBeenCalledWith("/admin/roles");
-  });
-
-  it("sets the cards three to a row from 1024", async () => {
-    await renderAsStaff("SA", <AdminConsoleScreen />, routedFetch({}));
-    // Twelve pages: four rows, three to a row.
-    expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(4);
   });
 });

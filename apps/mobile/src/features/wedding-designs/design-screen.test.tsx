@@ -76,25 +76,28 @@ describe("one design of a wedding (TW-40, D-336)", () => {
       mockWindow.width = width;
       await renderWithApi(pageOf(WITH_FAMILY), designsApi(priyasMe()).fetch);
       expect(await screen.findByRole("header", { name: "Sangeet stage" })).toBeOnTheScreen();
-      expect(within(screen.getByTestId("design-status")).getByText("With the family")).toBeTruthy();
-      expect(screen.getByText("Shared 6 Nov. They have until 13 Nov.")).toBeOnTheScreen();
-      expect(screen.getByText(/^Version 2 can’t change/)).toBeOnTheScreen();
+      expect(screen.getByText(/ With the family until 13 November$/)).toBeOnTheScreen();
+      expect(screen.getByText("Version 2 is shared")).toBeOnTheScreen();
+      expect(
+        screen.getByText(/^Shared 6 November\. Nothing in it can change now\./),
+      ).toBeOnTheScreen();
       expect(screen.getByText("From the lawn")).toBeOnTheScreen();
       expect(within(screen.getByTestId("design-facts")).getByText("Chitra Rao")).toBeOnTheScreen();
       const brief = within(screen.getByTestId("design-brief-shown"));
       expect(brief.getByText("Only the team sees this")).toBeOnTheScreen();
       expect(brief.getByText("Room for forty to dance.")).toBeOnTheScreen();
-      expect(screen.getByText("Notes on version 2, for the team")).toBeOnTheScreen();
+      expect(screen.getByText("Only the team sees this, about version 2")).toBeOnTheScreen();
       expect(await screen.findByText("Keep the seat low.")).toBeOnTheScreen();
     },
   );
 
   it("goes back to a version before it, with what the family said of that one", async () => {
     await renderWithApi(pageOf(WITH_FAMILY), designsApi(priyasMe()).fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1, / }));
     expect(await screen.findByText("“Can the canopy be ivory?”")).toBeOnTheScreen();
-    expect(screen.getByText(/^Rhea Sharma answered on 4 Nov/)).toBeOnTheScreen();
-    expect(screen.getByText("Notes on version 1, for the team")).toBeOnTheScreen();
+    const answer = within(screen.getByTestId("design-their-answer"));
+    expect(answer.getByText(/^Rhea Sharma answered on 4 November/)).toBeOnTheScreen();
+    expect(screen.getByText("Only the team sees this, about version 1")).toBeOnTheScreen();
     expect(await screen.findByText("Keep the seat low.")).toBeOnTheScreen();
     // The next one is started from any of them; only the one with the family is taken back.
     expect(buttons()).toEqual(["design-start", ...MOVES_ON]);
@@ -127,7 +130,8 @@ describe("one design of a wedding (TW-40, D-336)", () => {
 
   it("says so when nobody has started it, and what a finished one is", async () => {
     await renderWithApi(pageOf(NOT_STARTED), designsApi(priyasMe()).fetch);
-    expect(await screen.findByText(/^Nobody has started it yet\. Add the first/)).toBeOnTheScreen();
+    expect(await screen.findByText("Nobody has started it yet")).toBeOnTheScreen();
+    expect(screen.getByText(/^Add the first version/)).toBeOnTheScreen();
     expect(screen.getByText("Nothing written yet.")).toBeOnTheScreen();
     expect(screen.queryByTestId("design-notes")).toBeNull();
   });
@@ -206,7 +210,7 @@ describe("who may do what", () => {
       ],
     });
     await renderWithApi(pageOf(both), designsApi(priyasMe(), [both]).fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Version 1" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^Version 1, / }));
     await waitFor(() => expect(buttons()).toEqual(MOVES_ON));
   });
 });

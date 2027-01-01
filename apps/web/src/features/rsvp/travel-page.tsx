@@ -79,7 +79,6 @@ function Travel(props: HouseholdPageProps) {
   return (
     <RsvpShell
       step={isSent ? undefined : "travel"}
-      backTo={isSent ? RSVP_ROUTES.done : RSVP_ROUTES.meals}
       headingId="rsvp-travel"
       title={household.travel ? copy.title : copy.titleRoom}
       lead={isOpen && !isSent ? copy.later : undefined}
@@ -89,10 +88,12 @@ function Travel(props: HouseholdPageProps) {
       foot={<TravelFoot {...{ household, notice, isSending }} />}
     >
       {notice ? <NoticeCard notice={notice} /> : null}
-      <div className="flex flex-col gap-7 lg:max-w-2xl">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-9">
         <WayParts household={household} form={travelForm} />
         {household.rooms ? (
-          <RoomPart rooms={household.rooms} said={travel} onChange={setRoom} />
+          <div className="lg:col-span-2">
+            <RoomPart rooms={household.rooms} said={travel} onChange={setRoom} />
+          </div>
         ) : null}
       </div>
       {household.travel ? (
@@ -102,7 +103,7 @@ function Travel(props: HouseholdPageProps) {
   );
 }
 
-/** GR-05, how they travel and whether they need a room, with the reply or after it (Rsvp-5-Travel). */
+/** GR-05, how they travel and whether they need a room, with the reply or after it (ARsvpTravel). */
 export function RsvpTravelPage() {
   return <HouseholdGate reply="either">{(props) => <Travel {...props} />}</HouseholdGate>;
 }

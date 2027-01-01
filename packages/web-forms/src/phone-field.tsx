@@ -10,6 +10,7 @@ import {
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { hiddenNativeInputStyles, peerFocusRingStyles } from "./peer-focus.styles";
+import { useFieldFrame } from "./line-fields";
 import { useIsReadOnly } from "./read-only";
 import { SiteIcon } from "./site-icon";
 import { frameStateOf } from "./text-field";
@@ -103,9 +104,10 @@ export function PhoneField(props: PhoneFieldProps) {
   const { id, label, value, onChange, error, help, required, optionalText, className } = props;
   const aria = fieldAria(id, { error, help, required });
   const isReadOnly = useIsReadOnly();
+  const look = useFieldFrame();
   return (
     <FieldShell {...{ id, label, optionalText, error, help, className }}>
-      <div className={fieldStyles({ state: frameStateOf(error, isReadOnly) })}>
+      <div className={fieldStyles({ look, state: frameStateOf(error, isReadOnly) })}>
         <CountryList {...props} describedBy={aria["aria-describedby"]} />
         <span aria-hidden className={fieldAffixStyles}>
           <span className={fieldDividerStyles} />
@@ -119,7 +121,7 @@ export function PhoneField(props: PhoneFieldProps) {
           value={value}
           onChange={onChange}
           readOnly={isReadOnly || undefined}
-          className={cn(fieldTextStyles(), "min-w-0 tabular-nums")}
+          className={cn(fieldTextStyles({ look }), "min-w-0 tabular-nums")}
         />
       </div>
     </FieldShell>

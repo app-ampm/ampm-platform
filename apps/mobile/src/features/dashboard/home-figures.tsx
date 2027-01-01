@@ -14,13 +14,18 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { evenRows, type HomeFigure } from "./team-home.format";
 
+/** So many have room for their words beside the number; more have them under it. */
+const MOST_BESIDE = 4;
+
 interface FigureProps {
   readonly figure: HomeFigure;
-  /** On a card of its own, where the figures do not stand in one line. */
-  readonly isTile: boolean;
+  /** The first of its line has no rule before it, and starts where the page does. */
+  readonly isFirst: boolean;
+  /** At a desk with few figures: the words stand beside a larger number. */
+  readonly isBeside?: boolean | undefined;
 }
 
-function Figure({ figure, isTile }: FigureProps) {
+function Figure({ figure, isFirst, isBeside = false }: FigureProps) {
   const link = usePageLink();
   const { key, count, label, note, isLate = false, href } = figure;
   return (
@@ -28,54 +33,63 @@ function Figure({ figure, isTile }: FigureProps) {
       {...pagePress(link(href))}
       accessibilityLabel={`${label}: ${count}. ${note}`}
       className={cn(
-        "min-h-touch min-w-0 flex-1 rounded",
-        isTile ? "bg-surface-elevated p-3.5" : "px-3 py-2",
+        "min-h-touch min-w-0 flex-1 py-3.5",
+        isFirst ? "pr-3" : "border-l border-subtle px-3.5",
+        isBeside && "flex-row items-center gap-4.5 py-6 xl:px-6",
+        isBeside && isFirst && "xl:pl-0",
         pressableRowStyles,
         focusRingStyles,
       )}
       testID={`home-figure-${key}`}
     >
-      <Text variant="stat" accessibilityRole="none" className="text-3xl tabular-nums">
+      <Text
+        variant="stat"
+        accessibilityRole="none"
+        className={cn("font-display tabular-nums", isBeside ? "text-6xl" : "text-4xl lg:text-5xl")}
+      >
         {count}
       </Text>
-      <Text variant="label">{label}</Text>
-      <Text variant="caption" tone={isLate ? "alert" : "muted"}>
-        {note}
-      </Text>
+      <View className="min-w-0 shrink">
+        <Text weight="semibold" className="text-sm">
+          {label}
+        </Text>
+        <Text tone={isLate ? "alert" : "muted"} className="text-xs md:text-sm">
+          {note}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
 /** How many stand side by side: three on a phone, four from 768. From 1024 they are one line. */
-function useMostInRow(): number {
-  return useBreakpoint().atLeast("md") ? 4 : 3;
+function useMostInRow(count: number): number {
+  const isTablet = useBreakpoint().atLeast("md");
+  if (useLayoutAt("lg")) return count;
+  return isTablet ? 4 : 3;
 }
 
 /**
- * How the lists a person looks after stand, each a number that opens its list: in one line between two rules at a
- * desk, as tiles where the window is narrow.
+ * How the lists a person looks after stand, each a number that opens its list (ADashboard): in one line between two
+ * rules at a desk, in as many lines as they need where the window is narrow. One at nought stays, so that the line
+ * keeps its shape.
  *
  *   <HomeFigures figures={homeFigures(facts, false)} />
  */
 export function HomeFigures({ figures }: { readonly figures: readonly HomeFigure[] }) {
-  const isLine = useLayoutAt("lg");
-  const most = useMostInRow();
+  const isWide = useLayoutAt("lg");
+  const rows = evenRows(figures, useMostInRow(figures.length));
   if (figures.length === 0) return null;
-  if (isLine) {
-    return (
-      <View className="flex-row gap-2 border-y border-subtle py-3" testID="home-figures">
-        {figures.map((figure) => (
-          <Figure key={figure.key} figure={figure} isTile={false} />
-        ))}
-      </View>
-    );
-  }
   return (
-    <View className="gap-2.5" testID="home-figures">
-      {evenRows(figures, most).map((row) => (
-        <View key={row[0]?.key} className="flex-row gap-2.5">
-          {row.map((figure) => (
-            <Figure key={figure.key} figure={figure} isTile />
+    <View className="border-b border-subtle" testID="home-figures">
+      {rows.map((row) => (
+        <View key={row[0]?.key} className="flex-row border-t border-subtle">
+          {row.map((figure, index) => (
+            <Figure
+              key={figure.key}
+              figure={figure}
+              isFirst={index === 0}
+              isBeside={isWide && figures.length <= MOST_BESIDE}
+            />
           ))}
         </View>
       ))}

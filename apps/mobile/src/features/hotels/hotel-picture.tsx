@@ -14,7 +14,7 @@ export interface HotelPictureProps {
 }
 
 /**
- * The hotel page's main picture: the gallery's first, else the cover, else its place's drawing. A phone, whose screen is
+ * The hotel page's main picture: the gallery's first, else the cover, else a plain panel with its name. A phone, whose screen is
  * narrower than the large copy, gets the middle one.
  */
 export function HotelPicture({ hotel, className }: HotelPictureProps) {

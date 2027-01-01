@@ -63,9 +63,9 @@ describe("the weddings they were offered for", () => {
   it("say what for, when and where it stands, and open only where the person works", async () => {
     await renderWithApi(page, vendorsApi(weddingsMe(["VC"], ON_IT), routes).fetch);
     const panel = within(await screen.findByTestId("vendor-weddings"));
-    expect(await panel.findByText("Photography, Sangeet. 5 Mar 2027")).toBeOnTheScreen();
+    expect(await panel.findByText("Photography, Sangeet. 5 March 2027")).toBeOnTheScreen();
     expect(panel.getByText("Not sent yet")).toBeOnTheScreen();
-    expect(panel.getByText("Photography. 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(panel.getByText("Photography. 12 to 14 February 2027")).toBeOnTheScreen();
     expect(panel.getByText("Chosen")).toBeOnTheScreen();
     expect(panel.queryByRole("link", { name: /^Tara & Dev/ })).toBeNull();
     await fireEvent.press(panel.getByRole("link", { name: /^Ananya & Kabir/ }));

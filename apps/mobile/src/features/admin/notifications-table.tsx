@@ -1,12 +1,10 @@
-import { use } from "react";
+import { View } from "react-native";
 
 import type { NotificationView } from "@ampm/core";
-import { DataTable, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Text, type DataTableColumn } from "@ampm/ui";
 
-import { PhoneRow } from "@/components/phone-row";
-import { RowList } from "@/components/row-list";
 import { StatusMark } from "@/components/status-mark";
-import { TeamLookContext } from "@/navigation/team-look";
+import { TablePanel } from "@/components/table-panel";
 
 import { messageName } from "./message-names";
 import {
@@ -15,99 +13,74 @@ import {
   notificationStatusTone,
   notificationSummary,
 } from "./notifications.format";
-import { TableCard } from "./table-card";
 import { whenLabel } from "./when.format";
 
-function Arrived({ status }: Pick<NotificationView, "status">) {
-  return (
-    <StatusMark label={notificationStatusLabel(status)} tone={notificationStatusTone(status)} />
-  );
-}
-
-function columnsAt(now: Date): DataTableColumn<NotificationView>[] {
-  return [
-    {
-      key: "when",
-      header: "When",
-      width: 150,
-      render: (notification) => (
-        <Text tone="muted" weight="bold" className="text-md">
-          {whenLabel(notification.createdAt, now)}
+// The widths leave room for the open message beside the table at 1280.
+const columnsAt = (now: Date): DataTableColumn<NotificationView>[] => [
+  {
+    key: "when",
+    header: "When",
+    width: 155,
+    render: ({ id, createdAt }) => (
+      <View testID={`notification-row-${id}`}>
+        <Text weight="semibold" tone="primary" className="text-md tabular-nums">
+          {whenLabel(createdAt, now)}
         </Text>
-      ),
-    },
-    {
-      key: "message",
-      header: "Message",
-      width: 180,
-      grow: true,
-      render: (notification) => (
-        <Text weight="bold" numberOfLines={2}>
-          {messageName(notification.templateKey)}
-        </Text>
-      ),
-    },
-    {
-      key: "channel",
-      header: "How",
-      width: 130,
-      render: (notification) => <Text>{notificationChannelLabel(notification.channel)}</Text>,
-    },
-    {
-      key: "status",
-      header: "Where it is",
-      width: 130,
-      render: ({ status }) => <Arrived status={status} />,
-    },
-  ];
-}
+      </View>
+    ),
+  },
+  {
+    key: "message",
+    header: "Message",
+    width: 150,
+    grow: true,
+    render: ({ templateKey }) => (
+      <Text numberOfLines={2} className="text-md">
+        {messageName(templateKey)}
+      </Text>
+    ),
+  },
+  {
+    key: "channel",
+    header: "How",
+    width: 125,
+    render: ({ channel }) => <Text className="text-md">{notificationChannelLabel(channel)}</Text>,
+  },
+  {
+    key: "status",
+    header: "Where it is",
+    width: 120,
+    render: ({ status }) => (
+      <StatusMark label={notificationStatusLabel(status)} tone={notificationStatusTone(status)} />
+    ),
+  },
+];
 
 export interface NotificationsTableProps {
   /** The messages, newest first. */
   readonly items: readonly NotificationView[];
   readonly onOpen: (notification: NotificationView) => void;
-}
-
-/** On a phone in the team's new look: the message, how and when it went, and whether it arrived. */
-function PhoneList({ items, onOpen }: NotificationsTableProps) {
-  const now = new Date();
-  return (
-    <RowList>
-      {items.map((notification, index) => (
-        <PhoneRow
-          key={notification.id}
-          title={messageName(notification.templateKey)}
-          detail={`${notificationChannelLabel(notification.channel)}. ${whenLabel(notification.createdAt, now)}`}
-          trailing={<Arrived status={notification.status} />}
-          press={{ onPress: () => onOpen(notification) }}
-          label={notificationSummary(notification)}
-          isFirst={index === 0}
-          testID={`notification-row-${notification.id}`}
-        />
-      ))}
-    </RowList>
-  );
+  /** The message open beside the table. */
+  readonly openId: string | undefined;
 }
 
 /**
- * The messages AMPM has sent, newest first: when, what it was, how it went and whether it arrived. A row opens the
- * whole record.
+ * The messages AMPM has sent, newest first, after the history (AHistory): when, what it was, how it went and whether it
+ * arrived. A row opens the whole record.
  *
- *   <NotificationsTable items={items} onOpen={setSelected} />
+ *   <NotificationsTable items={items} onOpen={pick} openId={beside?.id} />
  */
-export function NotificationsTable({ items, onOpen }: NotificationsTableProps) {
-  const isNewLook = use(TeamLookContext) !== null;
-  const isWide = useLayoutAt("md");
-  if (isNewLook && !isWide) return <PhoneList items={items} onOpen={onOpen} />;
+export function NotificationsTable({ items, onOpen, openId }: NotificationsTableProps) {
   return (
-    <TableCard testID="notifications-table">
+    <TablePanel testID="notifications-table">
       <DataTable
         columns={columnsAt(new Date())}
         rows={items}
-        keyExtractor={(notification) => notification.id}
+        keyExtractor={({ id }) => id}
         onRowPress={onOpen}
         rowAccessibilityLabel={notificationSummary}
+        selectedKey={openId}
       />
-    </TableCard>
+    </TablePanel>
   );
 }

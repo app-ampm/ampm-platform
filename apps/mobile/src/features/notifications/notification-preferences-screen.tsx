@@ -2,21 +2,12 @@ import type { ReactNode } from "react";
 
 import { useNotificationPreferences, useSetTopicPreference } from "@ampm/api-client";
 import type { NotificationPreferences, TopicPreference } from "@ampm/core";
-import {
-  Columns,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useToast,
-} from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
-import { BackLink } from "@/components/back-link";
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { saveFailure } from "./preferences.format";
 import { PushPhoneCard } from "./push/push-phone-card";
@@ -54,19 +45,21 @@ function Choices({ preferences }: { readonly preferences: NotificationPreference
   // The team has no WhatsApp and a browser no phone to ring: the topics then have the page to themselves.
   if (!whatsapp)
     return (
-      <Stack gap={5.5}>
+      <Stack gap={6}>
         <TopicList preferences={preferences} />
         <PushPhoneCard />
       </Stack>
     );
   return (
-    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
-      <TopicList preferences={preferences} />
-      <Stack gap={5.5}>
-        <PushPhoneCard />
-        <WhatsappOptInCard whatsapp={whatsapp} />
-      </Stack>
-    </Columns>
+    <PageColumns
+      main={<TopicList preferences={preferences} />}
+      side={
+        <>
+          <PushPhoneCard />
+          <WhatsappOptInCard whatsapp={whatsapp} />
+        </>
+      }
+    />
   );
 }
 
@@ -80,7 +73,7 @@ function PreferencesBody({
   if (query.isPending) {
     return (
       <Stack gap={4} testID="preferences-loading">
-        <Skeleton className="h-96 w-full rounded-3xl" />
+        <Skeleton className="h-96 w-full rounded-md" />
       </Stack>
     );
   }
@@ -104,23 +97,20 @@ function PreferencesBody({
  * client's inbox. Every change saves at once and the switches show what the server kept.
  */
 export function NotificationPreferencesScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const { isWide } = useWindowClass();
   const query = useNotificationPreferences();
+  const isClient = Boolean(query.data?.whatsapp);
   const back = useBackTo("/account");
   return (
     <Screen
-      width={query.data?.whatsapp ? "split" : "content"}
+      width={isClient ? "wide" : "content"}
       tabBar={tabBar}
       header={
-        <Stack gap={3}>
-          {isWide ? <BackLink label="Back" onPress={back} /> : null}
-          <ScreenHeader
-            size={isWide ? "display" : "title"}
-            title="What we send you"
-            subtitle="Choose how AMPM tells you about each thing."
-            onBack={isWide ? undefined : back}
-          />
-        </Stack>
+        <ScreenHeader
+          size={isClient ? "display" : "title"}
+          title="What we send you"
+          subtitle="Choose how AMPM tells you about each thing."
+          onBack={back}
+        />
       }
     >
       <PreferencesBody query={query} />

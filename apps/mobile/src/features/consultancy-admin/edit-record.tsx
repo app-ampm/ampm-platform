@@ -29,9 +29,8 @@ export function EditRecord({ of, title, testID, children }: EditRecordProps) {
   return (
     <>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
-        icon="edit"
         accessibilityLabel={`Edit ${of}`}
         onPress={() => setIsOpen(true)}
         testID={testID}

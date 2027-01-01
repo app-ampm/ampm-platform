@@ -4,7 +4,8 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { ApiProvider, phoneOf, type KeptDay } from "@ampm/api-client";
 import type { ErrorDetail } from "@ampm/core";
 
-import { act, renderWithProviders, waitFor } from "./render";
+import { renderWithProviders, waitFor } from "./render";
+import { settleWith } from "./settled";
 
 /*
  * The API side of the screen tests, shared by every feature: the QueryClient, the render under an
@@ -27,18 +28,20 @@ export interface TestQueryClientOptions {
  * after the run.
  */
 export function createTestQueryClient({ staleTime }: TestQueryClientOptions = {}): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-        networkMode: "always",
-        refetchOnReconnect: true,
-        gcTime: Infinity,
-        ...(staleTime === undefined ? {} : { staleTime }),
+  return settleWith(
+    new QueryClient({
+      defaultOptions: {
+        queries: {
+          retry: false,
+          networkMode: "always",
+          refetchOnReconnect: true,
+          gcTime: Infinity,
+          ...(staleTime === undefined ? {} : { staleTime }),
+        },
+        mutations: { networkMode: "always", gcTime: Infinity },
       },
-      mutations: { networkMode: "always", gcTime: Infinity },
-    },
-  });
+    }),
+  );
 }
 
 export interface RenderWithApiOptions {
@@ -80,9 +83,8 @@ export async function renderWithApi(
  */
 export async function everyAnswer(queryClient: QueryClient): Promise<void> {
   do {
+    // The page has come to rest after each wait, and can have asked for more by then.
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-    // An answer reaches the page a moment after the cache has it, and can make the page ask for more.
-    await act(() => new Promise<void>((done) => setTimeout(done, 0)));
   } while (queryClient.isFetching() > 0);
 }
 
@@ -123,6 +125,25 @@ export const pendingFetch: typeof fetch = () => new Promise<Response>(() => {});
 export const offlineFetch: typeof fetch = () => Promise.reject(new Error("no network"));
 
 export type FetchFn = typeof fetch;
+
+/**
+ * The same API with the answers of one path held back until `arrive`, for a test about a page some of whose parts come
+ * later than the others: what is open, typed or pressed by then stays as it is.
+ *
+ *   const { fetch, arrive } = heldBack(api.fetch, "/artists/fees");
+ */
+export function heldBack(answer: FetchFn, pathEnd: string) {
+  let arrive = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const fetch: FetchFn = async (input, init) => {
+    const response = await answer(input, init);
+    if (new URL(String(input)).pathname.endsWith(pathEnd)) await held;
+    return response;
+  };
+  return { fetch, arrive: () => arrive() };
+}
 
 /** One path's answer; it gets the request's `init`, so a route can branch on the method. */
 export type Route = (init: RequestInit | undefined) => Response;

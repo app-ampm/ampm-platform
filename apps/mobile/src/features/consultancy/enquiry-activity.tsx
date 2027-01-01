@@ -1,7 +1,5 @@
 import type { HotelEnquiryEventClientView } from "@ampm/core";
-import { FactList } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
+import { FactList, Section } from "@ampm/ui";
 
 import { enquiryHistory } from "./enquiry.format";
 
@@ -16,8 +14,8 @@ export function EnquiryActivity({
 }) {
   if (events.length === 0) return null;
   return (
-    <Panel title="So far" tone="night" testID="enquiry-activity">
+    <Section title="So far" testID="enquiry-activity">
       <FactList items={enquiryHistory(events, new Date())} />
-    </Panel>
+    </Section>
   );
 }

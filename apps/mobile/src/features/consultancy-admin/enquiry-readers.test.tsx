@@ -14,8 +14,8 @@ import {
   workspaceRoutes,
   type Route,
 } from "./consultancy-admin.test-utils";
-import { EnquiryAnswer } from "./enquiry-answer";
-import { EnquiryStandingPanel } from "./enquiry-standing-panel";
+import { EnquiryNextCard } from "./enquiry-next-card";
+import { EnquiryRequest } from "./enquiry-request";
 import { MilestonesSection } from "./milestones-section";
 import { ProposalEditorScreen } from "./proposal-editor-screen";
 import { VisitsSection } from "./visits-section";
@@ -36,12 +36,20 @@ const READERS = ["SM", "FA"] as const;
 
 const show = (role: StaffRoleCode, ui: ReactElement, routes: Record<string, Route> = {}) =>
   renderAsStaff(role, ui, routedFetch({ ...workspaceRoutes(), ...routes }, []));
-const answer = <EnquiryAnswer enquiry={detailFixture()} />;
+const request = <EnquiryRequest enquiry={detailFixture()} onOpenBooking={jest.fn()} />;
+const nextCard = (enquiry = detailFixture()) => (
+  <EnquiryNextCard enquiry={enquiry} callName="Ananya" onOpenBooking={jest.fn()} />
+);
+/** The proposals have arrived, whatever they are. */
+const proposalsLoaded = async () => {
+  await screen.findByTestId("enquiry-next-step");
+  await waitFor(() => expect(screen.queryByTestId("proposals-loading")).toBeNull());
+};
 
 /** What a role that only reads enquiries finds on one: the same page, with nothing the server would refuse. */
 describe.each(READERS)("an enquiry, read by %s", (role) => {
   it("offers no way to move it on or close it, and says whose the next step is", async () => {
-    await show(role, <EnquiryStandingPanel enquiry={detailFixture()} onOpenTab={jest.fn()} />);
+    await show(role, nextCard());
     expect(await screen.findByText("Next, for the hotel team")).toBeOnTheScreen();
     expect(screen.queryByText("Move the enquiry to")).toBeNull();
     expect(screen.queryByRole("button", { name: "Awaiting hotel" })).toBeNull();
@@ -49,18 +57,22 @@ describe.each(READERS)("an enquiry, read by %s", (role) => {
   });
 
   it("offers no proposal to draft while there is none", async () => {
-    await show(role, answer, { [PROPOSALS]: () => page([]) });
+    await show(role, request, { [PROPOSALS]: () => page([]) });
     expect(await screen.findByText(/^None yet. The hotel team drafts it/)).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: "Draft a proposal" })).toBeNull();
-    expect(screen.getByRole("link", { name: /^See what/ })).toBeOnTheScreen();
+  });
+
+  it("is given nowhere to write on it", async () => {
+    await show(role, request);
+    await proposalsLoaded();
+    expect(screen.queryByTestId("activity-entry-form")).toBeNull();
   });
 
   it.each(["draft", "shared", "revision_requested"] as const)(
     "reads a %s proposal without a button to edit, send or revise it",
     async (status) => {
-      await show(role, answer, { [PROPOSALS]: () => page([proposalFixture({ status })]) });
-      await screen.findByRole("link", { name: /^See what/ });
-      await waitFor(() => expect(screen.queryByTestId("proposals-loading")).toBeNull());
+      await show(role, request, { [PROPOSALS]: () => page([proposalFixture({ status })]) });
+      await proposalsLoaded();
       expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
       expect(screen.queryByRole("button", { name: /^(Send|Revise)/ })).toBeNull();
       expect(screen.queryByRole("button", { name: "Attach document" })).toBeNull();
@@ -96,9 +108,8 @@ describe.each(READERS)("an enquiry, read by %s", (role) => {
 });
 
 describe("an enquiry, read by a Super Admin who is not on the hotel team", () => {
-  const panel = (status: "submitted" | "client_decision" | "confirmed" | "closed") => (
-    <EnquiryStandingPanel enquiry={detailFixture({ status })} onOpenTab={jest.fn()} />
-  );
+  const panel = (status: "submitted" | "client_decision" | "confirmed" | "closed") =>
+    nextCard(detailFixture({ status }));
 
   it("can close it, and is told the next step is the hotel team's", async () => {
     await show("SA", panel("submitted"));
@@ -124,15 +135,14 @@ describe("an enquiry, read by a Super Admin who is not on the hotel team", () =>
 
 describe("an enquiry, worked by the project manager", () => {
   it("lets them correct and send a draft, but not start a new one", async () => {
-    await show("PM", answer, { [PROPOSALS]: () => page([proposalFixture()]) });
+    await show("PM", request, { [PROPOSALS]: () => page([proposalFixture()]) });
     expect(await screen.findByRole("link", { name: "Edit" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Send version/ })).toBeOnTheScreen();
   });
 
   it("offers them no new version of one already sent", async () => {
-    await show("PM", answer, { [PROPOSALS]: () => page([proposalFixture({ status: "shared" })]) });
-    await screen.findByRole("link", { name: /^See what/ });
-    await waitFor(() => expect(screen.queryByTestId("proposals-loading")).toBeNull());
+    await show("PM", request, { [PROPOSALS]: () => page([proposalFixture({ status: "shared" })]) });
+    await proposalsLoaded();
     expect(screen.queryByRole("button", { name: /^Revise/ })).toBeNull();
   });
 });

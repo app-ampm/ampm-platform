@@ -1,18 +1,16 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import { usePayBill, useTakeBillPaymentOff } from "@ampm/api-client";
 import { stillOwed, type PaymentEntry, type WeddingBill } from "@ampm/core";
-import { Button, InternalPanel, Row, Text } from "@ampm/ui";
+import { Section, Text } from "@ampm/ui";
 
 import { costText } from "@/features/wedding-budget/budget.format";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { AskWhySheet } from "./ask-why-sheet";
-import { billStanding } from "./bills.format";
 import { takeOffWords } from "./milestone-steps";
 import { MoneyMovedSheet } from "./money-moved-sheet";
-import { MoneyRow, type MoneyAction } from "./money-rows";
+import { MoneyRow, MoneyRows, type MoneyAction } from "./money-rows";
 
 interface BillOf {
   readonly projectId: string;
@@ -47,7 +45,8 @@ interface PaySheetProps extends BillOf {
   readonly onClose: () => void;
 }
 
-function PaySheet({ projectId, bill, isOpen, onClose }: PaySheetProps) {
+/** Writes down what left the bank for a bill. */
+export function PaySheet({ projectId, bill, isOpen, onClose }: PaySheetProps) {
   const pay = usePayBill(projectId, bill.id);
   return (
     <MoneyMovedSheet
@@ -65,72 +64,42 @@ function PaySheet({ projectId, bill, isOpen, onClose }: PaySheetProps) {
   );
 }
 
-interface PaidRowsProps {
-  readonly payments: readonly PaymentEntry[];
-  /** Left out for one who only reads. */
-  readonly onTakeOff: ((entry: PaymentEntry) => void) | undefined;
-}
-
-function PaidRows({ payments, onTakeOff }: PaidRowsProps) {
-  const actionsOn = (entry: PaymentEntry): readonly MoneyAction[] =>
-    onTakeOff
-      ? [{ key: "off", label: "Take off", icon: "trash", onPress: () => onTakeOff(entry) }]
-      : [];
-  return (
-    <View>
-      {payments.map((payment, index) => (
-        <MoneyRow
-          key={payment.id}
-          entry={payment}
-          amount={costText(payment.amount)}
-          isFirst={index === 0}
-          actions={actionsOn(payment)}
-        />
-      ))}
-    </View>
-  );
-}
-
 export interface BillMoneyProps extends BillOf {
   readonly canPay: boolean;
 }
 
 /**
- * What AMPM has paid on a bill, payment by payment, and the way for Finance to write down one more (TW-81, D-325).
+ * What AMPM has paid on a bill, payment by payment (TW-81, D-325). Finance takes off one that was written by mistake.
  *
  *   <BillMoney projectId={wedding.id} bill={bill} canPay={bills.canPay} />
  */
 export function BillMoney({ projectId, bill, canPay }: BillMoneyProps) {
-  const [isPaying, setIsPaying] = useState(false);
   const [takingOff, setTakingOff] = useState<PaymentEntry | null>(null);
-  const { payments, status } = bill;
-  const isOwed = status !== "cancelled" && status !== "paid";
+  const { payments } = bill;
+  const actionsOn = (entry: PaymentEntry): readonly MoneyAction[] =>
+    canPay ? [{ key: "off", label: "Take off", onPress: () => setTakingOff(entry) }] : [];
   return (
-    <InternalPanel testID="bill-money" className="md:rounded-3xl">
-      <Text variant="heading" accessibilityRole="header">
-        What we’ve paid
-      </Text>
-      <Text>{billStanding(bill, new Date())}</Text>
-      <PaidRows payments={payments} onTakeOff={canPay ? setTakingOff : undefined} />
-      {canPay && isOwed ? (
-        <Row>
-          <Button icon="rupee" onPress={() => setIsPaying(true)} testID="bill-pay">
-            Write down a payment
-          </Button>
-        </Row>
-      ) : null}
-      <PaySheet
-        projectId={projectId}
-        bill={bill}
-        isOpen={isPaying}
-        onClose={() => setIsPaying(false)}
-      />
+    <Section title="What we’ve paid">
+      {payments.length === 0 ? (
+        <Text tone="muted">Nothing yet.</Text>
+      ) : (
+        <MoneyRows>
+          {payments.map((payment) => (
+            <MoneyRow
+              key={payment.id}
+              entry={payment}
+              amount={costText(payment.amount)}
+              actions={actionsOn(payment)}
+            />
+          ))}
+        </MoneyRows>
+      )}
       <TakeOffSheet
         projectId={projectId}
         bill={bill}
         target={takingOff}
         onClose={() => setTakingOff(null)}
       />
-    </InternalPanel>
+    </Section>
   );
 }

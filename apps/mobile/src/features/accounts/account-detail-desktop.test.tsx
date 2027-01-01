@@ -73,7 +73,7 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("AccountDetailScreen's layout (Admin-Account)", () => {
+describe("AccountDetailScreen's layout (AClient)", () => {
   it("heads the page with the name once and who they are", async () => {
     await renderDetail();
     const header = await screen.findByTestId("account-header");
@@ -82,7 +82,7 @@ describe("AccountDetailScreen's layout (Admin-Account)", () => {
     expect(screen.getAllByText("The Sharma wedding")).toHaveLength(1);
   });
 
-  it("puts the subscription beside who can sign in, the couple, the ledger and the notes", async () => {
+  it("puts the plan and who can sign in beside the couple, the notes and the ledger", async () => {
     await renderDetail();
     const columns = await screen.findByTestId("account-columns");
     expect(columns.props.className).toContain("flex-row");
@@ -95,8 +95,8 @@ describe("AccountDetailScreen's layout (Admin-Account)", () => {
       "account-subscriptions",
       "account-contacts",
       "account-facts",
-      "account-payments",
       "account-notes",
+      "account-payments",
     ]);
     expect(screen.getByText("Prefers calls after 6 pm.")).toBeOnTheScreen();
   });
@@ -122,7 +122,7 @@ describe("AccountDetailScreen's layout (Admin-Account)", () => {
     // The layout did switch, and the sheet kept what was typed.
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-row");
     expect(screen.getByTestId("payment-reference")).toHaveDisplayValue("UTR-4471");
-    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("12 Nov 2026");
+    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("12 November 2026");
     expect(screen.getByRole("button", { name: "UPI" })).toBeSelected();
     await resizeTo(390);
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-col");

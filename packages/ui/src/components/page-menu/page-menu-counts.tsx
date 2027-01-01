@@ -16,7 +16,7 @@ export function spokenPage({ label, badge = 0, count = 0 }: PageMenuItem): strin
 
 interface PageCountsProps {
   readonly page: PageMenuItem;
-  /** On the peacock pill, whose ink is midnight. */
+  /** On the brown pill, whose ink is ivory. */
   readonly isOnHighlight?: boolean | undefined;
 }
 

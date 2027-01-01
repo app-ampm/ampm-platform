@@ -39,7 +39,7 @@ describe("weddingStop (D-307)", () => {
   it("CP-41: says when AMPM closed it, and until when it is read", () => {
     const days = { closedOn: "2027-02-14", readUntil: "2027-05-14" };
     expect(weddingStop(wedding({ status: "closed", ...days }), true)?.message).toMatch(
-      /^AMPM closed it on 14 Feb 2027\. You can read everything here until 14 May 2027, so download/,
+      /^AMPM closed it on 14 February 2027\. You can read everything here until 14 May 2027, so download/,
     );
   });
 });

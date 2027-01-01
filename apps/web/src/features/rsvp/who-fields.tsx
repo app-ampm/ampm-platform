@@ -10,7 +10,7 @@ export interface WhoFieldsProps {
 }
 
 /**
- * The name and the number AMPM looks for (Rsvp-2-Household), kept as they are typed. "+91" stands before the number
+ * The name and the number AMPM looks for (ARsvpWho), kept as they are typed. "+91" stands before the number
  * until somebody types a country's code of their own.
  *
  *   <WhoFields errors={refused.errors} />

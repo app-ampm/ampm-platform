@@ -1,5 +1,7 @@
 import type { FinalAccount } from "@ampm/core";
-import { ListItem, Stack, Text } from "@ampm/ui";
+import { Button, Section, Text } from "@ampm/ui";
+import type { Href } from "expo-router";
+import { View } from "react-native";
 
 import { RowList } from "@/components/row-list";
 import { costText } from "@/features/wedding-budget/budget.format";
@@ -11,41 +13,66 @@ export interface AccountMissingProps {
   readonly missing: FinalAccount["missing"];
 }
 
-/** What a figure of the account still waits for, each a way to where it is put right. */
-export function AccountMissing({ projectId, missing }: AccountMissingProps) {
+interface MissingRowProps {
+  readonly title: string;
+  readonly line: string;
+  readonly href: Href;
+  readonly testID: string;
+}
+
+function MissingRow({ title, line, href, testID }: MissingRowProps) {
   const link = usePageLink();
+  return (
+    <View className="min-h-15 flex-row items-center gap-4 border-t border-subtle py-2">
+      <View className="min-w-0 flex-1">
+        <Text weight="semibold" tone="primary" className="text-md">
+          {title}
+        </Text>
+        <Text className="text-sm">{line}</Text>
+      </View>
+      <Button
+        variant="link"
+        size="sm"
+        {...link(href)}
+        accessibilityLabel={`Fix it: ${title}`}
+        testID={testID}
+      >
+        Fix it
+      </Button>
+    </View>
+  );
+}
+
+/**
+ * What a figure of the account still waits for, each with the way to where it is put right (AFinal); nothing once all
+ * of it is there.
+ *
+ *   <AccountMissing projectId={wedding.id} missing={account.missing} />
+ */
+export function AccountMissing({ projectId, missing }: AccountMissingProps) {
   if (missing.milestones.length + missing.bills.length === 0) return null;
   return (
-    <Stack gap={1} testID="account-missing">
-      <Text weight="extrabold" accessibilityRole="header">
-        Before it can be prepared
-      </Text>
+    <Section title="Before it can be prepared" testID="account-missing">
       <RowList>
         {missing.milestones.map(({ id, name }) => (
-          <ListItem
+          <MissingRow
             key={id}
-            tone="plain"
             title={`“${name}” has no invoice`}
-            titleLines={2}
-            subtitle="Send the family one, or let it go"
-            showChevron
-            {...link(weddingMilestoneHref(projectId, id))}
+            line="Send the family one, or let it go"
+            href={weddingMilestoneHref(projectId, id)}
             testID={`account-milestone-${id}`}
           />
         ))}
         {missing.bills.map(({ id, supplier, number, amount }) => (
-          <ListItem
+          <MissingRow
             key={id}
-            tone="plain"
             title={`${supplier}, bill ${number}`}
-            titleLines={2}
-            subtitle={`${costText(amount)}, on no line of the budget yet`}
-            showChevron
-            {...link(weddingBillHref(projectId, id))}
+            line={`${costText(amount)}, on no line of the budget yet`}
+            href={weddingBillHref(projectId, id)}
             testID={`account-bill-${id}`}
           />
         ))}
       </RowList>
-    </Stack>
+    </Section>
   );
 }

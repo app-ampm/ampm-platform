@@ -1,7 +1,12 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 
 import type { FunctionCheckIns } from "@ampm/core";
-import { Card, cn, Columns, ListItem, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Card, Section, Stack, Text, useLayoutAt } from "@ampm/ui";
+
+import { OpenRow } from "@/components/open-row";
+import { PageColumns } from "@/components/page-columns";
+import { RowList } from "@/components/row-list";
 
 import { FoundCard } from "./found-card";
 import { foundLine, foundSummary } from "./find-guest.format";
@@ -14,24 +19,27 @@ interface RowProps {
   readonly onOpen: () => void;
 }
 
-/** Screen readers hear the open one as the current one: selected natively, aria-current on the web. */
-const CURRENT = { "aria-current": "true", accessibilityState: { selected: true } } as const;
-
+/** One household that was found; a gold bar beside its rules marks the one that stands open. */
 function FoundRow({ home, isOpen, onOpen }: RowProps) {
   return (
-    <ListItem
+    <OpenRow
+      isOpen={isOpen}
       title={home.household.name}
-      titleLines={2}
-      subtitle={home.names.join(", ")}
-      meta={foundLine(home)}
+      subtitle={[home.names.join(", "), foundLine(home)].join(". ")}
+      subtitleLines={4}
       onPress={onOpen}
       accessibilityLabel={foundSummary(home)}
-      {...(isOpen ? CURRENT : {})}
-      className={cn("border-2", isOpen ? "border-accent" : "border-transparent")}
       testID={`found-${home.household.id}`}
     />
   );
 }
+
+/** Beside several households of which none is open yet. */
+const PressOne = () => (
+  <Card padding="none" className="px-8 py-7">
+    <Text className="text-md">Press one to see where they sleep and how they come.</Text>
+  </Card>
+);
 
 export interface FoundListProps {
   readonly projectId: string;
@@ -44,9 +52,33 @@ export interface FoundListProps {
   readonly children?: ReactNode;
 }
 
+interface RowsProps {
+  readonly homes: readonly FoundHome[];
+  readonly open: FoundHome | undefined;
+  /** What stands in the open one's place on a phone; at a desk its row stays, for the card is beside the list. */
+  readonly inPlace: ReactNode;
+  readonly onOpen: (householdId: string) => void;
+}
+
+const Rows = ({ homes, open, inPlace, onOpen }: RowsProps) => (
+  <RowList>
+    {homes.map((home) => {
+      const { id } = home.household;
+      if (home === open && inPlace) {
+        return (
+          <View key={id} className="pb-3.5">
+            {inPlace}
+          </View>
+        );
+      }
+      return <FoundRow key={id} home={home} isOpen={home === open} onOpen={() => onOpen(id)} />;
+    })}
+  </RowList>
+);
+
 /**
- * The households a search found (board Team-FindGuest). The only one is open at once; of several, the one that is pressed: in
- * its place on a phone, beside the list at a desk.
+ * The households a search found (ACheckIn). The only one is open at once; of several, the one that is pressed: in its
+ * place on a phone, beside the list at a desk.
  *
  *   <FoundList {...{ projectId, homes, canMark, door, canCheckIn }} />
  */
@@ -55,36 +87,22 @@ export function FoundList({ projectId, homes, children, ...may }: FoundListProps
   const [pressed, setPressed] = useState<string | null>(null);
   const [only] = homes.length === 1 ? homes : [];
   const open = only ?? homes.find(({ household }) => household.id === pressed);
-  const card = open ? (
-    <FoundCard
-      key={open.household.id}
-      projectId={projectId}
-      {...may}
-      householdId={open.household.id}
-      name={open.household.name}
-    />
-  ) : null;
-  const rows = homes.map((home) => {
-    const isOpen = home === open;
-    if (isOpen && !isDesk) return <Fragment key={home.household.id}>{card}</Fragment>;
-    const { id } = home.household;
-    return <FoundRow key={id} {...{ home, isOpen }} onOpen={() => setPressed(id)} />;
-  });
+  const { id, name } = open?.household ?? {};
+  const card =
+    id && name ? <FoundCard key={id} householdId={id} {...{ projectId, name, ...may }} /> : null;
+  const isAlone = only !== undefined && !isDesk;
   const list = (
-    <Stack gap={2.5} testID="found-list">
-      {rows}
-      {children}
-    </Stack>
+    <Section title="Found" testID="found-list">
+      <Stack gap={4}>
+        {isAlone ? (
+          card
+        ) : (
+          <Rows {...{ homes, open }} inPlace={isDesk ? null : card} onOpen={setPressed} />
+        )}
+        {children}
+      </Stack>
+    </Section>
   );
   if (!isDesk) return list;
-  return (
-    <Columns ratios={[1, 1]} gap={4.5} align="start">
-      {list}
-      {card ?? (
-        <Card tone="night">
-          <Text tone="muted">Press one to see where they sleep and how they come.</Text>
-        </Card>
-      )}
-    </Columns>
-  );
+  return <PageColumns look="close" ratio={1.4} main={list} side={card ?? <PressOne />} />;
 }

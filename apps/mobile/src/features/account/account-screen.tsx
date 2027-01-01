@@ -35,19 +35,14 @@ function WhatsNew() {
   const link = usePageLink();
   const unread = useUnreadNoticeCount();
   return (
-    <Button
-      variant="night"
-      icon="bell"
-      {...link("/account/notifications")}
-      testID="account-notices"
-    >
-      {unread > 0 ? `What’s new, ${unread}` : "What’s new"}
+    <Button variant="secondary" {...link("/account/notifications")} testID="account-notices">
+      {unread > 0 ? `Notifications, ${unread}` : "Notifications"}
     </Button>
   );
 }
 
 /**
- * More (App-More, Team-More) and "Your account" at a desk (Portal-Account): `/me` with the shared states
+ * More (AmMore) and "Your account" at a desk: `/me` with the shared states
  * (standards §2.7 step 5). Without `/me` the navigation shows only this screen's tab, so sign-out stays in
  * reach under the error when the account cannot be read (a server error, an account the API no longer
  * resolves).
@@ -59,7 +54,7 @@ export function AccountScreen({ tabBar }: AccountScreenProps) {
   // On a phone the person is the page's heading, once they are known.
   const header = isWide ? (
     <ScreenHeader
-      size="display"
+      size={me.data?.principal.type === "staff" ? "title" : "display"}
       title="Your account"
       trailing={me.data ? <WhatsNew /> : undefined}
     />
@@ -67,7 +62,7 @@ export function AccountScreen({ tabBar }: AccountScreenProps) {
     <ScreenHeader title="More" />
   );
   return (
-    <Screen width="split" tabBar={tabBar} header={header}>
+    <Screen width="wide" tabBar={tabBar} header={header}>
       {me.isPending ? (
         <AccountLoading />
       ) : me.isError ? (
@@ -90,8 +85,8 @@ export function AccountScreen({ tabBar }: AccountScreenProps) {
 function AccountLoading() {
   return (
     <Stack gap={4} testID="account-loading">
-      <Skeleton className="h-28 w-full rounded-bar" />
-      <Skeleton className="h-56 w-full rounded-xl" />
+      <Skeleton className="h-20 w-full rounded-md" />
+      <Skeleton className="h-72 w-full rounded-md" />
     </Stack>
   );
 }

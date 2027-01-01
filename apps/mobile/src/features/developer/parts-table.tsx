@@ -1,6 +1,7 @@
 import type { ServerPart, ServerReport } from "@ampm/core";
-import { DataTable, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, Text, type DataTableColumn } from "@ampm/ui";
 
+import { StatusMark } from "@/components/status-mark";
 import { whenLabel } from "@/features/admin/when.format";
 
 import type { GitHubLinks } from "./github-links";
@@ -23,15 +24,15 @@ const WHAT: Readonly<Record<ServerPart["part"], string>> = {
 
 /** Whether it answers, and whether it is the newest version. */
 function State({ part, latest }: { readonly part: ServerPart; readonly latest: string | null }) {
-  if (part.state === "down") return <StatusChip label="Not running" tone="danger" size="sm" />;
-  if (part.state === "starting") return <StatusChip label="Starting" tone="warning" size="sm" />;
+  if (part.state === "down") return <StatusMark label="Not running" tone="danger" />;
+  if (part.state === "starting") return <StatusMark label="Starting" tone="warning" />;
   if (!part.version || !latest) {
-    return <StatusChip label="Running" tone="neutral" icon={null} size="sm" />;
+    return <StatusMark label="Running" tone="neutral" />;
   }
   return part.version.commit === latest ? (
-    <StatusChip label="On the newest" tone="success" size="sm" />
+    <StatusMark label="On the newest" tone="success" />
   ) : (
-    <StatusChip label="Older version" tone="neutral" size="sm" />
+    <StatusMark label="Older version" tone="neutral" />
   );
 }
 
@@ -43,7 +44,7 @@ export function PartsTable({ report, links, now }: PartsTableProps) {
       ...{ key: "part", header: "Part", width: 220, grow: true },
       render: ({ part }) => (
         <>
-          <Text weight="bold">{partWords(part)}</Text>
+          <Text weight="semibold">{partWords(part)}</Text>
           <Text tone="muted" className="text-md">
             {WHAT[part]}
           </Text>

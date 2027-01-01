@@ -66,14 +66,24 @@ describe("their files", () => {
     mockWindow.width = width;
     const { sent } = await show();
     const invoice = within(await screen.findByTestId(`family-file-${INVOICE.id}`));
-    expect(invoice.getByText(/^₹12,50,000, due 4 Jan/)).toBeOnTheScreen();
+    expect(invoice.getByText(/^₹12,50,000, due 4 January/)).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Your files" })).toBeOnTheScreen();
     expect(
       await screen.findByText("Only you, Vikram Malhotra and AMPM can open these."),
     ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Open Tasting menu" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Open Tasting menu\. Food menu/ }));
     await waitFor(() => expect(openURL).toHaveBeenCalledWith(`http://api.test${LINK_PATH}`));
     expect(sent.map(({ path }) => path)).toEqual([`${FILES_PATH}/${MENU.id}/link`]);
+  });
+
+  it("say so while one is opening, and are downloaded where a browser can't show them", async () => {
+    await show({ extra: { [`POST ${FILES_PATH}/${MENU.id}/link`]: () => new Promise(() => {}) } });
+    const menu = await screen.findByTestId(`family-file-${MENU.id}`);
+    expect(within(menu).getByText("20 December")).toBeOnTheScreen();
+    await fireEvent.press(menu);
+    expect(await within(menu).findByText("Opening…")).toBeOnTheScreen();
+    expect(screen.getAllByText("Opening…")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /^Download Our side\./ })).toBeOnTheScreen();
   });
 
   it("narrow to one shelf", async () => {

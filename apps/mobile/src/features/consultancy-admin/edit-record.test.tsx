@@ -49,8 +49,8 @@ describe("correcting an enquiry's records where they stand (D-274)", () => {
       VISITS,
       visitFixture({ status: "confirmed" }),
     );
-    await press("Edit the visit on 20 Nov 2026");
-    expect(screen.getByTestId("visit-date")).toHaveDisplayValue("20 Nov 2026");
+    await press("Edit the visit on 20 November 2026");
+    expect(screen.getByTestId("visit-date")).toHaveDisplayValue("20 November 2026");
     await type("visit-outcome", "They liked the lawn");
     await press("Save");
     expect(await saved("Visit saved")).toBeOnTheScreen();
@@ -62,7 +62,7 @@ describe("correcting an enquiry's records where they stand (D-274)", () => {
   it("moves a visit to another day", async () => {
     const visit = visitFixture({ attendeesText: null });
     const bodies = await renderSection(<VisitsSection enquiryId={ENQUIRY_ID} />, VISITS, visit);
-    await press("Edit the visit on 20 Nov 2026");
+    await press("Edit the visit on 20 November 2026");
     await type("visit-date", "14/2/2027");
     await press("Save");
     await waitFor(() =>
@@ -81,7 +81,7 @@ describe("correcting an enquiry's records where they stand (D-274)", () => {
     );
     await press("Edit Advance payment");
     expect(screen.getByTestId("milestone-amount")).toHaveDisplayValue("950000");
-    await type("milestone-due", "15 Feb 2027");
+    await type("milestone-due", "15 February 2027");
     await type("milestone-amount", "");
     await press("Save");
     expect(await saved("Milestone saved")).toBeOnTheScreen();

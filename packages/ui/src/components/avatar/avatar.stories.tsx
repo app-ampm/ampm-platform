@@ -31,7 +31,7 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Tones: gold, peacock, and midnight for a picture’s corner",
+      name: "Tones: gold, brown, and obsidian for a picture’s corner",
       render: () => (
         <Row gap={3}>
           <Avatar name="Kabir Mehta" tone="brand" />

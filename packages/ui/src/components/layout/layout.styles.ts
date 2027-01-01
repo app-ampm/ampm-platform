@@ -2,9 +2,10 @@ import { variants, type VariantProps } from "../../lib/variants";
 
 /**
  * Spacing steps the layout components accept; full class names so Tailwind can see them. The half
- * steps are 6, 10, 14 (gaps and chip padding) and 18 (the gap between panels).
+ * steps are 6, 10, 14 (gaps and chip padding) and 18 (the gap between panels). 36 stands between the parts of a page on a
+ * phone and 48 at a desk, where two columns stand 72 apart.
  */
-export type Gap = 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 | 8;
+export type Gap = 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 | 8 | 9 | 12 | 18;
 
 export const gapClass: Record<Gap, string> = {
   0: "gap-0",
@@ -20,6 +21,9 @@ export const gapClass: Record<Gap, string> = {
   5.5: "gap-5.5",
   6: "gap-6",
   8: "gap-8",
+  9: "gap-9",
+  12: "gap-12",
+  18: "gap-18",
 };
 
 export const spacerClass: Record<Exclude<Gap, 0>, { vertical: string; horizontal: string }> = {
@@ -35,6 +39,9 @@ export const spacerClass: Record<Exclude<Gap, 0>, { vertical: string; horizontal
   5.5: { vertical: "h-5.5", horizontal: "w-5.5" },
   6: { vertical: "h-6", horizontal: "w-6" },
   8: { vertical: "h-8", horizontal: "w-8" },
+  9: { vertical: "h-9", horizontal: "w-9" },
+  12: { vertical: "h-12", horizontal: "w-12" },
+  18: { vertical: "h-18", horizontal: "w-18" },
 };
 
 /**
@@ -68,7 +75,7 @@ export const justifyClass: Record<Justify, string> = {
 };
 
 /**
- * The divider: a 1px rule (night edge on night, pearl shade on paper), stretched across the
+ * The divider: a 1px rule (a shade lighter on the page, a shade darker on ivory), stretched across the
  * parent's cross axis. `inset` leaves a card's padding (16) at both ends of a horizontal rule and 8 at
  * both ends of a vertical one.
  */

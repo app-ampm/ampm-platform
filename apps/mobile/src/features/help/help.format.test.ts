@@ -113,7 +113,14 @@ describe("the pages Help goes through", () => {
     expect(names(withTeamLook({ roles: ["VC"] }))).toContain("Vendors");
     const old = helpPlacesFor(staffMeFixture(["SM"]));
     expect(old.map(({ label }) => label)).toEqual([
-      ...["Home", "Inbox", "Enquiries", "Leads and clients", "Finance and reports", "Settings"],
+      ...[
+        "Home",
+        "Inbox",
+        "Hotel requests",
+        "Leads and clients",
+        "Finance and reports",
+        "Settings",
+      ],
     ]);
     expect(old[1]?.pages).toEqual([{ label: "Inbox", href: "/chat" }]);
   });

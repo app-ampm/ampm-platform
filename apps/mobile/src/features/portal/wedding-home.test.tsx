@@ -91,13 +91,13 @@ describe("the home of a client whose wedding AMPM plans (CP-20)", () => {
     await show(ME_SUBSCRIBER, [OWN_WEDDING]);
     expect(await screen.findByRole("header", { name: "Ananya & Kabir" })).toBeOnTheScreen();
     expect(screen.getByLabelText("52 days to go")).toBeOnTheScreen();
-    expect(screen.getByText("Raj Niwas Palace, Udaipur · 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Raj Niwas Palace, Udaipur. 12 to 14 February 2027")).toBeOnTheScreen();
     expect(
       await screen.findByLabelText(
-        "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",
+        "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned, 236 guests",
       ),
     ).toBeOnTheScreen();
-    expect(await screen.findByText("Ritu, Ishaan and 1 more")).toBeOnTheScreen();
+    expect(await screen.findByText("Runs your wedding")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("wedding-team-all"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/portal/wedding/about",
@@ -105,13 +105,10 @@ describe("the home of a client whose wedding AMPM plans (CP-20)", () => {
     });
   });
 
-  it.each([
-    [390, "function-tile"],
-    [1440, "family-function"],
-  ])("opens a function's page from the home, at %i wide", async (width, card) => {
+  it.each([390, 1440])("opens a function's page from the home, at %i wide", async (width) => {
     mockWindow.width = width;
     await show(ME_SUBSCRIBER, [OWN_WEDDING]);
-    await fireEvent.press(await screen.findByTestId(`${card}-${SANGEET.id}`));
+    await fireEvent.press(await screen.findByTestId(`function-line-${SANGEET.id}`));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/portal/wedding/functions/[functionId]",
       params: { functionId: SANGEET.id, wedding: OWN_WEDDING.id },
@@ -140,10 +137,10 @@ describe("the home of a client whose wedding AMPM plans (CP-20)", () => {
     expect(screen.queryByTestId("functions-none")).toBeNull();
   });
 
-  it("gives each function a card at a desk, beside the people and over what is new", async () => {
+  it("has the functions under their days at a desk, beside what is new and the people", async () => {
     mockWindow.width = 1440;
     await show(ME_SUBSCRIBER, [OWN_WEDDING]);
-    expect(await screen.findByText("Sat 13 Feb, 7:30 pm")).toBeOnTheScreen();
+    expect(await screen.findByText("Saturday 13 February")).toBeOnTheScreen();
     expect(screen.getByText("236 guests")).toBeOnTheScreen();
     expect(await screen.findByText("Runs your wedding")).toBeOnTheScreen();
     expect(await screen.findByText("AMPM has started planning your wedding")).toBeOnTheScreen();
@@ -199,10 +196,10 @@ describe("the home while their wedding is on hold (D-307)", () => {
       ...WAITING,
     });
     await renderPortal(approvalsApi([APPROVAL, LATER], api));
-    const step = within(await screen.findByTestId("next-step"));
-    expect(step.getByText(/Needs your answer by 29.Dec/)).toBeOnTheScreen();
-    expect(step.getByText(/One more waits after it\./)).toBeOnTheScreen();
-    await fireEvent.press(step.getByRole("link", { name: /Look and decide/ }));
+    const waiting = within(await screen.findByTestId("home-approvals"));
+    expect(waiting.getByText("Two things need your yes")).toBeOnTheScreen();
+    expect(waiting.getByText(/By 29.December/)).toBeOnTheScreen();
+    await fireEvent.press(waiting.getByTestId(`home-approval-${APPROVAL.id}`));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
       params: { id: APPROVAL.recordId },

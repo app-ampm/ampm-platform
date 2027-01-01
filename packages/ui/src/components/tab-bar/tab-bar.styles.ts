@@ -2,16 +2,16 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
 
 /**
- * The phone's tab bar (docs/design/festival-night.md §5): a night card docked along the bottom, 26 round
- * at its top corners only, whose tabs share the width. The home indicator's room is a run-time style,
+ * The phone's tab bar (docs/design/dusk.md §4): docked along the bottom under a rule, its
+ * tabs sharing the width. The home indicator's room is a run-time style,
  * because the inset is.
  */
 export const tabBarStyles = variants(
-  "on-night flex flex-row rounded-t-bar bg-surface-elevated px-2 pt-2",
+  "on-night flex flex-row border-t border-subtle bg-surface px-2 pt-1.5",
   {
     variants: {
       docked: {
-        // Absolute: the content scrolls behind the bar's round corners instead of ending above them.
+        // Absolute: the content scrolls behind the bar instead of ending above it.
         true: "absolute inset-x-0 bottom-0 z-sticky",
         false: "self-stretch",
       },
@@ -28,13 +28,13 @@ export const tabBarItemStyles = [
   focusRingStyles,
 ].join(" ");
 
-/** The 52 by 32 pill behind a tab's icon: peacock on the tab that is open. */
+/** The 52 by 32 pill behind a tab's icon: brown on the tab that is open. */
 export const tabBarPillStyles = variants(
-  "relative flex h-8 w-13 items-center justify-center rounded-full web:transition-colors web:duration-base web:motion-reduce:transition-none",
+  "relative flex h-8 w-13 items-center justify-center rounded web:transition-colors web:duration-base web:motion-reduce:transition-none",
   {
     variants: {
       state: {
-        active: "bg-highlight",
+        active: "",
         inactive: "group-active:bg-surface-inset web:group-hover:bg-surface-inset",
         locked: "group-active:bg-surface-inset web:group-hover:bg-surface-inset",
       },
@@ -47,13 +47,13 @@ export type TabBarItemState = NonNullable<VariantProps<typeof tabBarPillStyles>[
 
 /** The label and the icon per state; a locked tab is quieter and shows a lock. */
 export const tabBarLabelTone = {
-  active: "primary",
+  active: "accent",
   inactive: "body",
   locked: "inherit",
-} as const satisfies Record<TabBarItemState, "primary" | "body" | "inherit">;
+} as const satisfies Record<TabBarItemState, "accent" | "body" | "inherit">;
 
 /**
- * Pearl 70%, 7 to 1 on the bar: what isn't open yet, in the tab bar and in the client's top navigation. It
+ * The muted tone, readable on the bar: what isn't open yet, in the tab bar and in the client's top navigation. It
  * opens a page, so its name has to be read; the lock on its icon says the rest.
  */
 export const tabBarLockedText = "text-primary/70";

@@ -4,35 +4,33 @@ import { defineStories } from "../../stories/define";
 import { Card } from "../card";
 import { Icon } from "../icon";
 import { Row, Stack } from "../layout";
-import type { SceneName } from "../../lib/scenes";
-import { PhotoPlaceholder } from "../photo-placeholder";
+import type { PhotoName } from "../../lib/photos";
+import { Photo } from "../photo";
 import { StatusChip } from "../status-chip";
 import { Text } from "../text";
 import { ListItem } from "./list-item";
 
-const thumbnail = (scene: SceneName) => (
-  <PhotoPlaceholder scene={scene} className="h-10 w-12 rounded-sm" />
-);
+const thumbnail = (photo: PhotoName) => <Photo name={photo} className="h-10 w-12 rounded" />;
 
 const SAVED = [
   {
     name: "Raj Niwas Palace",
     place: "Udaipur, Lake Pichola",
-    scene: "lake",
+    photo: "lake",
     status: "Available",
     tone: "success",
   },
   {
     name: "Bagh Mahal Retreat",
     place: "Udaipur, Fateh Sagar",
-    scene: "garden",
+    photo: "arches",
     status: "Awaiting hotel",
     tone: "warning",
   },
   {
     name: "Aravalli Lake Resort",
     place: "Udaipur, Badi",
-    scene: "aravalli",
+    photo: "pavilion2",
     status: "Submitted",
     tone: "info",
   },
@@ -42,9 +40,9 @@ export const stories = defineStories({
   title: "ListItem",
   stories: [
     {
-      name: "My selection: plain rows on paper",
+      name: "My selection: plain rows on ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Row justify="between" className="pb-2">
             <Text variant="label">My selection</Text>
             <Text variant="label" tone="accent">
@@ -57,7 +55,7 @@ export const stories = defineStories({
               tone="plain"
               title={hotel.name}
               subtitle={hotel.place}
-              leading={thumbnail(hotel.scene)}
+              leading={thumbnail(hotel.photo)}
               trailing={<StatusChip label={hotel.status} tone={hotel.tone} size="sm" />}
               onPress={() => undefined}
             />
@@ -92,14 +90,14 @@ export const stories = defineStories({
           <ListItem
             title="Bagh Mahal Retreat"
             subtitle="Ananya Sharma · 300 guests"
-            meta="ENQ-0418 · 12–14 Feb 2027"
+            meta="ENQ-0418 · 12 to 14 Feb 2027"
             trailing={<StatusChip label="Awaiting hotel" tone="warning" size="sm" />}
             onPress={() => undefined}
           />
           <ListItem
             title="Raj Niwas Palace"
             subtitle="Rohan Mehta · 180 guests"
-            meta="ENQ-0416 · 3–5 Mar 2027"
+            meta="ENQ-0416 · 3 to 5 Mar 2027"
             trailing={<StatusChip label="Proposal shared" tone="success" size="sm" />}
             onPress={() => undefined}
           />
@@ -138,11 +136,11 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Cards of their own: paper is still to read",
+      name: "Cards of their own",
       render: () => (
         <Stack gap={2.5}>
           <ListItem
-            tone="paper"
+            tone="night"
             title="Ritu replied"
             subtitle="Shall I tell the chef six?"
             onPress={() => undefined}

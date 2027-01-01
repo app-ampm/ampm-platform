@@ -1,8 +1,5 @@
 import type { Money, RoomBlock, WeddingRoomBlocks } from "@ampm/core";
-import { Columns, Text } from "@ampm/ui";
-import { View } from "react-native";
-
-import { Panel } from "@/components/panel";
+import { Section, Stack, Text } from "@ampm/ui";
 
 import { RoomBlockRow, type RoomBlockRowProps } from "./room-block-row";
 
@@ -20,42 +17,29 @@ export interface HotelRoomsProps {
   ) => Pick<RoomBlockRowProps, "onChange" | "onGiveBack" | "onSetOurRate">;
 }
 
-interface HotelProps extends Omit<HotelRoomsProps, "hotels"> {
-  readonly hotel: Hotel;
-}
-
-function HotelPanel({ hotel, blocks, rates, now, actionsOn }: HotelProps) {
-  const here = blocks.filter(({ hotelId }) => hotelId === hotel.id);
-  return (
-    <Panel title={hotel.name} testID={`rooms-at-${hotel.id}`}>
-      {here.length === 0 ? <Text tone="muted">No rooms held here.</Text> : null}
-      <View>
-        {here.map((block, index) => (
-          <RoomBlockRow
-            key={block.id}
-            block={block}
-            ourRate={rates ? (rates.get(block.id) ?? null) : undefined}
-            now={now}
-            isFirst={index === 0}
-            {...actionsOn(block)}
-          />
-        ))}
-      </View>
-    </Panel>
-  );
-}
-
 /**
- * The rooms of a wedding, hotel by hotel, two beside each other where there is room.
+ * The rooms of a wedding, hotel by hotel, the kinds one under another.
  *
  *   <HotelRooms hotels={hotels} blocks={blocks} rates={null} now={now} actionsOn={() => ({})} />
  */
-export function HotelRooms({ hotels, ...rest }: HotelRoomsProps) {
-  const panels = hotels.map((hotel) => <HotelPanel key={hotel.id} hotel={hotel} {...rest} />);
-  if (hotels.length === 1) return panels;
-  return (
-    <Columns ratios={[1, 1]} gap={4.5} align="start">
-      {panels}
-    </Columns>
-  );
+export function HotelRooms({ hotels, blocks, rates, now, actionsOn }: HotelRoomsProps) {
+  return hotels.map((hotel) => {
+    const here = blocks.filter(({ hotelId }) => hotelId === hotel.id);
+    return (
+      <Section key={hotel.id} title={hotel.name} testID={`rooms-at-${hotel.id}`}>
+        {here.length === 0 ? <Text>No rooms held here.</Text> : null}
+        <Stack gap={9}>
+          {here.map((block) => (
+            <RoomBlockRow
+              key={block.id}
+              block={block}
+              ourRate={rates ? (rates.get(block.id) ?? null) : undefined}
+              now={now}
+              {...actionsOn(block)}
+            />
+          ))}
+        </Stack>
+      </Section>
+    );
+  });
 }

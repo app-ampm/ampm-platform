@@ -27,10 +27,10 @@ export const NO_CATALOGUE_FILTERS: CatalogueFilters = {
 
 /** The freshness chips in the order the page shows them, after "All". */
 export const FRESHNESS_ORDER: readonly HotelStaffFreshness[] = [
-  "current",
   "stale",
   "any_stale",
   "never_verified",
+  "current",
 ];
 
 /** Each freshness chip's label and what it means (TW-21; D-233 old rates, D-235 the field groups). */

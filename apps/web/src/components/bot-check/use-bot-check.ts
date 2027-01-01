@@ -24,7 +24,7 @@ export interface BotCheckControl {
 export interface BotCheckOptions {
   /** The action the API checks the token for (the hotel form's `hf_code`, D-189 §3); none by default. */
   readonly action?: string | undefined;
-  /** The ground the widget stands on: "dark" for night (the default), "light" for a paper card. */
+  /** The ground the widget stands on: "dark" for the page (the default), "light" for an ivory card. */
   readonly theme?: BotCheckTheme | undefined;
 }
 

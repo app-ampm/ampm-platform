@@ -1,6 +1,7 @@
 import {
+  capitalised,
   clockTime,
-  formatShortDay,
+  formatNearDay,
   listInWords,
   type GuestBatch,
   type GuestBatchCheck,
@@ -28,6 +29,20 @@ export const CHANNEL_WORDS: Readonly<Record<GuestMessageChannel, string>> = {
   email: "Email",
 };
 
+/** Those of the guests it goes to, as they follow its name; empty for everybody. */
+const partsOf = ({ side, language, unansweredOnly }: GuestBatch["who"]): string =>
+  [
+    side && SIDE_WORDS[side].long.toLowerCase(),
+    unansweredOnly && "not answered yet",
+    language && `in ${LANGUAGE_WORDS[language]}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+/** To whom a batch went: "Bride’s side, in Hindi". */
+export const whoWords = ({ who }: Pick<GuestBatch, "who">): string =>
+  capitalised(partsOf(who) || "everybody");
+
 /**
  * A batch by what went and to whom.
  *
@@ -35,22 +50,16 @@ export const CHANNEL_WORDS: Readonly<Record<GuestMessageChannel, string>> = {
  * batchName(batch); // "Save the date, bride’s side"
  */
 export function batchName({ invitation, who }: Pick<GuestBatch, "invitation" | "who">): string {
-  const { side, language, unansweredOnly } = who;
-  const to = [
-    side && SIDE_WORDS[side].long.toLowerCase(),
-    unansweredOnly && "not answered yet",
-    language && `in ${LANGUAGE_WORDS[language]}`,
-  ];
-  return [invitation.title, ...to.filter(Boolean)].join(", ");
+  return [invitation.title, partsOf(who)].filter(Boolean).join(", ");
 }
 
-/** How it goes and when: "WhatsApp, 12 Oct". */
+/** How it goes and when: "WhatsApp, 12 October". */
 export const batchWhen = ({ channel, sendAt }: Pick<GuestBatch, "channel" | "sendAt">, now: Date) =>
-  `${CHANNEL_WORDS[channel]}, ${formatShortDay(sendAt, now)}`;
+  `${CHANNEL_WORDS[channel]}, ${formatNearDay(sendAt, now)}`;
 
-/** A day and a time of it: "7 Nov at 11:00". */
+/** A day and a time of it: "7 November at 11:00". */
 export const momentWords = (iso: string, now: Date): string =>
-  `${formatShortDay(iso, now)} at ${clockTime(iso)}`;
+  `${formatNearDay(iso, now)} at ${clockTime(iso)}`;
 
 /** Where a batch is, as its chip says it. */
 export function batchChip({ state, sendAt, counts }: GuestBatch, now: Date): Chip {
@@ -80,6 +89,10 @@ export function openedShare({ sent, delivered, opened }: GuestBatchCounts): numb
 }
 
 export const percentWords = (share: number): string => `${Math.round(share * 100)}%`;
+
+/** "104 opened"; null where nothing says so. */
+export const openedWords = ({ opened }: Pick<GuestBatchCounts, "opened">): string | null =>
+  opened === null ? null : `${opened} opened`;
 
 const STATUS: Readonly<Record<GuestMessageStatus, Chip>> = {
   waiting: { label: "Waiting", tone: "neutral" },
@@ -117,12 +130,12 @@ const given = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
  * What a message's row says under the household's name: to whom and how, and what came of it.
  *
  * @example
- * messageLine(message, now); // "Rohan Kapoor. WhatsApp by Aman, 12 Oct"
+ * messageLine(message, now); // "Rohan Kapoor. WhatsApp by Aman, 12 October"
  */
 export function messageLine(message: GuestMessage, now: Date): string {
   const { to, channel, isByHand, sentBy, sentAt, reason } = message;
   const by = isByHand ? ` by ${sentBy ? given(sentBy.name) : "hand"}` : "";
-  const when = sentAt ? `, ${formatShortDay(sentAt, now)}` : "";
+  const when = sentAt ? `, ${formatNearDay(sentAt, now)}` : "";
   const how = `${CHANNEL_WORDS[channel]}${by}${when}`;
   return [to, reason ? REASON_WORDS[reason] : how].filter(Boolean).join(". ");
 }

@@ -27,7 +27,8 @@ function MakeButton({ projectId, householdId, now }: MakeProps) {
   return (
     <Button
       variant="secondary"
-      icon="share"
+      size="sm"
+      className="self-start"
       loading={make.isPending}
       onPress={press}
       testID="household-link-make"
@@ -59,7 +60,7 @@ export function HouseholdLink({ projectId, household }: HouseholdLinkProps) {
   const canSend = now?.state === "open" && now.url !== null;
   return (
     <Stack gap={2.5} testID="household-link-panel">
-      <Text weight="bold">{`A link for ${household.name}`}</Text>
+      <Text weight="semibold" tone="primary">{`A link for ${household.name}`}</Text>
       {canSend && now.url ? (
         <>
           <Text tone="muted" className="text-md">

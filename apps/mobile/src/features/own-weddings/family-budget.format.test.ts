@@ -5,6 +5,7 @@ import {
   familyStanding,
   lineAbout,
   lineAmountWords,
+  lineFigures,
   standsUntil,
   waitingAsk,
 } from "./family-budget.format";
@@ -54,7 +55,7 @@ describe("what a family reads about a line of their budget (D-323)", () => {
       /^We’re still working out/,
     );
     expect(standing(NO)).toBe(
-      "You answered on 21 Dec. We’re looking at it again, and will come back to you.",
+      "You answered on 21 December. We’re looking at it again, and will come back to you.",
     );
     // AMPM took the question back before they answered: they answered nothing.
     expect(standing(TAKEN_BACK)).toMatch(/^This is what we’ve planned\./);
@@ -86,6 +87,20 @@ describe("what a family reads about a line of their budget (D-323)", () => {
       "₹2,40,000 approved, of ₹3,00,000 planned",
       "₹2,40,000 approved, now ₹3,00,000",
     ]);
+  });
+
+  it("says what is planned, approved and open of one line, on a row each", () => {
+    const rows = (found: ClientBudgetLine) =>
+      lineFigures(found).map(({ label, value }) => `${label} ${value}`);
+    const more = { minor: 30_000_000, currency: "INR" as const };
+    expect(rows(PLANNED)).toEqual(["Planned ₹2,40,000", "Approved Not yet"]);
+    expect(rows({ ...AGREED, line: { ...AGREED.line, estimate: more } })).toEqual([
+      "Planned ₹3,00,000",
+      "Approved ₹2,40,000",
+      "Not decided ₹60,000",
+    ]);
+    const hidden = { ...AGREED, showsPlanned: false, line: { ...AGREED.line, estimate: null } };
+    expect(rows(hidden)).toEqual(["Approved ₹2,40,000"]);
   });
 
   it("knows the question that waits, those they answered, and what stands meanwhile", () => {

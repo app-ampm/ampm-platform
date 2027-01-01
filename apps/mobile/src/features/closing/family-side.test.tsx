@@ -99,7 +99,8 @@ describe("the link to the family's photos", () => {
     await screen.unmount();
     await show({ status: "live", gallery: LINK });
     expect(await screen.findByTestId("wedding-closing")).toBeOnTheScreen();
-    expect(screen.queryByTestId("closing-family")).toBeNull();
+    expect(screen.queryByTestId("closing-photos")).toBeNull();
+    expect(screen.queryByTestId("closing-feedback")).toBeNull();
   });
 });
 
@@ -108,10 +109,13 @@ describe("what the family said", () => {
     const other = { ...SAID, id: SAID.id.replace("f0001", "f0002"), name: "Aarav Mehta" };
     await show({ items: [SAID, { ...other, keepDoing: null, mayQuote: true }] });
     const first = await screen.findByTestId(`feedback-${SAID.id}`);
-    expect(first).toHaveTextContent(/Rhea Kapoor.*“Showing us every version first”/);
-    expect(first).toHaveTextContent(/Not to be quoted/);
-    expect(screen.getByTestId(`feedback-${other.id}`)).toHaveTextContent(/May be quoted/);
-    expect(screen.getAllByLabelText("4 out of 5")).toHaveLength(2);
+    expect(first).toHaveTextContent(
+      /“Showing us every version first”.*Rhea Kapoor, 19 February 2027/,
+    );
+    expect(first).toHaveTextContent(/4 of 5\. Not to be quoted\./);
+    expect(screen.getByTestId(`feedback-${other.id}`)).toHaveTextContent(
+      /4 of 5\. We may quote it, without names\./,
+    );
   });
 
   it("says where the form is while nobody has told", async () => {

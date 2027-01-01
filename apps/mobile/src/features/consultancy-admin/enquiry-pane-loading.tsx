@@ -1,22 +1,33 @@
 import { Skeleton, Stack } from "@ampm/ui";
 
-import { EnquiryFrame, type WayBack } from "./enquiry-frame";
+import { BackLink } from "@/components/back-link";
+import { PageColumns } from "@/components/page-columns";
 
-/** The shapes of the loaded enquiry while it arrives, so nothing jumps; the way back works already. */
-export function EnquiryPaneLoading({ back }: { readonly back?: WayBack | undefined }) {
+import type { WayBack } from "./enquiry-heading";
+
+/** The shapes of the loaded request while it arrives, so nothing jumps; the way back works already. */
+export function EnquiryPaneLoading({ back }: { readonly back: WayBack }) {
   return (
-    <EnquiryFrame
-      picture={<Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
-      back={back}
-      testID="staff-enquiry-loading"
-    >
-      <Stack gap={2}>
-        <Skeleton className="h-9 w-64" />
-        <Skeleton shape="text" className="w-52" />
+    <Stack gap={8} testID="staff-enquiry-loading">
+      <Stack gap={5}>
+        <Stack gap={2.5}>
+          <BackLink label={back.label} onPress={back.onPress} />
+          <Skeleton className="h-12 w-64" />
+          <Skeleton shape="text" className="w-52" />
+        </Stack>
+        <Skeleton className="h-10 w-full rounded" />
       </Stack>
-      <Skeleton className="h-11 w-72 rounded-full" />
-      <Skeleton className="h-24 w-full rounded-lg" />
-      <Skeleton className="h-56 w-full rounded-xl" />
-    </EnquiryFrame>
+      <PageColumns
+        look="close"
+        main={
+          <Stack gap={4}>
+            <Skeleton className="h-9 w-52" />
+            <Skeleton className="h-28 w-full rounded-md" />
+            <Skeleton className="h-28 w-full rounded-md" />
+          </Stack>
+        }
+        side={<Skeleton className="h-80 w-full rounded-md" />}
+      />
+    </Stack>
   );
 }

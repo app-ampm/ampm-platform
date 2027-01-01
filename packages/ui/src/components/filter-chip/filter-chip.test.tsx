@@ -16,17 +16,19 @@ describe("FilterChip", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("exposes the selected state and fills a view in the text colour", async () => {
+  it("exposes the selected state and fills a view brown with a gold line", async () => {
     await renderWithProviders(<FilterChip label="Old rates" selected testID="chip" />);
     const chip = screen.getByRole("button", { name: "Old rates" });
     expect(chip).toBeSelected();
     expect(chip.props["aria-pressed"]).toBe(true);
-    expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("bg-primary");
-    expect(classes(screen.getByText("Old rates").props.className)).toContain("text-surface");
+    expect(classes(screen.getByTestId("chip-pill").props.className)).toEqual(
+      expect.arrayContaining(["bg-highlight", "border-brand"]),
+    );
+    expect(classes(screen.getByText("Old rates").props.className)).toContain("text-highlight-ink");
   });
 
   // Several filters can be on, so each says so with a tick as well as its colour.
-  it("turns a filter that is on peacock, with a tick", async () => {
+  it("turns a filter that is on brown, with a tick", async () => {
     const ticks = () => JSON.stringify(screen.toJSON()).match(/RNSVGPath/g)?.length ?? 0;
     await renderWithProviders(<FilterChip kind="filter" label="Lake view" testID="chip" />);
     expect(ticks()).toBe(0);
@@ -38,29 +40,12 @@ describe("FilterChip", () => {
     expect(classes(screen.getByText("Lake view").props.className)).toContain("text-highlight-ink");
   });
 
-  it.each(["mehendi", "haldi", "sangeet", "wedding"] as const)(
-    "turns a chip for %s that function's colour while it is on, an outline while it is off",
-    async (of) => {
-      const pill = () => classes(screen.getByTestId("chip-pill").props.className);
-      const { rerender } = await renderWithProviders(
-        <FilterChip kind="filter" of={of} label="Asked for" testID="chip" />,
-      );
-      expect(pill()).toEqual(expect.arrayContaining(["border-field-line", "bg-transparent"]));
-      await rerender(<FilterChip kind="filter" of={of} label="Asked for" selected testID="chip" />);
-      expect(screen.getByRole("button", { name: "Asked for" })).toBeSelected();
-      expect(pill()).toContain(`bg-function-${of}`);
-      expect(pill()).not.toContain("bg-highlight");
-      expect(classes(screen.getByText("Asked for").props.className)).toContain(
-        `text-function-${of}-ink`,
-      );
-    },
-  );
-
-  it("draws a chip that is off on the track colour, with a hover tint", async () => {
+  it("draws a chip that is off as a line, with a hover tint", async () => {
     await renderWithProviders(<FilterChip label="Palace" testID="chip" />);
     expect(classes(screen.getByTestId("chip-pill").props.className)).toEqual(
       expect.arrayContaining([
-        "bg-track",
+        "border-strong",
+        "bg-transparent",
         "rounded-full",
         "min-h-touch",
         // The target around the pill takes the pointer and the press; the pill follows its group.
@@ -71,14 +56,14 @@ describe("FilterChip", () => {
     expect(classes(screen.getByText("Palace").props.className)).toContain("text-primary");
   });
 
-  it("blocks presses and dims to the dashed look when disabled", async () => {
+  it("blocks presses and goes quiet when disabled", async () => {
     const onPress = jest.fn();
     await renderWithProviders(<FilterChip label="300+" disabled onPress={onPress} testID="chip" />);
     const chip = screen.getByRole("button", { name: "300+" });
     expect(chip).toBeDisabled();
     await fireEvent.press(chip);
     expect(onPress).not.toHaveBeenCalled();
-    expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("border-dashed");
+    expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("border-subtle");
     expect(classes(screen.getByText("300+").props.className)).toContain("text-muted");
   });
 
@@ -104,27 +89,9 @@ describe("FilterChip", () => {
     expect(classes(filterChipStyles({ kind: "view" }))).toContain("min-h-touch");
   });
 
-  // One wedding function of several, at the top of a function's page.
-  it("marks a view of a function while it is off, and takes the function's colour while it is on", async () => {
-    await renderWithProviders(
-      <>
-        <FilterChip of="haldi" label="Haldi" testID="off" />
-        <FilterChip of="other" label="Farewell brunch" selected testID="on" />
-      </>,
-    );
-    expect(classes(screen.getByTestId("off-pill").props.className)).toContain("bg-track");
-    const on = classes(screen.getByTestId("on-pill").props.className);
-    expect(on).toContain("bg-highlight-deep");
-    expect(on).not.toContain("bg-primary");
-    expect(classes(screen.getByText("Farewell brunch").props.className)).toContain(
-      "text-highlight-deep-ink",
-    );
-    expect(screen.getByRole("button", { name: "Farewell brunch" })).toBeSelected();
-  });
-
-  it("has no hover tint while disabled, and stays bold in every state", () => {
+  it("has no hover tint while disabled, and keeps its weight in every state", () => {
     expect(filterChipStyles({ selected: true, disabled: true })).not.toContain("hover:");
-    expect(filterChipLabelStyles()).toContain("font-sans-bold");
+    expect(filterChipLabelStyles()).toContain("font-sans-semibold");
   });
 
   it("is one focusable element on the website: its own hover, press and focus ring", () => {

@@ -13,23 +13,27 @@ import {
 } from "@ampm/core";
 import type { SelectOption } from "@ampm/ui";
 
-import { dueMoment, type StandingLook } from "@/features/wedding-readiness/readiness.format";
+import {
+  dueMoment,
+  momentWords,
+  type StandingLook,
+} from "@/features/wedding-readiness/readiness.format";
 
 /* The words of who performs and what a stage needs (TW-64, D-405). No fetching. */
 
 export const ACT_LOOKS: Readonly<Record<ArtistStatus, StandingLook>> = {
-  enquiry: { label: "No one yet", tone: "warning", icon: "alert-circle" },
-  held: { label: "Held", tone: "info", icon: "clock" },
+  enquiry: { label: "No one yet", tone: "danger", icon: "alert-circle" },
+  held: { label: "Held", tone: "info", icon: "alert-circle" },
   confirmed: { label: "Booked", tone: "success", icon: "check-circle" },
   performed: { label: "Performed", tone: "neutral", icon: "check" },
   cancelled: { label: "Called off", tone: "neutral", icon: "x-circle" },
 };
 
 export const THING_LOOKS: Readonly<Record<ProductionStatus, StandingLook>> = {
-  planned: { label: "To order", tone: "neutral", icon: "clock" },
+  planned: { label: "To order", tone: "info", icon: "alert-circle" },
   ordered: { label: "Ordered", tone: "info", icon: "clipboard" },
   delivered: { label: "Delivered", tone: "info", icon: "truck" },
-  installed: { label: "Up", tone: "warning", icon: "package" },
+  installed: { label: "Up", tone: "info", icon: "package" },
   tested: { label: "Tested", tone: "success", icon: "check-circle" },
   struck: { label: "Taken down", tone: "neutral", icon: "check" },
 };
@@ -75,7 +79,7 @@ export const KIND_OPTIONS: readonly SelectOption<ProductionCategory>[] = (
 /** How an act stands: one that is only being asked says so once somebody is named. */
 export const actLook = ({ status, artistName, vendor }: ArtistBooking): StandingLook =>
   status === "enquiry" && (artistName !== null || vendor !== null)
-    ? { label: "Asked", tone: "neutral", icon: "clock" }
+    ? { label: "Asked", tone: "info", icon: "alert-circle" }
     : ACT_LOOKS[status];
 
 /** Who performs: the artist, by whom they come, or that nobody is found yet. */
@@ -96,11 +100,7 @@ export function actWhen(
   return endsAt ? `${from} to ${indiaClock(endsAt)}` : `From ${from}`;
 }
 
-/** What stands under an act: when, and who. */
-export const actFacts = (act: ArtistBooking, functionDate: string, now: Date): string =>
-  [actWhen(act, functionDate, now), actWho(act)].filter(Boolean).join(". ");
-
-/** "4 cordless microphones" as "4 × Cordless microphones"; one of a thing has no number. */
+/** "4 × Cordless microphones", where no column says how many; one of a thing has no number. */
 export const thingName = ({ description, quantity }: ProductionItem): string =>
   quantity === 1 ? description : `${quantity} × ${description}`;
 
@@ -111,16 +111,24 @@ export const isLateThing = ({ status, readyBy }: ProductionItem, now: Date): boo
   status !== "struck" &&
   Date.parse(readyBy) < now.getTime();
 
-/** What stands under a thing: its kind, by when, who sees to it and who brings it. */
-export function thingFacts(item: ProductionItem, now: Date): string {
-  const { category, readyBy, owner, vendor } = item;
+/** What kind of thing it is, and by when it works: "Sound, by 13 February, 16:00". */
+export function thingKind(item: ProductionItem, now: Date): string {
+  const { category, readyBy } = item;
   const by = readyBy
-    ? `${isLateThing(item, now) ? "was due" : "by"} ${dueMoment(readyBy, now)}`
+    ? `${isLateThing(item, now) ? "was due" : "by"} ${momentWords(readyBy, now)}`
     : null;
-  const people = [owner?.name, vendor ? `from ${vendor.name}` : null].filter(Boolean).join(", ");
-  return [[KIND_LABELS[category], by].filter(Boolean).join(", "), people]
-    .filter(Boolean)
-    .join(". ");
+  return [KIND_LABELS[category], by].filter(Boolean).join(", ");
+}
+
+/** Who sees to a thing, "You" for the reader's own; null while nobody does. */
+export const thingOwner = ({ owner }: ProductionItem, readerId?: string): string | null =>
+  owner && owner.id === readerId ? "You" : (owner?.name ?? null);
+
+/** Where a thing is, and that it is late before that: the marks at the end of its row. */
+export function thingMarks(item: ProductionItem, now: Date): readonly StandingLook[] {
+  const look = THING_LOOKS[item.status];
+  if (!isLateThing(item, now)) return [look];
+  return [{ label: "Late", tone: "danger", icon: "alert-circle" }, look];
 }
 
 const counted = (count: number, one: string, many: string): string =>
@@ -153,5 +161,22 @@ export function productionWords(functions: readonly FunctionProduction[]): strin
   return `${counted(open, "act still has", "acts still have")} nobody.`;
 }
 
-export const feeLine = (fee: Money): string =>
-  `AMPM pays ${formatAmount(internalAmount(fee.minor, fee.currency))}`;
+/** Whether somebody has something to see to at a function: an act with nobody, a thing that should work by now. */
+export const isWaiting = ({ artists, items }: FunctionProduction, now: Date): boolean =>
+  artists.some((act) => actLook(act) === ACT_LOOKS.enquiry) ||
+  items.some((item) => isLateThing(item, now));
+
+/** The function the page opens on: the first where somebody is waited for, or else the first with anything on it. */
+export const firstOfProduction = (
+  functions: readonly FunctionProduction[],
+  now: Date,
+): string | undefined =>
+  (
+    functions.find((entry) => isWaiting(entry, now)) ??
+    functions.find(({ artists, items }) => artists.length + items.length > 0) ??
+    functions[0]
+  )?.function.id;
+
+/** RESTRICTED-FINANCE: what AMPM pays an act, for an `InternalPanel` alone. */
+export const feeWords = (fee: Money): string =>
+  formatAmount(internalAmount(fee.minor, fee.currency));

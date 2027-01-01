@@ -1,12 +1,14 @@
 import type { ClientInvitationItem } from "@ampm/core";
-import { Card, ListItem, Stack, StatusChip, Text } from "@ampm/ui";
+import { Icon, ListItem, Row, Text } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+import { RowList } from "@/components/row-list";
+import { useReaderId } from "@/features/approvals/use-reader-id";
 import { aboutLine } from "@/features/invitations/invitation-look";
 import { familyInvitationHref } from "@/features/own-weddings/own-wedding.format";
-import { useReaderId } from "@/features/approvals/use-reader-id";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { invitationSpoken, whenChip } from "./family-invitations.format";
+import { invitationSpoken, whenWords } from "./family-invitations.format";
 
 export interface WhenTheyGoOutProps {
   readonly projectId: string;
@@ -14,8 +16,8 @@ export interface WhenTheyGoOutProps {
 }
 
 /**
- * Every invitation in a line at a desk (Portal-Invites): what it is, how it goes out, and that it waits for their yes. A
- * line opens its own page.
+ * Every invitation in a row beside the first of them (AInvites): what it is, how it goes out, and that it waits for their
+ * yes. A row opens its own page.
  *
  *   <WhenTheyGoOut projectId={wedding.id} invitations={items} />
  */
@@ -23,24 +25,29 @@ export function WhenTheyGoOut({ projectId, invitations }: WhenTheyGoOutProps) {
   const link = usePageLink();
   const readerId = useReaderId();
   return (
-    <Card className="gap-4 rounded-3xl p-6" testID="invitations-when">
-      <Text variant="heading" accessibilityRole="header" className="text-2xl">
-        When they go out
-      </Text>
-      <Stack gap={2.5}>
-        {invitations.map((invitation) => (
-          <ListItem
-            key={invitation.id}
-            title={invitation.title}
-            subtitle={aboutLine(invitation)}
-            trailing={<StatusChip {...whenChip(invitation)} />}
-            showChevron
-            {...link(familyInvitationHref(projectId, invitation.id))}
-            accessibilityLabel={`${invitationSpoken(invitation, readerId, new Date())}, ${whenChip(invitation).label}`}
-            testID={`invitation-when-${invitation.id}`}
-          />
-        ))}
-      </Stack>
-    </Card>
+    <Panel title="When they go out" testID="invitations-when">
+      <RowList>
+        {invitations.map((invitation) => {
+          const when = whenWords(invitation);
+          return (
+            <ListItem
+              key={invitation.id}
+              tone="plain"
+              title={invitation.title}
+              subtitle={aboutLine(invitation)}
+              trailing={
+                <Row gap={3} align="center">
+                  <Text className="text-sm">{when}</Text>
+                  <Icon name="arrow-right" size="sm" tone="accent" />
+                </Row>
+              }
+              {...link(familyInvitationHref(projectId, invitation.id))}
+              accessibilityLabel={`${invitationSpoken(invitation, readerId, new Date())}, ${when}`}
+              testID={`invitation-when-${invitation.id}`}
+            />
+          );
+        })}
+      </RowList>
+    </Panel>
   );
 }

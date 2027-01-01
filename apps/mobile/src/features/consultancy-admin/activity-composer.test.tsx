@@ -32,7 +32,10 @@ async function renderComposer(
     ...routes,
   };
   await renderWithApi(
-    <ActivityComposer enquiry={detailFixture({ status: "awaiting_hotel", ...enquiry })} />,
+    <ActivityComposer
+      enquiry={detailFixture({ status: "awaiting_hotel", ...enquiry })}
+      callName="Ananya"
+    />,
     routedFetch(answers, sent),
   );
   return sent;
@@ -49,14 +52,14 @@ const writes = (sent: readonly SentRequest[]) =>
 describe("ActivityComposer: a hotel's reply", () => {
   it("saves the hotel's words for the team and the client's words apart", async () => {
     const sent = await renderComposer();
-    await press("Add to activity");
-    const team = screen.getByTestId("activity-team-box");
+    const team = await screen.findByTestId("activity-team-box");
     expect(within(team).getByText(uiCopy.internalPanel.label)).toBeOnTheScreen();
     expect(within(team).queryByTestId("activity-client-words")).toBeNull();
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save for the team" })).toBeDisabled();
     await type("activity-team-words", RATE);
     await type("activity-client-words", NEWS);
-    await press("Save");
+    // The button says who will read what it saves.
+    await press("Save, and tell Ananya");
     expect(await screen.findByText("Saved. The client has been notified.")).toBeOnTheScreen();
     expect(writes(sent)).toEqual([
       {
@@ -67,38 +70,42 @@ describe("ActivityComposer: a hotel's reply", () => {
         documentId: null,
       },
     ]);
-    // The form is put away once it is saved.
-    expect(screen.queryByTestId("activity-entry-form")).toBeNull();
+    // The boxes are empty for the next words once it is saved, and ask for nothing yet.
+    expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue("");
+    expect(screen.getByTestId("activity-client-words")).toHaveDisplayValue("");
+    expect(screen.queryByText("Write what the hotel said")).toBeNull();
   });
 
   it("says a reply saved without words for the client stayed with the team", async () => {
     const sent = await renderComposer();
-    await press("Add to activity");
+    await screen.findByTestId("activity-team-words");
     await type("activity-team-words", RATE);
-    await press("Save");
+    await press("Save for the team");
     expect(await screen.findByText("Saved for the team only.")).toBeOnTheScreen();
     expect(writes(sent)).toEqual([expect.objectContaining({ clientSummary: null })]);
   });
 
   it("does not carry the hotel's words into an update for the client", async () => {
     await renderComposer();
-    await press("Add to activity");
+    await screen.findByTestId("activity-team-words");
     await type("activity-team-words", RATE);
-    await press("Update for the client");
+    await press("For Ananya");
     expect(screen.queryByTestId("activity-team-words")).toBeNull();
     expect(screen.getByTestId("activity-client-words")).toHaveDisplayValue("");
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Send to Ananya" })).toBeDisabled();
     // Changing back finds what was typed.
-    await press("Hotel’s reply");
+    await press("What the hotel said");
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue(RATE);
   });
 
   it("keeps what was typed when it cannot be saved, and says why", async () => {
     await renderComposer({}, { [EVENTS]: () => failure("conflict", 409) });
-    await press("Add to activity");
+    await screen.findByTestId("activity-team-words");
     await type("activity-team-words", RATE);
-    await press("Save");
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+    await press("Save for the team");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save for the team" })).toBeEnabled(),
+    );
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue(RATE);
   });
 });

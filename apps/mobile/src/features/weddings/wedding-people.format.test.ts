@@ -43,7 +43,7 @@ it("says what each does, and for whom", () => {
 it("says whether they have come in yet", () => {
   expect(waitingWords(person(), NOW)).toBeUndefined();
   const invited = person({ status: "invited", invitedAt: "2026-11-03T06:30:00.000Z" });
-  expect(waitingWords(invited, NOW)).toBe("Invited 3 Nov");
+  expect(waitingWords(invited, NOW)).toBe("Invited 3 November");
 });
 
 it("leaves room for one person a side, and two at most", () => {

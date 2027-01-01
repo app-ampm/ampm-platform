@@ -156,7 +156,7 @@ function NewHousehold({ weddingId }: { readonly weddingId: string | undefined })
       header={<ScreenHeader title="Add a household" onBack={back} backLabel="Back to the guests" />}
     >
       {weddings.isPending ? (
-        <Skeleton className="h-64 w-full rounded-3xl" testID="household-form-loading" />
+        <Skeleton className="h-64 w-full rounded-lg" testID="household-form-loading" />
       ) : weddings.unread ? (
         <GuestsUnreadState unread={weddings.unread} signIn={SIGN_IN} />
       ) : (

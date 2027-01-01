@@ -8,6 +8,7 @@ import {
   type ClientTeamMember,
   type ClientTeamWork,
   type ClientWeddingView,
+  daysBetween,
 } from "@ampm/core";
 import type { Href } from "expo-router";
 
@@ -18,12 +19,6 @@ import { representativeRole } from "@/features/weddings/wedding-people.format";
  * The words of a wedding as its own family reads it (CP-20, CP-21, D-315): how far off it is, where, what
  * each of AMPM's people does. Those of its functions are in `family-function.format.ts`. No fetching.
  */
-
-const DAY_MS = 86_400_000;
-
-/** Whole days from one YYYY-MM-DD day to another. */
-const daysBetween = (from: string, to: string): number =>
-  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
 type Dates = Pick<ClientWeddingView, "dateFrom" | "dateTo">;
 
@@ -129,7 +124,7 @@ export const mainWedding = (
 ): ClientWeddingView | undefined =>
   weddings.find(({ status }) => status !== "closed") ?? weddings[0];
 
-/** What the moon over the palace says. */
+/** What the countdown on a client's home says. */
 export interface Countdown {
   /** "98", or "Today" while it is on. */
   readonly big: string;
@@ -164,7 +159,7 @@ export function countdown(
   };
 }
 
-/** "12–14 Feb 2027", and that it is not fixed while it may still move. */
+/** "12 to 14 Feb 2027", and that it is not fixed while it may still move. */
 export function weddingDates(
   wedding: Dates & Pick<ClientWeddingView, "datesTentative" | "status">,
 ): string {
@@ -190,7 +185,7 @@ export function weddingTitle({ name, destination, dateFrom, dateTo }: ClientWedd
   return capitalised(`${count} in ${destination.name}`);
 }
 
-/** Under it: "Raj Niwas Palace, 12–14 Feb 2027." */
+/** Under it: "Raj Niwas Palace, 12 to 14 Feb 2027." */
 export function weddingSubtitle(wedding: ClientWeddingView): string {
   const where = wedding.primaryHotel?.name;
   const dates = weddingDates(wedding);

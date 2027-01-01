@@ -1,11 +1,9 @@
 import type { Household } from "@ampm/core";
-import { Row } from "@ampm/ui";
 
-import { ContactButtons } from "@/components/contact-buttons";
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
-import { guestName, LANGUAGE_WORDS, peopleWords, SOURCE_WORDS } from "./guests.format";
+import { guestName, LANGUAGE_WORDS, mainContact, peopleWords, SOURCE_WORDS } from "./guests.format";
 
 export interface HouseholdContactPanelProps {
   readonly household: Household;
@@ -38,26 +36,17 @@ function contactFacts(household: Household, main: Household["guests"][number]) {
 }
 
 /**
- * Whom AMPM writes to for a household and how (Admin-Household), and how it came onto the list.
+ * Whom AMPM writes to for a household and how (AHouseTeam's "Reach them"), and how it came onto the list. The buttons that
+ * do it are in the page's header.
  *
  *   <HouseholdContactPanel household={household} />
  */
 export function HouseholdContactPanel({ household }: HouseholdContactPanelProps) {
-  const { guests } = household;
-  const main = guests.find(({ isPrimary }) => isPrimary) ?? guests[0];
+  const main = mainContact(household);
   if (!main) return null;
   return (
-    <Panel title="Contact" testID="household-contact">
-      <FactRows items={contactFacts(household, main)} />
-      <Row gap={2} wrap className="pt-1.5">
-        <ContactButtons
-          name={guestName(main)}
-          phone={main.phone}
-          email={main.email}
-          size="sm"
-          testID="household-contact"
-        />
-      </Row>
+    <Panel title="Reach them" testID="household-contact">
+      <FactRows isNarrow items={contactFacts(household, main)} />
     </Panel>
   );
 }

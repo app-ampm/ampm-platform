@@ -1,4 +1,4 @@
-import { formatAmount, formatShortAmount, type ClientAmount } from "@ampm/core";
+import { formatAmount, formatLongAmount, formatShortAmount, type ClientAmount } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
@@ -17,9 +17,22 @@ export interface MoneyTextProps extends Omit<TextProps, "children"> {
    * spoken, and belongs somewhere on the same page.
    */
   readonly short?: boolean | undefined;
+  /** "₹65–80 lakh" for a headline that is read as a sentence; rounded and spoken as `short` is. */
+  readonly inWords?: boolean | undefined;
 }
 
 const EN_DASH = "–";
+
+/** What shows: in full unless the caller has room for less. */
+function shownMoney({
+  amount,
+  amountMax,
+  short,
+  inWords,
+}: Pick<MoneyTextProps, "amount" | "amountMax" | "short" | "inWords">): string {
+  if (inWords) return formatLongAmount(amount, amountMax);
+  return short ? formatShortAmount(amount, amountMax) : formatMoney(amount, amountMax).text;
+}
 
 /** "₹24,000" → "24,000": a range prints the rupee sign once, on its lower bound. */
 function withoutCurrencySign(formatted: string): string {
@@ -60,25 +73,25 @@ export function formatMoney(
 export function MoneyText({
   amount,
   amountMax,
-  short = false,
+  short,
+  inWords,
   variant = "data",
   weight = "semibold",
   tone = "primary",
   className,
   ...rest
 }: MoneyTextProps) {
-  const { text, label } = formatMoney(amount, amountMax);
   return (
     <Text
       variant={variant}
       weight={weight}
       tone={tone}
       accessibilityRole="text"
-      accessibilityLabel={label}
+      accessibilityLabel={formatMoney(amount, amountMax).label}
       className={cn("tabular-nums", className)}
       {...rest}
     >
-      {short ? formatShortAmount(amount, amountMax) : text}
+      {shownMoney({ amount, amountMax, short, inWords })}
     </Text>
   );
 }

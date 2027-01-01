@@ -17,6 +17,8 @@ export interface RecordShareFormProps {
   readonly requestId: string;
   /** Called once the share is recorded (a sheet closes itself). */
   readonly onRecorded?: (() => void) | undefined;
+  /** Whether it is all its sheet holds, so its button is the main one; a line button under a new link. */
+  readonly isAlone?: boolean | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -99,23 +101,28 @@ function ShareFields({
  *
  *   {copied ? <RecordShareForm requestId={request.id} /> : null}
  */
-export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFormProps) {
+export function RecordShareForm({
+  requestId,
+  onRecorded,
+  isAlone = false,
+  testID,
+}: RecordShareFormProps) {
   const form = useRecordShare(requestId, onRecorded);
   const id = (part: string): string | undefined => (testID ? `${testID}-${part}` : undefined);
   if (form.record.isSuccess) {
     return (
       <Row gap={2} align="center" testID={id("done")}>
-        <Icon name="check-circle" tone="primary" size="sm" />
-        <Text variant="bodySmall">Noted.</Text>
+        <Icon name="check" tone="accent" size="sm" />
+        <Text className="text-md">Noted.</Text>
       </Row>
     );
   }
   return (
-    <FormArea gap={3} testID={testID}>
+    <FormArea gap={4} testID={testID}>
       <ShareFields form={form} id={id} />
       <Button
-        variant="highlight"
-        icon="check"
+        variant={isAlone ? "primary" : "secondary"}
+        fullWidth
         loading={form.record.isPending}
         onPress={form.submit}
         testID={id("submit")}

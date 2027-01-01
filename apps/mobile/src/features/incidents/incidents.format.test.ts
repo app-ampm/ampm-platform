@@ -1,11 +1,13 @@
 import {
-  agoWords,
+  badWords,
   fixedWords,
   incidentFacts,
   lineFacts,
   openLine,
-  openTitle,
+  openCount,
+  openForWords,
   shortName,
+  stepsOf,
   tookWords,
 } from "./incidents.format";
 import { FAINT, HOTEL, incidentFixture, NOW, SANGEET, VAN, WATER } from "./incidents.test-utils";
@@ -13,14 +15,15 @@ import { FAINT, HOTEL, incidentFixture, NOW, SANGEET, VAN, WATER } from "./incid
 const now = new Date(NOW);
 
 describe("the words of an incident (D-411)", () => {
-  it("says how long ago it was, and its day once that is more than a day", () => {
-    const ago = (iso: string) => agoWords(iso, now);
-    expect(ago("2027-02-13T12:11:30.000Z")).toBe("just now");
-    expect(ago("2027-02-13T12:11:00.000Z")).toBe("1 minute ago");
-    expect(ago("2027-02-13T09:00:00.000Z")).toBe("3 hours ago");
-    expect(ago("2027-02-12T06:00:00.000Z")).toBe("on 12 Feb, 11:30");
+  it("says for how long one is open, and how bad it is", () => {
+    const open = (reportedAt: string) => openForWords({ reportedAt }, now);
+    expect(open("2027-02-13T12:11:30.000Z")).toBe("Just now");
+    expect(open("2027-02-13T12:11:00.000Z")).toBe("1 minute");
+    expect(open("2027-02-13T09:00:00.000Z")).toBe("3 hours");
+    expect(open("2027-02-11T06:00:00.000Z")).toBe("2 days");
     // A phone's clock may run a little ahead of the server's.
-    expect(ago("2027-02-13T12:13:00.000Z")).toBe("just now");
+    expect(open("2027-02-13T12:13:00.000Z")).toBe("Just now");
+    expect(badWords({ severity: "medium" })).toBe("Medium, fix it soon");
   });
 
   it("says how long it took to put right", () => {
@@ -33,10 +36,10 @@ describe("the words of an incident (D-411)", () => {
   });
 
   it("heads the page with how many are open, and whether somebody has each", () => {
-    expect([0, 1, 3].map(openTitle)).toEqual([
-      "Nothing is open",
-      "One open incident",
-      "Three open incidents",
+    expect([0, 1, 3].map(openCount)).toEqual([
+      "nothing is open",
+      "one open incident",
+      "three open incidents",
     ]);
     expect(openLine([])).toBeUndefined();
     expect(openLine([VAN])).toBe("Nobody has it yet");
@@ -72,5 +75,11 @@ describe("the words of an incident (D-411)", () => {
     expect(told("started")).toMatchObject({ label: "17:30", title: "Being seen to" });
     expect(told("closed")?.detail).toBe("Zoya");
     expect(told("reopened")?.title).toBe("It is back");
+    const note = { ...line, kind: "note", text: "Dried, and changed the cable" } as const;
+    const wentUp = { ...line, id: "2", kind: "went_up", by: null } as const;
+    expect(stepsOf({ lines: [note, wentUp] }, now)).toEqual([
+      { key: "1", title: "17:30", detail: "Zoya: Dried, and changed the cable" },
+      { key: "2", title: "17:30", detail: "Went up to the Super Admins. Nobody had it in time" },
+    ]);
   });
 });

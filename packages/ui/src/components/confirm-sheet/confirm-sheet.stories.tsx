@@ -10,7 +10,7 @@ function Interactive({ destructive }: { readonly destructive: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Stack gap={2}>
-      <Button variant={destructive ? "destructive" : "highlight"} onPress={() => setOpen(true)}>
+      <Button variant={destructive ? "destructive" : "secondary"} onPress={() => setOpen(true)}>
         {destructive ? "Close lead" : "Confirm step"}
       </Button>
       <ConfirmSheet

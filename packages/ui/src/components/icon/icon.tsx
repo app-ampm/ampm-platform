@@ -21,17 +21,16 @@ export interface IconProps {
 
 const SIZES: Record<IconSize, number> = { xs: 14, sm: 16, md: 20, lg: 24, xl: 32, "2xl": 40 };
 
-/** The colour is a class, so it follows the card the icon sits on (`on-paper`, `on-gold`…). */
+/** The colour is a class, so it follows the card the icon sits on (`on-ivory`, `on-gold`…). */
 const TONE_CLASS: Record<IconTone, string> = {
   primary: "text-primary",
   body: "text-body",
   muted: "text-muted",
   accent: "text-accent",
   alert: "text-alert",
-  highlight: "text-highlight",
+  highlight: "text-accent",
   onBrand: "text-brand-ink",
   onHighlight: "text-highlight-ink",
-  onHighlightDeep: "text-highlight-deep-ink",
   onField: "text-field-ink",
   onFieldMuted: "text-field-muted",
   success: "text-primary",
@@ -55,7 +54,7 @@ function textColorOf(classes: string): string {
 
 /**
  * The shared icon (Lucide through react-native-svg, identical on every platform). Its colour is a token
- * class rather than a value read in JavaScript, so on a paper card a pearl icon turns midnight by itself.
+ * class rather than a value read in JavaScript, so on an ivory card an ivory icon turns obsidian by itself.
  *
  *   <Icon name="check-circle" tone="success" label="Verified" />
  *   <Icon name="clock" tone="inherit" className="text-waiting-ink" />

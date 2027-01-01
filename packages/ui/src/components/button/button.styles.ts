@@ -1,28 +1,25 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
 import { focusRingStyles } from "../../lib/surface-styles";
-import type { Ground } from "../../theme/ground.types";
 import type { IconSize, IconTone } from "../icon/icon.types";
 import { textStyles, type TextTone } from "../text/text.styles";
 
 /**
- * Festival Night's buttons (docs/design/festival-night.md §5): pills in Manrope 700, 52 tall.
+ * Dusk's buttons (docs/design/dusk.md §4): nearly square, 48 tall, the label in small capitals.
  *
- *   primary      gold, midnight label; on a coloured card the card's ink    one per screen
- *   secondary    a 1.5 outline and a plain label                            Ask for changes
- *   highlight    deep peacock, pearl label, a tick                          Mark done, Approve
- *   here         peacock, midnight label                          a round button for what is on
- *   ink          a midnight pill on a paper card                         look inside, read it
- *   night        a night-card pill, whatever it sits on; white with a
- *                line on the team's light pages                             back, map, filters
- *   paper        a pearl pill, whatever it sits on                          the heart on a photo
- *   ghost        text only                                                  Not now
+ *   primary      gold; on an ivory card obsidian, on a gold one its ink     one per screen
+ *   secondary    a line and a plain label                                   Ask for changes
+ *   here         brown with a gold line                       a round button for what is on
+ *   ink          an obsidian button on an ivory card                        look inside, read it
+ *   night        a panel's own button, whatever it sits on                  back, map, filters
+ *   gold         gold, whatever it sits on                      the website's ivory bands
+ *   ivory        ivory, whatever it sits on                                 a picture's arrows
+ *   ghost        words only, in sentence case                               Not now
  *   link         underlined, in the accent, no padding            Change, Resend, See all
- *   destructive  outline and label in the alert colour                      Remove hotel
+ *   destructive  a line and a label in the alert colour                     Remove hotel
  *
- * Every variant carries the 1.5 line (transparent on the fills), so all of them stand the same size.
- * Disabled is one look for every variant, a dashed line and muted text, and the label says what would
- * open it: "Go live opens at 10 of 10". Icon-only buttons are circles.
+ * Every variant carries the line (transparent on the fills), so all stand the same size. Disabled is one look, and
+ * the label says what would open it: "Go live opens at 10 of 10". Icon-only buttons are circles.
  *
  * The website (plain DOM) uses the same recipes on a <button> or an <a>, which is why the base
  * carries `flex`:
@@ -35,8 +32,8 @@ export const buttonStyles = variants(
   [
     // Some variants bring a surface and the others, and any disabled one, name none: see the tokens.
     "scope-ready",
-    "flex flex-row items-center justify-center gap-2 rounded-full border-1.5 border-transparent py-2",
-    "web:transition-colors web:duration-base web:motion-reduce:transition-none",
+    "flex flex-row items-center justify-center gap-2.5 rounded-xs border-1.5 border-transparent py-2",
+    // The colour changes at once: in a fade, a button that has just come on has dark words on a dark ground.
     focusRingStyles,
   ],
   {
@@ -44,43 +41,37 @@ export const buttonStyles = variants(
       variant: {
         primary: "bg-brand",
         secondary: "border-strong bg-transparent",
-        highlight: "bg-highlight-deep",
-        here: "bg-highlight",
+        here: "border-brand bg-highlight",
         // Their own scope comes with their fill, below: a disabled one has neither.
         ink: "",
         night: "",
-        paper: "",
+        gold: "",
+        ivory: "",
         ghost: "bg-transparent",
         link: "bg-transparent",
         destructive: "border-alert bg-transparent",
       },
       size: {
         sm: "min-h-touch px-4.5",
-        md: "min-h-13 px-5",
+        md: "min-h-12 px-5.5",
         lg: "min-h-14 px-7",
       },
       fullWidth: { true: "self-stretch", false: "self-start" },
-      iconOnly: { true: "px-0", false: "" },
-      disabled: { true: "border-2 border-dashed border-field-edge bg-transparent", false: "" },
-      /** What the page around the button stands on (`useGround`). */
-      ground: { night: "", day: "" } satisfies Record<Ground, string>,
+      iconOnly: { true: "rounded-full px-0", false: "" },
+      disabled: { true: "border-transparent bg-surface-inset", false: "" },
     },
     compoundVariants: [
       {
         variant: "primary",
         disabled: false,
-        className: "active:bg-brand/85 web:hover:bg-brand/90",
+        className: "active:bg-brand/85 web:hover:bg-brand-hover",
       },
       {
         variant: ["secondary", "ghost"],
         disabled: false,
         className: "active:bg-primary/12 web:hover:bg-primary/8",
       },
-      {
-        variant: "highlight",
-        disabled: false,
-        className: "active:bg-highlight-deep/85 web:hover:bg-highlight-deep/90",
-      },
+      { variant: "secondary", disabled: false, className: "web:hover:border-focus" },
       {
         variant: "here",
         disabled: false,
@@ -91,31 +82,21 @@ export const buttonStyles = variants(
         disabled: false,
         className: "on-night bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
-      // Its own ring is gold, which a light page does not show.
-      {
-        variant: "ink",
-        disabled: false,
-        ground: "day",
-        className: "web:focus-visible:shadow-halo-day",
-      },
       {
         variant: "night",
         disabled: false,
-        ground: "night",
         className:
           "on-night bg-surface-elevated active:bg-surface-inset web:hover:bg-surface-inset",
       },
       {
-        variant: "night",
+        variant: "gold",
         disabled: false,
-        ground: "day",
-        className:
-          "on-day border-subtle bg-field active:bg-surface-inset web:hover:bg-surface-elevated",
+        className: "on-night bg-brand active:bg-brand/85 web:hover:bg-brand-hover",
       },
       {
-        variant: "paper",
+        variant: "ivory",
         disabled: false,
-        className: "on-paper bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
+        className: "on-ivory bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
       {
         variant: "destructive",
@@ -125,10 +106,10 @@ export const buttonStyles = variants(
       // In a line of words: the target is 44 tall, the words stand flush with what is around them.
       { variant: "link", className: "px-0" },
       { variant: "link", disabled: false, className: "active:opacity-70 web:hover:opacity-90" },
-      { variant: "link", disabled: true, className: "border-1.5 border-transparent" },
+      { variant: "link", disabled: true, className: "bg-transparent" },
       // Icon-only: a circle as tall as the size.
       { iconOnly: true, size: "sm", className: "h-touch w-touch" },
-      { iconOnly: true, size: "md", className: "h-13 w-13" },
+      { iconOnly: true, size: "md", className: "h-12 w-12" },
       { iconOnly: true, size: "lg", className: "h-14 w-14" },
     ],
     defaultVariants: {
@@ -137,7 +118,6 @@ export const buttonStyles = variants(
       fullWidth: false,
       iconOnly: false,
       disabled: false,
-      ground: "night",
     },
   },
 );
@@ -150,20 +130,21 @@ export type ButtonSize = NonNullable<ButtonStyleProps["size"]>;
 export const buttonLabelTone = {
   primary: "onBrand",
   secondary: "primary",
-  highlight: "onHighlightDeep",
   here: "onHighlight",
   ink: "primary",
   night: "primary",
-  paper: "primary",
+  gold: "onBrand",
+  ivory: "primary",
   ghost: "primary",
-  link: "accent",
+  link: "primary",
   destructive: "alert",
 } as const satisfies Record<ButtonVariant, TextTone & IconTone>;
 
+/** In capitals here and nowhere else; a screen reader hears the words as written. */
 const LABEL_SIZE = {
-  sm: "text-md lg:text-md",
-  md: "text-base lg:text-base",
-  lg: "text-lg lg:text-lg",
+  sm: "text-2xs lg:text-2xs",
+  md: "text-xs lg:text-xs",
+  lg: "text-xs lg:text-xs",
 } as const satisfies Record<ButtonSize, string>;
 
 export interface ButtonLabelStyleProps {
@@ -172,11 +153,14 @@ export interface ButtonLabelStyleProps {
   readonly disabled?: boolean | undefined;
 }
 
+/** Words that read as a sentence, not as a button's name. */
+const IN_SENTENCE_CASE: ReadonlySet<ButtonVariant> = new Set(["ghost", "link"]);
+
 /**
- * The label's classes: Manrope 700 at 15 (sm), 16 (md) or 17 (lg) in the variant's ink, muted when
- * disabled. Built from the Text styles, so the website's <span> and the Button's Text match.
+ * The label's classes: Manrope 700 in small capitals at 12 (sm) or 13 in the variant's ink, muted when
+ * disabled; `ghost` and `link` in sentence case at 14. Built from the Text styles, so the website's <span> and the Button's Text match.
  *
- *   <span className={buttonLabelStyles({ variant: "highlight", size: "lg" })}>Approve version 3</span>
+ *   <span className={buttonLabelStyles({ size: "lg" })}>Approve version 3</span>
  */
 export function buttonLabelStyles({
   variant = "primary",
@@ -186,7 +170,9 @@ export function buttonLabelStyles({
   const tone = disabled ? "muted" : buttonLabelTone[variant];
   return cn(
     textStyles({ variant: "label", tone, align: "center" }),
-    LABEL_SIZE[size],
+    IN_SENTENCE_CASE.has(variant)
+      ? "text-sm lg:text-sm"
+      : ["font-sans-bold uppercase tracking-button web:font-bold", LABEL_SIZE[size]],
     variant === "link" && !disabled && "underline",
   );
 }

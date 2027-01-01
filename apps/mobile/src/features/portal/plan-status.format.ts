@@ -1,6 +1,6 @@
 import {
   formatDay,
-  formatShortDay,
+  formatNearDay,
   type PaymentMethod,
   type PaymentPurpose,
   type PortalPlan,
@@ -48,9 +48,25 @@ export function daysLeftLabel(term: PlanTerm, now: Date): string | null {
   return days === 1 ? "1 day left" : `${days} days left`;
 }
 
-/** "until 5 Dec": the day the plan runs to. */
+/** "until 5 December": the day the plan runs to. */
 export function untilLabel(term: SubscriptionClientView, now: Date): string {
-  return term.endsAt ? `until ${formatShortDay(term.endsAt, now)}` : "";
+  return term.endsAt ? `until ${formatNearDay(term.endsAt, now)}` : "";
+}
+
+export interface DaysUsed {
+  /** From 0 at the plan's start to 1 at its end. */
+  readonly share: number;
+  /** "22 of 30 days used". */
+  readonly line: string;
+}
+
+/** How far into its days a plan is; null when it has no two ends. */
+export function daysUsed(term: PlanTerm, now: Date): DaysUsed | null {
+  const left = planShareLeft(term, now);
+  if (left === null || !term.startsAt || !term.endsAt) return null;
+  const whole = Math.round((Date.parse(term.endsAt) - Date.parse(term.startsAt)) / DAY_MS);
+  const used = Math.min(whole, Math.max(0, Math.round((1 - left) * whole)));
+  return { share: 1 - left, line: `${used} of ${whole} days used` };
 }
 
 /** How much of the term is still ahead, 1 at its start and 0 at its end; null when it has no two ends. */
@@ -155,41 +171,47 @@ export function readOnlyNotice(term: SubscriptionClientView | null | undefined):
   return notice && reopens ? { ...notice, ...reopens } : HELD_BACK;
 }
 
-/** What the page says once a plan is over, and whether the client can buy another themselves. */
+/** What the page says once a plan is over, and how the client opens it again, if they can. */
 export interface EndedWords {
   readonly title: string;
-  readonly body: string;
-  readonly canBuy: boolean;
+  readonly line: string;
+  /** The ivory card's words; null for a plan AMPM paused, which is AMPM's to open. */
+  readonly again: { readonly title: string; readonly text: string } | null;
 }
 
-const KEPT = "What you saved, asked and were sent stays yours to read.";
+const KEPT = "Nothing you saved is lost.";
 const MONTH_DAYS = 31;
+const GIVES_BACK =
+  "You get back the hotel pages, the rates, your notes and your comparison, just as you left them.";
 
-/** "Your month ended. Everything is still here.", or that AMPM paused or cancelled the plan. */
-export function endedWords(term: SubscriptionClientView): EndedWords {
+const isMonth = ({ startsAt, endsAt }: PlanTerm): boolean =>
+  startsAt !== null &&
+  endsAt !== null &&
+  (Date.parse(endsAt) - Date.parse(startsAt)) / DAY_MS <= MONTH_DAYS;
+
+/** "Your plan has ended", with when, what stays and what opens it again; or that AMPM paused or cancelled it. */
+export function endedWords(term: SubscriptionClientView, now: Date): EndedWords {
   if (term.status === "suspended") {
     return {
       title: "Your plan is paused",
-      body: `AMPM has paused it for now. ${KEPT} Talk to AMPM to open it again.`,
-      canBuy: false,
+      line: `AMPM has paused it for now. ${KEPT} Talk to AMPM to open it again.`,
+      again: null,
     };
   }
   if (term.status === "cancelled") {
     return {
       title: "Your plan was cancelled",
-      body: `${KEPT} Choose a plan to search again.`,
-      canBuy: true,
+      line: KEPT,
+      again: { title: "Start again", text: GIVES_BACK },
     };
   }
-  const days =
-    term.startsAt && term.endsAt
-      ? (Date.parse(term.endsAt) - Date.parse(term.startsAt)) / DAY_MS
-      : Number.NaN;
-  const what = days <= MONTH_DAYS ? "month" : "plan";
   return {
-    title: `Your ${what} ended. Everything is still here.`,
-    body: `${KEPT} Renew to search again and see today’s rates.`,
-    canBuy: true,
+    title: "Your plan has ended",
+    line: term.endsAt ? `It ended on ${formatNearDay(term.endsAt, now)}. ${KEPT}` : KEPT,
+    again: {
+      title: isMonth(term) ? "Open it again for a month" : "Open it again",
+      text: GIVES_BACK,
+    },
   };
 }
 
@@ -208,6 +230,12 @@ const METHOD: Readonly<Record<PaymentMethod, string>> = {
   cheque: "cheque",
   cash: "cash",
 };
+
+/** When and how the plan was paid for: "8 November 2026, UPI". */
+export function paidLine(method: PaymentMethod, paidAt: string | null): string {
+  const how = method === "gateway" ? "online" : METHOD[method];
+  return [paidAt ? formatDay(paidAt) : null, how].filter(Boolean).join(", ");
+}
 
 /** One receipt's line under its amount: what it paid for, how and when ("Plan, paid online, 8 Nov 2026"). */
 export function receiptLine(purpose: PaymentPurpose, method: PaymentMethod, paidAt: string | null) {

@@ -69,20 +69,35 @@ beforeEach(() => {
 });
 
 describe("the family's budget", () => {
-  it.each([
-    [390, "₹8.5 lakh paid"],
-    [1280, "₹8.5 lakh paid, of ₹42.4 lakh planned"],
-  ])("says what is paid of what is planned, at %i", async (width, headline) => {
+  it.each([390, 1280])("says what is paid, what is due and what is open, at %i", async (width) => {
     mockWindow.width = width;
     await show();
-    expect(await screen.findByRole("header", { name: headline })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Paid, ₹8,50,000")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Paid, ₹8,50,000")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Due by 4 January, ₹6,50,000")).toBeOnTheScreen();
     expect(screen.getByLabelText("Not decided, ₹3,90,000")).toBeOnTheScreen();
     const waiting = await inside("budget-waiting-payment");
-    expect(waiting.getByText("Payment 2 of 3")).toBeOnTheScreen();
-    expect(waiting.getByText("Due 4 Jan")).toBeOnTheScreen();
-    expect(waiting.getByText("₹6,50,000")).toBeOnTheScreen();
+    expect(waiting.getByRole("header", { name: "Pay ₹6,50,000 by 4 January" })).toBeOnTheScreen();
+    expect(waiting.getByText(/payment 2 of 3\. The invoice is ready\./)).toBeOnTheScreen();
     expect(waiting.getByText("AMPM-2026-001")).toBeOnTheScreen();
+    await fireEvent.press(waiting.getByRole("link", { name: "See how to pay" }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/payments/[milestoneId]",
+      params: { milestoneId: TO_PAY.id },
+    });
+  });
+
+  it("is a floor plan too where there is room for one, over the same amounts as a list", async () => {
+    mockWindow.width = 1280;
+    await show();
+    expect(await screen.findByText("As a floor plan")).toBeOnTheScreen();
+    expect(screen.getByTestId("budget-plan", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId("budget-categories")).toBeOnTheScreen();
+  });
+
+  it("has the list alone on a phone", async () => {
+    await show();
+    expect(await screen.findByTestId("budget-categories")).toBeOnTheScreen();
+    expect(screen.queryByText("As a floor plan")).toBeNull();
   });
 
   it("opens a category to its lines, and starts with those that wait for an answer", async () => {
@@ -109,7 +124,9 @@ describe("the family's budget", () => {
   it("lists every payment with its day, each on a page of its own", async () => {
     await show();
     const payments = await inside("family-payments");
-    expect(payments.getByLabelText("To hold your dates, ₹5,00,000, Paid 28 Oct")).toBeOnTheScreen();
+    expect(
+      payments.getByLabelText("To hold your dates, ₹5,00,000, Paid 28 October"),
+    ).toBeOnTheScreen();
     expect(
       payments.getByLabelText("Once the last bill is in, The rest, No day yet"),
     ).toBeOnTheScreen();
@@ -124,8 +141,9 @@ describe("the family's budget", () => {
     mockWindow.width = 1280;
     const hidden = budgetOf([PALACE_LINE], { showsPlanned: false });
     await show({ budget: { ...hidden, lines: [{ ...PALACE_LINE, estimate: null }] } });
-    expect(await screen.findByText("₹8.5 lakh paid, of ₹38.5 lakh approved")).toBeOnTheScreen();
+    expect(await screen.findByText("Where it goes")).toBeOnTheScreen();
     expect(screen.queryByText(/planned/i)).toBeNull();
+    expect(screen.queryByText("As a floor plan")).toBeNull();
     expect(screen.queryByText(/Not decided/)).toBeNull();
   });
 
@@ -201,11 +219,11 @@ describe("telling AMPM it is paid (D-326)", () => {
       screen.getByText(/AMPM looks for ₹6,50,000 in its bank account, with AMPM-2026-001/),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Yes, I’ve paid"));
-    const waiting = await inside("budget-waiting-payment");
     expect(
-      await waiting.findByText(/You told AMPM on 22 Dec 2026 that it’s paid/),
+      await screen.findByText(/You told AMPM on 22 December 2026 that it’s paid/),
     ).toBeOnTheScreen();
-    expect(waiting.queryByTestId("payment-say-paid")).toBeNull();
+    expect(screen.getByText("AMPM is checking your payment")).toBeOnTheScreen();
+    expect(screen.queryByTestId("payment-say-paid")).toBeNull();
   });
 
   it("says why when AMPM could not be told", async () => {
@@ -246,9 +264,9 @@ describe("a budget with nothing in it, or that can’t be read", () => {
     expect(await screen.findByTestId("family-budget")).toBeOnTheScreen();
   });
 
-  it("is on the wedding’s own tabs, beside its programme", async () => {
+  it("is on the wedding’s own tabs, beside its functions", async () => {
     await show({ me: ME_LOCKED });
-    await fireEvent.press(await screen.findByText("Programme"));
+    await fireEvent.press(await screen.findByText("Functions"));
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: "/portal/wedding",
       params: { wedding: OWN_WEDDING.id },

@@ -1,5 +1,5 @@
 import { pendingFetch } from "../../test/api";
-import { screen } from "../../test/render";
+import { screen, within } from "../../test/render";
 import { VendorPreviewScreen } from "./vendor-preview-screen";
 import {
   clientViewFixture,
@@ -9,6 +9,7 @@ import {
   ok,
   renderWithApi,
   vendorsApi,
+  WAITING_ID,
   weddingsMe,
 } from "./vendors.test-utils";
 
@@ -25,13 +26,20 @@ const page = <VendorPreviewScreen vendorId={FRAMES_ID} />;
 const VIEW = `${FRAMES}/client-view`;
 
 describe("VendorPreviewScreen", () => {
-  it("is drawn from the family's own model alone", async () => {
-    const api = vendorsApi(weddingsMe(["VC"]));
+  it("is drawn from the family's own model alone, the first picture large and the rest under it", async () => {
+    const [first] = clientViewFixture().gallery;
+    const second = { ...first!, id: WAITING_ID, caption: "Garlands" };
+    const api = vendorsApi(weddingsMe(["VC"]), {
+      [VIEW]: () => ok(clientViewFixture({ gallery: [first!, second] })),
+    });
     await renderWithApi(page, api.fetch);
     expect(await screen.findByText("This is all a family sees of them")).toBeOnTheScreen();
     expect(screen.getByText("Monsoon Frames")).toBeOnTheScreen();
     expect(screen.getByText("Quiet, natural photographs.")).toBeOnTheScreen();
-    expect(screen.getByText("Their work")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Pheras at sunset")).toBeOnTheScreen();
+    const work = within(screen.getByTestId("vendor-client-work"));
+    expect(work.getByLabelText("Garlands")).toBeOnTheScreen();
+    expect(work.queryByLabelText("Pheras at sunset")).toBeNull();
     // Neither the team's own record nor a private part is read for it.
     const vendorPaths = api.sent.map(({ path }) => path).filter((path) => path.startsWith(FRAMES));
     expect(new Set(vendorPaths)).toEqual(new Set([VIEW]));

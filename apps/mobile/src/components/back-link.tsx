@@ -23,13 +23,13 @@ export function BackLink({ label, href, onPress, testID }: BackLinkProps) {
       {...pagePress({ href, onPress })}
       accessibilityRole="link"
       className={cn(
-        "min-h-touch flex-row items-center gap-2 self-start rounded active:opacity-80",
+        "min-h-touch flex-row items-center gap-2.5 self-start rounded active:opacity-80",
         focusRingStyles,
       )}
       testID={testID}
     >
-      <Icon name="arrow-left" />
-      <Text weight="bold" tone="primary" className="web:hover:underline">
+      <Icon name="arrow-left" size="sm" />
+      <Text variant="label" className="web:hover:underline">
         {label}
       </Text>
     </Pressable>

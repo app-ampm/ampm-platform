@@ -62,14 +62,16 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
     async (width) => {
       mockWindow.width = width;
       await renderWithApi(page, budgetApi(priyasMe()).fetch);
-      expect((await inside("budget-planned")).getByText("₹16,50,000")).toBeOnTheScreen();
-      expect((await inside("budget-approved")).getByText("₹10,00,000")).toBeOnTheScreen();
+      const approved = await inside("budget-approved");
+      expect(approved.getByText("₹10,00,000")).toBeOnTheScreen();
+      expect(approved.getByText("61% of ₹16,50,000 planned")).toBeOnTheScreen();
       expect((await inside("budget-waiting")).getByText("1 line to say yes to")).toBeOnTheScreen();
       const margin = await inside("budget-margin");
-      expect(margin.getByText("Only the team sees this")).toBeOnTheScreen();
-      expect(margin.getByText("18% margin")).toBeOnTheScreen();
+      expect(margin.getByText("Margin")).toBeOnTheScreen();
+      expect(margin.getByText("18%")).toBeOnTheScreen();
+      expect(margin.getByText("₹1,80,000, on ₹8,20,000 of cost")).toBeOnTheScreen();
       expect(await screen.findByTestId(`budget-line-${FLOWERS.id}`)).toBeOnTheScreen();
-      // Boxed as AMPM's own: under its heading in the table, said in words on a phone.
+      // As AMPM's own: under its heading with the lock in the table, said in words on a phone.
       const cost = width === 390 ? "Our cost ₹8,20,000, 18% margin" : "₹8,20,000";
       expect(screen.getAllByText(cost).length).toBeGreaterThan(0);
     },
@@ -111,7 +113,8 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
     await renderWithApi(page, budgetApi(priyasMe(), { lines }).fetch);
     const waiting = await inside("budget-waiting");
     expect(waiting.getByText("₹3,60,000")).toBeOnTheScreen();
-    expect((await inside("budget-planned")).getByText("₹3,00,000")).toBeOnTheScreen();
+    const approved = await inside("budget-approved");
+    expect(approved.getByText("0% of ₹3,00,000 planned")).toBeOnTheScreen();
   });
 
   it("narrows the lines to those that need something", async () => {
@@ -291,7 +294,7 @@ describe("a wedding's money on its own page", () => {
     await renderWithApi(overview, budgetApi(priyasMe()).fetch);
     const money = await inside("wedding-money");
     expect(money.getByText("₹10,00,000")).toBeOnTheScreen();
-    expect(money.getByText("Of ₹16,50,000 planned.")).toBeOnTheScreen();
+    expect(money.getByText(/^Of ₹16,50,000 planned/)).toBeOnTheScreen();
     expect(await screen.findByTestId("budget-margin")).toBeOnTheScreen();
     await press("wedding-budget-link");
     expect(mockPush).toHaveBeenCalledWith({

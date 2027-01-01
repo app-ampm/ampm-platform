@@ -16,7 +16,7 @@ interface DemoRequest {
  *
  * @example
  * demoRequestNote({ hotels: ["Lake Pavilion"], services: ["Availability check"], details });
- * // "Lake Pavilion. 14–16 Feb 2027 (flexible). 300 guests, 120 rooms. Help with: Availability check."
+ * // "Lake Pavilion. 14 to 16 Feb 2027 (flexible). 300 guests, 120 rooms. Help with: Availability check."
  */
 export function demoRequestNote({ hotels, services, details }: DemoRequest): string {
   const { dateFrom, dateTo, datesFlexible, guestEstimate, roomsRequired } = details;

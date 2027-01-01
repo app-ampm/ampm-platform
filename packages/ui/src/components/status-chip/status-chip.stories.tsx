@@ -14,7 +14,7 @@ export const stories = defineStories({
         <Row gap={2} wrap>
           <StatusChip label="Checked 2 Nov" tone="success" />
           <StatusChip label="Asked hotel" tone="warning" />
-          <StatusChip label="26 h late" tone="danger" icon="clock" />
+          <StatusChip label="26 h late" tone="danger" icon="alert-circle" />
           <StatusChip label="Old rate, 14 Jun" tone="neutral" />
           <StatusChip label="Saved" tone="info" icon="heart" />
           <StatusChip label="5-star" tone="brand" icon="star" />
@@ -37,7 +37,7 @@ export const stories = defineStories({
       description: "It runs on where it doesn't fit, so the day is never cut.",
       render: () => (
         <Row className="w-40">
-          <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="clock" wraps />
+          <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="alert-circle" wraps />
         </Row>
       ),
     },
@@ -55,9 +55,9 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "In rows on paper",
+      name: "In rows on ivory",
       render: () => (
-        <Card tone="paper">
+        <Card>
           <Stack gap={3}>
             <Row justify="between" gap={3}>
               <Text variant="label">Raj Niwas Palace</Text>

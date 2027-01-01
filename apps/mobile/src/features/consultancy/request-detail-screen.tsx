@@ -1,45 +1,23 @@
 import { useHotelEnquiry } from "@ampm/api-client";
-import type { HotelEnquiryClientDetailView } from "@ampm/core";
-import { QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
+import { QueryErrorState, Screen } from "@ampm/ui";
 
-import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useBackTo } from "@/navigation/use-back-to";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { EnquiryDetail } from "./enquiry-detail";
 import { EnquiryDetailLoading } from "./enquiry-detail-loading";
-import { enquiryLine } from "./enquiry.format";
-import { enquiryHotelName } from "./use-enquiry-hotel";
-
-function DetailHeader({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView | undefined }) {
-  const { isWide } = useWindowClass();
-  const back = useBackTo("/portal/requests");
-  // At a desk the hotel's name stands on its picture, except on a draft, which has none.
-  if (isWide && enquiry?.status !== "draft")
-    return <BackLink label="My enquiries" onPress={back} />;
-  return (
-    <ScreenHeader
-      title={enquiryHotelName(enquiry)}
-      subtitle={enquiry ? enquiryLine(enquiry, new Date()) : undefined}
-      onBack={back}
-      backLabel="Back to my enquiries"
-    />
-  );
-}
+import { EnquiryHeader } from "./enquiry-header";
 
 /**
- * CP-09 (App-Enquiry, Portal-Enquiry): one hotel the client has asked, how far it has come, the
- * proposal and their answer to it, and what they asked for.
+ * CP-09 (AProposal, ABooking, ABooked): one hotel the client has asked, how far it has come, the proposal and their
+ * answer to it, what they asked for, and, after a yes, the booking step by step.
  */
 export function RequestDetailScreen({ enquiryId }: { readonly enquiryId: string }) {
   const enquiry = useHotelEnquiry(enquiryId);
   const goToSignIn = useGoToSignIn();
+  if (enquiry.data) return <EnquiryDetail key={enquiry.data.id} enquiry={enquiry.data} />;
   return (
-    <Screen width="split" header={<DetailHeader enquiry={enquiry.data} />}>
-      {enquiry.isPending ? (
-        <EnquiryDetailLoading />
-      ) : enquiry.isError ? (
+    <Screen width="wide" header={<EnquiryHeader enquiry={undefined} />}>
+      {enquiry.isError ? (
         <QueryErrorState
           error={enquiry.error}
           onRetry={() => void enquiry.refetch()}
@@ -48,7 +26,7 @@ export function RequestDetailScreen({ enquiryId }: { readonly enquiryId: string 
           notFound={{ title: "We can’t find this enquiry" }}
         />
       ) : (
-        <EnquiryDetail key={enquiry.data.id} enquiry={enquiry.data} />
+        <EnquiryDetailLoading />
       )}
     </Screen>
   );

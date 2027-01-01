@@ -1,8 +1,8 @@
 import { useAssistanceServices } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
-import { Button, FactList, Text } from "@ampm/ui";
+import { Button, Section, Text } from "@ampm/ui";
 
-import { Panel } from "@/components/panel";
+import { FactRows } from "@/components/fact-rows";
 
 import { serviceNames } from "./assistance-request.form";
 import { askedFor } from "./enquiry.format";
@@ -14,7 +14,7 @@ export interface EnquiryAboutProps {
 }
 
 /**
- * What the client asked for: the stay, the functions, the help and their own note, which they can change
+ * What the client asked for: the nights, the functions, the help and their own note, which they can change
  * while the enquiry is live. A closed one is read-only on the server (`updateOwnNote` returns 409).
  */
 export function EnquiryAbout({ enquiry, onEditNote }: EnquiryAboutProps) {
@@ -22,7 +22,7 @@ export function EnquiryAbout({ enquiry, onEditNote }: EnquiryAboutProps) {
   const canEdit = onEditNote !== undefined && enquiry.status !== "closed";
   const help = serviceNames(enquiry.requestedServices, services.data?.items ?? []);
   return (
-    <Panel
+    <Section
       title="What you asked for"
       trailing={
         canEdit ? (
@@ -33,14 +33,12 @@ export function EnquiryAbout({ enquiry, onEditNote }: EnquiryAboutProps) {
       }
       testID="enquiry-about"
     >
-      <>
-        <FactList items={askedFor(enquiry, help)} />
-        {enquiry.notesClient || !canEdit ? null : (
-          <Text tone="muted" className="text-md">
-            Anything else we should ask the hotel? Add a note.
-          </Text>
-        )}
-      </>
-    </Panel>
+      <FactRows items={askedFor(enquiry, help)} />
+      {enquiry.notesClient || !canEdit ? null : (
+        <Text tone="muted" className="text-sm">
+          Anything else we should ask the hotel? Add a note.
+        </Text>
+      )}
+    </Section>
   );
 }

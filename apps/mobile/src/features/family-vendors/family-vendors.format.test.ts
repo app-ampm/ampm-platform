@@ -84,7 +84,7 @@ describe("the question over a kind of work", () => {
   });
 
   it("says which day it is for", () => {
-    expect(plain(forLine({ function: FOR_SANGEET }, NOW))).toBe("For Sangeet, 13 Feb");
+    expect(plain(forLine({ function: FOR_SANGEET }, NOW))).toBe("For Sangeet, 13 February");
     expect(forLine({ function: null }, NOW)).toBe("For the whole wedding");
   });
 });
@@ -113,7 +113,7 @@ describe("where a kind of work stands", () => {
     const dearer = { ...LUMEN_PRICE, optionId: OLD_LENS.id, amount };
     expect(wordsOf([LUMEN, SLOW_LIGHT, OLD_LENS], [LUMEN_PRICE, dearer])).toEqual([
       "Three to choose from, ₹4.5–6.1 L",
-      "Choose by 29 Dec",
+      "Choose by 29 December",
     ]);
     expect(wordsOf([SLOW_LIGHT], [])).toEqual(["One to look at", "Choose"]);
   });
@@ -151,11 +151,11 @@ describe("one vendor", () => {
   });
 
   it("says who answered and when, and that AMPM wrote it down", () => {
-    expect(plain(answerLine(MARIGOLD, YOU.id, NOW))).toBe("Kabir chose them on 21 Dec.");
-    expect(plain(answerLine(MARIGOLD, KABIR.id, NOW))).toBe("You chose them on 21 Dec.");
+    expect(plain(answerLine(MARIGOLD, YOU.id, NOW))).toBe("Kabir chose them on 21 December.");
+    expect(plain(answerLine(MARIGOLD, KABIR.id, NOW))).toBe("You chose them on 21 December.");
     const shortlisted = answeredBy(LUMEN, "shortlisted");
     expect(plain(answerLine(shortlisted, YOU.id, NOW))).toBe(
-      "You put them on your shortlist on 21 Dec.",
+      "You put them on your shortlist on 21 December.",
     );
     const answer = shortlisted.answer && { ...shortlisted.answer, recordedByAmpm: true };
     expect(answerLine({ answer }, YOU.id, NOW)).toMatch(/AMPM wrote it down\.$/);
@@ -181,12 +181,12 @@ describe("one vendor", () => {
 
 describe("what became of a price", () => {
   it.each([
-    [settledPrice(LUMEN_PRICE, "accepted"), "Agreed on 21 Dec."],
-    [settledPrice(LUMEN_PRICE, "declined"), "You said no to it on 21 Dec."],
-    [settledPrice(LUMEN_PRICE, "changes_asked"), "You asked for changes on 21 Dec."],
+    [settledPrice(LUMEN_PRICE, "accepted"), "Agreed on 21 December."],
+    [settledPrice(LUMEN_PRICE, "declined"), "You said no to it on 21 December."],
+    [settledPrice(LUMEN_PRICE, "changes_asked"), "You asked for changes on 21 December."],
     [{ ...LUMEN_PRICE, standing: "replaced" } as const, "A newer price took its place."],
     [{ ...LUMEN_PRICE, standing: "withdrawn" } as const, "AMPM took it back."],
-    [LUMEN_PRICE, "Shared on 20 Dec."],
+    [LUMEN_PRICE, "Shared on 20 December."],
   ])("is said in a line", (price, line) => {
     expect(plain(priceStory(price, NOW))).toBe(line);
   });

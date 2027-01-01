@@ -1,7 +1,7 @@
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { useExportHotelIntakeContributor } from "@ampm/api-client";
 import { formatDay, formatMoment, type HotelIntakeContributor } from "@ampm/core";
-import { Button, Callout, Sheet, Stack, StatusChip, useToast } from "@ampm/ui";
+import { Button, Callout, Sheet, Stack, useToast } from "@ampm/ui";
 
 import { downloadFile } from "../admin/download-file";
 import {
@@ -9,7 +9,6 @@ import {
   contributorName,
   contributorState,
   contributorStateLabel,
-  contributorStateTone,
   refusalMessage,
   requestName,
 } from "./contributors.format";
@@ -91,8 +90,12 @@ function ContributorActions({ contributor, onCorrect, onMask }: ActionsProps) {
 const dayOf = (iso: string | null): string | null => (iso ? formatDay(iso) : null);
 
 function factsOf(contributor: HotelIntakeContributor): readonly FactRow[] {
-  const state = contributorState(contributor);
   return [
+    {
+      key: "state",
+      label: "Now",
+      value: contributorStateLabel(contributorState(contributor)),
+    },
     { key: "job", label: "Job", value: contributor.designation || null },
     { key: "mobile", label: "Mobile", value: contributor.phone || null },
     {
@@ -100,13 +103,6 @@ function factsOf(contributor: HotelIntakeContributor): readonly FactRow[] {
       label: "Hotel",
       value: contributor.hotelName,
       detail: requestName(contributor),
-      trailing: (
-        <StatusChip
-          label={contributorStateLabel(state)}
-          tone={contributorStateTone(state)}
-          size="sm"
-        />
-      ),
     },
     { key: "entered", label: "Began", value: formatMoment(contributor.codeEnteredAt) },
     { key: "seen", label: "Last here", value: dayOf(contributor.lastSeenAt) },

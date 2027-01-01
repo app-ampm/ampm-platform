@@ -1,4 +1,6 @@
-import { Skeleton, Stack, Text, useDelayed } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Skeleton, Stack, Text, useDelayed, Wordmark } from "@ampm/ui";
 
 import { useStartPictureStays } from "@/lib/start-picture";
 
@@ -16,9 +18,9 @@ export function StartLoading() {
   if (!isSlow) return null;
   return (
     <Stack gap={4} align="center" justify="center" className="flex-1 px-4.5" testID="start-loading">
-      <Text variant="wordmark" aria-hidden>
-        AMPM
-      </Text>
+      <View aria-hidden>
+        <Wordmark />
+      </View>
       <Skeleton shape="text" className="w-32" />
       <Text tone="muted" accessibilityLiveRegion="polite">
         Opening AMPM…

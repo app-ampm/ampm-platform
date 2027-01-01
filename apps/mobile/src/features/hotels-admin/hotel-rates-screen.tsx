@@ -1,98 +1,42 @@
 import type { ReactNode } from "react";
 
 import { useStaffHotel } from "@ampm/api-client";
-import type { RateCardView } from "@ampm/core";
-import {
-  Button,
-  EmptyState,
-  QueryErrorState,
-  Row,
-  Screen,
-  SegmentedControl,
-  Skeleton,
-  Stack,
-} from "@ampm/ui";
+import type { HotelStaffDetail, RateCardView } from "@ampm/core";
+import { EmptyState, QueryErrorState, Screen, SegmentedControl, Skeleton, Stack } from "@ampm/ui";
 
+import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { HotelRecordHeader } from "./hotel-record-header";
-import type { RateItemPlaces } from "./hotels-admin.format";
 import { RateCardEditSheet } from "./rate-card-edit-sheet";
 import { RateCardPanel } from "./rate-card-panel";
+import { ratesFor } from "./rate-lines.format";
 import { RateSheets } from "./rate-sheets";
 import { RatesNotes } from "./rates-notes";
 import { useRatesPage, type RatesPage } from "./use-rates-page";
 
 function RatesLoading() {
   return (
-    <Stack gap={4.5} testID="rates-loading">
-      <Skeleton className="h-12 w-full rounded-full" />
-      <Skeleton className="h-80 w-full rounded-2xl" />
+    <Stack gap={6} testID="rates-loading">
+      <Skeleton className="h-9 w-64 rounded-md" />
+      <Skeleton className="h-80 w-full rounded-md" />
     </Stack>
   );
 }
 
-/** For who may add rates: a new season, a copy of the one on the page, and a line to it unless it is over. */
-function SeasonTools({ card, page }: { readonly card: RateCardView; readonly page: RatesPage }) {
-  const id = `rate-card-${card.id}`;
-  if (!page.can.canCreate) return null;
+/** The seasons to choose from, once there is more than one. */
+function SeasonBar({ page, card }: { readonly page: RatesPage; readonly card: RateCardView }) {
+  const cards = page.cards.data ?? [];
+  if (cards.length < 2) return null;
   return (
-    <Row gap={2} wrap className="shrink">
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="plus"
-        onPress={() => page.open({ kind: "new" })}
-        testID="rate-card-add"
-      >
-        New season
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon="copy"
-        onPress={() => page.open({ kind: "duplicate" })}
-        testID={`${id}-duplicate`}
-      >
-        Copy to another season
-      </Button>
-      {card.status === "retired" ? null : (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={() => page.open({ kind: "item", item: null })}
-          testID={`${id}-add-item`}
-        >
-          Add a line
-        </Button>
-      )}
-    </Row>
-  );
-}
-
-/** The seasons to choose from, then what can be done with the chosen one. */
-function SeasonBar({
-  cards,
-  card,
-  page,
-}: {
-  readonly cards: readonly RateCardView[];
-  readonly card: RateCardView;
-  readonly page: RatesPage;
-}) {
-  return (
-    <Row gap={3} align="center" justify="between" wrap>
-      <SegmentedControl
-        scrollable
-        accessibilityLabel="Seasons"
-        options={cards.map(({ id, name }) => ({ value: id, label: name }))}
-        value={card.id}
-        onChange={page.choose}
-        testID="rate-seasons"
-      />
-      <SeasonTools card={card} page={page} />
-    </Row>
+    <SegmentedControl
+      scrollable
+      accessibilityLabel="Seasons"
+      options={cards.map(({ id, name }) => ({ value: id, label: name }))}
+      value={card.id}
+      onChange={page.choose}
+      testID="rate-seasons"
+    />
   );
 }
 
@@ -109,7 +53,11 @@ function NoSeasons({ page }: { readonly page: RatesPage }) {
     <EmptyState
       title="No rates yet"
       description="Add a season with this hotel’s prices. Clients see none of it until you mark it as checked."
-      action={{ label: "New season", onPress: () => page.open({ kind: "new" }) }}
+      action={{
+        label: "New season",
+        onPress: () => page.open({ kind: "new" }),
+        variant: "primary",
+      }}
     />
   );
 }
@@ -117,10 +65,28 @@ function NoSeasons({ page }: { readonly page: RatesPage }) {
 interface BodyProps {
   readonly hotelId: string;
   readonly page: RatesPage;
-  readonly places: RateItemPlaces | undefined;
+  readonly hotel: HotelStaffDetail | undefined;
 }
 
-function HotelRatesBody({ hotelId, page, places }: BodyProps) {
+/** The season on the page with its lines, or the way to the first one. */
+function Season({ page, hotel }: Omit<BodyProps, "hotelId">) {
+  const { checks, card } = page;
+  if (!card) return <NoSeasons page={page} />;
+  return (
+    <Stack gap={5}>
+      <SeasonBar card={card} page={page} />
+      <RateCardPanel
+        card={card}
+        places={hotel}
+        verifications={checks.data ?? []}
+        can={page.can}
+        onOpen={page.open}
+      />
+    </Stack>
+  );
+}
+
+function HotelRatesBody({ hotelId, page, hotel }: BodyProps) {
   const { cards, card } = page;
   const goToSignIn = useGoToSignIn();
   if (cards.isPending) return <RatesLoading />;
@@ -137,25 +103,32 @@ function HotelRatesBody({ hotelId, page, places }: BodyProps) {
       />
     );
   }
-  if (!card) return <NoSeasons page={page} />;
   return (
-    <Stack gap={4.5}>
-      <SeasonBar cards={cards.data} card={card} page={page} />
-      <RateCardPanel
-        card={card}
-        places={places}
-        verifications={page.checks.data ?? []}
-        can={page.can}
-        onOpen={page.open}
+    <>
+      <PageColumns
+        look="close"
+        ratio={1.9}
+        main={<Season page={page} hotel={hotel} />}
+        side={
+          <RatesNotes
+            hotel={hotel}
+            card={card}
+            checks={page.checks}
+            onVerify={page.canCheck ? () => page.open({ kind: "verify" }) : undefined}
+          />
+        }
+        testID="rates-split"
       />
-      <RateSheets
-        hotelId={hotelId}
-        card={card}
-        sheet={page.sheet}
-        onClose={page.close}
-        onCreated={page.show}
-      />
-    </Stack>
+      {card ? (
+        <RateSheets
+          hotelId={hotelId}
+          card={card}
+          sheet={page.sheet}
+          onClose={page.close}
+          onCreated={page.show}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -165,10 +138,10 @@ export interface HotelRatesScreenProps {
 }
 
 /**
- * A hotel's Rates tab (Admin-Rates, feature 9.2): its seasons, one on the page at a time, with the lines
- * clients see and, in the team-only panel, those they never do. The gold action marks a season as checked,
- * which is what shows its prices to clients. Where the rates came from and the team's notes are staff-only.
- * The Hotel team and the Super Admin change them; Sales, the project manager and Finance read them. Gated
+ * A hotel's Rates tab (ARateCard, feature 9.2): its seasons, one on the page at a time, with the lines
+ * clients see and, in the team-only panel, those they never do; beside them how old they are. The ivory card marks a
+ * season as checked, which is what shows its prices to clients. Where the rates came from and the team's notes are
+ * staff-only. The Hotel team and the Super Admin change them; Sales, the project manager and Finance read them. Gated
  * server-side.
  *
  *   <HotelRatesScreen hotelId={id} tabBar={<AppTabBar />} />
@@ -185,25 +158,11 @@ export function HotelRatesScreen({ hotelId, tabBar }: HotelRatesScreenProps) {
           hotelId={hotelId}
           section="rates"
           hotel={hotel.data}
-          actions={
-            page.card && page.canCheck ? (
-              <Button
-                size="sm"
-                icon="check"
-                onPress={() => page.open({ kind: "verify" })}
-                testID={`rate-card-${page.card.id}-verify`}
-              >
-                Mark as checked
-              </Button>
-            ) : undefined
-          }
+          line={page.card ? ratesFor(page.card) : undefined}
         />
       }
     >
-      <Stack gap={4.5}>
-        <HotelRatesBody hotelId={hotelId} page={page} places={hotel.data} />
-        {page.cards.isError ? null : <RatesNotes hotel={hotel.data} checks={page.checks} />}
-      </Stack>
+      <HotelRatesBody hotelId={hotelId} page={page} hotel={hotel.data} />
       {/* At screen level: the first season is added from the empty page, where there is no other sheet. */}
       <RateCardEditSheet
         hotelId={hotelId}

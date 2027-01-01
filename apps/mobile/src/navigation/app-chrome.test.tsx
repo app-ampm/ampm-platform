@@ -110,11 +110,11 @@ describe("AppChrome for staff", () => {
   it("draws the rail of the granted areas beside the stack, the area of the path selected", async () => {
     await renderChrome("/leads/018f0000-0000-7000-8000-0000000000a1", SALES);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
-    expect(screen.getByText("AMPM")).toBeOnTheScreen();
+    expect(screen.getByText("AMPMverse")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
     expect(screen.queryByRole("link", { name: "Tasks and operations" })).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Enquiries" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Hotel requests" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
     // The open area's pages are under it.
     await fireEvent.press(screen.getByRole("link", { name: "Client accounts" }));
@@ -136,7 +136,7 @@ describe("AppChrome for staff", () => {
     await renderChrome("/enquiries", SALES);
     expect(screen.getByText("A")).toBeOnTheScreen();
     expect(screen.queryByText("Sameer Sales")).toBeNull();
-    expect(screen.getByRole("link", { name: "Enquiries" })).toBeSelected();
+    expect(screen.getByRole("link", { name: "Hotel requests" })).toBeSelected();
     expect(screen.getByText("Clients")).toBeOnTheScreen();
     expect(screen.getByText("Settings")).toBeOnTheScreen();
     // Folded, the rail is 80 wide.
@@ -233,7 +233,7 @@ describe("AppChrome for a client", () => {
   it("gives a client the Chat pill with the conversations AMPM answered, and holds the chat socket", async () => {
     mockIo.mockClear();
     await renderChrome("/portal/chat", CLIENT, 2);
-    const chat = screen.getByRole("link", { name: "Chat with AMPM, 2 waiting" });
+    const chat = screen.getByRole("link", { name: "Messages, 2 waiting" });
     expect(chat).toBeSelected();
     expect(screen.getByRole("link", { name: "Home" })).not.toBeSelected();
     await fireEvent.press(chat);

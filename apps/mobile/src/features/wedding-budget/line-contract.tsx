@@ -1,39 +1,36 @@
 import type { BudgetLineFinanceView, WeddingProjectStaffView } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button } from "@ampm/ui";
 
+import type { FactRow } from "@/components/fact-rows";
 import { contractChip } from "@/features/wedding-contracts/contracts.format";
 import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
 import { weddingContractHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-export interface LineContractProps {
-  readonly wedding: WeddingProjectStaffView;
-  readonly contract: NonNullable<BudgetLineFinanceView["contract"]>;
-}
-
 /** The contract that pays for a line: who it is with, where it stands, and the way to it. */
-export function LineContract({ wedding, contract }: LineContractProps) {
+export function useContractFact(
+  wedding: WeddingProjectStaffView,
+  contract: BudgetLineFinanceView["contract"],
+): FactRow | null {
   const link = usePageLink();
   const canOpen = useContractPermissions(wedding).reads.some((party) => party !== "client");
+  if (!contract) return null;
   const { id, supplierName, status } = contract;
-  return (
-    <Stack gap={1.5} testID="budget-line-contract">
-      <Text variant="label">Contract</Text>
-      <Text>{supplierName}</Text>
-      <Row gap={2} wrap>
-        <StatusChip {...contractChip(status)} size="sm" />
-        {canOpen ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            iconEnd="arrow-right"
-            {...link(weddingContractHref(wedding.id, id))}
-            testID="budget-line-contract-open"
-          >
-            Open the contract
-          </Button>
-        ) : null}
-      </Row>
-    </Stack>
-  );
+  return {
+    key: "contract",
+    label: "Contract",
+    value: supplierName,
+    detail: contractChip(status).label,
+    trailing: canOpen ? (
+      <Button
+        variant="link"
+        size="sm"
+        {...link(weddingContractHref(wedding.id, id))}
+        accessibilityLabel={`Open the contract with ${supplierName}`}
+        testID="budget-line-contract-open"
+      >
+        Open
+      </Button>
+    ) : undefined,
+  };
 }

@@ -18,10 +18,10 @@ export interface FinanceColumnsAt {
 const from = (isDesktop: boolean): Column => ({
   key: "account",
   header: "From",
-  width: isDesktop ? 220 : 150,
+  width: isDesktop ? 180 : 150,
   grow: true,
   render: (row) => (
-    <Text weight="bold" numberOfLines={2}>
+    <Text weight="semibold" tone="primary" numberOfLines={2} className="text-md">
       {row.accountName}
     </Text>
   ),
@@ -30,9 +30,13 @@ const from = (isDesktop: boolean): Column => ({
 const plan = (isDesktop: boolean): Column => ({
   key: "plan",
   header: "For",
-  width: isDesktop ? 200 : 120,
+  width: isDesktop ? 170 : 120,
   grow: isDesktop,
-  render: (row) => <Text numberOfLines={2}>{row.planName}</Text>,
+  render: (row) => (
+    <Text numberOfLines={2} className="text-md">
+      {row.planName}
+    </Text>
+  ),
 });
 
 /** A day column: the day, or a dash while the plan has none. */
@@ -49,7 +53,7 @@ function day(
     width,
     render: (row) => {
       const iso = isoOf(row);
-      return <Text className="tabular-nums">{iso ? financeDay(iso, now) : "—"}</Text>;
+      return <Text className="text-md tabular-nums">{iso ? financeDay(iso, now) : "—"}</Text>;
     },
   };
 }
@@ -60,14 +64,20 @@ const AMOUNT: Column = {
   header: "Amount",
   width: 110,
   align: "end",
-  render: (row) => <MoneyText amount={clientAmount(row.amount.minor)} weight="extrabold" />,
+  render: (row) => (
+    <MoneyText amount={clientAmount(row.amount.minor)} variant="body" className="text-md" />
+  ),
 };
 
 const lastTry = (isDesktop: boolean): Column => ({
   key: "last-payment",
   header: "Last try",
-  width: isDesktop ? 200 : 120,
-  render: (row) => <Text numberOfLines={3}>{lastAttemptLabel(row)}</Text>,
+  width: isDesktop ? 170 : 120,
+  render: (row) => (
+    <Text numberOfLines={3} className="text-md">
+      {lastAttemptLabel(row)}
+    </Text>
+  ),
 });
 
 const STATUS: Column = {
@@ -93,7 +103,7 @@ export function financeColumns(
   { now, isDesktop }: FinanceColumnsAt,
 ): readonly Column[] {
   const lead = [from(isDesktop), plan(isDesktop)];
-  const width = isDesktop ? 150 : 100;
+  const width = isDesktop ? 120 : 100;
   const began = day("started", "Began", width, (row) => row.startsAt, now);
   const ends = day("ends", "Ends", width, (row) => row.endsAt, now);
   if (tab === "awaiting") {

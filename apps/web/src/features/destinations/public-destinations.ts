@@ -79,6 +79,22 @@ export async function fetchPublicDestination(
 }
 
 /**
+ * What the team wrote about each destination, for the comparison: a page of the API each, kept as long as the rest. One
+ * that cannot be read is left out, so the page never fails for it.
+ *
+ *   const details = await fetchDestinationDetails(destinations ?? []);
+ */
+export async function fetchDestinationDetails(
+  destinations: readonly Pick<PublicDestinationCard, "slug">[],
+  request: DestinationsFetch = fetch,
+): Promise<readonly PublicDestinationView[]> {
+  const pages = await Promise.all(
+    destinations.map(({ slug }) => fetchPublicDestination(slug, request).catch(() => null)),
+  );
+  return pages.filter((page) => page !== null);
+}
+
+/**
  * The regions the filter offers: those the team entered on the public destinations, in name order of
  * their first destination, each once. A destination with no region shows under All only.
  *

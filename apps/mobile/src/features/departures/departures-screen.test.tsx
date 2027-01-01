@@ -38,6 +38,8 @@ const show = async (role: StaffRoleCode, api: WeddingsApi = departuresApi(seeOff
 };
 const press = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole("button", { name }));
+/** The day's figures in one line, each with its word: "2Left1Still here". */
+const figures = () => screen.getByTestId("departures-bar");
 const openRaos = async () => {
   await fireEvent.press(await screen.findByTestId(`leaving-${GOING_HOME.id}`));
   return screen.findByTestId("leaving-sheet");
@@ -52,15 +54,13 @@ describe("the days the guests go home (TW-55, D-424)", () => {
       await screen.findByLabelText(/^Rao family, 2\. 19:05\. 6E 2132 to Mumbai\. Room 214/),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Joshi family, 1\. Nobody wrote down how/)).toBeOnTheScreen();
-    expect(
-      screen.getByText("Ananya & Kabir. Nobody has left yet. 3 are still here."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Nobody has left yet. 3 are still here.")).toBeOnTheScreen();
   });
 
   it("marks a household as gone with one press", async () => {
     const api = await show("RG");
     await press("Rao family: left");
-    expect(await screen.findByText("2 left")).toBeOnTheScreen();
+    await waitFor(() => expect(figures()).toHaveTextContent("2Left1Still here"));
     const guestIds = [ANIL.guestId, SUNITA.guestId];
     expect(written(api)).toMatchObject([
       { method: "PUT", path: DEPARTURES, body: { guestIds, outcome: "left" } },
@@ -84,7 +84,7 @@ describe("the days the guests go home (TW-55, D-424)", () => {
     await waitFor(() =>
       expect(written(api)[1]?.body).toEqual({ guestIds: [ANIL.guestId], outcome: null }),
     );
-    expect(await screen.findByText("3 still here")).toBeOnTheScreen();
+    await waitFor(() => expect(figures()).toHaveTextContent("0Left3Still here"));
   });
 
   it("checks their room out at the hotel's desk, from the same pop-up", async () => {
@@ -121,11 +121,11 @@ describe("the days the guests go home (TW-55, D-424)", () => {
   it("is read by the Project Manager, who marks nobody", async () => {
     const homes = [{ ...RAOS, people: [leavingPerson(ANIL, { standing: "never_came" })] }, JOSHIS];
     await show("PM", departuresApi(seeOffMe("PM"), departuresFixture(homes)));
-    expect(await screen.findByText("Never came")).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Rao family, 1\. 19:05\. Never came/)).toBeOnTheScreen();
     expect(screen.queryByText("They’ve left")).toBeNull();
     await openRaos();
     expect(screen.queryByTestId("leaving-left")).toBeNull();
-    expect(screen.queryByText("Still here")).toBeNull();
+    expect(screen.queryByRole("button", { name: /still here$/ })).toBeNull();
   });
 
   it("says why when it can't be read, and that there is nobody yet", async () => {

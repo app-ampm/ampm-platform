@@ -1,39 +1,38 @@
 import {
-  capitalised,
   clientAmount,
-  countWord,
   figureText,
   formatAmount,
-  formatDay,
-  formatShortDay,
+  formatNearDay,
   type BookingMilestoneClientView,
   type HotelProposalClientView,
   type HotelProposalLineClientView,
-  type HotelRateItemType,
   type Money,
 } from "@ampm/core";
-import type { FactListItem } from "@ampm/ui";
+import type { FactListItem, PricePart } from "@ampm/ui";
 
-import { proposalBadge, type Badge } from "./consultancy.format";
+import { proposalBadge } from "./consultancy.format";
 import { isExpiredForDecision } from "./proposal.format";
 
-const amountText = (money: Money): string =>
+export const amountText = (money: Money): string =>
   formatAmount(clientAmount(money.minor, money.currency));
 
-/** A day staff picked in a form, read as written whatever the time zone: "20 Nov". */
-const byDay = (iso: string, now: Date): string => formatShortDay(iso, now, { day: "written" });
+/** A day staff picked in a form, read as written whatever the time zone: "20 November". */
+export const byDay = (iso: string, now: Date): string =>
+  formatNearDay(iso, now, { day: "written" });
 
 /**
- * The chip on a version: how long an open one stands, else what became of it. At a desk (`isWide`) the day
- * is gold; on a phone, where the gold button is right under it, it is quiet.
+ * What stands beside a version's name: how long the hotel holds an open one's price, else what became of it.
+ *
+ * @example
+ * heldLine(proposal, now); // "Price held until 20 January"
  */
-export function proposalChip(proposal: HotelProposalClientView, now: Date, isWide = false): Badge {
-  if (proposal.status !== "shared" || !proposal.validUntil) return proposalBadge[proposal.status];
-  if (isExpiredForDecision(proposal, now)) return { label: "Expired", tone: "neutral" };
+export function heldLine(proposal: HotelProposalClientView, now: Date): string {
+  if (proposal.status !== "shared" || !proposal.validUntil)
+    return proposalBadge[proposal.status].label;
   const day = byDay(proposal.validUntil, now);
-  return isWide
-    ? { label: `Until ${day}`, tone: "danger" }
-    : { label: `Valid to ${day}`, tone: "neutral" };
+  return isExpiredForDecision(proposal, now)
+    ? `The price was held until ${day}`
+    : `Price held until ${day}`;
 }
 
 /** What a line costs each, under its name: "80 × ₹58,500"; nothing for a single thing. */
@@ -42,130 +41,52 @@ export function lineUnits(line: HotelProposalLineClientView): string | null {
   return `${figureText(line.quantity)} × ${amountText(line.unitAmount)}`;
 }
 
-/** Whether the total has the taxes in it, as far as its own lines say. Null for a bare total. */
-export function taxNote(lines: readonly HotelProposalLineClientView[]): string | null {
+export type Lines = readonly HotelProposalLineClientView[];
+
+/** What some of a proposal's lines come to together, in minor units. */
+export function totalOf(lines: Lines): number {
+  return lines.reduce((sum, line) => sum + line.totalAmount.minor, 0);
+}
+
+const isExtra = ({ itemType }: HotelProposalLineClientView): boolean =>
+  itemType === "tax" || itemType === "service_charge";
+
+/** Whether the total has the taxes and the service in it, as far as its own lines say. Null for a bare total. */
+export function taxNote(lines: Lines): string | null {
   if (lines.length === 0) return null;
-  return lines.some((line) => line.itemType === "tax") ? "With taxes" : "Before taxes";
-}
-
-/** The bar's colours in the lines' order; every line after the third shares the last one. */
-const SHARE_FILLS = [
-  "bg-highlight-deep",
-  "bg-brand",
-  // The night card's own edge, which paper has no name for.
-  "on-night bg-track",
-  "bg-field-edge",
-] as const;
-
-export interface LineShare {
-  readonly line: HotelProposalLineClientView;
-  readonly fill: (typeof SHARE_FILLS)[number];
-}
-
-/** Each line with the colour that stands for it in the split of the total. */
-export function lineShares(lines: readonly HotelProposalLineClientView[]): readonly LineShare[] {
-  return lines.map((line, index) => ({
-    line,
-    fill: SHARE_FILLS[Math.min(index, SHARE_FILLS.length - 1)] ?? "bg-field-edge",
-  }));
-}
-
-const GROUP: Readonly<Record<HotelRateItemType, string>> = {
-  room_rate: "Rooms",
-  venue_rental: "Venues",
-  per_plate_veg: "Food",
-  per_plate_non_veg: "Food",
-  wedding_package: "Package",
-  beverage_package: "Drinks",
-  service_charge: "Service",
-  tax: "Taxes",
-  other: "Extras",
-};
-
-type Lines = readonly HotelProposalLineClientView[];
-
-const totalOf = (lines: Lines): number =>
-  lines.reduce((sum, line) => sum + line.totalAmount.minor, 0);
-
-const namesOf = (lines: Lines): string => lines.map((line) => line.description).join(", ");
-
-interface GroupChange {
-  readonly label: string;
-  readonly now: Lines;
-  readonly before: Lines;
-}
-
-/** One group's row: added, taken out, or how much more or less it costs; null when it costs the same. */
-function groupChange({ label, now, before }: GroupChange, version: number): FactListItem | null {
-  if (before.length === 0) return { key: label, label, title: "Added", detail: namesOf(now) };
-  if (now.length === 0) return { key: label, label, title: "Taken out", detail: namesOf(before) };
-  const difference = totalOf(now) - totalOf(before);
-  if (difference === 0) return null;
-  const [first, ...others] = now;
-  const [old, ...olds] = before;
-  const isOne = first && old && others.length === 0 && olds.length === 0;
-  const currency = first?.totalAmount.currency ?? "INR";
-  return {
-    key: label,
-    label,
-    title: `${amountText({ minor: Math.abs(difference), currency })} ${difference < 0 ? "less" : "more"} than version ${version}`,
-    detail:
-      isOne && first.quantity !== old.quantity
-        ? `${figureText(first.quantity)} instead of ${figureText(old.quantity)}`
-        : undefined,
-  };
-}
-
-const DAY_MS = 86_400_000;
-
-/** How much longer the new version stands than the one before it. */
-function holdChange(
-  now: HotelProposalClientView,
-  before: HotelProposalClientView,
-): FactListItem | null {
-  if (now.status !== "shared" || !now.validUntil || !before.validUntil) return null;
-  const days = Math.round((Date.parse(now.validUntil) - Date.parse(before.validUntil)) / DAY_MS);
-  if (days <= 0) return null;
-  return {
-    key: "hold",
-    label: "Hold",
-    title: `${capitalised(countWord(days))} more ${days === 1 ? "day" : "days"} to decide`,
-    detail: `Until ${formatDay(now.validUntil, { day: "written" })}`,
-  };
+  const hasTax = lines.some((line) => line.itemType === "tax");
+  const hasService = lines.some((line) => line.itemType === "service_charge");
+  if (hasTax) return hasService ? "With taxes and service" : "With taxes";
+  return hasService ? "With service, before taxes" : "Before taxes";
 }
 
 /**
- * What a version changed from the one before it, a row for each part of the price that moved and one for
- * a longer hold. Client amounts only.
+ * Under the total: what is in it, and what it comes to without.
  *
  * @example
- * proposalChanges(second, first)[0]; // { label: "Rooms", title: "₹2,92,500 less than version 1", … }
+ * priceNote(proposal); // "With taxes and service. Before them, it’s ₹79,42,000."
  */
-export function proposalChanges(
-  now: HotelProposalClientView,
-  before: HotelProposalClientView,
-): readonly FactListItem[] {
-  const labels = new Set([...now.lines, ...before.lines].map((line) => GROUP[line.itemType]));
-  const inGroup = (lines: Lines, label: string): Lines =>
-    lines.filter((line) => GROUP[line.itemType] === label);
-  const groups = [...labels].map((label) =>
-    groupChange(
-      { label, now: inGroup(now.lines, label), before: inGroup(before.lines, label) },
-      before.versionNumber,
-    ),
-  );
-  return [...groups, holdChange(now, before)].filter((row) => row !== null);
+export function priceNote({
+  lines,
+  clientTotal,
+}: Pick<HotelProposalClientView, "lines" | "clientTotal">): string | null {
+  const note = taxNote(lines);
+  if (!note) return null;
+  const rest = lines.filter((line) => !isExtra(line));
+  const isWorkedOut = totalOf(lines) === clientTotal.minor && rest.length > 0;
+  if (!isWorkedOut || !lines.some((line) => line.itemType === "tax")) return `${note}.`;
+  const before = amountText({ minor: totalOf(rest), currency: clientTotal.currency });
+  return `${note}. Before them, it’s ${before}.`;
 }
 
-/** The version shared before this one, if there was one. */
-export function versionBefore(
-  proposal: HotelProposalClientView,
-  versions: readonly HotelProposalClientView[],
-): HotelProposalClientView | undefined {
-  return [...versions]
-    .filter((version) => version.versionNumber < proposal.versionNumber)
-    .sort((a, b) => b.versionNumber - a.versionNumber)[0];
-}
+/** Each line as a part of the price, for the bar and what stands under it. */
+export const priceParts = (lines: Lines): readonly PricePart[] =>
+  lines.map((line) => ({
+    key: line.id,
+    label: line.description,
+    detail: lineUnits(line) ?? undefined,
+    amount: clientAmount(line.totalAmount.minor, line.totalAmount.currency),
+  }));
 
 /** The advance still to be paid for a booking, when AMPM has set one. */
 export function depositDue(
@@ -205,14 +126,14 @@ export interface AnswerGiven {
  * What was answered and when; null while nothing was.
  *
  * @example
- * answerLine(proposal, now, { answeredBy: "Kabir", recordedFor: null }); // "Kabir said yes on 5 Nov. We’re booking it."
+ * answerLine(proposal, now, { answeredBy: "Kabir", recordedFor: null }); // "Kabir said yes on 5 November. We’re booking it."
  */
 export function answerLine(
   proposal: HotelProposalClientView,
   now: Date,
   { answeredBy: who, recordedFor }: AnswerGiven = { answeredBy: "You", recordedFor: null },
 ): string | null {
-  const on = proposal.decidedAt ? ` on ${formatShortDay(proposal.decidedAt, now)}` : "";
+  const on = proposal.decidedAt ? ` on ${formatNearDay(proposal.decidedAt, now)}` : "";
   const byHand = recordedFor ? ` AMPM wrote it down for ${recordedFor}.` : "";
   if (proposal.status === "accepted") return `${who} said yes${on}. We’re booking it.${byHand}`;
   if (proposal.status === "declined") return `${who} said no${on}.${byHand}`;

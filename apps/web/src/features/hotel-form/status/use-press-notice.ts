@@ -7,7 +7,7 @@ import type { PressRefusal } from "./status.form";
  * takes focus each time it is shown; a 429's wait holds the press back until it is over.
  */
 
-/** What a press's notice says: done (peacock), refused (gold), or a wait before trying again. */
+/** What a press's notice says: done (a gold tick), refused (a gold line around it), or a wait before trying again. */
 export type PressNotice =
   | { readonly kind: "done" | "refused"; readonly message: string }
   | { readonly kind: "wait"; readonly message: string; readonly retryAt: number };
