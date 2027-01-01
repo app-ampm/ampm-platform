@@ -233,6 +233,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding invoice sent",
     when: "When you send a family an invoice for a milestone",
   },
+  "payment.invoice_paid": {
+    name: "Wedding invoice sent, paid already",
+    when: "When you send a family the invoice for a milestone they have paid",
+  },
   "payment.due_soon": {
     name: "Wedding payment due soon",
     when: "Some days before an invoice is due, or when you press Remind",

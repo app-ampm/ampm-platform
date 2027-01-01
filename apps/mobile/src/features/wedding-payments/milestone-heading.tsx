@@ -41,7 +41,7 @@ const isOpen =
   ({ status }: PaymentMilestone, rights: MilestoneRights) =>
   ({ opening }: Step): boolean => {
     if (opening === "edit") return rights.canEdit;
-    if (opening === "invoice") return rights.canWriteInvoice && status === "pending";
+    if (opening === "invoice") return rights.canWriteInvoice;
     if (opening === "receive") return rights.canReceive && status !== "paid";
     return rights.asks.includes(opening);
   };

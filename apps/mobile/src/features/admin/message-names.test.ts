@@ -8,13 +8,18 @@ describe("messageName", () => {
     expect(messageName("hotel_form.link")).toBe("Hotel form link");
   });
 
-  it.each(["invoice_sent", "due_soon", "late", "received", "milestone_paid", "said_paid"])(
-    "names payment.%s, about a wedding's payments (D-325)",
-    (what) => {
-      expect(messageName(`payment.${what}`)).not.toBe(`Payment ${what.replace("_", " ")}`);
-      expect(messageWhen(`payment.${what}`)).not.toBeNull();
-    },
-  );
+  it.each([
+    "invoice_sent",
+    "invoice_paid",
+    "due_soon",
+    "late",
+    "received",
+    "milestone_paid",
+    "said_paid",
+  ])("names payment.%s, about a wedding's payments (D-325)", (what) => {
+    expect(messageName(`payment.${what}`)).not.toBe(`Payment ${what.replace("_", " ")}`);
+    expect(messageWhen(`payment.${what}`)).not.toBeNull();
+  });
 
   it("names every message to a guest, in both languages (D-372)", () => {
     const keys = Object.keys(GUEST_MESSAGE_TEMPLATES);

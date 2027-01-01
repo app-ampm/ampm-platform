@@ -91,9 +91,19 @@ function cancelWords({ invoice }: PaymentMilestone): AskWords {
   };
 }
 
-const sendWords = ({ invoice }: PaymentMilestone): AskWords => ({
-  title: `Send invoice ${invoice?.number ?? ""}?`,
-  description: `The family is told at once, and can open it. It asks for ${invoice ? priceText(invoice.amount) : "it"}. What’s printed on it can’t be changed after this.`,
+/** What an invoice asks the family for, beside what of it has come before it. */
+function asksWords({ invoice, received }: PaymentMilestone): string {
+  const amount = invoice ? priceText(invoice.amount) : "it";
+  if (!invoice || received.minor <= 0) return `It asks for ${amount}.`;
+  if (received.minor >= invoice.amount.minor) {
+    return "All of it has come, so they’re asked for nothing.";
+  }
+  return `It asks for ${amount}, and ${priceText(received)} of that has come.`;
+}
+
+const sendWords = (milestone: PaymentMilestone): AskWords => ({
+  title: `Send invoice ${milestone.invoice?.number ?? ""}?`,
+  description: `The family is told at once, and can open it. ${asksWords(milestone)} What’s printed on it can’t be changed after this.`,
   confirm: "Send it",
   done: "The family has the invoice",
 });

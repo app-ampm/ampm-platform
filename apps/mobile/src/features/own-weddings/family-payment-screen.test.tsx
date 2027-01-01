@@ -11,7 +11,7 @@ import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { jsonResponse, ME_LOCKED, ME_SUBSCRIBER, portalApi } from "../portal/portal.fixtures";
 import type * as RouterStub from "../portal/portal.test-router";
 import { WeddingPaymentScreen } from "../portal/wedding-payment-screen";
-import { LATER, PAY_TO, pageOf, TO_PAY } from "./family-payment.fixtures";
+import { LATER, PAID_PART, PAY_TO, pageOf, TO_PAY } from "./family-payment.fixtures";
 import { onWedding, OWN_WEDDING } from "./own-weddings.fixtures";
 
 /* One payment for the family's own wedding, which every notice about it opens (CP-25, D-325). */
@@ -134,6 +134,23 @@ describe("one payment for their wedding", () => {
     expect(screen.getByTestId("payment-invoice")).toBeOnTheScreen();
     expect(screen.queryByText("AMPM-2026-001")).toBeNull();
   });
+
+  it.each([390, 1280])(
+    "has the invoice of one they paid before it came, and asks for nothing, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      const { invoice } = TO_PAY;
+      const amount = PAID_PART.amount ?? PAID_PART.received;
+      await show({ ...PAID_PART, id: TO_PAY.id, invoice: invoice && { ...invoice, amount } });
+      expect(await screen.findByRole("header", { name: "To hold your dates" })).toBeOnTheScreen();
+      expect(screen.getByText("All of it is paid. Thank you.")).toBeOnTheScreen();
+      expect((await inside("payment-invoice")).getByText("₹5,00,000")).toBeOnTheScreen();
+      expect(screen.getByTestId("payment-invoice-open")).toBeEnabled();
+      expect(screen.queryByTestId("payment-say-paid")).toBeNull();
+      expect(screen.queryByTestId("payment-pay-to")).toBeNull();
+      expect(screen.queryByText(/^Pay ₹/)).toBeNull();
+    },
+  );
 
   it("reads the same for one that is not there and one of another family", async () => {
     await show(failure("not_found", 404));
