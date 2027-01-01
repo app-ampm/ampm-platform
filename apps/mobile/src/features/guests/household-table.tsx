@@ -76,6 +76,8 @@ const answerColumn = ({ id, name }: Pick<GuestFunction, "id" | "name">): Column 
   key: id,
   header: name,
   width: 88,
+  minWidth: 74,
+  isClose: true,
   render: ({ invitedTo = [] }) => (
     <AnswerCell status={invitedTo.find(({ functionId }) => functionId === id)?.status} />
   ),
@@ -94,7 +96,9 @@ const ALL_ANSWERS: Column = {
 const EATS: Column = {
   key: "eats",
   header: "Eats",
-  width: 84,
+  width: 104,
+  minWidth: 92,
+  isClose: true,
   render: ({ dietaryPreference }) => (
     <Text tone={dietaryPreference ? "body" : "muted"} className="text-md">
       {dietaryPreference ? FOOD_WORDS[dietaryPreference] : "Not asked"}
@@ -105,7 +109,8 @@ const EATS: Column = {
 const changeColumn = (onChange: (guest: Guest) => void): Column => ({
   key: "change",
   header: "",
-  width: 78,
+  width: 72,
+  isClose: true,
   holdsControl: () => true,
   render: (guest) => (
     <Button

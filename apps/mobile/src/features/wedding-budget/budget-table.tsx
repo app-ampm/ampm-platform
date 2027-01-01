@@ -130,7 +130,7 @@ const SPENT_COLUMN = amountColumn(
 );
 
 const MARGIN_COLUMN = amountColumn(
-  { key: "margin", header: "Margin", width: 92, internal: true },
+  { key: "margin", header: "Margin", width: 96, internal: true },
   ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
   ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
 );

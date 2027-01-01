@@ -48,7 +48,7 @@ const COLUMNS: readonly DataTableColumn<ReconciliationItemView>[] = [
   {
     key: "whose",
     header: "Whose",
-    width: 180,
+    width: 170,
     grow: true,
     render: (item) => (
       <Stack testID={`recon-item-${item.id}`}>

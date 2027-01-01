@@ -28,6 +28,7 @@ const SIZE: DataTableColumn<VenueView> = {
   key: "size",
   header: "Holds, and size",
   width: 180,
+  minWidth: 140,
   render: (venue) => (
     <Text className="text-md" testID={`venue-${venue.id}-size`}>
       {venueSize(venue) || "Not given"}
@@ -66,6 +67,7 @@ function venueColumns(
     key: "price",
     header: "From, for clients",
     width: 144,
+    minWidth: 128,
     align: isStacked ? "start" : "end",
     render: (venue) => (
       <ClientPriceCell item={clientPriceFrom(clientItems ?? [], { venueId: venue.id })} />

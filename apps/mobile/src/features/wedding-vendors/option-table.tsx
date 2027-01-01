@@ -32,7 +32,7 @@ type Column = DataTableColumn<VendorOptionItem>;
 const VENDOR: Column = {
   key: "vendor",
   header: "Vendor",
-  width: 140,
+  width: 132,
   grow: true,
   render: (option) => (
     <View>
@@ -52,7 +52,7 @@ const VENDOR: Column = {
 const STANDING: Column = {
   key: "standing",
   header: "With the family",
-  width: 136,
+  width: 130,
   grow: true,
   render: (option) => (
     <View className="gap-1">
@@ -91,7 +91,8 @@ const ownColumns = ({ figuresOf }: OptionPrices): readonly Column[] => [
   {
     key: "quote",
     header: "Their quote",
-    width: 112,
+    width: 118,
+    isClose: true,
     align: "end",
     internal: true,
     render: ({ id }) => <Cost amount={figuresOf(id).quote?.amount ?? null} none="No quote yet" />,
@@ -100,13 +101,13 @@ const ownColumns = ({ figuresOf }: OptionPrices): readonly Column[] => [
     key: "margin",
     header: "Margin",
     width: 86,
+    isClose: true,
     align: "end",
     internal: true,
     render: ({ id }) => <Margin percent={marginOf(figuresOf(id))} />,
   },
 ];
 
-// 590 in all, which fits beside the card of the chosen one from 1280 up, and a tablet beside the folded menu.
 const columnsOf = (prices: OptionPrices | null): readonly Column[] => [
   VENDOR,
   STANDING,

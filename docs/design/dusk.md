@@ -158,7 +158,7 @@ Open [AGuide2](../../reference_docs/design/dusk/screens/pictures/AGuide2.jpg) be
 | `Sheet`, `ConfirmSheet` ● | A panel for a form, ivory where it asks for a yes. The button repeats the action: "Approve version 3", never "Yes" or "OK". `isWide` for pictures |
 | `Toast` ● | Ivory, with Undo where it can be undone |
 | `OfflineBanner` ● | A line round it. Says what is safe first |
-| `DataTable` ● | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick. Where the window is narrow its rows stand as cards, ruled above and between |
+| `DataTable` ● | No card round it. Header in muted sentence case. Rows 48 to 56. Money right, a dash for nothing. Waiting in gold words, done in ivory with a tick. Where the window is narrow its rows stand as cards, ruled above and between. Give each column a `width` and, where its words can do with less, a `minWidth`: beside menus or a side column the columns narrow together, and where even the least doesn't fit the rows become cards. Nothing is ever cut off at the edge |
 | `InternalPanel` | A dashed gold line and a lock: "Only the team sees this". Use the `lock` icon in place of the closed eye |
 | `Stepper` ● | Done brown with a tick, now gold, to come a line. Each step says whose it is. `orientation="rules"` has a rule over each step and no circles, for steps that stand across a page |
 | `ProgressBar` ● | Gold on a brown or graphite track |

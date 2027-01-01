@@ -39,12 +39,11 @@ const TwoLines = ({ first, second, isName = false, testID }: TwoLinesProps) => (
   </Stack>
 );
 
-/** 590 in all: what is left of 768 beside the folded menu. */
 const columnsFor = (projectId: string, now: Date): DataTableColumn<WeddingFile>[] => [
   {
     key: "file",
     header: "File",
-    width: 190,
+    width: 180,
     grow: true,
     render: (file) => (
       <TwoLines
@@ -59,18 +58,20 @@ const columnsFor = (projectId: string, now: Date): DataTableColumn<WeddingFile>[
     key: "kind",
     header: "Kind",
     width: 150,
+    minWidth: 143,
     render: (file) => <TwoLines first={whatItIs(file)} second={kindAndSize(file)} />,
   },
   {
     key: "who",
     header: "Who sees it",
-    width: 160,
+    width: 180,
+    minWidth: 140,
     render: (file) => <WhoSeesMark file={file} />,
   },
   {
     key: "open",
     header: "",
-    width: 90,
+    width: 72,
     holdsControl: () => true,
     render: (file) => <OpenTeamFile projectId={projectId} file={file} />,
   },

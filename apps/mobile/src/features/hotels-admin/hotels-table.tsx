@@ -48,7 +48,13 @@ const COLUMNS: DataTableColumn<HotelRow>[] = [
     grow: true,
     render: ({ hotel }) => <Name name={hotel.name} />,
   },
-  { key: "place", header: "Place", width: 140, render: ({ place }) => cell(place ?? "—") },
+  {
+    key: "place",
+    header: "Place",
+    width: 140,
+    minWidth: 120,
+    render: ({ place }) => cell(place ?? "—"),
+  },
   {
     key: "rooms",
     header: "Rooms",
@@ -65,6 +71,7 @@ const COLUMNS: DataTableColumn<HotelRow>[] = [
     key: "public",
     header: "On the website",
     width: 165,
+    minWidth: 140,
     render: ({ hotel }) => cell(websiteWords(hotel)),
   },
   {

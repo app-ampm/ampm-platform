@@ -60,6 +60,8 @@ const FOOD: Column = {
   key: "food",
   header: "Eats",
   width: 104,
+  minWidth: 92,
+  isClose: true,
   render: (guest) => <Text className="text-md">{foodWords(guest) ?? "—"}</Text>,
 };
 
@@ -67,6 +69,8 @@ const REPLY: Column = {
   key: "reply",
   header: "Reply",
   width: 122,
+  minWidth: 88,
+  isClose: true,
   render: ({ invitedTo = [] }) => <StatusMark {...replyLook(invitedTo)} />,
 };
 
@@ -75,6 +79,7 @@ const functionsColumn = (functions: GuestsListProps["functions"]): Column => ({
   key: "functions",
   header: "Functions",
   width: 180,
+  minWidth: 140,
   render: ({ invitedTo = [] }) => <GuestFunctions invitedTo={invitedTo} functions={functions} />,
 });
 
@@ -82,6 +87,8 @@ const markColumn = ({ id, name }: GuestFunction): Column => ({
   key: id,
   header: name,
   width: 86,
+  minWidth: 74,
+  isClose: true,
   render: ({ invitedTo = [] }) => <FunctionMark functionId={id} invitedTo={invitedTo} />,
 });
 
@@ -89,6 +96,7 @@ const weddingColumn = (weddingOf: NonNullable<GuestsListProps["weddingOf"]>): Co
   key: "wedding",
   header: "Wedding",
   width: 160,
+  minWidth: 120,
   render: ({ projectId }) => (
     <Text numberOfLines={2} className="text-md">
       {weddingOf(projectId) ?? "—"}
@@ -99,27 +107,32 @@ const weddingColumn = (weddingOf: NonNullable<GuestsListProps["weddingOf"]>): Co
 interface ColumnsOf extends Omit<GuestsListProps, "linkTo"> {
   /** The functions with a column each; none, and one column names them. */
   readonly marked: readonly GuestFunction[];
+  /** Whether every column has room, as at a desk. */
+  readonly hasRoom: boolean;
 }
 
 /** The columns its reader gets: what somebody is asked to and answered, only from a list that says so. */
-function columnsFor({ guests, picking, functions, weddingOf, marked }: ColumnsOf): Column[] {
+function columnsFor(props: ColumnsOf): Column[] {
+  const { guests, picking, functions, weddingOf, marked, hasRoom } = props;
   const saysAsked = guests.some(({ invitedTo }) => invitedTo !== undefined);
-  // A column for each function leaves none for the side, which then stands under the name.
   const hasMarks = saysAsked && marked.length > 0;
-  const lineOf = hasMarks ? householdOnSide : householdLine;
+  // A column for each function leaves none for the side, nor does one for the wedding on a tablet: it then stands under the
+  // name.
+  const hasSide = !hasMarks && (hasRoom || !weddingOf);
+  const lineOf = hasSide ? householdLine : householdOnSide;
   const asked = hasMarks ? marked.map(markColumn) : [functionsColumn(functions)];
   return [
     {
       key: "guest",
       header: "Guest",
-      width: 150,
+      width: 144,
       grow: true,
       render: (guest) => (
         <GuestCell guest={guest} line={lineOf(guest.household)} picking={picking} />
       ),
     },
     ...(weddingOf ? [weddingColumn(weddingOf)] : []),
-    ...(hasMarks ? [] : [SIDE]),
+    ...(hasSide ? [SIDE] : []),
     ...(saysAsked ? asked : []),
     FOOD,
     ...(saysAsked ? [REPLY] : []),
@@ -141,8 +154,8 @@ export function GuestsTable(props: GuestsListProps) {
     [hasRoom, functions],
   );
   const columns = useMemo(
-    () => columnsFor({ guests, picking, functions, weddingOf, marked }),
-    [guests, picking, functions, weddingOf, marked],
+    () => columnsFor({ guests, picking, functions, weddingOf, marked, hasRoom }),
+    [guests, picking, functions, weddingOf, marked, hasRoom],
   );
   const press = picking
     ? { onRowPress: ({ id }: GuestListItem) => picking.onToggle(id) }

@@ -55,8 +55,8 @@ function ReachCell({ role, area }: { readonly role: RoleView; readonly area: Rol
   );
 }
 
-// One column for the role and eight for what people ask about: they need the width the open menu leaves from 1280, so
-// a narrower window reads each role in words instead.
+// One column for the role and eight for what people ask about: they fit beside the open menu from 1280, so a narrower
+// window reads each role in words instead.
 const COLUMNS: DataTableColumn<RoleView>[] = [
   {
     key: "role",
@@ -69,6 +69,8 @@ const COLUMNS: DataTableColumn<RoleView>[] = [
     key: area.key,
     header: area.label,
     width: area.isCost ? 104 : 96,
+    // "Weddings" needs all of its own.
+    minWidth: area.key === "weddings" ? undefined : 84,
     render: (role: RoleView) => <ReachCell role={role} area={area} />,
   })),
 ];

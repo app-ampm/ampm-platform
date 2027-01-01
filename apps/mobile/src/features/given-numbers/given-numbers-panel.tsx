@@ -2,15 +2,7 @@ import { useState } from "react";
 
 import { useGivenNumbers } from "@ampm/api-client";
 import type { FunctionGivenNumbers } from "@ampm/core";
-import {
-  Button,
-  DataTable,
-  Section,
-  Stack,
-  Text,
-  useLayoutAt,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { Button, DataTable, Section, Stack, Text, type DataTableColumn } from "@ampm/ui";
 import { View } from "react-native";
 
 import { PartGate } from "@/components/part-gate";
@@ -74,34 +66,34 @@ const COLUMNS: readonly Column[] = [
       </View>
     ),
   },
-  { key: "told", header: "Told", width: 190, render: (fn) => <ToldCell given={fn.given} /> },
+  {
+    key: "told",
+    header: "Told",
+    width: 220,
+    minWidth: 150,
+    render: (fn) => <ToldCell given={fn.given} />,
+  },
   {
     key: "now",
     header: "Coming now",
-    width: 110,
+    width: 130,
+    minWidth: 100,
     render: ({ now }) => <Text className="text-md tabular-nums">{now.guests}</Text>,
   },
-  { key: "since", header: "Since then", width: 190, render: (fn) => <SinceCell fn={fn} /> },
+  {
+    key: "since",
+    header: "Since then",
+    width: 270,
+    minWidth: 160,
+    render: (fn) => <SinceCell fn={fn} />,
+  },
 ];
 
-/** From 1280 there is room for what has changed in one line. */
-const ROOMY: Readonly<Record<string, number>> = { told: 220, now: 130, since: 270 };
-const ROOMY_COLUMNS = COLUMNS.map((column) => ({
-  ...column,
-  width: ROOMY[column.key] ?? column.width,
-}));
-
-interface ColumnsOf {
-  readonly isRoomy: boolean;
-  readonly onGive: ((fn: FunctionGivenNumbers) => void) | undefined;
-}
-
 /** With the way to give new ones, for whoever may. */
-const columnsFor = ({ isRoomy, onGive }: ColumnsOf): readonly Column[] => {
-  const columns = isRoomy ? ROOMY_COLUMNS : COLUMNS;
-  return onGive
+const columnsFor = (onGive: ((fn: FunctionGivenNumbers) => void) | undefined): readonly Column[] =>
+  onGive
     ? [
-        ...columns,
+        ...COLUMNS,
         {
           key: "give",
           header: "",
@@ -110,8 +102,7 @@ const columnsFor = ({ isRoomy, onGive }: ColumnsOf): readonly Column[] => {
           render: (fn) => <GiveButton look="link" fn={fn} onPress={() => onGive(fn)} />,
         },
       ]
-    : columns;
-};
+    : COLUMNS;
 
 /** The Excel file for the hotel, where the app can save one. */
 function FileButton({ projectId }: { readonly projectId: string }) {
@@ -130,7 +121,6 @@ interface NumbersProps {
 
 function Numbers({ projectId, functions }: NumbersProps) {
   const { canGive } = useNumbersPermissions();
-  const isRoomy = useLayoutAt("xl");
   const [asked, setAsked] = useState<FunctionGivenNumbers | null>(null);
   const isAnyGiven = functions.some(({ given }) => given.length > 0);
   return (
@@ -141,7 +131,7 @@ function Numbers({ projectId, functions }: NumbersProps) {
     >
       <TablePanel>
         <DataTable
-          columns={columnsFor({ isRoomy, onGive: canGive ? setAsked : undefined })}
+          columns={columnsFor(canGive ? setAsked : undefined)}
           rows={functions}
           keyExtractor={({ id }) => id}
         />

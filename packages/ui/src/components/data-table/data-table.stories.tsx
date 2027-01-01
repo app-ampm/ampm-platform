@@ -1,3 +1,5 @@
+import { View } from "react-native";
+
 import { defineStories } from "../../stories/define";
 import { Button } from "../button";
 import { StatusChip } from "../status-chip";
@@ -47,6 +49,18 @@ export const stories = defineStories({
       name: "Audit-style rows",
       render: () => (
         <DataTable columns={COLUMNS} rows={EVENTS} keyExtractor={(event) => event.id} />
+      ),
+    },
+    {
+      name: "Beside something else: its columns narrow down together",
+      render: () => (
+        <View className="max-w-md">
+          <DataTable
+            columns={COLUMNS.map((column) => ({ ...column, minWidth: 110 }))}
+            rows={EVENTS}
+            keyExtractor={(event) => event.id}
+          />
+        </View>
       ),
     },
     {

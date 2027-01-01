@@ -1,5 +1,5 @@
 import { formatDayRange, type WeddingProjectSummary } from "@ampm/core";
-import { DataTable, Stack, Text, useLayoutAt, type DataTableColumn, type PageLink } from "@ampm/ui";
+import { DataTable, Stack, Text, type DataTableColumn, type PageLink } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
 import { TablePanel } from "@/components/table-panel";
@@ -37,12 +37,12 @@ function StatusCell({ wedding }: CellProps) {
   );
 }
 
-// The widths add up to 600, inside the page at 768 beside the folded menu; the name takes the spare width.
+// Far apart at a desk (AWedList), so that the names are not alone at the left; 640 at the least, for a tablet held upright.
 const COLUMNS: readonly DataTableColumn<WeddingProjectSummary>[] = [
   {
     key: "wedding",
     header: "Wedding",
-    width: 120,
+    width: 170,
     grow: true,
     render: ({ name }) => (
       <Text weight="semibold" tone="primary" className="text-md">
@@ -53,13 +53,15 @@ const COLUMNS: readonly DataTableColumn<WeddingProjectSummary>[] = [
   {
     key: "days",
     header: "Days",
-    width: 130,
+    width: 225,
+    minWidth: 130,
     render: (wedding) => <DaysCell wedding={wedding} />,
   },
   {
     key: "where",
     header: "Where",
-    width: 120,
+    width: 260,
+    minWidth: 120,
     render: (wedding) => (
       <Text className="text-md">{wedding.destination?.name ?? "Not chosen yet"}</Text>
     ),
@@ -67,23 +69,18 @@ const COLUMNS: readonly DataTableColumn<WeddingProjectSummary>[] = [
   {
     key: "lead",
     header: "Run by",
-    width: 95,
+    width: 160,
+    minWidth: 95,
     render: ({ projectLead }) => <Text className="text-md">{projectLead.name}</Text>,
   },
   {
     key: "status",
     header: "How it’s going",
-    width: 125,
+    width: 200,
+    minWidth: 125,
     render: (wedding) => <StatusCell wedding={wedding} />,
   },
 ];
-
-/** From 1280 the columns stand further apart (AWedList), so the names are not alone at the far left. */
-const ROOMY: Readonly<Record<string, number>> = { days: 225, where: 260, lead: 160, status: 200 };
-const ROOMY_COLUMNS = COLUMNS.map((column) => ({
-  ...column,
-  width: ROOMY[column.key] ?? column.width,
-}));
 
 export interface WeddingsTableProps {
   /** The loaded weddings, the nearest first. */
@@ -98,11 +95,10 @@ export interface WeddingsTableProps {
  *   <WeddingsTable weddings={weddings.items} linkTo={linkTo} />
  */
 export function WeddingsTable({ weddings, linkTo }: WeddingsTableProps) {
-  const isRoomy = useLayoutAt("xl");
   return (
     <TablePanel testID="weddings-table">
       <DataTable
-        columns={isRoomy ? ROOMY_COLUMNS : COLUMNS}
+        columns={COLUMNS}
         rows={weddings}
         keyExtractor={({ id }) => id}
         rowLink={({ id }) => linkTo(id)}
