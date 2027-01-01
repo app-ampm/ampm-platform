@@ -1,5 +1,6 @@
-import { EmptyState, FilterChip, ScrollRow, Stack } from "@ampm/ui";
+import { FilterChip, ScrollRow, Stack } from "@ampm/ui";
 
+import { NothingShared } from "../own-weddings/nothing-shared";
 import { OwnWeddingError } from "../own-weddings/own-wedding-error";
 import { ChosenVendor } from "./chosen-vendor";
 import type { FamilyWork } from "./family-works";
@@ -57,7 +58,9 @@ export function FamilyVendors({ projectId }: { readonly projectId: string }) {
     return error ? <OwnWeddingError error={error} onRetry={refetch} /> : <VendorsLoading />;
   if (!shown)
     return (
-      <EmptyState
+      <NothingShared
+        projectId={projectId}
+        what="vendors"
         title="Your vendors show here once we send you some"
         description="We look for the people who suit your wedding. Then you see their work, and choose."
         testID="vendors-empty"

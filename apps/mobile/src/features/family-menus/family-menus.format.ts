@@ -28,8 +28,10 @@ export const MENU_NOT_HERE = {
 const MENUS_LINE = "Read every dish. Nothing is ordered until you say yes.";
 
 /** Under the title: "One to decide and one settled. Read every dish. Nothing is ordered until you say yes." */
-export const menusLine = (menus: readonly Pick<ClientMenuItem, "standing">[]): string =>
-  standingsLine(menus, MENUS_LINE);
+export const menusLine = (
+  menus: readonly Pick<ClientMenuItem, "standing">[],
+  isOver = false,
+): string => standingsLine(menus, MENUS_LINE, isOver);
 
 /** Where nothing is asked any more, for the function no longer goes ahead. */
 export const FUNCTION_OFF: Chip = { label: "Called off", tone: "neutral", icon: "x-circle" };

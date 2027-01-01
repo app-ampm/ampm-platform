@@ -1,8 +1,9 @@
 import { hasOwnWedding, useMe } from "@ampm/api-client";
 import type { ClientGuestNumbers } from "@ampm/core";
-import { EmptyState, Skeleton, Stack, useLayoutAt } from "@ampm/ui";
+import { Skeleton, Stack, useLayoutAt } from "@ampm/ui";
 
 import { PageColumns } from "@/components/page-columns";
+import { NothingShared } from "@/features/own-weddings/nothing-shared";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
 
 import { SomethingToChange } from "./ask-rsvp-team";
@@ -95,7 +96,9 @@ export function FamilyGuests({ projectId }: { readonly projectId: string }) {
   if (error) return <OwnWeddingError error={error} onRetry={refetch} />;
   if (!isNotYet) return <GuestsLoading />;
   return (
-    <EmptyState
+    <NothingShared
+      projectId={projectId}
+      what="guest numbers"
       title="Your guests show here once we share them"
       description="We invite every household and count who comes. Then you see it here, function by function."
       testID="family-guests-empty"

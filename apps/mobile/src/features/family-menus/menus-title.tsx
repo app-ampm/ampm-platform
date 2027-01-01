@@ -1,5 +1,7 @@
 import { ScreenHeader } from "@ampm/ui";
 
+import { useIsOver } from "@/features/own-weddings/use-is-over";
+
 import { menusLine } from "./family-menus.format";
 import { useShownMenus } from "./use-shown-menus";
 
@@ -10,5 +12,6 @@ import { useShownMenus } from "./use-shown-menus";
  */
 export function MenusTitle({ projectId }: { readonly projectId: string }) {
   const items = useShownMenus(projectId).items ?? [];
-  return <ScreenHeader size="display" title="Menus" subtitle={menusLine(items)} />;
+  const line = menusLine(items, useIsOver(projectId));
+  return <ScreenHeader size="display" title="Menus" subtitle={line || undefined} />;
 }

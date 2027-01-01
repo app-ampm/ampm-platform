@@ -20,8 +20,10 @@ export const DESIGN_NOT_HERE = {
 const DESIGNS_LINE = "Nothing is made until you say yes to it.";
 
 /** Under the title: "One to decide and two settled. Nothing is made until you say yes to it." */
-export const designsLine = (designs: readonly Pick<ClientDesignItem, "standing">[]): string =>
-  standingsLine(designs, DESIGNS_LINE);
+export const designsLine = (
+  designs: readonly Pick<ClientDesignItem, "standing">[],
+  isOver = false,
+): string => standingsLine(designs, DESIGNS_LINE, isOver);
 
 /** Every design, and those of the wedding rather than of one function, among the functions to look through. */
 export const EVERY_FUNCTION = "every";

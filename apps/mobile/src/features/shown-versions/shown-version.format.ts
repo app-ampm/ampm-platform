@@ -148,7 +148,7 @@ function standingsHeadline(
 }
 
 /**
- * Under the title of a page of them: how they stand, and then `line`, which is said of them all.
+ * Under the title of a page of them: how they stand, and then `line`, which is said of them all while the wedding is ahead.
  *
  * @example
  * standingsLine(designs, DESIGNS_LINE); // "One to decide and two settled. Nothing is made until you say yes to it."
@@ -156,9 +156,10 @@ function standingsHeadline(
 export function standingsLine(
   records: readonly { readonly standing: ShownStanding }[],
   line: string,
+  isOver = false,
 ): string {
   const headline = standingsHeadline(records, "");
-  return headline ? `${headline}. ${line}` : line;
+  return [headline && `${headline}.`, isOver ? "" : line].filter(Boolean).join(" ");
 }
 
 /**

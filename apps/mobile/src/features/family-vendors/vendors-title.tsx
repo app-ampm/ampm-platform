@@ -1,5 +1,7 @@
 import { ScreenHeader } from "@ampm/ui";
 
+import { useIsOver } from "@/features/own-weddings/use-is-over";
+
 import { vendorsHeadline, VENDORS_LINE, whoQuestion } from "./family-vendors.format";
 import { useShownWork } from "./use-shown-work";
 import { chooseLine } from "./vendors-page.format";
@@ -12,6 +14,7 @@ import { chooseLine } from "./vendors-page.format";
  */
 export function VendorsTitle({ projectId }: { readonly projectId: string }) {
   const { works = [], shown } = useShownWork(projectId);
+  const isOver = useIsOver(projectId);
   if (shown?.standing === "choose")
     return (
       <ScreenHeader
@@ -24,7 +27,7 @@ export function VendorsTitle({ projectId }: { readonly projectId: string }) {
     <ScreenHeader
       size="display"
       title={vendorsHeadline(works)}
-      subtitle={works.length > 0 ? VENDORS_LINE : undefined}
+      subtitle={works.length > 0 && !isOver ? VENDORS_LINE : undefined}
     />
   );
 }

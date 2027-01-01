@@ -1,6 +1,8 @@
 import { useClientDesigns } from "@ampm/api-client";
 import { ScreenHeader } from "@ampm/ui";
 
+import { useIsOver } from "@/features/own-weddings/use-is-over";
+
 import { designsLine } from "./family-designs.format";
 
 /**
@@ -10,5 +12,6 @@ import { designsLine } from "./family-designs.format";
  */
 export function DesignsTitle({ projectId }: { readonly projectId: string }) {
   const items = useClientDesigns(projectId).data?.items ?? [];
-  return <ScreenHeader size="display" title="Designs" subtitle={designsLine(items)} />;
+  const line = designsLine(items, useIsOver(projectId));
+  return <ScreenHeader size="display" title="Designs" subtitle={line || undefined} />;
 }

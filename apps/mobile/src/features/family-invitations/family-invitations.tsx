@@ -2,9 +2,10 @@ import { View } from "react-native";
 
 import { useClientInvitation, useClientInvitations } from "@ampm/api-client";
 import type { ClientInvitationItem } from "@ampm/core";
-import { EmptyState, Skeleton, Stack } from "@ampm/ui";
+import { Skeleton, Stack } from "@ampm/ui";
 
 import { PageColumns } from "@/components/page-columns";
+import { NothingShared } from "@/features/own-weddings/nothing-shared";
 import { OwnWeddingError } from "@/features/own-weddings/own-wedding-error";
 
 import { InvitationShown } from "./invitation-shown";
@@ -84,7 +85,9 @@ export function FamilyInvitations({ projectId }: { readonly projectId: string })
   const [first] = items;
   if (!first)
     return (
-      <EmptyState
+      <NothingShared
+        projectId={projectId}
+        what="invitations"
         title="Your invitations show here once we share the first"
         description="You read every word your guests will, for each side, say what to change, and say yes."
         testID="family-invitations-empty"
