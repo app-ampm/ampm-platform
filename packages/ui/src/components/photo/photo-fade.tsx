@@ -33,19 +33,24 @@ export interface PhotoFadeProps {
   readonly side?: boolean | undefined;
 }
 
-/** The fade over a photograph. It fills the picture it is laid on, and takes no presses. */
+/**
+ * The fade over a photograph. It fills the picture it is laid on, and takes no presses.
+ *
+ * It is drawn one by one and stretched: an iPhone works out a shape's size once, so one of "100%" stayed as tall as the
+ * picture was while the page loaded, and the words under it stood on the bare photograph.
+ */
 export function PhotoFade({ name, side = false }: PhotoFadeProps) {
   // An id may hold letters and digits only: iOS and Android read it out of `url(#…)`.
   const id = `fade${useId().replace(/\W/g, "")}`;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden testID="photo-fade">
-      <Svg width="100%" height="100%">
+      <Svg width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
         <Defs>
           <Gradient id={id} stops={PHOTO_FADES[name]} runs="up" />
           {side ? <Gradient id={`${id}side`} stops={SIDE_FADE} runs="across" /> : null}
         </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-        {side ? <Rect width="100%" height="100%" fill={`url(#${id}side)`} /> : null}
+        <Rect width={1} height={1} fill={`url(#${id})`} />
+        {side ? <Rect width={1} height={1} fill={`url(#${id}side)`} /> : null}
       </Svg>
     </View>
   );

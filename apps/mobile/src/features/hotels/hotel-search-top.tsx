@@ -188,6 +188,7 @@ export function PhoneSearchTop({ first, ...search }: PhoneSearchTopProps) {
   return (
     <PhotoHero
       photo={picture === undefined ? placePhoto(search.place) : { picture }}
+      fade="search"
       top={<PhoneSearch {...search} />}
       className={first && !isPlain ? "min-h-112" : "min-h-80"}
       testID="hotels-top"

@@ -21,6 +21,15 @@ export const PHOTO_FADES = {
     [0.8, 0.05],
     [1, 0.76],
   ],
+  /** The hotel search on a phone: as `phone`, and dark as far down as the tabs over its top, which have no ground. */
+  search: [
+    [0.04, 1],
+    [0.34, 0.9],
+    [0.58, 0.62],
+    [0.72, 0.05],
+    [0.84, 0.74],
+    [1, 0.8],
+  ],
   /** A home: a title at the foot, and more of the picture. */
   home: [
     [0.02, 1],
