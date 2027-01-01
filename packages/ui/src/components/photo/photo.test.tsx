@@ -4,6 +4,7 @@ import { PHOTO_FRAMES, PHOTO_NAMES } from "../../lib/photos";
 import { classes, renderWithProviders, screen, within } from "../../test/render";
 import { Text } from "../text";
 import { Photo } from "./photo";
+import { PhotoFade } from "./photo-fade";
 import { photoFiles } from "./photo-files";
 import { PhotoHero } from "./photo-hero";
 import { PhotoPanel } from "./photo-panel";
@@ -32,6 +33,16 @@ describe("Photo", () => {
     expect(screen.queryByTestId("photo-fade", HIDDEN)).toBeNull();
     await rerender(<Photo name="lake" fade="card" />);
     expect(screen.getByTestId("photo-fade", HIDDEN).props.pointerEvents).toBe("none");
+  });
+
+  it("has a fade that grows with it: an iPhone keeps a shape in per cent as large as it first drew it", async () => {
+    await renderWithProviders(<PhotoFade name="phone" side />);
+    const [drawing] = screen.getByTestId("photo-fade", HIDDEN).children;
+    if (!drawing || typeof drawing === "string") throw new Error("the fade draws nothing");
+    const fills = drawing.queryAll(({ type }) => type === "RNSVGRect");
+    expect(fills).toHaveLength(2);
+    for (const fill of fills) expect(fill.props).toMatchObject({ width: 1, height: 1 });
+    expect(drawing.props).toMatchObject({ vbWidth: 1, vbHeight: 1, align: "none" });
   });
 
   it("bundles every photograph by its name", () => {
