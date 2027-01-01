@@ -91,7 +91,7 @@ const ownColumns = ({ figuresOf }: OptionPrices): readonly Column[] => [
   {
     key: "quote",
     header: "Their quote",
-    width: 118,
+    width: 112,
     isClose: true,
     align: "end",
     internal: true,
