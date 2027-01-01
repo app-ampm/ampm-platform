@@ -101,7 +101,12 @@ describe("HotelReferencesScreen: states", () => {
   });
 
   it("shows an error with a retry when the references fail to load", async () => {
-    await renderTab(routedFetch({ [REFERENCES]: () => failure("internal", 500) }));
+    await renderTab(
+      routedFetch({
+        [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(hotelStaffDetailViewFixture()),
+        [REFERENCES]: () => failure("internal", 500),
+      }),
+    );
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
   });
 

@@ -14,6 +14,15 @@ export const COMMENT_MAX_LENGTH = PROPOSAL_COMMENT_MAX;
 /** Which side of a thread the reader is on. */
 export type ThreadSide = ProposalCommentView["author"]["side"];
 
+/**
+ * What one version is called. Its number never stands alone on a line of its own.
+ *
+ * @example
+ * versionTitle(3); // "Proposal, version 3"
+ */
+export const versionTitle = (versionNumber: number): string =>
+  `Proposal, version\u00a0${versionNumber}`;
+
 type OfferDay = Pick<HotelProposalClientView, "status" | "validUntil">;
 
 /**

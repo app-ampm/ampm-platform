@@ -252,7 +252,7 @@ describe("NewConversationScreen", () => {
     );
     await fireEvent.changeText(screen.getByTestId("new-chat-body"), "Is there parking?");
     await fireEvent.press(screen.getByTestId("new-chat-send"));
-    expect(await screen.findByText("internal")).toBeOnTheScreen();
+    expect(await screen.findByText("Your message didn’t reach us. Try again.")).toBeOnTheScreen();
     expect(screen.getByTestId("new-chat-body").props.value).toBe("Is there parking?");
   });
 

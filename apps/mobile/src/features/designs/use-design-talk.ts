@@ -8,7 +8,7 @@ import {
 } from "@ampm/api-client";
 import {
   designThreads,
-  isAppError,
+  failureWords,
   type DesignComment,
   type DesignCommentInput,
   type DesignPin,
@@ -62,7 +62,7 @@ export function useDesignTalk(
       },
       (error: unknown) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Your comment didn’t go. Try again.",
+          title: failureWords(error, "Your comment didn’t go. Try again."),
           tone: "danger",
         }),
     );

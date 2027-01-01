@@ -4,6 +4,7 @@ import { useStaffDestinations } from "@ampm/api-client";
 import type { DestinationView } from "@ampm/core";
 import { Button, Select, Skeleton, Stack, Text, type SelectOption } from "@ampm/ui";
 
+import { FieldAlert } from "./field-alert";
 import { destinationOption } from "./hotels-admin.format";
 
 /** A labelled slot for the destination field's loading / error / empty states (before the select shows). */
@@ -22,14 +23,7 @@ function DestinationSlot({ children }: { readonly children: ReactNode }) {
 function DestinationFetchError({ onRetry }: { readonly onRetry: () => void }) {
   return (
     <DestinationSlot>
-      <Text
-        variant="bodySmall"
-        tone="alert"
-        accessibilityLiveRegion="polite"
-        accessibilityRole="alert"
-      >
-        Could not load the places.
-      </Text>
+      <FieldAlert text="We couldn’t load the places." />
       <Button variant="secondary" size="sm" onPress={onRetry} testID="hotel-destination-retry">
         Try again
       </Button>

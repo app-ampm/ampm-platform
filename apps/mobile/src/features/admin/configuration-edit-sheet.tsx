@@ -79,7 +79,6 @@ export function ConfigurationEditSheet({ entry, onClose }: ConfigurationEditShee
       open={entry !== null}
       onClose={onClose}
       title={entry ? configLabel(entry.key) : "Rule"}
-      size="full"
       testID="configuration-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="configuration-edit-submit">

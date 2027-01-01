@@ -1,6 +1,6 @@
 import { LEAD_QUESTIONNAIRE_BASELINE, leadActivityCreateRequest } from "@ampm/core";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { LeadDetailScreen } from "./lead-detail-screen";
 import {
   LEAD_ID,
@@ -78,6 +78,17 @@ describe("LeadQuestionnairePart (D-234)", () => {
       guests_staying: 80,
       notes: null,
     });
+  });
+
+  it("says so over its button, which stays at the foot, when nothing is answered", async () => {
+    const posted = await openLead();
+    await fireEvent.press(await screen.findByTestId("questionnaire-open"));
+    await fireEvent.press(await screen.findByTestId("questionnaire-save"));
+    expect(await screen.findByText("Answer at least one question")).toBeOnTheScreen();
+    const questions = within(screen.getByTestId("questionnaire-sheet-scroll"));
+    expect(questions.queryByTestId("questionnaire-save")).toBeNull();
+    expect(questions.queryByText("Answer at least one question")).toBeNull();
+    expect(posted).toEqual([]);
   });
 
   it("shows the latest answers beside the questions as they were asked", async () => {

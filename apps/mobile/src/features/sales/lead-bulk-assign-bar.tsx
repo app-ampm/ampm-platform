@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useBulkAssignLeads } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, Card, Row, Select, Text, useToast } from "@ampm/ui";
 
 import { OWNER_ME, OWNER_UNASSIGNED } from "./lead-filters";
@@ -42,7 +42,7 @@ function useBulkAssign(selected: readonly string[], onDone: () => void) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not assign the leads",
+            title: failureWords(error, "Could not assign the leads"),
             tone: "danger",
           }),
       },

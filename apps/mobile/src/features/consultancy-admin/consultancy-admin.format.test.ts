@@ -156,8 +156,8 @@ describe("the proposal tracking words", () => {
   });
 
   it("calls a version a draft until it is sent", () => {
-    expect(proposalTitle({ status: "draft", versionNumber: 3 })).toBe("Proposal, draft 3");
-    expect(proposalTitle({ status: "shared", versionNumber: 3 })).toBe("Proposal, version 3");
+    expect(proposalTitle({ status: "draft", versionNumber: 3 })).toBe("Proposal, draft\u00a03");
+    expect(proposalTitle({ status: "shared", versionNumber: 3 })).toBe("Proposal, version\u00a03");
   });
 
   it("works on the highest version, whatever order they come in", () => {

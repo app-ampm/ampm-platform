@@ -131,7 +131,6 @@ export function ContributorCorrectSheet({
       open={contributor !== null}
       onClose={onClose}
       title="Put their details right"
-      size="full"
       footer={
         <Button
           fullWidth

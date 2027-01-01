@@ -42,7 +42,7 @@ describe("WeddingDetailsScreen: leaving", () => {
     const app = await open(refuses);
     await fireEvent.changeText(await screen.findByTestId("wedding-bride"), "Anaya");
     await press("Save");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Something went wrong/);
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t save it. Try again.");
     expect(app.getPathname()).toBe("/portal/wedding/details");
     expect(screen.getByTestId("wedding-bride")).toHaveDisplayValue("Anaya");
   });

@@ -6,6 +6,7 @@ import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { versionTitle } from "./proposal.format";
 import { versionHref } from "./proposal-versions";
 
 /** The version the family said yes to, once the enquiry's proposals have loaded. */
@@ -27,7 +28,7 @@ export function YourPapers({ enquiryId }: { readonly enquiryId: string }) {
       <RowList>
         <ListItem
           tone="plain"
-          title={`Proposal, version ${versionNumber}`}
+          title={versionTitle(versionNumber)}
           subtitle={[total, sent].filter(Boolean).join(". ")}
           showChevron
           {...link(versionHref(proposal.id))}

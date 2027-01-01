@@ -1,6 +1,6 @@
 import { useDestinations, useHotel, useSavedHotels } from "@ampm/api-client";
 import { ASSISTANCE_REQUEST_MAX_HOTELS, type HotelView } from "@ampm/core";
-import { Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { RequestPart } from "./request-part";
 import type { AssistanceRequestForm } from "./use-assistance-request";
@@ -66,6 +66,38 @@ function ShortlistChoices({
   );
 }
 
+/** What stands where no saved hotel does: that they didn't load, or that there are none yet. */
+function NoSavedHotels({
+  saved,
+  isChosen,
+}: {
+  readonly saved: ReturnType<typeof useSavedHotels>;
+  /** A hotel is chosen already, so there is something to ask about. */
+  readonly isChosen: boolean;
+}) {
+  if (saved.items.length > 0) return null;
+  // It stays while it is asked for again, so that the button keeps its place.
+  if (saved.hasFailed && (saved.isError || saved.isPending))
+    return (
+      <Stack gap={1} testID="request-hotels-failed">
+        <Text tone="muted">We couldn’t load your saved hotels.</Text>
+        <Button
+          variant="link"
+          size="sm"
+          className="self-start"
+          loading={saved.isPending}
+          onPress={saved.refetch}
+        >
+          Try again
+        </Button>
+      </Stack>
+    );
+  if (isChosen || saved.isPending) return null;
+  return (
+    <Text tone="muted">Save some hotels to ask about them here, or let AMPM help you choose.</Text>
+  );
+}
+
 /** The chosen hotels, then the other saved ones to add; each one a checkbox. */
 function HotelChoices({ form }: { readonly form: AssistanceRequestForm }) {
   const saved = useSavedHotels();
@@ -78,11 +110,7 @@ function HotelChoices({ form }: { readonly form: AssistanceRequestForm }) {
         <PickedHotel key={id} hotelId={id} onToggle={() => form.toggleHotel(id)} />
       ))}
       <ShortlistChoices hotels={shortlist} chosen={chosen} form={form} />
-      {chosen.length === 0 && shortlist.length === 0 && !saved.isPending ? (
-        <Text tone="muted">
-          Save some hotels to ask about them here, or let AMPM help you choose.
-        </Text>
-      ) : null}
+      <NoSavedHotels saved={saved} isChosen={chosen.length > 0} />
       <Text variant="caption" tone="muted">
         Up to {ASSISTANCE_REQUEST_MAX_HOTELS} hotels. Each one gets its own enquiry.
       </Text>

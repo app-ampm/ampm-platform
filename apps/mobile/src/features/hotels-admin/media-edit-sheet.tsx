@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { isAppError, type MediaRightsStatus, type MediaVisibility } from "@ampm/core";
+import { failureWords, type MediaRightsStatus, type MediaVisibility } from "@ampm/core";
 import { Button, Sheet, useToast } from "@ampm/ui";
 
 import { MediaDetailsFields, type MediaDraft } from "./media-details-fields";
@@ -71,7 +71,7 @@ function useMediaEditForm<Visibility extends MediaVisibility>({
         // The server enforces GP-20 (client visibility needs cleared rights); surface its message.
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : `Could not save the ${label.toLowerCase()}`,
+            title: failureWords(error, `Could not save the ${label.toLowerCase()}`),
             tone: "danger",
           }),
       },
@@ -102,7 +102,6 @@ export function MediaEditSheet<Visibility extends MediaVisibility>(
       open={media !== null}
       onClose={onClose}
       title={media?.kind === "video" ? "Edit video" : "Edit photo"}
-      size="full"
       testID="media-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="media-edit-submit">

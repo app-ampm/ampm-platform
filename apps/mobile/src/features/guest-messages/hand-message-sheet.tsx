@@ -3,8 +3,8 @@ import { Linking } from "react-native";
 
 import { useGuestHandMessage, useSettleGuestMessage } from "@ampm/api-client";
 import {
+  failureWords,
   formatNearDay,
-  isAppError,
   type GuestHandMessage,
   type GuestHandOutcome,
   type GuestMessage,
@@ -95,7 +95,7 @@ function ToSend({ projectId, message, isOpen }: OneProps & { readonly isOpen: bo
     );
   }
   if (!hand.isError) return <Skeleton className="h-48 w-full" testID="hand-loading" />;
-  const title = isAppError(hand.error) ? hand.error.message : "That didn’t reach us.";
+  const title = failureWords(hand.error, "We couldn’t open their message.");
   return (
     <Callout
       kind="warning"

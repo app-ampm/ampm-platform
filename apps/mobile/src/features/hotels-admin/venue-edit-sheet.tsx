@@ -31,7 +31,6 @@ export function VenueEditSheet({ hotelId, open, venue, onClose }: VenueEditSheet
       open={open}
       onClose={onClose}
       title={venue ? "Edit this venue" : "Add a venue"}
-      size="full"
       testID="venue-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="venue-edit-submit">

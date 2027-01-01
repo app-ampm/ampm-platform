@@ -29,7 +29,6 @@ export function NotificationTemplateDetailSheet({
       open={entry !== null}
       onClose={onClose}
       title={entry ? messageName(entry.key) : "Message"}
-      size="full"
       testID="notification-template-detail"
       footer={
         onEdit ? (

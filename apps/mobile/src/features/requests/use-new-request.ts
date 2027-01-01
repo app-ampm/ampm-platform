@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useAskAmpm, useClientFunctions, useClientWedding } from "@ampm/api-client";
-import { isAppError, type ClientWeddingView, type RequestType } from "@ampm/core";
+import { failureWords, type ClientWeddingView, type RequestType } from "@ampm/core";
 
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 
@@ -46,7 +46,7 @@ function useDraft(start: AskAbout, kinds: readonly RequestType[]) {
 
 const problemOf = (error: Error | null): string | undefined => {
   if (!error) return undefined;
-  return isAppError(error) ? error.message : NOT_SENT;
+  return failureWords(error, NOT_SENT);
 };
 
 /**

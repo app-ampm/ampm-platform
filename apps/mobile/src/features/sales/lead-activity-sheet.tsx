@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useAddLeadActivity } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import {
@@ -32,7 +32,7 @@ function useAddActivityForm(leadId: string, open: boolean, onClose: () => void) 
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not add the note",
+          title: failureWords(error, "Could not add the note"),
           tone: "danger",
         }),
     });

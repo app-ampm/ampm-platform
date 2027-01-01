@@ -12,6 +12,8 @@ export interface BillChoices {
   readonly hotels: readonly SelectOption<string>[];
   /** The vendors its family chose, and "Someone else"; none when it has none. */
   readonly vendors: readonly SelectOption<string>[];
+  /** They are still being read: who it is with is a list that fills in, and keeps the cursor meanwhile. */
+  readonly isReading: boolean;
   /** That it is on no line, then the lines bought from its side. */
   readonly lines: readonly SelectOption<string>[];
 }
@@ -40,8 +42,9 @@ export function useBillChoices(
   const own = bill?.line;
   const isMissing = own && !lines.some(({ value }) => value === own.id);
   return {
-    hotels,
-    vendors,
+    hotels: hotels.choices,
+    vendors: vendors.choices,
+    isReading: hotels.isReading || vendors.isReading,
     lines: [
       { value: NO_LINE, label: "No line of the budget" },
       ...(isMissing ? [{ value: own.id, label: own.title }] : []),

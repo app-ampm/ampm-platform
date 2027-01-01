@@ -146,7 +146,6 @@ export function ContributorDetailSheet({
       open={contributor !== null}
       onClose={onClose}
       title={contributor ? contributorName(contributor) : "Contributor"}
-      size="full"
       footer={
         contributor ? (
           <ContributorActions contributor={contributor} onCorrect={onCorrect} onMask={onMask} />

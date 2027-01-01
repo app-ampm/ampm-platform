@@ -84,7 +84,6 @@ export function RoleEditSheet(props: RoleEditSheetProps) {
       open={open}
       onClose={onClose}
       title={role ? `Change ${role.name}` : "Add a role"}
-      size="full"
       testID="role-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="role-edit-submit">

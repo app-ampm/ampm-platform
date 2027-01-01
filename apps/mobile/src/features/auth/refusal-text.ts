@@ -1,6 +1,6 @@
-import { isAppError } from "@ampm/core";
+import { failureWords, isAppError } from "@ampm/core";
 
-const UNEXPECTED = "Something went wrong. Please try again.";
+const UNEXPECTED = "That didn’t go through. Try again.";
 
 /**
  * What a failed step says: the error's own message (the API words its refusals for people), or one
@@ -9,6 +9,7 @@ const UNEXPECTED = "Something went wrong. Please try again.";
  *   .catch((caught: unknown) => setError(messageOf(caught)))
  */
 export function messageOf(error: unknown): string {
+  if (isAppError(error)) return failureWords(error, UNEXPECTED);
   return error instanceof Error && error.message.length > 0 ? error.message : UNEXPECTED;
 }
 

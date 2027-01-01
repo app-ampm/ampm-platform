@@ -23,7 +23,6 @@ function LogSheet({ job, onClose }: LogSheetProps) {
       open={job !== null}
       onClose={onClose}
       title="What the server wrote"
-      size="full"
       asksBeforeClosing={false}
       testID="developer-log"
     >

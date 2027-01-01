@@ -1,3 +1,5 @@
+import { AppError } from "@ampm/core";
+
 import {
   amountError,
   dateError,
@@ -91,10 +93,12 @@ describe("field errors name their field", () => {
 
 describe("errorMessage", () => {
   it("prefers the API's own message and falls back otherwise", () => {
-    expect(errorMessage({ message: "Not allowed for your role" }, "Could not")).toBe(
+    expect(errorMessage(new AppError("forbidden", "Not allowed for your role"), "Could not")).toBe(
       "Not allowed for your role",
     );
-    expect(errorMessage({ message: "" }, "Could not")).toBe("Could not");
+    expect(errorMessage(new AppError("internal", "Something went wrong"), "Could not")).toBe(
+      "Could not",
+    );
     expect(errorMessage(null, "Could not")).toBe("Could not");
   });
 });

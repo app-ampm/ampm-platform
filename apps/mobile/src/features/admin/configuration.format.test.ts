@@ -2,6 +2,7 @@ import {
   configDescription,
   configLabel,
   formatConfigScalar,
+  storedLines,
   prettifyIdentifier,
   toConfigEntries,
 } from "./configuration.format";
@@ -38,5 +39,28 @@ describe("configuration.format", () => {
       { key: "feature.flags", value: {} },
     ]);
     expect(entries).toEqual([{ key: "feature.flags", value: {} }]);
+  });
+});
+
+describe("storedLines", () => {
+  it("writes a question and a ready-made reply as somebody reads them", () => {
+    const question = {
+      key: "wedding_style",
+      label: "What kind of wedding are they planning?",
+      kind: "choice",
+      options: ["Intimate", "Grand"],
+    };
+    expect(
+      storedLines([question, { title: "On it", body: "I am looking into this now." }]),
+    ).toEqual([
+      { name: question.label, detail: "One of these: Intimate, Grand" },
+      { name: "On it", detail: "I am looking into this now." },
+    ]);
+  });
+
+  it("gives any other value as it is, and says when a list is empty", () => {
+    expect(storedLines(["a", 2])).toEqual([{ name: "a" }, { name: "2" }]);
+    expect(storedLines(90)).toEqual([{ name: "90" }]);
+    expect(storedLines([])).toEqual([{ name: "None" }]);
   });
 });

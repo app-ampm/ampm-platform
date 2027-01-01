@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 
 import type { ToastItem, ToastOptions } from "./toast.types";
 
@@ -33,16 +40,35 @@ const isOver = (added: ToastItem, earlier: ToastItem): boolean =>
 
 export interface ToastItems {
   readonly items: readonly ToastItem[];
-  /** Adds one, shown over the pop-up `window` or, for null, on the page; its id. */
-  readonly add: (options: ToastOptions, window: string | null) => number;
+  /** Adds one, shown over the pop-up `window` or, for null, on the page, and the change that just failed; its id. */
+  readonly add: (options: ToastOptions, window: string | null, failed: string | null) => number;
   readonly dismiss: (id: number) => void;
   /** A pop-up has closed: what it asked to be put right can't be any more. */
   readonly forgetWindow: (window: string) => void;
+  /** A change was made: what said that it had failed is over. */
+  readonly settle: (change: string) => void;
+}
+
+type SetItems = Dispatch<SetStateAction<readonly ToastItem[]>>;
+
+/** What ends a toast before its time: its pop-up closed, or the change it speaks of was made after all. */
+function useOverItems(setItems: SetItems): Pick<ToastItems, "forgetWindow" | "settle"> {
+  const forgetWindow = useCallback(
+    (window: string) =>
+      setItems((current) => current.filter((item) => !item.isCorrection || item.window !== window)),
+    [setItems],
+  );
+  const settle = useCallback(
+    (change: string) => setItems((current) => current.filter((item) => item.change !== change)),
+    [setItems],
+  );
+  return { forgetWindow, settle };
 }
 
 /** The toasts on screen, newest first, each with its timer where it leaves by itself. */
 export function useToastItems(): ToastItems {
   const [items, setItems] = useState<readonly ToastItem[]>([]);
+  const over = useOverItems(setItems);
   const nextId = useRef(1);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
@@ -64,8 +90,9 @@ export function useToastItems(): ToastItems {
   }, []);
 
   const add = useCallback(
-    (options: ToastOptions, window: string | null) => {
-      const added: ToastItem = { ...options, id: nextId.current++, window };
+    (options: ToastOptions, window: string | null, failed: string | null) => {
+      const change = isProblem(options) ? failed : null;
+      const added: ToastItem = { ...options, id: nextId.current++, window, change };
       const duration = options.durationMs ?? defaultDuration(options);
       setItems((current) => [added, ...current.filter((earlier) => !isOver(added, earlier))]);
       if (duration > 0)
@@ -78,10 +105,5 @@ export function useToastItems(): ToastItems {
     [dismiss],
   );
 
-  const forgetWindow = useCallback(
-    (window: string) =>
-      setItems((current) => current.filter((item) => !item.isCorrection || item.window !== window)),
-    [],
-  );
-  return { items, add, dismiss, forgetWindow };
+  return { items, add, dismiss, ...over };
 }

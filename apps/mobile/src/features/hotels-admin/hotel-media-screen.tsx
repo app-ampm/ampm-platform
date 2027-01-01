@@ -16,6 +16,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { AddMediaSheet } from "./add-media-sheet";
 import { DeleteMediaConfirm } from "./delete-media-confirm";
+import { HotelStillThere } from "./hotel-gone";
 import { HotelPhotosCard } from "./hotel-photos-card";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { MediaEditSheet } from "./media-edit-sheet";
@@ -120,19 +121,21 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
         />
       }
     >
-      <PageColumns
-        look="close"
-        ratio={1.9}
-        main={
-          <MediaBody
-            media={media}
-            onEdit={can.canUpdate ? manager.startEdit : undefined}
-            onDelete={can.canDelete ? manager.startDelete : undefined}
-          />
-        }
-        side={media.isError ? null : <HotelPhotosCard hotelId={hotelId} hotel={hotel.data} />}
-        testID="media-split"
-      />
+      <HotelStillThere hotel={hotel}>
+        <PageColumns
+          look="close"
+          ratio={1.9}
+          main={
+            <MediaBody
+              media={media}
+              onEdit={can.canUpdate ? manager.startEdit : undefined}
+              onDelete={can.canDelete ? manager.startDelete : undefined}
+            />
+          }
+          side={media.isError ? null : <HotelPhotosCard hotelId={hotelId} hotel={hotel.data} />}
+          testID="media-split"
+        />
+      </HotelStillThere>
       {/* At screen level, outside the rows-or-tiles switch, so an open modal survives a resize. */}
       <AddHotelMedia
         key={manager.addSession}

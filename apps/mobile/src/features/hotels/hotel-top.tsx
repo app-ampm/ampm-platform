@@ -9,7 +9,7 @@ import { BackLink, type BackLinkProps } from "@/components/back-link";
 import { SaveHeartButton, type HotelPagePermissions } from "./hotel-actions";
 import { hotelLine, picturesLabel } from "./hotel-page.format";
 import { HotelPicture } from "./hotel-picture";
-import { galleryImages } from "./hotels.format";
+import { hasHotelPicture } from "./hotels.format";
 
 export interface HotelTopProps {
   readonly hotel: HotelDetailView;
@@ -78,11 +78,10 @@ function PhoneControls({ hotel, permissions, onBack }: HotelTopProps) {
 export function HotelTop(props: HotelTopProps) {
   const { hotel, upLink, onShowPictures } = props;
   const isDesk = useLayoutAt("lg");
-  const hasPicture = galleryImages(hotel).length > 0 || hotel.coverUrl !== null;
   return (
     <PhotoHero
       photo={{
-        picture: hasPicture ? (
+        picture: hasHotelPicture(hotel) ? (
           <HotelPicture hotel={hotel} className="absolute inset-0 h-full w-full" />
         ) : null,
       }}
@@ -95,7 +94,7 @@ export function HotelTop(props: HotelTopProps) {
           <PhoneControls {...props} />
         )
       }
-      className={hasPicture ? "min-h-112 lg:min-h-160" : "min-h-80"}
+      className={hasHotelPicture(hotel) ? "min-h-112 lg:min-h-160" : "min-h-80"}
       testID="hotel-top"
     >
       <Band columnClassName="gap-4 pb-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:pb-9">

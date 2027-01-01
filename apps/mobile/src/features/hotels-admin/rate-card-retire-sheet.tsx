@@ -1,5 +1,5 @@
 import { useRetireRateCard } from "@ampm/api-client";
-import { isAppError, type RateCardView } from "@ampm/core";
+import { failureWords, type RateCardView } from "@ampm/core";
 import { ConfirmSheet, useToast } from "@ampm/ui";
 
 export interface RateCardRetireSheetProps {
@@ -25,7 +25,7 @@ export function RateCardRetireSheet({ hotelId, card, onClose }: RateCardRetireSh
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not close the season",
+          title: failureWords(error, "Could not close the season"),
           tone: "danger",
         }),
     });

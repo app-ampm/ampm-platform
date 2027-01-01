@@ -109,7 +109,7 @@ const EATS: Column = {
 const changeColumn = (onChange: (guest: Guest) => void): Column => ({
   key: "change",
   header: "",
-  width: 72,
+  width: 92,
   isClose: true,
   holdsControl: () => true,
   render: (guest) => (

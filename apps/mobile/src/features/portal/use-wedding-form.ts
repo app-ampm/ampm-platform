@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useConfirmWedding } from "@ampm/api-client";
-import { isAppError, type WeddingDetailsView } from "@ampm/core";
+import { failureWords, isAppError, type WeddingDetailsView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import {
@@ -61,7 +61,7 @@ export function useWeddingForm(view: WeddingDetailsView): WeddingForm {
     needed: stillNeeded(draft),
     isChanged: JSON.stringify(draft) !== JSON.stringify(held),
     isSubmitting: confirm.isPending,
-    errorText: failure ? failure.message : undefined,
+    errorText: failure ? failureWords(failure, "We couldn’t save it. Try again.") : undefined,
     submit,
   };
 }

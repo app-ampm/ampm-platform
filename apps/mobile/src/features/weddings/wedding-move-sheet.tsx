@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useMoveWedding, type WeddingMove } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   WEDDING_HOLD_MESSAGE_MAX,
   type WeddingProjectStaffView,
   type WeddingProjectStatus,
@@ -113,7 +113,7 @@ function useSubmit({ wedding, verb, onClose }: WeddingMoveSheetProps, form: Reas
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+          title: failureWords(error, "We couldn’t change the wedding. Try again."),
           tone: "danger",
         }),
     });

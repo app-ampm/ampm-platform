@@ -62,7 +62,6 @@ export function KeySetSheet({ isOpen, ...form }: KeySetSheetProps) {
       open={isOpen}
       onClose={form.close}
       title={`${name}: ${provider}`}
-      size="full"
       testID="developer-keys-sheet"
     >
       {isOpen ? <KeySetForm {...form} /> : null}

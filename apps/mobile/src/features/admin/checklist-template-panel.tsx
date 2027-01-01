@@ -8,7 +8,7 @@ import {
   useSaveChecklistTemplate,
 } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   WEDDING_DAY_FEATURE,
   type ChecklistTemplate,
   type ChecklistTemplateItem,
@@ -42,7 +42,7 @@ function useWorkingItems(saved: Items) {
         onSuccess: () => toast.show({ title: "The checks are saved", tone: "success" }),
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "We couldn’t save the checks",
+            title: failureWords(error, "We couldn’t save the checks"),
             tone: "danger",
           }),
       },

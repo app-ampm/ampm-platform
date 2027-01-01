@@ -1,5 +1,5 @@
 import { useInviteAccountContact } from "@ampm/api-client";
-import { isAppError, type AccountContactView } from "@ampm/core";
+import { failureWords, type AccountContactView } from "@ampm/core";
 import { Button, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { DevInviteLink, SERVES_INVITE_LINKS } from "./dev-invite-link";
@@ -23,7 +23,7 @@ function useInvite(accountId: string, contactId: string, onDone: () => void) {
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not send the invitation",
+          title: failureWords(error, "Could not send the invitation"),
           tone: "danger",
         }),
     });

@@ -67,13 +67,7 @@ function RequestFromChatBody({ onClose, ...from }: BodyProps) {
  */
 export function RequestFromChatSheet({ open, ...body }: BodyProps & { readonly open: boolean }) {
   return (
-    <Sheet
-      open={open}
-      onClose={body.onClose}
-      title="Make it a request"
-      size="full"
-      testID="chat-request-sheet"
-    >
+    <Sheet open={open} onClose={body.onClose} title="Make it a request" testID="chat-request-sheet">
       {open ? <RequestFromChatBody {...body} /> : null}
     </Sheet>
   );

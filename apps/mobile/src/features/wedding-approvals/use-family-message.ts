@@ -1,6 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 
-import { DOCUMENT_UPLOAD_TYPES, isAppError } from "@ampm/core";
+import { DOCUMENT_UPLOAD_TYPES, failureWords } from "@ampm/core";
 import { pickFile, useToast, type PickedFile } from "@ampm/ui";
 
 /*
@@ -57,7 +57,7 @@ export function useKeepMessage(keep: Keep, patch: Patch) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Their message didn’t reach us. Try again.",
+            title: failureWords(error, "Their message didn’t reach us. Try again."),
             tone: "danger",
           }),
       },

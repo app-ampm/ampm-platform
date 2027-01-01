@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { AddMediaInput } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   MAX_MEDIA_UPLOAD_BYTES,
   type MediaKind,
   type MediaVisibility,
@@ -77,7 +77,7 @@ const NOUN: Readonly<Record<MediaKind, string>> = { image: "Photo", video: "Vide
 /** The server enforces GP-20 (client visibility needs cleared rights); this surfaces its message. */
 const refusalToast = (error: Error, kind: MediaKind) =>
   ({
-    title: isAppError(error) ? error.message : `Could not add the ${NOUN[kind].toLowerCase()}`,
+    title: failureWords(error, `Could not add the ${NOUN[kind].toLowerCase()}`),
     tone: "danger",
   }) as const;
 
@@ -158,7 +158,6 @@ export function AddMediaSheet<Visibility extends MediaVisibility>(
       open={open}
       onClose={form.dismiss}
       title="Add a photo or video"
-      size="full"
       // An upload under way goes on without the sheet, and says how it went in a toast.
       asksBeforeClosing={!form.pending}
       testID="media-add-sheet"

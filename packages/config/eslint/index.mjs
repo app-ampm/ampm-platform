@@ -77,6 +77,14 @@ export const listCursorSelector = {
     "A list goes on from its place, not from a row that may be gone: readPage (src/db/list-page.ts).",
 };
 
+// What `usePageLink` gives is for the library's own parts, which know a web link from a press. A bare Pressable hands
+// both to the browser, and it opens the address of the page's file instead: "Page not found".
+export const bareLinkSelector = {
+  selector:
+    "JSXOpeningElement[name.name='Pressable'] > JSXSpreadAttribute > CallExpression[callee.name='link']",
+  message: "A Pressable that opens a page takes {...pagePress(link(href))} (@ampm/ui).",
+};
+
 const CODE = ["apps/**/*.{ts,tsx,js,mjs,cjs}", "packages/**/*.{ts,tsx,js,mjs,cjs}"];
 
 export const ampm = defineConfig([
@@ -178,6 +186,7 @@ export const ampm = defineConfig([
         ...arbitraryValueSelectors,
         ...answerLikeHintSelectors,
         ...phoneEngineSelectors,
+        bareLinkSelector,
       ],
     },
   },

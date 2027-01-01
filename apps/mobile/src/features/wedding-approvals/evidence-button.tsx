@@ -1,7 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Linking } from "react-native";
 
-import { isAppError, type DocumentLinkView } from "@ampm/core";
+import { failureWords, type DocumentLinkView } from "@ampm/core";
 import { Button, useToast } from "@ampm/ui";
 
 export interface EvidenceButtonProps {
@@ -25,7 +25,7 @@ export function EvidenceButton({ link, documentId, name }: EvidenceButtonProps) 
       onSuccess: ({ url }) => void Linking.openURL(url),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Their message didn’t open. Try again.",
+          title: failureWords(error, "Their message didn’t open. Try again."),
           tone: "danger",
         }),
     });

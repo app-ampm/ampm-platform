@@ -49,6 +49,18 @@ async function dismissToast(): Promise<void> {
   await fireEvent.press(await screen.findByRole("button", { name: uiCopy.dismiss }));
 }
 
+describe("AssistanceRequestScreen: saved hotels that don't load", () => {
+  it("says so, and not that there are none to choose", async () => {
+    const api = askApi({ "GET /hotels/saved": fail(500, "internal", "Something went wrong") });
+    await renderWithApi(
+      <AssistanceRequestScreen start={{ target: { kind: "hotels", hotelIds: [] } }} />,
+      api,
+    );
+    expect(await screen.findByText("We couldn’t load your saved hotels.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Save some hotels/)).toBeNull();
+  });
+});
+
 describe("AssistanceRequestScreen: a request that could not be sent", () => {
   it("keeps what was entered", async () => {
     const refusal = "This hotel has your enquiry already.";

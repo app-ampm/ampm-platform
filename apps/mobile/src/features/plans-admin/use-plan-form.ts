@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useCreatePlan, useUpdatePlan } from "@ampm/api-client";
-import { isAppError, type PlanAdminView } from "@ampm/core";
+import { failureWords, isAppError, type PlanAdminView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import {
@@ -64,7 +64,7 @@ export function usePlanForm(target: PlanFormTarget | null, onSaved: () => void):
     errors: planDraftErrors(draft),
     canSubmit: request !== null,
     isSubmitting: create.isPending || edit.isPending,
-    errorText: failure && isAppError(failure) ? failure.message : undefined,
+    errorText: failure ? failureWords(failure, "We couldn’t save the plan. Try again.") : undefined,
     submit,
   };
 }

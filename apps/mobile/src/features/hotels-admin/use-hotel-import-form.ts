@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useHotelImportApply, useHotelImportPreview } from "@ampm/api-client";
 import {
+  failureWords,
   isAppError,
   type AppError,
   type HotelImportKind,
@@ -66,7 +67,7 @@ function importedToast(result: HotelImportResult): ToastOptions {
 }
 
 function failureToast(error: unknown): ToastOptions {
-  return { title: isAppError(error) ? error.message : "Could not check the file", tone: "danger" };
+  return { title: failureWords(error, "Could not check the file"), tone: "danger" };
 }
 
 /** A refusal that means the preview cannot be imported any more, so it is validated again. */

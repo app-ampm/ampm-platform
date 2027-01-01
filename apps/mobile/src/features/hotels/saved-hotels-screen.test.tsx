@@ -177,6 +177,20 @@ describe("the client's own note (B15)", () => {
     expect(screen.getByLabelText("Your note")).toHaveDisplayValue("Great lawn");
     await fireEvent.press(screen.getByRole("button", { name: uiCopy.dismiss }));
   });
+
+  it("takes back that it could not be saved once it is", async () => {
+    const api = savedApi([ENTRY], { refuse: true }).fetch;
+    const answers = [api, savedApi([ENTRY]).fetch];
+    await show((input, init) => (init?.method === "PATCH" ? answers.shift()! : api)(input, init));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Add a note for The Lake Pavilion" }),
+    );
+    await fireEvent.changeText(await screen.findByLabelText("Your note"), "Great lawn");
+    await fireEvent.press(screen.getByRole("button", { name: "Save note" }));
+    expect(await screen.findByText("Could not save your note")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(screen.queryByText("Could not save your note")).toBeNull());
+  });
 });
 
 describe("picking saved hotels to compare", () => {

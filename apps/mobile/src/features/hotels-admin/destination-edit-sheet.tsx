@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useCreateDestination, useUpdateDestination } from "@ampm/api-client";
-import { isAppError, type DestinationView } from "@ampm/core";
+import { failureWords, type DestinationView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, Toggle, useToast } from "@ampm/ui";
 
 import {
@@ -43,7 +43,7 @@ function useDestinationSave(destination: DestinationView | null, onClose: () => 
   const update = useUpdateDestination();
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the place",
+      title: failureWords(error, "Could not save the place"),
       tone: "danger",
     });
   const onSuccess = (): void => {
@@ -237,7 +237,6 @@ export function DestinationEditSheet({ open, destination, onClose }: Destination
       open={open}
       onClose={onClose}
       title={destination ? `Edit ${destination.name}` : "Add a place"}
-      size="full"
       testID="destination-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="destination-edit-submit">

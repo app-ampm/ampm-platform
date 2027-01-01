@@ -1,7 +1,7 @@
 import { uuid } from "expo";
 
 import type { TakenPicture } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Row, useToast } from "@ampm/ui";
 
 import { DayButton } from "@/features/wedding-day/day-button";
@@ -26,7 +26,7 @@ export interface AddPhotoButtonsProps {
 export function AddPhotoButtons({ onAdd, isPending }: AddPhotoButtonsProps) {
   const toast = useToast();
   const refused = (error: unknown): void => {
-    const title = isAppError(error) ? error.message : "That photo didn’t reach us. Try again.";
+    const title = failureWords(error, "That photo didn’t reach us. Try again.");
     toast.show({ title, tone: "danger" });
   };
   const take = (source: PhotoSource): void => {

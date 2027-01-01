@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useCreateHousehold, useUpdateHousehold } from "@ampm/api-client";
-import { isAppError, type Household } from "@ampm/core";
+import { failureWords, isAppError, type Household } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { useFieldFocus, type FieldFocus } from "@/features/hotels-admin/use-field-focus";
@@ -89,7 +89,7 @@ export function useHouseholdForm(projectId: string, household: Household | null)
   const isSaving = create.isPending || update.isPending;
   const onError = (error: unknown): void => {
     if (show(refusalsOf(error))) return;
-    const title = isAppError(error) ? error.message : "That didn’t reach us. Try again.";
+    const title = failureWords(error, "We couldn’t save the household. Try again.");
     toast.show({ title, tone: "danger" });
   };
   const save = (onSaved: (householdId: string) => void): void => {

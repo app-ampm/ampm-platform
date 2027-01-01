@@ -229,6 +229,9 @@ describe("the verification queue (TW-24, D-235)", () => {
     await fireEvent.press(await screen.findByTestId("record-group-profile"));
     await fireEvent.press(screen.getByTestId("record-submit"));
     expect(await screen.findByTestId("record-error")).toHaveTextContent("Choose what you checked");
+    // Over the buttons, not at the end of a list that scrolls.
+    const list = within(screen.getByTestId("record-verifications-scroll"));
+    expect(list.queryByTestId("record-error")).toBeNull();
     expect(api.sent.some((s) => s.method === "POST")).toBe(false);
   });
 

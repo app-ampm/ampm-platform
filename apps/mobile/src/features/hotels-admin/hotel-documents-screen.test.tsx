@@ -17,9 +17,12 @@ import {
   type DocumentsApi,
   type SentRequest,
 } from "./hotel-documents.test-utils";
+import { staffMeFixture } from "../accounts/accounts.test-utils";
 import {
   failure,
   HOTEL_ID,
+  hotelStaffDetailViewFixture,
+  ok,
   renderWithApi,
   routedFetch,
   type FetchFn,
@@ -33,6 +36,9 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
 }));
+
+const HOTEL = `/hotels-admin/hotels/${HOTEL_ID}`;
+const isThere = { [HOTEL]: () => ok(hotelStaffDetailViewFixture()) };
 
 async function renderTab(fetch: FetchFn) {
   return renderWithApi(<HotelDocumentsScreen hotelId={HOTEL_ID} />, fetch);
@@ -53,7 +59,7 @@ describe("HotelDocumentsScreen: states", () => {
 
   it("shows an error with a retry when the documents fail to load", async () => {
     await untilSettled(
-      await renderTab(routedFetch({ [DOCUMENTS]: () => failure("internal", 500) })),
+      await renderTab(routedFetch({ ...isThere, [DOCUMENTS]: () => failure("internal", 500) })),
     );
     expect(screen.getByText("Try again")).toBeOnTheScreen();
   });
@@ -63,12 +69,30 @@ describe("HotelDocumentsScreen: states", () => {
     expect(screen.getByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 
-  // Denial equals absence: a role without the read key gets the same 404 as a removed hotel.
-  it("reads a 404 as files this person cannot see, or a hotel that has gone", async () => {
+  // Denial equals absence: a role without the read key gets the 404 a missing record gives.
+  it("reads a 404 as files this person cannot see", async () => {
     await untilSettled(
-      await renderTab(routedFetch({ [DOCUMENTS]: () => failure("not_found", 404) })),
+      await renderTab(routedFetch({ ...isThere, [DOCUMENTS]: () => failure("not_found", 404) })),
     );
     expect(screen.getByText("No files to show")).toBeOnTheScreen();
+  });
+
+  // An old link: its files would answer with an empty list, as for a new hotel.
+  it("says the hotel isn't there any more, with no tab or upload of it", async () => {
+    await untilSettled(
+      await renderTab(
+        routedFetch({
+          "/me": () => ok(staffMeFixture(["HT"])),
+          [HOTEL]: () => failure("not_found", 404),
+          [DOCUMENTS]: () => ok({ items: [], nextCursor: null }),
+        }),
+      ),
+    );
+    expect(screen.getByText("This hotel isn’t here")).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "See all hotels" })).toBeOnTheScreen();
+    expect(screen.queryByText("No files yet")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Upload" })).toBeNull();
+    expect(screen.queryAllByRole("tab")).toEqual([]);
   });
 
   it("tells the Hotel team what creates the first document, with the upload at hand", async () => {

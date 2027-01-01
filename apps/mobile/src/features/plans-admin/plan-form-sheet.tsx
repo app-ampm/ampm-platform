@@ -24,7 +24,6 @@ export function PlanFormSheet({ target, onClose }: PlanFormSheetProps) {
       open={target !== null}
       onClose={onClose}
       title={isNew ? "Add a plan" : `Change ${target.plan.name}`}
-      size="full"
       testID="plan-form"
       footer={
         <Button

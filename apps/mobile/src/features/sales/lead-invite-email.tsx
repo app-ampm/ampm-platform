@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useUpdateLead } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, Input, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { buildLeadEmail } from "./leads.form";
@@ -37,7 +37,7 @@ function useLeadEmailForm(leadId: string, initial: string, onDone: (() => void) 
       },
       onError: (failure) =>
         toast.show({
-          title: isAppError(failure) ? failure.message : "Could not save the email",
+          title: failureWords(failure, "Could not save the email"),
           tone: "danger",
         }),
     });

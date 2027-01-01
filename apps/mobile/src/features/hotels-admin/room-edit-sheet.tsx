@@ -130,7 +130,6 @@ export function RoomEditSheet({ hotelId, open, room, onClose }: RoomEditSheetPro
       open={open}
       onClose={onClose}
       title={room ? "Edit this room" : "Add a kind of room"}
-      size="full"
       testID="room-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="room-edit-submit">

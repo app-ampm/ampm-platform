@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useChangeAccountAccess } from "@ampm/api-client";
-import { isAppError, type AccountStandingView } from "@ampm/core";
+import { failureWords, type AccountStandingView } from "@ampm/core";
 import { Button, ConfirmSheet, Text, useToast } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
@@ -31,7 +31,7 @@ function ReopenConfirm({ account, open, onClose }: ReopenProps) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "We couldn’t open the account",
+            title: failureWords(error, "We couldn’t open the account"),
             tone: "danger",
           }),
       },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useDuplicateRateCard } from "@ampm/api-client";
-import { isAppError, type RateCardView } from "@ampm/core";
+import { failureWords, type RateCardView } from "@ampm/core";
 import { Button, DateInput, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { hasErrors } from "./hotel-form-fields";
@@ -53,7 +53,7 @@ function useDuplicateForm({ hotelId, card, onClose, onCreated }: RateCardDuplica
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not copy the season",
+            title: failureWords(error, "Could not copy the season"),
             tone: "danger",
           }),
       },

@@ -12,6 +12,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { HotelRequestPanel } from "../hotel-info-requests/hotel-request-panel";
 import { clientRateItems } from "./client-rates";
 import { goodToKnowFacts } from "./hotel-facts.format";
+import { HotelStillThere } from "./hotel-gone";
 import { HotelPhotosCard } from "./hotel-photos-card";
 import { HotelPictures } from "./hotel-pictures";
 import { HotelRatesCard } from "./hotel-rates-card";
@@ -163,7 +164,9 @@ export function HotelDetailsScreen({ hotelId, tabBar }: HotelDetailsScreenProps)
       tabBar={tabBar}
       header={<HotelRecordHeader hotelId={hotelId} section="details" hotel={hotel.data} />}
     >
-      <HotelDetailsBody hotelId={hotelId} hotel={hotel} />
+      <HotelStillThere hotel={hotel}>
+        <HotelDetailsBody hotelId={hotelId} hotel={hotel} />
+      </HotelStillThere>
     </Screen>
   );
 }

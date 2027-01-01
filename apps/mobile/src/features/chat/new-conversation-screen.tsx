@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 
 import { useClientWeddings, useHotel, useOpenConversation } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, Callout, Card, FormArea, Input, Screen, ScreenHeader, Select } from "@ampm/ui";
 
 import { FormGate } from "@/components/form-gate";
@@ -31,7 +31,7 @@ function useStartingSubject(about: ConversationAbout): string {
 }
 
 function failureText(error: Error): string {
-  return isAppError(error) ? error.message : "Your message didn’t reach us. Try again.";
+  return failureWords(error, "Your message didn’t reach us. Try again.");
 }
 
 /**

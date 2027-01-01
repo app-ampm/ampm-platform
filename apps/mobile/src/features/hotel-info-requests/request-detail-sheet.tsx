@@ -49,7 +49,6 @@ export function RequestDetailSheet({
       open={requestId !== null}
       onClose={onClose}
       title={title || "Hotel form"}
-      size="full"
       testID="request-detail"
     >
       <DetailBody detail={detail} canUpdate={canUpdate} />

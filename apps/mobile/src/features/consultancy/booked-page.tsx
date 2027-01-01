@@ -14,6 +14,7 @@ import { useIsChatClient } from "@/navigation/client-chat";
 import { useBackTo } from "@/navigation/use-back-to";
 
 import { HotelPicture } from "../hotels/hotel-picture";
+import { hasHotelPicture } from "../hotels/hotels.format";
 import { YourPapers } from "./accepted-proposal";
 import { leftTitle, leftToDo, type ToDo } from "./booking.format";
 import { EnquiryAbout } from "./enquiry-about";
@@ -58,9 +59,11 @@ function BookedTop({ enquiry }: BookedProps) {
   return (
     <PhotoHero
       photo={{
-        picture: hotel ? (
-          <HotelPicture hotel={hotel} className="absolute inset-0 h-full w-full" />
-        ) : null,
+        // Without a photograph its panel would say the name a second time, under the title.
+        picture:
+          hotel && hasHotelPicture(hotel) ? (
+            <HotelPicture hotel={hotel} className="absolute inset-0 h-full w-full" />
+          ) : null,
       }}
       top={
         isDesk ? (

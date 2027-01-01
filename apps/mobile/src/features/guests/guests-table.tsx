@@ -74,7 +74,7 @@ const REPLY: Column = {
   key: "reply",
   header: "Reply",
   width: 122,
-  minWidth: 88,
+  minWidth: 100,
   isClose: true,
   render: ({ invitedTo = [] }) => <StatusMark {...replyLook(invitedTo)} />,
 };
@@ -130,7 +130,7 @@ function columnsFor(props: ColumnsOf): Column[] {
     {
       key: "guest",
       header: "Guest",
-      width: 144,
+      width: 160,
       grow: true,
       render: (guest) => (
         <GuestCell guest={guest} line={lineOf(guest.household)} picking={picking} />

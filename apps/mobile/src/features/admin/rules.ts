@@ -1,4 +1,10 @@
-import { formatConfigScalar, prettifyIdentifier, type ConfigEntry } from "./configuration.format";
+import {
+  formatConfigScalar,
+  prettifyIdentifier,
+  storedLines,
+  type ConfigEntry,
+  type StoredLine,
+} from "./configuration.format";
 import { FORM_RULES } from "./rules.form-words";
 import { asRecord } from "./rules.values";
 import {
@@ -121,4 +127,16 @@ export function ruleName(settingKey: string, path: string): string {
     RULES.find((rule) => rule.setting === settingKey && rule.path === path)?.name ??
     prettifyIdentifier(path)
   );
+}
+
+/**
+ * One stored value written out: a list in full, line by line, and anything else as the rules page says it, with its
+ * unit ("15 minutes").
+ *
+ *   ruleLines("chat.console", "unassignedAlertMinutes", 15) // [{ name: "15 minutes" }]
+ */
+export function ruleLines(settingKey: string, path: string, value: unknown): readonly StoredLine[] {
+  const rule = RULES.find((known) => known.setting === settingKey && known.path === path);
+  const isWhole = typeof value !== "object" || value === null;
+  return rule && isWhole ? [{ name: rule.show(value) }] : storedLines(value);
 }

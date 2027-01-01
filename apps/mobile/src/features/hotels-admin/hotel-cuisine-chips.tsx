@@ -1,6 +1,7 @@
 import { useHotelCuisineOptions } from "@ampm/api-client";
 import { Button, FilterChip, Row, Skeleton, Stack, Text } from "@ampm/ui";
 
+import { FieldAlert } from "./field-alert";
 import { cuisineChoices, distinctLabels, isCuisineChosen, toggleCuisine } from "./hotel-food.form";
 
 /** A chip's test id from its label: "North Indian" → "hotel-cuisine-north-indian". */
@@ -12,14 +13,7 @@ function chipTestID(label: string): string {
 function CuisinesFetchError({ onRetry }: { readonly onRetry: () => void }) {
   return (
     <Stack gap={2}>
-      <Text
-        variant="bodySmall"
-        tone="alert"
-        accessibilityLiveRegion="polite"
-        accessibilityRole="alert"
-      >
-        Couldn&apos;t load the cuisine list.
-      </Text>
+      <FieldAlert text="We couldn’t load the cuisines." />
       <Button variant="secondary" size="sm" onPress={onRetry} testID="hotel-cuisines-retry">
         Retry
       </Button>
@@ -73,11 +67,7 @@ export function CuisineChips({ chosen, saved, onChange, error }: CuisineChipsPro
       </Row>
       {options.isPending ? <Skeleton className="h-10 w-full" /> : null}
       {options.isError ? <CuisinesFetchError onRetry={() => void options.refetch()} /> : null}
-      {error ? (
-        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
+      {error ? <FieldAlert text={error} /> : null}
     </Stack>
   );
 }

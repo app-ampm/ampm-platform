@@ -1,5 +1,5 @@
 import { useHotelMedia, useStaffAccess, useUpdateHotel } from "@ampm/api-client";
-import { isAppError, type HotelStaffDetail } from "@ampm/core";
+import { failureWords, type HotelStaffDetail } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { photoClearance } from "./media.format";
@@ -57,7 +57,7 @@ export function useWebsiteSwitch(hotel: Pick<HotelStaffDetail, "id" | "name" | "
           }),
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not change the website",
+            title: failureWords(error, "Could not change the website"),
             tone: "danger",
           }),
       },

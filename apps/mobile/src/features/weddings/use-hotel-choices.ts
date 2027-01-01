@@ -4,6 +4,12 @@ import type { SelectOption } from "@ampm/ui";
 
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 
+/** What a form can offer, and whether it is still being read: an empty list means nothing until then. */
+export interface ReadChoices {
+  readonly choices: readonly SelectOption<string>[];
+  readonly isReading: boolean;
+}
+
 interface HotelChoicesOptions {
   /** Whether they are needed now: a sheet asks for them once it is open. */
   readonly enabled: boolean;
@@ -14,12 +20,12 @@ interface HotelChoicesOptions {
 /**
  * The wedding's hotels as a list's choices; none for someone who reads no hotel of it.
  *
- *   const hotels = useHotelChoices(wedding, { enabled: isOpen, own: contract.supplier });
+ *   const { choices, isReading } = useHotelChoices(wedding, { enabled: isOpen, own: contract.supplier });
  */
 export function useHotelChoices(
   wedding: WeddingProjectStaffView,
   { enabled, own }: HotelChoicesOptions,
-): readonly SelectOption<string>[] {
+): ReadChoices {
   const { canOpen } = useWeddingPlacesPermissions(wedding);
   const places = useWeddingPlaces(wedding.id, { enabled: enabled && canOpen });
   const hotels = (places.data?.hotels ?? []).map(({ hotel }) => ({
@@ -27,5 +33,8 @@ export function useHotelChoices(
     label: hotel.name,
   }));
   const isMissing = own?.hotelId && !hotels.some(({ value }) => value === own.hotelId);
-  return isMissing ? [{ value: own.hotelId ?? "", label: own.name }, ...hotels] : hotels;
+  return {
+    choices: isMissing ? [{ value: own.hotelId ?? "", label: own.name }, ...hotels] : hotels,
+    isReading: places.isLoading,
+  };
 }

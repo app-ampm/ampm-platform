@@ -2,7 +2,14 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useDestination } from "@ampm/api-client";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
+import {
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  type QueryErrorMeaning,
+} from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -10,7 +17,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 
 import { DestinationPage } from "./destination-page";
 import { DISCOVERY_SIGN_IN } from "./hotels.format";
-import { usePlanNeeded } from "./use-plan-needed";
+import { useNoHotels } from "./use-no-hotels";
 
 export interface DestinationScreenProps {
   readonly destinationId: string;
@@ -19,6 +26,11 @@ export interface DestinationScreenProps {
 }
 
 const ALL_PLACES = "/hotels/destinations";
+
+const PLACE_NOT_FOUND: QueryErrorMeaning = {
+  title: "This place isn’t here",
+  description: "The link may be old, or AMPM doesn’t work there any more.",
+};
 
 /** The page around everything but the place itself: loading, refused, offline. */
 function DestinationFrame({ title, children }: { title: string; children: ReactNode }) {
@@ -56,7 +68,7 @@ function DestinationLoading() {
 export function DestinationScreen({ destinationId, destinationName }: DestinationScreenProps) {
   const back = useBackTo(ALL_PLACES);
   const goToSignIn = useGoToSignIn();
-  const planNeeded = usePlanNeeded();
+  const notFound = useNoHotels(PLACE_NOT_FOUND);
   const place = useDestination(destinationId);
   if (place.isPending)
     return (
@@ -72,7 +84,7 @@ export function DestinationScreen({ destinationId, destinationName }: Destinatio
           onRetry={() => void place.refetch()}
           onSignIn={goToSignIn}
           signIn={DISCOVERY_SIGN_IN}
-          notFound={planNeeded}
+          notFound={notFound}
         />
       </DestinationFrame>
     );

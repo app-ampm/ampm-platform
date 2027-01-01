@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useAddWeddingRepresentative } from "@ampm/api-client";
-import { isAppError, type ClientSide, type WeddingFamilyOption } from "@ampm/core";
+import { failureWords, type ClientSide, type WeddingFamilyOption } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import {
@@ -66,7 +66,7 @@ export function useRepresentativeForm(options: RepresentativeFormOptions) {
       onError: (error) => {
         const refused = refusedFields(error);
         if (refused) return setErrors(refused);
-        const title = isAppError(error) ? error.message : "That didn’t reach us. Try again.";
+        const title = failureWords(error, "We couldn’t add them. Try again.");
         toast.show({ title, tone: "danger" });
       },
     });

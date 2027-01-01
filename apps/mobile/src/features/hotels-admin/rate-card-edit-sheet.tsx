@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useCreateRateCard, useUpdateRateCard } from "@ampm/api-client";
-import { isAppError, type RateCardView } from "@ampm/core";
+import { failureWords, type RateCardView } from "@ampm/core";
 import { Button, DateInput, InternalPanel, Input, Sheet, Stack, useToast } from "@ampm/ui";
 
 import { hasErrors } from "./hotel-form-fields";
@@ -22,7 +22,7 @@ function useRateCardSave({ hotelId, card, onClose, onCreated }: RateCardEditShee
   const update = useUpdateRateCard(hotelId);
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the season",
+      title: failureWords(error, "Could not save the season"),
       tone: "danger",
     });
   const onSuccess = (saved: RateCardView): void => {
@@ -93,7 +93,6 @@ export function RateCardEditSheet(props: RateCardEditSheetProps) {
       open={open}
       onClose={onClose}
       title={card ? "Edit the season" : "New season"}
-      size="full"
       testID="rate-card-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="rate-card-edit-submit">

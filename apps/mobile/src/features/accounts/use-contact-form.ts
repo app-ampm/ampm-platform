@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { useAddAccountContact, useUpdateAccountContact } from "@ampm/api-client";
-import { isAppError, type AccountContactResult, type AccountContactView } from "@ampm/core";
+import {
+  failureWords,
+  isAppError,
+  type AccountContactResult,
+  type AccountContactView,
+} from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import {
@@ -53,7 +58,7 @@ function useContactSave(
   const onError = (error: unknown): void => {
     const fieldErrors = serverErrorsOf(error);
     if (fieldErrors) return setErrors(fieldErrors);
-    const title = isAppError(error) ? error.message : "Could not save the contact";
+    const title = failureWords(error, "Could not save the contact");
     toast.show({ title, tone: "danger" });
   };
   const save = (draft: ContactDraft): void => {

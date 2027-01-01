@@ -77,13 +77,7 @@ export function RaiseEnquirySheet({
   options,
 }: RaiseEnquirySheetProps) {
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title="Make it an enquiry"
-      size="full"
-      testID="raise-enquiry-sheet"
-    >
+    <Sheet open={open} onClose={onClose} title="Make it an enquiry" testID="raise-enquiry-sheet">
       {open ? (
         <RaiseEnquiryBody conversation={conversation} options={options} onClose={onClose} />
       ) : null}

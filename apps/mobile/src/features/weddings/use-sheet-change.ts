@@ -1,5 +1,5 @@
 import { isThroughPhone } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
 /** Said in place of a change's own words while AMPM hasn't got it: nobody has been told, and nothing is certain yet. */
@@ -36,7 +36,7 @@ export function useSheetChange(onClose: () => void) {
     const refused = (error: Error): void => {
       if (isShown(error)) return;
       toast.show({
-        title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+        title: failureWords(error, "That didn’t go through. Try again."),
         tone: "danger",
       });
     };

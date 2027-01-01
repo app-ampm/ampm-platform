@@ -83,7 +83,7 @@ describe("ConfigurationScreen", () => {
     );
     const sheet = within(await screen.findByTestId("configuration-detail-content"));
     expect(sheet.getByText("Your team is signed out after")).toBeOnTheScreen();
-    expect(sheet.getByText("720")).toBeOnTheScreen();
+    expect(sheet.getByText("12 hours")).toBeOnTheScreen();
     expect(screen.queryByTestId("configuration-edit-submit")).toBeNull();
   });
 

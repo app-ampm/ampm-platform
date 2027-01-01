@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useCreateHotelReference, useUpdateHotelReference } from "@ampm/api-client";
-import { isAppError, type WeddingReferenceView } from "@ampm/core";
+import { failureWords, type WeddingReferenceView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { hasErrors } from "./hotel-form-fields";
@@ -30,7 +30,7 @@ function useReferenceSave(
   const update = useUpdateHotelReference(hotelId);
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the wedding",
+      title: failureWords(error, "Could not save the wedding"),
       tone: "danger",
     });
   const onSuccess = (): void => {
@@ -153,7 +153,6 @@ export function ReferenceEditSheet({ hotelId, open, reference, onClose }: Refere
       open={open}
       onClose={onClose}
       title={reference ? "Edit this wedding" : "Add a past wedding"}
-      size="full"
       testID="reference-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="reference-edit-submit">

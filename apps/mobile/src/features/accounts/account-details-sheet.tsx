@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useUpdateAccount } from "@ampm/api-client";
-import { isAppError, type AccountDetailView } from "@ampm/core";
+import { failureWords, type AccountDetailView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, useToast } from "@ampm/ui";
 
 import { CoupleFields } from "@/components/couple-fields";
@@ -41,7 +41,7 @@ function useDetailsForm(account: AccountDetailView, open: boolean, onClose: () =
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not save the details",
+          title: failureWords(error, "Could not save the details"),
           tone: "danger",
         }),
     });

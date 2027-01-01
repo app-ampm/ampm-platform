@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useGuestBatchCheck, useSendGuestBatch, useTryGuestBatch } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   type GuestBatch,
   type GuestBatchInput,
   type InvitationListItem,
@@ -15,8 +15,7 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { momentWords, reachedHomes } from "./guest-messages.format";
 import { ALL, draftFor, requestFrom, timeFaults, type NextBatchDraft } from "./next-batch";
 
-const messageOf = (error: Error): string =>
-  isAppError(error) ? error.message : "That didn’t reach us. Try again.";
+const messageOf = (error: Error): string => failureWords(error, "We couldn’t send it. Try again.");
 
 /** Sends the message to whoever asks, by email, in the words of one side. */
 function useSendToMe(projectId: string) {

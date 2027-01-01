@@ -129,7 +129,6 @@ export function DocumentUploadSheet({
       open={open}
       onClose={onClose}
       title={replacing ? `Replace ${replacing.title}` : "Upload a file"}
-      size="full"
       // An upload under way goes on without the sheet, and says how it went in a toast.
       asksBeforeClosing={!form.pending}
       testID="document-upload"

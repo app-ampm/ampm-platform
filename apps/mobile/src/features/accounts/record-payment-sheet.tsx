@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useRecordPayment } from "@ampm/api-client";
-import { indiaDay, isAppError } from "@ampm/core";
+import { failureWords, indiaDay } from "@ampm/core";
 import { Button, DateInput, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { PAYMENT_METHODS, paymentMethodLabel, type ManualPaymentMethod } from "./accounts.format";
@@ -41,7 +41,7 @@ function useRecordPaymentForm(subscriptionId: string, open: boolean, onClose: ()
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not record the payment",
+            title: failureWords(error, "Could not record the payment"),
             tone: "danger",
           }),
       },

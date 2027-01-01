@@ -15,6 +15,8 @@ export interface VendorSideProps {
   };
   /** The wedding's vendors and "Someone else"; none when there is nobody to choose. */
   readonly vendors: readonly SelectOption<string>[];
+  /** They are still being read: the list is there and fills in, and the cursor stays in it. */
+  readonly isReading: boolean;
   readonly disabled: boolean;
   readonly nameRef: ReturnType<FieldFocus<string>["fieldRef"]>;
   readonly testID: string;
@@ -41,14 +43,15 @@ function NameField({ draft, patch, errors, vendors, disabled, nameRef, testID }:
 /**
  * Which vendor a contract or an invoice is with: one the family chose, or somebody else, by name.
  *
- *   <VendorSide {...{ draft, patch, errors, vendors }} disabled={isSettled} nameRef={ref} testID="contract-vendor" />
+ *   <VendorSide {...{ draft, patch, errors, vendors, isReading }} disabled={isSettled} nameRef={ref} testID="contract-vendor" />
  */
 export function VendorSide(props: VendorSideProps) {
-  const { draft, patch, errors, vendors, disabled, testID } = props;
+  const { draft, patch, errors, vendors, isReading, disabled, testID } = props;
   const { optionId } = draft;
+  const isList = isReading || vendors.length > 0;
   return (
     <>
-      {vendors.length > 0 ? (
+      {isList ? (
         <Select
           label={LABELS.optionId}
           required
@@ -61,7 +64,7 @@ export function VendorSide(props: VendorSideProps) {
           testID={`${testID}-of-wedding`}
         />
       ) : null}
-      {vendors.length === 0 || optionId === SOMEONE_ELSE ? <NameField {...props} /> : null}
+      {!isList || optionId === SOMEONE_ELSE ? <NameField {...props} /> : null}
     </>
   );
 }

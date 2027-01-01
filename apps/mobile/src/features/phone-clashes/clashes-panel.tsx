@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { useLookedAtClash, usePhoneClashes } from "@ampm/api-client";
-import type { PhoneClash, WeddingProjectStaffView } from "@ampm/core";
+import { failureWords, type PhoneClash, type WeddingProjectStaffView } from "@ampm/core";
 import { Row, Section, Stack, Text, useToast } from "@ampm/ui";
 
 import { RowList } from "@/components/row-list";
@@ -85,6 +85,21 @@ function MoreWords({ count }: { readonly count: number }) {
   );
 }
 
+/** Takes one off the list, once somebody has looked at it. */
+function useLetGo(projectId: string) {
+  const looked = useLookedAtClash(projectId);
+  const toast = useToast();
+  const letGo = (id: string): void =>
+    looked.mutate(id, {
+      onError: (error) =>
+        toast.show({
+          title: failureWords(error, "We couldn’t take it off the list. Try again."),
+          tone: "danger",
+        }),
+    });
+  return { looked, letGo };
+}
+
 export interface ClashesPanelProps {
   readonly wedding: Pick<WeddingProjectStaffView, "id" | "projectLead">;
 }
@@ -98,8 +113,7 @@ export interface ClashesPanelProps {
 export function ClashesPanel({ wedding }: ClashesPanelProps) {
   const enabled = useReadsClashes(wedding);
   const list = usePhoneClashes(wedding.id, { enabled });
-  const looked = useLookedAtClash(wedding.id);
-  const toast = useToast();
+  const { looked, letGo } = useLetGo(wedding.id);
   if (!enabled) return null;
   if (list.isError && !list.data) {
     return (
@@ -112,10 +126,6 @@ export function ClashesPanel({ wedding }: ClashesPanelProps) {
   }
   const clashes = list.data?.clashes ?? [];
   if (clashes.length === 0) return null;
-  const letGo = (id: string): void =>
-    looked.mutate(id, {
-      onError: (error) => toast.show({ title: error.message, tone: "danger" }),
-    });
   return (
     <Section title={clashesTitle(clashes.length)} testID="phone-clashes">
       <RowList>

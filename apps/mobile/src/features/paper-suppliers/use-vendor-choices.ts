@@ -10,6 +10,7 @@ import type { SelectOption } from "@ampm/ui";
 
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
 import { whatFor } from "@/features/wedding-vendors/vendor-options.format";
+import type { ReadChoices } from "@/features/weddings/use-hotel-choices";
 
 import { SOMEONE_ELSE } from "./supplier-draft";
 
@@ -39,12 +40,12 @@ export interface VendorChoicesAsk {
  * The vendors a contract or an invoice of this wedding can be with, those its family chose, and then somebody else.
  * None at all when it has none, or its reader doesn't read them: the form asks for a name.
  *
- *   const vendors = useVendorChoices(wedding, { paper: "contract", enabled: isOpen && party === "vendor" });
+ *   const { choices, isReading } = useVendorChoices(wedding, { paper: "contract", enabled: isOpen && party === "vendor" });
  */
 export function useVendorChoices(
   wedding: WeddingProjectStaffView,
   { paper, enabled, own }: VendorChoicesAsk,
-): readonly SelectOption<string>[] {
+): ReadChoices {
   const { canOpen } = useVendorOptionPermissions(wedding);
   const vendors = useWeddingVendors(wedding.id, { enabled: enabled && canOpen });
   const now = new Date();
@@ -55,5 +56,8 @@ export function useVendorChoices(
   const isMissing = ownId !== null && !known.some(({ value }) => value === ownId);
   const choices =
     own && ownId !== null && isMissing ? [{ value: ownId, label: own.name }, ...known] : known;
-  return choices.length > 0 ? [...choices, ELSE] : [];
+  return {
+    choices: choices.length > 0 ? [...choices, ELSE] : [],
+    isReading: vendors.isLoading,
+  };
 }

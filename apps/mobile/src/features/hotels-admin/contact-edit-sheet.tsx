@@ -93,7 +93,6 @@ export function ContactEditSheet({ hotelId, open, contact, onClose }: ContactEdi
       open={open}
       onClose={onClose}
       title={contact ? "Edit this contact" : "Add a contact"}
-      size="full"
       testID="contact-edit"
       footer={
         <Button fullWidth loading={form.pending} onPress={form.submit} testID="contact-edit-submit">

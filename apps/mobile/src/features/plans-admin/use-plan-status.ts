@@ -1,5 +1,5 @@
 import { usePlanStatusMove, type PlanStatusMove } from "@ampm/api-client";
-import { isAppError, type PlanAdminView } from "@ampm/core";
+import { failureWords, type PlanAdminView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 const DONE: Record<PlanStatusMove, string> = {
@@ -22,7 +22,7 @@ export function usePlanStatus(plan: PlanAdminView | null, onDone: () => void) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "We couldn’t change the plan",
+            title: failureWords(error, "We couldn’t change the plan"),
             tone: "danger",
           }),
       },

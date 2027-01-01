@@ -8,6 +8,7 @@ import {
   useWeddingLeads,
 } from "@ampm/api-client";
 import {
+  failureWords,
   isAppError,
   type WeddingAccountSetup,
   type WeddingLeadOptionList,
@@ -106,7 +107,7 @@ function useWithLead(draft: WeddingDraft, leads: WeddingLeadOptionList | undefin
 
 function failedToast(error: unknown): ToastOptions {
   return {
-    title: isAppError(error) ? error.message : "Could not save the wedding",
+    title: failureWords(error, "Could not save the wedding"),
     tone: "danger",
   };
 }

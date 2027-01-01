@@ -1,5 +1,5 @@
 import { useUpdateLead } from "@ampm/api-client";
-import { isAppError, type LeadView } from "@ampm/core";
+import { failureWords, type LeadView } from "@ampm/core";
 import { Button, useToast } from "@ampm/ui";
 
 import { nextLeadStatus, statusLabel } from "./sales.format";
@@ -26,7 +26,7 @@ export function LeadAdvanceButton({ lead }: { readonly lead: LeadView }) {
         onSuccess: () => toast.show({ title: `Moved to ${statusLabel(next)}`, tone: "success" }),
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not move the lead",
+            title: failureWords(error, "Could not move the lead"),
             tone: "danger",
           }),
       },

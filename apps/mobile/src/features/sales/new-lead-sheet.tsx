@@ -1,7 +1,8 @@
 import { indiaDay, type ContactPreference } from "@ampm/core";
-import { Button, Checkbox, DateRangeField, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Checkbox, DateRangeField, Input, Select, Sheet, Stack } from "@ampm/ui";
 
 import { useDestinationOptions, useSourceOptions } from "./lead-pickers";
+import { NEW_LEAD_LABELS as LABELS } from "./new-lead.form";
 import { useNewLeadForm, type NewLeadForm } from "./use-new-lead-form";
 
 const NO_CHOICE = "none";
@@ -19,12 +20,13 @@ const isPreference = (value: string): value is ContactPreference =>
 
 /** Who the lead is and where they came from. */
 function WhoFields({ form }: { readonly form: NewLeadForm }) {
-  const { draft, errors, patch } = form;
+  const { draft, errors, patch, fieldRef } = form;
   const sources = useSourceOptions();
   return (
     <>
       <Input
-        label="Name"
+        label={LABELS.name}
+        ref={fieldRef("name")}
         required
         value={draft.name}
         onChangeText={(name) => patch({ name })}
@@ -32,7 +34,8 @@ function WhoFields({ form }: { readonly form: NewLeadForm }) {
         testID="new-lead-name"
       />
       <Select
-        label="Source"
+        label={LABELS.source}
+        ref={fieldRef("source")}
         required
         value={draft.source}
         options={sources}
@@ -48,11 +51,12 @@ function WhoFields({ form }: { readonly form: NewLeadForm }) {
 
 /** How to reach them: a phone or an email, and how they like to be contacted. */
 function ContactFields({ form }: { readonly form: NewLeadForm }) {
-  const { draft, errors, patch } = form;
+  const { draft, errors, patch, fieldRef } = form;
   return (
     <>
       <Input
-        label="Phone"
+        label={LABELS.phone}
+        ref={fieldRef("phone")}
         value={draft.phone}
         onChangeText={(phone) => patch({ phone })}
         keyboardType="phone-pad"
@@ -61,7 +65,8 @@ function ContactFields({ form }: { readonly form: NewLeadForm }) {
         testID="new-lead-phone"
       />
       <Input
-        label="Email"
+        label={LABELS.email}
+        ref={fieldRef("email")}
         value={draft.email}
         onChangeText={(email) => patch({ email })}
         keyboardType="email-address"
@@ -83,12 +88,13 @@ function ContactFields({ form }: { readonly form: NewLeadForm }) {
 
 /** The wedding as far as it is known: the dates and a destination. */
 function WeddingFields({ form }: { readonly form: NewLeadForm }) {
-  const { draft, errors, patch } = form;
+  const { draft, errors, patch, fieldRef } = form;
   const destinations = useDestinationOptions();
   return (
     <>
       <DateRangeField
-        label="Wedding dates"
+        label={LABELS.wedding}
+        ref={fieldRef("wedding")}
         value={draft.wedding}
         onChange={(wedding) => patch({ wedding })}
         presets={NO_DATES_PRESETS}
@@ -112,11 +118,12 @@ function WeddingFields({ form }: { readonly form: NewLeadForm }) {
 
 /** How big it is and what they want. */
 function WishFields({ form }: { readonly form: NewLeadForm }) {
-  const { draft, errors, patch } = form;
+  const { draft, errors, patch, fieldRef } = form;
   return (
     <>
       <Input
-        label="Guests"
+        label={LABELS.guestEstimate}
+        ref={fieldRef("guestEstimate")}
         value={draft.guestEstimate}
         onChangeText={(guestEstimate) => patch({ guestEstimate })}
         keyboardType="number-pad"
@@ -152,26 +159,6 @@ function NewLeadBody({ form }: { readonly form: NewLeadForm }) {
   );
 }
 
-/** The sheet's content, mounted only while it is open so each opening starts empty. */
-function NewLeadContent({ onClose }: { readonly onClose: () => void }) {
-  const form = useNewLeadForm(onClose);
-  const hasErrors = Object.keys(form.errors).length > 0;
-  return (
-    <>
-      <NewLeadBody form={form} />
-      {hasErrors ? (
-        // The fields it speaks of may have scrolled away above.
-        <Text tone="alert" accessibilityLiveRegion="polite" testID="new-lead-check">
-          Something above still needs filling in or fixing.
-        </Text>
-      ) : null}
-      <Button fullWidth loading={form.pending} onPress={form.submit} testID="new-lead-submit">
-        Add lead
-      </Button>
-    </>
-  );
-}
-
 export interface NewLeadSheetProps {
   readonly open: boolean;
   readonly onClose: () => void;
@@ -184,13 +171,20 @@ export interface NewLeadSheetProps {
  *   <NewLeadSheet open={adding} onClose={() => setAdding(false)} />
  */
 export function NewLeadSheet({ open, onClose }: NewLeadSheetProps) {
+  const form = useNewLeadForm(open, onClose);
   return (
-    <Sheet open={open} onClose={onClose} title="New lead" size="full" testID="new-lead-sheet">
-      {open ? (
-        <Stack gap={4}>
-          <NewLeadContent onClose={onClose} />
-        </Stack>
-      ) : null}
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="New lead"
+      footer={
+        <Button fullWidth loading={form.pending} onPress={form.submit} testID="new-lead-submit">
+          Add lead
+        </Button>
+      }
+      testID="new-lead-sheet"
+    >
+      <NewLeadBody form={form} />
     </Sheet>
   );
 }

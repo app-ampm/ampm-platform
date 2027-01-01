@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useRecordVerifications } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   type HotelVerificationFieldGroup,
   type VerificationQueueItem,
 } from "@ampm/core";
@@ -83,8 +83,7 @@ function useRecordSheet(target: RecordTarget | null, onClose: () => void) {
         toast.show({ title: recordedTitle(result.items.length), tone: "success" });
         onClose();
       },
-      onError: (failure) =>
-        setError(isAppError(failure) ? failure.message : "Could not mark it as checked"),
+      onError: (failure) => setError(failureWords(failure, "Could not mark it as checked")),
     });
   };
   return { draft, setDraft, error, submit, pending: record.isPending };
@@ -100,14 +99,18 @@ function RecordFooter({
   readonly onOpenHotel: () => void;
 }) {
   return (
-    <Row gap={3} justify="end">
-      <Button variant="secondary" onPress={onOpenHotel} testID="record-open-hotel">
-        Open the hotel
-      </Button>
-      <Button loading={form.pending} onPress={form.submit} testID="record-submit">
-        Mark as checked
-      </Button>
-    </Row>
+    <Stack gap={3}>
+      {/* Here and not in the form: a phone shows only some of that, and this has to be read. */}
+      {form.error ? <FieldAlert text={form.error} testID="record-error" /> : null}
+      <Row gap={3} justify="end" wrap>
+        <Button variant="secondary" onPress={onOpenHotel} testID="record-open-hotel">
+          Open the hotel
+        </Button>
+        <Button loading={form.pending} onPress={form.submit} testID="record-submit">
+          Mark as checked
+        </Button>
+      </Row>
+    </Stack>
   );
 }
 
@@ -141,7 +144,6 @@ function RecordFields({
         helpText="Optional. The team can read it beside the check."
         testID="record-notes"
       />
-      {form.error ? <FieldAlert text={form.error} testID="record-error" /> : null}
     </Stack>
   );
 }

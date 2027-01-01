@@ -24,6 +24,8 @@ export interface ToastItem extends ToastOptions {
   readonly id: number;
   /** The pop-up that was over the page as it was shown; null for the page itself. */
   readonly window: string | null;
+  /** The change a problem is about (`ToastChanges`): made after all, the problem is over. Null for none. */
+  readonly change: string | null;
 }
 
 export interface ToastViewportProps {

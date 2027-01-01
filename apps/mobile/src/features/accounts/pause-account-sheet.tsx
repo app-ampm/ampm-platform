@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useChangeAccountAccess } from "@ampm/api-client";
-import { isAppError, type AccountStandingView } from "@ampm/core";
+import { failureWords, type AccountStandingView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { reasonError } from "./accounts.form";
@@ -30,7 +30,7 @@ function usePauseForm(accountId: string, open: boolean, onClose: () => void) {
         },
         onError: (failure) =>
           toast.show({
-            title: isAppError(failure) ? failure.message : "We couldn’t pause the account",
+            title: failureWords(failure, "We couldn’t pause the account"),
             tone: "danger",
           }),
       },
@@ -64,6 +64,7 @@ export function PauseAccountSheet({ account, open, onClose }: PauseAccountSheetP
       open={open}
       onClose={onClose}
       title={`Pause ${account.name}’s account`}
+      tone="ivory"
       testID="pause-account"
       footer={
         <Button

@@ -1,5 +1,5 @@
 import { isPaymentLate, type PaymentMilestone, type WeddingProjectStaffView } from "@ampm/core";
-import { cn, focusRingStyles, Text } from "@ampm/ui";
+import { cn, focusRingStyles, pagePress, Text } from "@ampm/ui";
 import { Pressable, View } from "react-native";
 
 import { priceText } from "@/features/wedding-budget/budget.format";
@@ -33,7 +33,7 @@ function MilestoneRow({ projectId, milestone, standing, isLast }: MilestoneRowPr
   const price = amount ? priceText(amount) : THE_REST;
   return (
     <Pressable
-      {...link(weddingMilestoneHref(projectId, id))}
+      {...pagePress(link(weddingMilestoneHref(projectId, id)))}
       accessibilityLabel={[name, price, label].join(", ")}
       className={cn("min-h-12 flex-row gap-4 rounded-sm", focusRingStyles)}
       testID={`milestone-line-${id}`}

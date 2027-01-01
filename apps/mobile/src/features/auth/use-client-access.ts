@@ -4,6 +4,7 @@ import { useCreateDemoClient, useRequestDevOtp, useVerifyDevOtp } from "@ampm/ap
 import { indianPhone, isAppError } from "@ampm/core";
 
 import type { SentCode } from "./client-code-step.types";
+import { messageOf } from "./refusal-text";
 import { useStartSession } from "./use-start-session";
 
 /** Sign in with a mobile AMPM has on file, or sign up (demo only) with a name and a mobile. */
@@ -27,7 +28,7 @@ function accessError(error: unknown): AccessError | undefined {
     return { text: "A client already uses this number.", switchTo: "sign-in" };
   }
   if (error.code === "validation_failed") return INVALID_MOBILE;
-  return { text: error.message };
+  return { text: messageOf(error) };
 }
 
 /** Requesting a code for a mobile and exchanging it for a session. */
