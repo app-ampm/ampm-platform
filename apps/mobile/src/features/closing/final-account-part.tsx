@@ -32,9 +32,13 @@ function AccountNews({ account }: { readonly account: FinalAccount }) {
   return returned ? <Callout kind="warning" title={returned} testID="account-returned" /> : null;
 }
 
-/** What the family knows of its own money. */
+/**
+ * What the family knows of its own money. What is owed is counted on its invoices, so it is all there is to come only
+ * once everything agreed is on one.
+ */
 function FamilyFigures({ account }: { readonly account: FinalAccount }) {
   const { agreed, billed, paid, owed } = account.now;
+  const isAllInvoiced = billed.minor >= agreed.minor;
   return (
     <Section title={TITLE} trailing={<StatusMark {...accountMark(account)} />}>
       <AccountNews account={account} />
@@ -45,7 +49,7 @@ function FamilyFigures({ account }: { readonly account: FinalAccount }) {
           { key: "paid", label: "Paid", value: priceText(paid) },
           {
             key: "owed",
-            label: "Still to come",
+            label: isAllInvoiced ? "Still to come" : "Invoiced, not paid",
             value: owed.minor === 0 ? "Nothing" : priceText(owed),
           },
         ]}

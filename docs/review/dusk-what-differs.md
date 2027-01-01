@@ -31,6 +31,7 @@ To have one of these built, name the line. Those marked **needs the server** are
 - **Rooms and travel:** "Back at 14:45" on each trip in place of a timeline by hours. No "Welcome bag given" or "ID seen".
 - **Tasks:** the run of show is a page of its own in the wedding, not the right half of Tasks.
 - **Money:** what was paid in each category is not kept, so the plan shows what is approved only. No In and Out totals on the ledger. **Needs the server.**
+- **Closing:** the final account says "Invoiced, not paid" until everything agreed is on an invoice, and only then "Still to come": what is owed is counted on the invoices.
 - **Vendors:** no "See it as the family" on an option, no 30-day rule on signing.
 - **The wedding days:** no kitchen plates, no "32 here, 8 to come". "Report an incident" stands under the open ones.
 - **Settings:** no "Used 41 times", no "Send me a test", no search in the history.

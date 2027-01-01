@@ -29,10 +29,11 @@ export const departuresHref = (projectId?: string): Href => ({
 });
 
 /**
- * Where the whole wedding stands, over the page.
+ * Where the whole wedding stands, over the page. Before the first of them comes nobody is "here", so they are counted as
+ * still to leave, as the arrivals count those still to come.
  *
  * @example
- * departuresStanding(departures); // "142 guests have left. 40 are still here."
+ * departuresStanding(departures); // "142 guests have left. 40 are still to leave."
  */
 export function departuresStanding({ homes }: Pick<WeddingDepartures, "homes">): string {
   const { here, left, never_came } = departureCounts(homes);
@@ -40,15 +41,15 @@ export function departuresStanding({ homes }: Pick<WeddingDepartures, "homes">):
   if (here === 0) return "Everybody has gone home.";
   const gone =
     left === 0 ? "Nobody has left yet" : `${guestsWords(left)} ${left === 1 ? "has" : "have"} left`;
-  return `${gone}. ${here} ${here === 1 ? "is" : "are"} still here.`;
+  return `${gone}. ${here} ${here === 1 ? "is" : "are"} still to leave.`;
 }
 
-/** The day's own figures: who has left, who is still here, and who never came once there is somebody. */
+/** The day's own figures: who has left, who is still to leave, and who never came once there is somebody. */
 export function dayFigures(leaving: readonly Leaving[]): readonly PageFigure[] {
   const { here, left, never_came } = departureCounts(leaving.map(({ home }) => home));
   return [
     { key: "left", value: String(left), note: "Left" },
-    { key: "here", value: String(here), note: "Still here" },
+    { key: "here", value: String(here), note: "Still to leave" },
     ...(never_came === 0
       ? []
       : [{ key: "never_came", value: String(never_came), note: "Never came" }]),
@@ -112,9 +113,9 @@ export const leavingSummary = (leaving: Leaving): string =>
     .filter(Boolean)
     .join(". ");
 
-/** Where one guest is: "Here", "Left 10:52, Hanna", "Never came, Hanna"; by their room where nobody said it. */
+/** Where one guest is: "Still to leave", "Left 10:52, Hanna", "Never came, Hanna"; by their room where nobody said it. */
 export function personWords({ standing, at, by }: LeavingPerson, date: string): string {
-  if (standing === "here") return "Still here";
+  if (standing === "here") return "Still to leave";
   if (standing === "never_came") return ["Never came", by].filter(Boolean).join(", ");
   const left = at === null ? "Left" : `Left ${leftWords(at, date)}`;
   return `${left}, ${by ?? "as their room was checked out"}`;
