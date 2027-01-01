@@ -41,8 +41,8 @@ describe("Photo", () => {
     if (!drawing || typeof drawing === "string") throw new Error("the fade draws nothing");
     const fills = drawing.queryAll(({ type }) => type === "RNSVGRect");
     expect(fills).toHaveLength(2);
-    for (const fill of fills) expect(fill.props).toMatchObject({ width: 1, height: 1 });
-    expect(drawing.props).toMatchObject({ vbWidth: 1, vbHeight: 1, align: "none" });
+    for (const fill of fills) expect(fill.props).toMatchObject({ width: 100, height: 100 });
+    expect(drawing.props).toMatchObject({ vbWidth: 100, vbHeight: 100, align: "none" });
   });
 
   it("bundles every photograph by its name", () => {

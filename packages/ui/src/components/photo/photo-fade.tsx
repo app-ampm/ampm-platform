@@ -5,6 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { colors } from "@ampm/tokens";
 
 import { PHOTO_FADES, SIDE_FADE, type FadeStop, type PhotoFadeName } from "../../lib/photo-fades";
+import { STRETCHED_BOX, STRETCHED_SIDE } from "../../lib/stretched-drawing";
 
 /** Every fade ends in the page's own ground. */
 const GROUND = colors.surface.dark;
@@ -36,21 +37,25 @@ export interface PhotoFadeProps {
 /**
  * The fade over a photograph. It fills the picture it is laid on, and takes no presses.
  *
- * It is drawn one by one and stretched: an iPhone works out a shape's size once, so one of "100%" stayed as tall as the
- * picture was while the page loaded, and the words under it stood on the bare photograph.
+ * It is drawn 100 by 100 and stretched: an iPhone works out a shape's size once, so one of "100%" stayed as tall as the
+ * picture was while the page loaded, and the words under it stood on the bare photograph. Not one by one either: Safari
+ * paints a page in pieces of 1,024 points and leaves so small a drawing out of the later ones, which showed as a bright
+ * strip down the right of a wide iPad.
  */
 export function PhotoFade({ name, side = false }: PhotoFadeProps) {
   // An id may hold letters and digits only: iOS and Android read it out of `url(#…)`.
   const id = `fade${useId().replace(/\W/g, "")}`;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden testID="photo-fade">
-      <Svg width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
+      <Svg width="100%" height="100%" viewBox={STRETCHED_BOX} preserveAspectRatio="none">
         <Defs>
           <Gradient id={id} stops={PHOTO_FADES[name]} runs="up" />
           {side ? <Gradient id={`${id}side`} stops={SIDE_FADE} runs="across" /> : null}
         </Defs>
-        <Rect width={1} height={1} fill={`url(#${id})`} />
-        {side ? <Rect width={1} height={1} fill={`url(#${id}side)`} /> : null}
+        <Rect width={STRETCHED_SIDE} height={STRETCHED_SIDE} fill={`url(#${id})`} />
+        {side ? (
+          <Rect width={STRETCHED_SIDE} height={STRETCHED_SIDE} fill={`url(#${id}side)`} />
+        ) : null}
       </Svg>
     </View>
   );
