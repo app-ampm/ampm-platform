@@ -33,7 +33,7 @@ export interface OverviewScreenProps {
   readonly sections?: HeldSections | undefined;
 }
 
-/** Under the request's name: what the form is and how long it takes, and until when the link works. */
+/** Under the request's name: what the form is, that it can wait, and until when the link works. */
 function leadOf(me: HotelFormMe, draft: HotelFormDraftView | undefined): string {
   const { status, expiresAt } = me.request;
   const day = formatDay(expiresAt);

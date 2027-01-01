@@ -46,7 +46,7 @@ To have one of these built, name the line. Those marked **needs the server** are
 ## The hotel's form (step 16)
 
 - No "One thing to check", no tables in the drawing of a venue, and no counts such as "Four types, 80 in all".
-- New words, to be approved by AMPM: "Who sees this? AMPM's hotel team checks every answer first. Share the link only with your own team.", "Everything saves as you type.", "How families will see it".
+- New words on the form's overview and beside its venues, in `overview-copy.ts` and `sections-copy.ts`. Two differ from the board, as the developer asked on 1 January 2027: "You can stop and carry on later" stands where the board says "It takes about 20 minutes", and "Who sees this?" also says that anyone with the link can see what has been entered, as the privacy notice does.
 
 ## Not tried
 

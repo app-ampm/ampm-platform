@@ -11,13 +11,13 @@ export const OVERVIEW_COPY = {
   loading: "Loading your request…",
   /** Under the request's name while the form takes answers; `until` is the link's own line. */
   lead: (day: string) =>
-    `AMPM plans destination weddings in India. Tell us about your hotel. It takes about 20 minutes, and this link works until ${day}.`,
+    `AMPM plans destination weddings in India. Tell us about your hotel. You can stop and carry on later, and this link works until ${day}.`,
   /** On the ivory card: how the form is filled in, alone or together. */
   together:
     "Everything saves as you type. Colleagues can open the same link, and each signs in with their own mobile.",
   whoSees: {
     heading: "Who sees this?",
-    body: "AMPM’s hotel team checks every answer first. Share the link only with your own team.",
+    body: "AMPM’s hotel team checks every answer first. Anyone with this link can see what has been entered, so share it only with your own team.",
   },
   quickStart: {
     heading: "Short on time?",
