@@ -49,10 +49,10 @@ function Facts() {
 }
 
 /**
- * HF-01, Welcome and privacy notice (D-189 §8; plan §8): what AMPM asks and why, about 20 minutes,
- * coming back and colleagues, that anyone with the link sees what is entered, the notice itself, and a
- * hint for in-app browsers. Nothing about the hotel. A link that only shows its status says so plainly;
- * its people can still sign in to see it.
+ * HF-01, Welcome and privacy notice (D-189 §8; plan §8): what AMPM asks and why, coming back and
+ * colleagues, that anyone with the link sees what is entered, the notice itself, and a hint for in-app
+ * browsers. Nothing about the hotel. A link that only shows its status says so plainly; its people can
+ * still sign in to see it.
  *
  *   <WelcomeStep link={state.link} helpContact={state.helpContact} notice={state.notice} onStart={flow.start} />
  */

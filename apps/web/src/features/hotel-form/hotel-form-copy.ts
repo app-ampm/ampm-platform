@@ -25,7 +25,7 @@ export const HOTEL_FORM_COPY = {
     title: "Tell AMPM about your hotel",
     lead: "AMPM plans destination weddings in India. This form collects what our planners need to recommend your property to couples: rooms, venues, food and beverage, booking terms, photos and floor plans.",
     facts: [
-      "It takes about 20 minutes in all, and you need not finish in one go: open this link again to carry on where you left off.",
+      "You need not finish in one go: open this link again to carry on where you left off.",
       "Colleagues can help. Share this link with them; each gives their own name and mobile.",
       "Anyone who has this link can see what is entered here, so share it only with your hotel’s team.",
     ],

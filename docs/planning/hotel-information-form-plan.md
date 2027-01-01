@@ -1197,7 +1197,7 @@ There are no mock artboards for these. Build them from the Peacock Night kit, ad
 
 | Screen | App and route | Purpose |
 | --- | --- | --- |
-| HF-01 Welcome and privacy notice | apps/web, `/hotel-form` | What AMPM asks and why; about 20 minutes; resume and colleagues; the notice; a hint for in-app browsers. Nothing about the hotel |
+| HF-01 Welcome and privacy notice | apps/web, `/hotel-form` | What AMPM asks and why; resume and colleagues; the notice; a hint for in-app browsers. Nothing about the hotel |
 | HF-02 Your details | apps/web, `/hotel-form` (step) | Name, designation, mobile, notice tick, Turnstile |
 | HF-03 Enter your code | apps/web, `/hotel-form` (step) | Masked mobile, code input, resend countdown, Change. In on-screen mode the code appears in a callout, as client sign-in does; in SMS mode it is never shown |
 | HF-04 Overview | apps/web, `/hotel-form/overview` | Staff label and note, Quick start uploads, the seven sections and their status, contributors, a changes-requested banner, Review and submit |
