@@ -171,4 +171,6 @@ export const FOOD_FIELDS_COPY = {
 export const FACT_SHEET_FIELDS_COPY = {
   factSheetAsOf: "When was your fact sheet last updated?",
   factSheetAsOfHelp: "The month, such as September 2026",
+  /** In the empty box, where a browser shows nothing of its own (Safari on a phone or tablet). */
+  factSheetAsOfHint: "Choose the month",
 } as const;

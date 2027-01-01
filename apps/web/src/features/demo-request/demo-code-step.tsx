@@ -1,8 +1,9 @@
 import { formatCountdown, formatPhone } from "@ampm/core";
-import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 import { CodeField } from "@ampm/web-forms";
 
 import { FormButton } from "@/components/form/form-button";
+import { RefusalNotice } from "@/components/form/refusal-notice";
 import { ShownCode } from "@/components/form/shown-code";
 import { useCountdown } from "@/components/form/use-countdown";
 import { WaitButton } from "@/components/form/wait-button";
@@ -88,19 +89,22 @@ function OtherWays({
   );
 }
 
-/** What was refused, on gold, announced as it appears. */
-function Refused({ notice }: Pick<CodeState, "notice">) {
-  return notice ? (
-    <p
-      role="alert"
-      className={cn(
-        calloutStyles({ look: "needs" }),
-        textStyles({ variant: "bodySmall", tone: "primary" }),
-      )}
-    >
-      {notice.message}
-    </p>
-  ) : null;
+/** Gold on ivory too, as the main button of every page of the website is. */
+function OpenDemo({ state, demo }: Parameters<typeof CodeEntry>[0]) {
+  const held = state.notice?.holds === "verify" ? (state.notice.retryAt ?? null) : null;
+  return (
+    <WaitButton
+      type="submit"
+      variant="gold"
+      size="lg"
+      isWide
+      retryAt={held}
+      isBusy={demo.isVerifying}
+      words={COPY.verify}
+      busyWords={COPY.verifying}
+      waitWords={COPY.errors.retryIn}
+    />
+  );
 }
 
 /** The code field and "Open my demo". */
@@ -112,7 +116,6 @@ function CodeEntry({
   readonly demo: DemoRequestControl;
 }) {
   const { screenCode } = state.asked.sent;
-  const held = state.notice?.holds === "verify" ? (state.notice.retryAt ?? null) : null;
   return (
     <>
       {screenCode ? (
@@ -133,14 +136,7 @@ function CodeEntry({
         help={COPY.lifetime}
         error={state.codeError}
       />
-      <WaitButton
-        type="submit"
-        retryAt={held}
-        isBusy={demo.isVerifying}
-        words={COPY.verify}
-        busyWords={COPY.verifying}
-        waitWords={COPY.errors.retryIn}
-      />
+      <OpenDemo state={state} demo={demo} />
     </>
   );
 }
@@ -176,7 +172,7 @@ export function DemoCodeStep({
         }}
         className="flex max-w-xl flex-col gap-5.5"
       >
-        <Refused notice={state.notice} />
+        {state.notice ? <RefusalNotice message={state.notice.message} /> : null}
         <CodeEntry state={state} demo={demo} />
         <OtherWays state={state} demo={demo} />
       </form>

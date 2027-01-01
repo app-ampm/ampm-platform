@@ -24,6 +24,7 @@ export const IDENTITY_EN = {
     referenceHelp: "Never the whole number.",
     country: "Country it’s from",
     expires: "Valid until",
+    chooseDay: "Choose a day",
     optional: "optional",
     file: "Its photo",
     fileHelp: "The side with the photo and the name, with all four corners in the picture.",

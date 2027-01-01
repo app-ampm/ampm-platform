@@ -33,6 +33,8 @@ export type { ChoiceLook } from "./choice-segments.styles";
 export { CodeField } from "./code-field";
 export type { CodeFieldProps } from "./code-field";
 export { CODE_LENGTH, codeDigits, codeInputHandler } from "./code-field.value";
+export { DayInput } from "./day-input";
+export type { DayInputProps, DayInputType } from "./day-input";
 export { downscaledPhoto, downscaledSize, PHOTO_LONG_SIDE_PX } from "./downscaled-photo";
 export { FileChooser } from "./file-chooser";
 export type { FileChooserProps } from "./file-chooser";

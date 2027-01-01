@@ -10,6 +10,9 @@ import {
   textStyles,
 } from "@ampm/ui/styles";
 
+import { DayInput } from "@ampm/web-forms";
+
+import { DAY_HINT } from "@/components/form/day-hint";
 import { Band, DEMO_HREF, ENQUIRY_HREF, SectionHeading, textLinkStyles } from "@/components/site";
 import type { ENQUIRY_PARAMS } from "@/components/contact/contact-request";
 
@@ -25,17 +28,24 @@ interface QuestionProps {
 
 /** One underlined field. */
 function Question({ name, label, type = "text" }: QuestionProps) {
+  const box = {
+    name,
+    autoComplete: "off",
+    className: cn(fieldTextStyles({ look: "line" }), "min-w-0 tabular-nums"),
+  } as const;
   return (
     <label className="flex min-w-0 flex-col gap-1">
       <span className={fieldLabelStyles}>{label}</span>
       <span className={fieldStyles({ look: "line" })}>
-        <input
-          name={name}
-          type={type}
-          autoComplete="off"
-          {...(type === "number" ? { min: 1, inputMode: "numeric" as const } : {})}
-          className={cn(fieldTextStyles({ look: "line" }), "min-w-0 tabular-nums")}
-        />
+        {type === "date" ? (
+          <DayInput type={type} hint={DAY_HINT} {...box} />
+        ) : (
+          <input
+            type={type}
+            {...(type === "number" ? { min: 1, inputMode: "numeric" as const } : {})}
+            {...box}
+          />
+        )}
       </span>
     </label>
   );

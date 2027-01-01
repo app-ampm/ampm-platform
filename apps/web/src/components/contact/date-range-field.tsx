@@ -1,5 +1,7 @@
 import { cn, fieldLabelStyles, fieldStyles, fieldTextStyles, textStyles } from "@ampm/ui/styles";
-import { FieldMessage, SiteIcon, fieldAria, useFieldFrame } from "@ampm/web-forms";
+import { DayInput, FieldMessage, SiteIcon, fieldAria, useFieldFrame } from "@ampm/web-forms";
+
+import { DAY_HINT } from "@/components/form/day-hint";
 
 /** One end of the range: its own input, spoken name and error. */
 export interface DateBound {
@@ -23,7 +25,7 @@ export interface DateRangeFieldProps {
   readonly className?: string | undefined;
 }
 
-function DateInput({
+function BoundInput({
   bound,
   min,
 }: {
@@ -32,10 +34,11 @@ function DateInput({
 }) {
   const look = useFieldFrame();
   return (
-    <input
+    <DayInput
       id={bound.id}
       {...fieldAria(bound.id, { error: bound.error })}
       type="date"
+      hint={DAY_HINT}
       min={min}
       aria-label={bound.label}
       value={bound.value}
@@ -70,9 +73,9 @@ export function DateRangeField({
         ) : null}
       </legend>
       <div className={cn(fieldStyles({ look, state: failing ? "error" : "default" }), "gap-2")}>
-        <DateInput bound={from} min={min} />
+        <BoundInput bound={from} min={min} />
         <SiteIcon name="arrow-right" className="size-4.5 text-field-muted" />
-        <DateInput bound={to} min={from.value || min} />
+        <BoundInput bound={to} min={from.value || min} />
       </div>
       {failing ? <FieldMessage id={failing.id} error={failing.error} /> : null}
     </fieldset>

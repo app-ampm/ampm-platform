@@ -21,6 +21,7 @@ export const IDENTITY_HI: typeof IDENTITY_EN = {
     referenceHelp: "पूरा नंबर कभी नहीं।",
     country: "किस देश का है",
     expires: "कब तक मान्य है",
+    chooseDay: "दिन चुनें",
     optional: "ज़रूरी नहीं",
     file: "उसकी फ़ोटो",
     fileHelp: "वह तरफ़ जिस पर फ़ोटो और नाम है, चारों कोने तस्वीर में दिखें।",

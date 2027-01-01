@@ -125,6 +125,14 @@ describe("the save line, in a polite live region", () => {
     expect(buttonsIn(screen(editorAt(ROOMS, { save })))).toEqual(["Retry"]);
   });
 
+  it("keeps Not saved and its Retry in sight on a long page, and lets Saved go by with the page", () => {
+    const save = { kind: "failed" as const, message: HOTEL_FORM_COPY.errors.network };
+    const around = (html: string, words: string) =>
+      html.slice(0, html.indexOf(words)).split("<div").slice(-4).join("<div");
+    expect(around(screen(editorAt(ROOMS, { save })), "Not saved.")).toContain("sticky bottom-0");
+    expect(screen(editorAt(ROOMS, { save: { kind: "saved" } }))).not.toContain("sticky bottom-0");
+  });
+
   it("counts a 429's wait down, and holds a save for a new code", () => {
     const waiting = {
       kind: "waiting" as const,

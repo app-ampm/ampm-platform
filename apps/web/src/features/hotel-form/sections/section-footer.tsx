@@ -1,10 +1,11 @@
 import type { HotelFormSectionKey } from "@ampm/core";
+import { cn } from "@ampm/ui/styles";
 
 import { ButtonLink } from "@/components/site/button-link";
 
 import { HOTEL_FORM_ROUTES, nextSectionOf, sectionPath } from "../hotel-form-routes";
 import { SECTION_TITLES, SECTIONS_COPY } from "../sections-copy";
-import { SaveLine } from "./save-line";
+import { isNotSaved, SaveLine } from "./save-line";
 import type { SectionEditor } from "./use-section-editor";
 
 const COPY = SECTIONS_COPY;
@@ -47,9 +48,20 @@ function SectionNav({
   );
 }
 
+/** Past a rule from edge to edge on a phone, after what the answers draw (AmHotelVenue). */
+const UNDER_THE_QUESTIONS =
+  "order-last -mx-5 border-t border-subtle px-5 pt-4 md:mx-0 md:border-t-0 md:px-0 md:pt-0";
+
+/** At the foot of the window wherever the person is on a long page, until what they typed is saved. */
+const IN_SIGHT = "sticky bottom-0 z-raised bg-surface py-3 md:border-t md:py-3";
+
+/** Close under the save line, which the column's own gap would part from it. */
+const UNDER_THE_LINE = "order-last -mt-6 md:-mt-8";
+
 /**
- * Under the questions: the save line while the form can change, then Next and Back; past a rule from edge
- * to edge on a phone (AmHotelVenue).
+ * Under the questions: the save line while the form can change, then Next and Back. What is not saved is said at
+ * the foot of the window, for a section is many windows long. Both stand in the questions' own column: a line kept
+ * in sight keeps to the box round it.
  *
  *   <SectionFooter sectionKey="rooms" editor={editor} isWaiting={reverify !== null} />
  */
@@ -64,16 +76,20 @@ export function SectionFooter<F>({
   readonly isWaiting: boolean;
 }) {
   return (
-    <div className="order-last -mx-5 flex flex-col gap-3 border-t border-subtle px-5 pt-4 md:mx-0 md:gap-4 md:border-t-0 md:px-0 md:pt-0">
+    <>
       {editor.isReadOnly ? null : (
-        <SaveLine
-          save={editor.save}
-          problem={editor.problem}
-          hasMarked={editor.hasMarked}
-          onRetry={editor.retry}
-        />
+        <div className={cn(UNDER_THE_QUESTIONS, isNotSaved(editor) && IN_SIGHT)}>
+          <SaveLine
+            save={editor.save}
+            problem={editor.problem}
+            hasMarked={editor.hasMarked}
+            onRetry={editor.retry}
+          />
+        </div>
       )}
-      <SectionNav sectionKey={sectionKey} isWaiting={isWaiting} />
-    </div>
+      <div className={editor.isReadOnly ? UNDER_THE_QUESTIONS : UNDER_THE_LINE}>
+        <SectionNav sectionKey={sectionKey} isWaiting={isWaiting} />
+      </div>
+    </>
   );
 }
