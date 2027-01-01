@@ -4,6 +4,11 @@ jest.mock(
   () => require("react-native-safe-area-context/jest/mock").default,
 );
 
+// A className stays a prop the tests can read, on the library's own components too (packages/ui/jest.setup.cjs).
+jest.mock("../../packages/ui/src/lib/with-classes", () => ({
+  withClasses: (component) => component,
+}));
+
 // Native modules with no host under jest-expo: the authenticator QR code drawn at activation, and the
 // device keychain.
 jest.mock("react-native-qrcode-svg", () => ({ __esModule: true, default: () => null }));

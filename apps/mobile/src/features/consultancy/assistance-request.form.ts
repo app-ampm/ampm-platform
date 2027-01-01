@@ -284,6 +284,13 @@ export function askedHotelLine(hotel: HotelDetailView): string {
   return parts.length > 0 ? capitalised(parts.join(", ")) : hotel.destination.name;
 }
 
+/** The same for a demo, which asks no hotel: it goes to AMPM's own people (P-7). */
+export const AFTER_A_DEMO: readonly string[] = [
+  "Somebody at AMPM reads this.",
+  "They get in touch and talk it over with you.",
+  "With a plan, we ask the hotels about your dates.",
+];
+
 /** What sending a request sets going, in order (AAsk). */
 export function afterSending(target: RequestTarget): readonly string[] {
   if (target.kind === "choose")

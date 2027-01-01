@@ -24,10 +24,10 @@ function GoodToKnow({ place }: { readonly place: DestinationDetailView }) {
   );
 }
 
-/** The one thing to do from here, for an account that may ask: AMPM chooses with them. */
+/** The one thing to do from here, for an account that may ask: AMPM chooses with them, in a chat a demo doesn't have. */
 function NotSure({ place }: { readonly place: DestinationDetailView }) {
-  const { canRequest } = useHotelPagePermissions();
-  if (!canRequest) return null;
+  const { canRequest, isDemo } = useHotelPagePermissions();
+  if (!canRequest || isDemo) return null;
   return (
     <Panel tone="ivory" title="Not sure which one?">
       <Text>Tell us your dates and guests. We’ll suggest three.</Text>

@@ -20,7 +20,11 @@ function PlaceHotelRow({ hotel }: { readonly hotel: HotelView }) {
   const link = usePageLink();
   const isDesk = useLayoutAt("md");
   const rate = (
-    <View className={isDesk ? "items-end gap-0.5" : "flex-row flex-wrap items-center gap-x-3"}>
+    <View
+      className={
+        isDesk ? "items-end gap-0.5" : "max-w-full flex-row flex-wrap items-center gap-x-3"
+      }
+    >
       <HotelPrice range={hotel.summary.priceRange} align={isDesk ? "end" : "line"} />
       <HotelRateDay summary={hotel.summary} />
     </View>

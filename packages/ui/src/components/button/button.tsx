@@ -62,18 +62,17 @@ interface ContentProps {
 function ButtonContent({ children, icon, iconFilled, iconEnd, hidden, ...look }: ContentProps) {
   const iconSize = buttonIconSize(look.size, !children);
   const tone = look.disabled ? "muted" : buttonLabelTone[look.variant];
-  const lines = look.disabled ? 2 : 1;
   const isLargeText = useLargeText();
   return (
     <View className={cn("shrink flex-row items-center gap-2", hidden && "opacity-0")}>
       {icon ? <Icon name={icon} size={iconSize} tone={tone} filled={iconFilled} /> : null}
       {children ? (
-        // A disabled label is a sentence ("Go live opens at 10 of 10"), so it may take a second line. Once the
-        // text is large any label takes the lines it needs, rather than be cut to "Ask…".
+        // In a place too narrow for it a label takes a second line, and once the text is large the lines it needs,
+        // rather than be cut to "Ask…".
         <Text
           variant="label"
           tone="inherit"
-          numberOfLines={isLargeText ? undefined : lines}
+          numberOfLines={isLargeText ? undefined : 2}
           className={cn(buttonLabelStyles(look), "shrink")}
         >
           {children}
@@ -150,8 +149,6 @@ export const Button: ForwardRefExoticComponent<
 ) {
   const inactive = disabled || loading;
   const look = { variant, size, disabled };
-  // Large text: no wider than its place, where the label goes on to another line, rather than off the page.
-  const isLargeText = useLargeText();
   return (
     <Pressable
       ref={ref}
@@ -163,7 +160,8 @@ export const Button: ForwardRefExoticComponent<
       disabled={inactive}
       className={cn(
         buttonStyles({ ...look, fullWidth, iconOnly: !children }),
-        isLargeText && "max-w-full",
+        // No wider than its place, where the label goes on to another line, rather than off the page.
+        "max-w-full",
         className,
       )}
       {...rest}

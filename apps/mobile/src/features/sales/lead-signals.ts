@@ -38,15 +38,15 @@ function followUpSignal(lead: LeadView, followUpAt: string, now: number): LeadSi
 }
 
 /**
- * The step a lead is on when no call is planned: somebody has to take it on, or make the first call, and it says when
- * it came. Any other has none.
+ * Where a lead is when no call is planned: nobody has it yet (said so, as not everybody who reads it may give it to
+ * someone), or it waits for the first call, and it says when it came. Any other has none.
  */
 function noFollowUpSignals(lead: LeadView, now: number): readonly LeadSignal[] {
   const isUnpicked = isUnpickedLead(lead);
   if (lead.status !== "new" && !isUnpicked) {
     return [{ key: "none", text: "No next step", isAlert: true }];
   }
-  const next = isUnpicked ? "Give it to someone" : "Make the first call";
+  const next = isUnpicked ? "Nobody has it yet" : "Make the first call";
   return [
     { key: "first", text: next, isAlert: false },
     { key: "came", text: `Came in ${cameIn(lead, new Date(now))}`, isAlert: false },

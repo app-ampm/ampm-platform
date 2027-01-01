@@ -34,6 +34,11 @@ interface FactLineProps {
   readonly isNarrow: boolean;
 }
 
+/** A word this long, an email mostly, asks for more of the line than a day or a price does. */
+const LONG_WORD = 16;
+const hasLongWord = (value: string | null): boolean =>
+  (value ?? "").split(/\s/).some((word) => word.length >= LONG_WORD);
+
 function FactLine({ item, isStacked, isNarrow }: FactLineProps) {
   const { label, value, detail, isCopied, trailing, below } = item;
   return (
@@ -44,7 +49,10 @@ function FactLine({ item, isStacked, isNarrow }: FactLineProps) {
           accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
             .filter(Boolean)
             .join(", ")}
-          className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-5")}
+          className={cn(
+            "min-w-0 flex-1",
+            isStacked ? "" : "flex-row flex-wrap items-baseline gap-x-5",
+          )}
         >
           <Text
             tone="muted"
@@ -56,7 +64,14 @@ function FactLine({ item, isStacked, isNarrow }: FactLineProps) {
           >
             {label}
           </Text>
-          <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
+          {/* Where the line has no room for it beside its label, a fact goes under it rather than break in a word. */}
+          <View
+            className={cn(
+              "min-w-0",
+              !isStacked && "shrink grow",
+              !isStacked && (hasLongWord(value) ? "basis-48" : "basis-28"),
+            )}
+          >
             <Text tone="primary" className="text-md" selectable={isCopied}>
               {value ?? "—"}
             </Text>

@@ -1,6 +1,7 @@
-import { Text as NativeText, type TextProps as NativeTextProps } from "react-native";
+import type { TextProps as NativeTextProps } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { SetText } from "./set-text";
 import {
   DEFAULT_TONE,
   SINGLE_WEIGHT_VARIANTS,
@@ -83,7 +84,7 @@ export function Text({
   const digits = digitsOf(variant, className);
   const resolvedWeight = SINGLE_WEIGHT_VARIANTS.has(variant) ? "normal" : weight;
   return (
-    <NativeText
+    <SetText
       {...(role ? { accessibilityRole: role } : {})}
       {...(role === "header" && { "aria-level": HEADING_LEVELS.get(variant) ?? LEVEL_OF_OTHERS })}
       maxFontSizeMultiplier={CAPPED_VARIANTS.has(variant) ? 1.3 : 2}

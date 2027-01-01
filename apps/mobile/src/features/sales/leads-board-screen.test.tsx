@@ -169,7 +169,7 @@ describe("LeadsListScreen from 768 up (Admin-Leads)", () => {
     const card = within(await screen.findByTestId(`lead-card-${LEAD_ID}`));
     expect(card.getByText("Udaipur or Goa, Dec 2027")).toBeOnTheScreen();
     expect(card.getByText("250 guests")).toBeOnTheScreen();
-    expect(card.getByText("Give it to someone")).toBeOnTheScreen();
+    expect(card.getByText("Nobody has it yet")).toBeOnTheScreen();
     expect(card.getByText("Instagram, today")).toBeOnTheScreen();
     expect(card.getByText("No owner")).toBeOnTheScreen();
     const owned = within(screen.getByTestId(`lead-card-${SECOND_LEAD_ID}`));

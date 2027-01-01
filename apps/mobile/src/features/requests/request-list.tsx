@@ -3,16 +3,15 @@ import { View } from "react-native";
 import type { ClientRequest } from "@ampm/core";
 import {
   EmptyState,
-  Icon,
   ListItem,
   LoadMore,
   QueryErrorState,
-  Row,
   Section,
   SectionError,
   Skeleton,
   Stack,
   Text,
+  useLayoutAt,
   type EmptyStateProps,
 } from "@ampm/ui";
 
@@ -39,41 +38,50 @@ interface RowProps {
   readonly isSettled: boolean;
 }
 
-/** At a row's end: where it stands, and when it was asked, or settled. */
-function RowEnd({ request, isSettled }: Omit<RowProps, "hasMany">) {
+/** Where it stands, and when it was asked, or settled: at a row's end, or under its words where a row is narrow. */
+function Standing({
+  request,
+  isSettled,
+  isUnder = false,
+}: Omit<RowProps, "hasMany"> & { readonly isUnder?: boolean }) {
   const readerId = useReaderId();
   const now = new Date();
   const words = rowStanding(request);
   return (
-    <Row gap={4} align="center">
-      <View className="items-end gap-0.5">
-        {isWaitingForThem(request) ? (
-          <WaitingWords>{words}</WaitingWords>
-        ) : (
-          <Text tone="primary" className="text-sm">
-            {words}
-          </Text>
-        )}
-        <Text tone="muted" className="text-xs">
-          {isSettled ? settledLine(request, now) : askedLine(request, readerId, now)}
+    <View
+      className={
+        isUnder ? "flex-row flex-wrap items-baseline gap-x-3 gap-y-0.5" : "items-end gap-0.5"
+      }
+    >
+      {isWaitingForThem(request) ? (
+        <WaitingWords>{words}</WaitingWords>
+      ) : (
+        <Text tone="primary" className="text-sm">
+          {words}
         </Text>
-      </View>
-      <Icon name="arrow-right" size="sm" tone="accent" />
-    </Row>
+      )}
+      <Text tone="muted" className="text-xs">
+        {isSettled ? settledLine(request, now) : askedLine(request, readerId, now)}
+      </Text>
+    </View>
   );
 }
 
 function RequestRow({ request, hasMany, isSettled }: RowProps) {
   const link = usePageLink();
+  const isWide = useLayoutAt("md");
   const line = requestLine(request);
+  const standing = <Standing request={request} isSettled={isSettled} isUnder={!isWide} />;
   return (
     <ListItem
       tone="plain"
       title={request.title}
-      // Its name is the family's own first words, and a phone's row is narrow.
+      // Its name is the family's own first words, and a phone has room for them once nothing stands beside them.
       titleLines={3}
       subtitle={hasMany ? `${request.wedding.name}. ${line}` : line}
-      trailing={<RowEnd request={request} isSettled={isSettled} />}
+      trailing={isWide ? standing : undefined}
+      footer={isWide ? undefined : standing}
+      showChevron
       {...link(requestHref(request.id))}
       testID={`request-${request.id}`}
     />

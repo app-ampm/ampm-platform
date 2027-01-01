@@ -6,15 +6,21 @@ import { NotePanel } from "@/components/note-panel";
 import { termWords } from "../portal/portal.format";
 import { useOnlyPlan } from "./use-only-plan";
 
-/** " Every hotel is ₹50,000 for a month.", from the plan AMPM sells today; nothing while that is not one plan. */
+/** " A plan, which opens every hotel, costs ₹50,000 for a month.", from the plan AMPM sells today; nothing while that is not one plan. */
 function costLine(plan: PlanPublicView | undefined): string {
   if (!plan) return "";
   const price = formatMoney(clientAmount(plan.price.minor, plan.price.currency)).text;
-  return ` Every hotel costs ${price}${plan.termDays === null ? "" : ` for ${termWords(plan.termDays)}`}.`;
+  return ` A plan, which opens every hotel, costs ${price}${plan.termDays === null ? "" : ` for ${termWords(plan.termDays)}`}.`;
+}
+
+export interface DemoTalkProps {
+  readonly onAsk: (kind: DemoContactKind) => void;
+  /** With no sample wedding to look around, the call is the page's one gold button. */
+  readonly isMain: boolean;
 }
 
 /** The call to talk it over, and the question instead (Flow 1's call, 15 to 20 minutes), with what the real thing costs. */
-export function DemoTalk({ onAsk }: { readonly onAsk: (kind: DemoContactKind) => void }) {
+export function DemoTalk({ onAsk, isMain }: DemoTalkProps) {
   return (
     <NotePanel
       icon="message"
@@ -23,7 +29,12 @@ export function DemoTalk({ onAsk }: { readonly onAsk: (kind: DemoContactKind) =>
       testID="demo-talk"
     >
       <Row gap={4} align="center" wrap>
-        <Button variant="secondary" size="lg" onPress={() => onAsk("call")} testID="demo-talk-call">
+        <Button
+          variant={isMain ? "primary" : "secondary"}
+          size="lg"
+          onPress={() => onAsk("call")}
+          testID="demo-talk-call"
+        >
           Book a Zoom call
         </Button>
         <Button variant="link" onPress={() => onAsk("question")} testID="demo-talk-question">

@@ -40,7 +40,7 @@ describe("at a desk", () => {
     expect(table().getByText("No one yet")).toBeOnTheScreen();
     // Every lead says its next step, late or not.
     expect(table().getByText(/^Call was due /)).toBeOnTheScreen();
-    expect(table().getByText("Give it to someone")).toBeOnTheScreen();
+    expect(table().getByText("Nobody has it yet")).toBeOnTheScreen();
     expect(table().getByText(/^Call on /)).toBeOnTheScreen();
     expect(table().getByText("—")).toBeOnTheScreen();
     expect(screen.queryByTestId("leads-board")).toBeNull();

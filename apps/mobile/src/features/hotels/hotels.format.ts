@@ -56,8 +56,8 @@ export function hotelCountLabel(count: number, hasMore: boolean): string {
  */
 export const DISCOVERY_CLOSED = {
   icon: "lock",
-  title: "Subscribe to unlock hotel discovery",
-  description: "Hotel discovery opens once your plan is active.",
+  title: "A plan opens the hotels",
+  description: "With one you see every hotel and its rates, and we ask them about your dates.",
 } as const;
 
 /** The saved hotels of a client whose plan does not open them. */

@@ -179,9 +179,19 @@ export interface DatesAsked {
   readonly stand: DatesStand;
   /** What came of asking, in a sentence ("We asked on 2 Dec."); null while nobody has. */
   readonly line: string | null;
+  /** The enquiry that says it, while it runs or once it is theirs: what the page's main button opens instead of asking again. */
+  readonly enquiryId: string | null;
 }
 
-const DATES_TITLE: Readonly<Record<DatesStand, string>> = {
+/** What a demo reads of the dates: it asks no hotel, AMPM talks to them instead (DM-01). */
+export const DEMO_DATES: DatesAsked = {
+  dates: null,
+  stand: "open",
+  line: "The demo asks no hotel. With a plan, we ask about your dates for you.",
+  enquiryId: null,
+};
+
+export const DATES_TITLE: Readonly<Record<DatesStand, string>> = {
   open: "Your dates aren’t checked yet",
   asked: "You asked about your dates",
   free: "Your dates are free",
@@ -208,10 +218,15 @@ export function datesAsked(
   enquiry: HotelEnquiryClientView | undefined,
   line: string,
 ): DatesAsked {
-  return enquiry
-    ? // The title says that already.
-      { dates, stand: STANDS[enquiry.status], line: line.replace(/^They have your dates\. ?/u, "") }
-    : { dates, stand: "open", line: null };
+  if (!enquiry) return { dates, stand: "open", line: null, enquiryId: null };
+  const stand = STANDS[enquiry.status];
+  return {
+    dates,
+    stand,
+    // The title says that already.
+    line: line.replace(/^They have your dates\. ?/u, ""),
+    enquiryId: stand === "open" || stand === "closed" ? null : enquiry.id,
+  };
 }
 
 function datesAnswer({ dates, stand, line }: DatesAsked): HotelAnswer {

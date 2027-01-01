@@ -59,13 +59,27 @@
     U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF,
     U+11B00-11B0A;
 }
-/* Made from the whole face with: hb-subset --text="AMPMverse " --layout-features=kern --no-hinting */
+/*
+ * The slanted face in two files: the letters of the name and the sign between two names, which nearly every page shows,
+ * and the rest, for the words a family writes down. No letter is in both ranges.
+ * Made from the whole face with hb-subset --no-hinting: --text="AMPMverse& " --layout-features=kern, and
+ * --unicodes="U+0020-007E,U+00A0-00FF,U+2010-2026,U+20B9" --layout-features=lnum,kern (the phone apps load that one).
+ */
+@font-face {
+  font-family: "CormorantGaramond-MediumItalic";
+  src: url("/fonts/cormorant-garamond-italic.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range:
+    U+0021-0025, U+0027-0040, U+0042-004C, U+004E-004F, U+0051-0064, U+0066-0071, U+0074-0075,
+    U+0077-007E, U+00A0-00FF, U+2010-2026, U+20B9;
+}
 @font-face {
   font-family: "CormorantGaramond-MediumItalic";
   src: url("/fonts/cormorant-garamond-italic-ampmverse.ttf") format("truetype");
   font-weight: 500;
   font-display: swap;
-  unicode-range: U+0020, U+0041, U+004D, U+0050, U+0065, U+0072-0073, U+0076;
+  unicode-range: U+0020, U+0026, U+0041, U+004D, U+0050, U+0065, U+0072-0073, U+0076;
 }
 @font-face {
   font-family: "TiroDevanagariHindi-Regular";

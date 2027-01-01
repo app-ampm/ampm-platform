@@ -36,8 +36,8 @@ describe("leadSignals", () => {
   });
 
   it("gives a new lead a first step and the day it came, and says that any other has none", () => {
-    expect(texts({ createdAt: at(21, 8) })).toEqual(["Give it to someone", "Came in today"]);
-    expect(texts({ createdAt: at(20) })).toEqual(["Give it to someone", "Came in yesterday"]);
+    expect(texts({ createdAt: at(21, 8) })).toEqual(["Nobody has it yet", "Came in today"]);
+    expect(texts({ createdAt: at(20) })).toEqual(["Nobody has it yet", "Came in yesterday"]);
     expect(texts({ ...owned, createdAt: at(14) })).toEqual([
       "Make the first call",
       "Came in 14 December",
@@ -47,14 +47,14 @@ describe("leadSignals", () => {
 
   it("says when a lead whose demo opened by itself came in, until somebody takes them (D-442)", () => {
     const inDemo = { status: "demo_accessed", createdAt: at(21, 8), requestedDemo: true } as const;
-    expect(texts(inDemo)).toEqual(["Give it to someone", "Came in today"]);
+    expect(texts(inDemo)).toEqual(["Nobody has it yet", "Came in today"]);
     expect(texts({ ...inDemo, ...owned })).toEqual(["No next step"]);
   });
 
   it("adds an unanswered wish for a demo and a possible duplicate", () => {
     const duplicateOfLeadId = SECOND_LEAD_ID;
     expect(texts({ createdAt: at(21, 8), requestedDemo: true, duplicateOfLeadId })).toEqual([
-      "Give it to someone",
+      "Nobody has it yet",
       "Came in today",
       "Asked for a demo",
       "Maybe a duplicate",

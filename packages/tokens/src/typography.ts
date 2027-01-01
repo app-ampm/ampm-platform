@@ -10,8 +10,9 @@
  * the CSS variables in `webFontVariables` (the web preset maps every family to its variable).
  *
  * Cormorant Garamond has two weights: 500 for headlines (`font-display`), 600 for large figures
- * (`font-display-semibold`), and its slanted 500 for the name AMPMverse (`font-display-italic`). Its own digits hang below the line: never use either without `lining-nums`
- * (packages/ui, text.styles.ts). Never synthesise a bold
+ * (`font-display-semibold`), and its slanted 500 for the name AMPMverse, the sign between two names and a
+ * family's notes (`font-display-italic`). Its own digits hang below the line: never use any of them without
+ * `lining-nums` (packages/ui, text.styles.ts). Never synthesise a bold
  * (`font-synthesis: none` on the web, and the Text component ignores `weight` on display variants). Sizes keep
  * Tailwind's t-shirt names so `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
  */
@@ -31,10 +32,20 @@ export const fontFaces = {
   devanagari: "TiroDevanagariHindi-Regular",
 } as const;
 
+/**
+ * How high a line of these faces is by their own measure, in parts of the size (the file's ascent and descent). Dusk sets
+ * headlines tighter than that, and an iPhone then has to be told where the letters go (packages/ui, set-text.ios.tsx).
+ */
+export const ownLine: Readonly<Record<string, number>> = {
+  [fontFaces.display]: 1.211,
+  [fontFaces.displaySemibold]: 1.211,
+  [fontFaces.displayItalic]: 1.211,
+};
+
 export const fontFamily = {
   display: [fontFaces.display, "Cormorant Garamond", ...displayFallback],
   "display-semibold": [fontFaces.displaySemibold, "Cormorant Garamond", ...displayFallback],
-  // The "verse" of AMPMverse. The apps carry a file with the letters of that name and no others; the website has them all.
+  // The "verse" of AMPMverse, the sign between two names, and a family's own notes.
   "display-italic": [fontFaces.displayItalic, "Cormorant Garamond", ...displayFallback],
   sans: [fontFaces.sans, "Manrope", ...sansFallback],
   "sans-medium": [fontFaces.sansMedium, "Manrope", ...sansFallback],

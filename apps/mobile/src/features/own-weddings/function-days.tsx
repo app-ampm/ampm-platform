@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { dayOfWeek, spokenTime, type ClientFunction } from "@ampm/core";
-import { cn, focusRingStyles, Icon, pagePress, Text } from "@ampm/ui";
+import { cn, focusRingStyles, Icon, pagePress, Text, useLayoutAt } from "@ampm/ui";
 
 import { guestWords } from "@/features/wedding-functions/functions.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -13,11 +13,16 @@ interface FunctionLineProps {
   readonly fn: ClientFunction;
 }
 
-/** One function: when it starts in gold, its name and where, for how many, and the way to its page. */
+/**
+ * One function: when it starts in gold, its name and where, for how many (from 768; under the place where the line is
+ * short), and the way to its page.
+ */
 function FunctionLine({ projectId, fn }: FunctionLineProps) {
   const link = usePageLink();
   const { name, startTime, venue, guestEstimate } = fn;
   const guests = guestEstimate === null ? null : guestWords(guestEstimate);
+  // From 1024 to 1280 the card stands beside the column that says who runs it, and its lines are short.
+  const isShort = useLayoutAt("lg") !== useLayoutAt("xl");
   return (
     <Pressable
       {...pagePress(link(familyFunctionHref(projectId, fn.id)))}
@@ -37,12 +42,21 @@ function FunctionLine({ projectId, fn }: FunctionLineProps) {
         {startTime === null ? "Soon" : spokenTime(startTime)}
       </Text>
       <View className="min-w-0 flex-1">
-        <Text variant="heading" accessibilityRole="none" className="text-2xl md:text-3xl">
+        <Text
+          variant="heading"
+          accessibilityRole="none"
+          className="text-2xl md:text-3xl lg:text-2xl xl:text-3xl"
+        >
           {name}
         </Text>
         <Text className="text-md">{venue?.name ?? "Venue to come"}</Text>
+        {guests && isShort ? (
+          <Text tone="muted" className="text-sm">
+            {guests}
+          </Text>
+        ) : null}
       </View>
-      {guests ? (
+      {guests && !isShort ? (
         <Text tone="muted" className="hidden text-md md:flex">
           {guests}
         </Text>

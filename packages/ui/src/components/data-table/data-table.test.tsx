@@ -51,7 +51,14 @@ describe("DataTable", () => {
     expect(screen.getByText("7")).toBeOnTheScreen();
   });
 
-  it("has columns that give way down to the least their words need, in the header as in the rows", async () => {
+  // A phone keeps the first size it ever gave a cell, which before the place is measured is that of the cell's own
+  // words: each row then had widths of its own. So every cell is told its width.
+  it.each([
+    ["not measured yet", undefined, { name: 140, count: 90 }],
+    ["as wide as the least they need", 230, { name: 140, count: 90 }],
+    ["between that and what they ask for", 255, { name: 140, count: 115 }],
+    ["wider, where the growing one takes the rest", 400, { name: 260, count: 140 }],
+  ])("gives the header and every row the same widths: %s", async (_as, room, widths) => {
     const [name, count] = COLUMNS as [DataTableColumn<Row>, DataTableColumn<Row>];
     await renderWithProviders(
       <DataTable
@@ -61,15 +68,20 @@ describe("DataTable", () => {
         ]}
         rows={ROWS}
         keyExtractor={(row) => row.id}
+        testID="table"
       />,
     );
-    const cellOf = (words: string) => screen.getByText(words).parent;
-    // From their least up to their width, long before the growing one gets anything.
-    for (const words of ["Count", "3", "7"]) {
-      expect(cellOf(words)).toHaveStyle({ flexBasis: 90, maxWidth: 140, flexGrow: 50_000 });
+    if (room) {
+      await fireEvent(screen.getByTestId("table"), "layout", {
+        nativeEvent: { layout: { width: room, height: 90 } },
+      });
     }
-    for (const words of ["Name", "Alpha"]) {
-      expect(cellOf(words)).toHaveStyle({ flexBasis: 140, flexGrow: 1 });
+    const cellOf = (words: string) => screen.getByText(words).parent;
+    for (const words of ["Name", "Alpha", "Beta"]) {
+      expect(cellOf(words)).toHaveStyle({ width: widths.name });
+    }
+    for (const words of ["Count", "3", "7"]) {
+      expect(cellOf(words)).toHaveStyle({ width: widths.count });
     }
   });
 

@@ -43,7 +43,7 @@ function UntilThen({ wedding }: Pick<AfterPageProps, "wedding">) {
   const link = usePageLink();
   if (!wedding.readUntil) return null;
   return (
-    <Panel tone="ivory" title={untilTitle(wedding.readUntil, new Date())} testID="read-until">
+    <Panel tone="ivory" title={untilTitle(wedding.readUntil)} testID="read-until">
       <Text>{AFTER_THAT_DAY}</Text>
       <Button
         variant="ink"

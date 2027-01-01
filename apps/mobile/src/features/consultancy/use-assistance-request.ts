@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import {
   useAssistanceServices,
   useDestinations,
+  useMe,
   useOpenConversation,
   useSendAssistanceRequest,
 } from "@ampm/api-client";
@@ -55,6 +56,8 @@ export interface AssistanceRequestForm {
   readonly send: () => void;
   /** Save the request for the chosen hotels as drafts; undefined for help choosing, with nothing to save. */
   readonly saveDraft: (() => void) | undefined;
+  /** A demo's goes to AMPM's own people, and no hotel is asked (P-7). */
+  readonly isDemo: boolean;
   readonly isSending: boolean;
   readonly isSaving: boolean;
   /** The request could not reach the server; the page keeps what was entered for another try. */
@@ -181,6 +184,7 @@ export function useAssistanceRequest(
   const request = useSendAssistanceRequest();
   const choose = useHelpMeChoose(state, page);
   const after = useAfterRequest(state, page);
+  const isDemo = useMe().data?.principal.type === "demo";
   const write = (asDraft: boolean): void => {
     const body = toAssistanceRequest(state, asDraft);
     if (!body || request.isPending) return;
@@ -199,7 +203,9 @@ export function useAssistanceRequest(
     canSend: requestReady(state),
     needs: requestNeeds(state),
     send: () => (isChoosing ? choose.run() : write(false)),
-    saveDraft: isChoosing ? undefined : () => write(true),
+    // A demo has no enquiries to keep one among.
+    saveDraft: isChoosing || isDemo ? undefined : () => write(true),
+    isDemo,
     isSending:
       (request.isPending && request.variables?.asDraft !== true) || choose.mutation.isPending,
     isSaving: request.isPending && request.variables?.asDraft === true,
