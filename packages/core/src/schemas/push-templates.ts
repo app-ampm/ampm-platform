@@ -217,6 +217,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "file.shared": push("AMPM shared a file with you", "Open your files to see it."),
   "file.added": push("A family sent a file", "Open the wedding’s files to see it."),
   "payment.invoice_sent": push("AMPM sent you an invoice", "Open it to see the day it is due."),
+  "payment.invoice_paid": push("AMPM sent you an invoice", "You’ve paid it. Open it to read it."),
   "payment.due_soon": push("A wedding payment is due soon", "Open it to see how to pay."),
   "payment.late": push("A wedding payment is late", "Open it. If you’ve paid, tell AMPM."),
   "payment.received": push("AMPM has your payment", "Open it to see what you’ve paid."),

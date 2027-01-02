@@ -1521,8 +1521,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** FA, SA; VC and HT write down received invoices of their own side. **Template.** T2 inside the wedding.
 **Regions.** On the wedding's Payments tab. AMPM's own: number, days, total and PDF copied from its accounts software (Q16), one for each milestone; send to the family, cancel with a reason, what was paid on it. Received: who from, the budget line it is spent on, its file, what AMPM paid.
 **Fields.** `invoices`, `cost_entries`, `payments`.
-**Rules.** Nothing is sent without its PDF. Received invoices are internal and never reach a client (D-325). The platform makes no invoice: no tax, no credit note, no number of its own.
-**Phase and references.** 2 · A-16 (Q16), D-325.
+**Rules.** Nothing is sent without its PDF. Received invoices are internal and never reach a client (D-325). The platform makes no invoice: no tax, no credit note, no number of its own. A milestone that was paid before it had an invoice still gets one: it stays paid, and the family is told that the invoice is there and that there is nothing to pay. Only an invoice that comes to more than what was paid asks for the rest (D-484).
+**Phase and references.** 2 · A-16 (Q16), D-325, D-484.
 
 ### TW-82 Milestones and dunning
 **Purpose.** Payment stages of a wedding, and what is owed over all of them (GP-6).

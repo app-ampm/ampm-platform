@@ -9,7 +9,7 @@ import {
   invoiceStep,
   milestoneChip,
   milestoneStanding,
-  nextToAsk,
+  nextToInvoice,
   paymentDetail,
   totalsWords,
   wasToldToday,
@@ -29,6 +29,7 @@ import {
 
 const NOW = new Date(TODAY);
 const DAY_AFTER = new Date("2026-12-02T06:30:00.000Z");
+const PAID: PaymentMilestone = { ...HELD, invoice: { ...INVOICE, status: "paid" } };
 /** One of the family said it is paid, and Finance has not found it yet (D-326). */
 const SAID = { ...ASKED, saidPaid: { at: "2026-11-30T06:30:00.000Z", by: "Meera Shah" } };
 
@@ -59,8 +60,19 @@ describe("where a milestone stands", () => {
       "₹4,00,000 of it has come. ₹6,00,000 is owed by 1 December 2026.",
     ],
     [ASKED, DAY_AFTER, "One day late. ₹10,00,000 is still owed."],
-    [HELD, NOW, "All of it has come."],
-    [{ ...HELD, received: rupees(550_000) }, NOW, "All of it has come, and ₹50,000 more."],
+    [PAID, NOW, "All of it has come."],
+    [{ ...PAID, received: rupees(550_000) }, NOW, "All of it has come, and ₹50,000 more."],
+    [HELD, NOW, "All of it has come. It has no invoice yet."],
+    [
+      { ...HELD, invoice: DRAFT_INVOICE },
+      NOW,
+      "All of it has come. Its invoice is written, and waits for its file.",
+    ],
+    [
+      { ...HELD, invoice: { ...DRAFT_INVOICE, file: PAPER } },
+      NOW,
+      "All of it has come. Its invoice is ready to send.",
+    ],
     [REST, NOW, "How much it is gets settled at the end."],
     [PLANNED, NOW, "No invoice yet, so the family hasn’t been asked for it."],
     [
@@ -97,6 +109,15 @@ describe("where a milestone stands", () => {
     );
     const nobody = { ...SAID, saidPaid: { ...SAID.saidPaid, by: null } };
     expect(milestoneStanding(nobody, NOW)).toMatch(/^The family said on 30 November 2026/);
+  });
+
+  it.each([
+    ["nothing of it has come", 0, "It asks for ₹3,00,000. What’s printed"],
+    ["some has", 100_000, "It asks for ₹3,00,000, and ₹1,00,000 of that has come. What’s printed"],
+    ["all has", 300_000, "All of it has come, so they’re asked for nothing. What’s printed"],
+  ])("says what sending an invoice asks of them when %s", (_when, came, words) => {
+    const ready = { ...PLANNED, received: rupees(came), invoice: DRAFT_INVOICE };
+    expect(askWords("send", ready, NOW).description).toContain(words);
   });
 
   it("has Finance look in the bank before reminding them", () => {
@@ -144,10 +165,16 @@ describe("a wedding's payments together", () => {
     expect(invoiceStep(ASKED, DAY_AFTER)).toEqual({ label: "One day late", tone: "danger" });
   });
 
-  it("knows which one is being paid, and which one is asked for next", () => {
-    const all = { milestones: [...MILESTONES] };
+  it("knows which one is being paid, and which one needs its invoice next", () => {
+    const all = { milestones: [PAID, ASKED, REST] };
     expect(currentMilestone(all)?.id).toBe(ASKED.id);
-    expect(nextToAsk(all)?.id).toBe(REST.id);
+    expect(nextToInvoice(all)?.id).toBe(REST.id);
+    // One that was paid before its invoice needs that still, and is not being paid.
+    expect(nextToInvoice({ milestones: [...MILESTONES] })?.id).toBe(HELD.id);
+    const ready = { ...HELD, invoice: { ...DRAFT_INVOICE, file: PAPER } };
+    expect(nextToInvoice({ milestones: [ready, REST] })?.id).toBe(HELD.id);
+    const letGo = { ...HELD, status: "waived" as const };
+    expect(nextToInvoice({ milestones: [letGo, PAID, ASKED] })).toBeNull();
     expect(currentMilestone({ milestones: [HELD, PLANNED] })?.id).toBe(PLANNED.id);
     expect(currentMilestone({ milestones: [HELD] })).toBeNull();
   });

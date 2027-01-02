@@ -6,6 +6,7 @@ import {
   isPaymentLate,
   stillOwed,
   type InvoiceStatus,
+  type IssuedInvoice,
   type Money,
   type PaymentEntry,
   type PaymentMethod,
@@ -123,12 +124,24 @@ export const owedOn = ({ amount, received }: PaymentMilestone): Money | null =>
 const soFar = ({ received }: PaymentMilestone): string =>
   received.minor > 0 ? `${priceText(received)} of it has come. ` : "";
 
+/** What an invoice that is not sent still waits for. */
+const draftWords = ({ file }: Pick<IssuedInvoice, "file">): string =>
+  file ? "Its invoice is ready to send." : "Its invoice is written, and waits for its file.";
+
 function pendingWords(milestone: PaymentMilestone): string {
   const { amount, invoice } = milestone;
-  if (invoice?.file) return `${soFar(milestone)}Its invoice is ready to send.`;
-  if (invoice) return `${soFar(milestone)}Its invoice is written, and waits for its file.`;
+  if (invoice) return `${soFar(milestone)}${draftWords(invoice)}`;
   if (amount === null) return "How much it is gets settled at the end.";
   return `${soFar(milestone)}No invoice yet, so the family hasn’t been asked for it.`;
+}
+
+/** One can be paid before its invoice is sent, which the wedding still can't be closed without. */
+function paidWords({ amount, received, invoice }: PaymentMilestone): string {
+  const over = amount ? received.minor - amount.minor : 0;
+  const more = over > 0 ? `, and ${priceText({ minor: over, currency: "INR" })} more` : "";
+  const came = `All of it has come${more}.`;
+  if (!invoice) return `${came} It has no invoice yet.`;
+  return invoice.status === "draft" ? `${came} ${draftWords(invoice)}` : came;
 }
 
 /** "Meera Shah said on 22 Dec 2026 that it’s paid. "; nothing while nobody has. */
@@ -144,14 +157,10 @@ const saidWords = ({ saidPaid }: PaymentMilestone): string =>
  * milestoneStanding(milestone, new Date()); // "₹12,50,000 is owed by 15 Dec 2026."
  */
 export function milestoneStanding(milestone: PaymentMilestone, now: Date): string {
-  const { status, amount, dueDate, received, waiveReason } = milestone;
+  const { status, dueDate, received, waiveReason } = milestone;
   if (status === "waived") return waiveReason ? `AMPM let it go: “${waiveReason}”` : "Let go.";
   if (status === "pending") return pendingWords(milestone);
-  if (status === "paid") {
-    const over = amount ? received.minor - amount.minor : 0;
-    const more = priceText({ minor: over, currency: "INR" });
-    return over > 0 ? `All of it has come, and ${more} more.` : "All of it has come.";
-  }
+  if (status === "paid") return paidWords(milestone);
   const owed = priceText(owedOn(milestone) ?? received);
   const said = saidWords(milestone);
   if (isPaymentLate(milestone, now)) {
@@ -178,14 +187,19 @@ export function paymentDetail({ method, reference, by }: PaymentEntry): string {
   return by ? `${how}. Written down by ${by}` : how;
 }
 
-/** The first part the family has not been asked for: what an invoice comes next for. */
-export const nextToAsk = ({
+/** The first part whose invoice the family doesn't have, one they paid before there was any included. */
+export const nextToInvoice = ({
   milestones,
 }: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>
-  milestones.find(({ status }) => status === "pending") ?? null;
+  milestones.find(
+    ({ status, invoice }) =>
+      status !== "waived" && (invoice === null || invoice.status === "draft"),
+  ) ?? null;
 
 /** The part that is being paid now, which its line of days marks: the first that is not settled. */
 export const currentMilestone = ({
   milestones,
 }: Pick<WeddingPayments, "milestones">): PaymentMilestone | null =>
-  milestones.find(({ status }) => status === "invoiced") ?? nextToAsk({ milestones });
+  milestones.find(({ status }) => status === "invoiced") ??
+  milestones.find(({ status }) => status === "pending") ??
+  null;

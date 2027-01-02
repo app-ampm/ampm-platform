@@ -1,4 +1,4 @@
-import type { MeResponse } from "@ampm/core";
+import type { IssuedInvoice, MeResponse } from "@ampm/core";
 
 import { failure, heldBack } from "../../test/api";
 import { setToday } from "../../test/clock";
@@ -42,6 +42,13 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }));
 
 const page = <WeddingScreen projectId={WEDDING_ID} section="payments" />;
+const PAID_INVOICE: IssuedInvoice = {
+  ...INVOICE,
+  id: id("90"),
+  number: "SAMPLE/26-27/009",
+  amount: rupees(500_000),
+  status: "paid",
+};
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
 const type = async (testID: string, text: string) =>
   fireEvent.changeText(await screen.findByTestId(testID), text);
@@ -58,8 +65,9 @@ describe("a wedding's payments (Admin-Invoices, TW-81, TW-82, D-325)", () => {
     "show its milestones, each with its invoice, and what is next, at %i",
     async (width) => {
       mockWindow.width = width;
-      await renderWithApi(page, paymentsApi(weddingsMe(["SA"])).fetch);
-      expect(await screen.findByText("₹10,00,000 invoiced, ₹5,00,000 paid.")).toBeOnTheScreen();
+      const milestones = [{ ...HELD, invoice: PAID_INVOICE }, ASKED, REST];
+      await renderWithApi(page, paymentsApi(weddingsMe(["SA"]), { milestones }).fetch);
+      expect(await screen.findByText("₹15,00,000 invoiced, ₹5,00,000 paid.")).toBeOnTheScreen();
       const parts = await inside("milestones-table");
       for (const words of ["₹5,00,000", "Paid 1 Nov", "₹10,00,000", "1 Dec", "The rest"]) {
         expect(parts.getByText(words)).toBeOnTheScreen();
@@ -120,12 +128,20 @@ describe("a wedding's payments (Admin-Invoices, TW-81, TW-82, D-325)", () => {
     ["written with no file", DRAFT_INVOICE, "Attach its file", "next-send"],
     ["ready", { ...DRAFT_INVOICE, file: PAPER }, "Look at it", "next-write"],
   ])("leads to the next step of an invoice that is %s", async (_what, invoice, open, gone) => {
-    const milestones = [HELD, ASKED, { ...PLANNED, invoice }];
+    const milestones = [ASKED, { ...PLANNED, invoice }];
     await renderWithApi(page, paymentsApi(weddingsMe(["FA"]), { milestones }).fetch);
     const next = await inside("next-invoice");
     expect(next.getByText(new RegExp(`Invoice ${DRAFT_INVOICE.number}`))).toBeOnTheScreen();
     expect(next.getByText(open)).toBeOnTheScreen();
     expect(next.queryByTestId(gone)).toBeNull();
+  });
+
+  it("asks for the invoice of a part that was paid before it had one", async () => {
+    await renderWithApi(page, paymentsApi(weddingsMe(["FA"])).fetch);
+    const next = await inside("next-invoice");
+    expect(next.getByText(`₹5,00,000 for “${HELD.name}”, paid 1 November.`)).toBeOnTheScreen();
+    await press("next-write");
+    expect(await screen.findByText(new RegExp(`For “${HELD.name}”`))).toBeOnTheScreen();
   });
 
   it("sends the next one from here once it is ready", async () => {

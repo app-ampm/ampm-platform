@@ -76,6 +76,12 @@ const PART_PAID: PaymentMilestone = {
   invoice: { ...INVOICE, status: "partially_paid" },
   payments: [FIRST_PAYMENT],
 };
+/** Paid with its invoice, and paid while its invoice still waits to be sent. */
+const SETTLED: PaymentMilestone = { ...HELD, invoice: { ...INVOICE, status: "paid" } };
+const PAID_READY: PaymentMilestone = {
+  ...HELD,
+  invoice: { ...DRAFT_INVOICE, amount: HELD.amount ?? rupees(0), file: PAPER },
+};
 
 const STEPS = ["send", "invoice", "receive", "remind", "restore", "edit", "waive", "remove"];
 const BUTTONS: readonly (readonly [string, string])[] = [
@@ -172,7 +178,14 @@ describe("what may be done about it (permission-matrix §5.7 and §7)", () => {
       PART_PAID,
       ["receive", "remind", "edit", "waive", "change"],
     ],
-    ["Finance, one that is paid", FA, HELD, ["edit"]],
+    ["Finance, one that is paid", FA, SETTLED, ["edit", "change"]],
+    ["Finance, one that was paid before its invoice", FA, HELD, ["invoice", "edit"]],
+    [
+      "Finance, a paid one whose invoice has its file",
+      FA,
+      PAID_READY,
+      ["send", "edit", "change", "cancel"],
+    ],
     ["Finance, one that was let go", FA, LET_GO, ["restore"]],
     [
       "the Super Admin, one with no invoice yet",
@@ -181,6 +194,7 @@ describe("what may be done about it (permission-matrix §5.7 and §7)", () => {
       ["invoice", "receive", "edit", "waive", "remove"],
     ],
     ["the Project Manager", onBothWeddings(), PLANNED, []],
+    ["the Project Manager, one that was paid before its invoice", onBothWeddings(), HELD, []],
     ["Sales", weddingsMe(["SM"]), ASKED, []],
   ])("%s", async (_who, me, milestone, expected) => {
     await show(milestone, me);
@@ -221,6 +235,30 @@ describe("each step is asked about first", () => {
     await confirm(yes);
     expect(await screen.findByText(said)).toBeOnTheScreen();
     expect(written(api)).toEqual([expect.objectContaining({ method: "POST", path })]);
+  });
+
+  it("writes down the invoice of one that was paid before it", async () => {
+    const api = await show(HELD);
+    expect(screen.getByText("All of it has come. It has no invoice yet.")).toBeOnTheScreen();
+    await press("milestone-invoice");
+    await type("invoice-number", "SAMPLE/26-27/016");
+    await press("invoice-due-open");
+    await fireEvent.press(await screen.findByRole("button", { name: "Friday 20 November 2026" }));
+    await press("invoice-save");
+    await waitFor(() =>
+      expect(written(api)[0]).toMatchObject({
+        method: "POST",
+        path: `${milestoneAt(HELD)}/invoices`,
+        body: { number: "SAMPLE/26-27/016", amount: rupees(500_000), dueDate: "2026-11-20" },
+      }),
+    );
+  });
+
+  it("says before it sends one what of it has come already", async () => {
+    await show(PAID_READY);
+    await press("milestone-send");
+    const sheet = await inside("milestone-ask");
+    expect(sheet.getByText(/All of it has come, so they’re asked for nothing\./)).toBeOnTheScreen();
   });
 
   it("lets one go only with a reason, and says what goes with it", async () => {

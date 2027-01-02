@@ -8,7 +8,11 @@ import { WeddingRecords } from "../projects/wedding-records.service.js";
 
 /** What a wedding's family is told of a milestone, by template key. */
 type FamilyNotice =
-  "payment.invoice_sent" | "payment.due_soon" | "payment.late" | "payment.received";
+  | "payment.invoice_sent"
+  | "payment.invoice_paid"
+  | "payment.due_soon"
+  | "payment.late"
+  | "payment.received";
 
 const FAILURE = "payments.notice_failed";
 /** A payment older than this is being put on record, and the family knows of it already. */
@@ -28,8 +32,10 @@ export class PaymentNotices {
     private readonly staff: StaffAlertRecipients,
   ) {}
 
-  invoiceSent(projectId: string, milestoneId: string): Promise<void> {
-    return this.toFamily(projectId, milestoneId, "payment.invoice_sent");
+  /** An invoice came. Where all of it was paid before, they are not told how to pay it. */
+  invoiceSent(projectId: string, milestoneId: string, isPaid: boolean): Promise<void> {
+    const key = isPaid ? "payment.invoice_paid" : "payment.invoice_sent";
+    return this.toFamily(projectId, milestoneId, key);
   }
 
   reminded(

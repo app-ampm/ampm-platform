@@ -71,6 +71,23 @@ describe("The closing list and the wedding's money (e2e)", () => {
     expect(settled).toBe(1);
   });
 
+  it("asks for the invoice of a part that was paid before it had one, until the family has it", async () => {
+    const id = await over("Paid first");
+    const part = await payments.add(id, { name: "To hold the dates" });
+    expect((await payments.pay(id, part.id, 500_000)).status).toBe(201);
+    const open = "“To hold the dates” has no invoice yet";
+    expect(await tick(id, "last_invoice")).toBe(open);
+    expect((await payments.invoice(id, part.id)).status).toBe(201);
+    const { invoice } = await payments.milestone(id, part.id);
+    await payments.attach(id, invoice?.id ?? "");
+    expect(await openOf(id, "last_invoice"), "nobody has sent it").toBe(open);
+    const send = `/invoices/${invoice?.id}/send`;
+    expect((await payments.at(FA, "post", id, "payments", send)).status).toBe(200);
+    expect(await openOf(id, "last_invoice")).toBeNull();
+    expect(await tick(id, "last_invoice")).toBe(200);
+    expect((await read(id)).now).toMatchObject({ billed: inr(500_000), owed: inr(0) });
+  });
+
   it("isn’t approved, or enough to close on, while a bill that came since is on no line", async () => {
     const id = await over("Loose bill");
     expect((await account(FA, id, "reconciled", 0)).status).toBe(200);

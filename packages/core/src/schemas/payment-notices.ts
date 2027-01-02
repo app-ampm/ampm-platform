@@ -16,6 +16,12 @@ export const PAYMENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "Open the invoice",
     path: PAYMENT_PAGE,
   },
+  "payment.invoice_paid": {
+    subject: "The invoice for your wedding payment",
+    line: "AMPM has sent the invoice for a wedding payment you’ve already made. There’s nothing to pay on it.",
+    action: "Open the invoice",
+    path: PAYMENT_PAGE,
+  },
   "payment.due_soon": {
     subject: "A wedding payment is due soon",
     line: "A payment for your wedding is due in the next few days. If it is on its way, you don’t need to do anything.",

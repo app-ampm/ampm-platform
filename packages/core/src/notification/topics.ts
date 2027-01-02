@@ -124,6 +124,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "approval.recorded",
       "approval.settled",
       "payment.invoice_sent",
+      "payment.invoice_paid",
       "payment.due_soon",
       "payment.late",
       "payment.received",

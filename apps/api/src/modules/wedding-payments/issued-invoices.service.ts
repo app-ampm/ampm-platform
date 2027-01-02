@@ -67,7 +67,8 @@ export function assertDaysInOrder({ issueDate, dueDate }: InvoiceTerms): void {
 /**
  * AMPM's own invoices for a wedding (TW-81, D-325). They are made in the accounts software, which is where the GST
  * is worked out (Q16); here each is written down against its milestone, given its PDF, and sent. From then on the
- * milestone asks for what the invoice does, and the family can pay it.
+ * milestone asks for what the invoice does, and the family can pay it. One whose money came first stays paid, and its
+ * family is told that there is nothing to pay (D-484).
  */
 @Injectable()
 export class IssuedInvoices {
@@ -148,10 +149,10 @@ export class IssuedInvoices {
       const changes = { before: { status: row.status }, after };
       await this.patch(held, principal, row, changes, "share");
       await this.ask(held, milestoneId, termsOf(row), actorId);
-      await this.standing.settle(held, milestoneId, actorId);
-      return { view: await this.reads.after(held), milestoneId };
+      const { status } = await this.standing.settle(held, milestoneId, actorId);
+      return { view: await this.reads.after(held), milestoneId, isPaid: status === "paid" };
     });
-    await this.notices.invoiceSent(at.projectId, sent.milestoneId);
+    await this.notices.invoiceSent(at.projectId, sent.milestoneId, sent.isPaid);
     return sent.view;
   }
 

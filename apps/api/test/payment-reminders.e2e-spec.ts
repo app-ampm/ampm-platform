@@ -52,6 +52,19 @@ describe("The reminders of an invoice (e2e)", () => {
     expect(await heard(partly.id)).toEqual(["payment.due_soon"]);
   });
 
+  it("never go for one that was paid before its invoice was sent", async () => {
+    const part = await payments.add(id, { dueDate: inDays(5), amount: inr(100) });
+    await payments.pay(id, part.id, 100);
+    await payments.invoice(id, part.id);
+    const invoiceId = (await payments.milestone(id, part.id)).invoice?.id ?? "";
+    await payments.attach(id, invoiceId);
+    const send = `/invoices/${invoiceId}/send`;
+    expect((await payments.at(FA, "post", id, "payments", send)).status).toBe(200);
+    for (const day of [2, 6, 12, 19]) await run(day);
+    expect(await heard(part.id)).toEqual([]);
+    expect((await byHand(id, part.id)).status).toBe(409);
+  });
+
   it("leave one whose money AMPM gave back to a person", async () => {
     const part = await payments.sent(id, { dueDate: inDays(5), amount: inr(100) });
     await payments.pay(id, part.id, 100);

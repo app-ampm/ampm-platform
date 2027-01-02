@@ -111,6 +111,57 @@ describe("The invoices AMPM sends a family (e2e)", () => {
     expect(again.body.error.message).toContain("number");
   });
 
+  /** A part whose money came before its invoice, which is written, given its PDF and sent after that. */
+  const paidFirst = async (paid: number, extra?: object) => {
+    const part = await payments.add(id);
+    expect((await payments.pay(id, part.id, paid)).status).toBe(201);
+    const wrote = await payments.invoice(id, part.id, extra);
+    expect(wrote.status, JSON.stringify(wrote.body)).toBe(201);
+    const draft = await payments.milestone(id, part.id);
+    await payments.attach(id, draft.invoice?.id ?? "");
+    const isStill = (await payments.milestone(id, part.id)).status;
+    expect((await on(draft.invoice?.id, "post", "/send")).status).toBe(200);
+    return { part, draft, isStill };
+  };
+
+  it("goes to a family that paid before there was one, and asks for nothing more", async () => {
+    const { part, draft, isStill } = await paidFirst(500_000);
+    expect([draft.status, draft.invoice?.status, isStill]).toEqual(["paid", "draft", "paid"]);
+    expect(await payments.milestone(id, part.id)).toMatchObject({
+      status: "paid",
+      received: inr(500_000),
+      invoice: { status: "paid" },
+    });
+    const { milestone, payTo } = await payments.theirOne(kiara, part.id);
+    expect(payTo).toBeNull();
+    expect(milestone).toMatchObject({
+      status: "paid",
+      amount: inr(500_000),
+      invoice: { amount: inr(500_000) },
+    });
+    const path = `/projects/payment-milestones/${part.id}/invoice/link`;
+    expect((await payments.suite.call(kiara.subject, "post", path)).status).toBe(201);
+    // What they are told is that its invoice is here, and not how to pay it.
+    expect(await payments.heard(kiara.userId, part.id)).toEqual([
+      "payment.received",
+      "payment.invoice_paid",
+    ]);
+  });
+
+  it("asks for the rest where it comes to more than what was paid before it", async () => {
+    const { part } = await paidFirst(500_000, { amount: inr(590_000) });
+    expect(await payments.milestone(id, part.id)).toMatchObject({
+      status: "invoiced",
+      amount: inr(590_000),
+      received: inr(500_000),
+      invoice: { status: "partially_paid" },
+    });
+    expect(await payments.heard(kiara.userId, part.id)).toEqual([
+      "payment.received",
+      "payment.invoice_sent",
+    ]);
+  });
+
   it("is not cancelled once some of it is paid", async () => {
     const part = await payments.sent(id);
     await payments.pay(id, part.id, 100);

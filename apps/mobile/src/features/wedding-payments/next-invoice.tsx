@@ -15,16 +15,22 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { InvoiceSheet } from "./invoice-sheet";
 import { MilestoneAskSheet } from "./milestone-ask-sheet";
-import { nextToAsk, THE_REST } from "./payments.format";
+import { lastPaidOn, nextToInvoice, THE_REST } from "./payments.format";
 import { usePaymentPermissions } from "./use-payment-permissions";
 
+/** ", due 6 February"; of one that was paid before its invoice, ", paid 1 November". */
+function dayWords({ status, invoice, dueDate, payments }: PaymentMilestone): string {
+  const isPaid = status === "paid";
+  const day = isPaid ? lastPaidOn(payments) : (invoice?.dueDate ?? dueDate);
+  return day ? `, ${isPaid ? "paid" : "due"} ${formatNearDay(day, new Date())}` : "";
+}
+
 /** "₹10,00,000 for “Before the invitations go”, due 6 February. Invoice AMPM-26-0143." */
-function aboutWords({ invoice, name, amount, dueDate }: PaymentMilestone): string {
+function aboutWords(milestone: PaymentMilestone): string {
+  const { invoice, name, amount } = milestone;
   const asked = invoice?.amount ?? amount;
-  const day = invoice?.dueDate ?? dueDate;
-  const due = day ? `, due ${formatNearDay(day, new Date())}` : "";
   const number = invoice ? ` Invoice ${invoice.number}.` : "";
-  return `${asked ? priceText(asked) : THE_REST} for “${name}”${due}.${number}`;
+  return `${asked ? priceText(asked) : THE_REST} for “${name}”${dayWords(milestone)}.${number}`;
 }
 
 const STEP = {
@@ -92,15 +98,15 @@ export interface NextInvoiceProps {
 }
 
 /**
- * What the family is asked for next, on the page's ivory card (AInvoices): the first part with no invoice with them,
- * and the one step that brings it nearer. Nothing once every part has been asked for, or for someone who only reads.
+ * Which invoice comes next, on the page's ivory card (AInvoices): the first part with no invoice with the family, paid
+ * already or not (D-484), and the one step that brings it nearer. Nothing once they have them all, or for someone who only reads.
  *
  *   <NextInvoice wedding={wedding} payments={payments} />
  */
 export function NextInvoice({ wedding, payments }: NextInvoiceProps) {
   const { canChange } = usePaymentPermissions(wedding).client;
   const [opening, setOpening] = useState<Opening | null>(null);
-  const milestone = nextToAsk(payments);
+  const milestone = nextToInvoice(payments);
   if (!milestone || !canChange) return null;
   const { title, words } = STEP[stepOf(milestone)];
   const close = (): void => setOpening(null);

@@ -52,7 +52,7 @@ describe("noticeCopy", () => {
     expect(noticeCopy(notice(about)).href).toBe(`/portal/wedding/requests/${ENQUIRY_ID}`);
   });
 
-  it.each(["invoice_sent", "due_soon", "late", "received"])(
+  it.each(["invoice_sent", "invoice_paid", "due_soon", "late", "received"])(
     "opens the payment a payment.%s is about, as the email beside it does (D-325)",
     (what) => {
       const templateKey = `payment.${what}`;

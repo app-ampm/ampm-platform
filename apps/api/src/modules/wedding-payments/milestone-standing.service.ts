@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors } from "@ampm/core";
+import { errors, type MilestoneStatus } from "@ampm/core";
 
 import { WeddingLedger, type LedgerEntry } from "../crm/ledger/wedding-ledger.js";
 import { InvoicesRepository, type InvoiceRow } from "./invoices.repository.js";
@@ -13,6 +13,13 @@ export interface MilestoneNow {
   /** The invoice that stands for it, a draft included. */
   readonly invoice: InvoiceRow | null;
   readonly entries: readonly LedgerEntry[];
+}
+
+/** Where a milestone came to stand. */
+export interface SettledMilestone {
+  readonly status: MilestoneStatus;
+  /** Whether it was this change that paid it. */
+  readonly isNowPaid: boolean;
 }
 
 /**
@@ -37,8 +44,8 @@ export class MilestoneStanding {
     return { milestone, invoice, entries };
   }
 
-  /** Moves both to where the money puts them, and says whether that paid the milestone just now. */
-  async settle(held: HeldPayments, id: string, actorId: string): Promise<{ isNowPaid: boolean }> {
+  /** Moves both to where the money puts them, and says where that is. */
+  async settle(held: HeldPayments, id: string, actorId: string): Promise<SettledMilestone> {
     const { milestone, invoice, entries } = await this.now(held, id);
     const received = movedOn(entries);
     const sent = invoice !== null && invoice.status !== "draft" ? invoice : null;
@@ -55,7 +62,7 @@ export class MilestoneStanding {
       }
     }
     const status = milestoneStanding(milestone, received, sent !== null);
-    if (status === milestone.status) return { isNowPaid: false };
+    if (status === milestone.status) return { status, isNowPaid: false };
     await this.milestones.update(id, { status }, actorId, held.tx);
     const change = { before: { status: milestone.status }, after: { status } };
     await this.writes.record(held, "payment_milestone", {
@@ -63,6 +70,6 @@ export class MilestoneStanding {
       entityId: id,
       ...change,
     });
-    return { isNowPaid: status === "paid" };
+    return { status, isNowPaid: status === "paid" };
   }
 }

@@ -16,6 +16,11 @@ export const PAYMENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Open it to see the day it’s due and how to pay.",
     href: paymentHref(entityId),
   }),
+  "payment.invoice_paid": (entityId) => ({
+    title: "AMPM sent you an invoice",
+    body: "You’ve paid it already, so there’s nothing to do.",
+    href: paymentHref(entityId),
+  }),
   "payment.due_soon": (entityId) => ({
     title: "A wedding payment is due soon",
     body: "If it’s on its way, you don’t need to do anything.",
