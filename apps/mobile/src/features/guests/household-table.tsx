@@ -67,8 +67,10 @@ export function PersonCell({ guest }: { readonly guest: Guest }) {
 const WHO: Column = {
   key: "who",
   header: "Name",
-  width: 116,
+  // A long surname stays whole, as in the list of guests.
+  width: 143,
   grow: true,
+  isClose: true,
   render: (guest) => <PersonCell guest={guest} />,
 };
 

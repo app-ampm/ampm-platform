@@ -74,7 +74,7 @@ const REPLY: Column = {
   key: "reply",
   header: "Reply",
   width: 122,
-  minWidth: 100,
+  minWidth: 94,
   isClose: true,
   render: ({ invitedTo = [] }) => <StatusMark {...replyLook(invitedTo)} />,
 };
@@ -130,8 +130,10 @@ function columnsFor(props: ColumnsOf): Column[] {
     {
       key: "guest",
       header: "Guest",
-      width: 160,
+      // A long surname stays whole, and a table with four functions fits beside the side column of a 1280 window.
+      width: 143,
       grow: true,
+      isClose: true,
       render: (guest) => (
         <GuestCell guest={guest} line={lineOf(guest.household)} picking={picking} />
       ),
