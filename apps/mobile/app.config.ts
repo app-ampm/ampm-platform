@@ -47,15 +47,17 @@ function withPush(config: Partial<ExpoConfig>, variant: Variant | "production") 
 
 /**
  * Android permissions the app never uses, which Expo's template, `expo-file-system` and `expo-screen-capture`
- * add: drawing over other apps, shared storage on Android 12 and older, and the pictures on the phone and
- * word of a screenshot, which only a listener would need. Both stores and people read the list.
+ * add: drawing over other apps, shared storage on Android 12 and older, and the pictures on the phone. Both stores
+ * and people read the list.
+ *
+ * `DETECT_SCREEN_CAPTURE` has to stay: `expo-screen-capture` asks Android 14 and newer for word of a screenshot as
+ * soon as the app opens, whether or not anybody listens, and without it Android closes the app.
  */
 const UNUSED_ANDROID_PERMISSIONS = [
   "android.permission.SYSTEM_ALERT_WINDOW",
   "android.permission.READ_EXTERNAL_STORAGE",
   "android.permission.WRITE_EXTERNAL_STORAGE",
   "android.permission.READ_MEDIA_IMAGES",
-  "android.permission.DETECT_SCREEN_CAPTURE",
 ];
 
 /**

@@ -20,6 +20,7 @@ import { Panel } from "@/components/panel";
 import { RowList } from "@/components/row-list";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { HotelStillThere } from "./hotel-gone";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { ReferenceEditSheet } from "./reference-edit-sheet";
 import { ReferenceRow } from "./reference-row";
@@ -253,7 +254,9 @@ export function HotelReferencesScreen({ hotelId, tabBar }: HotelReferencesScreen
       tabBar={tabBar}
       header={<HotelRecordHeader hotelId={hotelId} section="references" hotel={hotel.data} />}
     >
-      <ReferencesBody hotelId={hotelId} />
+      <HotelStillThere hotel={hotel}>
+        <ReferencesBody hotelId={hotelId} />
+      </HotelStillThere>
     </Screen>
   );
 }

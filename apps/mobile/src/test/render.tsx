@@ -3,6 +3,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
+import { changes } from "@/lib/changes";
+
 import { settled } from "./settled";
 
 type Query = (what: unknown, options?: unknown, waiting?: unknown) => unknown;
@@ -54,7 +56,7 @@ export const waitFor: typeof library.waitFor = async (expectation, options) => {
 function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider initialPreference="light">
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider changes={changes}>{children}</ToastProvider>
     </ThemeProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { useTakeGuestData } from "@ampm/api-client";
-import { isAppError, type FoundGuest } from "@ampm/core";
+import { failureWords, type FoundGuest } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { downloadBase64 } from "@/features/admin/download-base64";
@@ -23,7 +23,7 @@ export function useSaveGuestData() {
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "We couldn’t make the file. Try again.",
+          title: failureWords(error, "We couldn’t make the file. Try again."),
           tone: "danger",
         }),
     });

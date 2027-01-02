@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DIAL_CODES, HOME_COUNTRY, indiaDay, readTypedPhone } from "@ampm/core";
-import { buttonLabelStyles, buttonStyles, calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { buttonLabelStyles, buttonStyles, cn } from "@ampm/ui/styles";
 import {
   CheckboxField,
   ChoiceSegments,
@@ -19,6 +19,7 @@ import { DateRangeField } from "./contact/date-range-field";
 import { DestinationField } from "./contact/destination-field";
 import { ENQUIRY_COPY as COPY } from "./contact/enquiry-copy";
 import { RequestReceived } from "./contact/request-received";
+import { RefusalNotice } from "./form/refusal-notice";
 
 /*
  * PUB-06 form parts: the field groups the enquiry form composes, drawn with the site's fields from
@@ -259,17 +260,7 @@ export function FormActions({
   const notice = refusal ?? (failure ? copy.failures[failure] : undefined);
   return (
     <>
-      {notice ? (
-        <p
-          role="alert"
-          className={cn(
-            calloutStyles({ look: "needs" }),
-            textStyles({ variant: "bodySmall", tone: "primary" }),
-          )}
-        >
-          {notice}
-        </p>
-      ) : null}
+      {notice ? <RefusalNotice message={notice} /> : null}
       <button
         type="submit"
         disabled={isPending || !canSend}

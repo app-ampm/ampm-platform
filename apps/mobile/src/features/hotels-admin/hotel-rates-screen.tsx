@@ -7,6 +7,7 @@ import { EmptyState, QueryErrorState, Screen, SegmentedControl, Skeleton, Stack 
 import { PageColumns } from "@/components/page-columns";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { HotelStillThere } from "./hotel-gone";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { RateCardEditSheet } from "./rate-card-edit-sheet";
 import { RateCardPanel } from "./rate-card-panel";
@@ -162,7 +163,9 @@ export function HotelRatesScreen({ hotelId, tabBar }: HotelRatesScreenProps) {
         />
       }
     >
-      <HotelRatesBody hotelId={hotelId} page={page} hotel={hotel.data} />
+      <HotelStillThere hotel={hotel}>
+        <HotelRatesBody hotelId={hotelId} page={page} hotel={hotel.data} />
+      </HotelStillThere>
       {/* At screen level: the first season is added from the empty page, where there is no other sheet. */}
       <RateCardEditSheet
         hotelId={hotelId}

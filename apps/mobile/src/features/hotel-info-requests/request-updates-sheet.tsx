@@ -184,7 +184,6 @@ export function RequestUpdatesSheet({ open, hotels, onClose }: RequestUpdatesShe
       open={open}
       onClose={state.close}
       title={answer ? "The forms are ready" : "Ask hotels for updates"}
-      size="full"
       footer={<RequestUpdatesFooter state={state} />}
       testID="request-updates"
     >

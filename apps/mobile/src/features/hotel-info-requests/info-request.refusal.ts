@@ -1,4 +1,4 @@
-import { isAppError } from "@ampm/core";
+import { failureWords, isAppError } from "@ampm/core";
 
 import { isRequestDraftField, type RequestErrors } from "./info-request.form";
 
@@ -23,5 +23,5 @@ export function refusalOf(error: unknown, fallback: string): RequestRefusal {
     const key = detail.path?.split(".")[0] ?? "";
     if (isRequestDraftField(key)) fields[key] ??= detail.message;
   }
-  return { message: error.message, fields };
+  return { message: failureWords(error, fallback), fields };
 }

@@ -6,7 +6,7 @@ import {
   useStaffDestinations,
   useStaffHotels,
 } from "@ampm/api-client";
-import { demoSetBreach, isAppError } from "@ampm/core";
+import { demoSetBreach, failureWords } from "@ampm/core";
 import {
   Button,
   Callout,
@@ -62,7 +62,7 @@ function useDemoHotels(open: boolean, onClose: () => void) {
           onClose();
         },
         onError: (error) => {
-          const title = isAppError(error) ? error.message : "Could not save the demo hotels";
+          const title = failureWords(error, "Could not save the demo hotels");
           toast.show({ title, tone: "danger" });
         },
       },
@@ -167,7 +167,6 @@ export function DemoHotelsSheet({ open, canEdit, onClose }: DemoHotelsSheetProps
       open={open}
       onClose={onClose}
       title="Demo hotels"
-      size="full"
       testID="demo-hotels"
       footer={
         canEdit ? (

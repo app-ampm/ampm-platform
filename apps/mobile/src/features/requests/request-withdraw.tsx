@@ -1,5 +1,5 @@
 import { useWithdrawRequest } from "@ampm/api-client";
-import { isAppError, type ClientRequestDetail } from "@ampm/core";
+import { failureWords, type ClientRequestDetail } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
 import { useKeptFlag } from "@/lib/kept-state";
@@ -17,7 +17,7 @@ export function RequestWithdraw({ request }: { readonly request: ClientRequestDe
     withdraw.mutate(undefined, {
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "We couldn’t take it back. Try again.",
+          title: failureWords(error, "We couldn’t take it back. Try again."),
           tone: "danger",
         }),
       onSettled: () => setIsAsking(false),

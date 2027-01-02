@@ -131,7 +131,6 @@ export function EditRequestSheet({ open, request, onClose }: EditRequestSheetPro
       open={open}
       onClose={onClose}
       title="Edit this form"
-      size="full"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="edit-request-submit">
           Save

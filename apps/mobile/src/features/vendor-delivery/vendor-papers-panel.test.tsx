@@ -130,6 +130,14 @@ describe("writing one down from here", () => {
     expect(written(api)).toEqual([]);
   });
 
+  it("has the vendors' list in its place while they are read, so the cursor starts there", async () => {
+    const api = deliveryApi(vinay(), CHOSEN, { bills: [] });
+    await renderWithApi(page, api.fetch);
+    await press("vendor-bills-add");
+    expect(screen.getByTestId("bill-vendor-of-wedding")).toBeEnabled();
+    expect(screen.queryByTestId("bill-vendor")).toBeNull();
+  });
+
   it("is not offered to the wedding's Project Manager, who keeps neither", async () => {
     await renderWithApi(page, deliveryApi(priyasMe(), CHOSEN, { bills: [FRAMES_BILL] }).fetch);
     await screen.findByTestId("vendor-delivery");

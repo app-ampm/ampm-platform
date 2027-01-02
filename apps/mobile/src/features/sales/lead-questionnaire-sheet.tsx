@@ -2,12 +2,14 @@ import { useState } from "react";
 
 import { useAddLeadActivity } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   type LeadQuestionnaireResponse,
   type LeadQuestionnaireTemplate,
   type QuestionnaireQuestion,
 } from "@ampm/core";
 import { Button, Callout, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
+
+import { useFieldFocus } from "@/features/hotels-admin/use-field-focus";
 
 import {
   buildQuestionnaire,
@@ -16,11 +18,15 @@ import {
   type QuestionnaireDraft,
 } from "./lead-questionnaire.form";
 
+type FieldRef = ReturnType<ReturnType<typeof useFieldFocus<string>>["fieldRef"]>;
+
 interface QuestionProps {
   readonly question: QuestionnaireQuestion;
   readonly value: AnswerDraft | undefined;
   readonly onChange: (value: AnswerDraft) => void;
   readonly errorText: string | undefined;
+  /** Puts the cursor in it, where it is typed. */
+  readonly fieldRef: FieldRef;
 }
 
 /** One option question as chips: one picked, or several; a check marks each, not colour alone. */
@@ -57,9 +63,10 @@ function ChoiceQuestion({ question, value, onChange }: QuestionProps) {
 }
 
 /** A typed question: a line, a paragraph or a number. */
-function TypedQuestion({ question, value, onChange, errorText }: QuestionProps) {
+function TypedQuestion({ question, value, onChange, errorText, fieldRef }: QuestionProps) {
   return (
     <Input
+      ref={fieldRef}
       label={question.label}
       helpText={question.help}
       value={typeof value === "string" ? value : ""}
@@ -72,37 +79,6 @@ function TypedQuestion({ question, value, onChange, errorText }: QuestionProps) 
   );
 }
 
-function useQuestionnaireForm(
-  leadId: string,
-  template: LeadQuestionnaireTemplate,
-  previous: LeadQuestionnaireResponse | null,
-  onClose: () => void,
-) {
-  const toast = useToast();
-  const add = useAddLeadActivity(leadId);
-  const [draft, setDraft] = useState<QuestionnaireDraft>(() =>
-    questionnaireDraft(template, previous),
-  );
-  const [error, setError] = useState<{ text: string; key?: string | undefined } | null>(null);
-  const answer = (key: string, value: AnswerDraft): void =>
-    setDraft((prev) => ({ ...prev, [key]: value }));
-  const save = (): void => {
-    if (add.isPending) return;
-    const built = buildQuestionnaire(template, draft);
-    if (!built.ok) return setError({ text: built.error, key: built.key });
-    setError(null);
-    add.mutate(built.body, {
-      onSuccess: () => {
-        toast.show({ title: "Questionnaire saved", tone: "success" });
-        onClose();
-      },
-      onError: (failure) =>
-        setError({ text: isAppError(failure) ? failure.message : "Could not save the answers" }),
-    });
-  };
-  return { draft, answer, save, error, pending: add.isPending };
-}
-
 interface ContentProps {
   readonly leadId: string;
   readonly template: LeadQuestionnaireTemplate;
@@ -110,11 +86,60 @@ interface ContentProps {
   readonly onClose: () => void;
 }
 
-function QuestionnaireContent({ leadId, template, previous, onClose }: ContentProps) {
-  const form = useQuestionnaireForm(leadId, template, previous, onClose);
+/** Started from the last answers at each opening. */
+function useAnswers({ template, previous }: ContentProps, open: boolean) {
+  const [draft, setDraft] = useState<QuestionnaireDraft>(() =>
+    questionnaireDraft(template, previous),
+  );
+  const [error, setError] = useState<{ text: string; key?: string | undefined } | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setDraft(questionnaireDraft(template, previous));
+      setError(null);
+    }
+  }
+  const answer = (key: string, value: AnswerDraft): void =>
+    setDraft((prev) => ({ ...prev, [key]: value }));
+  return { draft, answer, error, setError };
+}
+
+function useQuestionnaireForm(content: ContentProps, open: boolean) {
+  const { leadId, template, onClose } = content;
+  const toast = useToast();
+  const add = useAddLeadActivity(leadId);
+  const { draft, answer, error, setError } = useAnswers(content, open);
+  const { fieldRef, focusField } = useFieldFocus<string>();
+  const save = (): void => {
+    if (add.isPending) return;
+    const built = buildQuestionnaire(template, draft);
+    if (!built.ok) {
+      if (built.key) focusField(built.key);
+      return setError({ text: built.error, key: built.key });
+    }
+    setError(null);
+    add.mutate(built.body, {
+      onSuccess: () => {
+        toast.show({ title: "Questionnaire saved", tone: "success" });
+        onClose();
+      },
+      onError: (failure) => setError({ text: failureWords(failure, "Could not save the answers") }),
+    });
+  };
+  return { draft, answer, save, error, fieldRef, pending: add.isPending };
+}
+
+function Questions({
+  questions,
+  form,
+}: {
+  readonly questions: readonly QuestionnaireQuestion[];
+  readonly form: ReturnType<typeof useQuestionnaireForm>;
+}) {
   return (
     <Stack gap={4}>
-      {template.questions.map((question) => {
+      {questions.map((question) => {
         const Field =
           question.kind === "choice" || question.kind === "multi_choice"
             ? ChoiceQuestion
@@ -126,20 +151,16 @@ function QuestionnaireContent({ leadId, template, previous, onClose }: ContentPr
             value={form.draft[question.key]}
             onChange={(value) => form.answer(question.key, value)}
             errorText={form.error?.key === question.key ? form.error.text : undefined}
+            fieldRef={form.fieldRef(question.key)}
           />
         );
       })}
-      {form.error && !form.error.key ? <Callout kind="danger" title={form.error.text} /> : null}
-      <Button fullWidth loading={form.pending} onPress={form.save} testID="questionnaire-save">
-        Save answers
-      </Button>
     </Stack>
   );
 }
 
-export interface LeadQuestionnaireSheetProps extends Omit<ContentProps, "onClose"> {
+export interface LeadQuestionnaireSheetProps extends ContentProps {
   readonly open: boolean;
-  readonly onClose: () => void;
 }
 
 /**
@@ -148,16 +169,25 @@ export interface LeadQuestionnaireSheetProps extends Omit<ContentProps, "onClose
  *
  *   <LeadQuestionnaireSheet open leadId={id} template={template} previous={latest} onClose={close} />
  */
-export function LeadQuestionnaireSheet({ open, onClose, ...content }: LeadQuestionnaireSheetProps) {
+export function LeadQuestionnaireSheet({ open, ...content }: LeadQuestionnaireSheetProps) {
+  const form = useQuestionnaireForm(content, open);
   return (
     <Sheet
       open={open}
-      onClose={onClose}
+      onClose={content.onClose}
       title="Questionnaire"
-      size="full"
       testID="questionnaire-sheet"
+      footer={
+        <>
+          {/* Over the button, where it is read: the questions are many screens of a phone. */}
+          {form.error && !form.error.key ? <Callout kind="danger" title={form.error.text} /> : null}
+          <Button fullWidth loading={form.pending} onPress={form.save} testID="questionnaire-save">
+            Save answers
+          </Button>
+        </>
+      }
     >
-      {open ? <QuestionnaireContent {...content} onClose={onClose} /> : null}
+      <Questions questions={content.template.questions} form={form} />
     </Sheet>
   );
 }

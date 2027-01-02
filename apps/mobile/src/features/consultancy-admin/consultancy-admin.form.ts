@@ -1,5 +1,6 @@
 import {
   bookingMilestoneType,
+  failureWords,
   hasDayPassed,
   isIsoDate,
   RATE_ITEM_TYPES,
@@ -28,9 +29,7 @@ export { isoDateTimeFromDate, moneyFromRupees } from "@ampm/core";
 
 /** A denied (403) or guard-blocked (409) write carries a useful message; surface it over the fallback. */
 export function errorMessage(error: unknown, fallback: string): string {
-  const message =
-    typeof error === "object" && error !== null && "message" in error ? error.message : undefined;
-  return typeof message === "string" && message.length > 0 ? message : fallback;
+  return failureWords(error, fallback);
 }
 
 // --- Field checks: undefined when the text is acceptable, else the error line that names the field ---

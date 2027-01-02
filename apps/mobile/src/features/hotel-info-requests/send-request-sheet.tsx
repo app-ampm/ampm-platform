@@ -73,7 +73,6 @@ export function SendRequestSheet({ open, hotel, onClose }: SendRequestSheetProps
       open={open}
       onClose={sheet.close}
       title={sheet.issued ? "The form is ready" : "Send a form"}
-      size="full"
       footer={<CreateSheetFooter sheet={sheet} testID="send-request" />}
       testID="send-request"
     >

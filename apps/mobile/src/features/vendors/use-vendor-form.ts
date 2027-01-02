@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useCreateVendor, useUpdateVendor } from "@ampm/api-client";
-import { isAppError, type VendorProfile } from "@ampm/core";
+import { failureWords, isAppError, type VendorProfile } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { useFieldFocus, type FieldFocus } from "@/features/hotels-admin/use-field-focus";
@@ -83,7 +83,7 @@ export function useVendorForm(vendor: VendorProfile | null): VendorForm {
   const isSaving = create.isPending || update.isPending;
   const onError = (error: unknown): void => {
     if (show(refusalsOf(error))) return;
-    const title = isAppError(error) ? error.message : "That didn’t reach us. Try again.";
+    const title = failureWords(error, "We couldn’t save the vendor. Try again.");
     toast.show({ title, tone: "danger" });
   };
   const save = (onSaved: (vendorId: string) => void): void => {

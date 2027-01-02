@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import { useMe, useRunReconciliation, useStaffAccess } from "@ampm/api-client";
-import { isAppError, type ReconciliationItemView } from "@ampm/core";
+import { failureWords, type ReconciliationItemView } from "@ampm/core";
 import {
   Button,
   EmptyState,
@@ -41,7 +41,7 @@ function RunNow() {
           onSuccess: (result) => toast.show({ title: runToast(result), tone: "success" }),
           onError: (error) =>
             toast.show({
-              title: isAppError(error) ? error.message : "We couldn’t check the payments",
+              title: failureWords(error, "We couldn’t check the payments"),
               tone: "danger",
             }),
         })

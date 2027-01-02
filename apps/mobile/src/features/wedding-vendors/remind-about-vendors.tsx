@@ -1,5 +1,5 @@
 import { useRemindAboutVendors } from "@ampm/api-client";
-import { isAppError, type VendorOptionItem } from "@ampm/core";
+import { failureWords, type VendorOptionItem } from "@ampm/core";
 import { Button, useToast } from "@ampm/ui";
 
 import { remindedWords } from "@/features/wedding-approvals/tracker.format";
@@ -27,7 +27,7 @@ export function RemindAboutVendors({ projectId, options }: RemindAboutVendorsPro
       onSuccess: ({ reminded }) => toast.show({ title: remindedWords(reminded), tone: "success" }),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+          title: failureWords(error, "The reminder didn’t go. Try again."),
           tone: "danger",
         }),
     });

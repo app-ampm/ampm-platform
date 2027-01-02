@@ -1,12 +1,12 @@
 import { useAssignLeadOwner, useMe, useMergeLead } from "@ampm/api-client";
-import { isAppError, type LeadView } from "@ampm/core";
+import { failureWords, type LeadView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 type ShowToast = ReturnType<typeof useToast>["show"];
 
 function errorToast(show: ShowToast, verb: string) {
   return (error: Error): void => {
-    show({ title: isAppError(error) ? error.message : `Could not ${verb}`, tone: "danger" });
+    show({ title: failureWords(error, `Could not ${verb}`), tone: "danger" });
   };
 }
 

@@ -4,7 +4,8 @@ import { DateInput, Grid, TimeInput } from "@ampm/ui";
 
 import type { FieldNode } from "@/features/hotels-admin/use-field-focus";
 
-const TWO = { base: 2, md: 2, lg: 2 } as const;
+/** One under the other on a phone: half of it is too narrow for a whole date. */
+const TWO = { base: 1, md: 2, lg: 2 } as const;
 
 type MomentField = "day" | "time";
 /** A moment as it is typed: the day, and the clock in India. */

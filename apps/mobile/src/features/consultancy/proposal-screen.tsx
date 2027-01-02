@@ -19,6 +19,7 @@ import { stayLine } from "./enquiry.format";
 import { OldVersionPage } from "./old-version-page";
 import { ProposalPage } from "./proposal-page";
 import { taxNote } from "./proposal-page.format";
+import { versionTitle } from "./proposal.format";
 import { enquiryHotelName } from "./use-enquiry-hotel";
 import { useIsReadOnly } from "./use-is-read-only";
 
@@ -47,7 +48,7 @@ function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientVi
   return (
     <ScreenHeader
       size="display"
-      title={proposal ? `Proposal, version ${proposal.versionNumber}` : "Your proposal"}
+      title={proposal ? versionTitle(proposal.versionNumber) : "Your proposal"}
       subtitle={proposal?.status === "superseded" ? oldLine(proposal) : stay}
       onBack={back}
       backLabel={enquiryHotelName(enquiry)}

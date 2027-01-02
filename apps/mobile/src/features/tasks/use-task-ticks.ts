@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useMoveTask } from "@ampm/api-client";
-import { isAppError, type TaskSummary } from "@ampm/core";
+import { failureWords, type TaskSummary } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { isWaiting, WAITS_FOR_SIGNAL } from "@/features/weddings/use-sheet-change";
@@ -50,7 +50,7 @@ function useFinish() {
   const sent = useIds();
   const failed = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+      title: failureWords(error, "We couldn’t change the task. Try again."),
       tone: "danger",
     });
   const reopen = async ({ id, title }: Ticked): Promise<void> => {

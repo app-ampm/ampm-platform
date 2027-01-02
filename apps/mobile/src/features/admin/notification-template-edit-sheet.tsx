@@ -152,7 +152,6 @@ export function NotificationTemplateEditSheet({
       open={entry !== null}
       onClose={onClose}
       title={entry ? messageName(entry.key) : "Message"}
-      size="full"
       testID="notification-template-edit"
       footer={
         <Button

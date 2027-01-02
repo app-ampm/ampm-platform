@@ -39,7 +39,8 @@ function TileTop({ entry, now, isShown }: Omit<TileProps, "onPress">) {
   const count = `${String(met)} of ${String(required)}`;
   return (
     <>
-      <Row gap={3} justify="between" align="center">
+      {/* Where both have no room in one line the count goes under the name, which would break in two. */}
+      <Row gap={3} justify="between" align="center" wrap className="gap-y-0">
         <Text variant="heading" accessibilityRole="none" className="min-w-0 shrink">
           {entry.function.name}
         </Text>

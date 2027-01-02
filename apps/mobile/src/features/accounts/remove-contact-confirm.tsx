@@ -1,5 +1,5 @@
 import { useRemoveAccountContact } from "@ampm/api-client";
-import { isAppError, type AccountContactView } from "@ampm/core";
+import { failureWords, type AccountContactView } from "@ampm/core";
 import { ConfirmSheet, useToast } from "@ampm/ui";
 
 export interface RemoveContactConfirmProps {
@@ -25,7 +25,7 @@ export function RemoveContactConfirm({ accountId, contact, onClose }: RemoveCont
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not remove the contact",
+          title: failureWords(error, "Could not remove the contact"),
           tone: "danger",
         }),
     });

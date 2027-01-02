@@ -7,7 +7,7 @@ import {
 } from "@ampm/api-client";
 import {
   DOCUMENT_UPLOAD_TYPES,
-  isAppError,
+  failureWords,
   MAX_DOCUMENT_UPLOAD_BYTES,
   type WeddingReferenceView,
 } from "@ampm/core";
@@ -15,8 +15,7 @@ import { Button, pickFile, Row, Text, useToast } from "@ampm/ui";
 
 const LIMIT_MB = MAX_DOCUMENT_UPLOAD_BYTES / (1024 * 1024);
 
-const messageOf = (error: unknown, fallback: string): string =>
-  isAppError(error) ? error.message : fallback;
+const messageOf = (error: unknown, fallback: string): string => failureWords(error, fallback);
 
 /** Pick the couple's consent and upload it; the size is checked here so a too-big file never uploads. */
 function useAttachConsent(hotelId: string, reference: WeddingReferenceView) {

@@ -5,7 +5,7 @@ import {
   type SubscriptionExtension,
   type SubscriptionMove,
 } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { reasonError } from "@/features/accounts/accounts.form";
@@ -111,7 +111,7 @@ function useChangeForm(
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not change the plan",
+          title: failureWords(error, "Could not change the plan"),
           tone: "danger",
         }),
     });
@@ -188,6 +188,7 @@ export function SubscriptionChangeSheet({
       open={change !== null}
       onClose={onClose}
       title={copy.title}
+      tone={change === "extend" ? "panel" : "ivory"}
       testID="subscription-change"
       footer={
         <Button

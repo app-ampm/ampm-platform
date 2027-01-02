@@ -21,6 +21,9 @@ const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" 
 const FILL = { panel: "on-night bg-surface-elevated", ivory: "on-ivory bg-surface" } as const;
 export type SheetTone = keyof typeof FILL;
 
+/** A title names somebody's own thing, which can be long; the rest of the sheet still has to fit under it. */
+const TITLE_LINES = 4;
+
 /** It gives way to a toast above it (`SheetWindow`), its body scrolling in what is left. */
 const GIVES_WAY = "shrink";
 
@@ -58,7 +61,7 @@ function SheetHeader({
     <>
       {handle ? <View className="mb-3 h-1 w-10 self-center rounded-full bg-field-edge" /> : null}
       <View className="mb-2 flex-row items-center justify-between gap-2">
-        <Text variant="heading" className="flex-1" numberOfLines={2}>
+        <Text variant="heading" className="flex-1" numberOfLines={TITLE_LINES}>
           {title}
         </Text>
         <Button

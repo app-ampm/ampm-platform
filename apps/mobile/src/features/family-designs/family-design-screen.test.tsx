@@ -192,7 +192,7 @@ describe("the comments on it (AC-09.5)", () => {
     await show(STAGE, { extra });
     await type("design-comment-all-field", "Lovely");
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByText(/Try again\.$/)).toBeOnTheScreen();
     expect(screen.getByTestId("design-comment-all-field")).toHaveDisplayValue("Lovely");
   });
 

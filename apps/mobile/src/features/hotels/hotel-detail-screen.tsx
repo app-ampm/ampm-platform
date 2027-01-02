@@ -1,12 +1,6 @@
-import { useHotel, useMe } from "@ampm/api-client";
+import { useHotel } from "@ampm/api-client";
 import { formatDayRange, formatShortDayRange, type HotelDetailView } from "@ampm/core";
-import {
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  useLayoutAt,
-  type QueryErrorMeaning,
-} from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -19,7 +13,7 @@ import { DEMO_DATES, datesAsked } from "./hotel-answers.format";
 import { HotelLoading } from "./hotel-loading";
 import { HotelPage, type HotelDates } from "./hotel-page";
 import { hotelCountLabel } from "./hotels.format";
-import { usePlanNeeded } from "./use-plan-needed";
+import { useNoHotels } from "./use-no-hotels";
 import { useWeddingFacts, type WeddingFacts } from "./use-wedding-facts";
 
 const NOT_FOUND = {
@@ -33,15 +27,6 @@ const PLAN_CLOSED = {
   description:
     "With a plan you see every hotel’s page and its rates. What you saved stays on your list.",
 };
-
-/** Why there is no hotel here: the plan that opens hotels, for a client without one, else that there is none. */
-function useNoHotel(): QueryErrorMeaning {
-  const planNeeded = usePlanNeeded(PLAN_CLOSED);
-  const me = useMe().data;
-  const isWithoutPlan =
-    me?.principal.type === "client" && !me.entitlements.modules.includes("hotel_discovery");
-  return isWithoutPlan ? planNeeded : NOT_FOUND;
-}
 
 /** The dates as a sentence and as a button say them; the button leaves out the year while they are near. */
 function weddingHotelDates(wedding: WeddingFacts["wedding"]): HotelDates | null {
@@ -98,7 +83,7 @@ export function HotelDetailScreen({ hotelId }: { readonly hotelId: string }) {
   const hotel = useHotel(hotelId);
   const isDesk = useLayoutAt("lg");
   const onBack = useBackTo("/hotels");
-  const noHotel = useNoHotel();
+  const noHotel = useNoHotels(NOT_FOUND, PLAN_CLOSED);
   if (hotel.isSuccess) return <ClientHotel hotel={hotel.data} onBack={onBack} />;
   if (!hotel.isError) return <HotelLoading onBack={onBack} />;
   return (

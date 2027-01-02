@@ -17,7 +17,8 @@ const TITLE_MAX = 255;
 const TEXT_MAX = 10_000;
 /** A list longer than this is quicker to search than to read. */
 const SEARCH_FROM = 8;
-const TWO = { base: 2, md: 2, lg: 2 } as const;
+/** One under the other on a phone: half of it is too narrow for a whole date. */
+const TWO = { base: 1, md: 2, lg: 2 } as const;
 
 export interface TaskFieldsProps {
   readonly form: TaskForm;

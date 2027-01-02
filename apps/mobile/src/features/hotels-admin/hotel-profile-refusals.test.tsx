@@ -157,7 +157,7 @@ describe("HotelProfileScreen: a save the server refuses", () => {
     );
     await fireEvent.changeText(await screen.findByTestId("hotel-rooms"), "150");
     await save();
-    expect(await screen.findByText("Validation failed")).toBeOnTheScreen();
+    expect(await screen.findByText("Could not save the hotel")).toBeOnTheScreen();
     expect(screen.queryByText("Check the highlighted fields")).toBeNull();
     expect(screen.queryByText("Synthetic refusal")).toBeNull();
     expect(mockFocused).toEqual([]);

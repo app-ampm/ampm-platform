@@ -19,6 +19,7 @@ import { useAppFonts } from "@/lib/app-fonts";
 import { hearAppInFront } from "@/lib/app-in-front";
 import { appUpdate } from "@/lib/app-update/app-update";
 import { noteTouch } from "@/lib/attended";
+import { changes } from "@/lib/changes";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DAY_PHONE } from "@/lib/day-store/keeper";
@@ -83,12 +84,13 @@ export default function RootLayout() {
       phone={DAY_PHONE}
       contract={CONTRACT}
       onOutdated={appUpdate.isNeeded}
+      onChange={changes.heard}
     >
       {/* White for the phone's clock over the obsidian canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <OfflineFrame>
-          <ToastProvider>
+          <ToastProvider changes={changes}>
             <View className="flex-1" onTouchStart={noteTouch}>
               <FirstPageAhead />
               <DemoBanner />

@@ -1,5 +1,5 @@
 import { useAddProposalComment, useProposalComments, type ProposalSide } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import {
   ChatComposer,
   LoadMore,
@@ -80,7 +80,7 @@ function ThreadComposer({ proposalId, side }: Pick<ProposalThreadProps, "proposa
       onSuccess: () => setDraft(""),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "We couldn’t send your comment. Try again.",
+          title: failureWords(error, "We couldn’t send your comment. Try again."),
           tone: "danger",
         }),
     });

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAddGuestImport, useGuestImportCheck, useReadGuestFile } from "@ampm/api-client";
 import {
   contentKindAccept,
-  isAppError,
+  failureWords,
   type GuestImportCheck,
   type GuestImportFile,
   type GuestImportPlanInput,
@@ -74,7 +74,7 @@ function useAdding(projectId: string) {
     if (!importId || !plan || adding.isPending) return;
     void adding.mutateAsync({ importId, plan }).then(setResult, (error: Error) =>
       toast.show({
-        title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+        title: failureWords(error, "We couldn’t add the guests. Try again."),
         tone: "danger",
       }),
     );

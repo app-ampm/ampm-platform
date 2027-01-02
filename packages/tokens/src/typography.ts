@@ -34,7 +34,7 @@ export const fontFaces = {
 
 /**
  * How high a line of these faces is by their own measure, in parts of the size (the file's ascent and descent). Dusk sets
- * headlines tighter than that, and an iPhone then has to be told where the letters go (packages/ui, set-text.ios.tsx).
+ * headlines tighter than that, and a phone then has to be told where the letters go (packages/ui, with-letter-room.tsx).
  */
 export const ownLine: Readonly<Record<string, number>> = {
   [fontFaces.display]: 1.211,

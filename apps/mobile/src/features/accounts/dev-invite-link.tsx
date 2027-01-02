@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useAccountContactInviteLink } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, copyText, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { env } from "@/lib/env";
@@ -41,7 +41,7 @@ function useDevInviteLink(accountId: string, contactId: string) {
       onSuccess: (result) => setUrl(result.activationUrl),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not get the invite link",
+          title: failureWords(error, "Could not get the invite link"),
           tone: "danger",
         }),
     });

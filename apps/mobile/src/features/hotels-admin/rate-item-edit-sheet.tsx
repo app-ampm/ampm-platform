@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useAddRateItem, useUpdateRateItem } from "@ampm/api-client";
-import { isAppError, type RateItemView } from "@ampm/core";
+import { failureWords, type RateItemView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Toggle, useToast } from "@ampm/ui";
 
 import { hasErrors } from "./hotel-form-fields";
@@ -51,7 +51,7 @@ function useRateItemForm(
   const pending = create.isPending || update.isPending;
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the line",
+      title: failureWords(error, "Could not save the line"),
       tone: "danger",
     });
   const onSuccess = (): void => {
@@ -167,7 +167,6 @@ export function RateItemEditSheet({
       open={open}
       onClose={onClose}
       title={item ? "Edit the line" : "Add a line"}
-      size="full"
       testID="rate-item-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="rate-item-edit-submit">

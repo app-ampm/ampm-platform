@@ -92,7 +92,6 @@ export function AuditEventDetailSheet({
       open={event !== null}
       onClose={onClose}
       title={event ? auditDeed(event) : "History"}
-      size="full"
       footer={
         personId ? (
           <Button

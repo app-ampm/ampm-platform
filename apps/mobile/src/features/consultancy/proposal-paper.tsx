@@ -11,6 +11,7 @@ import { useOpenLink } from "../hotels-admin/use-open-link";
 import { ProposalDecision } from "./proposal-decision";
 import { answerLine, depositDue, heldLine, ifYouSayYes } from "./proposal-page.format";
 import { ProposalPrice } from "./proposal-price";
+import { versionTitle } from "./proposal.format";
 import { useCanAnswer, useProposalAnswering } from "./use-proposal-answering";
 
 interface PaperProps {
@@ -31,7 +32,7 @@ export function ProposalCard({ proposal, note, children, testID }: ProposalCardP
     <Card tone="ivory" className="gap-4.5 p-5 md:px-9 md:pb-6 md:pt-8" testID={testID}>
       <View className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-0.5">
         <Text weight="bold" accessibilityRole="header" aria-level={2} className="text-md">
-          {`Proposal, version ${proposal.versionNumber}`}
+          {versionTitle(proposal.versionNumber)}
         </Text>
         <Text tone="body" className="text-sm" testID="proposal-held">
           {note ?? heldLine(proposal, new Date())}

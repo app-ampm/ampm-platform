@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useGrantLeadDemo, useRevokeLeadDemo } from "@ampm/api-client";
-import { formatPhone, isAppError, type LeadDemoView, type LeadView } from "@ampm/core";
+import { failureWords, formatPhone, type LeadDemoView, type LeadView } from "@ampm/core";
 import { Button, ConfirmSheet, FormArea, Input, PhoneInput, Text, useToast } from "@ampm/ui";
 
 import {
@@ -16,7 +16,7 @@ function useFailureToast() {
   const toast = useToast();
   return (fallback: string) =>
     (error: Error): void => {
-      toast.show({ title: isAppError(error) ? error.message : fallback, tone: "danger" });
+      toast.show({ title: failureWords(error, fallback), tone: "danger" });
     };
 }
 

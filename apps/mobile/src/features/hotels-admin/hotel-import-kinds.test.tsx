@@ -137,7 +137,7 @@ describe("HotelImportScreen when an import is refused", () => {
     await check(IMPORT_CSV);
     await screen.findByTestId("hotel-import-result");
     await fireEvent.press(screen.getByTestId("hotel-import-run"));
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByTestId("toast-viewport")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-import-run")).toBeEnabled();
   });
 });

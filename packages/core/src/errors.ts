@@ -136,3 +136,27 @@ export const errors = {
 export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
+
+/** What a failure says when its answer had no envelope to read: the client words it, since nobody else did. */
+export const UNWORDED_FAILURE = "Something went wrong on our side. Try again in a minute.";
+
+/** Words that say only that it went wrong, or that there is nothing: never what it was that did. */
+const SAYS_NOTHING: ReadonlySet<string> = new Set([
+  UNWORDED_FAILURE,
+  errors.internal().message,
+  errors.unavailable().message,
+  errors.notFound().message,
+  errors.validation([]).message,
+]);
+
+/**
+ * What to tell somebody whose change failed: the API's own sentence where it says why ("Somebody else changed it"),
+ * otherwise the page's, which names what was not done.
+ *
+ * @example
+ * toast.show({ title: failureWords(error, "We couldn’t save the note. Try again."), tone: "danger" });
+ */
+export function failureWords(error: unknown, otherwise: string): string {
+  const isTelling = isAppError(error) && error.code !== "internal" && error.message !== "";
+  return isTelling && !SAYS_NOTHING.has(error.message) ? error.message : otherwise;
+}

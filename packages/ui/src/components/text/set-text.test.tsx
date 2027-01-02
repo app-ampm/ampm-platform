@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
 
 import { renderWithProviders, screen } from "../../test/render";
+import { roomUnderLetters, SetText as SetTextOnAndroid } from "./set-text.android";
 import { roomForLetters, SetText } from "./set-text.ios";
 
 const TITLE = { fontFamily: "CormorantGaramond-Medium", fontSize: 60, lineHeight: 60 };
@@ -32,5 +33,19 @@ describe("SetText on an iPhone or iPad", () => {
     expect(screen.getByText("Read").props.style).toEqual({ fontSize: 16, lineHeight: 25 });
     expect(roomForLetters({ ...TITLE, lineHeight: 80 }, 1)).toBeUndefined();
     expect(roomForLetters({ ...TITLE, fontFamily: "Manrope-Regular" }, 1)).toBeUndefined();
+  });
+});
+
+describe("SetText on Android", () => {
+  // Android draws nothing outside the text's box: "Seven things need your yes" lost the feet of its g and y.
+  it("lets a headline set tighter than its face draw its letters whole, and keeps its height", async () => {
+    await renderWithProviders(<SetTextOnAndroid style={TITLE}>Seven things</SetTextOnAndroid>);
+    const style = StyleSheet.flatten(screen.getByText("Seven things").props.style);
+    expect(style).toEqual({ ...TITLE, overflow: "visible" });
+  });
+
+  it("leaves everything else as it is", () => {
+    expect(roomUnderLetters({ ...TITLE, lineHeight: 80 }, 1)).toBeUndefined();
+    expect(roomUnderLetters({ fontFamily: "Manrope-Regular", fontSize: 16 }, 1)).toBeUndefined();
   });
 });

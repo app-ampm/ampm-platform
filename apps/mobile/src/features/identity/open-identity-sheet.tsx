@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useOpenIdentity } from "@ampm/api-client";
 import {
+  failureWords,
   IDENTITY_ERRORS,
   isAppError,
   type Household,
@@ -45,7 +46,7 @@ function useOpening({ household, paper, onClose, onOpened }: OpeningProps) {
   const isAsked = paper.asksWhy || paper.way === "break_glass";
   const refused = (error: Error): void => {
     const isGone = isAppError(error) && error.code === "not_found";
-    const words = isAppError(error) ? error.message : "That didn’t reach us. Try again.";
+    const words = failureWords(error, "We couldn’t open it. Try again.");
     toast.show({ title: isGone ? "You can’t open this one any more" : words, tone: "danger" });
     if (isGone) onClose();
   };

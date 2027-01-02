@@ -156,9 +156,11 @@ export {
   AppError,
   ERROR_CODES,
   errors,
+  failureWords,
   isApiFailure,
   isAppError,
   MAX_RETRY_AFTER_SECONDS,
+  UNWORDED_FAILURE,
 } from "./errors";
 export type { ApiEnvelope, ApiFailure, ApiSuccess, ErrorCode, ErrorDetail } from "./errors";
 export * from "./api-contract"; // which apps the API still serves (D-462)

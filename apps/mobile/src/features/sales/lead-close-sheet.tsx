@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useUpdateLead } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { Button, Input, Sheet, Stack, useToast } from "@ampm/ui";
 
 /** The close-lead form: a required reason, then `PATCH {status:"closed", closedReason}` via useUpdateLead. */
@@ -29,7 +29,7 @@ function useCloseLeadForm(leadId: string, open: boolean, onClose: () => void) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not close the lead",
+            title: failureWords(error, "Could not close the lead"),
             tone: "danger",
           }),
       },
@@ -67,6 +67,7 @@ export function LeadCloseSheet({ leadId, onClose }: LeadCloseSheetProps) {
       open={leadId !== null}
       onClose={onClose}
       title="Close the lead"
+      tone="ivory"
       testID="lead-close-sheet"
       footer={
         <Button

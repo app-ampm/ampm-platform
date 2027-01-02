@@ -1,5 +1,5 @@
 import type { CursorListResult } from "@ampm/api-client";
-import { isAppError, PROPOSAL_COMMENT_MAX, type ProposalCommentView } from "@ampm/core";
+import { failureWords, PROPOSAL_COMMENT_MAX, type ProposalCommentView } from "@ampm/core";
 import {
   ChatComposer,
   LoadMore,
@@ -81,7 +81,7 @@ function WriteBack({ send, placeholder, name }: ConversationProps) {
       onSuccess: () => setDraft(""),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Your message didn’t go. Try again.",
+          title: failureWords(error, "Your message didn’t go. Try again."),
           tone: "danger",
         }),
     });

@@ -309,6 +309,10 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - सड़क से, 15 Feb को निकलेंगे
 - Choose the day
   - दिन चुनें
+- Choose a day
+  - दिन चुनें
+- Choose a time
+  - समय चुनें
 - Choose a day near the wedding
   - शादी के आसपास का कोई दिन चुनें
 - This is before the day you arrive
@@ -387,6 +391,8 @@ Somebody at AMPM who reads Hindi goes over every line here before a guest does. 
   - किस देश का है
 - Valid until
   - कब तक मान्य है
+- Choose a day
+  - दिन चुनें
 - optional
   - ज़रूरी नहीं
 - Its photo

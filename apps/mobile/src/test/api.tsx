@@ -4,6 +4,8 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { ApiProvider, phoneOf, type KeptDay } from "@ampm/api-client";
 import type { ErrorDetail } from "@ampm/core";
 
+import { changes } from "@/lib/changes";
+
 import { renderWithProviders, waitFor } from "./render";
 import { settleWith } from "./settled";
 
@@ -68,6 +70,7 @@ export async function renderWithApi(
       fetch={fetchImpl}
       queryClient={queryClient}
       phone={kept && phoneOf(kept)}
+      onChange={changes.heard}
     >
       {ui}
     </ApiProvider>,

@@ -23,7 +23,6 @@ export function NotificationDetailSheet({ notification, onClose }: NotificationD
       open={notification !== null}
       onClose={onClose}
       title={notification ? messageName(notification.templateKey) : "Message"}
-      size="full"
       testID="notification-detail"
     >
       {notification ? <FactRows items={notificationFacts(notification)} /> : null}

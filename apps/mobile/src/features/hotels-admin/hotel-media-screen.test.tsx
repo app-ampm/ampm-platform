@@ -280,10 +280,8 @@ describe("HotelMediaScreen", () => {
   });
 
   it("asks to sign in once the session has ended", async () => {
-    await renderAsStaff(
-      "HT",
-      <HotelMediaScreen hotelId={HOTEL_ID} />,
-      routedFetch({ "/media": () => failure("unauthenticated", 401) }),
+    await renderAsStaff("HT", <HotelMediaScreen hotelId={HOTEL_ID} />, () =>
+      Promise.resolve(failure("unauthenticated", 401)),
     );
     expect(await screen.findByText("Sign in to open the photos")).toBeOnTheScreen();
   });

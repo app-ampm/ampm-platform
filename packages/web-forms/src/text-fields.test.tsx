@@ -167,3 +167,19 @@ describe("text area field", () => {
     expect(html).toContain(">Hi</textarea>");
   });
 });
+
+describe("a field for a day or a time", () => {
+  const day = { id: "day", label: "Day", type: "date", onChange: noop, hint: "Choose a date" };
+
+  // Safari on a phone or tablet draws an empty one as a blank box; the style sheet reads the hint there alone.
+  it("carries what to do in it while it is empty, and nothing once it has a day", () => {
+    expect(markupOf(<TextField {...day} value="" />)).toContain('data-hint="Choose a date"');
+    expect(markupOf(<TextField {...day} value="2027-02-12" />)).not.toContain("data-hint");
+  });
+
+  it("leaves a field to type in to its own example", () => {
+    const typed = markupOf(<TextField {...day} type="text" value="" placeholder="e.g. AI 503" />);
+    expect(typed).toContain('placeholder="e.g. AI 503"');
+    expect(typed).not.toContain("data-hint");
+  });
+});

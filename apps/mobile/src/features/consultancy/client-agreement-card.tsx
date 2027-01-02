@@ -1,6 +1,7 @@
 import { useAcceptServiceAgreement } from "@ampm/api-client";
 import {
   clientAmount,
+  failureWords,
   type ServiceAgreementClientView,
   type ServiceFeeStructure,
 } from "@ampm/core";
@@ -19,11 +20,6 @@ const FEE_STRUCTURE: Record<ServiceFeeStructure, string> = {
   milestones: "Paid in milestones",
 };
 
-/** The API's words for a refused accept (they say why), else the fallback. */
-function reason(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message.length > 0 ? error.message : fallback;
-}
-
 /**
  * Accepting a `sent` agreement (feature 10.2: "client accepts in-app, terms checkbox"): the client ticks
  * that they agree to the scope, fee and terms before the button does anything, and that tick is the
@@ -41,7 +37,7 @@ function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementCl
       {
         onError: (error) =>
           toast.show({
-            title: reason(error, "We couldn’t record that. Try again."),
+            title: failureWords(error, "We couldn’t record that. Try again."),
             tone: "danger",
           }),
       },

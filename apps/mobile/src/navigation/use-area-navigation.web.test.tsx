@@ -16,6 +16,7 @@ function Menu() {
   const { link } = useAreaNavigation();
   const pages: readonly Href[] = ["/leads", "/hotels", "/enquiries", "/finance", "/account"];
   return pages.map((page) => (
+    // eslint-disable-next-line no-restricted-syntax -- a press alone is tried here; no browser opens the address
     <Pressable key={String(page)} {...link(page)}>
       <Text>{`menu ${String(page)}`}</Text>
     </Pressable>

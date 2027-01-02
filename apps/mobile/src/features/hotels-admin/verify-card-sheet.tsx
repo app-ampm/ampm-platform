@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { useHotelVerifications, useRecordVerification, useVerifyRateCard } from "@ampm/api-client";
-import { formatDay, isAppError, type VerificationView } from "@ampm/core";
+import { failureWords, formatDay, type VerificationView } from "@ampm/core";
 import { Button, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { VERIFICATION_SOURCES, verificationSourceLabel } from "./hotels-admin.format";
@@ -27,7 +27,7 @@ function useVerifyCard(hotelId: string, cardId: string, onClose: () => void) {
   const pending = record.isPending || verify.isPending;
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not mark the season as checked",
+      title: failureWords(error, "Could not mark the season as checked"),
       tone: "danger",
     });
   const onSuccess = (): void => {

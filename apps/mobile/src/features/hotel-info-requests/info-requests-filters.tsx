@@ -141,7 +141,6 @@ export function InfoRequestFilterSheet({
       open={open}
       onClose={onClose}
       title="Filter the forms"
-      size="full"
       asksBeforeClosing={false}
       testID="requests-filter-sheet"
       footer={

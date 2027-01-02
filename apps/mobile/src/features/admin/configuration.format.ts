@@ -1,4 +1,6 @@
-import type { ConfigView } from "@ampm/core";
+import { cannedReply, questionnaireQuestion, type ConfigView } from "@ampm/core";
+
+import { questionSummary } from "./questionnaire.edit";
 
 /*
  * The words of the stored settings behind the rules (Admin-Rules): what each is called and what it
@@ -219,6 +221,32 @@ export function formatConfigScalar(value: unknown): string {
       : "—";
   }
   return "—";
+}
+
+/** One thing of a stored list: what it is called, and what there is to say of it. */
+export interface StoredLine {
+  readonly name: string;
+  readonly detail?: string | undefined;
+}
+
+function storedLine(value: unknown): StoredLine {
+  const question = questionnaireQuestion.safeParse(value);
+  if (question.success)
+    return { name: question.data.label, detail: questionSummary(question.data) };
+  const reply = cannedReply.safeParse(value);
+  if (reply.success) return { name: reply.data.title, detail: reply.data.body };
+  return { name: formatConfigScalar(value) };
+}
+
+/**
+ * A stored value line by line: each of a list, and a question or a ready-made reply as somebody reads it, without the
+ * names AMPM stores its parts under.
+ *
+ *   storedLines([{ title: "On it", body: "Thank you…" }]) // [{ name: "On it", detail: "Thank you…" }]
+ */
+export function storedLines(value: unknown): readonly StoredLine[] {
+  if (!Array.isArray(value)) return [storedLine(value)];
+  return value.length > 0 ? value.map(storedLine) : [{ name: "None" }];
 }
 
 /** The settings the rules page shows, without the one that has its own page. */

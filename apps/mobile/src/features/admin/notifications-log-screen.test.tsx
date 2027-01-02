@@ -68,6 +68,8 @@ describe("NotificationsLogScreen", () => {
     const sheet = within(await screen.findByTestId("notification-detail-content"));
     expect(sheet.getByText("When you invite a client to the app")).toBeOnTheScreen();
     expect(sheet.getByText("Client account")).toBeOnTheScreen();
+    // What AMPM numbers its records by says nothing to a person.
+    expect(sheet.queryByText(/[0-9a-f]{8}-[0-9a-f]{4}-/)).toBeNull();
     expect(sheet.getByText("Written")).toBeOnTheScreen();
     expect(sheet.getByText("Sent")).toBeOnTheScreen();
     // Written, sent and arrived within the same minute.

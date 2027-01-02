@@ -167,6 +167,13 @@ describe("the enquiry of a booked hotel", () => {
     expect(screen.queryByTestId("plan-the-rest")).toBeNull();
   });
 
+  it("says the hotel's name once where there is no photograph of it", async () => {
+    await show(BOOKED);
+    const top = within(await screen.findByTestId("booked-top"));
+    expect(top.getByText("The Lake Pavilion is booked")).toBeOnTheScreen();
+    expect(top.queryByText("The Lake Pavilion")).toBeNull();
+  });
+
   it("leaves the list out once everything is done", async () => {
     const done = STEPS.map((step) => ({ ...step, status: "done" as const }));
     await show(BOOKED, { [`${ENQUIRY_ROUTE}/milestones`]: ok(page(done)) });

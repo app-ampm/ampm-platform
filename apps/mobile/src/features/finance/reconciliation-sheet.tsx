@@ -3,7 +3,7 @@ import type { Href } from "expo-router";
 
 import { useResolveReconciliationItem } from "@ampm/api-client";
 import {
-  isAppError,
+  failureWords,
   reconciliationResolveRequest,
   type ReconciledPaymentView,
   type ReconciliationItemView,
@@ -50,7 +50,7 @@ function useResolveForm(item: ReconciliationItemView | null, onClose: () => void
         },
         onError: (failure) =>
           toast.show({
-            title: isAppError(failure) ? failure.message : "We couldn’t save that",
+            title: failureWords(failure, "We couldn’t save that"),
             tone: "danger",
           }),
       },

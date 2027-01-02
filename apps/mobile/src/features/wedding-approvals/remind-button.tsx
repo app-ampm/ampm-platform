@@ -1,5 +1,5 @@
 import { useRemindFamily } from "@ampm/api-client";
-import { isAppError, type StaffApproval } from "@ampm/core";
+import { failureWords, type StaffApproval } from "@ampm/core";
 import { Button, useToast } from "@ampm/ui";
 
 import { remindedWords, remindState } from "./tracker.format";
@@ -23,7 +23,7 @@ export function RemindButton({ projectId, waiting }: RemindButtonProps) {
       onSuccess: ({ reminded }) => toast.show({ title: remindedWords(reminded), tone: "success" }),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "That didn’t reach us. Try again.",
+          title: failureWords(error, "The reminder didn’t go. Try again."),
           tone: "danger",
         }),
     });

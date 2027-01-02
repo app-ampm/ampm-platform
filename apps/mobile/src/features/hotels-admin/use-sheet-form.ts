@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { blockedSaveToastFor } from "./hotel-form-fields";
@@ -61,7 +61,7 @@ export function useSaveOutcome(messages: SaveMessages, isEdit: boolean, onClose:
     },
     onError: (error: unknown): void =>
       void toast.show({
-        title: isAppError(error) ? error.message : messages.failed,
+        title: failureWords(error, messages.failed),
         tone: "danger",
       }),
   };

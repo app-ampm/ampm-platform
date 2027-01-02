@@ -12,6 +12,7 @@ import { isAppError } from "@ampm/core";
 import { createApiClient, isGivenUp, type ApiClient, type ApiClientOptions } from "./client";
 import { createConnectionWatch } from "./connection";
 import type { ConnectPhone } from "./day-phone";
+import { withHeardChanges, type OnChange } from "./heard-changes";
 import { letGoOfFarPages } from "./long-lists";
 import { isUnanswered } from "./unanswered";
 
@@ -107,6 +108,8 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
 }
 
 export interface ApiProviderProps extends Omit<ApiClientOptions, "onAnswered"> {
+  /** Told of each change the app sends and whether AMPM made it; keep it the same from render to render. */
+  readonly onChange?: OnChange | undefined;
   readonly children: ReactNode;
   readonly queryClient?: QueryClient | undefined;
   /** What a phone keeps for when there is no signal (D-412, D-413); a browser keeps nothing. */
@@ -134,6 +137,7 @@ function useClient(props: ApiProviderProps, queries: QueryClient): ApiClient {
     phone,
     contract,
     onOutdated,
+    onChange,
   } = props;
   const { heard } = useConnectionWatch(baseUrl, fetchImpl);
   const { client, start } = useMemo(() => {
@@ -142,7 +146,10 @@ function useClient(props: ApiProviderProps, queries: QueryClient): ApiClient {
     return phone ? phone({ asked, queries }) : { client: createApiClient(asked), start: null };
   }, [baseUrl, getAccessToken, fetchImpl, deviceIds, heard, contract, onOutdated, phone, queries]);
   useEffect(() => start?.(), [start]);
-  return client;
+  return useMemo(
+    () => (onChange ? withHeardChanges(client, onChange) : client),
+    [client, onChange],
+  );
 }
 
 export function ApiProvider(props: ApiProviderProps) {

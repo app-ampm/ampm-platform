@@ -65,6 +65,10 @@ function placeApi(place: DestinationDetailView, modules: readonly EntitlementMod
   });
 }
 
+/** An old or mistyped address: the server answers 404, as it does to a client without a plan. */
+const missingPlace = (modules: readonly EntitlementModule[]) =>
+  fakeApi((_method, url) => (url.pathname === "/me" ? ok(clientMe(modules)) : undefined)).fetch;
+
 const show = (fetchImpl: typeof fetch) =>
   renderWithApi(<DestinationScreen destinationId={UDAIPUR.id} />, fetchImpl);
 
@@ -135,9 +139,15 @@ describe.each([
   });
 
   it("explains a place out of reach instead of offering a retry (denial equals absence)", async () => {
-    await show(fakeApi(() => undefined).fetch);
+    await show(missingPlace([]));
     expect(await screen.findByText("A plan opens the hotels")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+  });
+
+  it("says that a place is not there to a client whose plan opens the hotels", async () => {
+    await show(missingPlace(["hotel_discovery"]));
+    expect(await screen.findByText("This place isn’t here")).toBeOnTheScreen();
+    expect(screen.queryByText("A plan opens the hotels")).toBeNull();
   });
 
   it("offers to try again when the API fails, and says when it is offline", async () => {

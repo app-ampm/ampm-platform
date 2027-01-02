@@ -7,6 +7,7 @@ import {
   isApiFailure,
   MAX_RETRY_AFTER_SECONDS,
   UNATTENDED_HEADER,
+  UNWORDED_FAILURE,
   type ApiEnvelope,
   type ErrorCode,
   type NewPhoneChange,
@@ -179,9 +180,6 @@ export interface ApiClient {
 }
 
 const DELAY_SECONDS = /^\d+$/;
-
-/** What a failure says when its answer had no envelope to read: the client words it, since nobody else did. */
-const UNWORDED_FAILURE = "Something went wrong on our side. Try again in a minute.";
 
 /**
  * Whether a failure is one the API never worded: its answer had no envelope to read (a proxy's or a

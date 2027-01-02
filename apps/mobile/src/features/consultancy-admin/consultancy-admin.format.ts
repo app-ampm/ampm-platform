@@ -15,6 +15,7 @@ import {
 import type { StepState } from "@ampm/ui";
 
 import type { Badge } from "../consultancy/consultancy.format";
+import { versionTitle } from "../consultancy/proposal.format";
 
 /*
  * The team's words for where an enquiry and its parts stand. They are written out rather than spread
@@ -92,7 +93,7 @@ export function proposalTitle({
   status,
   versionNumber,
 }: Pick<HotelProposalInternalView, "status" | "versionNumber">): string {
-  return `Proposal, ${status === "draft" ? "draft" : "version"} ${versionNumber}`;
+  return status === "draft" ? `Proposal, draft\u00a0${versionNumber}` : versionTitle(versionNumber);
 }
 
 type Standing = Pick<HotelProposalInternalView, "status" | "sharedAt" | "decidedAt">;

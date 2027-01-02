@@ -1,7 +1,12 @@
 import { useState } from "react";
 
 import { useCreateHotel, useStaffDestinations, useUpdateHotel } from "@ampm/api-client";
-import { isAppError, type HotelStaffDetail, type HotelStaffListItem } from "@ampm/core";
+import {
+  failureWords,
+  isAppError,
+  type HotelStaffDetail,
+  type HotelStaffListItem,
+} from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
 import type { ProfileFieldsProps, ProfilePatch } from "./hotel-profile.bindings";
@@ -47,7 +52,7 @@ function useDestinationCountry(destinationId: string): string | null {
 
 /** The toast for a save that failed for any other reason than fields the form can show. */
 function failedSaveToast(error: unknown): ToastOptions {
-  return { title: isAppError(error) ? error.message : "Could not save the hotel", tone: "danger" };
+  return { title: failureWords(error, "Could not save the hotel"), tone: "danger" };
 }
 
 /** Where a refused save's field errors go: on show under their fields, and focus to the first. */

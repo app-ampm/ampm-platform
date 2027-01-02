@@ -40,6 +40,16 @@ function saveWords({ save, problem, hasMarked }: SaveLineProps, left: number): s
   }
 }
 
+/**
+ * Whether what was typed is not at AMPM yet and may not get there by itself: then the line stays in sight.
+ *
+ *   isNotSaved({ save: { kind: "saved" }, problem: null }) // false
+ */
+export function isNotSaved({ save, problem }: Pick<SaveLineProps, "save" | "problem">): boolean {
+  if (problem !== null) return true;
+  return ["failed", "waiting", "session", "conflict", "locked"].includes(save.kind);
+}
+
 type SaveLook = "plain" | "done" | "todo" | "failed";
 
 /** How the words look: a tick once saved, an alert when they need the person, nothing while it is on its way. */

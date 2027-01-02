@@ -22,7 +22,11 @@ export function PrivacyLine({ text, linkLabel, newTab }: PrivacyLineProps) {
         href={PRIVACY_HREF}
         target="_blank"
         rel="noreferrer"
-        className={cn(linkStyles({ variant: "inline" }), linkLabelStyles({ variant: "inline" }))}
+        className={cn(
+          linkStyles({ variant: "inline" }),
+          linkLabelStyles({ variant: "inline" }),
+          "text-sm lg:text-sm",
+        )}
       >
         {linkLabel}
         <span className="sr-only">{` ${newTab}`}</span>

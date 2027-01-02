@@ -9,6 +9,7 @@ import {
   fieldTextStyles,
 } from "@ampm/ui/styles";
 
+import { DayInput, isDayInputType } from "./day-input";
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { useFieldFrame } from "./line-fields";
@@ -31,6 +32,8 @@ export interface TextFieldProps extends NativeInputProps {
   readonly optionalText?: string | undefined;
   /** Fixed text before the value ("+91"), quiet, with a divider after it. */
   readonly prefixText?: string | undefined;
+  /** A day, a time or a month only: what an empty box says in Safari on a phone or tablet (`DayInput`). */
+  readonly hint?: string | undefined;
   /** Placement in the form's grid. */
   readonly className?: string | undefined;
 }
@@ -60,6 +63,17 @@ function FieldPrefix({ text }: { readonly text: string }) {
   );
 }
 
+/** The browser's own box for a day, or a plain one to type in. */
+function Box({
+  type,
+  hint,
+  ...input
+}: InputHTMLAttributes<HTMLInputElement> & { readonly hint: string | undefined }) {
+  if (hint !== undefined && isDayInputType(type))
+    return <DayInput type={type} hint={hint} {...input} />;
+  return <input type={type} {...input} />;
+}
+
 /**
  * A labelled input (dusk.md §4, Input): a fill of its own with a line round it, a heavier line while
  * focused, the alert colour on the line and the words under it when invalid. Other input attributes (type,
@@ -77,6 +91,7 @@ export function TextField({
   required,
   optionalText,
   prefixText,
+  hint,
   className,
   ...input
 }: TextFieldProps) {
@@ -87,7 +102,8 @@ export function TextField({
     <FieldShell {...{ id, label, optionalText, error, help, className }}>
       <div className={fieldStyles({ look, state: frameStateOf(error, isReadOnly) })}>
         {prefixText ? <FieldPrefix text={prefixText} /> : null}
-        <input
+        <Box
+          hint={hint}
           id={id}
           {...fieldAria(id, { error, help, required })}
           value={value}

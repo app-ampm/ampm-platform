@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useIsOnline, useSayPaid } from "@ampm/api-client";
-import { isAppError, type FamilyMilestone } from "@ampm/core";
+import { failureWords, type FamilyMilestone } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
 import { isToPay, leftToPay, priceText } from "./family-payment.format";
@@ -40,7 +40,7 @@ export function SayPaid({ milestone, reference, look }: SayPaidProps) {
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "AMPM didn’t hear that. Try again.",
+          title: failureWords(error, "AMPM didn’t hear that. Try again."),
           tone: "danger",
         }),
     });

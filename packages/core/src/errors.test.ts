@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { AppError, errors, isApiFailure, MAX_RETRY_AFTER_SECONDS } from "./errors";
+import {
+  AppError,
+  errors,
+  failureWords,
+  isApiFailure,
+  MAX_RETRY_AFTER_SECONDS,
+  UNWORDED_FAILURE,
+} from "./errors";
 
 describe("errors", () => {
   it("maps each code to its status and envelope", () => {
@@ -49,5 +56,27 @@ describe("errors", () => {
   it("recognises a failure envelope", () => {
     expect(isApiFailure({ error: { code: "not_found", message: "x" } })).toBe(true);
     expect(isApiFailure({ data: 1 })).toBe(false);
+  });
+});
+
+describe("failureWords", () => {
+  const otherwise = "We couldn’t save the note. Try again.";
+
+  it("gives AMPM's own sentence where it says why", () => {
+    const said = new AppError("conflict", "Somebody else changed it");
+    expect(failureWords(said, otherwise)).toBe("Somebody else changed it");
+  });
+
+  it("names what was not done where AMPM only says that something failed", () => {
+    for (const error of [errors.internal(), errors.unavailable(), errors.validation([])])
+      expect(failureWords(error, otherwise)).toBe(otherwise);
+    expect(failureWords(new AppError("conflict", UNWORDED_FAILURE), otherwise)).toBe(otherwise);
+    expect(failureWords(new AppError("internal", "PG23505 duplicate"), otherwise)).toBe(otherwise);
+    expect(failureWords(new AppError("conflict", ""), otherwise)).toBe(otherwise);
+  });
+
+  it("never shows the words of an error that did not come from AMPM", () => {
+    expect(failureWords(new TypeError("Failed to fetch"), otherwise)).toBe(otherwise);
+    expect(failureWords(null, otherwise)).toBe(otherwise);
   });
 });

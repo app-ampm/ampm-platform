@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useDemoSignIn, useDevLogin } from "@ampm/api-client";
-import { isAppError, type DevLoginResponse } from "@ampm/core";
+import { failureWords, type DevLoginResponse } from "@ampm/core";
 import { SignInLayout } from "@ampm/ui";
 
 import { DevSignInShortcuts } from "./dev-sign-in-shortcuts";
@@ -9,6 +9,9 @@ import { accessHeading, ClientAccessForm } from "./mobile-otp-sign-in";
 import { useClientAccess } from "./use-client-access";
 import { useStartSession } from "./use-start-session";
 import { WELCOME } from "./welcome-words";
+
+const NO_SIGN_IN = "We couldn’t sign you in. Try again.";
+const NO_DEMO = "We couldn’t open the demo. Try again.";
 
 /** Signs in against the local dev endpoints, stores the token, and lets the entry gate route by role. */
 function useDevSignIn() {
@@ -36,10 +39,10 @@ function useDevSignIn() {
   return {
     signIn,
     pendingEmail: devLogin.isPending ? devLogin.variables.email : undefined,
-    errorText: isAppError(devLogin.error) ? devLogin.error.message : undefined,
+    errorText: devLogin.error ? failureWords(devLogin.error, NO_SIGN_IN) : undefined,
     enterDemo,
     demoPending: demo.isPending,
-    demoErrorText: isAppError(demo.error) ? demo.error.message : undefined,
+    demoErrorText: demo.error ? failureWords(demo.error, NO_DEMO) : undefined,
     email,
     setEmail,
     emailOpen,

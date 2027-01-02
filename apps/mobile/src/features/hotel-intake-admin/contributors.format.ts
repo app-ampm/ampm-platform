@@ -1,7 +1,7 @@
 import {
+  failureWords,
   hotelIntakeContributorCorrection,
   hotelIntakeContributorMask,
-  isAppError,
   type HotelIntakeContributor,
   type HotelIntakeContributorCorrection,
   type HotelIntakeContributorMasked,
@@ -170,5 +170,5 @@ export function correctionErrors(body: HotelIntakeContributorCorrection): {
 
 /** A refused write's message: the API's own, or the fallback for an error that is not the API's. */
 export function refusalMessage(error: unknown, fallback: string): string {
-  return isAppError(error) ? error.message : fallback;
+  return failureWords(error, fallback);
 }

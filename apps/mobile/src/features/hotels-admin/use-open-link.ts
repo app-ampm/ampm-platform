@@ -1,6 +1,6 @@
 import { Linking } from "react-native";
 
-import { isAppError, type DocumentLinkView } from "@ampm/core";
+import { failureWords, type DocumentLinkView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 interface Callbacks {
@@ -23,7 +23,7 @@ export function useOpenLink(isPending: boolean, mint: (callbacks: Callbacks) => 
       onSuccess: ({ url }) => void Linking.openURL(url),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not open the file",
+          title: failureWords(error, "Could not open the file"),
           tone: "danger",
         }),
     });

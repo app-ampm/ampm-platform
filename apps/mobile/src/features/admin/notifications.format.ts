@@ -89,7 +89,6 @@ export function notificationFacts(notification: NotificationView): readonly Fact
       key: "about",
       label: "About",
       value: notification.entityType ? capitalised(inWords(notification.entityType)) : null,
-      detail: notification.entityId ?? undefined,
     },
     { key: "created", label: "Written", value: formatMoment(notification.createdAt) },
     { key: "sent", label: "Sent", value: moment(notification.sentAt) },

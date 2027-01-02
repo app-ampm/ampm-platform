@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { useStaffAccess } from "@ampm/api-client";
+import { useStaffAccess, useStaffHotel } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
 import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip } from "@ampm/ui";
 
+import { isHotelGone } from "./hotel-gone";
 import {
   HOTEL_RECORD_PATHNAME,
   hotelRecordFacts,
@@ -96,6 +97,9 @@ export function HotelRecordHeader(props: HotelRecordHeaderProps) {
   const { hotelId, section, hotel, line, actions } = props;
   const navigation = useRecordNavigation(hotelId, section);
   const tabs = useRecordTabs(hotelId, section);
+  // Nothing of a hotel that isn’t there can be opened or added to.
+  const asked = useStaffHotel(hotelId);
+  const isGone = !hotel && isHotelGone(asked);
   return (
     <Stack gap={4}>
       <ScreenHeader
@@ -106,7 +110,7 @@ export function HotelRecordHeader(props: HotelRecordHeaderProps) {
         backLabel="Hotels"
         actions={
           // The page's own action keeps its place while the hotel loads, so a press on it is never lost.
-          hotel || actions ? (
+          !isGone && (hotel || actions) ? (
             <>
               {hotel ? <RecordActions hotelId={hotelId} section={section} /> : null}
               {actions}
@@ -114,7 +118,7 @@ export function HotelRecordHeader(props: HotelRecordHeaderProps) {
           ) : undefined
         }
       />
-      {tabs.length > 1 ? (
+      {tabs.length > 1 && !isGone ? (
         <SegmentedControl
           variant="tabs"
           scrollable

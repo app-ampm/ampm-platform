@@ -1,5 +1,5 @@
 import { useUpdateDestination } from "@ampm/api-client";
-import { isAppError, type DestinationListItemView } from "@ampm/core";
+import { failureWords, type DestinationListItemView } from "@ampm/core";
 import { Toggle, useToast } from "@ampm/ui";
 
 import { StatusMark } from "@/components/status-mark";
@@ -40,7 +40,7 @@ export function DestinationWebsite({ destination, canUpdate }: DestinationWebsit
           }),
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not change the website",
+            title: failureWords(error, "Could not change the website"),
             tone: "danger",
           }),
       },

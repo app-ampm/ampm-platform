@@ -13,17 +13,18 @@ interface FormOf {
 
 /** Who it is from: one of the wedding's hotels, one of its vendors, or somebody by name. */
 function Sender({ form }: FormOf) {
-  const { side, draft, patch, errors, hotels, vendors, isSettled, fieldRef } = form;
+  const { side, draft, patch, errors, hotels, vendors, isReading, isSettled, fieldRef } = form;
   if (side === "vendor") {
     return (
       <VendorSide
-        {...{ draft, patch, errors, vendors }}
+        {...{ draft, patch, errors, vendors, isReading }}
         disabled={isSettled}
         nameRef={fieldRef("vendorName")}
         testID="bill-vendor"
       />
     );
   }
+  const hasNone = !isReading && hotels.length === 0;
   return (
     <Select
       label={LABELS.hotelId}
@@ -31,10 +32,10 @@ function Sender({ form }: FormOf) {
       value={draft.hotelId === "" ? null : draft.hotelId}
       options={hotels}
       onChange={(hotelId) => patch({ hotelId })}
-      placeholder={hotels.length > 0 ? "Choose one" : "Add a hotel to the wedding first"}
+      placeholder={hasNone ? "Add a hotel to the wedding first" : "Choose one"}
       helpText="One of the wedding’s hotels"
       errorText={errors.hotelId}
-      disabled={isSettled || hotels.length === 0}
+      disabled={isSettled || hasNone}
       testID="bill-hotel"
     />
   );

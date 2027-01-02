@@ -176,6 +176,10 @@ export function externalHttpUrl(value: string | null): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
+/** Whether there is a photograph of the hotel to show a client; without one its picture is a plain panel. */
+export const hasHotelPicture = (hotel: HotelDetailView): boolean =>
+  galleryImages(hotel).length > 0 || hotel.coverUrl !== null;
+
 /** The pictures a client can open: images only (a video has no web derivative to show, AC-24.1). */
 export function galleryImages(hotel: HotelDetailView): HotelDetailView["gallery"] {
   return hotel.gallery.filter((item) => item.kind === "image");

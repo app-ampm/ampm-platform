@@ -1,7 +1,7 @@
 import { useClientRequestMessages, useReplyToRequest } from "@ampm/api-client";
 import {
   CLIENT_REQUEST_TEXT_MAX,
-  isAppError,
+  failureWords,
   type ClientRequestDetail,
   type ClientRequestMessage,
 } from "@ampm/core";
@@ -114,7 +114,7 @@ function Reply({ request, who }: ReplyProps) {
       onSuccess: () => setDraft(""),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Your message didn’t reach us. Try again.",
+          title: failureWords(error, "Your message didn’t reach us. Try again."),
           tone: "danger",
         }),
     });

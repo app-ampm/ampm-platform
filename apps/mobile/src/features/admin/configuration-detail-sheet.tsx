@@ -5,24 +5,30 @@ import { Sheet, Stack, Text } from "@ampm/ui";
 import {
   configDescription,
   configLabel,
-  formatConfigScalar,
   type ConfigEntry,
+  type StoredLine,
 } from "./configuration.format";
-import { ruleName } from "./rules";
+import { ruleLines, ruleName } from "./rules";
 import { asRecord } from "./rules.values";
 
 /** One stored value written out in full: a list line by line, anything else as it reads. */
-function StoredValue({ name, value }: { readonly name: string; readonly value: unknown }) {
-  const lines = Array.isArray(value) ? value.map(formatConfigScalar) : [formatConfigScalar(value)];
+function StoredValue({
+  name,
+  lines,
+}: {
+  readonly name: string;
+  readonly lines: readonly StoredLine[];
+}) {
   return (
     <View className="gap-0.5">
       <Text tone="muted" weight="semibold" className="text-md">
         {name}
       </Text>
-      {(lines.length > 0 ? lines : ["None"]).map((line, index) => (
-        <Text key={`${index}-${line}`} weight="bold">
-          {line}
-        </Text>
+      {lines.map(({ name: line, detail }, index) => (
+        <View key={`${index}-${line}`} className={detail ? "pb-2" : ""}>
+          <Text weight="bold">{line}</Text>
+          {detail ? <Text className="text-md">{detail}</Text> : null}
+        </View>
       ))}
     </View>
   );
@@ -48,7 +54,6 @@ export function ConfigurationDetailSheet({ entry, onClose }: ConfigurationDetail
       open={entry !== null}
       onClose={onClose}
       title={entry ? configLabel(entry.key) : "Rule"}
-      size="full"
       testID="configuration-detail"
     >
       {entry ? (
@@ -56,7 +61,11 @@ export function ConfigurationDetailSheet({ entry, onClose }: ConfigurationDetail
           {description ? <Text tone="muted">{description}</Text> : null}
           {fields.length > 0 ? (
             fields.map(([path, value]) => (
-              <StoredValue key={path} name={ruleName(entry.key, path)} value={value} />
+              <StoredValue
+                key={path}
+                name={ruleName(entry.key, path)}
+                lines={ruleLines(entry.key, path, value)}
+              />
             ))
           ) : (
             <View className="rounded bg-surface-inset p-3.5">

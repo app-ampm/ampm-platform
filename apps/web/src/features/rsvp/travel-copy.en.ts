@@ -61,6 +61,9 @@ export const TRAVEL_EN = {
         `${what(said)}, ${said.mode === "road" ? "leaving" : "leaves"} ${said.day}${at(said.time)}`,
     } satisfies Record<TravelDirection, (said: SaidJourney) => string>,
     dayMissing: "Choose the day",
+    /** In an empty box, where the browser leaves it blank. */
+    chooseDay: "Choose a day",
+    chooseTime: "Choose a time",
     dayFar: RSVP_TRAVEL_ERRORS.day,
     leavesFirst: RSVP_TRAVEL_ERRORS.leavesFirst,
     nothing: RSVP_TRAVEL_ERRORS.nothing,

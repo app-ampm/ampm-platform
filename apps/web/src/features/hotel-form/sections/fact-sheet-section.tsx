@@ -33,6 +33,7 @@ export function FactSheetSection({
           label={COPY.factSheetAsOf}
           help={COPY.factSheetAsOfHelp}
           type="month"
+          hint={COPY.factSheetAsOfHint}
           {...textField(
             editor,
             factSheetId("factSheetAsOf"),

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useTellAmpm } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { failureWords } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { textOrNull, withoutNul } from "@/features/hotels-admin/hotel-form-fields";
@@ -35,7 +35,7 @@ export function useFeedback(projectId: string) {
         onSuccess: () => toast.show({ title: "Thank you. AMPM has it.", tone: "success" }),
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "That didn’t reach AMPM. Try again.",
+            title: failureWords(error, "We couldn’t send your feedback. Try again."),
             tone: "danger",
           }),
       },

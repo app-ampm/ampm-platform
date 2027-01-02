@@ -55,7 +55,7 @@ function NewEnquiryBody({
 export function NewEnquirySheet({ open, onClose, accountId, contacts }: NewEnquirySheetProps) {
   const options = enquiryClientOptions(contacts);
   return (
-    <Sheet open={open} onClose={onClose} title="New enquiry" size="full" testID="new-enquiry-sheet">
+    <Sheet open={open} onClose={onClose} title="New enquiry" testID="new-enquiry-sheet">
       {!open ? null : options.length === 0 ? (
         <Callout kind="info" title="Nobody on this account can sign in yet">
           Invite someone first, so they can follow the enquiry.

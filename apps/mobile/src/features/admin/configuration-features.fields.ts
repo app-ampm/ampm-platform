@@ -25,8 +25,10 @@ export const FEATURE_FLAGS: readonly ConfigEditField[] = [
     ],
     optionHelp: {
       [WEDDINGS_FEATURE]: "Plan weddings in AMPM. Each family gets pages of its own.",
-      [GUESTS_FEATURE]: "Needs Weddings on too. We are still building it.",
-      [WEDDING_DAY_FEATURE]: "Needs Weddings on too. We are still building it.",
+      [GUESTS_FEATURE]:
+        "Guest lists, invitations and replies, rooms and travel. Needs Weddings on too.",
+      [WEDDING_DAY_FEATURE]:
+        "Checks before each function, the days themselves and closing. Needs Weddings on too.",
       [TEAM_LOOK_TRIAL]: "Try it first. Nobody else sees it.",
       [TEAM_LOOK_FEATURE]: "Clients see no change.",
     },

@@ -43,6 +43,24 @@ export function emptyNewLeadDraft(): NewLeadDraft {
 }
 
 export type NewLeadField = "name" | "source" | "phone" | "email" | "wedding" | "guestEstimate";
+
+/** The fields that can be wrong, top to bottom, by the names over them. */
+export const NEW_LEAD_LABELS: Readonly<Record<NewLeadField, string>> = {
+  name: "Name",
+  source: "Source",
+  phone: "Phone",
+  email: "Email",
+  wedding: "Wedding dates",
+  guestEstimate: "Guests",
+};
+export const NEW_LEAD_ORDER = [
+  "name",
+  "source",
+  "phone",
+  "email",
+  "wedding",
+  "guestEstimate",
+] as const satisfies readonly NewLeadField[];
 export type NewLeadErrors = Partial<Record<NewLeadField, string>>;
 
 export type NewLeadBuild =

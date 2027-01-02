@@ -8,7 +8,12 @@ import {
   useOpenConversation,
   useSendAssistanceRequest,
 } from "@ampm/api-client";
-import { isAppError, type AssistanceRequestResponse, type ServiceKey } from "@ampm/core";
+import {
+  failureWords,
+  isAppError,
+  type AssistanceRequestResponse,
+  type ServiceKey,
+} from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { useBackTo } from "@/navigation/use-back-to";
@@ -218,9 +223,15 @@ const notSentTitle = (error: Error): string =>
     ? "We couldn’t send your enquiry"
     : "We couldn’t send your enquiry. Try again.";
 
+/** Beside what the toast says of it: nothing is lost. */
+const STILL_HERE = "AMPM doesn’t have your enquiry yet. Your answers are still here.";
+
 /** Why the last send failed: no connection, or the API's own words. */
 function failureOf(error: Error | null): Pick<AssistanceRequestForm, "isOffline" | "errorText"> {
   const failure = error && isAppError(error) ? error : null;
   const isOffline = failure?.code === "network_error";
-  return { isOffline, errorText: failure && !isOffline ? failure.message : undefined };
+  return {
+    isOffline,
+    errorText: failure && !isOffline ? failureWords(failure, STILL_HERE) : undefined,
+  };
 }

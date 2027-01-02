@@ -37,8 +37,27 @@ interface WayFieldsProps {
   readonly onChange: (change: Partial<WayDraft>) => void;
 }
 
+/** The flight's or the train's number, where there is one. */
+function TicketNumber({ direction, way, onChange }: WayFieldsProps) {
+  const { travel } = useRsvpCopy();
+  if (way.mode === "road") return null;
+  return (
+    <TextField
+      id={fieldId(direction, "number")}
+      label={travel.number[way.mode]}
+      optionalText={travel.ifKnown}
+      maxLength={NUMBER_MAX}
+      autoCapitalize="characters"
+      value={way.number}
+      onChange={({ target }) => onChange({ number: target.value })}
+      className="w-full"
+    />
+  );
+}
+
 /** The ticket: the day, the time and its number. Only the day is needed. */
-function TicketFields({ direction, way, error, wedding, onChange }: WayFieldsProps) {
+function TicketFields(props: WayFieldsProps) {
+  const { direction, way, error, wedding, onChange } = props;
   const { travel } = useRsvpCopy();
   const { first, last } = travelDaysOf(direction, wedding);
   return (
@@ -46,6 +65,7 @@ function TicketFields({ direction, way, error, wedding, onChange }: WayFieldsPro
       <TextField
         id={fieldId(direction, "date")}
         type="date"
+        hint={travel.chooseDay}
         label={travel.day[direction]}
         min={first}
         max={last}
@@ -58,23 +78,13 @@ function TicketFields({ direction, way, error, wedding, onChange }: WayFieldsPro
       <TextField
         id={fieldId(direction, "time")}
         type="time"
+        hint={travel.chooseTime}
         label={travel.time[direction][way.mode]}
         value={way.time}
         onChange={({ target }) => onChange({ time: target.value })}
         className={HALF}
       />
-      {way.mode === "road" ? null : (
-        <TextField
-          id={fieldId(direction, "number")}
-          label={travel.number[way.mode]}
-          optionalText={travel.ifKnown}
-          maxLength={NUMBER_MAX}
-          autoCapitalize="characters"
-          value={way.number}
-          onChange={({ target }) => onChange({ number: target.value })}
-          className="w-full"
-        />
-      )}
+      <TicketNumber {...props} />
     </div>
   );
 }

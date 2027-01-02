@@ -37,6 +37,8 @@ export const TRAVEL_HI: typeof TRAVEL_EN = {
         `${what(said)}, ${said.day} को ${said.mode === "road" ? "निकलेंगे" : "रवाना होगी"}${at(said.time)}`,
     },
     dayMissing: "दिन चुनें",
+    chooseDay: "दिन चुनें",
+    chooseTime: "समय चुनें",
     dayFar: "शादी के आसपास का कोई दिन चुनें",
     leavesFirst: "यह आपके पहुँचने के दिन से पहले है",
     nothing: "बताएँ कि आप कैसे आ-जा रहे हैं, या आपको कमरा चाहिए या नहीं",

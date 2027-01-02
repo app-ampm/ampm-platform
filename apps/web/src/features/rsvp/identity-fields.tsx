@@ -107,6 +107,7 @@ function OriginFields({ draft, errorOf, set }: IdentityFieldsProps) {
         <TextField
           id={`${ID}-expires`}
           type="date"
+          hint={identity.chooseDay}
           label={identity.expires}
           optionalText={identity.optional}
           value={draft.expiresOn}

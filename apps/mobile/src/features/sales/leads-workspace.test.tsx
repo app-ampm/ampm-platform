@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { LeadsListScreen } from "./leads-list-screen";
 import {
   LEAD_ID,
@@ -77,9 +77,13 @@ describe("the lead workspace (D-234)", () => {
     const api = workspaceFetch();
     await renderWithApi(<LeadsListScreen />, api.fetchImpl);
     await fireEvent.press(await screen.findByTestId("leads-new-lead"));
+    // At the foot of the pop-up, in reach whatever part of the form is on screen.
+    const fields = within(screen.getByTestId("new-lead-sheet-scroll"));
+    expect(fields.queryByTestId("new-lead-submit")).toBeNull();
     await fireEvent.press(screen.getByTestId("new-lead-submit"));
     expect(await screen.findByText("Enter the name")).toBeOnTheScreen();
-    expect(screen.getByText("Something above still needs filling in or fixing.")).toBeOnTheScreen();
+    // It names the first one to put right, which may be out of sight above, and goes to it.
+    expect(screen.getByText("Name: Enter the name")).toBeOnTheScreen();
     expect(screen.getByText("Choose where the lead came from")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByTestId("new-lead-name"), "Asha Rao");

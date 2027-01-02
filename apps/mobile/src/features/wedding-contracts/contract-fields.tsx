@@ -16,7 +16,8 @@ interface FormOf {
 
 /** Who a contract with a hotel or a vendor is with; one with the client is with the wedding's own. */
 function OtherSide({ form }: FormOf) {
-  const { party, draft, patch, errors, hotels, vendors, isSettled, fieldRef } = form;
+  const { party, draft, patch, errors, hotels, vendors, isReading, isSettled, fieldRef } = form;
+  const hasNone = !isReading && hotels.length === 0;
   if (party === "hotel") {
     return (
       <Select
@@ -25,10 +26,10 @@ function OtherSide({ form }: FormOf) {
         value={draft.hotelId === "" ? null : draft.hotelId}
         options={hotels}
         onChange={(hotelId) => patch({ hotelId })}
-        placeholder={hotels.length > 0 ? "Choose one" : "Add a hotel to the wedding first"}
+        placeholder={hasNone ? "Add a hotel to the wedding first" : "Choose one"}
         helpText="One of the wedding’s hotels"
         errorText={errors.hotelId}
-        disabled={isSettled || hotels.length === 0}
+        disabled={isSettled || hasNone}
         testID="contract-hotel"
       />
     );
@@ -36,7 +37,7 @@ function OtherSide({ form }: FormOf) {
   if (party !== "vendor") return null;
   return (
     <VendorSide
-      {...{ draft, patch, errors, vendors }}
+      {...{ draft, patch, errors, vendors, isReading }}
       disabled={isSettled}
       nameRef={fieldRef("vendorName")}
       testID="contract-vendor"

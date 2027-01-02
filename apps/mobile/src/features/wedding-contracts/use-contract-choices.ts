@@ -25,6 +25,8 @@ export interface ContractChoices {
   readonly hotels: readonly SelectOption<string>[];
   /** The vendors its family chose, and "Someone else"; none when it has none. */
   readonly vendors: readonly SelectOption<string>[];
+  /** They are still being read: who it is with is a list that fills in, and keeps the cursor meanwhile. */
+  readonly isReading: boolean;
   /** The lines of the budget it can pay for; none while the budget is not here. */
   readonly lines: readonly BudgetLineInternalView[];
   /** What the form says over them, or in their place. */
@@ -63,8 +65,9 @@ export function useContractChoices(
     own,
   });
   return {
-    hotels,
-    vendors,
+    hotels: hotels.choices,
+    vendors: vendors.choices,
+    isReading: hotels.isReading || vendors.isReading,
     lines,
     linesHint: hintOf(lines.length, {
       canOpen: canReadBudget,

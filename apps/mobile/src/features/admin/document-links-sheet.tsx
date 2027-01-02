@@ -31,7 +31,6 @@ function factsOf(document: DocumentAdminView): readonly FactRow[] {
       key: "owner",
       label: "Belongs to",
       value: documentOwnerLabel(document.ownerType),
-      detail: document.ownerId,
     },
     { key: "added", label: "Added", value: formatMoment(document.createdAt) },
     {
@@ -114,7 +113,6 @@ export function DocumentLinksSheet({ document, onClose }: DocumentLinksSheetProp
       open={document !== null}
       onClose={onClose}
       title={document?.title ?? "File"}
-      size="full"
       testID="document-sheet"
     >
       {document ? <SheetBody documentId={document.id} /> : null}

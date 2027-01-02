@@ -3,7 +3,12 @@ import { useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useDeleteHotelDocument, useHotelDocuments, useStaffHotel } from "@ampm/api-client";
-import { isAppError, type HotelDocumentView, type RateCardView } from "@ampm/core";
+import {
+  failureWords,
+  type HotelDocumentView,
+  type HotelStaffDetail,
+  type RateCardView,
+} from "@ampm/core";
 import {
   Button,
   Callout,
@@ -23,6 +28,7 @@ import { DocumentLibrary, type DocumentLibraryProps } from "./document-library";
 import { DocumentUploadSheet } from "./document-upload-sheet";
 import { DocumentsGuidePanel } from "./documents-guide-panel";
 import { deleteDocumentWarning, fbCardPrefill } from "./hotel-documents.format";
+import { HotelStillThere } from "./hotel-gone";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { HOTEL_RECORD_PATHNAME } from "./hotel-record.format";
 import { RateCardEditSheet } from "./rate-card-edit-sheet";
@@ -56,7 +62,7 @@ function useDocumentDelete(hotelId: string) {
       onSuccess: () => toast.show({ title: `${deleting.title} was deleted`, tone: "success" }),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not delete the file",
+          title: failureWords(error, "Could not delete the file"),
           tone: "danger",
         }),
       onSettled: () => setDeleting(null),
@@ -188,32 +194,35 @@ export function HotelDocumentsScreen({ hotelId, tabBar }: HotelDocumentsScreenPr
   const upload = useUploadSheet();
   const removal = useDocumentDelete(hotelId);
   const card = useFbCard();
+  const hotel = useStaffHotel(hotelId);
   const onUpload = permissions.canUpload ? () => upload.start(null) : undefined;
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={<DocumentsHeader hotelId={hotelId} onUpload={onUpload} />}
+      header={<DocumentsHeader hotelId={hotelId} hotel={hotel.data} onUpload={onUpload} />}
     >
-      <PageColumns
-        look="close"
-        ratio={1.9}
-        main={
-          <>
-            {card.started ? <StartedCardCallout card={card.started} hotelId={hotelId} /> : null}
-            <DocumentsBody
-              hotelId={hotelId}
-              documents={documents}
-              permissions={permissions}
-              onReplace={upload.start}
-              onDelete={removal.setDeleting}
-              onStartCard={card.start}
-            />
-          </>
-        }
-        side={<DocumentsGuidePanel count={documents.data?.length} />}
-        testID="documents-split"
-      />
+      <HotelStillThere hotel={hotel}>
+        <PageColumns
+          look="close"
+          ratio={1.9}
+          main={
+            <>
+              {card.started ? <StartedCardCallout card={card.started} hotelId={hotelId} /> : null}
+              <DocumentsBody
+                hotelId={hotelId}
+                documents={documents}
+                permissions={permissions}
+                onReplace={upload.start}
+                onDelete={removal.setDeleting}
+                onStartCard={card.start}
+              />
+            </>
+          }
+          side={<DocumentsGuidePanel count={documents.data?.length} />}
+          testID="documents-split"
+        />
+      </HotelStillThere>
       <DocumentSheets hotelId={hotelId} upload={upload} removal={removal} card={card} />
     </Screen>
   );
@@ -222,21 +231,20 @@ export function HotelDocumentsScreen({ hotelId, tabBar }: HotelDocumentsScreenPr
 /** The record's header on its Files tab, with the screen's one gold action for a role that uploads. */
 function DocumentsHeader({
   hotelId,
+  hotel,
   onUpload,
 }: {
   readonly hotelId: string;
+  readonly hotel: HotelStaffDetail | undefined;
   /** Opens the upload sheet; left out for a role that may not upload. */
   readonly onUpload: (() => void) | undefined;
 }) {
-  const hotel = useStaffHotel(hotelId);
   const upload = onUpload ? (
     <Button onPress={onUpload} testID="documents-upload">
       Upload
     </Button>
   ) : undefined;
-  return (
-    <HotelRecordHeader hotelId={hotelId} section="documents" hotel={hotel.data} actions={upload} />
-  );
+  return <HotelRecordHeader hotelId={hotelId} section="documents" hotel={hotel} actions={upload} />;
 }
 
 /**

@@ -54,7 +54,7 @@ describe("useSheetChange, once what was pressed is gone (D-321)", () => {
 
   it("still says why it was not", async () => {
     const onSaved = await press(Promise.reject(new Error("offline")));
-    expect(await screen.findByText("That didn’t reach us. Try again.")).toBeOnTheScreen();
+    expect(await screen.findByText("That didn’t go through. Try again.")).toBeOnTheScreen();
     expect(onSaved).not.toHaveBeenCalled();
   });
 });

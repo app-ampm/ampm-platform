@@ -116,7 +116,6 @@ export function ReissueSheet({ open, request, onClose }: ReissueSheetProps) {
       open={open}
       onClose={state.close}
       title={issued ? "The new link" : "Make a new link?"}
-      size="full"
       footer={<ReissueFooter state={state} />}
       testID="reissue"
     >
